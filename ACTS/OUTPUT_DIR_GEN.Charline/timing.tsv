@@ -1,0 +1,4 @@
+identifier	time_total_s	time_perevent_s
+Reader:CsvHitReader_athenaDataCsv_graphCreation	5.177	5.177
+Writer:GraphCreatorWriterModuleTriplet	248.3	248.3
+Writer:GraphCreatorWriterModuleTriplet:endRun	1.59e-07	1.59e-07

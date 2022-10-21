@@ -1,5 +1,0 @@
-set(unittest_extra_libraries ActsFatras)
-
-add_unittest(FatrasEnergyLoss EnergyLossTests.cpp)
-add_unittest(FatrasScattering ScatteringTests.cpp)
-add_unittest(FatrasPhotonConversion PhotonConversionTests.cpp)

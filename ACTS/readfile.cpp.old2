@@ -1,0 +1,77 @@
+#ifndef __cplusplus
+#error Must use C++ for the type abaqus single crystal
+#endif
+
+#ifndef __iostream
+#include <iostream>
+#endif
+
+#ifndef __string_h
+#include <string.h>
+#endif
+
+#ifndef __fstream
+#include <fstream>
+#endif
+
+#ifndef __stdlib_h
+#include <stdlib.h>
+#endif
+
+#ifndef __time_h
+#include <time.h>
+#endif
+
+#ifndef __tools_hpp
+#include "tools.hpp"
+#endif
+
+#ifndef __vectors_hpp
+#include "MOL++/vectors.hpp"
+#endif
+
+#ifndef __matrix_hpp
+#include "MOL++/matrix.hpp"
+#endif
+
+using namespace std;
+
+int main ()
+{
+  string names = "files.txt";
+  ifstream inputnames (names, ios::in);
+  assert (!inputnames.fail());
+
+  vector<string> file_names (100);
+  
+  inputnames.close();
+
+  
+  //  string filename = "events/event000001781-particles.csv";
+  string filename = "events/event000000421-particles.csv";
+  string path = "output.file";
+  char delim = ',';
+  ifstream file (path, ios::in);
+  assert (!file.fail());
+
+  // read nb lines & columns
+  ifstream elements ("result.txt", ios::in);
+  int Nlines = read_value<int> (elements);
+  int Ncolumns = read_value<int> (elements);
+  cout << "nb lines = "<< Nlines << endl;
+  cout << "nb columns = " << Ncolumns << endl;
+  elements.close();
+
+  string chain;
+  getline (file, chain);
+  cout << chain << endl;
+  mol::matrix<double> data (Nlines, Ncolumns);
+  for (int i=2; i<=Nlines; i++)
+    (data[i]).read(file);
+  // mol::vector<float> entete (Ncolumns);
+  // entete.read(file);
+  cout << data[1];
+  cout << data[2];
+  cout << data;
+  file.close();
+}

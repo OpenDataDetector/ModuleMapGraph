@@ -23,9 +23,8 @@ set(boost_version 1.71)
 # NOTE we use boost::filesystem instead of std::filesystem since the later
 #   is not uniformly supported even on compilers that nominally support C++17 
 
-find_package(Boost ${boost_version} REQUIRED CONFIG COMPONENTS filesystem program_options  unit_test_framework graph)
+find_package(Boost ${boost_version} REQUIRED CONFIG COMPONENTS filesystem program_options unit_test_framework graph)
 include_directories( ${Boost_INCLUDE_DIRS} )
-set(CMAKE_CXX_FLAGS "-lboost_program_options")
 
 #add_subdirectory (include)
 #add_subdirectory (src)
@@ -43,11 +42,35 @@ add_executable (run.exe main.cpp ${SOURCE_FILES})
 add_library(
 GraphCreation SHARED
 include/common\ options.hpp
+include/graph\ creation.hpp
 src/common\ options.cpp
+src/graph\ creation.cpp
 )
 
 target_compile_features (GraphCreation INTERFACE cxx_std_17)
 target_link_libraries(run.exe GraphCreation ${Boost_LIBRARIES})
+
+# ==================
+# Module Map Library 
+# ==================
+
+#execute_process(COMMAND bash root-config --cflags OUTPUT_VARIABLE ROOT_CFLAGS)
+#string(STRIP ${ROOT_CFLAGS} ROOT_CFLAGS)
+#message(STATUS "Root CXX flags: ${ROOT_CFLAGS}")
+
+#set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${ROOT_CFLAGS}") #cxx flags needed to be consistent with ROOT cflags
+#message(STATUS "Using CXX flags: ${CMAKE_CXX_FLAGS}")
+
+#include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include/ActsExamples/Io/GraphCreator/)
+
+#add_library(ModuleMap SHARED src/ModuleMap.cpp)
+
+#target_include_directories(
+#  ModuleMap
+#  PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
+
+#target_link_libraries(ModuleMap PUBLIC ROOT::RIO)
+#ROOT_GENERATE_DICTIONARY(ModuleMapDict ModuleMap.hpp LINKDEF include/ActsExamples/Io/GraphCreator/ModuleMapLinkDef.hpp MODULE ModuleMap)
 
 # https://discourse.cmake.org/t/static-and-dynamic-libraries-single-compile/2855/3
 #packageProject(

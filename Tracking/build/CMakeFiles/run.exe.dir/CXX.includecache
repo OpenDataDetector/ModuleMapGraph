@@ -1,0 +1,42 @@
+#IncludeRegexLine: ^[ 	]*[#%][ 	]*(include|import)[ 	]*[<"]([^">]+)([">])
+
+#IncludeRegexScan: ^.*$
+
+#IncludeRegexComplain: ^$
+
+#IncludeRegexTransform: 
+
+/sps/l2it/collard/Tracking/include/common options.hpp
+string
+-
+iostream
+-
+fstream
+-
+exception
+-
+regex
+-
+system_error
+-
+boost/program_options.hpp
+-
+
+/sps/l2it/collard/Tracking/include/graph creation.hpp
+string
+-
+boost/program_options.hpp
+-
+
+/sps/l2it/collard/Tracking/main.cpp
+time.h
+-
+iostream
+-
+boost/program_options.hpp
+-
+include/common options.hpp
+/sps/l2it/collard/Tracking/include/common options.hpp
+include/graph creation.hpp
+/sps/l2it/collard/Tracking/include/graph creation.hpp
+

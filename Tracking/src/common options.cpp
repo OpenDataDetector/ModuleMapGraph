@@ -151,31 +151,32 @@ boost::program_options::variables_map common_options::parse (const boost::progra
   store (command_line_parser (argc, argv).options(opt).run(), vm);
     boost::program_options::notify (vm);
 
-/* uncomment
-  if (vm.count("response-file") and not vm["response-file"].template as<std::string>().empty())
+/* uncomment */
+  if (vm.count("response-file") and not vm["response-file"].template as<string>().empty())
     { // Load the file and tokenize it
-      std::ifstream ifs(vm["response-file"].as<std::string>().c_str());
+      ifstream ifs (vm["response-file"].as<string>().c_str());
       if (!ifs)
-        throw(std::system_error(std::error_code(), "Could not open response file."));
+        throw (system_error (error_code(), "Could not open response file."));
 
       // Read the whole file into a string
-      std::stringstream ss;
+      stringstream ss;
       ss << ifs.rdbuf();
       string rString = ss.str();
       vector<string> args;
       const regex rgx("[ \t\r\n\f]");
-      regex_token_iterator iter(rString.begin(), rString.end(), rgx, -1);
+      regex_token_iterator<const string::iterator> iter (rString.begin(), rString.end(), rgx, -1);
       sregex_token_iterator end;
-      for (; iter != end; ++iter)
-        { if (std::string(*iter).empty())
+      for (; string(*iter) != end; ++iter)
+        { if (string(*iter).empty())
            { continue;
            }
-          args.push_back(*iter);
+          args.push_back (*iter);
         }
+
       // Parse the file and store the options
-      store(command_line_parser(args).options(opt).run(), vm);
+      store (command_line_parser(args).options(opt).run(), vm);
     }
-*/
+
   // Automatically handle help
   if (vm.count("help"))
     { cout << opt << endl;

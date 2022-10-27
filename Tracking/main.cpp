@@ -14,6 +14,10 @@
 #include "include/common options.hpp"
 #endif
 
+#ifndef __graph_creation_hpp
+#include "include/graph creation.hpp"
+#endif
+
 
 using namespace std;
 using namespace boost::program_options;
@@ -28,6 +32,7 @@ int main (int argc, char* argv[])
   start_main = start = clock();
 
   boost::program_options::options_description desc;
+
   common_options my_common_options (desc);
 
   my_common_options.add_sequencer_options (desc);
@@ -36,12 +41,18 @@ int main (int argc, char* argv[])
   my_common_options.add_input_options (desc);
   //  Options::addGraphCreationOptions (desc);
   my_common_options.add_output_options (desc, output_format::Root);
-//  Options::addGraphCreationOptions (desc);
 
+  graph_creation my_graph;
+  my_graph.add_options (desc);
 
-  cout << "hello"<< endl;
+//detector.addOptions(desc);
 
-  exit(0);
+//  boost::program_options::variables_map vm = Options::parse (desc, argc, argv);
+  boost::program_options::variables_map vm = my_common_options.parse (desc, argc, argv);
+  if (vm.empty()) return EXIT_FAILURE;
+
+  cout << "end of run"<< endl;
+
   return argc;
 };
 

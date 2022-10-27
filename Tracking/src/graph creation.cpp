@@ -1,47 +1,48 @@
 
-#ifndef __graph_creation_options_hpp
-#include "../include/graph creation options.hpp"
+#ifndef __graph_creation_hpp
+#include "../include/graph creation.hpp"
 #endif
 
 //#include "Acts/Geometry/GeometryIdentifier.hpp"
 
-void ActsExamples::Options::addGraphCreationOptions(
-    ActsExamples::Options::Description& desc) {
+//---------------------------------------------------------------------------------
+void graph_creation::add_options (boost::program_options::options_description& opt)
+//---------------------------------------------------------------------------------
+{
   using boost::program_options::value;
 
-  auto opt = desc.add_options();
-  opt("input-graph",value<std::string>(), "Directory of the predicted graphs in graphML .txt format");
-  opt("min-pt-cut",value<float>()->default_value(0.),"Min cut on the generated particles");
-  opt("min-nhits",value<long unsigned int>()->default_value(2),"Min cut of number of hits of generated particles");
-  opt("root-filename",value<std::string>(), "Name of the root file");
-  opt("give-cut-values",value<bool>()->default_value("False"), "Give cuts values");
-  opt("input-module-map",value<std::string>(), "Name of the root file");
-  opt("output-df-name",value<std::string>(), "Name of the dataframe containing a module map");
-  opt("dump-MM-in-df",value<bool>(), "Name of the dataframe containing a module map");
-  opt("control-plot-MM",value<bool>(), "Do control plot on the Module Map");
-  opt("study-cuts-MM",value<bool>(), "Study the Module Map cuts");
-  opt("name-info-geometry",value<std::string>(), "Name of geometry file with Geo ID information");
-  opt("give-true-graph",value<bool>()->default_value("False"), "Give true graph");
-  opt("save-graph-on-disk",value<bool>()->default_value("False"), "Save graph on disk");
-  opt("MapOrGraph",value<std::string>()->default_value("ModuleMap"), "Choose which script to run");
-  opt("output-root-name",value<std::string>()->default_value("efficiency.root"), "Name of the root file containing the MM efficiency");
-  opt("input-predictedTrack-dir",value<std::string>(), "Name of the directory containing the predicted tracks");
-  opt("save-modlinks-tree",value<bool>()->default_value("False"), "Save module links TTree in Module Map ouput file");
-  opt("phi-slice",value<bool>()->default_value("False"),"Create a slice in phi");
-  opt("cut1-phi-slice",value<float>()->default_value(0.),"Lower value of the phi cut");
-  opt("cut2-phi-slice",value<float>()->default_value(0.),"Upper value of the phi cut");
-  opt("eta-region",value<bool>()->default_value("False"),"Create a reduced graph by appliying an eta cut");
-  opt("cut1-eta",value<float>()->default_value(0.),"Lower value of the eta cut");
-  opt("cut2-eta",value<float>()->default_value(0.),"Upper value of the eta cut");
-  opt("not-follow-electron",value<bool>()->default_value(false),"boolean, whether or not to follow electrons");
-  opt("only-this-pdgID",value<int>()->default_value(-1),"If value != 1, only compute efficiency for this kind of pdgID particle");
-  opt("isML",value<bool>(), "Metric Learning used to create the graphs");
-  opt("isMM",value<bool>(), "Module Map used to create the graphs");
-  opt("maxEventId",value<int>(), "Maximun event id to consider");
-  opt("minEventId",value<int>(), "Minimum event id to consider");
+  opt.add_options () ("input-graph", value<string>(), "Directory of the predicted graphs in graphML .txt format");
+  opt.add_options () ("min-pt-cut", value<float>()->default_value(0.), "Min cut on the generated particles");
+  opt.add_options () ("min-nhits", value<long unsigned int>()->default_value(2), "Min cut of number of hits of generated particles");
+  opt.add_options () ("root-filename", value<string>(), "Name of the root file");
+  opt.add_options () ("give-cut-values", value<bool>()->default_value("False"), "Give cuts values");
+  opt.add_options () ("input-module-map", value<string>(), "Name of the root file");
+  opt.add_options () ("output-df-name", value<string>(), "Name of the dataframe containing a module map");
+  opt.add_options () ("dump-MM-in-df", value<bool>(), "Name of the dataframe containing a module map");
+  opt.add_options () ("control-plot-MM", value<bool>(), "Do control plot on the Module Map");
+  opt.add_options () ("study-cuts-MM", value<bool>(), "Study the Module Map cuts");
+  opt.add_options () ("name-info-geometry", value<std::string>(), "Name of geometry file with Geo ID information");
+  opt.add_options () ("give-true-graph", value<bool>()->default_value("False"), "Give true graph");
+  opt.add_options () ("save-graph-on-disk", value<bool>()->default_value("False"), "Save graph on disk");
+  opt.add_options () ("MapOrGraph", value<string>()->default_value("ModuleMap"), "Choose which script to run");
+  opt.add_options () ("output-root-name", value<string>()->default_value("efficiency.root"), "Name of the root file containing the MM efficiency");
+  opt.add_options () ("input-predictedTrack-dir", value<string>(), "Name of the directory containing the predicted tracks");
+  opt.add_options () ("save-modlinks-tree", value<bool>()->default_value("False"), "Save module links TTree in Module Map ouput file");
+  opt.add_options () ("phi-slice", value<bool>()->default_value("False"), "Create a slice in phi");
+  opt.add_options () ("cut1-phi-slice", value<float>()->default_value(0.), "Lower value of the phi cut");
+  opt.add_options () ("cut2-phi-slice", value<float>()->default_value(0.), "Upper value of the phi cut");
+  opt.add_options () ("eta-region", value<bool>()->default_value("False"), "Create a reduced graph by appliying an eta cut");
+  opt.add_options () ("cut1-eta", value<float>()->default_value(0.), "Lower value of the eta cut");
+  opt.add_options () ("cut2-eta",value<float>()->default_value(0.), "Upper value of the eta cut");
+  opt.add_options () ("not-follow-electron", value<bool>()->default_value(false), "boolean, whether or not to follow electrons");
+  opt.add_options () ("only-this-pdgID", value<int>()->default_value(-1), "If value != 1, only compute efficiency for this kind of pdgID particle");
+  opt.add_options () ("isML", value<bool>(), "Metric Learning used to create the graphs");
+  opt.add_options () ("isMM", value<bool>(), "Module Map used to create the graphs");
+  opt.add_options () ("maxEventId", value<int>(), "Maximun event id to consider");
+  opt.add_options () ("minEventId",value<int>(), "Minimum event id to consider");
+}
 
-  }
-
+/*
 ActsExamples::ModuleMapCreatorWriter::Config
 ActsExamples::Options::readModuleMapWriterConfig(
     const ActsExamples::Options::Variables& variables) {
@@ -78,3 +79,4 @@ ActsExamples::Options::readGraphCreatorConfig(
   
   return cfg;
 }
+*/

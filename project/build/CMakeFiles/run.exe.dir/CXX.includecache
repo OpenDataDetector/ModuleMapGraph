@@ -1,0 +1,34 @@
+#IncludeRegexLine: ^[ 	]*[#%][ 	]*(include|import)[ 	]*[<"]([^">]+)([">])
+
+#IncludeRegexScan: ^.*$
+
+#IncludeRegexComplain: ^$
+
+#IncludeRegexTransform: 
+
+/sps/l2it/collard/code/charline/include/common options.hpp
+string
+-
+iostream
+-
+fstream
+-
+exception
+-
+regex
+-
+system_error
+-
+boost/program_options.hpp
+-
+
+/sps/l2it/collard/code/charline/main.cpp
+time.h
+-
+iostream
+-
+boost/program_options.hpp
+-
+include/common options.hpp
+/sps/l2it/collard/code/charline/include/common options.hpp
+

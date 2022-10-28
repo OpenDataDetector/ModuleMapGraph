@@ -45,8 +45,8 @@ int runSeedingExample(int argc, char* argv[],
   my_common_options.add_random_numbers_options (desc);
   my_common_options.add_geometry_options (desc);
   my_common_options.add_material_options (desc);
-  Options::addOutputOptions(desc, OutputFormat::DirectoryOnly);
-  Options::addInputOptions(desc);
+  my_common_options.add_input_options (desc);
+  my_common_options.add_input_options (desc);
   Options::addMagneticFieldOptions(desc);
   // Add specific options for this geometry
   detector->addOptions(desc);

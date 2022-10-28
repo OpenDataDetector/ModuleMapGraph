@@ -45,13 +45,13 @@ int runDigitizationExample(
   boost::program_options::options_description desc;
   common_options my_common_options (desc);
   my_common_options.add_sequencer_options (desc);
-//  Options::addRandomNumbersOptions(desc);
   my_common_options.add_random_numbers_options (desc);
   my_common_options.add_geometry_options (desc);
   my_common_options.add_material_options (desc);
   Options::addOutputOptions(desc, OutputFormat::Csv | OutputFormat::Root);
   Options::addCsvWriterOptions(desc);
-  Options::addInputOptions(desc);
+  //Options::addInputOptions(desc);
+  my_common_options.add_input_options (desc);
   Options::addMagneticFieldOptions(desc);
   Options::addDigitizationOptions(desc);
 

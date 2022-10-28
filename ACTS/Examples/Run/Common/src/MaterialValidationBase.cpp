@@ -136,8 +136,8 @@ int materialValidationExample(int argc, char* argv[],
   ActsExamples::Options::addMagneticFieldOptions(desc);
   my_common_options.add_random_numbers_options (desc);
   ActsExamples::Options::addPropagationOptions(desc);
-  ActsExamples::Options::addOutputOptions(desc,
-                                          ActsExamples::OutputFormat::Root);
+  my_common_options.add_output_options (desc, output_format::Root);
+
 
   // Add specific options for this geometry
   detector.addOptions(desc);

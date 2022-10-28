@@ -47,6 +47,8 @@ int processGeometry(int argc, char* argv[],
       desc,
       ActsExamples::OutputFormat::Root | ActsExamples::OutputFormat::Json |
           ActsExamples::OutputFormat::Csv | ActsExamples::OutputFormat::Obj);
+  exit(0);
+//  my_common_options.add_output_options (desc, output_format::Root | output_format::Json | output_format::Csv | output_format::Obj);
 
   // Add specific options for this geometry
   detector.addOptions(desc);

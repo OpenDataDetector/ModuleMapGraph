@@ -47,7 +47,6 @@ int main (int argc, char* argv[])
 
 //detector.addOptions(desc);
 
-//  boost::program_options::variables_map vm = Options::parse (desc, argc, argv);
   boost::program_options::variables_map vm = my_common_options.parse (desc, argc, argv);
   if (vm.empty()) return EXIT_FAILURE;
 

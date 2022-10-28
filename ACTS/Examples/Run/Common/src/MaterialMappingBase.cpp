@@ -45,7 +45,7 @@ int materialMappingExample(int argc, char* argv[],
   my_common_options.add_material_options (desc);
   ActsExamples::Options::addMaterialMappingOptions(desc);
   ActsExamples::Options::addPropagationOptions(desc);
-  ActsExamples::Options::addInputOptions(desc);
+  my_common_options.add_input_options (desc);
   ActsExamples::Options::addOutputOptions(
       desc,
       ActsExamples::OutputFormat::Root | ActsExamples::OutputFormat::Json);

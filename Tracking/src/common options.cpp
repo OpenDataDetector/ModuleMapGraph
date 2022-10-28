@@ -10,8 +10,8 @@
 #include "../include/common options.hpp"
 #endif
 
-//#include "Acts/Utilities/Helpers.hpp"
-//#include "ActsExamples/Utilities/Options.hpp"
+//#include "/sps/l2it/collard/ACTS/Core/include/Acts/Utilities/Helpers.hpp"
+// #include "/sps/l2it/collard/Acts/Examples/Utilities/Options.hpp"
 
 // using namespace boost::program_options;
 
@@ -91,6 +91,23 @@ void common_options::add_output_options (boost::program_options::options_descrip
     break;
    }
 }
+/*
+  if (formatFlags == output_format::Root)
+    opt.add_options() ("output-root", bool_switch(), "Switch on to write '.root' output file(s).");
+
+  if (formatFlags & output_format::Csv) == output_format::Csv)
+    opt.add_options() ("output-csv", bool_switch(), "Switch on to write '.csv' output file(s).");
+
+  if (formatFlags & OutputFormat::Obj) == OutputFormat::Obj)
+    opt.add_options() ("output-obj", bool_switch(), "Switch on to write '.obj' ouput file(s).");
+
+  if (formatFlags & OutputFormat::Json) == OutputFormat::Json)
+    opt.add_options() ("output-json", bool_switch(), "Switch on to write '.json' ouput file(s).");
+
+  if (formatFlags & OutputFormat::Txt) == OutputFormat::Txt)
+    opt.add_options() ("output-txt", bool_switch(), "Switch on to write '.txt' ouput file(s).");
+*/
+
 
 //------------------------------------------------------------------------------------------------
 void common_options::add_random_numbers_options (boost::program_options::options_description& opt)
@@ -126,33 +143,15 @@ void common_options::add_material_options (boost::program_options::options_descr
 }
 
 
-/*
-  if (formatFlags == output_format::Root)
-    opt.add_options() ("output-root", bool_switch(), "Switch on to write '.root' output file(s).");
-
-  if (formatFlags & output_format::Csv) == output_format::Csv)
-    opt.add_options() ("output-csv", bool_switch(), "Switch on to write '.csv' output file(s).");
-
-  if (formatFlags & OutputFormat::Obj) == OutputFormat::Obj)
-    opt.add_options() ("output-obj", bool_switch(), "Switch on to write '.obj' ouput file(s).");
-
-  if (formatFlags & OutputFormat::Json) == OutputFormat::Json)
-    opt.add_options() ("output-json", bool_switch(), "Switch on to write '.json' ouput file(s).");
-
-  if (formatFlags & OutputFormat::Txt) == OutputFormat::Txt)
-    opt.add_options() ("output-txt", bool_switch(), "Switch on to write '.txt' ouput file(s).");
-*/
-
 //----------------------------------------------------------------------------------------------------------------------------------------------------------
 boost::program_options::variables_map common_options::parse (const boost::program_options::options_description& opt, int argc, char* argv[]) noexcept(false)
 //----------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   variables_map vm;
   store (command_line_parser (argc, argv).options(opt).run(), vm);
-    boost::program_options::notify (vm);
+  boost::program_options::notify (vm);
 
-/* uncomment */
-  if (vm.count("response-file") and not vm["response-file"].template as<string>().empty())
+  if (vm.count ("response-file") and not vm["response-file"].template as<string>().empty())
     { // Load the file and tokenize it
       ifstream ifs (vm["response-file"].as<string>().c_str());
       if (!ifs)
@@ -164,14 +163,13 @@ boost::program_options::variables_map common_options::parse (const boost::progra
       string rString = ss.str();
       vector<string> args;
       const regex rgx("[ \t\r\n\f]");
-      regex_token_iterator<const string::iterator> iter (rString.begin(), rString.end(), rgx, -1);
+      sregex_token_iterator iter (rString.begin(), rString.end(), rgx, -1);
       sregex_token_iterator end;
-      for (; string(*iter) != end; ++iter)
-        { if (string(*iter).empty())
-           { continue;
-           }
+
+
+      for (; iter != end; ++iter)
+        if (!string(*iter).empty())
           args.push_back (*iter);
-        }
 
       // Parse the file and store the options
       store (command_line_parser(args).options(opt).run(), vm);
@@ -253,53 +251,6 @@ void ActsExamples::Options::addOutputOptions(
     }
 }
 
-
-boost::program_options::variables_map ActsExamples::Options::parse(
-    const boost::program_options::options_description& opt, int argc,
-    char* argv[]) noexcept(false) {
-  variables_map vm;
-  store (command_line_parser(argc, argv).options(opt).run(), vm);
-  notify(vm);
-  cout << "I'm in parse prog" << endl;
-  cout << "test = " << vm.count ("response-file") << endl;
-  cout << vm["response-file"].as<std::string>().c_str() << endl;
-//  exit(0);
-
-  if (vm.count("response-file") and
-      not vm["response-file"].template as<std::string>().empty()) {
-    // Load the file and tokenize it
-    cout << "filename = " << vm["response-file"].as<std::string>().c_str() << endl;
-    exit(0);
-    std::ifstream ifs(vm["response-file"].as<std::string>().c_str());
-    if (!ifs) {
-      throw(std::system_error(std::error_code(),
-                              "Could not open response file."));
-    }
-    // Read the whole file into a string
-    std::stringstream ss;
-    ss << ifs.rdbuf();
-    std::string rString = ss.str();
-    std::vector<std::string> args;
-    const std::regex rgx("[ \t\r\n\f]");
-    std::sregex_token_iterator iter(rString.begin(), rString.end(), rgx, -1);
-    std::sregex_token_iterator end;
-    for (; iter != end; ++iter) {
-      if (std::string(*iter).empty()) {
-        continue;
-      }
-      args.push_back(*iter);
-    }
-    // Parse the file and store the options
-    store(command_line_parser(args).options(opt).run(), vm);
-  }
-
-  // Automatically handle help
-  if (vm.count("help")) {
-    std::cout << opt << std::endl;
-    vm.clear();
-  }
-  return vm;
-}
 
 Acts::Logging::Level ActsExamples::Options::readLogLevel(
     const boost::program_options::variables_map& vm) {

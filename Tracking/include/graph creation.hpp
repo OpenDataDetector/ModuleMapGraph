@@ -9,6 +9,14 @@
 #include <iostream>
 #endif
 
+#ifndef __TFile_h
+#include <TFile.h>
+#endif
+
+#ifndef __TTree_h
+//#include <TTree.h>
+#endif
+
 #ifndef __boost_program_options_hpp
 #include <boost/program_options.hpp>
 #endif
@@ -37,7 +45,9 @@ class graph_creation
     bool eta_region;
     float eta_cut1;
     float eta_cut2;
- 
+
+    TFile* m_mmFile;
+
   public:
     graph_creation ( boost::program_options::variables_map&);
     ~graph_creation () {}

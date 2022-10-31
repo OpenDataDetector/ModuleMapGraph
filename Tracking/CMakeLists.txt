@@ -17,14 +17,18 @@ project (GraphCreation
 # minimal dependency versions. they are defined here in a single place so
 # they can be easily upgraded, although they might not be used if the
 # dependency is included via `add_subdirectory(...)`.
-set(boost_version 1.71)
+set (boost_version 1.71)
+set (root_version 6.20)
 
 # required packages
 # NOTE we use boost::filesystem instead of std::filesystem since the later
 #   is not uniformly supported even on compilers that nominally support C++17 
 
-find_package(Boost ${boost_version} REQUIRED CONFIG COMPONENTS filesystem program_options unit_test_framework graph)
-include_directories( ${Boost_INCLUDE_DIRS} )
+find_package (Boost ${boost_version} REQUIRED CONFIG COMPONENTS filesystem program_options unit_test_framework graph)
+include_directories (${Boost_INCLUDE_DIRS})
+
+find_package(ROOT ${root_version} REQUIRED CONFIG COMPONENTS Geom)
+find_package(ROOT ${root_version} REQUIRED CONFIG COMPONENTS Core Geom GenVector Hist Tree TreePlayer)
 
 #add_subdirectory (include)
 #add_subdirectory (src)
@@ -37,7 +41,18 @@ include_directories( ${Boost_INCLUDE_DIRS} )
 #target_include_directories (run.exe PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 #include_directories(include)
 
-add_executable (tracking.exe main.cpp ${SOURCE_FILES})
+# Set C++ standard
+set(CMAKE_CXX_STANDARD 17 CACHE STRING "C++ standard used for compiling")
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include/)
+
+# removes leading or trailing whitespace
+#string (STRIP ${SOURCE_FILES} SOURCE_FILES)
+# defines how to build the executable from source files
+#add_executable (tracking.exe main.cpp ${SOURCE_FILES})
+add_executable (tracking.exe main.cpp)
 
 add_library(
 GraphCreation SHARED
@@ -48,7 +63,7 @@ src/graph\ creation.cpp
 )
 
 target_compile_features (GraphCreation INTERFACE cxx_std_17)
-target_link_libraries(tracking.exe GraphCreation ${Boost_LIBRARIES})
+target_link_libraries(tracking.exe GraphCreation ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 
 # ==================
 # Module Map Library 

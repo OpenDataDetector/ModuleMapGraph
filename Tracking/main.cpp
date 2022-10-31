@@ -11,11 +11,11 @@
 #endif
 
 #ifndef __common_options_hpp
-#include "include/common options.hpp"
+#include "common options.hpp"
 #endif
 
 #ifndef __graph_creation_hpp
-#include "include/graph creation.hpp"
+#include "graph creation.hpp"
 #endif
 
 

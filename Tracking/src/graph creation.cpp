@@ -1,6 +1,6 @@
 
 #ifndef __graph_creation_hpp
-#include "../include/graph creation.hpp"
+#include "graph creation.hpp"
 #endif
 
 //#include "Acts/Geometry/GeometryIdentifier.hpp"
@@ -22,6 +22,16 @@ graph_creation::graph_creation ( boost::program_options::variables_map& po_vm)
   eta_region = po_vm["eta-region"].as<bool> ();
   eta_cut1 = po_vm["cut1-eta"].as<float> ();
   eta_cut2 = po_vm["cut2-eta"].as<float> ();
+
+  cout << "module map input directory = " << module_map_dir.c_str() << endl;
+
+  if (module_map_dir.empty() ) throw invalid_argument ("Missing Module Map");
+  m_mmFile = TFile::Open (module_map_dir.c_str(), "READ");
+  if (!m_mmFile) throw invalid_argument ("Cannot open file " + module_map_dir);
+
+//  m_modMap = nullptr;
+//  m_modMap = (ModuleMapTriplet*) m_mmFile -> Get ("ModuleMap");
+
 }
 
 /*

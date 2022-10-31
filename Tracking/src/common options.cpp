@@ -7,7 +7,7 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 #ifndef __common_options_hpp
-#include "../include/common options.hpp"
+#include "common options.hpp"
 #endif
 
 //#include "/sps/l2it/collard/ACTS/Core/include/Acts/Utilities/Helpers.hpp"

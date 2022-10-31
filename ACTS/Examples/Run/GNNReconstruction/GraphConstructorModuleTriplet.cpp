@@ -48,8 +48,6 @@ int main (int argc, char* argv[])
 //  boost::program_options::variables_map vm = my_common_options.parse (desc, argc, argv);
   if (vm.empty()) return EXIT_FAILURE;
 
-  cout << red << "OUPUT DIR = " << vm["output-dir"].as<string>() << reset;
-
   // Sequencer sequencer (Options::readSequencerConfig (vm));
   Sequencer sequencer (my_common_options.read_sequencer_config (vm));
 
@@ -59,7 +57,6 @@ int main (int argc, char* argv[])
   string outputDir = ensureWritableDirectory(vm["output-dir"].as<string>());
   cout << "input dir: " << inputDir << endl;
   cout << "output dir: " << outputDir << endl;
-  //exit(0);
 
   // Read hits collection
   ActsExamples::CsvHitReader_athenaDataCsv_graphCreation::Config hitReader = Options::readCsvHitReaderConfig_athenaDataCsv_graphCreation (vm);
@@ -100,7 +97,6 @@ int main (int argc, char* argv[])
     GraphCreatorConfig.etaRegion = etaRegion;
     GraphCreatorConfig.eta_cut1 = eta_cut1;
     GraphCreatorConfig.eta_cut2 = eta_cut2;
-   // exit(0);
 
   std::shared_ptr ptr = std::make_shared<GraphCreatorWriterModuleTriplet>(GraphCreatorConfig, logLevel);
 //    sequencer.addWriter(std::make_shared<GraphCreatorWriterModuleTriplet>(GraphCreatorConfig, logLevel));

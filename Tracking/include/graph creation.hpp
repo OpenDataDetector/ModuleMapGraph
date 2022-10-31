@@ -5,6 +5,10 @@
 #include <string>
 #endif
 
+#ifndef __iostream
+#include <iostream>
+#endif
+
 #ifndef __boost_program_options_hpp
 #include <boost/program_options.hpp>
 #endif
@@ -22,11 +26,21 @@ using namespace std;
 
 class graph_creation
 {
+  private:
+    string input_dir, output_dir, module_map_dir;
+    bool true_graph, save_graph;
+    float min_pt;
+    long unsigned int min_N_hits;
+    bool phi_slice;
+    float phi_slice_cut1;
+    float phi_slice_cut2;
+    bool eta_region;
+    float eta_cut1;
+    float eta_cut2;
+ 
   public:
-    graph_creation () {}
+    graph_creation ( boost::program_options::variables_map&);
     ~graph_creation () {}
-
-    void add_options (boost::program_options::options_description&);
 };
 
 

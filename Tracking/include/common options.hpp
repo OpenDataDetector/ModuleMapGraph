@@ -66,6 +66,9 @@ class common_options
     /// Add common material-related options.
     void add_material_options (boost::program_options::options_description&);
 
+    /// Add common graph-related options.
+    void add_graph_options (boost::program_options::options_description&);
+
     /// Parse options and return the resulting variables map.
     ///
     /// Automatically prints the help text if requested.

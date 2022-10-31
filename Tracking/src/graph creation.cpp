@@ -5,41 +5,23 @@
 
 //#include "Acts/Geometry/GeometryIdentifier.hpp"
 
-//---------------------------------------------------------------------------------
-void graph_creation::add_options (boost::program_options::options_description& opt)
-//---------------------------------------------------------------------------------
+//----------------------------------------------------------------------------
+graph_creation::graph_creation ( boost::program_options::variables_map& po_vm)
+//----------------------------------------------------------------------------
 {
-  using boost::program_options::value;
-
-  opt.add_options () ("input-graph", value<string>(), "Directory of the predicted graphs in graphML .txt format");
-  opt.add_options () ("min-pt-cut", value<float>()->default_value(0.), "Min cut on the generated particles");
-  opt.add_options () ("min-nhits", value<long unsigned int>()->default_value(2), "Min cut of number of hits of generated particles");
-  opt.add_options () ("root-filename", value<string>(), "Name of the root file");
-  opt.add_options () ("give-cut-values", value<bool>()->default_value("False"), "Give cuts values");
-  opt.add_options () ("input-module-map", value<string>(), "Name of the root file");
-  opt.add_options () ("output-df-name", value<string>(), "Name of the dataframe containing a module map");
-  opt.add_options () ("dump-MM-in-df", value<bool>(), "Name of the dataframe containing a module map");
-  opt.add_options () ("control-plot-MM", value<bool>(), "Do control plot on the Module Map");
-  opt.add_options () ("study-cuts-MM", value<bool>(), "Study the Module Map cuts");
-  opt.add_options () ("name-info-geometry", value<std::string>(), "Name of geometry file with Geo ID information");
-  opt.add_options () ("give-true-graph", value<bool>()->default_value("False"), "Give true graph");
-  opt.add_options () ("save-graph-on-disk", value<bool>()->default_value("False"), "Save graph on disk");
-  opt.add_options () ("MapOrGraph", value<string>()->default_value("ModuleMap"), "Choose which script to run");
-  opt.add_options () ("output-root-name", value<string>()->default_value("efficiency.root"), "Name of the root file containing the MM efficiency");
-  opt.add_options () ("input-predictedTrack-dir", value<string>(), "Name of the directory containing the predicted tracks");
-  opt.add_options () ("save-modlinks-tree", value<bool>()->default_value("False"), "Save module links TTree in Module Map ouput file");
-  opt.add_options () ("phi-slice", value<bool>()->default_value("False"), "Create a slice in phi");
-  opt.add_options () ("cut1-phi-slice", value<float>()->default_value(0.), "Lower value of the phi cut");
-  opt.add_options () ("cut2-phi-slice", value<float>()->default_value(0.), "Upper value of the phi cut");
-  opt.add_options () ("eta-region", value<bool>()->default_value("False"), "Create a reduced graph by appliying an eta cut");
-  opt.add_options () ("cut1-eta", value<float>()->default_value(0.), "Lower value of the eta cut");
-  opt.add_options () ("cut2-eta",value<float>()->default_value(0.), "Upper value of the eta cut");
-  opt.add_options () ("not-follow-electron", value<bool>()->default_value(false), "boolean, whether or not to follow electrons");
-  opt.add_options () ("only-this-pdgID", value<int>()->default_value(-1), "If value != 1, only compute efficiency for this kind of pdgID particle");
-  opt.add_options () ("isML", value<bool>(), "Metric Learning used to create the graphs");
-  opt.add_options () ("isMM", value<bool>(), "Module Map used to create the graphs");
-  opt.add_options () ("maxEventId", value<int>(), "Maximun event id to consider");
-  opt.add_options () ("minEventId",value<int>(), "Minimum event id to consider");
+  input_dir = po_vm["input-dir"].as<string> ();
+  output_dir = po_vm["output-dir"].as<string> ();
+  true_graph = po_vm["give-true-graph"].as<bool> ();
+  module_map_dir = po_vm["input-module-map"].template as<string> ();
+  save_graph = po_vm["save-graph-on-disk"].as<bool> ();
+  min_N_hits = po_vm["min-nhits"].as<long unsigned int> ();
+  min_pt = po_vm["min-pt-cut"].as<float> ();
+  phi_slice = po_vm["phi-slice"].as<bool> ();
+  phi_slice_cut1 = po_vm["cut1-phi-slice"].as<float> ();
+  phi_slice_cut2 = po_vm["cut2-phi-slice"].as<float> ();
+  eta_region = po_vm["eta-region"].as<bool> ();
+  eta_cut1 = po_vm["cut1-eta"].as<float> ();
+  eta_cut2 = po_vm["cut2-eta"].as<float> ();
 }
 
 /*

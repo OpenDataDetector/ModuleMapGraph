@@ -37,7 +37,7 @@ include_directories( ${Boost_INCLUDE_DIRS} )
 #target_include_directories (run.exe PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 #include_directories(include)
 
-add_executable (run.exe main.cpp ${SOURCE_FILES})
+add_executable (tracking.exe main.cpp ${SOURCE_FILES})
 
 add_library(
 GraphCreation SHARED
@@ -48,7 +48,7 @@ src/graph\ creation.cpp
 )
 
 target_compile_features (GraphCreation INTERFACE cxx_std_17)
-target_link_libraries(run.exe GraphCreation ${Boost_LIBRARIES})
+target_link_libraries(tracking.exe GraphCreation ${Boost_LIBRARIES})
 
 # ==================
 # Module Map Library 

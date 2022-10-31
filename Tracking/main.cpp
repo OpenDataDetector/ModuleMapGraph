@@ -41,14 +41,22 @@ int main (int argc, char* argv[])
   my_common_options.add_input_options (desc);
   //  Options::addGraphCreationOptions (desc);
   my_common_options.add_output_options (desc, output_format::Root);
+  my_common_options.add_graph_options (desc);
 
-  graph_creation my_graph;
-  my_graph.add_options (desc);
+//  my_common_options.read_sequencer_config (vm)
 
-//detector.addOptions(desc);
+
+// detector.addOptions(desc);
 
   boost::program_options::variables_map vm = my_common_options.parse (desc, argc, argv);
   if (vm.empty()) return EXIT_FAILURE;
+
+  graph_creation my_graph (vm);
+
+// ACTS
+  // Sequencer sequencer (Options::readSequencerConfig (vm));
+  // Sequencer sequencer (my_common_options.read_sequencer_config (vm)); // parallel computing options
+//  ROOT::EnableThreadSafety(); -> ajouter a root
 
   cout << "end of run"<< endl;
 

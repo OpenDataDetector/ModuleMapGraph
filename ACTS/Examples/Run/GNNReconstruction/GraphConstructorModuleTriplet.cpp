@@ -48,6 +48,8 @@ int main (int argc, char* argv[])
 //  boost::program_options::variables_map vm = my_common_options.parse (desc, argc, argv);
   if (vm.empty()) return EXIT_FAILURE;
 
+  cout << red << "OUPUT DIR = " << vm["output-dir"].as<string>() << reset;
+
   // Sequencer sequencer (Options::readSequencerConfig (vm));
   Sequencer sequencer (my_common_options.read_sequencer_config (vm));
 

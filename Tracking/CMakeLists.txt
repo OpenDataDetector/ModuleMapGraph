@@ -5,7 +5,7 @@ cmake_minimum_required(VERSION 3.14)
 
 # Project's name
 
-project (GraphCreation
+project (GraphCreator
          VERSION 0.1
          LANGUAGES CXX)
 
@@ -55,15 +55,21 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include/)
 add_executable (tracking.exe main.cpp)
 
 add_library(
-GraphCreation SHARED
+GraphCreator SHARED
+include/particule.hpp
+include/module\ triplet.hpp
 include/common\ options.hpp
-include/graph\ creation.hpp
+include/module\ map\ triplet.hpp
+include/graph\ creator.hpp
+src/particule.cpp
+src/module\ triplet.cpp
 src/common\ options.cpp
-src/graph\ creation.cpp
+src/graph\ creator.cpp
+src/module\ map\ triplet.cpp
 )
 
-target_compile_features (GraphCreation INTERFACE cxx_std_17)
-target_link_libraries(tracking.exe GraphCreation ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_compile_features (GraphCreator INTERFACE cxx_std_17)
+target_link_libraries(tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 
 # ==================
 # Module Map Library 

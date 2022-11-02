@@ -14,8 +14,8 @@
 #include "common options.hpp"
 #endif
 
-#ifndef __graph_creation_hpp
-#include "graph creation.hpp"
+#ifndef __graph_creator_hpp
+#include "graph creator.hpp"
 #endif
 
 
@@ -51,12 +51,12 @@ int main (int argc, char* argv[])
   boost::program_options::variables_map vm = my_common_options.parse (desc, argc, argv);
   if (vm.empty()) return EXIT_FAILURE;
 
-  graph_creation my_graph (vm);
+  graph_creator my_graph (vm);
 
 // ACTS
   // Sequencer sequencer (Options::readSequencerConfig (vm));
   // Sequencer sequencer (my_common_options.read_sequencer_config (vm)); // parallel computing options
-//  ROOT::EnableThreadSafety(); -> ajouter a root
+//  ROOT::EnableThreadSafety();.ajouter a root
 
   cout << "end of run"<< endl;
 

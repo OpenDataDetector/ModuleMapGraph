@@ -48,6 +48,7 @@ class module_triplet
     module_triplet ();
     ~module_triplet () {}
 
+    void branch (TTree*);
     void set_branch_address (TTree*);
 
     // overload for iostream

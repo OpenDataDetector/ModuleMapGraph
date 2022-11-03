@@ -3,26 +3,47 @@
 #endif
 
 
-//--------------------------------------------------
-void module_map_triplet::read_TTree (string inputMM)
-//--------------------------------------------------
+//----------------------------------------------------
+void module_map_triplet::save_TTree (string MM_output)
+//----------------------------------------------------
+{
+  int long module1, module2, module3;
+  module1 = module2 = module3 = 0;
+  module_triplet ModuleTriplet;
+
+  cout << "Save the module map as " << MM_output << endl;
+
+  //  string path_RootFile = joinPaths(outputDir, MMname);
+  TFile* RootFile = TFile::Open (MM_output.c_str(), "RECREATE");
+  TTree* treeModuleTriplets = new TTree ("TreeModuleTriplet", "Tree containing the module triplet' features");
+
+  //Set up the branches
+  treeModuleTriplets -> Branch ("Module1", &module1, "Module1/l");
+  treeModuleTriplets -> Branch ("Module2", &module2, "Module2/l");
+  treeModuleTriplets -> Branch ("Module3", &module3, "Module3/l");
+
+//  ModuleTriplet.branch (treeModuleTriplets);
+
+}
+
+
+//---------------------------------------------------
+void module_map_triplet::read_TTree (string MM_input)
+//---------------------------------------------------
 {
   clock_t start, end;
   start = clock();
 
-  cout << "Read the Module Map in " << inputMM << endl;
-  TFile* RootFile = TFile::Open (inputMM.c_str(), "READ");
-  if (!RootFile) throw invalid_argument ("Cannot open file " + inputMM);
+  ULong64_t module1, module2, module3;
+  module_triplet ModuleTriplet;
+
+  cout << "Read the Module Map in " << MM_input << endl;
+  TFile* RootFile = TFile::Open (MM_input.c_str(), "READ");
+  if (!RootFile) throw invalid_argument ("Cannot open file " + MM_input);
 
   TTree* treeModuleTriplets = (TTree*) RootFile -> Get ("TreeModuleTriplet");
 
-  ULong64_t module1;
-  ULong64_t module2;
-  ULong64_t module3;
-
-  module_triplet ModuleTriplet;
-
-  //Set up the branch
+  //Set up the branches
   treeModuleTriplets -> SetBranchAddress ("Module1", &module1);
   treeModuleTriplets -> SetBranchAddress ("Module2", &module2);
   treeModuleTriplets -> SetBranchAddress ("Module3", &module3);

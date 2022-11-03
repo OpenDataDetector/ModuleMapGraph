@@ -43,9 +43,10 @@ class particule
     particule ();
     ~particule ();
 
-    void set_branch_address (TTree*);
-
     particule& operator = (const particule&);
+
+    void branch (TTree*);
+    void set_branch_address (TTree*);
 
     // overload for iostream
     friend ostream& operator << (ostream&, const particule&);

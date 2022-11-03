@@ -24,7 +24,8 @@ graph_creator::graph_creator ( boost::program_options::variables_map& po_vm)
   eta_cut2 = po_vm["cut2-eta"].as<float> ();
 
   m_modMap.read_TTree (module_map_dir.c_str());
-  
+  string module_map_dir_output = "/sps/l2it/collard/MMTriplet_3hits_ptCut300MeV_events_0kto1_woutOverlapSP_particleInfo.out.root";
+  m_modMap.save_TTree (module_map_dir_output);
 }
 
 /*

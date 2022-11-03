@@ -30,6 +30,36 @@ module_triplet::module_triplet ()
 }
 
 
+//-----------------------------------------------------
+void module_triplet::branch (TTree* treeModuleTriplets)
+//-----------------------------------------------------
+{
+  treeModuleTriplets -> Branch ("Occurence", &occurence, "Occurence/i");
+  treeModuleTriplets -> Branch ("z0max_12", &z0_max_12, "z0max_12/D");
+  treeModuleTriplets -> Branch ("z0min_12", &z0_min_12, "z0min_12/D");
+  treeModuleTriplets -> Branch ("dphimax_12", &dphi_max_12, "dphimax_12/D");
+  treeModuleTriplets -> Branch ("dphimin_12", &dphi_min_12, "dphimin_12/D");
+  treeModuleTriplets -> Branch ("phiSlopemax_12", &phi_Slope_max_12, "phiSlopemax_12/D");
+  treeModuleTriplets -> Branch ("phiSlopemin_12", &phi_Slope_min_12, "phiSlopemin_12/D");
+  treeModuleTriplets -> Branch ("detamax_12", &deta_max_12, "detamax_12/D");
+  treeModuleTriplets -> Branch ("detamin_12", &deta_min_12, "detamin_12/D");
+  treeModuleTriplets -> Branch ("z0max_23", &z0_max_23, "z0max_23/D");
+  treeModuleTriplets -> Branch ("z0min_23", &z0_min_23, "z0min_23/D");
+  treeModuleTriplets -> Branch ("dphimax_23", &dphi_max_23, "dphimax_23/D");
+  treeModuleTriplets -> Branch ("dphimin_23", &dphi_min_23, "dphimin_23/D");
+  treeModuleTriplets -> Branch ("phiSlopemax_23", &phi_Slope_max_23, "phiSlopemax_23/D");
+  treeModuleTriplets -> Branch ("phiSlopemin_23", &phi_Slope_min_23, "phiSlopemin_23/D");
+  treeModuleTriplets -> Branch ("detamax_23", &deta_max_23, "detamax_23/D");
+  treeModuleTriplets -> Branch ("detamin_23", &deta_min_23, "detamin_23/D");
+  treeModuleTriplets -> Branch ("diff_dzdr_max", &diff_dzdr_max, "diff_dzdr_max/D");
+  treeModuleTriplets -> Branch ("diff_dzdr_min", &diff_dzdr_min, "diff_dzdr_min/D");
+  treeModuleTriplets -> Branch ("diff_dydx_max", &diff_dydx_max, "diff_dydx_max/D");
+  treeModuleTriplets -> Branch ("diff_dydx_min", &diff_dydx_min, "diff_dydx_min/D");
+
+  ModuleTriplet_particlesInfo.branch (treeModuleTriplets);
+}
+
+
 //-----------------------------------------------------------------
 void module_triplet::set_branch_address (TTree* treeModuleTriplets)
 //-----------------------------------------------------------------

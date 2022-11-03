@@ -57,7 +57,7 @@ particule::~particule ()
 particule& particule::operator = (const particule& p)
 //---------------------------------------------------
 {
-  // do not reallocate memory for *this pointers since operator = of class vector does the job
+  // do not allocate memory for *this pointers since operator = of class vector does the job
   *event_id = *p.event_id;
   *particule_id = *p.particule_id;
   *subevent = *p.subevent;
@@ -78,6 +78,31 @@ particule& particule::operator = (const particule& p)
   *cut_diff_dxdy = *p.cut_diff_dxdy;
 
   return *this;
+}
+
+
+//------------------------------------------------
+void particule::branch (TTree* treeModuleTriplets)
+//------------------------------------------------
+{
+  treeModuleTriplets -> Branch ("event_id", "std::vector<int>", &event_id);
+  treeModuleTriplets -> Branch ("particle_id", "std::vector<int long>", &particule_id);
+  treeModuleTriplets -> Branch ("subevent", "std::vector<int>", &subevent);
+  treeModuleTriplets -> Branch ("barcode", "std::vector<int>", &barcode); //PU or HS
+  treeModuleTriplets -> Branch ("N_SP", "std::vector<int>", &N_SP); //on different modules, e.g split SPs = 1
+  treeModuleTriplets -> Branch ("pdgID", "std::vector<int>", &pdgID);
+  treeModuleTriplets -> Branch ("eta","std::vector<float>",&eta);
+  treeModuleTriplets -> Branch ("phi", "std::vector<float>", &phi);
+  treeModuleTriplets -> Branch ("pT", "std::vector<float>", &pT);
+  treeModuleTriplets -> Branch ("v_x", "std::vector<float>", &v_x);
+  treeModuleTriplets -> Branch ("v_y", "std::vector<float>", &v_y);
+  treeModuleTriplets -> Branch ("v_z", "std::vector<float>", &v_z);
+  treeModuleTriplets -> Branch ("cut_z0", "std::vector<std::pair<double,double>>", &cut_z0); //two entries per index: 12 and 23
+  treeModuleTriplets -> Branch ("cut_dphi", "std::vector<std::pair<double,double>>", &cut_dphi);
+  treeModuleTriplets -> Branch ("cut_phiSlope", "std::vector<std::pair<double,double>>", &cut_phiSlope);
+  treeModuleTriplets -> Branch ("cut_deta", "std::vector<std::pair<double,double>>", &cut_deta);
+  treeModuleTriplets -> Branch ("cut_diff_dzdr", "std::vector<double>", &cut_diff_dzdr);
+  treeModuleTriplets -> Branch ("cut_diff_dxdy", "std::vector<double>", &cut_diff_dxdy);
 }
 
 

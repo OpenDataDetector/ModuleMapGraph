@@ -36,6 +36,7 @@ class module_map_triplet : public TObject
     module_map_triplet () {}
     ~module_map_triplet () {}
 
+    void save_TTree (string);
     void read_TTree (string);
 };
 

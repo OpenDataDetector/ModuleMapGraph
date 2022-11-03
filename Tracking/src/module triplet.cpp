@@ -1,0 +1,92 @@
+#ifndef __module_triplet_hpp
+#include "module triplet.hpp"
+#endif
+
+//-------------------------------
+module_triplet::module_triplet ()
+//-------------------------------
+{
+  occurence = 0;
+  z0_max_12 = -999;
+  z0_min_12 = 999;
+  dphi_max_12 = -999;
+  dphi_min_12 = 999;
+  phi_Slope_max_12 = -999;
+  phi_Slope_min_12 = 999;
+  deta_max_12 = -999;
+  deta_min_12 = 999;
+  z0_max_23 = -999;
+  z0_min_23 = 999;
+  dphi_max_23 = -999;
+  dphi_min_23 = 999;
+  phi_Slope_max_23 = -999;
+  phi_Slope_min_23 = 999;
+  deta_max_23 = -999;
+  deta_min_23 = 999;
+  diff_dzdr_max = -999;
+  diff_dzdr_min = 999;
+  diff_dydx_max = -999;
+  diff_dydx_min = 999;
+}
+
+
+//-----------------------------------------------------------------
+void module_triplet::set_branch_address (TTree* treeModuleTriplets)
+//-----------------------------------------------------------------
+{
+  treeModuleTriplets -> SetBranchAddress ("Occurence", &occurence);
+  treeModuleTriplets -> SetBranchAddress ("z0max_12", &z0_max_12);
+  treeModuleTriplets -> SetBranchAddress ("z0min_12", &z0_min_12);
+  treeModuleTriplets -> SetBranchAddress ("dphimax_12", &dphi_max_12);
+  treeModuleTriplets -> SetBranchAddress ("dphimin_12", &dphi_min_12);
+  treeModuleTriplets -> SetBranchAddress ("phiSlopemax_12", &phi_Slope_max_12);
+  treeModuleTriplets -> SetBranchAddress ("phiSlopemin_12", &phi_Slope_min_12);
+  treeModuleTriplets -> SetBranchAddress ("detamax_12", &deta_max_12);
+  treeModuleTriplets -> SetBranchAddress ("detamin_12", &deta_min_12);
+  treeModuleTriplets -> SetBranchAddress ("z0max_23", &z0_max_23);
+  treeModuleTriplets -> SetBranchAddress ("z0min_23", &z0_min_23);
+  treeModuleTriplets -> SetBranchAddress ("dphimax_23", &dphi_max_23);
+  treeModuleTriplets -> SetBranchAddress ("dphimin_23", &dphi_min_23);
+  treeModuleTriplets -> SetBranchAddress ("phiSlopemax_23", &phi_Slope_max_23);
+  treeModuleTriplets -> SetBranchAddress ("phiSlopemin_23", &phi_Slope_min_23);
+  treeModuleTriplets -> SetBranchAddress ("detamax_23", &deta_max_23);
+  treeModuleTriplets -> SetBranchAddress ("detamin_23", &deta_min_23);
+  treeModuleTriplets -> SetBranchAddress ("diff_dzdr_max", &diff_dzdr_max);
+  treeModuleTriplets -> SetBranchAddress ("diff_dzdr_min", &diff_dzdr_min);
+  treeModuleTriplets -> SetBranchAddress ("diff_dydx_max", &diff_dydx_max);
+  treeModuleTriplets -> SetBranchAddress ("diff_dydx_min", &diff_dydx_min);
+
+  ModuleTriplet_particlesInfo.set_branch_address (treeModuleTriplets);
+}
+
+
+//---------------------------------------------------------
+ostream& operator << (ostream& s, const module_triplet& mt)
+//---------------------------------------------------------
+{
+  s << "occurence # " << mt.occurence << endl;
+  s << "z0 max 12 = " << mt.z0_max_12 << endl;
+  s << "z0 min 12 = " << mt.z0_min_12 << endl;
+  s << "d_phi max 12 = " << mt.dphi_max_12 << endl;
+  s << "d_phi min 12 = " << mt.dphi_min_12 << endl;
+  s << "phi slope max 12 = " << mt.phi_Slope_max_12 << endl;
+  s << "phi slope min 12 = " << mt.phi_Slope_min_12 << endl;
+  s << "delta max 12 = " << mt.deta_max_12 << endl;
+  s << "delta min 12 = " << mt.deta_min_12 << endl;
+  s << "z0 max 23 = " << mt.z0_max_23 << endl;
+  s << "z0 min 23 = " << mt.z0_min_23 << endl;
+  s << "d_phi max 23 = " << mt.dphi_max_23 << endl;
+  s << "d_phi min 23 = " << mt.dphi_min_23 << endl;
+  s << "phi slope max 23 = " << mt.phi_Slope_max_23 << endl;
+  s << "phi slope min 23 = " << mt.phi_Slope_min_23 << endl;
+  s << "delta max 23 = " << mt.deta_max_23 << endl;
+  s << "delta min 23 = " << mt.deta_min_23 << endl;
+  s << "diff dz dr max = " << mt.diff_dzdr_max << endl;
+  s << "diff dz dr min = " << mt.diff_dzdr_min << endl;
+  s << "diff dy dx max = " << mt.diff_dydx_max << endl;
+  s << "diff dy dx max = " << mt.diff_dydx_min << endl;
+
+  s << mt.ModuleTriplet_particlesInfo;
+
+  return s;
+}

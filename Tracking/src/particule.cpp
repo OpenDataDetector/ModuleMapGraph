@@ -1,0 +1,142 @@
+#ifndef __particule_hpp
+#include "particule.hpp"
+#endif
+
+
+//---------------------
+particule::particule ()
+//---------------------
+{
+  event_id = new vector<int>;
+  particule_id = new vector<int long>;
+  subevent = new vector<int>;
+  barcode = new vector<int>;
+  N_SP = new vector<int>;
+  pdgID = new vector<int>;
+  eta = new vector<float>;
+  phi = new vector<float>;
+  pT = new vector<float>;
+  v_x = new vector<float>;
+  v_y = new vector<float>;
+  v_z = new vector<float>;
+  cut_z0 = new vector<pair<double,double>>;
+  cut_dphi = new vector<pair<double,double>>;
+  cut_phiSlope = new vector<pair<double,double>>;
+  cut_deta = new vector<pair<double,double>>;
+  cut_diff_dzdr = new vector<double>;
+  cut_diff_dxdy = new vector<double>;
+}
+
+
+//----------------------
+particule::~particule ()
+//----------------------
+{
+  delete event_id;
+  delete particule_id;
+  delete subevent;
+  delete barcode;
+  delete N_SP;
+  delete pdgID;
+  delete eta;
+  delete phi;
+  delete pT;
+  delete v_x;
+  delete v_y;
+  delete v_z;
+  delete cut_z0;
+  delete cut_dphi,
+  delete cut_phiSlope;
+  delete cut_deta;
+  delete cut_diff_dzdr;
+  delete cut_diff_dxdy;
+}
+
+
+//---------------------------------------------------
+particule& particule::operator = (const particule& p)
+//---------------------------------------------------
+{
+  // do not reallocate memory for *this pointers since operator = of class vector does the job
+  *event_id = *p.event_id;
+  *particule_id = *p.particule_id;
+  *subevent = *p.subevent;
+  *barcode = *p.barcode;
+  *N_SP = *p.N_SP;
+  *pdgID = *p.pdgID;
+  *eta = *p.eta;
+  *phi = *p.phi;
+  *pT = *p.pT;
+  *v_x = *p.v_x;
+  *v_y = *p.v_y;
+  *v_z = *p.v_z;
+  *cut_z0 = *p.cut_z0;
+  *cut_dphi = *p.cut_dphi;
+  *cut_phiSlope = *p.cut_phiSlope;
+  *cut_deta = *p.cut_deta;
+  *cut_diff_dzdr = *p.cut_diff_dzdr;
+  *cut_diff_dxdy = *p.cut_diff_dxdy;
+
+  return *this;
+}
+
+
+//------------------------------------------------------------
+void particule::set_branch_address (TTree* treeModuleTriplets)
+//------------------------------------------------------------
+{
+  treeModuleTriplets -> SetBranchAddress ("event_id", &event_id);
+  treeModuleTriplets -> SetBranchAddress ("particle_id", (&particule_id));
+  treeModuleTriplets -> SetBranchAddress ("subevent", &subevent);
+  treeModuleTriplets -> SetBranchAddress ("barcode", &barcode);
+  treeModuleTriplets -> SetBranchAddress ("N_SP", &N_SP);
+  treeModuleTriplets -> SetBranchAddress ("pdgID", &pdgID);
+  treeModuleTriplets -> SetBranchAddress ("eta", &eta);
+  treeModuleTriplets -> SetBranchAddress ("phi", &phi);
+  treeModuleTriplets -> SetBranchAddress ("pT", &pT);
+  treeModuleTriplets -> SetBranchAddress ("v_x", &v_x);
+  treeModuleTriplets -> SetBranchAddress ("v_y", &v_y);
+  treeModuleTriplets -> SetBranchAddress ("v_z", &v_z);
+  treeModuleTriplets -> SetBranchAddress ("cut_z0", &cut_z0);
+  treeModuleTriplets -> SetBranchAddress ("cut_dphi", &cut_dphi);
+  treeModuleTriplets -> SetBranchAddress ("cut_phiSlope", &cut_phiSlope);
+  treeModuleTriplets -> SetBranchAddress ("cut_deta", &cut_deta);
+  treeModuleTriplets -> SetBranchAddress ("cut_diff_dzdr", &cut_diff_dzdr);
+  treeModuleTriplets -> SetBranchAddress ("cut_diff_dxdy", &cut_diff_dxdy);
+}
+
+
+//---------------------------------------------------
+ostream& operator << (ostream& s, const particule& p)
+//---------------------------------------------------
+{
+  s << "event ID = ";
+  for (int i=0; i<(*p.event_id).size(); i++)
+    s << (*p.event_id)[i] << " ";
+  cout << endl;
+
+/*
+  s << "particle ID = " << p.particule_id[0] << endl;
+  s << "subevent = " << p.subevent[1] << endl;
+  s << "barcode = " << p.barcode[1] << endl;; 
+/*
+    vector<int> N_SP; //on different modules, e.g split SPs = 1
+    vector<int> pdgID;
+    vector<float> eta;
+    vector<float> phi;
+    vector<float> pT;
+    vector<float> v_x;
+    vector<float> v_y;
+    vector<float> v_z;
+
+    vector<pair<double,double>> cut_z0; //two entries per index: 12 and 23
+    vector<pair<double,double>> cut_dphi;
+    vector<pair<double,double>> cut_phiSlope;
+    vector<pair<double,double>> cut_deta;
+
+    vector<double> cut_diff_dzdr;
+    vector<double> cut_diff_dxdy;
+*/
+
+  return s;
+}

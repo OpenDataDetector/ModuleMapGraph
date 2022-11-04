@@ -81,6 +81,79 @@ particule& particule::operator = (const particule& p)
 }
 
 
+//---------------------------------------------------------
+bool operator == (const particule& p1, const particule& p2)
+//---------------------------------------------------------
+{
+  bool test = true;
+
+  test *= ((*p1.event_id) == (*p2.event_id));
+  if (test) test *= ((*p1.particule_id) == (*p2.particule_id));
+  if (test) test *= ((*p1.subevent) == (*p2.subevent));
+  if (test) test *= ((*p1.barcode) == (*p2.barcode));
+  if (test) test *= ((*p1.N_SP) == (*p2.N_SP));
+  if (test) test *= ((*p1.pdgID) == (*p2.pdgID));
+  if (test) test *= ((*p1.eta) == (*p2.eta));
+  if (test) test *= ((*p1.phi) == (*p2.phi));
+  if (test) test *= ((*p1.pT) == (*p2.pT));
+  if (test) test *= ((*p1.v_x) == (*p2.v_x));
+  if (test) test *= ((*p1.v_y) == (*p2.v_y));
+  if (test) test *= ((*p1.v_z) == (*p2.v_z));
+  if (test) test *= ((*p1.cut_z0) == (*p2.cut_z0));
+  if (test) test *= ((*p1.cut_dphi) == (*p2.cut_dphi));
+  if (test) test *= ((*p1.cut_phiSlope) == (*p2.cut_phiSlope));
+  if (test) test *= ((*p1.cut_deta) == (*p2.cut_deta));
+  if (test) test *= ((*p1.cut_diff_dzdr) == (*p2.cut_diff_dzdr));
+  if (test) test *= ((*p1.cut_diff_dxdy) == (*p2.cut_diff_dxdy));
+
+  return test;
+}
+
+
+//---------------------------------------------------------
+bool operator != (const particule& p1, const particule& p2)
+//---------------------------------------------------------
+{
+  return !(p1 == p2);
+}
+
+
+//---------------------------------------------------
+ostream& operator << (ostream& s, const particule& p)
+//---------------------------------------------------
+{
+  s << "event ID = ";
+  for (int i=0; i<(*p.event_id).size(); i++)
+    s << (*p.event_id)[i] << " ";
+  cout << endl;
+
+/*
+  s << "particle ID = " << p.particule_id[0] << endl;
+  s << "subevent = " << p.subevent[1] << endl;
+  s << "barcode = " << p.barcode[1] << endl;; 
+/*
+    vector<int> N_SP; //on different modules, e.g split SPs = 1
+    vector<int> pdgID;
+    vector<float> eta;
+    vector<float> phi;
+    vector<float> pT;
+    vector<float> v_x;
+    vector<float> v_y;
+    vector<float> v_z;
+
+    vector<pair<double,double>> cut_z0; //two entries per index: 12 and 23
+    vector<pair<double,double>> cut_dphi;
+    vector<pair<double,double>> cut_phiSlope;
+    vector<pair<double,double>> cut_deta;
+
+    vector<double> cut_diff_dzdr;
+    vector<double> cut_diff_dxdy;
+*/
+
+  return s;
+}
+
+
 //------------------------------------------------
 void particule::branch (TTree* treeModuleTriplets)
 //------------------------------------------------
@@ -128,40 +201,4 @@ void particule::set_branch_address (TTree* treeModuleTriplets)
   treeModuleTriplets -> SetBranchAddress ("cut_deta", &cut_deta);
   treeModuleTriplets -> SetBranchAddress ("cut_diff_dzdr", &cut_diff_dzdr);
   treeModuleTriplets -> SetBranchAddress ("cut_diff_dxdy", &cut_diff_dxdy);
-}
-
-
-//---------------------------------------------------
-ostream& operator << (ostream& s, const particule& p)
-//---------------------------------------------------
-{
-  s << "event ID = ";
-  for (int i=0; i<(*p.event_id).size(); i++)
-    s << (*p.event_id)[i] << " ";
-  cout << endl;
-
-/*
-  s << "particle ID = " << p.particule_id[0] << endl;
-  s << "subevent = " << p.subevent[1] << endl;
-  s << "barcode = " << p.barcode[1] << endl;; 
-/*
-    vector<int> N_SP; //on different modules, e.g split SPs = 1
-    vector<int> pdgID;
-    vector<float> eta;
-    vector<float> phi;
-    vector<float> pT;
-    vector<float> v_x;
-    vector<float> v_y;
-    vector<float> v_z;
-
-    vector<pair<double,double>> cut_z0; //two entries per index: 12 and 23
-    vector<pair<double,double>> cut_dphi;
-    vector<pair<double,double>> cut_phiSlope;
-    vector<pair<double,double>> cut_deta;
-
-    vector<double> cut_diff_dzdr;
-    vector<double> cut_diff_dxdy;
-*/
-
-  return s;
 }

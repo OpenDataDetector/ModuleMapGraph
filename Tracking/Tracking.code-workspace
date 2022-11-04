@@ -73,6 +73,10 @@
 			"typeinfo": "cpp",
 			"variant": "cpp",
 			"algorithm": "cpp"
-		}
+		},
+		"workbench.editor.closeOnFileDelete": false,
+		"debug.saveBeforeStart": "none",
+		"testing.saveBeforeTest": true,
+		"cmake.saveBeforeBuild": false
 	}
 }

@@ -44,13 +44,16 @@ class particule
     ~particule ();
 
     particule& operator = (const particule&);
-
-    void branch (TTree*);
-    void set_branch_address (TTree*);
+    friend bool operator == (const particule&, const particule&);
+    friend bool operator != (const particule&, const particule&);
 
     // overload for iostream
     friend ostream& operator << (ostream&, const particule&);
 //    friend istream& operator >> (istream&, const particule&);
+
+    void branch (TTree*);
+    void set_branch_address (TTree*);
+
 
 //    struct_ModuleTriplet_particlesInfo(): event_id{},
 //    particle_id{}, subevent{},

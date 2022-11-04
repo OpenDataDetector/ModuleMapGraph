@@ -3,10 +3,29 @@
 #endif
 
 
+//-------------------------------------------------------------------------------
+bool operator == (const module_map_triplet& mmt1, const module_map_triplet& mmt2)
+//-------------------------------------------------------------------------------
+{
+  return (mmt1.m_ModMap == mmt2.m_ModMap);
+}
+
+
+//-------------------------------------------------------------------------------
+bool operator != (const module_map_triplet& mmt1, const module_map_triplet& mmt2)
+//-------------------------------------------------------------------------------
+{
+  return !(mmt1.m_ModMap == mmt2.m_ModMap);
+}
+
+
 //----------------------------------------------------
 void module_map_triplet::save_TTree (string MM_output)
 //----------------------------------------------------
 {
+  clock_t start, end;
+  start = clock();
+
   int long module1, module2, module3;
   module1 = module2 = module3 = 0;
   module_triplet ModuleTriplet;
@@ -22,8 +41,31 @@ void module_map_triplet::save_TTree (string MM_output)
   treeModuleTriplets -> Branch ("Module2", &module2, "Module2/l");
   treeModuleTriplets -> Branch ("Module3", &module3, "Module3/l");
 
-//  ModuleTriplet.branch (treeModuleTriplets);
+  ModuleTriplet.branch (treeModuleTriplets);
 
+  //Save module per module connection in the MM (because of the 1GB limit per buffer in ROOT)
+  //    int c = 0;
+  int size = m_ModMap.size();
+  int count = 0;
+
+  for (pair <const vector<int long>, module_triplet >  &MMentry : m_ModMap)
+    { module1 = MMentry.first[0]; //mmentry.first[0];
+      module2 = MMentry.first[1];
+      module3 = MMentry.first[2];
+
+      vector<int long> triplet = {module1, module2, module3};
+      ModuleTriplet = MMentry.second;
+
+      treeModuleTriplets->Fill();
+    }
+
+  RootFile -> cd ();
+  treeModuleTriplets -> Write ();
+  RootFile -> Close ();
+
+  end = clock ();
+  cout << "Module Map saved to disk" << endl;
+  cout<<"cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << endl;
 }
 
 
@@ -58,8 +100,10 @@ void module_map_triplet::read_TTree (string MM_input)
       vector<int long> triplet = {module1, module2, module3};
 
       m_ModMap[triplet] = ModuleTriplet;
-//      cout << m_ModMap[triplet];
+      if (!connection) cout << m_ModMap[triplet];
     }
+
+  RootFile -> Close ("R");
 
   end = clock();
   cout << "Module Map loaded in memory" << endl;

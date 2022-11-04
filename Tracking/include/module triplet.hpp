@@ -48,17 +48,15 @@ class module_triplet
     module_triplet ();
     ~module_triplet () {}
 
-    void branch (TTree*);
-    void set_branch_address (TTree*);
-
+    friend bool operator == (const module_triplet&, const module_triplet&);
+    friend bool operator != (const module_triplet&, const module_triplet&);
     // overload for iostream
     friend ostream& operator << (ostream&, const module_triplet&);
 //    friend istream& operator >> (istream&, const module_triplet&);
 
-    inline unsigned int* occurence_addr () {return &occurence;}
-    inline double* z0_max_12_addr () {return &z0_max_12;}
-    inline double* z0_min_12_addr () {return &z0_min_12;}
-    inline double* dphi_max_12_addr () {return &dphi_max_12;}
+    void branch (TTree*);
+    void set_branch_address (TTree*);
+
  /*
     double dphi_min_12;
     double phi_Slope_max_12;

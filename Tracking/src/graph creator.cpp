@@ -26,6 +26,9 @@ graph_creator::graph_creator ( boost::program_options::variables_map& po_vm)
   m_modMap.read_TTree (module_map_dir.c_str());
   string module_map_dir_output = "/sps/l2it/collard/MMTriplet_3hits_ptCut300MeV_events_0kto1_woutOverlapSP_particleInfo.out.root";
   m_modMap.save_TTree (module_map_dir_output);
+  module_map_triplet m_modMap2;
+  m_modMap2.read_TTree (module_map_dir_output);
+  if (m_modMap == m_modMap2) cout << "OK !!!!! YUPI" << endl;
 }
 
 /*

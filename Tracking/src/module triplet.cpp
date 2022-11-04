@@ -30,6 +30,67 @@ module_triplet::module_triplet ()
 }
 
 
+//---------------------------------------------------------------------
+bool operator == (const module_triplet& mt1, const module_triplet& mt2)
+//---------------------------------------------------------------------
+{
+  bool test = (mt1.occurence == mt2.occurence);
+
+  test *= (mt1.z0_max_12 == mt2.z0_max_12)  &&  (mt1.z0_min_12 == mt2.z0_min_12)  &&  (mt1.dphi_max_12 == mt2.dphi_max_12)  &&  (mt1.dphi_min_12 == mt2.dphi_min_12)  &&
+          (mt1.phi_Slope_max_12 == mt2.phi_Slope_max_12)  &&  (mt1.phi_Slope_min_12 == mt2.phi_Slope_min_12)  &&  (mt1.deta_max_12 == mt2.deta_max_12)  &&  (mt1.deta_min_12 == mt2.deta_min_12);
+
+  test *= (mt1.z0_max_23 == mt2.z0_max_23)  &&  (mt1.z0_min_23 == mt2.z0_min_23)  &&  (mt1.dphi_max_23 == mt2.dphi_max_23)  &&  (mt1.dphi_min_23 == mt2.dphi_min_23)  &&
+          (mt1.phi_Slope_max_23 == mt2.phi_Slope_max_23)  &&  (mt1.phi_Slope_min_23 == mt2.phi_Slope_min_23)  &&  (mt1.deta_max_23 == mt2.deta_max_23)  &&  (mt1.deta_min_23 == mt2.deta_min_23);
+
+  test *= (mt1.diff_dzdr_max == mt2.diff_dzdr_max)  &&  (mt1.diff_dzdr_min == mt2.diff_dzdr_min)  &&  (mt1.diff_dydx_max == mt2.diff_dydx_max)  &&  (mt1.diff_dydx_min == mt2.diff_dydx_min);
+
+  if (test)
+    test *= (mt1.ModuleTriplet_particlesInfo == mt2.ModuleTriplet_particlesInfo);
+
+  return test;
+}
+
+
+//---------------------------------------------------------------------
+bool operator != (const module_triplet& mt1, const module_triplet& mt2)
+//---------------------------------------------------------------------
+{
+  return !(mt1 == mt2);
+}
+
+
+//---------------------------------------------------------
+ostream& operator << (ostream& s, const module_triplet& mt)
+//---------------------------------------------------------
+{
+  s << "occurence # " << mt.occurence << endl;
+  s << "z0 max 12 = " << mt.z0_max_12 << endl;
+  s << "z0 min 12 = " << mt.z0_min_12 << endl;
+  s << "d_phi max 12 = " << mt.dphi_max_12 << endl;
+  s << "d_phi min 12 = " << mt.dphi_min_12 << endl;
+  s << "phi slope max 12 = " << mt.phi_Slope_max_12 << endl;
+  s << "phi slope min 12 = " << mt.phi_Slope_min_12 << endl;
+  s << "delta max 12 = " << mt.deta_max_12 << endl;
+  s << "delta min 12 = " << mt.deta_min_12 << endl;
+  s << "z0 max 23 = " << mt.z0_max_23 << endl;
+  s << "z0 min 23 = " << mt.z0_min_23 << endl;
+  s << "d_phi max 23 = " << mt.dphi_max_23 << endl;
+  s << "d_phi min 23 = " << mt.dphi_min_23 << endl;
+  s << "phi slope max 23 = " << mt.phi_Slope_max_23 << endl;
+  s << "phi slope min 23 = " << mt.phi_Slope_min_23 << endl;
+  s << "delta max 23 = " << mt.deta_max_23 << endl;
+  s << "delta min 23 = " << mt.deta_min_23 << endl;
+  s << "diff dz dr max = " << mt.diff_dzdr_max << endl;
+  s << "diff dz dr min = " << mt.diff_dzdr_min << endl;
+  s << "diff dy dx max = " << mt.diff_dydx_max << endl;
+  s << "diff dy dx max = " << mt.diff_dydx_min << endl;
+
+  s << mt.ModuleTriplet_particlesInfo;
+
+  return s;
+}
+
+
 //-----------------------------------------------------
 void module_triplet::branch (TTree* treeModuleTriplets)
 //-----------------------------------------------------
@@ -87,36 +148,4 @@ void module_triplet::set_branch_address (TTree* treeModuleTriplets)
   treeModuleTriplets -> SetBranchAddress ("diff_dydx_min", &diff_dydx_min);
 
   ModuleTriplet_particlesInfo.set_branch_address (treeModuleTriplets);
-}
-
-
-//---------------------------------------------------------
-ostream& operator << (ostream& s, const module_triplet& mt)
-//---------------------------------------------------------
-{
-  s << "occurence # " << mt.occurence << endl;
-  s << "z0 max 12 = " << mt.z0_max_12 << endl;
-  s << "z0 min 12 = " << mt.z0_min_12 << endl;
-  s << "d_phi max 12 = " << mt.dphi_max_12 << endl;
-  s << "d_phi min 12 = " << mt.dphi_min_12 << endl;
-  s << "phi slope max 12 = " << mt.phi_Slope_max_12 << endl;
-  s << "phi slope min 12 = " << mt.phi_Slope_min_12 << endl;
-  s << "delta max 12 = " << mt.deta_max_12 << endl;
-  s << "delta min 12 = " << mt.deta_min_12 << endl;
-  s << "z0 max 23 = " << mt.z0_max_23 << endl;
-  s << "z0 min 23 = " << mt.z0_min_23 << endl;
-  s << "d_phi max 23 = " << mt.dphi_max_23 << endl;
-  s << "d_phi min 23 = " << mt.dphi_min_23 << endl;
-  s << "phi slope max 23 = " << mt.phi_Slope_max_23 << endl;
-  s << "phi slope min 23 = " << mt.phi_Slope_min_23 << endl;
-  s << "delta max 23 = " << mt.deta_max_23 << endl;
-  s << "delta min 23 = " << mt.deta_min_23 << endl;
-  s << "diff dz dr max = " << mt.diff_dzdr_max << endl;
-  s << "diff dz dr min = " << mt.diff_dzdr_min << endl;
-  s << "diff dy dx max = " << mt.diff_dydx_max << endl;
-  s << "diff dy dx max = " << mt.diff_dydx_min << endl;
-
-  s << mt.ModuleTriplet_particlesInfo;
-
-  return s;
 }

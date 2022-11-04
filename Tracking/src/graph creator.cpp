@@ -23,12 +23,16 @@ graph_creator::graph_creator ( boost::program_options::variables_map& po_vm)
   eta_cut1 = po_vm["cut1-eta"].as<float> ();
   eta_cut2 = po_vm["cut2-eta"].as<float> ();
 
+  if (module_map_dir.empty()) throw invalid_argument ("Missing Module Map");
+
   m_modMap.read_TTree (module_map_dir.c_str());
   string module_map_dir_output = "/sps/l2it/collard/MMTriplet_3hits_ptCut300MeV_events_0kto1_woutOverlapSP_particleInfo.out.root";
   m_modMap.save_TTree (module_map_dir_output);
   module_map_triplet m_modMap2;
   m_modMap2.read_TTree (module_map_dir_output);
   if (m_modMap == m_modMap2) cout << "OK !!!!! YUPI" << endl;
+
+  if (!m_modMap) throw runtime_error ("Cannot retrieve ModuleMap from " + module_map_dir);
 }
 
 /*

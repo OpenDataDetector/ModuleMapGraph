@@ -79,6 +79,7 @@ ProcessCode GraphCreatorWriterModuleTriplet::write(const AlgorithmContext& ctx)
 
   start_main = start = clock();
 
+  exit(0);
   using HitsContainer = std::multimap<int long, CsvHitReader_athenaDataCsv_graphCreation::Hitinformation>;
   const HitsContainer inputHits = ctx.eventStore.get<HitsContainer> ("hits");
   using PartHitsContainer = multimap<int long, vector<CsvHitReader_athenaDataCsv_graphCreation::Hitinformation>>;

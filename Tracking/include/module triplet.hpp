@@ -15,7 +15,9 @@
 
 using namespace std;
 
+//==================
 class module_triplet
+//==================
 {
   private:
     unsigned int occurence;

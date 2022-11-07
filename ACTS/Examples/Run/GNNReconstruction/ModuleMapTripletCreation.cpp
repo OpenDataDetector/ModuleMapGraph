@@ -34,7 +34,7 @@ int main(int argc, char* argv[]) {
 
  // boost::program_options::options_description desc = Options::makeDefaultOptions();
  // Options::addSequencerOptions(desc);
- exit(0);
+
   boost::program_options::options_description desc;
   common_options my_common_options (desc);
   my_common_options.add_sequencer_options (desc);

@@ -32,7 +32,7 @@ graph_creator::graph_creator ( boost::program_options::variables_map& po_vm)
   m_modMap2.read_TTree (module_map_dir_output);
   if (m_modMap == m_modMap2) cout << "OK !!!!! YUPI" << endl;
 
-  if (!m_modMap) throw runtime_error ("Cannot retrieve ModuleMap from " + module_map_dir);
+//  if (!m_modMap) throw runtime_error ("Cannot retrieve ModuleMap from " + module_map_dir);
 }
 
 /*

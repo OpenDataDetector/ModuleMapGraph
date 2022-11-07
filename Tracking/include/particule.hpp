@@ -15,7 +15,9 @@
 
 using namespace std;
 
+//=============
 class particule
+//=============
 {
   private:
     vector<int>* event_id;

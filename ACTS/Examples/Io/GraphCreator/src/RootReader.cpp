@@ -17,7 +17,6 @@
 //Function to deal with event id pool
 std::pair<size_t, size_t> ActsExamples::RootReader::determineEventFilesRange(const std::string& dir, const std::string& name){
 
-
     using boost::filesystem::current_path;
     using boost::filesystem::directory_iterator;
     using boost::filesystem::path;

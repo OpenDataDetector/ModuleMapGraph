@@ -47,6 +47,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include/)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../simula+/)
 
 # removes leading or trailing whitespace
 #string (STRIP ${SOURCE_FILES} SOURCE_FILES)
@@ -56,11 +57,15 @@ add_executable (tracking.exe main.cpp)
 
 add_library(
 GraphCreator SHARED
+include/hit.hpp
+#include/event.hpp
 include/particule.hpp
 include/module\ triplet.hpp
 include/common\ options.hpp
 include/module\ map\ triplet.hpp
 include/graph\ creator.hpp
+src/hit.cpp
+#src/event.hpp
 src/particule.cpp
 src/module\ triplet.cpp
 src/common\ options.cpp
@@ -68,8 +73,13 @@ src/graph\ creator.cpp
 src/module\ map\ triplet.cpp
 )
 
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../simula+ Simula+)
+
 target_compile_features (GraphCreator INTERFACE cxx_std_17)
-target_link_libraries(tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+# target_compile_features (MOL++ INTERFACE cxx_std_17)
+set_target_properties(STL++ PROPERTIES LINKER_LANGUAGE CXX)
+set_target_properties(MOL++ PROPERTIES LINKER_LANGUAGE CXX)
+target_link_libraries(tracking.exe GraphCreator STL++ MOL++ ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 
 # ==================
 # Module Map Library 

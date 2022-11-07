@@ -24,7 +24,7 @@ ActsExamples::CsvHitReader_athenaDataCsv_graphCreation::CsvHitReader_athenaDataC
     Acts::Logging::Level lvl)
     : m_cfg(cfg),
       // TODO check that all files (hits,cells,truth) exists
-      m_eventsRange(determineEventFilesRange(cfg.inputDir, "truth.csv")),
+      m_eventsRange (determineEventFilesRange(cfg.inputDir, "truth.csv")),
       m_logger(Acts::getDefaultLogger("CsvHitReader_athenaDataCsv_graphCreation", lvl)) {
 }
 

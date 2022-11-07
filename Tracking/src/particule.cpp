@@ -124,7 +124,7 @@ ostream& operator << (ostream& s, const particule& p)
 {
   s << "event ID = ";
   for (int i=0; i<(*p.event_id).size(); i++)
-    s << (*p.event_id)[i] << " ";
+    s << (*p.particule_id)[i] << " ";
   cout << endl;
 
 /*

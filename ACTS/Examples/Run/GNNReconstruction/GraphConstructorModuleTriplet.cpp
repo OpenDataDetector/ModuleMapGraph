@@ -60,9 +60,11 @@ int main (int argc, char* argv[])
 
   // Read hits collection
   ActsExamples::CsvHitReader_athenaDataCsv_graphCreation::Config hitReader = Options::readCsvHitReaderConfig_athenaDataCsv_graphCreation (vm);
+  cout << "csv athena input dir = " << hitReader.inputDir << endl;
   hitReader.outputgeoHits = "hits";
   hitReader.outputPIDHits = "Particles_hits";
   sequencer.addReader (std::make_shared<CsvHitReader_athenaDataCsv_graphCreation> (hitReader, logLevel));
+  exit(0);
 
 
     //GraphCreator

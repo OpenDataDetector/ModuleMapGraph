@@ -27,7 +27,9 @@
 
 using namespace std;
 
+//=======================================
 class module_map_triplet : public TObject
+//=======================================
 {
   private:
     map <vector<int long>, module_triplet > m_ModMap;

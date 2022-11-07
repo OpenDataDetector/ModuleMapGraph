@@ -18,6 +18,9 @@
 #include "graph creator.hpp"
 #endif
 
+#ifndef __hit_hpp
+#include "hit.hpp"
+#endif
 
 using namespace std;
 using namespace boost::program_options;
@@ -52,6 +55,9 @@ int main (int argc, char* argv[])
   if (vm.empty()) return EXIT_FAILURE;
 
   graph_creator my_graph (vm);
+  
+  hit hit_pt;
+  hit_pt.read_csv ("events/event000000421-hits.csv");
 
 
 

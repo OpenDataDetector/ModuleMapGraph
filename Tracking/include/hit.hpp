@@ -1,0 +1,89 @@
+#ifndef __hits_hpp
+#define __hits_hpp
+
+#ifndef __iostream
+#include <iostream>
+#endif
+
+#ifndef __fstream
+#include <fstream>
+#endif
+
+#ifndef __sstream
+#include <sstream>
+#endif
+
+#ifndef __iterator
+#include <iterator>
+#endif
+
+#ifndef __stdlib_h
+#include <stdlib.h>
+#endif
+
+#ifndef __assert_h
+#include <assert.h>
+#endif
+
+#ifndef __vector
+#include <vector>
+#endif
+
+#ifndef __tools_hpp
+#include "tools.hpp"
+#endif
+
+#ifndef __vectors_hpp
+#include "MOL++/vectors.hpp"
+#endif
+
+using namespace std;
+
+//=======
+class hit
+//=======
+{
+  private:
+  /*
+    uint64_t hit_id;
+    float x, y, z;
+    cluster_index_1, cluster_index_2;
+    particle_id;
+    particle_id_1, particle_id_2;
+    string hardware;
+    cluster_x_1, cluster_y1, cluster_z1;
+    int barrel_or_endcap;
+    layer_disk;
+    eta_module, phi_module;
+    eta_angle_1, phi_angle_1;
+    norm_x, norm_y, norm_z1;
+    
+    cluster_x_2, cluster_y_2, cluster_z2;
+    eta_angle_2, phi_angle_2;
+    norm_z2;
+
+    ID;
+*/
+//////////////////////
+    float vx, vy, vz;
+    float x_v, y_v, z_v;
+    int long particle_id;
+    float pt_particle;
+    float eta_particle;
+    float vx_particle;
+    float vy_particle;
+    int long athena_moduleId;
+    int index;
+    int long barcode;
+    int subevent;
+    int particle_pdgId;
+
+  public :
+    hit () {}
+    ~hit () {}
+
+    void read_csv (string);
+    void read_csv (ifstream&);
+};
+
+#endif

@@ -54,11 +54,28 @@ int main (int argc, char* argv[])
   boost::program_options::variables_map vm = my_common_options.parse (desc, argc, argv);
   if (vm.empty()) return EXIT_FAILURE;
 
-  graph_creator my_graph (vm);
+  // graph_creator my_graph (vm);
   
   hit hit_pt;
   hit_pt.read_csv ("events/event000000421-hits.csv");
 
+  cout << "starting read file" << endl;
+  clock_t start_csv, end_csv;
+  start_csv = clock();
+  particles part;
+  part.read_csv ("events/event000000421-particles.csv");
+  end_csv = clock();
+  cout<<"csv cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << endl;
+  cout << "end read file" << endl;
+
+  part.save_TTree ("events/event000000421-particles.root");
+
+  clock_t start_root, end_root;
+  start_root = clock();
+  particles p2;
+  p2.read_TTree ("events/event000000421-particles.root");
+  end_root = clock();
+  cout<<"root cpu time : " << (long double)(end_root-start_root)/CLOCKS_PER_SEC << endl;
 
 
 // ACTS

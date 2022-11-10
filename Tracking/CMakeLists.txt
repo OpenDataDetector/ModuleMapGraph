@@ -59,14 +59,16 @@ add_library(
 GraphCreator SHARED
 include/hit.hpp
 #include/event.hpp
-include/particule.hpp
+include/particle.hpp
+include/particles.hpp
 include/module\ triplet.hpp
 include/common\ options.hpp
 include/module\ map\ triplet.hpp
 include/graph\ creator.hpp
 src/hit.cpp
 #src/event.hpp
-src/particule.cpp
+src/particle.cpp
+src/particles.cpp
 src/module\ triplet.cpp
 src/common\ options.cpp
 src/graph\ creator.cpp

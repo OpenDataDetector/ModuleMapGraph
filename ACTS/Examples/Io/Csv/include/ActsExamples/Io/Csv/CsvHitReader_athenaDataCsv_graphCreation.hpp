@@ -12,6 +12,8 @@
 #include "Acts/Utilities/Logger.hpp"
 #include "ActsExamples/Framework/IReader.hpp"
 
+#include <iostream>
+
 #include <memory>
 #include <string>
 #include <unordered_map>

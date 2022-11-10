@@ -56,12 +56,13 @@ void module_map_triplet::save_TTree (string MM_output)
       vector<int long> triplet = {module1, module2, module3};
       ModuleTriplet = MMentry.second;
 
-      treeModuleTriplets->Fill();
+      treeModuleTriplets -> Fill();
     }
 
   RootFile -> cd ();
   treeModuleTriplets -> Write ();
-  RootFile -> Close ();
+  //  delete treeModuleTriplets;
+  RootFile -> Close (); // also deletes TTree if not already deleted
 
   end = clock ();
   cout << "Module Map saved to disk" << endl;
@@ -76,7 +77,7 @@ void module_map_triplet::read_TTree (string MM_input)
   clock_t start, end;
   start = clock();
 
-  ULong64_t module1, module2, module3;
+  long int module1, module2, module3;
   module_triplet ModuleTriplet;
 
   cout << "Read the Module Map in " << MM_input << endl;
@@ -91,9 +92,10 @@ void module_map_triplet::read_TTree (string MM_input)
   treeModuleTriplets -> SetBranchAddress ("Module3", &module3);
   ModuleTriplet.set_branch_address (treeModuleTriplets);
 
-  cout << "nb entries = " << treeModuleTriplets -> GetEntries() << endl;
+  int nb_entries = treeModuleTriplets -> GetEntries();
+  cout << "nb entries = " << nb_entries << endl;
 
-  for (int connection=0; connection < treeModuleTriplets -> GetEntries(); connection++)
+  for (int connection=0; connection < nb_entries; connection++)
 //  for (int connection=0; connection < 2; connection++) // for cout option
     {
       treeModuleTriplets -> GetEntry (connection);

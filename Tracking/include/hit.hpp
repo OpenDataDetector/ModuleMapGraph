@@ -44,20 +44,38 @@ class hit
 //=======
 {
   private:
-  /*
+
+ /*
+        float vx;
+        float vy;
+        float vz;
+        float x_v;
+        float y_v;
+        float z_v;
+        float pt_particle;
+        float eta_particle;
+        float vx_particle;
+        float vy_particle;
+        int long athena_moduleId;
+        int index;
+        int long barcode;
+        int subevent;
+        int particle_pdgId;
+*/
+/*
     uint64_t hit_id;
     float x, y, z;
-    cluster_index_1, cluster_index_2;
-    particle_id;
-    particle_id_1, particle_id_2;
+//    cluster_index_1, cluster_index_2;
+    long int particle_id;
+//    particle_id_1, particle_id_2;
     string hardware;
-    cluster_x_1, cluster_y1, cluster_z1;
+//    cluster_x_1, cluster_y1, cluster_z1;
     int barrel_or_endcap;
-    layer_disk;
-    eta_module, phi_module;
-    eta_angle_1, phi_angle_1;
-    norm_x, norm_y, norm_z1;
-    
+//    layer_disk;
+//    eta_module, phi_module;
+//    eta_angle_1, phi_angle_1;
+//    norm_x, norm_y, norm_z1;
+/*    
     cluster_x_2, cluster_y_2, cluster_z2;
     eta_angle_2, phi_angle_2;
     norm_z2;

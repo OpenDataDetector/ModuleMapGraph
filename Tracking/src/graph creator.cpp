@@ -33,6 +33,9 @@ graph_creator::graph_creator ( boost::program_options::variables_map& po_vm)
   if (m_modMap == m_modMap2) cout << "OK !!!!! YUPI" << endl;
 
 //  if (!m_modMap) throw runtime_error ("Cannot retrieve ModuleMap from " + module_map_dir);
+
+//using HitsContainer = multimap<long int, hit>;
+
 }
 
 /*

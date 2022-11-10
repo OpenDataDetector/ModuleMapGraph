@@ -9,8 +9,8 @@
 #include <TTree.h>
 #endif
 
-#ifndef __particule_hpp
-#include "particule.hpp"
+#ifndef __particles_hpp
+#include "particles.hpp"
 #endif
 
 using namespace std;
@@ -44,7 +44,7 @@ class module_triplet
     double diff_dydx_max;
     double diff_dydx_min;
 
-    particule ModuleTriplet_particlesInfo;
+    particles ModuleTriplet_particlesInfo;
 
   public:
     module_triplet ();

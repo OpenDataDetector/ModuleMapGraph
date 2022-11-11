@@ -77,6 +77,7 @@ int main (int argc, char* argv[])
   end_root = clock();
   cout<<"root cpu time : " << (long double)(end_root-start_root)/CLOCKS_PER_SEC << endl;
 
+  part.save_csv ("events/event000000421-particles.light.csv");
 
 // ACTS
   // Sequencer sequencer (Options::readSequencerConfig (vm));

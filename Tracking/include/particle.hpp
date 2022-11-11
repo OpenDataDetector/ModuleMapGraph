@@ -56,6 +56,7 @@ class particle
 
   public:
     particle () {}
+    particle (string);
     ~particle () {}
 
     // overload for iostream

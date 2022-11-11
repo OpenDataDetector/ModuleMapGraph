@@ -3,6 +3,35 @@
 #endif
 
 
+//-------------------------------------
+particle::particle (string csv_content)
+//-------------------------------------
+{
+  stringstream ss (csv_content);
+  vector<string> column_id;
+  string line;
+  char delim = ',';
+  for (;getline (ss, line, delim);)
+      column_id.push_back (line);
+
+  istringstream (column_id[0]) >> particle_id;
+  istringstream (column_id[1]) >> subevent;
+  istringstream (column_id[2]) >> barcode;
+  istringstream (column_id[3]) >> p_x;
+  istringstream (column_id[4]) >> p_y;
+  istringstream (column_id[5]) >> p_z;
+
+  vector<int> N_SP; //on different modules, e.g split SPs = 1
+  vector<float> phi;
+  istringstream (column_id[6]) >> pT;
+  istringstream (column_id[7]) >> eta;
+  istringstream (column_id[8]) >> v_x;
+  istringstream (column_id[9]) >> v_y;
+  istringstream (column_id[10]) >> v_z;
+  istringstream (column_id[14]) >> pdgID;
+}
+
+
 //--------------------------------------------------
 ostream& operator << (ostream& s, const particle& p)
 //--------------------------------------------------
@@ -109,29 +138,7 @@ bool particle::read_csv (ifstream& file)
   string content;
   file >> content;
   if (file.eof()) return true;
-
-  stringstream ss (content);
-  vector<string> column_id;
-  string line;
-  char delim = ',';
-  for (;getline (ss, line, delim);)
-      column_id.push_back (line);
-  
-  istringstream (column_id[0]) >> particle_id;
-  istringstream (column_id[1]) >> subevent;
-  istringstream (column_id[2]) >> barcode;
-  istringstream (column_id[3]) >> p_x;
-  istringstream (column_id[4]) >> p_y;
-  istringstream (column_id[5]) >> p_z;
-
-  vector<int> N_SP; //on different modules, e.g split SPs = 1
-  vector<float> phi;
-  istringstream (column_id[6]) >> pT;
-  istringstream (column_id[7]) >> eta;
-  istringstream (column_id[8]) >> v_x;
-  istringstream (column_id[9]) >> v_y;
-  istringstream (column_id[10]) >> v_z;
-  istringstream (column_id[14]) >> pdgID;
+  (*this) = particle (content);
 
   return false; // not the eof
 }

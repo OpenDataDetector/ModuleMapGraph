@@ -83,6 +83,7 @@ class particles
     void save_TTree (string);
     void read_TTree (string);
     void push_back (particle&);
+    void save_csv (string);
     void read_csv (string);
 
 

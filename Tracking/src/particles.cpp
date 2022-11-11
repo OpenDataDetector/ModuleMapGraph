@@ -241,8 +241,8 @@ void particles::read_TTree (string filename)
   TTree* treeEventParticles = (TTree*) RootFile -> Get ("TreeEventParticles");
   set_branch_address (treeEventParticles);
   int nb_entries = treeEventParticles -> GetEntries();
-
   treeEventParticles -> GetEntry(0);
+
   int last_subevent = (*subevent)[0];
   subevent_table.push_back (last_subevent);
   for (int i=0; i < (*subevent).size(); i++)
@@ -278,6 +278,38 @@ void particles::push_back (particle& p)
   (*v_x).push_back (p.v_x);
   (*v_y).push_back (p.v_y);
   (*v_z).push_back (p.v_z);
+
+/*
+  int last_subevent = (*subevent)[0];
+  subevent_table.push_back (last_subevent);
+  for (int i=0; i < (*subevent).size(); i++)
+    if ((*subevent)[i] != last_subevent)
+      { subevent_table.push_back (i);
+        last_subevent = (*subevent)[i];
+      }
+*/
+}
+
+
+//----------------------------------------
+void particles::save_csv (string filename)
+//----------------------------------------
+{
+  ostringstream ss;
+  ofstream file (filename);
+  if (file.fail()) throw invalid_argument ("Cannot open file " + filename);
+
+  int size = (*particle_id).size();
+  string content = "particle_id,subevent,barcode,pt,eta,vx,vy,vz,pdgId\n";
+  string delim = ",";
+  for (int i=0; i<size; i++)
+    { content += (*particle_id)[i] + delim + (*subevent)[i] + delim + (*barcode)[i] + delim + (*pT)[i] + delim + (*eta)[i] + delim;
+      content +=  (*v_x)[i] + delim + (*v_y)[i] + delim + (*v_z)[i] + delim + (*pdgID)[i] + delim;
+      content += "\n";
+    }
+
+  file << content;
+  file.close ();
 }
 
 
@@ -289,66 +321,30 @@ void particles::read_csv (string filename)
   ifstream file (filename);
   if (file.fail()) throw invalid_argument ("Cannot open file " + filename);
 
-  ss << file.rdbuf();
-  istringstream sstream (ss.str());
-  string record;
-
-  while (getline (sstream, record))
-    { istringstream line (record);
-//    (*event_id).push_back (record[0]);
-      (*particle_id).push_back (record[0]);
-      (*subevent).push_back (record[1]);
-      (*barcode).push_back (record[2]);
-//      (*p_x).push_back (record[3]);
-//      (*p_y).push_back (record[4]);
-//      (*p_z).push_back (record[5]);
-      (*pT).push_back (record[6]);
-      (*eta).push_back (record[7]);
-//      (*phi).push_back (record[6]; // missing in file
-      (*v_x).push_back (record[8]);
-      (*v_y).push_back (record[9]);
-      (*v_z).push_back (record[10]);
-//      (*N_SP).push_back (record[3]);
-      (*pdgID).push_back (record[14]);
-    }
-
-  file.close ();
-
-/*
-exit(0);
-  string file_info = "result.particles.txt";
-  ifstream file (filename.c_str(), ios::in);
-  assert (!file.fail());
-
+  // delete first line = comments
   string content;
   file >> content;
 
-  stringstream ss (content);
-  vector<string> column_id;
-  string line;
-  char delim = ',';
-  for (;getline (ss, line, delim);)
-      column_id.push_back (line);
+// block reading
+//  ss << file.rdbuf();
+//  file.close ();
+/*
+  istringstream sstream (ss.str());
+  string content;
+  getline (sstream, content);
+  cout << content << endl;
+  cout << "start reading data\n";
 
-  assert (column_id[0] == "particle_id");
-  assert (column_id[1] == "subevent");
-  assert (column_id[2] == "barcode");
-  assert (column_id[3] == "px");
-  assert (column_id[4] == "py");
-  assert (column_id[5] == "pz");
-  assert (column_id[6] == "pt");
-  assert (column_id[7] == "eta");
-  assert (column_id[8] == "vx");
-  assert (column_id[9] == "vy");
-  assert (column_id[10] == "vz");
-  assert (column_id[14] == "pdgId");
+  for (;getline (sstream, content);)
+    { particle p (content);
+      push_back (p);
+    }
+*/
 
   for (bool eof = false; !eof;)
     { particle part;
       eof = part.read_csv (file);
       if (!eof) push_back (part);
     }
-
-  file.close();
-  */
+  file.close ();
 }

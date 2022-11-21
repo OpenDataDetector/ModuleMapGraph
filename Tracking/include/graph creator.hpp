@@ -1,5 +1,10 @@
+#ifndef __cplusplus
+#error Must use C++ for the type vector
+#endif
+
 #ifndef __graph_creator_hpp
 #define __graph_creator_hpp
+
 
 #ifndef __string
 #include <string>
@@ -21,8 +26,8 @@
 #include <boost/program_options.hpp>
 #endif
 
-#ifndef __module_map_triplet_hpp
-#include "module map triplet.hpp"
+#ifndef __module_map_triplet
+#include <module map triplet>
 #endif
 
 //#include "Acts/Utilities/Logger.hpp"
@@ -36,39 +41,30 @@
 
 using namespace std;
 
-class graph_creator
+//====================================
+template <class T> class graph_creator
+//====================================
 {
   private:
     string input_dir, output_dir, module_map_dir;
     bool true_graph, save_graph;
-    float min_pt;
+    T min_pt;
     long unsigned int min_N_hits;
     bool phi_slice;
-    float phi_slice_cut1;
-    float phi_slice_cut2;
+    T phi_slice_cut1;
+    T phi_slice_cut2;
     bool eta_region;
-    float eta_cut1;
-    float eta_cut2;
+    T eta_cut1;
+    T eta_cut2;
 
     TFile* m_mmFile;
-    module_map_triplet m_modMap; // pointer ??????
+    module_map_triplet<T> m_modMap; // pointer ??????
 
 
   public:
-    graph_creator ( boost::program_options::variables_map&);
+    graph_creator (boost::program_options::variables_map&);
     ~graph_creator () {}
 };
 
-
-/// Read GraphCreation options to create the algorithm config.
-///
-/// @param variables The variables to read from
-/*
-ModuleMapCreatorWriter::Config readModuleMapWriterConfig(
-    const Variables& variables);
-
-GraphCreatorWriter::Config readGraphCreatorConfig(
-    const Variables& variables);
-*/
 
 #endif

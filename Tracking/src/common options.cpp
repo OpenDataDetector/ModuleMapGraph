@@ -28,7 +28,7 @@ common_options::common_options (boost::program_options::options_description& opt
 {
   opt.add_options() ("help,h", "Produce help message");
   opt.add_options() ("loglevel,l", value<size_t>()->default_value(2), "The output log level. Please set the wished number (0 = VERBOSE, 1 = "  "DEBUG, 2 = INFO, 3 = WARNING, 4 = ERROR, 5 = FATAL).");
-  opt.add_options() ("response-file", value<std::string>()->default_value(""), "Configuration file (response file) replacing command line options.");
+  opt.add_options() ("response-file", value<string>()->default_value(""), "Configuration file (response file) replacing command line options.");
 }
 
 
@@ -144,13 +144,14 @@ void common_options::add_material_options (boost::program_options::options_descr
 
 
 //---------------------------------------------------------------------------------------
+template <class T>
 void common_options::add_graph_options (boost::program_options::options_description& opt)
 //---------------------------------------------------------------------------------------
 {
   using boost::program_options::value;
 
   opt.add_options () ("input-graph", value<string>(), "Directory of the predicted graphs in graphML .txt format");
-  opt.add_options () ("min-pt-cut", value<float>()->default_value(0.), "Min cut on the generated particles");
+  opt.add_options () ("min-pt-cut", value<T>()->default_value(0.), "Min cut on the generated particles");
   opt.add_options () ("min-nhits", value<long unsigned int>()->default_value(2), "Min cut of number of hits of generated particles");
   opt.add_options () ("root-filename", value<string>(), "Name of the root file");
   opt.add_options () ("give-cut-values", value<bool>()->default_value("False"), "Give cuts values");
@@ -167,8 +168,8 @@ void common_options::add_graph_options (boost::program_options::options_descript
   opt.add_options () ("input-predictedTrack-dir", value<string>(), "Name of the directory containing the predicted tracks");
   opt.add_options () ("save-modlinks-tree", value<bool>()->default_value("False"), "Save module links TTree in Module Map ouput file");
   opt.add_options () ("phi-slice", value<bool>()->default_value("False"), "Create a slice in phi");
-  opt.add_options () ("cut1-phi-slice", value<float>()->default_value(0.), "Lower value of the phi cut");
-  opt.add_options () ("cut2-phi-slice", value<float>()->default_value(0.), "Upper value of the phi cut");
+  opt.add_options () ("cut1-phi-slice", value<T>()->default_value(0.), "Lower value of the phi cut");
+  opt.add_options () ("cut2-phi-slice", value<T>()->default_value(0.), "Upper value of the phi cut");
   opt.add_options () ("eta-region", value<bool>()->default_value("False"), "Create a reduced graph by appliying an eta cut");
   opt.add_options () ("cut1-eta", value<float>()->default_value(0.), "Lower value of the eta cut");
   opt.add_options () ("cut2-eta",value<float>()->default_value(0.), "Upper value of the eta cut");

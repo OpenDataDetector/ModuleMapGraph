@@ -43,7 +43,9 @@ enum class output_format : uint8_t {
   All = std::numeric_limits<uint8_t>::max()
 };
 
+//==================
 class common_options
+//==================
 {
   public:
     common_options (boost::program_options::options_description&);
@@ -67,7 +69,7 @@ class common_options
     void add_material_options (boost::program_options::options_description&);
 
     /// Add common graph-related options.
-    void add_graph_options (boost::program_options::options_description&);
+    template <class T> void add_graph_options (boost::program_options::options_description&);
 
     /// Parse options and return the resulting variables map.
     ///

@@ -46,7 +46,9 @@ set(CMAKE_CXX_STANDARD 17 CACHE STRING "C++ standard used for compiling")
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/headers/)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include/)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src/)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../simula+/)
 
 # removes leading or trailing whitespace
@@ -58,6 +60,7 @@ add_executable (tracking.exe main.cpp)
 add_library(
 GraphCreator SHARED
 include/hit.hpp
+include/hits.hpp
 #include/event.hpp
 include/particle.hpp
 include/particles.hpp
@@ -66,6 +69,7 @@ include/common\ options.hpp
 include/module\ map\ triplet.hpp
 include/graph\ creator.hpp
 src/hit.cpp
+src/hits.cpp
 #src/event.hpp
 src/particle.cpp
 src/particles.cpp
@@ -73,6 +77,14 @@ src/module\ triplet.cpp
 src/common\ options.cpp
 src/graph\ creator.cpp
 src/module\ map\ triplet.cpp
+headers/hit
+headers/hits
+headers/particle
+headers/particles
+headers/module\ triplet
+headers/graph\ creator
+headers/common\ options
+headers/module\ map\ triplet
 )
 
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../simula+ Simula+)

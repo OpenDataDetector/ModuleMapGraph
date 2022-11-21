@@ -1,5 +1,10 @@
+#ifndef __cplusplus
+#error Must use C++ for the type vector
+#endif
+
 #ifndef __graph_creation_options_hpp
 #define __graph_creation_options_hpp
+
 
 #ifndef __time_h
 #include <time.h>
@@ -21,25 +26,26 @@
 #include <TTree.h>
 #endif
 
-#ifndef __module_triplet_hpp
-#include "module triplet.hpp"
+#ifndef __module_triplet
+#include <module triplet>
 #endif
 
 using namespace std;
 
-//=======================================
-class module_map_triplet : public TObject
-//=======================================
+//==========================================================
+template <class T> class module_map_triplet : public TObject
+//==========================================================
 {
   private:
-    map <vector<int long>, module_triplet > m_ModMap;
+    map <vector<unsigned long long>, module_triplet<T> > m_ModMap;
 
   public:
     module_map_triplet () {}
     ~module_map_triplet () {}
 
-    friend bool operator == (const module_map_triplet&, const module_map_triplet&);
-    friend bool operator != (const module_map_triplet&, const module_map_triplet&);
+    bool operator ! () {return !m_ModMap.size();}
+    template <class Tf> friend bool operator == (const module_map_triplet<Tf>&, const module_map_triplet<Tf>&);
+    template <class Tf> friend bool operator != (const module_map_triplet<Tf>&, const module_map_triplet<Tf>&);
 
     void save_TTree (string);
     void read_TTree (string);

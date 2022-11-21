@@ -10,14 +10,14 @@
 #endif
 
 #ifndef __particles_hpp
-#include "particles.hpp"
+#include <particles> // "particles.hpp"
 #endif
 
 using namespace std;
 
-//==================
-class module_triplet
-//==================
+//=====================================
+template <class T> class module_triplet
+//=====================================
 {
   private:
     unsigned int occurence;
@@ -44,16 +44,16 @@ class module_triplet
     double diff_dydx_max;
     double diff_dydx_min;
 
-    particles ModuleTriplet_particlesInfo;
+    particles<T> ModuleTriplet_particlesInfo;
 
   public:
     module_triplet ();
     ~module_triplet () {}
 
-    friend bool operator == (const module_triplet&, const module_triplet&);
-    friend bool operator != (const module_triplet&, const module_triplet&);
+    template <class Tf> friend bool operator == (const module_triplet<Tf>&, const module_triplet<Tf>&);
+    template <class Tf> friend bool operator != (const module_triplet<Tf>&, const module_triplet<Tf>&);
     // overload for iostream
-    friend ostream& operator << (ostream&, const module_triplet&);
+    template <class Tf> friend ostream& operator << (ostream&, const module_triplet<Tf>&);
 //    friend istream& operator >> (istream&, const module_triplet&);
 
     void branch (TTree*);

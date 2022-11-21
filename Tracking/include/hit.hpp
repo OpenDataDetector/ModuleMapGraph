@@ -1,5 +1,10 @@
-#ifndef __hits_hpp
-#define __hits_hpp
+#ifndef __cplusplus
+#error Must use C++ for the type vector
+#endif
+
+#ifndef __hit_hpp
+#define __hit_hpp
+
 
 #ifndef __iostream
 #include <iostream>
@@ -33,15 +38,15 @@
 #include "tools.hpp"
 #endif
 
-#ifndef __vectors_hpp
-#include "MOL++/vectors.hpp"
-#endif
+//#ifndef __vectors_hpp
+//#include "MOL++/vectors.hpp"
+//#endif
 
 using namespace std;
 
-//=======
-class hit
-//=======
+//==========================
+template <class T> class hit
+//==========================
 {
   private:
 
@@ -83,13 +88,14 @@ class hit
     ID;
 */
 //////////////////////
-    float vx, vy, vz;
-    float x_v, y_v, z_v;
+    int hit_id;
+    T x, y, z;
+    T vx, vy, vz;
+    T x_v, y_v, z_v;
     int long particle_id;
-    float pt_particle;
-    float eta_particle;
-    float vx_particle;
-    float vy_particle;
+    T pt_particle;
+    T eta_particle;
+    T vx_particle, vy_particle;
     int long athena_moduleId;
     int index;
     int long barcode;
@@ -98,10 +104,11 @@ class hit
 
   public :
     hit () {}
+    hit (string);
     ~hit () {}
 
     void read_csv (string);
-    void read_csv (ifstream&);
+    bool read_csv (ifstream&);
 };
 
 #endif

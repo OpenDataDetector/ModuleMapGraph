@@ -10,20 +10,22 @@
 #include <boost/program_options.hpp>
 #endif
 
-#ifndef __common_options_hpp
-#include "common options.hpp"
+#ifndef __common_options
+#include <common options>
 #endif
 
-#ifndef __graph_creator_hpp
-#include "graph creator.hpp"
+#ifndef __graph_creator
+#include <graph creator>
 #endif
 
-#ifndef __hit_hpp
-#include "hit.hpp"
+#ifndef __hits
+#include <hits>
 #endif
 
 using namespace std;
 using namespace boost::program_options;
+
+#define type float
 
 //-------------------------------
 int main (int argc, char* argv[])
@@ -44,7 +46,7 @@ int main (int argc, char* argv[])
   my_common_options.add_input_options (desc);
   //  Options::addGraphCreationOptions (desc);
   my_common_options.add_output_options (desc, output_format::Root);
-  my_common_options.add_graph_options (desc);
+  my_common_options.add_graph_options<type> (desc);
 
 //  my_common_options.read_sequencer_config (vm)
 
@@ -54,25 +56,46 @@ int main (int argc, char* argv[])
   boost::program_options::variables_map vm = my_common_options.parse (desc, argc, argv);
   if (vm.empty()) return EXIT_FAILURE;
 
-  // graph_creator my_graph (vm);
-  
-  hit hit_pt;
-  hit_pt.read_csv ("events/event000000421-hits.csv");
+//  graph_creator<type> my_graph (vm);
 
-  cout << "starting read file" << endl;
   clock_t start_csv, end_csv;
   start_csv = clock();
-  particles part;
+  hits<type> hit_pt;
+  hit_pt.read_csv ("events/event000000421-hits.csv");
+  end_csv = clock();
+  cout<<"csv hits cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << endl;
+  cout << "end read file" << endl;
+
+  start_csv = clock();
+  hits<type> hit_pt2;
+  hit_pt2.read_csv_once ("events/event000000421-hits.csv");
+  end_csv = clock();
+  cout<<"csv hits once cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << endl;
+  cout << "end read file" << endl;
+
+  hit_pt.save_TTree ("events/event000000421-particles.root");
+
+
+  cout << "starting read file" << endl;
+  start_csv = clock();
+  particles<type> part;
   part.read_csv ("events/event000000421-particles.csv");
   end_csv = clock();
-  cout<<"csv cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << endl;
+  cout<<"csv particules cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << endl;
+  cout << "end read file" << endl;
+
+  start_csv = clock();
+  particles<type> part2;
+  part2.read_csv_once ("events/event000000421-particles.csv");
+  end_csv = clock();
+  cout<<"csv particules once cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << endl;
   cout << "end read file" << endl;
 
   part.save_TTree ("events/event000000421-particles.root");
 
   clock_t start_root, end_root;
   start_root = clock();
-  particles p2;
+  particles<float> p2;
   p2.read_TTree ("events/event000000421-particles.root");
   end_root = clock();
   cout<<"root cpu time : " << (long double)(end_root-start_root)/CLOCKS_PER_SEC << endl;

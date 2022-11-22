@@ -26,6 +26,10 @@
 #include <boost/program_options.hpp>
 #endif
 
+#ifndef __adjacency_list_hpp
+#include <boost/graph/adjacency_list.hpp>
+#endif
+
 #ifndef __module_map_triplet
 #include <module map triplet>
 #endif
@@ -38,6 +42,47 @@
 /// Add GraphCreation options.
 ///
 /// @param desc The options description to add options to
+
+// cf GraphCreationUtil.hpp
+
+// class vertex ?
+    struct VertexProperty {
+        float r;
+        float phi;
+        float z;
+        int hit_id;
+    };
+
+// clss edge ?
+    struct EdgeProperty { 
+        float dEta;
+        float dPhi;
+        float dr;
+        float dz;
+    };
+
+using graph = boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, VertexProperty, EdgeProperty>;
+    typedef boost::graph_traits<graph>::vertex_descriptor vertex;
+    typedef boost::graph_traits<graph>::edge_descriptor edge;
+
+    struct VertexPropertyTrue {
+        float r;
+        float phi;
+        float z;
+        int hit_id;
+        float pt_particle;
+        float eta;
+        //int index; //not set yet
+    };
+
+    struct EdgePropertyTrue { 
+        int is_segment_true;
+        float pt_particle;
+        int mask_edge;
+        int region;
+    };
+    using graph_true = boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, VertexPropertyTrue,EdgePropertyTrue>;
+    typedef boost::graph_traits<graph_true>::edge_descriptor edge_true; 
 
 using namespace std;
 

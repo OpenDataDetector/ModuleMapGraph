@@ -139,7 +139,7 @@ ostream& operator << (ostream& s, const particles<Tf>& p)
 //-------------------------------------------------------
 {
   s << "event ID = ";
-  for (int i=0; i<(*p.event_id).size(); i++)
+  for (int i=0; i<(*p.particle_id).size(); i++)
     s << (*p.particle_id)[i] << " ";
   cout << endl;
 
@@ -253,9 +253,11 @@ void particles<T>::read_TTree (string filename)
 
   TTree* treeEventParticles = (TTree*) RootFile -> Get ("TreeEventParticles");
   set_branch_address (treeEventParticles);
-  int nb_entries = treeEventParticles -> GetEntries();
+//  int nb_entries = treeEventParticles -> GetEntries();
   treeEventParticles -> GetEntry(0);
+  RootFile -> Close ();
 
+  // build subevent table (events are ordered by increasing order of subevent value - stores in this table the coefficient of first new subevent)
   int last_subevent = (*subevent)[0];
   subevent_table.push_back (last_subevent);
   for (int i=0; i < (*subevent).size(); i++)

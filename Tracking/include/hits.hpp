@@ -70,23 +70,20 @@ template <class T> class hits
 //===========================
 {
   private:
-    // correspondance between eventID and storage position
-    vector<int> subevent_table;
-
     // particles properties
     vector<int>* hit_id;
     vector<T> *x, *y, *z;
-    vector<T> *vx, *vy, *vz;
-    vector<T> *x_v, *y_v, *z_v;
+//    vector<T> *vx, *vy, *vz;
+//    vector<T> *x_v, *y_v, *z_v;
     vector<int long>* particle_id;
-    vector<T>* pt_particle;
-    vector<T>* eta_particle;
-    vector<T> *vx_particle, *vy_particle;
-    vector<int long>* athena_moduleId;
-    vector<int>* index;
-    vector<int long>* barcode;
-    vector<int>* subevent;
-    vector<int>* particle_pdgId;
+//    vector<T>* pt_particle;
+//    vector<T>* eta_particle;
+//    vector<T> *vx_particle, *vy_particle;
+//    vector<int long>* athena_moduleId;
+//    vector<int>* index;
+//    vector<int long>* barcode;
+//    vector<int>* subevent;
+//    vector<int>* particle_pdgId;
 
   public:
     hits ();

@@ -44,10 +44,14 @@
 
 using namespace std;
 
+template <class T> class hits;
+
 //==========================
 template <class T> class hit
 //==========================
 {
+  friend hits<T>;
+
   private:
 
  /*
@@ -90,17 +94,17 @@ template <class T> class hit
 //////////////////////
     int hit_id;
     T x, y, z;
-    T vx, vy, vz;
-    T x_v, y_v, z_v;
+//    T vx, vy, vz;
+//    T x_v, y_v, z_v;
     int long particle_id;
-    T pt_particle;
-    T eta_particle;
-    T vx_particle, vy_particle;
-    int long athena_moduleId;
-    int index;
-    int long barcode;
-    int subevent;
-    int particle_pdgId;
+//    T pt_particle;
+//    T eta_particle;
+//    T vx_particle, vy_particle;
+//    int long athena_moduleId;
+//    int index;
+//    int long barcode;
+//    int subevent;
+//    int particle_pdgId;
 
   public :
     hit () {}

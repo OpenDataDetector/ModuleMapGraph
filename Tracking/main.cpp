@@ -73,7 +73,24 @@ int main (int argc, char* argv[])
   cout<<"csv hits once cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << endl;
   cout << "end read file" << endl;
 
-  hit_pt.save_TTree ("events/event000000421-particles.root");
+  hit_pt.save_TTree ("events/event000000421-hits.root");
+
+  clock_t start_root, end_root;
+  start_root = clock();
+  hits<float> ht2;
+  hit_pt2.read_TTree ("events/event000000421-hits.root");
+  end_root = clock();
+  cout<<"root cpu time : " << (long double)(end_root-start_root)/CLOCKS_PER_SEC << endl;
+
+  assert (hit_pt == hit_pt2);
+
+  hit_pt2.save_csv ("events/event000000421-hits.light.csv");
+
+//  start_csv = clock();
+//  hits<type> hit_pt3;
+//  hit_pt3.read_csv_once ("events/event000000421-hits.light.csv");
+//  end_csv = clock();
+//  cout<<"csv hits fast once cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << endl;
 
 
   cout << "starting read file" << endl;
@@ -93,14 +110,15 @@ int main (int argc, char* argv[])
 
   part.save_TTree ("events/event000000421-particles.root");
 
-  clock_t start_root, end_root;
   start_root = clock();
   particles<float> p2;
   p2.read_TTree ("events/event000000421-particles.root");
   end_root = clock();
   cout<<"root cpu time : " << (long double)(end_root-start_root)/CLOCKS_PER_SEC << endl;
 
-  part.save_csv ("events/event000000421-particles.light.csv");
+  assert (part == p2);
+
+  p2.save_csv ("events/event000000421-particles.light.csv");
 
 // ACTS
   // Sequencer sequencer (Options::readSequencerConfig (vm));

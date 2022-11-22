@@ -22,7 +22,6 @@ hit<T>::hit (string csv_content)
   istringstream (column_id[6]) >> particle_id;
 
 
-
 /*
   string file_info = "result.hits.txt";
   ifstream file (filename.c_str(), ios::in);

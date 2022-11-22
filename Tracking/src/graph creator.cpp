@@ -39,6 +39,7 @@ graph_creator<T>::graph_creator (boost::program_options::variables_map& po_vm)
   if (!m_modMap) throw runtime_error ("Cannot retrieve ModuleMap from " + module_map_dir);
 
 //using HitsContainer = multimap<long int, hit>;
+  graph G;
 
 }
 

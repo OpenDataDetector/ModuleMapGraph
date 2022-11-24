@@ -1,3 +1,6 @@
+#ifndef __hits_cpp
+#define __hits_cpp
+
 #ifndef __hits_hpp
 #include "hits.hpp"
 #endif
@@ -266,7 +269,6 @@ template <class T>
 void hits<T>::read_csv (string filename)
 //--------------------------------------
 {
-  ostringstream ss;
   ifstream file (filename);
   if (file.fail()) throw invalid_argument ("Cannot open file " + filename);
 
@@ -279,6 +281,8 @@ void hits<T>::read_csv (string filename)
       eof = ht.read_csv (file);
       if (!eof) push_back (ht);
     }
+
+  file.close();
 }
 
 /*!
@@ -311,3 +315,6 @@ void hits<T>::read_csv_once (string filename)
       push_back (ht);
     }
 }
+
+
+#endif

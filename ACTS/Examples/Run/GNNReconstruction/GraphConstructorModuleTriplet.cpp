@@ -64,8 +64,6 @@ int main (int argc, char* argv[])
   hitReader.outputgeoHits = "hits";
   hitReader.outputPIDHits = "Particles_hits";
   sequencer.addReader (std::make_shared<CsvHitReader_athenaDataCsv_graphCreation> (hitReader, logLevel));
-  exit(0);
-
 
     //GraphCreator
     string inputModuleMap = vm["input-module-map"].template as<std::string>();

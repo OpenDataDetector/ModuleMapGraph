@@ -335,7 +335,6 @@ template <class T>
 void particles<T>::read_csv (string filename)
 //-------------------------------------------
 {
-  ostringstream ss;
   ifstream file (filename);
   if (file.fail()) throw invalid_argument ("Cannot open file " + filename);
 
@@ -348,6 +347,7 @@ void particles<T>::read_csv (string filename)
       eof = p.read_csv (file);
       if (!eof) push_back (p);
     }
+
   file.close ();
 }
 

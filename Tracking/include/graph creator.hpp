@@ -14,24 +14,28 @@
 #include <iostream>
 #endif
 
-#ifndef __TFile_h
-#include <TFile.h>
-#endif
-
-#ifndef __TTree_h
-//#include <TTree.h>
+#ifndef __filesystem
+#include <filesystem>
 #endif
 
 #ifndef __boost_program_options_hpp
 #include <boost/program_options.hpp>
 #endif
 
-#ifndef __adjacency_list_hpp
+#ifndef __boost_refex_hpp
+#include <boost/regex.hpp>
+#endif
+
+#ifndef __boost_graph_adjacency_list_hpp
 #include <boost/graph/adjacency_list.hpp>
 #endif
 
 #ifndef __module_map_triplet
 #include <module map triplet>
+#endif
+
+#ifndef __hits
+#include <hits>
 #endif
 
 //#include "Acts/Utilities/Logger.hpp"
@@ -62,8 +66,10 @@
     };
 
 using graph = boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, VertexProperty, EdgeProperty>;
-    typedef boost::graph_traits<graph>::vertex_descriptor vertex;
-    typedef boost::graph_traits<graph>::edge_descriptor edge;
+
+typedef boost::graph_traits<graph>::vertex_descriptor vertex;
+typedef boost::graph_traits<graph>::edge_descriptor edge;
+typedef boost::unordered_map<uint64_t,int> mapB;
 
     struct VertexPropertyTrue {
         float r;
@@ -91,6 +97,7 @@ template <class T> class graph_creator
 //====================================
 {
   private:
+    string event_id;
     string input_dir, output_dir, module_map_dir;
     bool true_graph, save_graph;
     T min_pt;
@@ -102,13 +109,14 @@ template <class T> class graph_creator
     T eta_cut1;
     T eta_cut2;
 
-    TFile* m_mmFile;
-    module_map_triplet<T> m_modMap; // pointer ??????
+    module_map_triplet<T> m_modMapTriplet; // pointer ??????
 
 
   public:
     graph_creator (boost::program_options::variables_map&);
     ~graph_creator () {}
+
+    void build (string, string);
 };
 
 

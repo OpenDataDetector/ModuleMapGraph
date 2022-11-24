@@ -79,7 +79,6 @@ ProcessCode GraphCreatorWriterModuleTriplet::write(const AlgorithmContext& ctx)
 
   start_main = start = clock();
 
-  exit(0);
   using HitsContainer = std::multimap<int long, CsvHitReader_athenaDataCsv_graphCreation::Hitinformation>;
   const HitsContainer inputHits = ctx.eventStore.get<HitsContainer> ("hits");
   using PartHitsContainer = multimap<int long, vector<CsvHitReader_athenaDataCsv_graphCreation::Hitinformation>>;
@@ -113,6 +112,10 @@ ProcessCode GraphCreatorWriterModuleTriplet::write(const AlgorithmContext& ctx)
     { unsigned int long module1 = ModuleTriplet.first[0];
       unsigned int long module2 = ModuleTriplet.first[1];
       unsigned int long module3 = ModuleTriplet.first[2];
+cout << module1 << endl;
+cout << module2 << endl;
+cout << module3 << endl;
+exit(0);
 
       Range hits1 = makeRange(inputHits.equal_range(module1));
       Range hits2 = makeRange(inputHits.equal_range(module2));

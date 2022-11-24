@@ -47,6 +47,8 @@ template <class T> class module_map_triplet : public TObject
     template <class Tf> friend bool operator == (const module_map_triplet<Tf>&, const module_map_triplet<Tf>&);
     template <class Tf> friend bool operator != (const module_map_triplet<Tf>&, const module_map_triplet<Tf>&);
 
+    const map <vector <unsigned long long>, module_triplet<T>>& operator () () const {return m_ModMap;}
+
     void save_TTree (string);
     void read_TTree (string);
 };

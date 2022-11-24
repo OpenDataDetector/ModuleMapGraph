@@ -27,10 +27,6 @@
 #error Must use C++ for the type vector
 #endif
 
-#ifndef __hits_hpp
-#define __hits_hpp
-
-
 #ifndef __iostream
 #include <iostream>
 #endif
@@ -108,5 +104,3 @@ template <class T> class hits
     void read_csv (string);
     void read_csv_once (string);
 };
-
-#endif

@@ -75,17 +75,22 @@ void graph_creator<T>::build (string hits_filename, string particles_filename)
 
   // loop over module triplets
 
+  cout << m_modMapTriplet.size() << endl;
+
+  m_modMapTriplet.begin();
+
+  int i=0;
   for (pair <const vector<unsigned long long>, module_triplet<T>> ModuleTriplet : m_modMapTriplet())
-    { unsigned int long module1 = ModuleTriplet.first[0];
+  //for (int i=0; i<m_modMapTriplet.size(); i++)
+    { // pair <const vector<unsigned long long>, module_triplet<T>> *ModuleTriplet = m_modMapTriplet[i];
+      unsigned int long module1 = ModuleTriplet.first[0];
       unsigned int long module2 = ModuleTriplet.first[1];
       unsigned int long module3 = ModuleTriplet.first[2];
-cout << module1 << endl;
-cout << module2 << endl;
-cout << module3 << endl;
-exit(0);
+      cout << module1 << ", " << module2 << ", " << module3 << endl;
 
+      i++;
+      if (i==2) exit(0);
     }
-
 }
 /*
 ActsExamples::ModuleMapCreatorWriter::Config

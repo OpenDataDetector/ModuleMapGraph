@@ -10,33 +10,33 @@
   Analyzes csv string, extracts values from the stream and stores them in the object variables
 */
 
-//----------------------------------------
+//---------------------------------------------
 template <class T>
-particle<T>::particle (string csv_content)
-//----------------------------------------
+particle<T>::particle (std::string csv_content)
+//---------------------------------------------
 {
-  stringstream ss (csv_content);
-  vector<string> column_id;
-  string line;
+  std::stringstream ss (csv_content);
+  std::vector<std::string> column_id;
+  std::string line;
   char delim = ',';
   for (;getline (ss, line, delim);)
       column_id.push_back (line);
 
-  istringstream (column_id[0]) >> particle_id;
-  istringstream (column_id[1]) >> subevent;
-  istringstream (column_id[2]) >> barcode;
-  istringstream (column_id[3]) >> p_x;
-  istringstream (column_id[4]) >> p_y;
-  istringstream (column_id[5]) >> p_z;
+  std::istringstream (column_id[0]) >> particle_id;
+  std::istringstream (column_id[1]) >> subevent;
+  std::istringstream (column_id[2]) >> barcode;
+  std::istringstream (column_id[3]) >> p_x;
+  std::istringstream (column_id[4]) >> p_y;
+  std::istringstream (column_id[5]) >> p_z;
 
-  vector<int> N_SP; //on different modules, e.g split SPs = 1
-  vector<float> phi;
-  istringstream (column_id[6]) >> pT;
-  istringstream (column_id[7]) >> eta;
-  istringstream (column_id[8]) >> v_x;
-  istringstream (column_id[9]) >> v_y;
-  istringstream (column_id[10]) >> v_z;
-  istringstream (column_id[14]) >> pdgID;
+  std::vector<int> N_SP; //on different modules, e.g split SPs = 1
+  std::vector<float> phi;
+  std::istringstream (column_id[6]) >> pT;
+  std::istringstream (column_id[7]) >> eta;
+  std::istringstream (column_id[8]) >> v_x;
+  std::istringstream (column_id[9]) >> v_y;
+  std::istringstream (column_id[10]) >> v_z;
+  std::istringstream (column_id[14]) >> pdgID;
 }
 
 
@@ -48,28 +48,28 @@ particle<T>::particle (string csv_content)
   overloads operator << for particle (send to ostream particle data informations)
 */
 
-//------------------------------------------------------
+//----------------------------------------------------------------
 template <class Tf>
-ostream& operator << (ostream& s, const particle<Tf>& p)
-//------------------------------------------------------
+std::ostream& operator << (std::ostream& s, const particle<Tf>& p)
+//----------------------------------------------------------------
 {
-  s << "event ID = " << endl;
-  s << "particle ID = " << p.particle_id << endl;
-  s << "subevent = " << p.subevent << endl;
-  s << "barcode = " << p.barcode << endl;
-  s << "px = " << p.p_x << endl;
-  s << "py = " << p.p_y << endl;
-  s << "pz = " << p.p_z << endl;
+  s << "event ID = " << std::endl;
+  s << "particle ID = " << p.particle_id << std::endl;
+  s << "subevent = " << p.subevent << std::endl;
+  s << "barcode = " << p.barcode << std::endl;
+  s << "px = " << p.p_x << std::endl;
+  s << "py = " << p.p_y << std::endl;
+  s << "pz = " << p.p_z << std::endl;
 //    int N_SP; //on different modules, e.g split SPs = 1
-  s << "pgdID = " << p.pdgID << endl;
+  s << "pgdID = " << p.pdgID << std::endl;
 //    float eta;
 //    float phi;
-  s << "pT = " << p.pT << endl;
-  s << "eta = " << p.eta << endl;
-  s << "vx = " << p.v_x << endl;
-  s << "vy = " << p.v_y << endl;
-  s << "vz = " << p.v_z << endl;
-  s << endl;
+  s << "pT = " << p.pT << std::endl;
+  s << "eta = " << p.eta << std::endl;
+  s << "vx = " << p.v_x << std::endl;
+  s << "vy = " << p.v_y << std::endl;
+  s << "vz = " << p.v_z << std::endl;
+  s << std::endl;
 
 /*
   s << "particle ID = " << p.particle_id[0] << endl;
@@ -171,12 +171,12 @@ void particle<T>::set_branch_address (TTree* treeModuleTriplets)
   Gets line from file and converts csv, extracts and stores data in particle object
 */
 
-//-----------------------------------------
+//----------------------------------------------
 template <class T>
-bool particle<T>::read_csv (ifstream& file)
-//-----------------------------------------
+bool particle<T>::read_csv (std::ifstream& file)
+//----------------------------------------------
 {
-  string content;
+  std::string content;
   file >> content;
   if (file.eof()) return true;
   (*this) = particle (content);

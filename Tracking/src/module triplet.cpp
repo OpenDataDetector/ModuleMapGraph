@@ -62,32 +62,32 @@ bool operator != (const module_triplet<Tf>& mt1, const module_triplet<Tf>& mt2)
 }
 
 
-//-------------------------------------------------------------
+//-----------------------------------------------------------------------
 template <class Tf>
-ostream& operator << (ostream& s, const module_triplet<Tf>& mt)
-//-------------------------------------------------------------
+std::ostream& operator << (std::ostream& s, const module_triplet<Tf>& mt)
+//-----------------------------------------------------------------------
 {
-  s << "occurence # " << mt.occurence << endl;
-  s << "z0 max 12 = " << mt.z0_max_12 << endl;
-  s << "z0 min 12 = " << mt.z0_min_12 << endl;
-  s << "d_phi max 12 = " << mt.dphi_max_12 << endl;
-  s << "d_phi min 12 = " << mt.dphi_min_12 << endl;
-  s << "phi slope max 12 = " << mt.phi_Slope_max_12 << endl;
-  s << "phi slope min 12 = " << mt.phi_Slope_min_12 << endl;
-  s << "delta max 12 = " << mt.deta_max_12 << endl;
-  s << "delta min 12 = " << mt.deta_min_12 << endl;
-  s << "z0 max 23 = " << mt.z0_max_23 << endl;
-  s << "z0 min 23 = " << mt.z0_min_23 << endl;
-  s << "d_phi max 23 = " << mt.dphi_max_23 << endl;
-  s << "d_phi min 23 = " << mt.dphi_min_23 << endl;
-  s << "phi slope max 23 = " << mt.phi_Slope_max_23 << endl;
-  s << "phi slope min 23 = " << mt.phi_Slope_min_23 << endl;
-  s << "delta max 23 = " << mt.deta_max_23 << endl;
-  s << "delta min 23 = " << mt.deta_min_23 << endl;
-  s << "diff dz dr max = " << mt.diff_dzdr_max << endl;
-  s << "diff dz dr min = " << mt.diff_dzdr_min << endl;
-  s << "diff dy dx max = " << mt.diff_dydx_max << endl;
-  s << "diff dy dx max = " << mt.diff_dydx_min << endl;
+  s << "occurence # " << mt.occurence << std::endl;
+  s << "z0 max 12 = " << mt.z0_max_12 << std::endl;
+  s << "z0 min 12 = " << mt.z0_min_12 << std::endl;
+  s << "d_phi max 12 = " << mt.dphi_max_12 << std::endl;
+  s << "d_phi min 12 = " << mt.dphi_min_12 << std::endl;
+  s << "phi slope max 12 = " << mt.phi_Slope_max_12 << std::endl;
+  s << "phi slope min 12 = " << mt.phi_Slope_min_12 << std::endl;
+  s << "delta max 12 = " << mt.deta_max_12 << std::endl;
+  s << "delta min 12 = " << mt.deta_min_12 << std::endl;
+  s << "z0 max 23 = " << mt.z0_max_23 << std::endl;
+  s << "z0 min 23 = " << mt.z0_min_23 << std::endl;
+  s << "d_phi max 23 = " << mt.dphi_max_23 << std::endl;
+  s << "d_phi min 23 = " << mt.dphi_min_23 << std::endl;
+  s << "phi slope max 23 = " << mt.phi_Slope_max_23 << std::endl;
+  s << "phi slope min 23 = " << mt.phi_Slope_min_23 << std::endl;
+  s << "delta max 23 = " << mt.deta_max_23 << std::endl;
+  s << "delta min 23 = " << mt.deta_min_23 << std::endl;
+  s << "diff dz dr max = " << mt.diff_dzdr_max << std::endl;
+  s << "diff dz dr min = " << mt.diff_dzdr_min << std::endl;
+  s << "diff dy dx max = " << mt.diff_dydx_max << std::endl;
+  s << "diff dy dx max = " << mt.diff_dydx_min << std::endl;
 
   s << mt.ModuleTriplet_particlesInfo;
 

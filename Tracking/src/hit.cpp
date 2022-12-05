@@ -3,23 +3,23 @@
 #endif
 
 
-//------------------------------
+//-----------------------------------
 template <class T>
-hit<T>::hit (string csv_content)
-//------------------------------
+hit<T>::hit (std::string csv_content)
+//-----------------------------------
 {
-  stringstream ss (csv_content);
-  vector<string> column_id;
-  string line;
+  std::stringstream ss (csv_content);
+  std::vector<std::string> column_id;
+  std::string line;
   char delim = ',';
   for (;getline (ss, line, delim);)
       column_id.push_back (line);
 
-  istringstream (column_id[0]) >> hit_id;
-  istringstream (column_id[1]) >> x;
-  istringstream (column_id[2]) >> y;
-  istringstream (column_id[3]) >> z;
-  istringstream (column_id[6]) >> particle_id;
+  std::istringstream (column_id[0]) >> hit_id;
+  std::istringstream (column_id[1]) >> x;
+  std::istringstream (column_id[2]) >> y;
+  std::istringstream (column_id[3]) >> z;
+  std::istringstream (column_id[6]) >> particle_id;
 
 
 /*
@@ -58,12 +58,12 @@ hit<T>::hit (string csv_content)
 */
 }
 
-//------------------------------------
+//-----------------------------------------
 template <class T>
-bool hit<T>::read_csv (ifstream& file)
-//------------------------------------
+bool hit<T>::read_csv (std::ifstream& file)
+//-----------------------------------------
 {
-  string content;
+  std::string content;
   file >> content;
   if (file.eof()) return true;
   (*this) = hit (content);

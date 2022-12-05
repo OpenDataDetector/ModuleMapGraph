@@ -11,17 +11,17 @@ template <class T>
 hits<T>::hits ()
 //----------------
 {
-    hit_id = new vector<int>;
-    x = new vector<T>;
-    y = new vector<T>;
-    z = new vector<T>;
+    hit_id = new std::vector<int>;
+    x = new std::vector<T>;
+    y = new std::vector<T>;
+    z = new std::vector<T>;
 //    vx = new vector<T>;
 //    vy = new vector<T>;
 //    vz = new vector<T>;
 //    x_v = new vector<T>;
 //    y_v = new vector<T>;
 //    z_v = new vector<T>;
-    particle_id = new vector <long int>;
+    particle_id = new std::vector <long int>;
 //    pt_particle = new vector<T>;
 //    eta_particle = new vector<T>;
 //    vx_particle = new vector<T>;
@@ -129,15 +129,15 @@ bool operator != (const hits<Tf>& p1, const hits<Tf>& p2)
 }
 
 
-//---------------------------------------------------
+//-------------------------------------------------------------
 template <class Tf>
-ostream& operator << (ostream& s, const hits<Tf>& ht)
-//---------------------------------------------------
+std::ostream& operator << (std::ostream& s, const hits<Tf>& ht)
+//-------------------------------------------------------------
 {
   s << "event ID = ";
   for (int i=0; i<(*ht.particle_id).size(); i++)
     s << (*ht.particle_id)[i] << " ";
-  cout << endl;
+  std::cout << std::endl;
 
 /*
   s << "particle ID = " << p.particle_id[0] << endl;
@@ -174,7 +174,7 @@ void hits<T>::branch (TTree* treeModuleTriplets)
   treeModuleTriplets -> Branch ("hit_id", "std::vector<int>", &hit_id);
   treeModuleTriplets -> Branch ("particle_id", "std::vector<long int>", &particle_id);
   
-  string vector_Tname = "vector<" + boost::typeindex::type_id<T>().pretty_name() + ">";
+  std::string vector_Tname = "vector<" + boost::typeindex::type_id<T>().pretty_name() + ">";
   treeModuleTriplets -> Branch ("x", vector_Tname.c_str(), &x);
   treeModuleTriplets -> Branch ("y", vector_Tname.c_str(), &y);
   treeModuleTriplets -> Branch ("z", vector_Tname.c_str(), &z);
@@ -194,10 +194,10 @@ void hits<T>::set_branch_address (TTree* treeModuleTriplets)
 }
 
 
-//----------------------------------------
+//---------------------------------------------
 template <class T>
-void hits<T>::save_TTree (string filename)
-//----------------------------------------
+void hits<T>::save_TTree (std::string filename)
+//---------------------------------------------
 {
   TFile* RootFile = TFile::Open (filename.c_str(), "RECREATE");
   TTree* treeEventHits = new TTree ("TreeEventHits", "Tree containing the hits of an event' features");
@@ -208,17 +208,17 @@ void hits<T>::save_TTree (string filename)
   RootFile -> cd ();
   treeEventHits -> Write ();
   RootFile -> Close (); // also deletes TTree if not already deleted
-  cout << "hits root file written in " << filename << endl;
+  std::cout << "hits root file written in " << filename << std::endl;
 }
 
 
-//----------------------------------------
+//---------------------------------------------
 template <class T>
-void hits<T>::read_TTree (string filename)
-//----------------------------------------
+void hits<T>::read_TTree (std::string filename)
+//---------------------------------------------
 {
   TFile* RootFile = TFile::Open (filename.c_str(), "READ");
-  if (!RootFile) throw invalid_argument ("Cannot open file " + filename);
+  if (!RootFile) throw std::invalid_argument ("Cannot open file " + filename);
 
   TTree* treeEventHits = (TTree*) RootFile -> Get ("TreeEventHits");
   set_branch_address (treeEventHits);
@@ -241,18 +241,18 @@ void hits<T>::push_back (hit<T>& ht)
 }
 
 
-//--------------------------------------
+//-------------------------------------------
 template <class T>
-void hits<T>::save_csv (string filename)
-//--------------------------------------
+void hits<T>::save_csv (std::string filename)
+//-------------------------------------------
 {
-  ostringstream ss;
-  ofstream file (filename);
-  if (file.fail()) throw invalid_argument ("Cannot open file " + filename);
+  std::ostringstream ss;
+  std::ofstream file (filename);
+  if (file.fail()) throw std::invalid_argument ("Cannot open file " + filename);
 
   int size = (*particle_id).size();
-  string content = "hit_id,x,y,z,particle_id\n";
-  string delim = ",";
+  std::string content = "hit_id,x,y,z,particle_id\n";
+  std::string delim = ",";
   for (int i=0; i<size; i++)
     { content += (*hit_id)[i] + delim + (*x)[i] + delim + (*y)[i] + delim + (*z)[i] + delim + (*particle_id)[i];
 //      content +=  (*v_x)[i] + delim + (*v_y)[i] + delim + (*v_z)[i] + delim + (*pdgID)[i] + delim;
@@ -264,16 +264,16 @@ void hits<T>::save_csv (string filename)
 }
 
 
-//--------------------------------------
+//-------------------------------------------
 template <class T>
-void hits<T>::read_csv (string filename)
-//--------------------------------------
+void hits<T>::read_csv (std::string filename)
+//-------------------------------------------
 {
-  ifstream file (filename);
-  if (file.fail()) throw invalid_argument ("Cannot open file " + filename);
+  std::ifstream file (filename);
+  if (file.fail()) throw std::invalid_argument ("Cannot open file " + filename);
 
   // delete first line = comments
-  string content;
+  std::string content;
   file >> content;
 
   for (bool eof = false; !eof;)
@@ -292,21 +292,21 @@ void hits<T>::read_csv (string filename)
   read the whole csv file as text and send each line to \ref particle::particle(string) contructor
 */
 
-//-------------------------------------------
+//------------------------------------------------
 template <class T>
-void hits<T>::read_csv_once (string filename)
-//-------------------------------------------
+void hits<T>::read_csv_once (std::string filename)
+//------------------------------------------------
 {
-  ostringstream ss;
-  ifstream file (filename);
-  if (file.fail()) throw invalid_argument ("Cannot open file " + filename);
+  std::ostringstream ss;
+  std::ifstream file (filename);
+  if (file.fail()) throw std::invalid_argument ("Cannot open file " + filename);
 
   // block reading
   ss << file.rdbuf();
   file.close ();
 
-  istringstream sstream (ss.str());
-  string content;
+  std::istringstream sstream (ss.str());
+  std::string content;
   // delete first line = comments
   getline (sstream, content);
 

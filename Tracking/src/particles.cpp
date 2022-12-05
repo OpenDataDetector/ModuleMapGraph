@@ -8,24 +8,24 @@ template <class T>
 particles<T>::particles ()
 //------------------------
 {
-  event_id = new vector<int>;
-  particle_id = new vector<int long>;
-  subevent = new vector<int>;
-  barcode = new vector<int>;
-  N_SP = new vector<int>;
-  pdgID = new vector<int>;
-  eta = new vector<T>;
-  phi = new vector<T>;
-  pT = new vector<T>;
-  v_x = new vector<T>;
-  v_y = new vector<T>;
-  v_z = new vector<T>;
-  cut_z0 = new vector<pair<double,double>>;
-  cut_dphi = new vector<pair<double,double>>;
-  cut_phiSlope = new vector<pair<double,double>>;
-  cut_deta = new vector<pair<double,double>>;
-  cut_diff_dzdr = new vector<double>;
-  cut_diff_dxdy = new vector<double>;
+  event_id = new std::vector<int>;
+  particle_id = new std::vector<int long>;
+  subevent = new std::vector<int>;
+  barcode = new std::vector<int>;
+  N_SP = new std::vector<int>;
+  pdgID = new std::vector<int>;
+  eta = new std::vector<T>;
+  phi = new std::vector<T>;
+  pT = new std::vector<T>;
+  v_x = new std::vector<T>;
+  v_y = new std::vector<T>;
+  v_z = new std::vector<T>;
+  cut_z0 = new std::vector<std::pair<double,double>>;
+  cut_dphi = new std::vector<std::pair<double,double>>;
+  cut_phiSlope = new std::vector<std::pair<double,double>>;
+  cut_deta = new std::vector<std::pair<double,double>>;
+  cut_diff_dzdr = new std::vector<double>;
+  cut_diff_dxdy = new std::vector<double>;
 }
 
 
@@ -133,37 +133,37 @@ bool operator != (const particles<Tf>& p1, const particles<Tf>& p2)
 }
 
 
-//-------------------------------------------------------
+//-----------------------------------------------------------------
 template <class Tf>
-ostream& operator << (ostream& s, const particles<Tf>& p)
-//-------------------------------------------------------
+std::ostream& operator << (std::ostream& s, const particles<Tf>& p)
+//-----------------------------------------------------------------
 {
   s << "event ID = ";
   for (int i=0; i<(*p.particle_id).size(); i++)
     s << (*p.particle_id)[i] << " ";
-  cout << endl;
+  std::cout << std::endl;
 
 /*
   s << "particle ID = " << p.particle_id[0] << endl;
   s << "subevent = " << p.subevent[1] << endl;
   s << "barcode = " << p.barcode[1] << endl;; 
 /*
-    vector<int> N_SP; //on different modules, e.g split SPs = 1
-    vector<int> pdgID;
-    vector<float> eta;
-    vector<float> phi;
-    vector<float> pT;
-    vector<float> v_x;
-    vector<float> v_y;
-    vector<float> v_z;
+    std::vector<int> N_SP; //on different modules, e.g split SPs = 1
+    std::vector<int> pdgID;
+    std::vector<float> eta;
+    std::vector<float> phi;
+    std::vector<float> pT;
+    std::vector<float> v_x;
+    std::vector<float> v_y;
+    std::vector<float> v_z;
 
-    vector<pair<double,double>> cut_z0; //two entries per index: 12 and 23
-    vector<pair<double,double>> cut_dphi;
-    vector<pair<double,double>> cut_phiSlope;
-    vector<pair<double,double>> cut_deta;
+    std::vector<pair<double,double>> cut_z0; //two entries per index: 12 and 23
+    std::vector<pair<double,double>> cut_dphi;
+    std::vector<pair<double,double>> cut_phiSlope;
+    std::vector<pair<double,double>> cut_deta;
 
-    vector<double> cut_diff_dzdr;
-    vector<double> cut_diff_dxdy;
+    std::vector<double> cut_diff_dzdr;
+    std::vector<double> cut_diff_dxdy;
 */
 
   return s;
@@ -182,7 +182,7 @@ void particles<T>::branch (TTree* treeModuleTriplets)
   treeModuleTriplets -> Branch ("N_SP", "std::vector<int>", &N_SP); //on different modules, e.g split SPs = 1
   treeModuleTriplets -> Branch ("pdgID", "std::vector<int>", &pdgID);
 
-  string vector_Tname = "vector<" + boost::typeindex::type_id<T>().pretty_name() + ">";
+  std::string vector_Tname = "vector<" + boost::typeindex::type_id<T>().pretty_name() + ">";
   treeModuleTriplets -> Branch ("eta", vector_Tname.c_str(), &eta);
   treeModuleTriplets -> Branch ("phi", vector_Tname.c_str(), &phi);
   treeModuleTriplets -> Branch ("pT", vector_Tname.c_str(), &pT);
@@ -225,10 +225,10 @@ void particles<T>::set_branch_address (TTree* treeModuleTriplets)
 }
 
 
-//---------------------------------------------
+//--------------------------------------------------
 template <class T>
-void particles<T>::save_TTree (string filename)
-//---------------------------------------------
+void particles<T>::save_TTree (std::string filename)
+//--------------------------------------------------
 {
   TFile* RootFile = TFile::Open (filename.c_str(), "RECREATE");
   TTree* treeEventParticles = new TTree ("TreeEventParticles", "Tree containing the particles of an event' features");
@@ -239,17 +239,17 @@ void particles<T>::save_TTree (string filename)
   RootFile -> cd ();
   treeEventParticles -> Write ();
   RootFile -> Close (); // also deletes TTree if not already deleted
-  cout << "particles root file written in " << filename << endl;
+  std::cout << "particles root file written in " << filename << std::endl;
 }
 
 
-//---------------------------------------------
+//--------------------------------------------------
 template <class T>
-void particles<T>::read_TTree (string filename)
-//---------------------------------------------
+void particles<T>::read_TTree (std::string filename)
+//--------------------------------------------------
 {
   TFile* RootFile = TFile::Open (filename.c_str(), "READ");
-  if (!RootFile) throw invalid_argument ("Cannot open file " + filename);
+  if (!RootFile) throw std::invalid_argument ("Cannot open file " + filename);
 
   TTree* treeEventParticles = (TTree*) RootFile -> Get ("TreeEventParticles");
   set_branch_address (treeEventParticles);
@@ -307,18 +307,18 @@ void particles<T>::push_back (particle<T>& p)
 }
 
 
-//-------------------------------------------
+//------------------------------------------------
 template <class T>
-void particles<T>::save_csv (string filename)
-//-------------------------------------------
+void particles<T>::save_csv (std::string filename)
+//------------------------------------------------
 {
-  ostringstream ss;
-  ofstream file (filename);
-  if (file.fail()) throw invalid_argument ("Cannot open file " + filename);
+  std::ostringstream ss;
+  std::ofstream file (filename);
+  if (file.fail()) throw std::invalid_argument ("Cannot open file " + filename);
 
   int size = (*particle_id).size();
-  string content = "particle_id,subevent,barcode,pt,eta,vx,vy,vz,pdgId\n";
-  string delim = ",";
+  std::string content = "particle_id,subevent,barcode,pt,eta,vx,vy,vz,pdgId\n";
+  std::string delim = ",";
   for (int i=0; i<size; i++)
     { content += (*particle_id)[i] + delim + (*subevent)[i] + delim + (*barcode)[i] + delim + (*pT)[i] + delim + (*eta)[i] + delim;
       content +=  (*v_x)[i] + delim + (*v_y)[i] + delim + (*v_z)[i] + delim + (*pdgID)[i] + delim;
@@ -330,16 +330,16 @@ void particles<T>::save_csv (string filename)
 }
 
 
-//-------------------------------------------
+//------------------------------------------------
 template <class T>
-void particles<T>::read_csv (string filename)
-//-------------------------------------------
+void particles<T>::read_csv (std::string filename)
+//------------------------------------------------
 {
-  ifstream file (filename);
-  if (file.fail()) throw invalid_argument ("Cannot open file " + filename);
+  std::ifstream file (filename);
+  if (file.fail()) throw std::invalid_argument ("Cannot open file " + filename);
 
   // delete first line = comments
-  string content;
+  std::string content;
   file >> content;
 
   for (bool eof = false; !eof;)
@@ -358,25 +358,25 @@ void particles<T>::read_csv (string filename)
   read the whole csv file as text and send each line to \ref particle::particle(string) contructor
 */
 
-//------------------------------------------------
+//-----------------------------------------------------
 template <class T>
-void particles<T>::read_csv_once (string filename)
-//------------------------------------------------
+void particles<T>::read_csv_once (std::string filename)
+//-----------------------------------------------------
 {
-  ostringstream ss;
-  ifstream file (filename);
-  if (file.fail()) throw invalid_argument ("Cannot open file " + filename);
+  std::ostringstream ss;
+  std::ifstream file (filename);
+  if (file.fail()) throw std::invalid_argument ("Cannot open file " + filename);
 
   // block reading
   ss << file.rdbuf();
   file.close ();
 
-  istringstream sstream (ss.str());
-  string content;
+  std::istringstream sstream (ss.str());
+  std::string content;
   // delete first line = comments
   getline (sstream, content);
-  cout << content << endl;
-  cout << "start reading data\n";
+  std::cout << content << std::endl;
+  std::cout << "start reading data\n";
 
   for (;getline (sstream, content);)
     { particle<T> p (content);

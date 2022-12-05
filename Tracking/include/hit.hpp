@@ -1,10 +1,26 @@
+/***************************************************************
+ * Tracking project library - L2IT
+ * Trace reconstruction in LHC
+ * copyright © 2022 ROUGIER Charline
+ * copyright © 2022 COLLARD Christophe
+ * copyright © 2022 Centre National de la Recherche Scientifique
+ * copyright © 2022 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ ***************************************************************/
+
+#ifndef TRACKING_INCLUDE_HIT_HPP_
+#define TRACKING_INCLUDE_HIT_HPP_
+
 #ifndef __cplusplus
 #error Must use C++ for the type vector
 #endif
 
-#ifndef __hit_hpp
-#define __hit_hpp
+#ifndef __assert_h
+#include <assert.h>
+#endif
 
+#ifndef __string
+#include <string>
+#endif
 
 #ifndef __iostream
 #include <iostream>
@@ -26,34 +42,22 @@
 #include <stdlib.h>
 #endif
 
-#ifndef __assert_h
-#include <assert.h>
-#endif
-
 #ifndef __vector
 #include <vector>
 #endif
 
 #ifndef __tools_hpp
-#include "tools.hpp"
+//#include "tools.hpp"
 #endif
-
-//#ifndef __vectors_hpp
-//#include "MOL++/vectors.hpp"
-//#endif
-
-using namespace std;
 
 template <class T> class hits;
 
 //==========================
-template <class T> class hit
+template <class T> class hit {
 //==========================
-{
   friend hits<T>;
 
-  private:
-
+ private:
  /*
         float vx;
         float vy;
@@ -96,7 +100,7 @@ template <class T> class hit
     T x, y, z;
 //    T vx, vy, vz;
 //    T x_v, y_v, z_v;
-    int long particle_id;
+    int64_t particle_id;
 //    T pt_particle;
 //    T eta_particle;
 //    T vx_particle, vy_particle;
@@ -106,13 +110,13 @@ template <class T> class hit
 //    int subevent;
 //    int particle_pdgId;
 
-  public :
-    hit () {}
-    hit (string);
-    ~hit () {}
+ public:
+    hit() {}
+    explicit hit(std::string);
+    ~hit() {}
 
-    void read_csv (string);
-    bool read_csv (ifstream&);
+    void read_csv(std::string);
+    bool read_csv(std::ifstream&);
 };
 
-#endif
+#endif  // TRACKING_INCLUDE_HIT_HPP_

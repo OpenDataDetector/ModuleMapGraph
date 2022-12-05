@@ -59,19 +59,17 @@
 #include <hit>
 #endif
 
-using namespace std;
-
 //===========================
 template <class T> class hits
 //===========================
 {
   private:
     // particles properties
-    vector<int>* hit_id;
-    vector<T> *x, *y, *z;
+    std::vector<int>* hit_id;
+    std::vector<T> *x, *y, *z;
 //    vector<T> *vx, *vy, *vz;
 //    vector<T> *x_v, *y_v, *z_v;
-    vector<int long>* particle_id;
+    std::vector<int long>* particle_id;
 //    vector<T>* pt_particle;
 //    vector<T>* eta_particle;
 //    vector<T> *vx_particle, *vy_particle;
@@ -92,15 +90,15 @@ template <class T> class hits
     template <class Tf> friend bool operator != (const hits<Tf>&, const hits<Tf>&);
 
     // overload for iostream
-    template <class Tf> friend ostream& operator << (ostream&, const hits<Tf>&);
+    template <class Tf> friend std::ostream& operator << (std::ostream&, const hits<Tf>&);
 //    friend istream& operator >> (istream&, const particle&);
 
     void branch (TTree*);
     void set_branch_address (TTree*);
-    void save_TTree (string);
-    void read_TTree (string);
+    void save_TTree (std::string);
+    void read_TTree (std::string);
     void push_back (hit<T>&);
-    void save_csv (string);
-    void read_csv (string);
-    void read_csv_once (string);
+    void save_csv (std::string);
+    void read_csv (std::string);
+    void read_csv_once (std::string);
 };

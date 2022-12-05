@@ -52,8 +52,6 @@
 #include <TTree.h>
 #endif
 
-using namespace std;
-
 template <class T> class particles;
 
 //===============================
@@ -75,10 +73,10 @@ template <class T> class particle
     T pT;
     T v_x, v_y, v_z;
 
-    pair<double,double> cut_z0; //two entries per index: 12 and 23
-    pair<double,double> cut_dphi;
-    pair<double,double> cut_phiSlope;
-    pair<double,double> cut_deta;
+    std::pair<double,double> cut_z0; //two entries per index: 12 and 23
+    std::pair<double,double> cut_dphi;
+    std::pair<double,double> cut_phiSlope;
+    std::pair<double,double> cut_deta;
 
     double cut_diff_dzdr;
     double cut_diff_dxdy;
@@ -87,16 +85,16 @@ template <class T> class particle
 
   public:
     particle () {}
-    particle (string);
+    particle (std::string);
     ~particle () {}
 
     // overload for iostream
-    template <class Tf> friend ostream& operator << (ostream&, const particle<Tf>&);
+    template <class Tf> friend std::ostream& operator << (std::ostream&, const particle<Tf>&);
 //    friend istream& operator >> (istream&, const particle&);
 
     void branch (TTree*);
     void set_branch_address (TTree*);
-    bool read_csv (ifstream&);
+    bool read_csv (std::ifstream&);
 
 //    struct_ModuleTriplet_particlesInfo(): event_id{},
 //    particle_id{}, subevent{},

@@ -13,8 +13,6 @@
 #include <particles> // "particles.hpp"
 #endif
 
-using namespace std;
-
 //=====================================
 template <class T> class module_triplet
 //=====================================
@@ -53,7 +51,7 @@ template <class T> class module_triplet
     template <class Tf> friend bool operator == (const module_triplet<Tf>&, const module_triplet<Tf>&);
     template <class Tf> friend bool operator != (const module_triplet<Tf>&, const module_triplet<Tf>&);
     // overload for iostream
-    template <class Tf> friend ostream& operator << (ostream&, const module_triplet<Tf>&);
+    template <class Tf> friend std::ostream& operator << (std::ostream&, const module_triplet<Tf>&);
 //    friend istream& operator >> (istream&, const module_triplet&);
 
     void branch (TTree*);

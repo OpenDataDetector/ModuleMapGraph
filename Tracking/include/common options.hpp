@@ -29,10 +29,6 @@
 #include <boost/program_options.hpp>
 #endif
 
-using namespace std;
-using namespace boost::program_options;
-
-
 enum class output_format : uint8_t {
   DirectoryOnly = 0,
   Root = 1,

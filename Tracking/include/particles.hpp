@@ -63,40 +63,38 @@
 #include <particle>
 #endif
 
-using namespace std;
-
 //================================
 template <class T> class particles
 //================================
 {
   private:
     // correspondance between eventID and storage position
-    vector<int> subevent_table;
+    std::vector<int> subevent_table;
 
     // particles properties
-    vector<int>* event_id;
-    vector<int long>* particle_id;
-    vector<int>* subevent; //PU or HS
-    vector<int>* barcode;
-    vector<int>* N_SP; //on different modules, e.g split SPs = 1
-    vector<int>* pdgID;
-    vector<T>* eta;
-    vector<T>* phi;
-    vector<T>* pT;
-    vector<T>* v_x;
-    vector<T>* v_y;
-    vector<T>* v_z;
+    std::vector<int>* event_id;
+    std::vector<int long>* particle_id;
+    std::vector<int>* subevent; //PU or HS
+    std::vector<int>* barcode;
+    std::vector<int>* N_SP; //on different modules, e.g split SPs = 1
+    std::vector<int>* pdgID;
+    std::vector<T>* eta;
+    std::vector<T>* phi;
+    std::vector<T>* pT;
+    std::vector<T>* v_x;
+    std::vector<T>* v_y;
+    std::vector<T>* v_z;
 
-    vector<pair<double,double>>* cut_z0; //two entries per index: 12 and 23
-    vector<pair<double,double>>* cut_dphi;
-    vector<pair<double,double>>* cut_phiSlope;
-    vector<pair<double,double>>* cut_deta;
+    std::vector<std::pair<double,double>>* cut_z0; //two entries per index: 12 and 23
+    std::vector<std::pair<double,double>>* cut_dphi;
+    std::vector<std::pair<double,double>>* cut_phiSlope;
+    std::vector<std::pair<double,double>>* cut_deta;
 
-    vector<double>* cut_diff_dzdr;
-    vector<double>* cut_diff_dxdy;
+    std::vector<double>* cut_diff_dzdr;
+    std::vector<double>* cut_diff_dxdy;
 
 //    vector<float>* px, py, pz;
-    vector<long int> location;
+    std::vector<long int> location;
 
   public:
     particles ();
@@ -109,17 +107,17 @@ template <class T> class particles
     template <class Tf> friend bool operator != (const particles<Tf>&, const particles<Tf>&);
 
     // overload for iostream
-    template <class Tf> friend ostream& operator << (ostream&, const particles<Tf>&);
+    template <class Tf> friend std::ostream& operator << (std::ostream&, const particles<Tf>&);
 //    friend istream& operator >> (istream&, const particle&);
 
     void branch (TTree*);
     void set_branch_address (TTree*);
-    void save_TTree (string);
-    void read_TTree (string);
+    void save_TTree (std::string);
+    void read_TTree (std::string);
     void push_back (particle<T>&);
-    void save_csv (string);
-    void read_csv (string);
-    void read_csv_once (string);
+    void save_csv (std::string);
+    void read_csv (std::string);
+    void read_csv_once (std::string);
 
 
 //    struct_ModuleTriplet_particlesInfo(): event_id{},

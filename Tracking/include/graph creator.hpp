@@ -90,15 +90,13 @@ typedef boost::unordered_map<uint64_t,int> mapB;
     using graph_true = boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, VertexPropertyTrue,EdgePropertyTrue>;
     typedef boost::graph_traits<graph_true>::edge_descriptor edge_true; 
 
-using namespace std;
-
 //====================================
 template <class T> class graph_creator
 //====================================
 {
   private:
-    string event_id;
-    string input_dir, output_dir, module_map_dir;
+    std::string event_id;
+    std::string input_dir, output_dir, module_map_dir;
     bool true_graph, save_graph;
     T min_pt;
     long unsigned int min_N_hits;
@@ -116,7 +114,7 @@ template <class T> class graph_creator
     graph_creator (boost::program_options::variables_map&);
     ~graph_creator () {}
 
-    void build (string, string);
+    void build (std::string, std::string);
 };
 
 

@@ -115,13 +115,24 @@ ProcessCode GraphCreatorWriterModuleTriplet::write(const AlgorithmContext& ctx)
 cout << module1 << endl;
 cout << module2 << endl;
 cout << module3 << endl;
-exit(0);
+using HitsContainerIterator = std::_Rb_tree_const_iterator<std::pair<const long int, ActsExamples::CsvHitReader_athenaDataCsv_graphCreation::Hitinformation> >;
+std::pair <HitsContainerIterator, HitsContainerIterator> ret = inputHits.equal_range(module1);
+
+int i=0;
+for (auto it=ret.first; it!=ret.second; ++it, i++)
+      std::cout << ' ' << it->first;
+    std::cout << '\n';
+cout << "i -> " << i << endl;
 
       Range hits1 = makeRange(inputHits.equal_range(module1));
       Range hits2 = makeRange(inputHits.equal_range(module2));
       Range hits3 = makeRange(inputHits.equal_range(module3));
 
       float loop_edges = hits1.size() * hits2.size() + hits2.size() * hits3.size();
+      cout << hits1.size() << endl;
+      cout << hits2.size() << endl;
+      cout << hits3.size() << endl;
+      cout << loop_edges << endl;
 
       if (loop_edges)
 	{ edges += loop_edges;
@@ -133,6 +144,8 @@ exit(0);
 	    { float x_centralSP = centralSP.second.x;
 	      float y_centralSP = centralSP.second.y;
 	      float z_centralSP = centralSP.second.z;
+        std::cout << x_centralSP << " " << y_centralSP << " " << z_centralSP << std::endl;
+exit(0);
 
 	      vector<struct m_Links> vector_top_links;
 	      vector<struct m_Links> vector_bottom_links;

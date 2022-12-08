@@ -15,11 +15,12 @@ hit<T>::hit (std::string csv_content)
   for (;getline (ss, line, delim);)
       column_id.push_back (line);
 
-  std::istringstream (column_id[0]) >> hit_id;
-  std::istringstream (column_id[1]) >> x;
-  std::istringstream (column_id[2]) >> y;
-  std::istringstream (column_id[3]) >> z;
-  std::istringstream (column_id[6]) >> particle_id;
+  std::istringstream (column_id[0]) >> _hit_id;
+  std::istringstream (column_id[1]) >> _x;
+  std::istringstream (column_id[2]) >> _y;
+  std::istringstream (column_id[3]) >> _z;
+  std::istringstream (column_id[6]) >> _particle_id;
+  std::istringstream (column_id[28]) >> _ID;
 
 
 /*
@@ -57,6 +58,21 @@ hit<T>::hit (std::string csv_content)
 //  cout << input;
 */
 }
+
+
+//-----------------------------------------------------------------------------------------------------------------------------------
+template <class T>
+hit<T>::hit(const uint64_t& hit_id_, const T& x_, const T& y_, const T& z_, const uint64_t& particle_id_, const uint64_t& module_ID_)
+//-----------------------------------------------------------------------------------------------------------------------------------
+{
+  _hit_id = hit_id_;
+  _x = x_;
+  _y = y_;
+  _z = z_;
+  _particle_id = particle_id_;
+  _ID = module_ID_;
+}
+
 
 //-----------------------------------------
 template <class T>

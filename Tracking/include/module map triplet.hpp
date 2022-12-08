@@ -18,6 +18,10 @@
 #include <iostream>
 #endif
 
+#ifndef __map
+#include <map>
+#endif
+
 #ifndef __TFile_h
 #include <TFile.h>
 #endif
@@ -48,9 +52,11 @@ template <class T> class module_map_triplet : public TObject
     bool operator ! () {return !m_ModMap.size();}
     template <class Tf> friend bool operator == (const module_map_triplet<Tf>&, const module_map_triplet<Tf>&);
     template <class Tf> friend bool operator != (const module_map_triplet<Tf>&, const module_map_triplet<Tf>&);
-
+    std::_Rb_tree_iterator <std::pair <const std::vector<long long unsigned int>, module_triplet<T>>> begin() {return m_ModMap.begin();}
+    std::_Rb_tree_iterator <std::pair <const std::vector<long long unsigned int>, module_triplet<T>>> end() {return m_ModMap.end();}
     int size () {return m_ModMap.size();}
-    void begin () {p = m_ModMap.begin();}
+//    void begin () {p = m_ModMap.begin();}
+
     module_map_triplet<T>& operator ++ (int) {p++; return *this;}
     const std::vector<long long unsigned int>* first () {return &p->first;}
     std::pair <const std::vector <unsigned long long>, module_triplet<T>>* get () {return &(*p);}

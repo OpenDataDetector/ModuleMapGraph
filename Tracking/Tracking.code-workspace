@@ -73,7 +73,10 @@
 			"typeinfo": "cpp",
 			"variant": "cpp",
 			"algorithm": "cpp",
-			"list": "cpp"
+			"list": "cpp",
+			"numeric": "cpp",
+			"__tree": "cpp",
+			"map": "cpp"
 		},
 		"workbench.editor.closeOnFileDelete": false,
 		"debug.saveBeforeStart": "none",

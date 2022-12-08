@@ -46,10 +46,6 @@
 #include <vector>
 #endif
 
-#ifndef __tools_hpp
-//#include "tools.hpp"
-#endif
-
 template <class T> class hits;
 
 //==========================
@@ -76,7 +72,7 @@ template <class T> class hit {
         int particle_pdgId;
 */
 /*
-    uint64_t hit_id;
+    uint64_t _hit_id;
     float x, y, z;
 //    cluster_index_1, cluster_index_2;
     long int particle_id;
@@ -96,11 +92,11 @@ template <class T> class hit {
     ID;
 */
 //////////////////////
-    int hit_id;
-    T x, y, z;
+    uint64_t _hit_id;
+    T _x, _y, _z;
 //    T vx, vy, vz;
 //    T x_v, y_v, z_v;
-    int64_t particle_id;
+    uint64_t _particle_id, _ID;
 //    T pt_particle;
 //    T eta_particle;
 //    T vx_particle, vy_particle;
@@ -110,11 +106,17 @@ template <class T> class hit {
 //    int subevent;
 //    int particle_pdgId;
 
+
  public:
     hit() {}
     explicit hit(std::string);
+    hit(const uint64_t&, const T&, const T&, const T&, const uint64_t&, const uint64_t&);
     ~hit() {}
 
+    inline const uint64_t& module_ID () {return _ID;}
+    inline const T& x () {return _x;}
+    inline const T& y () {return _y;}
+    inline const T& z () {return _z;}
     void read_csv(std::string);
     bool read_csv(std::ifstream&);
 };

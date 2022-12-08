@@ -5,6 +5,17 @@
 #include "hits.hpp"
 #endif
 
+//------------------------------
+template <class T>
+void hits<T>::create_multimap ()
+//------------------------------
+{
+  for (int i=1; i<=hit_id->size(); i++)
+    { hit<T> ht ((*hit_id)[i], (*x)[i], (*y)[i], (*z)[i], (*particle_id)[i], (*module_ID)[i]);
+      HitsMap.insert (std::pair<int long, hit<T>> (ht.module_ID(), ht));
+    }
+}
+
 
 //----------------
 template <class T>
@@ -31,6 +42,7 @@ hits<T>::hits ()
 //    barcode = new vector<long int>;
 //    subevent = new vector<int>;
 //    particle_pdgId = new vector<int>;
+    module_ID = new std::vector <uint64_t>;
 }
 
 
@@ -59,6 +71,7 @@ hits<T>::~hits ()
 //    delete barcode;
 //    delete subevent;
 //    delete particle_pdgId;
+    delete module_ID;
 }
 
 
@@ -98,6 +111,7 @@ hits<T>& hits<T>::operator = (const hits<T>& ht)
     //*barcode = ht.barcode;
     //*subevent = ht.subevent;
     //*particle_pdgId = ht.particle_pdgId;
+    *module_ID = *ht.module_ID;
 
   return *this;
 }
@@ -115,6 +129,7 @@ bool operator == (const hits<Tf>& ht1, const hits<Tf>& ht2)
   if (test) test *= ((*ht1.x) == (*ht2.x));
   if (test) test *= ((*ht1.y) == (*ht2.y));
   if (test) test *= ((*ht1.z) == (*ht2.z));
+  if (test) test *= ((*ht1.module_ID) == (*ht2.module_ID));
 
   return test;
 }
@@ -178,6 +193,7 @@ void hits<T>::branch (TTree* treeModuleTriplets)
   treeModuleTriplets -> Branch ("x", vector_Tname.c_str(), &x);
   treeModuleTriplets -> Branch ("y", vector_Tname.c_str(), &y);
   treeModuleTriplets -> Branch ("z", vector_Tname.c_str(), &z);
+  treeModuleTriplets -> Branch ("ID", "std::vector<uint64_t>", &module_ID);
 }
 
 
@@ -191,6 +207,7 @@ void hits<T>::set_branch_address (TTree* treeModuleTriplets)
   treeModuleTriplets -> SetBranchAddress ("x", &x);
   treeModuleTriplets -> SetBranchAddress ("y", &y);
   treeModuleTriplets -> SetBranchAddress ("z", &z);
+  treeModuleTriplets -> SetBranchAddress ("ID", &module_ID);
 }
 
 
@@ -225,6 +242,7 @@ void hits<T>::read_TTree (std::string filename)
   treeEventHits -> GetEntry(0);
 
   RootFile -> Close ();
+  create_multimap ();
 }
 
 
@@ -233,11 +251,13 @@ template <class T>
 void hits<T>::push_back (hit<T>& ht)
 //----------------------------------
 {
-  (*hit_id).push_back (ht.hit_id);
-  (*particle_id).push_back (ht.particle_id);
-  (*x).push_back (ht.x);
-  (*y).push_back (ht.y);
-  (*z).push_back (ht.z);
+  (*hit_id).push_back (ht._hit_id);
+  (*particle_id).push_back (ht._particle_id);
+  (*x).push_back (ht.x());
+  (*y).push_back (ht.y());
+  (*z).push_back (ht.z());
+  (*module_ID).push_back (ht.module_ID());
+  HitsMap.insert (std::pair<int long, hit<T>> (ht.module_ID(), ht)); 
 }
 
 
@@ -279,7 +299,10 @@ void hits<T>::read_csv (std::string filename)
   for (bool eof = false; !eof;)
     { hit<T> ht;
       eof = ht.read_csv (file);
-      if (!eof) push_back (ht);
+      if (!eof) 
+        { push_back (ht);
+          HitsMap.insert (std::pair<int long, hit<T>> (ht.module_ID(), ht));
+        }
     }
 
   file.close();
@@ -313,6 +336,7 @@ void hits<T>::read_csv_once (std::string filename)
   for (;getline (sstream, content);)
     { hit<T> ht (content);
       push_back (ht);
+      HitsMap.insert (std::pair<int long, hit<T>> (ht.module_ID(), ht));
     }
 }
 

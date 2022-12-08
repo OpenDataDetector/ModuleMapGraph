@@ -61,7 +61,11 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
   else if (particles_path.extension () == ".root") p.read_TTree (particles_filename);
   else throw std::invalid_argument ("unkonow extension for particles file" + particles_filename);
 
+  using HitGraphContainer = boost::unordered::iterator_detail::iterator <boost::unordered::detail::ptr_node <std::pair<const long unsigned int, int> > >;
+
+
   graph G;
+  graph_true G_true;
   std::vector<T> triplets_score_fake_edges;
   std::vector<T> triplets_score_true_edges;
 
@@ -76,13 +80,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
   std::cout << m_modMapTriplet.size() << std::endl;
 
-  m_modMapTriplet.begin();
-  const std::pair <const std::vector <unsigned long long>, module_triplet<T>> *ModuleTriplet = m_modMapTriplet.get();
-//  cout << ModuleTriplet -> first[0] << ", " << ModuleTriplet -> first[1] << ", " << ModuleTriplet -> first[2] << endl;
-//  module_map_triplet<T>  *m_modMapTriplet2;
-//  m_modMapTriplet2 = &m_modMapTriplet;
-
-  for (int i=0; i<m_modMapTriplet.size(); i++, ModuleTriplet = (m_modMapTriplet++).get())
+for (auto ModuleTriplet = m_modMapTriplet.begin(); ModuleTriplet != m_modMapTriplet.end(); ModuleTriplet++)
     { unsigned int long module1 = ModuleTriplet -> first[0];
       unsigned int long module2 = ModuleTriplet -> first[1];
       unsigned int long module3 = ModuleTriplet -> first[2];
@@ -90,10 +88,40 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
 //      Range hits1 = makeRange(inputHits.equal_range(module1));
 //      Range hits2 = makeRange(inputHits.equal_range(module2));
-//xf      Range hits3 = makeRange(inputHits.equal_range(module3));
+//      Range hits3 = makeRange(inputHits.equal_range(module3));
+auto hits1 = hit_pts.equal_range(module1);
+auto hits2 = hit_pts.equal_range(module2);
+auto hits3 = hit_pts.equal_range(module3);
 
-      exit(0);
-    }
+uint64_t nb_hits1 = std::distance(hits1.first, hits1.second);
+uint64_t nb_hits2 = std::distance(hits2.first, hits2.second);
+uint64_t nb_hits3 = std::distance(hits3.first, hits3.second);
+uint64_t loop_edges = nb_hits1 * nb_hits2 + nb_hits2 * nb_hits3;
+
+int i=0;
+for (auto it=hits1.first; it!=hits1.second; ++it, i++)
+  { std::cout << ' ' << it->first;
+    std::cout << '\n';
+
+    std::cout << "i -> " << i << std::endl;
+    std::cout << nb_hits1 << std::endl;
+    std::cout << nb_hits2 << std::endl;
+    std::cout << nb_hits3 << std::endl;
+    std::cout << loop_edges << std::endl;
+
+    if (loop_edges)
+	    { edges += loop_edges;
+	      //loop over central SP
+	      for (std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<float> > > it = hits2.first; it != hits2.second; it++)
+	        { T x_centralSP = it->second.x();
+	          T y_centralSP = it->second.y();
+	          T z_centralSP = it->second.z();
+            std::cout << x_centralSP << " " << y_centralSP << " " << z_centralSP << std::endl;
+            exit(0);
+          }
+      }
+  }
+}
 }
 
 /*

@@ -10,9 +10,9 @@ template <class T>
 void hits<T>::create_multimap ()
 //------------------------------
 {
-  for (int i=1; i<=hit_id->size(); i++)
+  for (int i=0; i<hit_id->size(); i++)
     { hit<T> ht ((*hit_id)[i], (*x)[i], (*y)[i], (*z)[i], (*particle_id)[i], (*module_ID)[i]);
-      HitsMap.insert (std::pair<int long, hit<T>> (ht.module_ID(), ht));
+      _HitsMap.insert (std::pair<int long, hit<T>> (ht.module_ID(), ht));
     }
 }
 
@@ -219,6 +219,14 @@ void hits<T>::save_TTree (std::string filename)
   TFile* RootFile = TFile::Open (filename.c_str(), "RECREATE");
   TTree* treeEventHits = new TTree ("TreeEventHits", "Tree containing the hits of an event' features");
 
+  // converts multinao of hit into standard type
+  std::vector<int> *hit_idl = new std::vector<int>;
+  std::vector<T> *xl = new std::vector<T>;
+  std::vector<T> *yl = new std::vector<T>;
+  std::vector<T> *zl = new std::vector<T>;
+  std::vector<uint64_t> *particle_idl = new std::vector<uint64_t>;
+  std::vector<uint64_t> *module_IDl = new std::vector<uint64_t>;
+
   //Set up the branches
   branch (treeEventHits);
   treeEventHits -> Fill();
@@ -226,6 +234,8 @@ void hits<T>::save_TTree (std::string filename)
   treeEventHits -> Write ();
   RootFile -> Close (); // also deletes TTree if not already deleted
   std::cout << "hits root file written in " << filename << std::endl;
+
+  delete hit_idl, xl, yl, zl, particle_idl, module_IDl;
 }
 
 
@@ -257,7 +267,6 @@ void hits<T>::push_back (hit<T>& ht)
   (*y).push_back (ht.y());
   (*z).push_back (ht.z());
   (*module_ID).push_back (ht.module_ID());
-  HitsMap.insert (std::pair<int long, hit<T>> (ht.module_ID(), ht)); 
 }
 
 
@@ -266,20 +275,15 @@ template <class T>
 void hits<T>::save_csv (std::string filename)
 //-------------------------------------------
 {
-  std::ostringstream ss;
   std::ofstream file (filename);
   if (file.fail()) throw std::invalid_argument ("Cannot open file " + filename);
 
-  int size = (*particle_id).size();
-  std::string content = "hit_id,x,y,z,particle_id\n";
-  std::string delim = ",";
-  for (int i=0; i<size; i++)
-    { content += (*hit_id)[i] + delim + (*x)[i] + delim + (*y)[i] + delim + (*z)[i] + delim + (*particle_id)[i];
-//      content +=  (*v_x)[i] + delim + (*v_y)[i] + delim + (*v_z)[i] + delim + (*pdgID)[i] + delim;
-      content += "\n";
-    }
-
+  std::string content = "hit_id,x,y,z,particle_id,ID \n";
   file << content;
+
+  for (std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<float> > > it = _HitsMap.begin(); it != _HitsMap.end(); it++)
+    (it->second).save_csv(file);
+
   file.close ();
 }
 
@@ -301,7 +305,7 @@ void hits<T>::read_csv (std::string filename)
       eof = ht.read_csv (file);
       if (!eof) 
         { push_back (ht);
-          HitsMap.insert (std::pair<int long, hit<T>> (ht.module_ID(), ht));
+          _HitsMap.insert (std::pair<int long, hit<T>> (ht.module_ID(), ht));
         }
     }
 
@@ -336,7 +340,7 @@ void hits<T>::read_csv_once (std::string filename)
   for (;getline (sstream, content);)
     { hit<T> ht (content);
       push_back (ht);
-      HitsMap.insert (std::pair<int long, hit<T>> (ht.module_ID(), ht));
+      _HitsMap.insert (std::pair<int long, hit<T>> (ht.module_ID(), ht));
     }
 }
 

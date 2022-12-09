@@ -117,7 +117,7 @@ template <class T> class hit {
     inline const T& x () {return _x;}
     inline const T& y () {return _y;}
     inline const T& z () {return _z;}
-    void read_csv(std::string);
+    void save_csv(std::ofstream&);
     bool read_csv(std::ifstream&);
 };
 

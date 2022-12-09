@@ -76,6 +76,16 @@ hit<T>::hit(const uint64_t& hit_id_, const T& x_, const T& y_, const T& z_, cons
 
 //-----------------------------------------
 template <class T>
+void hit<T>::save_csv (std::ofstream& file)
+//-----------------------------------------
+{
+  std::string delim = ",";
+  file << _hit_id << delim << _x << delim << _y << delim << _z << delim << _particle_id << delim << _ID << std::endl;
+}
+
+
+//-----------------------------------------
+template <class T>
 bool hit<T>::read_csv (std::ifstream& file)
 //-----------------------------------------
 {

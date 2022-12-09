@@ -219,23 +219,13 @@ void hits<T>::save_TTree (std::string filename)
   TFile* RootFile = TFile::Open (filename.c_str(), "RECREATE");
   TTree* treeEventHits = new TTree ("TreeEventHits", "Tree containing the hits of an event' features");
 
-  // converts multinao of hit into standard type
-  std::vector<int> *hit_idl = new std::vector<int>;
-  std::vector<T> *xl = new std::vector<T>;
-  std::vector<T> *yl = new std::vector<T>;
-  std::vector<T> *zl = new std::vector<T>;
-  std::vector<uint64_t> *particle_idl = new std::vector<uint64_t>;
-  std::vector<uint64_t> *module_IDl = new std::vector<uint64_t>;
-
-  //Set up the branches
+  // Set up the branches
   branch (treeEventHits);
   treeEventHits -> Fill();
   RootFile -> cd ();
   treeEventHits -> Write ();
   RootFile -> Close (); // also deletes TTree if not already deleted
   std::cout << "hits root file written in " << filename << std::endl;
-
-  delete hit_idl, xl, yl, zl, particle_idl, module_IDl;
 }
 
 
@@ -261,8 +251,8 @@ template <class T>
 void hits<T>::push_back (hit<T>& ht)
 //----------------------------------
 {
-  (*hit_id).push_back (ht._hit_id);
-  (*particle_id).push_back (ht._particle_id);
+  (*hit_id).push_back (ht.hit_id());
+  (*particle_id).push_back (ht.particle_id());
   (*x).push_back (ht.x());
   (*y).push_back (ht.y());
   (*z).push_back (ht.z());

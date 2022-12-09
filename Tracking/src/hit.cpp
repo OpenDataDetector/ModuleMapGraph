@@ -2,7 +2,6 @@
 #include "hit.hpp"
 #endif
 
-
 //-----------------------------------
 template <class T>
 hit<T>::hit (std::string csv_content)

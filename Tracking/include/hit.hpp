@@ -46,13 +46,10 @@
 #include <vector>
 #endif
 
-template <class T> class hits;
 
 //==========================
 template <class T> class hit {
 //==========================
-  friend hits<T>;
-
  private:
  /*
         float vx;
@@ -113,6 +110,8 @@ template <class T> class hit {
     hit(const uint64_t&, const T&, const T&, const T&, const uint64_t&, const uint64_t&);
     ~hit() {}
 
+    inline const uint64_t& particle_id () {return _particle_id;}
+    inline const uint64_t& hit_id () {return _hit_id;}
     inline const uint64_t& module_ID () {return _ID;}
     inline const T& x () {return _x;}
     inline const T& y () {return _y;}

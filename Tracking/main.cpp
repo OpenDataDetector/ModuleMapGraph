@@ -22,6 +22,10 @@
 #include <hits>
 #endif
 
+#ifndef __TTree_hits
+#include <TTree hits>
+#endif
+
 #include <string>
 #include <numeric>
 #include <string_view>
@@ -116,7 +120,9 @@ int main (int argc, char* argv[])
   std::cout << "csv hits once cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << std::endl;
   std::cout << "end read file" << std::endl;
 
-  hit_pt.save_TTree ("events/event000000421-hits.root");
+  TTree_hits<type> ht_root (hit_pt);
+  ht_root.save ("events/event000000421-hits.root");
+//  hit_pt.save_TTree ("events/event000000421-hits.root");
 
   clock_t start_root, end_root;
   start_root = clock();

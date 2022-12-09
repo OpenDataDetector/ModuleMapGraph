@@ -61,6 +61,7 @@ add_library(
 GraphCreator SHARED
 include/hit.hpp
 include/hits.hpp
+include/TTree\ hits.hpp
 #include/event.hpp
 include/particle.hpp
 include/particles.hpp
@@ -70,6 +71,7 @@ include/module\ map\ triplet.hpp
 include/graph\ creator.hpp
 src/hit.cpp
 src/hits.cpp
+src/TTree\ hits.cpp
 #src/event.hpp
 src/particle.cpp
 src/particles.cpp
@@ -79,6 +81,7 @@ src/graph\ creator.cpp
 src/module\ map\ triplet.cpp
 headers/hit
 headers/hits
+headers/TTree\ hits
 headers/particle
 headers/particles
 headers/module\ triplet

@@ -66,7 +66,7 @@ template <class T> class hits
   private:
     std::multimap<uint64_t, hit<T>> _HitsMap;
 
-    // particles properties
+    // particles properties for std root files compatibility only
     std::vector<int>* hit_id;
     std::vector<T> *x, *y, *z;
 //    vector<T> *vx, *vy, *vz;
@@ -81,6 +81,7 @@ template <class T> class hits
 //    vector<int>* subevent;
 //    vector<int>* particle_pdgId;
     std::vector<uint64_t>* module_ID;
+    void allocate_memory();
     void create_multimap();
 
   public:
@@ -93,6 +94,8 @@ template <class T> class hits
     template <class Tf> friend bool operator == (const hits<Tf>&, const hits<Tf>&);
     template <class Tf> friend bool operator != (const hits<Tf>&, const hits<Tf>&);
 
+    inline std::_Rb_tree_iterator <std::pair <const uint64_t, hit<T> > > begin() {return _HitsMap.begin();}
+    inline std::_Rb_tree_iterator <std::pair <const uint64_t, hit<T> > > end() {return _HitsMap.end();}
     std::pair<std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<float> > >, std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<float> > > > equal_range (const uint64_t module) {return _HitsMap.equal_range(module);}
     // overload for iostream
     template <class Tf> friend std::ostream& operator << (std::ostream&, const hits<Tf>&);

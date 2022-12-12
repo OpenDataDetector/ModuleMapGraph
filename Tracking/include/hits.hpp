@@ -64,36 +64,19 @@ template <class T> class hits
 //===========================
 {
   private:
+    int _size;
     std::multimap<uint64_t, hit<T>> _HitsMap;
-
-    // particles properties for std root files compatibility only
-    std::vector<int>* hit_id;
-    std::vector<T> *x, *y, *z;
-//    vector<T> *vx, *vy, *vz;
-//    vector<T> *x_v, *y_v, *z_v;
-    std::vector<int long>* particle_id;
-//    vector<T>* pt_particle;
-//    vector<T>* eta_particle;
-//    vector<T> *vx_particle, *vy_particle;
-//    std::vector<uint64_t>* athena_moduleId;
-//    vector<int>* index;
-//    vector<int long>* barcode;
-//    vector<int>* subevent;
-//    vector<int>* particle_pdgId;
-    std::vector<uint64_t>* module_ID;
-    void allocate_memory();
-    void create_multimap();
 
   public:
     hits ();
-    hits (long int);
-    ~hits ();
+    ~hits () {}
 
-//    particle& operator [] (long int) const;     // returns the address of an element
     hits& operator = (const hits<T>&);
+    hits& operator += (const hit<T>&);
     template <class Tf> friend bool operator == (const hits<Tf>&, const hits<Tf>&);
     template <class Tf> friend bool operator != (const hits<Tf>&, const hits<Tf>&);
 
+    int size () {return _size;}
     inline std::_Rb_tree_iterator <std::pair <const uint64_t, hit<T> > > begin() {return _HitsMap.begin();}
     inline std::_Rb_tree_iterator <std::pair <const uint64_t, hit<T> > > end() {return _HitsMap.end();}
     std::pair<std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<float> > >, std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<float> > > > equal_range (const uint64_t module) {return _HitsMap.equal_range(module);}
@@ -101,11 +84,6 @@ template <class T> class hits
     template <class Tf> friend std::ostream& operator << (std::ostream&, const hits<Tf>&);
 //    friend istream& operator >> (istream&, const particle&);
 
-    void branch (TTree*);
-    void set_branch_address (TTree*);
-    void save_TTree (std::string);
-    void read_TTree (std::string);
-    void push_back (hit<T>&);
     void save_csv (std::string);
     void read_csv (std::string);
     void read_csv_once (std::string);

@@ -33,6 +33,8 @@
 
 #include <algorithm>
 
+#include "colors.hpp"
+
 #define type float
 
 //-------------------------------
@@ -96,7 +98,7 @@ int main (int argc, char* argv[])
   h_file.close();
 
   start = clock();
-  // my_graph.build ("events/event000000421-hits.root", "events/event000000421-particles.root");
+//  my_graph.build ("events/event000000421-hits.root", "events/event000000421-particles.root");
   //////////////////////////////////////////////////////////// my_graph.build (events_path+hits_filename, events_path+particles_filename);
   end = clock();
   std::cout << "graph build cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
@@ -107,8 +109,7 @@ int main (int argc, char* argv[])
   hits<type> hit_pt;
   hit_pt.read_csv (events_path + hits_filename);
   end_csv = clock();
-  std::cout << "csv hits cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << std::endl;
-  std::cout << "end read file" << std::endl;
+  std::cout << green << "csv hits cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << reset;
 
   std::filesystem::path file_path = "myfile.name.cs.csv"; //hits_filename;
   std::cout << file_path.extension() << std::endl;
@@ -117,8 +118,7 @@ int main (int argc, char* argv[])
   hits<type> hit_pt2;
   hit_pt2.read_csv_once (events_path + hits_filename);
   end_csv = clock();
-  std::cout << "csv hits once cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << std::endl;
-  std::cout << "end read file" << std::endl;
+  std::cout << green << "csv hits once cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << reset;
 
   TTree_hits<type> ht_root (hit_pt);
   ht_root.save ("events/event000000421-hits.root");
@@ -126,20 +126,25 @@ int main (int argc, char* argv[])
 
   clock_t start_root, end_root;
   start_root = clock();
-  hits<type> ht2;
-  hit_pt2.read_TTree ("events/event000000421-hits.root");
+  TTree_hits<type> ht2r;
+  ht2r.read ("events/event000000421-hits.root");
   end_root = clock();
-  std::cout << "root cpu time : " << (long double)(end_root-start_root)/CLOCKS_PER_SEC << std::endl;
+  clock_t start_cast, end_cast;
+  start_cast = clock ();
+  hits<type> ht2 = ht2r;
+  end_cast = clock();
+  std::cout << red << "cast cpu time : " << (long double)(end_cast-start_cast)/CLOCKS_PER_SEC << reset;
+  std::cout << blue << "root cpu time : " << (long double)(end_root-start_root)/CLOCKS_PER_SEC << reset;
 
   assert (hit_pt == hit_pt2);
 
-  hit_pt2.save_csv ("events/event000000421-hits.light.csv");
+  ht2.save_csv ("events/event000000421-hits.light.csv");
 
 //  start_csv = clock();
 //  hits<type> hit_pt3;
 //  hit_pt3.read_csv_once ("events/event000000421-hits.light.csv");
 //  end_csv = clock();
-//  cout<<"csv hits fast once cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << endl;
+//  cout<< green << "csv hits fast once cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << reset;
 
 
   std::cout << "starting read file" << std::endl;
@@ -148,14 +153,12 @@ int main (int argc, char* argv[])
   part.read_csv (events_path + particles_filename);
   end_csv = clock();
   std::cout << "csv particles cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << std::endl;
-  std::cout << "end read file" << std::endl;
 
   start_csv = clock();
   particles<type> part2;
   part2.read_csv_once (events_path + particles_filename);
   end_csv = clock();
   std::cout << "csv particles once cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << std::endl;
-  std::cout << "end read file" << std::endl;
 
   part.save_TTree ("events/event000000421-particles.root");
 

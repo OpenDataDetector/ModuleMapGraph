@@ -38,6 +38,10 @@
 #include <hits>
 #endif
 
+#ifndef __TTree_hits
+#include <TTree hits>
+#endif
+
 //#include "Acts/Utilities/Logger.hpp"
 // #include "ModuleMapCreatorWriter.hpp"
 // #include "GraphCreatorWriter.hpp"

@@ -152,7 +152,8 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
                 		  //applied cuts
                   	  double dphi_bc = Dphi (x_bottomSP, y_bottomSP, x_centralSP, y_centralSP);
-//		                  if (dphi_bc < ModuleTriplet->second.dphi_min_12() || dphi_bc > ModuleTriplet->second.dphi_max_12()) continue;
+		                  if (dphi_bc < ModuleTriplet->second.dphi_min_12() || dphi_bc > ModuleTriplet->second.dphi_max_12()) continue;
+                      std::cout << ModuleTriplet->second.dphi_min_12() << " " << ModuleTriplet->second.dphi_max_12() << std:: endl;
 
 
                     }

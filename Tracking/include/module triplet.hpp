@@ -21,8 +21,8 @@ template <class T> class module_triplet
     unsigned int occurence;
     double z0_max_12;
     double z0_min_12;
-    double dphi_max_12;
-    double dphi_min_12;
+    double _dphi_max_12;
+    double _dphi_min_12;
     double phi_Slope_max_12;
     double phi_Slope_min_12;
     double deta_max_12;
@@ -56,6 +56,9 @@ template <class T> class module_triplet
 
     void branch (TTree*);
     void set_branch_address (TTree*);
+
+    double& dphi_min_12 () {return _dphi_min_12;}
+    double& dphi_max_12 () {return _dphi_max_12;}
 
  /*
     double dphi_min_12;

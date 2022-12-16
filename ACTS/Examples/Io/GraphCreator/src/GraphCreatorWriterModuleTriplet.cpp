@@ -145,7 +145,6 @@ cout << "i -> " << i << endl;
 	      float y_centralSP = centralSP.second.y;
 	      float z_centralSP = centralSP.second.z;
         std::cout << x_centralSP << " " << y_centralSP << " " << z_centralSP << std::endl;
-exit(0);
 
 	      vector<struct m_Links> vector_top_links;
 	      vector<struct m_Links> vector_bottom_links;
@@ -153,13 +152,20 @@ exit(0);
 	      float phi_central = Phi (x_centralSP, y_centralSP);
 	      float eta_central = Eta (x_centralSP, y_centralSP, z_centralSP);
 
+        cout << "phi central = " << phi_central << endl;
+        cout << "eta central = " << eta_central << endl;
+
 	      if (m_cfg.phiSlice && (phi_central > m_cfg.phiSlice_cut2 || phi_central < m_cfg.phiSlice_cut1)) continue;
 	      if (m_cfg.etaRegion && (eta_central > m_cfg.eta_cut2 || eta_central < m_cfg.eta_cut1)) continue;
+        cout << m_cfg.phiSlice << " " << m_cfg.phiSlice_cut2 << " " << m_cfg.phiSlice_cut1 << endl;
+        cout << m_cfg.etaRegion << " " << m_cfg.eta_cut2 << " " << m_cfg.eta_cut1 << endl;
 
 	      for (pair<const long int, CsvHitReader_athenaDataCsv_graphCreation::Hitinformation> bottomSP : hits1)
 		{ float x_bottomSP = bottomSP.second.x;
 		  float y_bottomSP = bottomSP.second.y;
 		  float z_bottomSP = bottomSP.second.z;
+                      std::cout << x_bottomSP << " " << y_bottomSP << "  " << z_bottomSP << std::endl;
+exit(0);
 
 		  float phi_bottom = Phi(x_bottomSP, y_bottomSP);
 		  float eta_bottom = Eta(x_bottomSP, y_bottomSP, z_bottomSP);

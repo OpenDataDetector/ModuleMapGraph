@@ -38,6 +38,10 @@
 #include <hits>
 #endif
 
+#ifndef __edge
+#include <edge>
+#endif
+
 #ifndef __TTree_hits
 #include <TTree hits>
 #endif
@@ -91,6 +95,22 @@ typedef boost::unordered_map<uint64_t,int> mapB;
         int mask_edge;
         int region;
     };
+
+        struct m_Links{
+        int hit_id;
+        float x;
+        float y;
+        float z;
+        float dphi;
+        float deta;
+        float z0;
+        float dy;
+        float dx;
+        float dz;
+        float dr;
+        hit<float> hitInfo;
+        };
+
     using graph_true = boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, VertexPropertyTrue,EdgePropertyTrue>;
     typedef boost::graph_traits<graph_true>::edge_descriptor edge_true; 
 

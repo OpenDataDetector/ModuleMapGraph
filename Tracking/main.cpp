@@ -98,12 +98,13 @@ int main (int argc, char* argv[])
   h_file.close();
 
   start = clock();
-//  my_graph.build ("events/event000000421-hits.root", "events/event000000421-particles.root");
+  my_graph.build ("events/event000000421-hits.root", "events/event000000421-particles.root");
   //////////////////////////////////////////////////////////// my_graph.build (events_path+hits_filename, events_path+particles_filename);
   end = clock();
   std::cout << "graph build cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
   std::cout << "end read file" << std::endl;
 
+// read line by line
   clock_t start_csv, end_csv;
   start_csv = clock();
   hits<type> hit_pt;
@@ -114,26 +115,44 @@ int main (int argc, char* argv[])
   std::filesystem::path file_path = "myfile.name.cs.csv"; //hits_filename;
   std::cout << file_path.extension() << std::endl;
 
+// read the whole file
   start_csv = clock();
   hits<type> hit_pt2;
   hit_pt2.read_csv_once (events_path + hits_filename);
   end_csv = clock();
   std::cout << green << "csv hits once cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << reset;
 
+// converts hits -> TTree
+  clock_t start_cast, end_cast;
+  start_cast = clock ();
   TTree_hits<type> ht_root (hit_pt);
+  end_cast = clock();
+  std::cout << red << "cast hits -> TTree cpu time : " << (long double)(end_cast-start_cast)/CLOCKS_PER_SEC << reset;
+
+// save file in root format
+  clock_t start_root, end_root;
+  start_root = clock();
   ht_root.save ("events/event000000421-hits.root");
+  end_root = clock();
+  std::cout << blue << "save root cpu time : " << (long double)(end_root-start_root)/CLOCKS_PER_SEC << reset;
+
+// convert data to array and save as root file
+//  start_root = clock();
+//  auto it = hit_pt2.begin();
+//  hit_pt2.save_root ("events/event000000421-hits.array.root");
+//  end_root = clock();
+//  std::cout << blue << "save array root cpu time : " << (long double)(end_root-start_root)/CLOCKS_PER_SEC << reset;
 //  hit_pt.save_TTree ("events/event000000421-hits.root");
 
-  clock_t start_root, end_root;
+// cast TTree to hits
   start_root = clock();
   TTree_hits<type> ht2r;
   ht2r.read ("events/event000000421-hits.root");
   end_root = clock();
-  clock_t start_cast, end_cast;
   start_cast = clock ();
   hits<type> ht2 = ht2r;
   end_cast = clock();
-  std::cout << red << "cast cpu time : " << (long double)(end_cast-start_cast)/CLOCKS_PER_SEC << reset;
+  std::cout << red << "cast TTree -> hits cpu time : " << (long double)(end_cast-start_cast)/CLOCKS_PER_SEC << reset;
   std::cout << blue << "root cpu time : " << (long double)(end_root-start_root)/CLOCKS_PER_SEC << reset;
 
   assert (hit_pt == hit_pt2);

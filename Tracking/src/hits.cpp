@@ -105,6 +105,57 @@ std::ostream& operator << (std::ostream& s, const hits<Tf>& ht)
 }
 
 
+//--------------------------------------------
+template <class T>
+void hits<T>::save_root (std::string filename)
+//--------------------------------------------
+{
+//  TFile* RootFile = TFile::Open (filename.c_str(), "RECREATE");
+//  TTree* treeEventHits = new TTree ("TreeEventHits", "Tree containing the hits of an event' features");
+//  treeEventHits -> Branch ("size", &_size, "_size/i");
+
+  std::cout << "hits size = " << _size << std::endl;
+  uint64_t hit_id[_size], particle_id[_size], module_ID[_size];
+  float x[_size], y[_size], z[_size];
+
+  //for (std::_Rb_tree_iterator <std::pair <const uint64_t, hit<T> > > it=hts.begin(); it!=hts.end(); ++it)
+
+//  std::_Rb_tree_iterator <std::pair <const uint64_t, hit<T> > > it;
+
+  for (int i=0; i<_size; i++)
+    { //hit<T> ht = it->second;
+//      hit_id[i] = ht.hit_id();
+//      particle_id[i] = ht.particle_id();
+//      x[i] = ht.x();//it->second.x();
+//      y[i] = ht.y();
+//      z[i] = ht.z();
+//      module_ID[i] = ht.module_ID();
+    }
+
+//  treeEventHits -> Branch ("hit_id", &hit_id, "hit_id[_size]/l");
+//  treeEventHits -> Branch ("particle_id", &particle_id, "particle_id[_size]/l");
+//  treeEventHits -> Branch ("particle_id", &x, "x[_size]/F");
+//  treeEventHits -> Branch ("particle_id", &y, "y[_size]/F");
+//  treeEventHits -> Branch ("particle_id", &z, "z[_size]/F");
+
+/*
+  fTreeBMu->Branch("fNMu", &fNMu, "fNMu/I");
+  fTreeBMu->Branch("fEMuMC", fEMuMC, "fEMuMC[fNMu]/F");
+*/
+
+//  std::string vector_Tname = "vector<" + boost::typeindex::type_id<T>().pretty_name() + ">";
+//  treeHits -> Branch ("x", vector_Tname.c_str(), &x);
+//  treeHits -> Branch ("y", vector_Tname.c_str(), &y);
+//  treeHits -> Branch ("z", vector_Tname.c_str(), &z);
+//  treeHits -> Branch ("ID", "std::vector<uint64_t>", &module_ID);
+//  treeEventHits -> Fill();
+//  RootFile -> cd ();
+//  treeEventHits -> Write ();
+ 
+//  RootFile -> Close ();
+}
+
+
 
 
 //-------------------------------------------
@@ -142,6 +193,7 @@ void hits<T>::read_csv (std::string filename)
       eof = ht.read_csv (file);
       if (!eof) 
         _HitsMap.insert (std::pair<int long, hit<T>> (ht.module_ID(), ht));
+        _size++;
     }
 
   file.close();

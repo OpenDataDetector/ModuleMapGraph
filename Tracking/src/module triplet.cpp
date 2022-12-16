@@ -10,8 +10,8 @@ module_triplet<T>::module_triplet ()
   occurence = 0;
   z0_max_12 = -999;
   z0_min_12 = 999;
-  dphi_max_12 = -999;
-  dphi_min_12 = 999;
+  _dphi_max_12 = -999;
+  _dphi_min_12 = 999;
   phi_Slope_max_12 = -999;
   phi_Slope_min_12 = 999;
   deta_max_12 = -999;
@@ -70,8 +70,8 @@ std::ostream& operator << (std::ostream& s, const module_triplet<Tf>& mt)
   s << "occurence # " << mt.occurence << std::endl;
   s << "z0 max 12 = " << mt.z0_max_12 << std::endl;
   s << "z0 min 12 = " << mt.z0_min_12 << std::endl;
-  s << "d_phi max 12 = " << mt.dphi_max_12 << std::endl;
-  s << "d_phi min 12 = " << mt.dphi_min_12 << std::endl;
+  s << "d_phi max 12 = " << mt._dphi_max_12 << std::endl;
+  s << "d_phi min 12 = " << mt._dphi_min_12 << std::endl;
   s << "phi slope max 12 = " << mt.phi_Slope_max_12 << std::endl;
   s << "phi slope min 12 = " << mt.phi_Slope_min_12 << std::endl;
   s << "delta max 12 = " << mt.deta_max_12 << std::endl;
@@ -134,8 +134,8 @@ void module_triplet<T>::set_branch_address (TTree* treeModuleTriplets)
   treeModuleTriplets -> SetBranchAddress ("Occurence", &occurence);
   treeModuleTriplets -> SetBranchAddress ("z0max_12", &z0_max_12);
   treeModuleTriplets -> SetBranchAddress ("z0min_12", &z0_min_12);
-  treeModuleTriplets -> SetBranchAddress ("dphimax_12", &dphi_max_12);
-  treeModuleTriplets -> SetBranchAddress ("dphimin_12", &dphi_min_12);
+  treeModuleTriplets -> SetBranchAddress ("dphimax_12", &_dphi_max_12);
+  treeModuleTriplets -> SetBranchAddress ("dphimin_12", &_dphi_min_12);
   treeModuleTriplets -> SetBranchAddress ("phiSlopemax_12", &phi_Slope_max_12);
   treeModuleTriplets -> SetBranchAddress ("phiSlopemin_12", &phi_Slope_min_12);
   treeModuleTriplets -> SetBranchAddress ("detamax_12", &deta_max_12);

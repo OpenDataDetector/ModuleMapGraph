@@ -84,7 +84,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
   std::cout << m_modMapTriplet.size() << std::endl;
 
-for (auto ModuleTriplet = m_modMapTriplet.begin(); ModuleTriplet != m_modMapTriplet.end(); ModuleTriplet++)
+  for (auto ModuleTriplet = m_modMapTriplet.begin(); ModuleTriplet != m_modMapTriplet.end(); ModuleTriplet++)
     { unsigned int long module1 = ModuleTriplet -> first[0];
       unsigned int long module2 = ModuleTriplet -> first[1];
       unsigned int long module3 = ModuleTriplet -> first[2];
@@ -93,36 +93,69 @@ for (auto ModuleTriplet = m_modMapTriplet.begin(); ModuleTriplet != m_modMapTrip
 //      Range hits1 = makeRange(inputHits.equal_range(module1));
 //      Range hits2 = makeRange(inputHits.equal_range(module2));
 //      Range hits3 = makeRange(inputHits.equal_range(module3));
-auto hits1 = hit_pts.equal_range(module1);
-auto hits2 = hit_pts.equal_range(module2);
-auto hits3 = hit_pts.equal_range(module3);
+      auto hits1 = hit_pts.equal_range(module1);
+      auto hits2 = hit_pts.equal_range(module2);
+      auto hits3 = hit_pts.equal_range(module3);
 
-uint64_t nb_hits1 = std::distance(hits1.first, hits1.second);
-uint64_t nb_hits2 = std::distance(hits2.first, hits2.second);
-uint64_t nb_hits3 = std::distance(hits3.first, hits3.second);
-uint64_t loop_edges = nb_hits1 * nb_hits2 + nb_hits2 * nb_hits3;
+      uint64_t nb_hits1 = std::distance(hits1.first, hits1.second);
+      uint64_t nb_hits2 = std::distance(hits2.first, hits2.second);
+      uint64_t nb_hits3 = std::distance(hits3.first, hits3.second);
+      uint64_t loop_edges = nb_hits1 * nb_hits2 + nb_hits2 * nb_hits3;
 
-int i=0;
-for (auto it=hits1.first; it!=hits1.second; ++it, i++)
-  { std::cout << ' ' << it->first;
-    std::cout << '\n';
+      // loop over central module
+      int i=0;
+      for (auto it=hits1.first; it!=hits1.second; ++it, i++)
+        { std::cout << ' ' << it->first;
+          std::cout << '\n';
 
-    std::cout << "i -> " << i << std::endl;
-    std::cout << nb_hits1 << std::endl;
-    std::cout << nb_hits2 << std::endl;
-    std::cout << nb_hits3 << std::endl;
-    std::cout << loop_edges << std::endl;
+          std::cout << "i -> " << i << std::endl;
+          std::cout << nb_hits1 << std::endl;
+          std::cout << nb_hits2 << std::endl;
+          std::cout << nb_hits3 << std::endl;
+          std::cout << loop_edges << std::endl;
 
-    if (loop_edges)
-	    { edges += loop_edges;
-	      //loop over central SP
-	      for (std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<float> > > it = hits2.first; it != hits2.second; it++)
-	        { T x_centralSP = it->second.x();
-	          T y_centralSP = it->second.y();
-	          T z_centralSP = it->second.z();
-            std::cout << x_centralSP << " " << y_centralSP << " " << z_centralSP << std::endl;
+          if (loop_edges)
+	          { edges += loop_edges;
+	            //loop over central SP
+	            for (std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<T> > > it = hits2.first; it != hits2.second; it++)
+	              { T x_centralSP = it->second.x();
+	                T y_centralSP = it->second.y();
+	                T z_centralSP = it->second.z();
+                  std::cout << x_centralSP << " " << y_centralSP << " " << z_centralSP << std::endl;
+
+          	      std::vector<struct m_Links> vector_top_links;
+	                std::vector<struct m_Links> vector_bottom_links;
+
+	                T phi_central = Phi (x_centralSP, y_centralSP);
+	                T eta_central = Eta (x_centralSP, y_centralSP, z_centralSP);
+
+                  std::cout << "phi central = " << phi_central << std::endl;
+                  std::cout << "eta central = " << eta_central << std::endl;
+
+	                if (phi_slice && (phi_central > phi_slice_cut2 || phi_central < phi_slice_cut1)) continue;
+          	      if (eta_region && (eta_central > eta_cut2 || eta_central < eta_cut1)) continue;
+                  std::cout << phi_slice << " " << phi_slice_cut2 << " " << phi_slice_cut1 << std::endl;
+                  std::cout << eta_region << " " << eta_cut2 << " " << eta_cut1 << std::endl;
+
+                  // loop over bottom module
+//                  for (pair<const long int, CsvHitReader_athenaDataCsv_graphCreation::Hitinformation> bottomSP : hits1)
+                  for (std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<T> > > bottomSP = hits1.first; bottomSP != hits1.second; bottomSP++)
+                    { T x_bottomSP = bottomSP->second.x();
+                		  T y_bottomSP = bottomSP->second.y();
+                		  T z_bottomSP = bottomSP->second.z();
+                      std::cout << x_bottomSP << " " << y_bottomSP << "  " << z_bottomSP << std::endl;
+		                  T phi_bottom = Phi (x_bottomSP, y_bottomSP);
+		                  T eta_bottom = Eta (x_bottomSP, y_bottomSP, z_bottomSP);
+
+                		  if (phi_slice && (phi_bottom > phi_slice_cut2 || phi_bottom < phi_slice_cut1)) continue;
+		                  if (eta_region && (eta_bottom > eta_cut2 || eta_bottom < eta_cut1)) continue;
+
+                		  //applied cuts
+                  	  double dphi_bc = Dphi (x_bottomSP, y_bottomSP, x_centralSP, y_centralSP);
+//		                  if (dphi_bc < ModuleTriplet->second.dphi_min_12() || dphi_bc > ModuleTriplet->second.dphi_max_12()) continue;
 
 
+                    }
             exit(0);
           }
       }

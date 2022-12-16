@@ -84,6 +84,7 @@ template <class T> class hits
     template <class Tf> friend std::ostream& operator << (std::ostream&, const hits<Tf>&);
 //    friend istream& operator >> (istream&, const particle&);
 
+    void save_root (std::string);
     void save_csv (std::string);
     void read_csv (std::string);
     void read_csv_once (std::string);

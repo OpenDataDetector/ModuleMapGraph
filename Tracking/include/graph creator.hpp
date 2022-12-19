@@ -124,12 +124,12 @@ template <class T> class graph_creator
     bool true_graph, save_graph;
     T min_pt;
     long unsigned int min_N_hits;
-    bool phi_slice;
-    T phi_slice_cut1;
-    T phi_slice_cut2;
-    bool eta_region;
-    T eta_cut1;
-    T eta_cut2;
+    bool _phi_slice;
+    T _phi_slice_cut1;
+    T _phi_slice_cut2;
+    bool _eta_region;
+    T _eta_cut1;
+    T _eta_cut2;
 
     module_map_triplet<T> m_modMapTriplet; // pointer ??????
 

@@ -67,6 +67,7 @@ include/hits.hpp
 include/particle.hpp
 include/particles.hpp
 include/edge.hpp
+include/module\ duet.hpp
 include/module\ triplet.hpp
 include/common\ options.hpp
 include/module\ map\ triplet.hpp
@@ -81,6 +82,7 @@ src/particles.cpp
 src/module\ triplet.cpp
 src/common\ options.cpp
 src/graph\ creator.cpp
+src/module\ duet.cpp
 src/module\ map\ triplet.cpp
 headers/TTree\ hits
 #headers/array\ hits
@@ -89,6 +91,7 @@ headers/hits
 headers/particle
 headers/particles
 headers/edge
+headers/module\ duet
 headers/module\ triplet
 headers/graph\ creator
 headers/common\ options

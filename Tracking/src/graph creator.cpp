@@ -18,12 +18,12 @@ graph_creator<T>::graph_creator (boost::program_options::variables_map& po_vm)
   save_graph = po_vm["save-graph-on-disk"].as<bool> ();
   min_N_hits = po_vm["min-nhits"].as<long unsigned int> ();
   min_pt = po_vm["min-pt-cut"].as<T> ();
-  phi_slice = po_vm["phi-slice"].as<bool> ();
-  phi_slice_cut1 = po_vm["cut1-phi-slice"].as<T> ();
-  phi_slice_cut2 = po_vm["cut2-phi-slice"].as<T> ();
-  eta_region = po_vm["eta-region"].as<bool> ();
-  eta_cut1 = po_vm["cut1-eta"].as<T> ();
-  eta_cut2 = po_vm["cut2-eta"].as<T> ();
+  _phi_slice = po_vm["phi-slice"].as<bool> ();
+  _phi_slice_cut1 = po_vm["cut1-phi-slice"].as<T> ();
+  _phi_slice_cut2 = po_vm["cut2-phi-slice"].as<T> ();
+  _eta_region = po_vm["eta-region"].as<bool> ();
+  _eta_cut1 = po_vm["cut1-eta"].as<T> ();
+  _eta_cut2 = po_vm["cut2-eta"].as<T> ();
 
   if (module_map_dir.empty()) throw std::invalid_argument ("Missing Module Map");
 
@@ -105,63 +105,132 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
       // loop over central module
       int i=0;
       for (auto it=hits1.first; it!=hits1.second; ++it, i++)
-        { std::cout << ' ' << it->first;
-          std::cout << '\n';
+        std::cout << ' ' << it->first;
+      std::cout << '\n';
 
-          std::cout << "i -> " << i << std::endl;
-          std::cout << nb_hits1 << std::endl;
-          std::cout << nb_hits2 << std::endl;
-          std::cout << nb_hits3 << std::endl;
-          std::cout << loop_edges << std::endl;
+      std::cout << "i -> " << i << std::endl;
+      std::cout << nb_hits1 << std::endl;
+      std::cout << nb_hits2 << std::endl;
+      std::cout << nb_hits3 << std::endl;
+      std::cout << loop_edges << std::endl;
 
-          if (loop_edges)
-	          { edges += loop_edges;
-	            //loop over central SP
-	            for (std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<T> > > it = hits2.first; it != hits2.second; it++)
-	              { T x_centralSP = it->second.x();
-	                T y_centralSP = it->second.y();
-	                T z_centralSP = it->second.z();
-                  std::cout << x_centralSP << " " << y_centralSP << " " << z_centralSP << std::endl;
+      if (loop_edges)
+        { edges += loop_edges;
+          //loop over central SP
+          for (std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<T> > > centralSP = hits2.first; centralSP != hits2.second; centralSP++)
+            { T x_centralSP = centralSP->second.x();
+              T y_centralSP = centralSP->second.y();
+              T z_centralSP = centralSP->second.z();
+              std::cout << x_centralSP << " " << y_centralSP << " " << z_centralSP << std::endl;
 
-          	      std::vector<struct m_Links> vector_top_links;
-	                std::vector<struct m_Links> vector_bottom_links;
+      	      std::vector<struct m_Links> vector_top_links;
+              std::vector<struct m_Links> vector_bottom_links;
 
-	                T phi_central = Phi (x_centralSP, y_centralSP);
-	                T eta_central = Eta (x_centralSP, y_centralSP, z_centralSP);
+              T phi_central = Phi (x_centralSP, y_centralSP);
+              T eta_central = Eta (x_centralSP, y_centralSP, z_centralSP);
 
-                  std::cout << "phi central = " << phi_central << std::endl;
-                  std::cout << "eta central = " << eta_central << std::endl;
+              std::cout << "phi central = " << phi_central << std::endl;
+              std::cout << "eta central = " << eta_central << std::endl;
 
-	                if (phi_slice && (phi_central > phi_slice_cut2 || phi_central < phi_slice_cut1)) continue;
-          	      if (eta_region && (eta_central > eta_cut2 || eta_central < eta_cut1)) continue;
-                  std::cout << phi_slice << " " << phi_slice_cut2 << " " << phi_slice_cut1 << std::endl;
-                  std::cout << eta_region << " " << eta_cut2 << " " << eta_cut1 << std::endl;
+              if (_phi_slice && (phi_central > _phi_slice_cut2 || phi_central < _phi_slice_cut1)) continue;
+     	        if (_eta_region && (eta_central > _eta_cut2 || eta_central < _eta_cut1)) continue;
+              std::cout << _phi_slice << " " << _phi_slice_cut2 << " " << _phi_slice_cut1 << std::endl;
+              std::cout << _eta_region << " " << _eta_cut2 << " " << _eta_cut1 << std::endl;
 
-                  // loop over bottom module
-//                  for (pair<const long int, CsvHitReader_athenaDataCsv_graphCreation::Hitinformation> bottomSP : hits1)
-                  for (std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<T> > > bottomSP = hits1.first; bottomSP != hits1.second; bottomSP++)
-                    { T x_bottomSP = bottomSP->second.x();
-                		  T y_bottomSP = bottomSP->second.y();
-                		  T z_bottomSP = bottomSP->second.z();
-                      std::cout << x_bottomSP << " " << y_bottomSP << "  " << z_bottomSP << std::endl;
-		                  T phi_bottom = Phi (x_bottomSP, y_bottomSP);
-		                  T eta_bottom = Eta (x_bottomSP, y_bottomSP, z_bottomSP);
+              // loop over bottom module
+              for (std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<T> > > bottomSP = hits1.first; bottomSP != hits1.second; bottomSP++)
+                { T x_bottomSP = bottomSP->second.x();
+                  T y_bottomSP = bottomSP->second.y();
+                  T z_bottomSP = bottomSP->second.z();
+                  std::cout << x_bottomSP << " " << y_bottomSP << "  " << z_bottomSP << std::endl;
+		              T phi_bottom = Phi (x_bottomSP, y_bottomSP);
+		              T eta_bottom = Eta (x_bottomSP, y_bottomSP, z_bottomSP);
 
-                		  if (phi_slice && (phi_bottom > phi_slice_cut2 || phi_bottom < phi_slice_cut1)) continue;
-		                  if (eta_region && (eta_bottom > eta_cut2 || eta_bottom < eta_cut1)) continue;
+                  if (_phi_slice && (phi_bottom > _phi_slice_cut2 || phi_bottom < _phi_slice_cut1)) continue;
+		              if (_eta_region && (eta_bottom > _eta_cut2 || eta_bottom < _eta_cut1)) continue;
 
-                		  //applied cuts
-                  	  double dphi_bc = Dphi (x_bottomSP, y_bottomSP, x_centralSP, y_centralSP);
-		                  if (dphi_bc < ModuleTriplet->second.dphi_min_12() || dphi_bc > ModuleTriplet->second.dphi_max_12()) continue;
-                      std::cout << ModuleTriplet->second.dphi_min_12() << " " << ModuleTriplet->second.dphi_max_12() << std:: endl;
+                  std::cout << "dphin min / max " << " " << ModuleTriplet->second.dphi_min_12() << " " << ModuleTriplet->second.dphi_max_12() << std:: endl;
+                  exit(0);
+
+                  //applied cuts
+                  T dphi_bc = Dphi (x_bottomSP, y_bottomSP, x_centralSP, y_centralSP);
+		              if (dphi_bc < ModuleTriplet->second.dphi_min_12() || dphi_bc > ModuleTriplet->second.dphi_max_12()) continue;
+
+		              T z0_bc = Z0 (x_bottomSP, y_bottomSP, z_bottomSP, x_centralSP, y_centralSP, z_centralSP);
+		              if (z0_bc < ModuleTriplet->second.z0_min_12() || z0_bc > ModuleTriplet->second.z0_max_12()) continue;
+
+            		  T deta_bc = Eta (x_bottomSP, y_bottomSP, z_bottomSP) - Eta (x_centralSP, y_centralSP, z_centralSP);
+            		  if (deta_bc < ModuleTriplet->second.deta_min_12() || deta_bc > ModuleTriplet->second.deta_max_12()) continue;
+
+            		  T phi_slope_bc = phi_slope (x_bottomSP, y_bottomSP, x_centralSP, y_centralSP);
+            		  if (phi_slope_bc < ModuleTriplet->second.phi_slope_min_12() || phi_slope_bc > ModuleTriplet->second.phi_slope_max_12()) continue;
+
+                  // a reecrire avec des objets
+            		  m_Links bottom_link;
+		              bottom_link.hit_id = bottomSP->second.hit_id();
+		              bottom_link.x = x_bottomSP;
+            		  bottom_link.y = y_bottomSP;
+		              bottom_link.z = z_bottomSP;
+		              bottom_link.hitInfo = bottomSP->second;
+		              bottom_link.dphi = dphi_bc;
+		              bottom_link.deta = deta_bc;
+		              //		  bottom_link.z0 = z0_bc;
+		              //bottom_link.dx = x_centralSP - x_bottomSP;
+		              //bottom_link.dy = y_centralSP - y_bottomSP;
+            		  //bottom_link.dr = Dr(x_bottomSP, y_bottomSP, x_centralSP, y_centralSP);
+		              //bottom_link.dz = Dz(z_bottomSP, z_centralSP) ;
+
+            		  vector_bottom_links.push_back(bottom_link);
+                  continue;
+                }
+
+              for (std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<T> > > topSP = hits3.first; topSP != hits3.second; topSP++)
+                { T x_topSP = topSP->second.x();
+        		      T y_topSP = topSP->second.y();
+		              T z_topSP = topSP->second.z();
+
+                  T phi_top = Phi (x_topSP, y_topSP);
+          		    T eta_top = Eta (x_topSP, y_topSP, z_topSP);
+
+		              if (_phi_slice && (phi_top > _phi_slice_cut2 || phi_top < _phi_slice_cut1)) continue;
+		              if (_eta_region && (eta_top > _eta_cut2 || eta_top < _eta_cut1)) continue;
+
+            		  //applied cuts
+		              T dphi_ct = Dphi (x_centralSP, y_centralSP, x_topSP, y_topSP);
+//            		  if (dphi_ct < ModuleTriplet->second.dphi_min_23() || dphi_ct > ModuleTriplet->second.dphi_max_23())) continue;
+
+/*
+		  double z0_ct = Z0(x_centralSP, y_centralSP, z_centralSP, x_topSP, y_topSP, z_topSP);
+		  if(( z0_ct < ModuleTriplet.second.z0min_23 || z0_ct > ModuleTriplet.second.z0max_23)) continue;
+
+		  double deta_ct = Deta(x_centralSP, y_centralSP, z_centralSP, x_topSP , y_topSP, z_topSP);
+		  if(( deta_ct < ModuleTriplet.second.detamin_23 || deta_ct > ModuleTriplet.second.detamax_23)) continue;
+
+		  double phi_slope_ct = Phi_slope(x_centralSP, y_centralSP, x_topSP, y_topSP);
+		  if(( phi_slope_ct < ModuleTriplet.second.phiSlopemin_23 || phi_slope_ct > ModuleTriplet.second.phiSlopemax_23)) continue;
+
+		  m_Links top_link;
+		  top_link.hit_id = topSP.second.hit_id;
+		  top_link.x = x_topSP;
+		  top_link.y = y_topSP;
+		  top_link.z = z_topSP;
+		  top_link.hitInfo = topSP.second;
+		  top_link.dphi = dphi_ct;
+		  top_link.deta = deta_ct;
+		  //top_link.dx = x_topSP - x_centralSP;
+		  //top_link.dy = y_topSP - y_centralSP;
+		  //top_link.dr = Dr(x_centralSP, y_centralSP, x_topSP, y_topSP);
+		  //top_link.dz = Dz(z_centralSP, z_topSP);
+
+		  vector_top_links.push_back(top_link);
+      */
 
 
-                    }
-            exit(0);
+                }
+//            exit(0);
           }
-      }
+       }
   }
-}
 }
 
 /*

@@ -165,13 +165,16 @@ cout << "i -> " << i << endl;
 		  float y_bottomSP = bottomSP.second.y;
 		  float z_bottomSP = bottomSP.second.z;
                       std::cout << x_bottomSP << " " << y_bottomSP << "  " << z_bottomSP << std::endl;
-exit(0);
 
 		  float phi_bottom = Phi(x_bottomSP, y_bottomSP);
 		  float eta_bottom = Eta(x_bottomSP, y_bottomSP, z_bottomSP);
 
 		  if (m_cfg.phiSlice && (phi_bottom > m_cfg.phiSlice_cut2 || phi_bottom < m_cfg.phiSlice_cut1)) continue;
 		  if (m_cfg.etaRegion && (eta_bottom > m_cfg.eta_cut2 || eta_bottom < m_cfg.eta_cut1)) continue;
+
+      cout << ModuleTriplet.second.dphimin_12 << " " << ModuleTriplet.second.dphimax_12 << endl;
+
+exit(0);
 
 		  //applied cuts
 		  double dphi_bc = Dphi(x_bottomSP, y_bottomSP, x_centralSP, y_centralSP);

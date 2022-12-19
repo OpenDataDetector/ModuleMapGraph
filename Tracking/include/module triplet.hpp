@@ -13,20 +13,54 @@
 #include <particles> // "particles.hpp"
 #endif
 
+#ifndef __module_duet
+#include <module duet>
+#endif
+
 //=====================================
 template <class T> class module_triplet
 //=====================================
 {
   private:
     unsigned int occurence;
-    double z0_max_12;
-    double z0_min_12;
+    /*
+    T _z0_max_12;
+    T _z0_min_12;
+    T _dphi_max_12;
+    T _dphi_min_12;
+    T _phi_slope_max_12;
+    T _phi_slope_min_12;
+    T _deta_max_12;
+    T _deta_min_12;
+
+    T z0_max_23;
+    T z0_min_23;
+    T dphi_max_23;
+    T dphi_min_23;
+    T phi_Slope_max_23;
+    T phi_Slope_min_23;
+    T deta_max_23;
+    T deta_min_23;
+
+    T diff_dzdr_max;
+    T diff_dzdr_min;
+    T diff_dydx_max;
+    T diff_dydx_min;
+*/
+
+// remplacer double par T
+//    std::vector<std::string> root_names_MD12 = {"z0max_12", "z0min_12", "dphimax_12", "dphimin_12", "phiSlopemax_12", "phiSlopemin_12", "detamax_12"};
+//  treeModuleTriplets -> SetBranchAddress ("detamin_12"}
+//    module_duet<double> MD12;
+//    module_duet<double> MD23;
+    double _z0_max_12;
+    double _z0_min_12;
     double _dphi_max_12;
     double _dphi_min_12;
-    double phi_Slope_max_12;
-    double phi_Slope_min_12;
-    double deta_max_12;
-    double deta_min_12;
+    double _phi_slope_max_12;
+    double _phi_slope_min_12;
+    double _deta_max_12;
+    double _deta_min_12;
 
     double z0_max_23;
     double z0_min_23;
@@ -41,8 +75,7 @@ template <class T> class module_triplet
     double diff_dzdr_min;
     double diff_dydx_max;
     double diff_dydx_min;
-
-    particles<T> ModuleTriplet_particlesInfo;
+   particles<T> ModuleTriplet_particlesInfo;
 
   public:
     module_triplet ();
@@ -57,9 +90,24 @@ template <class T> class module_triplet
     void branch (TTree*);
     void set_branch_address (TTree*);
 
+/*
+    T& z0_min_12 () {return _z0_min_12;}
+    T& z0_max_12 () {return _z0_max_12;}
+    T& dphi_min_12 () {return _dphi_min_12;}
+    T& dphi_max_12 () {return _dphi_max_12;}
+    T& phi_slope_min_12 () {return _phi_slope_min_12;}
+    T& phi_slope_max_12 () {return _phi_slope_max_12;}
+    T& deta_min_12 () {return _deta_min_12;}
+    T& deta_max_12 () {return _deta_max_12;}
+*/
+    double& z0_min_12 () {return _z0_min_12;}
+    double& z0_max_12 () {return _z0_max_12;}
     double& dphi_min_12 () {return _dphi_min_12;}
     double& dphi_max_12 () {return _dphi_max_12;}
-
+    double& phi_slope_min_12 () {return _phi_slope_min_12;}
+    double& phi_slope_max_12 () {return _phi_slope_max_12;}
+    double& deta_min_12 () {return _deta_min_12;}
+    double& deta_max_12 () {return _deta_max_12;}
  /*
     double dphi_min_12;
     double phi_Slope_max_12;

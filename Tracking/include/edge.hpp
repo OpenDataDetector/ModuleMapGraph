@@ -38,6 +38,14 @@ inline T R(const T& x, const T& y)
   return sqrt (pow(x,2) + pow(y,2)); 
 }
 
+//--------------------------------------------------------------
+//template <class T>
+//inline T dR (const T& x1, const T& y1, const T& x2, const T& y2)
+//--------------------------------------------------------------
+//{
+//    return R(x2, y2) - R(x1, y1);
+//}
+
 //----------------------------------------------
 template <class T>
 inline T Eta(const T& x, const T& y, const T& z)
@@ -67,6 +75,55 @@ inline T Dphi (const T& x1, const T& y1, const T& x2, const T& y2)
   if (dphi < -TMath::Pi()) dphi += 2 * TMath::Pi();
 
   return dphi;
+}
+
+//---------------------------------------------------------------------
+template <class T>
+inline T phi_slope (const T& x1, const T& y1, const T& x2, const T& y2)
+//---------------------------------------------------------------------
+{
+  T dphi = Dphi (x1, y1, x2, y2);
+  T dr   = R(x2,y2) - R(x1,y1);
+  
+  T phi_slope = -999;
+
+  if (abs (dr) > 0)
+    phi_slope = dphi / dr;
+  else
+    { // if dr==0 but dphi non null : put float highest value 
+      // if dr==0 && dphi == 0 : put 0 (phi do not change) 
+      if (dphi > 0)
+        phi_slope = std::numeric_limits<T>::max();
+      else if (dphi < 0)
+        phi_slope = -std::numeric_limits<T>::max();
+      else
+        phi_slope = 0;
+    }
+
+    return phi_slope;
+}
+
+//----------------------------------------------------------------------------------------
+template <class T>
+inline T Z0 (const T& x1, const T& y1, const T& z1, const T& x2, const T& y2, const T& z2)
+//----------------------------------------------------------------------------------------
+{
+  T dz = z2 - z1;
+  T r1 = R(x1,y1);
+  T dr = R(x2,y2) - r1;
+
+  T z0 = -999;
+
+  if (abs (dr) > 0 )
+    z0 = z1 - r1 * dz / dr;
+  else
+    { // if dr==0, put float highest value instead of "inf"
+      // +max() if z2 >= z1
+      // -max() if z1 < z2 (we assume that in principle r2>r1)
+      z0 = (dz>=0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
+    }
+
+  return z0;
 }
 
 #endif

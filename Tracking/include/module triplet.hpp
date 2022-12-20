@@ -52,28 +52,11 @@ template <class T> class module_triplet
 //    std::vector<std::string> root_names_MD12 = {"z0max_12", "z0min_12", "dphimax_12", "dphimin_12", "phiSlopemax_12", "phiSlopemin_12", "detamax_12"};
 //  treeModuleTriplets -> SetBranchAddress ("detamin_12"}
     module_duet<double> _MD12, _MD23;
-    double _z0_max_12;
-    double _z0_min_12;
-    double _dphi_max_12;
-    double _dphi_min_12;
-    double _phi_slope_max_12;
-    double _phi_slope_min_12;
-    double _deta_max_12;
-    double _deta_min_12;
 
-    double z0_max_23;
-    double z0_min_23;
-    double dphi_max_23;
-    double dphi_min_23;
-    double phi_Slope_max_23;
-    double phi_Slope_min_23;
-    double deta_max_23;
-    double deta_min_23;
-
-    double diff_dzdr_max;
-    double diff_dzdr_min;
-    double diff_dydx_max;
-    double diff_dydx_min;
+    double _diff_dydx_min;
+    double _diff_dydx_max;
+    double _diff_dzdr_min;
+    double _diff_dzdr_max;
    particles<T> ModuleTriplet_particlesInfo;
 
   public:
@@ -126,14 +109,13 @@ template <class T> class module_triplet
     double phi_Slope_min_23;
     double deta_max_23;
     double deta_min_23;
-
-    double diff_dzdr_max;
-    double diff_dzdr_min;
-    double diff_dydx_max;
-    double diff_dydx_min;
+*/
+    double& diff_dydx_min () {return _diff_dydx_min;}
+    double& diff_dydx_max () {return _diff_dydx_max;}
+    double& diff_dzdr_min () {return _diff_dzdr_min;}
+    double& diff_dzdr_max () {return _diff_dzdr_max;}
 
 //    inline double
-*/
 };
 
 

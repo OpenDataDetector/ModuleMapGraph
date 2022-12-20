@@ -104,6 +104,10 @@ int main (int argc, char* argv[])
   end = clock();
   std::cout << "graph build cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
   std::cout << "end read file" << std::endl;
+  int time = (long double)(end-start)/CLOCKS_PER_SEC;
+  int min = time / 60;
+  int sec = time - 60 * min;
+  std::cout << green << "graph build cpu time : " << min << "'" << sec << "\"" << reset;
 
 // read line by line
   clock_t start_csv, end_csv;

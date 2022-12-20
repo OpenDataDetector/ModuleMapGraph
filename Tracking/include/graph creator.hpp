@@ -97,10 +97,10 @@ typedef boost::unordered_map<uint64_t,int> mapB;
     };
 
         struct m_Links{
-        int hit_id;
-        float x;
-        float y;
-        float z;
+//        int hit_id;
+//        float x;
+//        float y;
+//        float z;
         float dphi;
         float deta;
         float z0;
@@ -108,7 +108,7 @@ typedef boost::unordered_map<uint64_t,int> mapB;
         float dx;
         float dz;
         float dr;
-        hit<float> hitInfo;
+        hit<float>* hitInfo;
         };
 
     using graph_true = boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, VertexPropertyTrue,EdgePropertyTrue>;

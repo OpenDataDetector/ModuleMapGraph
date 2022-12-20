@@ -18,14 +18,14 @@ template <class T> class module_duet
 //==================================
 {
   private:
-    T _z0_max;
     T _z0_min;
-    T _dphi_max;
+    T _z0_max;
     T _dphi_min;
-    T _phi_slope_max;
+    T _dphi_max;
     T _phi_slope_min;
-    T _deta_max;
+    T _phi_slope_max;
     T _deta_min;
+    T _deta_max;
 
   public:
     module_duet ();

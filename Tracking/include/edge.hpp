@@ -126,4 +126,71 @@ inline T Z0 (const T& x1, const T& y1, const T& z1, const T& x2, const T& y2, co
   return z0;
 }
 
+//-----------------------------------------------------------------------------------------------
+template <class T>
+inline T Diff_dydx (const T& x1, const T& x2, const T& x3, const T& y1, const T& y2, const T& y3)
+//-----------------------------------------------------------------------------------------------
+{
+  T dy_12 = y2 - y1;
+  T dy_23 = y2 - y3;
+  T dx_12 = x1 - x2;
+  T dx_23 = x2 - x3;
+
+  T diff_dydx= 999;
+  if (dx_12 && dx_23)
+    diff_dydx = (dy_12 / dx_12) - (dy_23 / dx_23);
+  else if (dx_12)
+    diff_dydx = ((dy_12 / dx_12) >= 0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
+  else if (dx_23)
+    diff_dydx = ((-dy_23 / dx_23) >= 0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
+  else
+    diff_dydx = 0;
+
+    return diff_dydx;
+}
+
+//---------------------------------------------------------------------------------
+template <class T>
+inline T Diff_dzdr (const T& dz_12, const T& dz_23, const T& dr_12, const T& dr_23)
+//---------------------------------------------------------------------------------
+{
+  T diff_dzdr = 999;
+
+  if (dr_12 && dr_23)
+    diff_dzdr = (dz_12 / dr_12) - (dz_23 / dr_23);
+  else if (dr_12)
+    diff_dzdr= ((dz_12 / dr_12) >=0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
+  else if (dr_23)
+    diff_dzdr= ((-dz_23 / dr_23) >=0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
+  else
+    diff_dzdr = 0;
+
+    return diff_dzdr;
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------
+template <class T>
+inline T Diff_dzdr (const T& x1, const T& x2, const T& x3, const T& y1, const T& y2, const T& y3, const T& z1, const T& z2, const T& z3)
+//--------------------------------------------------------------------------------------------------------------------------------------
+{
+  T dz_12 = z2 - z1;
+  T dz_23 = z3 - z2;
+  T dr_12 = R (x2, y2) - R (x1, y1);
+  T dr_23 = R (x3, y3) - R(x2, y2);
+  
+  T diff_dzdr = 999;
+
+  if (dr_12 && dr_23)
+    diff_dzdr = (dz_12 / dr_12) - (dz_23 / dr_23);
+  else if (dr_12)
+    diff_dzdr = ((dz_12 / dr_12) >= 0 )? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
+  else if (dr_23)
+    diff_dzdr = ((-dz_23 / dr_23) >= 0 )? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
+  else
+    diff_dzdr = 0; 
+
+    return diff_dzdr;
+}
+
+
 #endif

@@ -97,6 +97,7 @@ int main (int argc, char* argv[])
   p_file.close();
   h_file.close();
 
+  // build graph
   start = clock();
   my_graph.build ("events/event000000421-hits.root", "events/event000000421-particles.root");
   //////////////////////////////////////////////////////////// my_graph.build (events_path+hits_filename, events_path+particles_filename);

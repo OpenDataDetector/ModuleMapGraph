@@ -51,8 +51,7 @@ template <class T> class module_triplet
 // remplacer double par T
 //    std::vector<std::string> root_names_MD12 = {"z0max_12", "z0min_12", "dphimax_12", "dphimin_12", "phiSlopemax_12", "phiSlopemin_12", "detamax_12"};
 //  treeModuleTriplets -> SetBranchAddress ("detamin_12"}
-//    module_duet<double> MD12;
-//    module_duet<double> MD23;
+    module_duet<double> _MD12, _MD23;
     double _z0_max_12;
     double _z0_min_12;
     double _dphi_max_12;
@@ -90,6 +89,9 @@ template <class T> class module_triplet
     void branch (TTree*);
     void set_branch_address (TTree*);
 
+    module_duet<double>& modules12 () {return _MD12;}
+    module_duet<double>& modules23 () {return _MD23;}
+
 /*
     T& z0_min_12 () {return _z0_min_12;}
     T& z0_max_12 () {return _z0_max_12;}
@@ -99,7 +101,7 @@ template <class T> class module_triplet
     T& phi_slope_max_12 () {return _phi_slope_max_12;}
     T& deta_min_12 () {return _deta_min_12;}
     T& deta_max_12 () {return _deta_max_12;}
-*/
+
     double& z0_min_12 () {return _z0_min_12;}
     double& z0_max_12 () {return _z0_max_12;}
     double& dphi_min_12 () {return _dphi_min_12;}
@@ -108,7 +110,8 @@ template <class T> class module_triplet
     double& phi_slope_max_12 () {return _phi_slope_max_12;}
     double& deta_min_12 () {return _deta_min_12;}
     double& deta_max_12 () {return _deta_max_12;}
- /*
+*/
+/*
     double dphi_min_12;
     double phi_Slope_max_12;
     double phi_Slope_min_12;

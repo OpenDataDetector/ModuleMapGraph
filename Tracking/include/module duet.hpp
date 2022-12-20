@@ -37,8 +37,11 @@ template <class T> class module_duet
     template <class Tf> friend std::ostream& operator << (std::ostream&, const module_duet<Tf>&);
 //    friend istream& operator >> (istream&, const module_triplet&);
 
-    void branch (TTree*);
-    void set_branch_address (TTree*, const std::vector<std::string>&);
+    // overload for iostream
+    template <class Tf> friend std::ostream& operator << (std::ostream&, const module_duet<Tf>&);
+
+    void branch (TTree*, const std::string&);
+    void set_branch_address (TTree*, const std::string&);
 
     T& z0_min () {return _z0_min;}
     T& z0_max () {return _z0_max;}

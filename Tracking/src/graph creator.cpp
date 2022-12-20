@@ -29,11 +29,11 @@ graph_creator<T>::graph_creator (boost::program_options::variables_map& po_vm)
 
   m_modMapTriplet.read_TTree (module_map_dir.c_str());
 
-//  std::string module_map_dir_output = "/sps/l2it/collard/MMTriplet_3hits_ptCut300MeV_events_0kto1_woutOverlapSP_particleInfo.out.root";
-//  m_modMap.save_TTree (module_map_dir_output);
-//  module_map_triplet<T> m_modMap2;
-//  m_modMap2.read_TTree (module_map_dir_output);
-//  if (m_modMap == m_modMap2) cout << "OK !!!!! YUPI" << endl;
+  std::string module_map_dir_output = "/sps/l2it/collard/MMTriplet_3hits_ptCut300MeV_events_0kto1_woutOverlapSP_particleInfo.out.root";
+  m_modMapTriplet.save_TTree (module_map_dir_output);
+  module_map_triplet<T> m_modMap2;
+  m_modMap2.read_TTree (module_map_dir_output);
+  if (m_modMapTriplet == m_modMap2) std::cout << "OK !!!!! YUPI" << std::endl;
 
   if (!m_modMapTriplet) throw std::runtime_error ("Cannot retrieve ModuleMap from " + module_map_dir);
   event_id = "";
@@ -149,21 +149,21 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
                   if (_phi_slice && (phi_bottom > _phi_slice_cut2 || phi_bottom < _phi_slice_cut1)) continue;
 		              if (_eta_region && (eta_bottom > _eta_cut2 || eta_bottom < _eta_cut1)) continue;
 
-                  std::cout << "dphin min / max " << " " << ModuleTriplet->second.dphi_min_12() << " " << ModuleTriplet->second.dphi_max_12() << std:: endl;
+                  std::cout << "dphin min / max " << " " << ModuleTriplet->second.modules12().dphi_min() << " " << ModuleTriplet->second.modules12().dphi_max() << std:: endl;
                   exit(0);
 
                   //applied cuts
                   T dphi_bc = Dphi (x_bottomSP, y_bottomSP, x_centralSP, y_centralSP);
-		              if (dphi_bc < ModuleTriplet->second.dphi_min_12() || dphi_bc > ModuleTriplet->second.dphi_max_12()) continue;
+		              if (dphi_bc < ModuleTriplet->second.modules12().dphi_min() || dphi_bc > ModuleTriplet->second.modules12().dphi_max()) continue;
 
 		              T z0_bc = Z0 (x_bottomSP, y_bottomSP, z_bottomSP, x_centralSP, y_centralSP, z_centralSP);
-		              if (z0_bc < ModuleTriplet->second.z0_min_12() || z0_bc > ModuleTriplet->second.z0_max_12()) continue;
+		              if (z0_bc < ModuleTriplet->second.modules12().z0_min() || z0_bc > ModuleTriplet->second.modules12().z0_max()) continue;
 
             		  T deta_bc = Eta (x_bottomSP, y_bottomSP, z_bottomSP) - Eta (x_centralSP, y_centralSP, z_centralSP);
-            		  if (deta_bc < ModuleTriplet->second.deta_min_12() || deta_bc > ModuleTriplet->second.deta_max_12()) continue;
+            		  if (deta_bc < ModuleTriplet->second.modules12().deta_min() || deta_bc > ModuleTriplet->second.modules12().deta_max()) continue;
 
             		  T phi_slope_bc = phi_slope (x_bottomSP, y_bottomSP, x_centralSP, y_centralSP);
-            		  if (phi_slope_bc < ModuleTriplet->second.phi_slope_min_12() || phi_slope_bc > ModuleTriplet->second.phi_slope_max_12()) continue;
+            		  if (phi_slope_bc < ModuleTriplet->second.modules12().phi_slope_min() || phi_slope_bc > ModuleTriplet->second.modules12().phi_slope_max()) continue;
 
                   // a reecrire avec des objets
             		  m_Links bottom_link;
@@ -197,15 +197,15 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
             		  //applied cuts
 		              T dphi_ct = Dphi (x_centralSP, y_centralSP, x_topSP, y_topSP);
-//            		  if (dphi_ct < ModuleTriplet->second.dphi_min_23() || dphi_ct > ModuleTriplet->second.dphi_max_23())) continue;
+            		  if (dphi_ct < ModuleTriplet->second.modules23().dphi_min() || dphi_ct > ModuleTriplet->second.modules23().dphi_max()) continue;
+
+            		  double z0_ct = Z0 (x_centralSP, y_centralSP, z_centralSP, x_topSP, y_topSP, z_topSP);
+		              if (z0_ct < ModuleTriplet->second.modules23().z0_min() || z0_ct > ModuleTriplet->second.modules23().z0_max()) continue;
+
+            		  double deta_ct = Eta (x_centralSP, y_centralSP, z_centralSP) - Eta(x_topSP , y_topSP, z_topSP);
+		              if (deta_ct < ModuleTriplet->second.modules23().deta_min() || deta_ct > ModuleTriplet->second.modules23().deta_max()) continue;
 
 /*
-		  double z0_ct = Z0(x_centralSP, y_centralSP, z_centralSP, x_topSP, y_topSP, z_topSP);
-		  if(( z0_ct < ModuleTriplet.second.z0min_23 || z0_ct > ModuleTriplet.second.z0max_23)) continue;
-
-		  double deta_ct = Deta(x_centralSP, y_centralSP, z_centralSP, x_topSP , y_topSP, z_topSP);
-		  if(( deta_ct < ModuleTriplet.second.detamin_23 || deta_ct > ModuleTriplet.second.detamax_23)) continue;
-
 		  double phi_slope_ct = Phi_slope(x_centralSP, y_centralSP, x_topSP, y_topSP);
 		  if(( phi_slope_ct < ModuleTriplet.second.phiSlopemin_23 || phi_slope_ct > ModuleTriplet.second.phiSlopemax_23)) continue;
 

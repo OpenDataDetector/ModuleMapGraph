@@ -38,12 +38,12 @@
 #include <hits>
 #endif
 
-#ifndef __edge
-#include <edge>
-#endif
-
 #ifndef __TTree_hits
 #include <TTree hits>
+#endif
+
+#ifndef __graph
+#include <graph>
 #endif
 
 //#include "Acts/Utilities/Logger.hpp"
@@ -57,26 +57,8 @@
 
 // cf GraphCreationUtil.hpp
 
-// class vertex ?
-    struct VertexProperty {
-        float r;
-        float phi;
-        float z;
-        int hit_id;
-    };
-
-// clss edge ?
-    struct EdgeProperty { 
-        float dEta;
-        float dPhi;
-        float dr;
-        float dz;
-    };
-
-using graph = boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, VertexProperty, EdgeProperty>;
-
-typedef boost::graph_traits<graph>::vertex_descriptor vertex;
-typedef boost::graph_traits<graph>::edge_descriptor edge;
+//typedef boost::graph_traits<graphdef>::vertex_descriptor vertex;
+//typedef boost::graph_traits<graphdef>::edge_descriptor edge;
 typedef boost::unordered_map<uint64_t,int> mapB;
 
     struct VertexPropertyTrue {

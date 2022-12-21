@@ -67,6 +67,7 @@ include/hits.hpp
 include/particle.hpp
 include/particles.hpp
 include/edge.hpp
+include/vertex.hpp
 include/module\ duet.hpp
 include/module\ triplet.hpp
 include/common\ options.hpp

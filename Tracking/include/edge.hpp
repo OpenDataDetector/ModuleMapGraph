@@ -22,6 +22,28 @@
 #include <TMath.h>
 #endif
 
+
+//===========================
+template <class T> class edge
+//===========================
+{
+  private:
+    T _dEta;
+    T _dPhi;
+    T _dr;
+    T _dz;
+
+  public:
+    edge () {}
+    ~edge () {}
+
+  T& dEta () {return _dEta;}
+  T& dPhi () {return _dPhi;}
+  T& dr () {return _dr;}
+  T& dz () {return _dz;}
+};
+
+
 //----------------------------------
 template <class T>
 inline T Phi(const T& x, const T& y)

@@ -2,10 +2,6 @@
 #include "graph creator.hpp"
 #endif
 
-//#include "Acts/Geometry/GeometryIdentifier.hpp"
-//template class graph_creator<float>;
-//template class graph_creator<double>;
-
 //----------------------------------------------------------------------------
 template <class T>
 graph_creator<T>::graph_creator (boost::program_options::variables_map& po_vm)
@@ -70,7 +66,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
   using HitGraphContainer = boost::unordered::iterator_detail::iterator <boost::unordered::detail::ptr_node <std::pair<const long unsigned int, int> > >;
 
 
-  graph G;
+  graph<T> G;
   graph_true G_true;
   std::vector<T> triplets_score_fake_edges;
   std::vector<T> triplets_score_true_edges;
@@ -245,15 +241,46 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 	  	                ///////////////////CENTRAL TO TOP//////////////////////
 		                  ///////////////////////////////////////////////////////
 
-            		      //////////////
-	  	                ////Graph creation: nodes
-		                  //////////////
+            		      //----------------------
+	  	                // Graph creation: nodes
+		                  //----------------------
 		                  //So far, I did not find a way to check if a node already exist based on the hit_id feature
             		      //So I had to map the node vertex id to the hit id
 
-            		      vertex v2;
+            		      vertex_type<T> v2;
+                      HitGraphContainer hit2_in_graph = hit_to_node.find (centralSP->second.hit_id());
 
-                      HitGraphContainer hit2_in_graph = hit_to_node.find(centralSP->second.hit_id());
+		                  if (hit2_in_graph == hit_to_node.end())
+                  			{ v2 = G.add_node (&centralSP->second);
+			                    //add_nodeTrueGraph (v2, x_centralSP, y_centralSP, z_centralSP, centralSP.second.hit_id, G_true);
+                  			  hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (centralSP->second.hit_id(), v2));
+      			            }
+            		      else
+                        v2 = hit2_in_graph->second;
+
+                      vertex_type<T> v3;
+		                  HitGraphContainer hit3_in_graph = hit_to_node.find (t_hits.hitInfo->hit_id());
+                      if (hit3_in_graph == hit_to_node.end())
+                        { v3 = G.add_node (t_hits.hitInfo);
+                          //add_nodeTrueGraph(v3, t_hits.x, t_hits.y, t_hits.z, t_hits.hit_id, G_true);
+                          hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (t_hits.hitInfo->hit_id(), v3));
+                        }
+                      else
+                        v3 = hit3_in_graph->second;
+
+                      //---------------------
+                      // Graph creation: edge
+                      //---------------------
+                      // create an edge if it does not already exist
+                      T dr_ct = R (y_centralSP, t_hits.hitInfo->y()) - R (x_centralSP, t_hits.hitInfo->x());
+                      T dz_ct = t_hits.hitInfo->z() - z_centralSP;
+
+                      //HERE MODIF
+                      if (!G.edge(v2,v3).second)
+                        G.add_edge (v2, v3, t_hits.deta, t_hits.dphi, dr_ct, dz_ct );
+
+
+
 
                     }
                 }

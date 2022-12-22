@@ -103,6 +103,7 @@ template <class T> class particles
 
 //    particle& operator [] (long int) const;     // returns the address of an element
     particles& operator = (const particles<T>&);
+    particles& operator += (const particle<T>&); //////////////////////////////////////////////////// continue here - implement this operator
     template <class Tf> friend bool operator == (const particles<Tf>&, const particles<Tf>&);
     template <class Tf> friend bool operator != (const particles<Tf>&, const particles<Tf>&);
 

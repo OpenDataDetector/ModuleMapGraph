@@ -52,11 +52,12 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
   if (hits_path.extension () == ".csv") hit_pts.read_csv (hits_filename);
   else if (hits_path.extension () == ".root")
     { TTree_hits<T> TTh;
-      TTh.read(hits_filename);
+      TTh.read (hits_filename);
       hit_pts = TTh;
     }
   else throw std::invalid_argument ("unkonow extension for hit file" + hits_filename);
 
+  // load event particles
   particles<T> p;
   std::filesystem::path particles_path = particles_filename;
   if (particles_path.extension () == ".csv") p.read_csv (particles_filename);

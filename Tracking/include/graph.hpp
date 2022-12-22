@@ -25,35 +25,12 @@ template <class T> using graph_type = boost::adjacency_list<boost::vecS, boost::
 template <class T> using vertex_type = typename boost::graph_traits<graph_type<T>>::vertex_descriptor;
 template <class T> using edge_type = typename boost::graph_traits<graph_type<T>>::edge_descriptor;
 
-
-// class vertex ?
-    struct VertexProperty {
-        float r;
-        float phi;
-        float z;
-        int hit_id;
-    };
-
-// clss edge ?
-    struct EdgeProperty { 
-        float dEta;
-        float dPhi;
-        float dr;
-        float dz;
-    };
-
-//template <class T>
-//using graph_type = boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, vertex<T>, EdgeProperty>;
-
-//typedef typename boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, template vertex<T>, EdgeProperty> graph_type;
-
 //============================
 template <class T> class graph
 //============================
 {
   protected:
     graph_type<T> G;
-    edge<T> m;
 
   public:
     graph () {}

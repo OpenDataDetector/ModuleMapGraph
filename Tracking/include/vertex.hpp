@@ -5,14 +5,6 @@
 #ifndef __vertex_hpp
 #define __vertex_hpp
 
-#ifndef __boost_graph_adjacency_list_hpp
-#include <boost/graph/adjacency_list.hpp>
-#endif
-
-#include <boost/graph/adjacency_list.hpp>
-#include <boost/property_map/dynamic_property_map.hpp>
-#include <boost/graph/graphml.hpp>
-
 template <class T> class graph;
 
 //=============================

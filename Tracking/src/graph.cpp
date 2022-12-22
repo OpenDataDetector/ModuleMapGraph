@@ -2,16 +2,6 @@
 #include "graph.hpp"
 #endif
 
-/*
-//----------------
-template <class T>
-graph<T>::graph ()
-//----------------
-{
-    
-}
-*/
-
 //--------------------------------------------
 template <class T>
 vertex_type<T> graph<T>::add_node (hit<T>* ht)

@@ -64,6 +64,7 @@ include/TTree\ hits.hpp
 #include/event.hpp
 include/hit.hpp
 include/hits.hpp
+include/TTree\ particles
 include/particle.hpp
 include/particles.hpp
 include/edge.hpp
@@ -78,6 +79,7 @@ src/TTree\ hits.cpp
 #src/event.hpp
 src/hit.cpp
 src/hits.cpp
+src/TTree\ particles
 src/particle.cpp
 src/particles.cpp
 src/module\ triplet.cpp
@@ -89,6 +91,7 @@ headers/TTree\ hits
 #headers/array\ hits
 headers/hit
 headers/hits
+headers/TTree\ particles
 headers/particle
 headers/particles
 headers/edge

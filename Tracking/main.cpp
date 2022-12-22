@@ -97,7 +97,10 @@ int main (int argc, char* argv[])
   p_file.close();
   h_file.close();
 
-  // build graph
+  /////////////////
+  // build graph //
+  /////////////////
+
   start = clock();
   my_graph.build ("events/event000000421-hits.root", "events/event000000421-particles.root");
   //////////////////////////////////////////////////////////// my_graph.build (events_path+hits_filename, events_path+particles_filename);
@@ -109,7 +112,13 @@ int main (int argc, char* argv[])
   int sec = time - 60 * min;
   std::cout << green << "graph build cpu time : " << min << "'" << sec << "\"" << reset;
 
-// read line by line
+  //////////
+  // hits //
+  //////////
+
+  //------------------
+  // read line by line
+  //------------------
   clock_t start_csv, end_csv;
   start_csv = clock();
   hits<type> hit_pt;
@@ -120,21 +129,27 @@ int main (int argc, char* argv[])
   std::filesystem::path file_path = "myfile.name.cs.csv"; //hits_filename;
   std::cout << file_path.extension() << std::endl;
 
-// read the whole file
+  //--------------------
+  // read the whole file
+  //--------------------
   start_csv = clock();
   hits<type> hit_pt2;
   hit_pt2.read_csv_once (events_path + hits_filename);
   end_csv = clock();
   std::cout << green << "csv hits once cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << reset;
 
-// converts hits -> TTree
+  //------------------------
+  // converts hits -> TTree
+  //-----------------------
   clock_t start_cast, end_cast;
   start_cast = clock ();
   TTree_hits<type> ht_root (hit_pt);
   end_cast = clock();
   std::cout << red << "cast hits -> TTree cpu time : " << (long double)(end_cast-start_cast)/CLOCKS_PER_SEC << reset;
 
-// save file in root format
+  //-------------------------
+  // save file in root format
+  //-------------------------
   clock_t start_root, end_root;
   start_root = clock();
   ht_root.save ("events/event000000421-hits.root");
@@ -149,7 +164,9 @@ int main (int argc, char* argv[])
 //  std::cout << blue << "save array root cpu time : " << (long double)(end_root-start_root)/CLOCKS_PER_SEC << reset;
 //  hit_pt.save_TTree ("events/event000000421-hits.root");
 
-// cast TTree to hits
+  //-------------------
+  // cast TTree to hits
+  //-------------------
   start_root = clock();
   TTree_hits<type> ht2r;
   ht2r.read ("events/event000000421-hits.root");
@@ -170,7 +187,13 @@ int main (int argc, char* argv[])
 //  end_csv = clock();
 //  cout<< green << "csv hits fast once cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << reset;
 
+  ///////////////
+  // particles //
+  ///////////////
 
+  //------------------
+  // read line by line
+  //------------------
   std::cout << "starting read file" << std::endl;
   start_csv = clock();
   particles<type> part;
@@ -178,6 +201,9 @@ int main (int argc, char* argv[])
   end_csv = clock();
   std::cout << "csv particles cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << std::endl;
 
+  //--------------------
+  // read the whole file
+  //--------------------
   start_csv = clock();
   particles<type> part2;
   part2.read_csv_once (events_path + particles_filename);

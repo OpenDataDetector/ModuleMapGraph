@@ -128,7 +128,6 @@ void TTree_hits<T>::push_back (hit<T>& ht)
 }
 
 
-
 //--------------------------------
 template <class T>
 TTree_hits<T>::operator hits<T> ()

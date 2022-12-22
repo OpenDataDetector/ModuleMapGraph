@@ -22,11 +22,14 @@
 #include <TMath.h>
 #endif
 
+template <class T> class graph;
 
 //===========================
 template <class T> class edge
 //===========================
 {
+  template<class Tf> friend void graph<Tf>::save (const std::string&, const std::string&);
+
   private:
     T _dEta;
     T _dPhi;

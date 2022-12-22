@@ -58,7 +58,7 @@ template <class T> class particles;
 template <class T> class particle
 //===============================
 {
-  friend particles<T>;
+  template <class Tf> friend void particles<Tf>::push_back (const particle<Tf>&);
 
   private:
     int event_id;

@@ -428,7 +428,7 @@ exit(0);
     th1d_seederScore_false->Write();
     rootFile->Close();
     */
-    
+ 
     cout << ctx.eventNumber << " " << setprecision(20) << edges << endl;
 
     if (m_cfg.saveGraph){

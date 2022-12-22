@@ -123,7 +123,7 @@ inline void ActsExamples::add_nodeTrueGraph(vertex v, const float& x, const floa
     /*
     Add true node with more feature than the input graph.
     */
-    v = boost::add_vertex(G);
+    v = boost::add_vertex(G);  
     G[v].r = R(x,y);
     G[v].z = z;
     G[v].eta = Eta(x, y, z);

@@ -114,7 +114,7 @@ template <class T> class particles
     void set_branch_address (TTree*);
     void save_TTree (std::string);
     void read_TTree (std::string);
-    void push_back (particle<T>&);
+    void push_back (const particle<T>&);
     void save_csv (std::string);
     void read_csv (std::string);
     void read_csv_once (std::string);

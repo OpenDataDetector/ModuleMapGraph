@@ -262,6 +262,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 		                  HitGraphContainer hit3_in_graph = hit_to_node.find (t_hits.hitInfo->hit_id());
                       if (hit3_in_graph == hit_to_node.end())
                         { v3 = G.add_node (t_hits.hitInfo);
+// to do
                           //add_nodeTrueGraph(v3, t_hits.x, t_hits.y, t_hits.z, t_hits.hit_id, G_true);
                           hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (t_hits.hitInfo->hit_id(), v3));
                         }
@@ -276,19 +277,160 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
                       T dz_ct = t_hits.hitInfo->z() - z_centralSP;
 
                       //HERE MODIF
-                      if (!G.edge(v2,v3).second)
-                        G.add_edge (v2, v3, t_hits.deta, t_hits.dphi, dr_ct, dz_ct );
+                      if (!G.get_edge(v2,v3).second)
+                        G.add_edge (v2, v3, t_hits.deta, t_hits.dphi, dr_ct, dz_ct);
 
+/* to do
+                      if (m_cfg.trueGraph)
+                        { auto v_hits = makeRange(inputPartHits.equal_range(centralSP.second.particle_id));
 
-
-
+                        if (!boost::edge(v2, v3, G_true).second){
+                            true_edges_number = add_TrueEdge(v2, v3, true_edges_number, G_true, minPt, minNHits, 
+                                                                centralSP.second, t_hits.hitInfo, v_hits);
+                        }else if (G_true[boost::edge(v2, v3, G_true).first].is_segment_true == 0)
+                        { //the edge exist already. As there are shared hits, let's check if the edge is a true one
+                            true_edges_number = ModifyTrueFlag(v2, v3, true_edges_number, G_true, minPt, minNHits, 
+                                                                centralSP.second, t_hits.hitInfo, v_hits);
+                        }                    
                     }
-                }
+*/
 
-//            exit(0);
-            }
-       }
-  }
+                      ///////////////////////////////////////////////////////
+                      ///////////////////BOTTOM TO CENTRAL///////////////////
+                      ///////////////////////////////////////////////////////
+                    
+                      //----------------------
+                      // Graph creation: nodes
+                      //----------------------
+                      //So far, I did not find a way to check if a node already exist based on the hit_id feature
+                      //So I had to map the node vertex id to the hit id
+                    
+                      vertex_type<T> v1;
+                      HitGraphContainer hit1_in_graph = hit_to_node.find (b_hits.hitInfo->hit_id());
+                      if (hit1_in_graph == hit_to_node.end())
+                        { v1 = G.add_node (b_hits.hitInfo);
+// to do
+                          //  add_nodeTrueGraph(v1, b_hits.x, b_hits.y, b_hits.z, b_hits.hit_id, G_true);
+                          hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (b_hits.hitInfo->hit_id(), v1));
+                        }
+                      else
+                        v1 = hit1_in_graph->second;
+
+                      //v2 is already known
+
+                      //---------------------
+                      // Graph creation: edge
+                      //---------------------
+                      // create an edge if it does not already exist
+                      T dr_bc = R (b_hits.hitInfo->y(), y_centralSP) - R (b_hits.hitInfo->x(), x_centralSP);
+                      T dz_bc = z_centralSP - b_hits.hitInfo->z();
+
+                      // HERE MODIF
+                      if (!G.get_edge (v1, v2).second)
+                        G.add_edge (v1, v2, b_hits.deta, b_hits.dphi, dr_bc, dz_bc );
+
+// to do
+/*
+                    if (m_cfg.trueGraph) {
+                        auto v_hits = makeRange(inputPartHits.equal_range(centralSP.second.particle_id));
+                    
+                        if (!boost::edge(v1, v2, G_true).second){
+                            true_edges_number = add_TrueEdge(v1, v2, true_edges_number, G_true, minPt, minNHits, 
+                                                                b_hits.hitInfo, centralSP.second, v_hits);
+                        }else if (G_true[boost::edge(v1, v2, G_true).first].is_segment_true == 0){ //the edge exist already. As there are shared hits, let's check if the edge is a true one
+                            true_edges_number = ModifyTrueFlag(v1, v2, true_edges_number, G_true, minPt, minNHits, 
+                                                                b_hits.hitInfo, centralSP.second, v_hits);
+                        }
+                    }
+*/
+
+		    /*
+		    cout << "begin scoring" << endl;
+                    /// Seeder scoring 
+
+                    float Rcentrale = R(x_centralSP, y_centralSP);
+
+                    float Ri    = 1./Rcentrale          ;
+                    float ax    = x_centralSP*Ri           ;
+                    float ay    = y_centralSP*Ri ;
+
+
+                    float dxt  = t_hits.x-x_centralSP   ;
+                    float dyt  = t_hits.y-y_centralSP   ;
+                    float xt   = dxt*ax+dyt*ay ;
+                    float yt   = dyt*ax-dxt*ay ;
+                    float dxyt = xt*xt+yt*yt     ;
+                    float r2t  = 1./dxyt      ;
+                    float Ut   = xt*r2t        ;
+                    float Vt   = yt*r2t        ;
+
+                    float dxb  = b_hits.x-x_centralSP   ;
+                    float dyb  = b_hits.y-y_centralSP   ;
+                    float xb   = dxb*ax+dyb*ay ;
+                    float yb   = dyb*ax-dxb*ay ;
+                    float dxyb = xb*xb+yb*yb     ;
+                    float r2b  = 1./dxyb      ;
+                    float Ub   = xb*r2b        ;
+                    float Vb   = yb*r2b        ;
+
+                    float A   = (Vt-Vb)/ (Ut - Ub);
+                    float B   = Vb-A*Ub;
+
+                    float d0 = std::abs((A-B*Rcentrale)*Rcentrale);
+                    float Q = 100. * d0 + (std::abs(b_hits.z0) - float(vector_top_links.size()) * 100.);
+		    cout << "end scoring" << endl;
+                 
+
+                    if (G_true[boost::edge(v1, v2, G_true).first].is_segment_true == 1 && G_true[boost::edge(v2, v3, G_true).first].is_segment_true == 1){
+                        th1d_seederScore_true->Fill(Q);
+                        triplets_score_trueEdges.push_back(Q);
+                    }else{
+                        th1d_seederScore_false->Fill(Q);
+                        triplets_score_fakeEdges.push_back(Q);
+                    }
+		    */
+
+
+                } //end top vector SP loop
+            } // end bottom vector SP loop
+        } //end central SP loop
+        //std::cout<<"\n true edges scores"<<std::endl;
+        //for(auto& score : triplets_score_trueEdges) std::cout<<score<<std::endl;
+
+        //std::cout<<"fake edges scores"<<std::endl;
+        //for(auto& score : triplets_score_fakeEdges) std::cout<<score<<std::endl;
+    	}
+    } // end loop over module triplet
+
+    std::cout << event_id << " " << "There are " << G.num_edges() << " edges" << std::endl;
+// to do
+//    cout << ctx.eventNumber << " " << "There are " << true_edges_number << " true edges" << endl;
+    std::cout << event_id << " " << "There are " << G.num_vertices() << " nodes" << std::endl;
+
+    /*
+    string out = "/sps/l2it/crougier/GitLab/GNN4ITkTeam/l2it_acts/ACTS/out/test_seederScoring.root";
+    TFile* rootFile = TFile::Open(out.c_str(), "RECREATE");
+    rootFile->cd();
+    th1d_seederScore_true->Write();
+    th1d_seederScore_false->Write();
+    rootFile->Close();
+    */
+
+    std::cout << event_id << " " << std::setprecision(20) << edges << std::endl;
+
+    if (save_graph)
+      { std::cout << "writing output to file " << output_dir << std::endl;
+        std::cout << "filename = " << event_id << std::endl;
+
+        G.save (event_id, output_dir);
+
+// to do
+//        if (true-graph)
+//          write_TrueGraph(G_true, eventid, outputDir);
+      }
+
+//    end_main = clock();
+//    std::cout << blue << "cpu time for GraphCreatorWriterModuleTriplet: " << (long double)(end_main-start_main)/CLOCKS_PER_SEC << reset;
 }
 
 /*

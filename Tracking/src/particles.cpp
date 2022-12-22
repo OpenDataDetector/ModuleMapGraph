@@ -268,10 +268,10 @@ void particles<T>::read_TTree (std::string filename)
 }
 
 
-//-------------------------------------------
+//-------------------------------------------------
 template <class T>
-void particles<T>::push_back (particle<T>& p)
-//-------------------------------------------
+void particles<T>::push_back (const particle<T>& p)
+//-------------------------------------------------
 {
   bool known_event = false;
   if (!subevent_table.size())

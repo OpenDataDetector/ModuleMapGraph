@@ -26,6 +26,14 @@
 #include <TTree hits>
 #endif
 
+#ifndef __particles
+#include <particles>
+#endif
+
+#ifndef __TTree_particles
+#include <TTree particles>
+#endif
+
 #include <string>
 #include <numeric>
 #include <string_view>
@@ -137,6 +145,7 @@ int main (int argc, char* argv[])
   hit_pt2.read_csv_once (events_path + hits_filename);
   end_csv = clock();
   std::cout << green << "csv hits once cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << reset;
+  assert (hit_pt == hit_pt2);
 
   //------------------------
   // converts hits -> TTree
@@ -177,7 +186,7 @@ int main (int argc, char* argv[])
   std::cout << red << "cast TTree -> hits cpu time : " << (long double)(end_cast-start_cast)/CLOCKS_PER_SEC << reset;
   std::cout << blue << "root cpu time : " << (long double)(end_root-start_root)/CLOCKS_PER_SEC << reset;
 
-  assert (hit_pt == hit_pt2);
+  assert (hit_pt == ht2);
 
   ht2.save_csv ("events/event000000421-hits.light.csv");
 
@@ -209,24 +218,39 @@ int main (int argc, char* argv[])
   part2.read_csv_once (events_path + particles_filename);
   end_csv = clock();
   std::cout << "csv particles once cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << std::endl;
+  assert (part == part2);
+  part2.save_csv ("events/event000000421-particles.light.csv");
 
-  part.save_TTree ("events/event000000421-particles.root");
+  //----------------------------
+  // converts particles -> TTree
+  //----------------------------
+  start_cast = clock ();
+  TTree_particles<type> p_root (part);
+  end_cast = clock();
+  std::cout << red << "cast hits -> TTree cpu time : " << (long double)(end_cast-start_cast)/CLOCKS_PER_SEC << reset;
 
+  //-------------------------
+  // save file in root format
+  //-------------------------
   start_root = clock();
-  particles<float> p2;
-  p2.read_TTree ("events/event000000421-particles.root");
+  p_root.save ("events/event000000421-particles.root");
   end_root = clock();
-  std::cout << "root cpu time : " << (long double)(end_root-start_root)/CLOCKS_PER_SEC << std::endl;
+  std::cout << blue << "save root cpu time : " << (long double)(end_root-start_root)/CLOCKS_PER_SEC << reset;
+
+  //------------------------
+  // cast TTree to particles
+  //------------------------
+  start_root = clock();
+  TTree_particles<type> p2r;
+  p2r.read ("events/event000000421-particles.root");
+  end_root = clock();
+  start_cast = clock ();
+  particles<type> p2 = p2r;
+  end_cast = clock();
+  std::cout << red << "cast TTree -> hits cpu time : " << (long double)(end_cast-start_cast)/CLOCKS_PER_SEC << reset;
+  std::cout << blue << "root cpu time : " << (long double)(end_root-start_root)/CLOCKS_PER_SEC << reset;
 
   assert (part == p2);
-
-  p2.save_csv ("events/event000000421-particles.light.csv");
-
-
-// ACTS
-  // Sequencer sequencer (Options::readSequencerConfig (vm));
-  // Sequencer sequencer (my_common_options.read_sequencer_config (vm)); // parallel computing options
-//  ROOT::EnableThreadSafety();.ajouter a root
 
   std::cout << "end of run"<< std::endl;
 

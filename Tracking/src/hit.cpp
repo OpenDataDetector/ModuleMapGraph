@@ -37,6 +37,31 @@ hit<T>::hit(const uint64_t& hit_id_, const T& x_, const T& y_, const T& z_, cons
 }
 
 
+//-------------------------------------------------------
+template <class Tf>
+bool operator == (const hit<Tf>& ht1, const hit<Tf>& ht2)
+//-------------------------------------------------------
+{
+  bool test = ((ht1._hit_id) == (ht2._hit_id));
+  if (test) test *= ((ht1._particle_id) == (ht2._particle_id));
+  if (test) test *= ((ht1._x) == (ht2._x));
+  if (test) test *= ((ht1._y) == (ht2._y));
+  if (test) test *= ((ht1._z) == (ht2._z));
+  if (test) test *= ((ht1._ID) == (ht2._ID));
+
+  return test;
+}
+
+
+//-------------------------------------------------------
+template <class Tf>
+bool operator != (const hit<Tf>& ht1, const hit<Tf>& ht2)
+//-------------------------------------------------------
+{
+  return !(ht1 == ht2);
+}
+
+
 //-----------------------------------------
 template <class T>
 void hit<T>::save_csv (std::ofstream& file)

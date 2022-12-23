@@ -68,7 +68,10 @@ template <class T> class particles
 //================================
 {
   private:
+    int _size;
+    std::multimap<uint64_t, particle<T>> _ParticlesMap;
     // correspondance between eventID and storage position
+
     std::vector<int> subevent_table;
 
     // particles properties
@@ -90,16 +93,15 @@ template <class T> class particles
     std::vector<std::pair<double,double>>* cut_phiSlope;
     std::vector<std::pair<double,double>>* cut_deta;
 
-    std::vector<double>* cut_diff_dzdr;
-    std::vector<double>* cut_diff_dxdy;
+//    std::vector<double>* cut_diff_dzdr;
+//    std::vector<double>* cut_diff_dxdy;
 
 //    vector<float>* px, py, pz;
     std::vector<long int> location;
 
   public:
     particles ();
-    particles (long int);
-    ~particles ();
+    ~particles () {}
 
 //    particle& operator [] (long int) const;     // returns the address of an element
     particles& operator = (const particles<T>&);
@@ -111,13 +113,12 @@ template <class T> class particles
     template <class Tf> friend std::ostream& operator << (std::ostream&, const particles<Tf>&);
 //    friend istream& operator >> (istream&, const particle&);
 
-    void branch (TTree*);
-    void set_branch_address (TTree*);
-    void save_TTree (std::string);
-    void read_TTree (std::string);
-    void push_back (const particle<T>&);
-    void save_csv (std::string);
-    void read_csv (std::string);
+    int size () {return _size;}
+    inline std::_Rb_tree_iterator <std::pair <const uint64_t, particle<T> > > begin() {return _ParticlesMap.begin();}
+    inline std::_Rb_tree_iterator <std::pair <const uint64_t, particle<T> > > end() {return _ParticlesMap.end();}
+
+    void save_csv (const std::string&);
+    void read_csv (const std::string&);
     void read_csv_once (std::string);
 
 

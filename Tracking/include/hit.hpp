@@ -110,12 +110,16 @@ template <class T> class hit {
     hit(const uint64_t&, const T&, const T&, const T&, const uint64_t&, const uint64_t&);
     ~hit() {}
 
+    template <class Tf> friend bool operator == (const hit<Tf>&, const hit<Tf>&);
+    template <class Tf> friend bool operator != (const hit<Tf>&, const hit<Tf>&);
+
     inline const uint64_t& particle_id () {return _particle_id;}
     inline const uint64_t& hit_id () {return _hit_id;}
     inline const uint64_t& module_ID () const {return _ID;}
     inline const T& x () {return _x;}
     inline const T& y () {return _y;}
     inline const T& z () {return _z;}
+
     void save_csv(std::ofstream&);
     bool read_csv(std::ifstream&);
 };

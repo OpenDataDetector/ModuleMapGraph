@@ -137,8 +137,8 @@ void TTree_particles<T>::set_branch_address (TTree* treeParticles)
   treeParticles -> SetBranchAddress ("cut_phiSlope", &cut_phiSlope);
   treeParticles -> SetBranchAddress ("cut_deta", &cut_deta);
 
-  treeParticles -> SetBranchAddress ("&cut_diff_dzdr", &&cut_diff_dzdr);
-  treeParticles -> SetBranchAddress ("&cut_diff_dxdy", &&cut_diff_dxdy);
+  treeParticles -> SetBranchAddress ("&cut_diff_dzdr", &cut_diff_dzdr);
+  treeParticles -> SetBranchAddress ("&cut_diff_dxdy", &cut_diff_dxdy);
 }
 
 
@@ -154,11 +154,11 @@ void TTree_particles<T>::push_back (particle<T>& p)
   (*N_SP).push_back (p.N_SP());
   (*pdgID).push_back (p.pdgID());
   (*eta).push_back (p.eta());
-  (*phi)/push_back (p.phi());
+  (*phi).push_back (p.phi());
   (*pT).push_back (p.pT());
   (*v_x).push_back (p.v_x());
   (*v_y).push_back (p.v_y());
-  (*v_z)/push_back (p.v_z());
+  (*v_z).push_back (p.v_z());
 
   (*cut_z0).push_back (p.cut_z0());
   (*cut_dphi).push_back (p.cut_dphi());

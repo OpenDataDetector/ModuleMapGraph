@@ -44,27 +44,26 @@ template <class Tf>
 bool operator == (const hits<Tf>& ht1, const hits<Tf>& ht2)
 //---------------------------------------------------------
 {
-  bool test = true;
+  bool test = (ht1._size == ht2._size);
 
-/*
-  test *= ((*ht1.hit_id) == (*ht2.hit_id));
-  if (test) test *= ((*ht1.particle_id) == (*ht2.particle_id));
-  if (test) test *= ((*ht1.x) == (*ht2.x));
-  if (test) test *= ((*ht1.y) == (*ht2.y));
-  if (test) test *= ((*ht1.z) == (*ht2.z));
-  if (test) test *= ((*ht1.module_ID) == (*ht2.module_ID));
-*/
+  if (test)
+    { std::_Rb_tree_const_iterator <std::pair <const uint64_t, hit<Tf> > > it_ht2 = ht2._HitsMap.begin();
+      for (std::_Rb_tree_const_iterator <std::pair <const uint64_t, hit<Tf> > > it_ht1=ht1._HitsMap.begin(); it_ht1!=ht1._HitsMap.end(); ++it_ht1, ++it_ht2)
+        { test *= (it_ht1->first == it_ht2->first);
+          test *= (it_ht1->second == it_ht2->second);
+        }
+    }
 
   return test;
 }
 
 
-//-------------------------------------------------------
+//---------------------------------------------------------
 template <class Tf>
-bool operator != (const hits<Tf>& p1, const hits<Tf>& p2)
-//-------------------------------------------------------
+bool operator != (const hits<Tf>& ht1, const hits<Tf>& ht2)
+//---------------------------------------------------------
 {
-  return !(p1 == p2);
+  return !(ht1 == ht2);
 }
 
 
@@ -116,7 +115,7 @@ void hits<T>::save_root (std::string filename)
 
   std::cout << "hits size = " << _size << std::endl;
   uint64_t hit_id[_size], particle_id[_size], module_ID[_size];
-  float x[_size], y[_size], z[_size];
+  T x[_size], y[_size], z[_size];
 
   //for (std::_Rb_tree_iterator <std::pair <const uint64_t, hit<T> > > it=hts.begin(); it!=hts.end(); ++it)
 
@@ -158,10 +157,10 @@ void hits<T>::save_root (std::string filename)
 
 
 
-//-------------------------------------------
+//--------------------------------------------------
 template <class T>
-void hits<T>::save_csv (std::string filename)
-//-------------------------------------------
+void hits<T>::save_csv (const std::string& filename)
+//--------------------------------------------------
 {
   std::ofstream file (filename);
   if (file.fail()) throw std::invalid_argument ("Cannot open file " + filename);
@@ -169,17 +168,17 @@ void hits<T>::save_csv (std::string filename)
   std::string content = "hit_id,x,y,z,particle_id,ID \n";
   file << content;
 
-  for (std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<float> > > it = _HitsMap.begin(); it != _HitsMap.end(); it++)
+  for (std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<T> > > it = _HitsMap.begin(); it != _HitsMap.end(); it++)
     (it->second).save_csv(file);
 
   file.close ();
 }
 
 
-//-------------------------------------------
+//--------------------------------------------------
 template <class T>
-void hits<T>::read_csv (std::string filename)
-//-------------------------------------------
+void hits<T>::read_csv (const std::string& filename)
+//--------------------------------------------------
 {
   std::ifstream file (filename);
   if (file.fail()) throw std::invalid_argument ("Cannot open file " + filename);

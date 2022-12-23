@@ -42,6 +42,14 @@
 #include <TTree hits>
 #endif
 
+#ifndef __particles
+#include <particles>
+#endif
+
+#ifndef __TTree_particles
+#include <TTree particles>
+#endif
+
 #ifndef __graph
 #include <graph>
 #endif

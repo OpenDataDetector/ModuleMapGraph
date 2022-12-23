@@ -9,8 +9,8 @@
 #include <TTree.h>
 #endif
 
-#ifndef __particles_hpp
-#include <particles> // "particles.hpp"
+#ifndef __TTree_particles_hpp
+#include <TTree particles> // "particles.hpp"
 #endif
 
 #ifndef __module_duet
@@ -57,7 +57,7 @@ template <class T> class module_triplet
     double _diff_dydx_max;
     double _diff_dzdr_min;
     double _diff_dzdr_max;
-   particles<T> ModuleTriplet_particlesInfo;
+    TTree_particles<T> ModuleTriplet_particlesInfo;
 
   public:
     module_triplet ();

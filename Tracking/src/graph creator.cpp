@@ -61,7 +61,11 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
   particles<T> p;
   std::filesystem::path particles_path = particles_filename;
   if (particles_path.extension () == ".csv") p.read_csv (particles_filename);
-  else if (particles_path.extension () == ".root") p.read_TTree (particles_filename);
+  else if (particles_path.extension () == ".root")
+    { TTree_particles<T> TTp;
+      TTp.read (particles_filename);
+      p = TTp;
+    }
   else throw std::invalid_argument ("unkonow extension for particles file" + particles_filename);
 
   using HitGraphContainer = boost::unordered::iterator_detail::iterator <boost::unordered::detail::ptr_node <std::pair<const long unsigned int, int> > >;

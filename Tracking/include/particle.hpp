@@ -52,48 +52,70 @@
 #include <TTree.h>
 #endif
 
-template <class T> class particles;
-
 //===============================
 template <class T> class particle
 //===============================
 {
-  template <class Tf> friend void particles<Tf>::push_back (const particle<Tf>&);
-
   private:
-    int event_id;
-    int long particle_id;
-    int subevent; //PU or HS
-    int barcode;
-    T p_x, p_y, p_z;
-    int N_SP; //on different modules, e.g split SPs = 1
-    int pdgID;
-    T eta;
-    T phi;
-    T pT;
-    T v_x, v_y, v_z;
+    int _event_id;
+    int long _particle_id;
+    int _subevent; //PU or HS
+    int _barcode;
+//    T _p_x, _p_y, _p_z;
+    int _N_SP; //on different modules, e.g split SPs = 1
+    int _pdgID;
+    T _eta;
+    T _phi;
+    T _pT;
+    T _v_x, _v_y, _v_z;
 
-    std::pair<double,double> cut_z0; //two entries per index: 12 and 23
-    std::pair<double,double> cut_dphi;
-    std::pair<double,double> cut_phiSlope;
-    std::pair<double,double> cut_deta;
+    std::pair<double,double> _cut_z0; //two entries per index: 12 and 23
+    std::pair<double,double> _cut_dphi;
+    std::pair<double,double> _cut_phiSlope;
+    std::pair<double,double> _cut_deta;
 
-    double cut_diff_dzdr;
-    double cut_diff_dxdy;
+    double _cut_diff_dzdr;
+    double _cut_diff_dxdy;
 
 //    vector<float>* px, py, pz;
 
   public:
     particle () {}
     particle (std::string);
+    particle (const int&, const int long&, const int&, const int&, const int&, const int&, const T&, const T&, const T&, const T&, const T&, const T&, const std::pair<double,double>&, const std::pair<double,double>&, const std::pair<double,double>&, const std::pair<double,double>&, const double&, const double&);
     ~particle () {}
 
+    template <class Tf> friend bool operator == (const particle<Tf>&, const particle<Tf>&);
+    template <class Tf> friend bool operator != (const particle<Tf>&, const particle<Tf>&);
     // overload for iostream
     template <class Tf> friend std::ostream& operator << (std::ostream&, const particle<Tf>&);
 //    friend istream& operator >> (istream&, const particle&);
 
-    void branch (TTree*);
-    void set_branch_address (TTree*);
+    inline int& event_id () {return _event_id;}
+    inline const int long& particle_id () const {return _particle_id;}
+    inline int& subevent () {return _subevent;}
+    inline int& barcode () {return _barcode;}
+//    inline T& p_x () {return _p_x;}
+//    inline T& p_y () {return _p_y;}
+//    inline T& p_z () {return _p_z;}
+    inline int& N_SP () {return _N_SP;}
+    inline int& pdgID () {return _pdgID;}
+    inline T& eta () {return _eta;}
+    inline T& phi () {return _phi;}
+    inline T& pT () {return _pT;}
+    inline T& v_x () {return _v_x;}
+    inline T& v_y () {return _v_y;}
+    inline T& v_z () {return _v_z;}
+
+    inline std::pair<double,double> cut_z0 () {return _cut_z0;}
+    inline std::pair<double,double> cut_dphi () {return _cut_dphi;}
+    inline std::pair<double,double> cut_phiSlope () {return _cut_phiSlope;}
+    inline std::pair<double,double> cut_deta () {return _cut_deta;}
+
+    inline double& cut_diff_dzdr () {return _cut_diff_dzdr;}
+    inline double& cut_diff_dxdy () {return _cut_diff_dxdy;}
+
+    void save_csv (std::ofstream&);
     bool read_csv (std::ifstream&);
 
 //    struct_ModuleTriplet_particlesInfo(): event_id{},

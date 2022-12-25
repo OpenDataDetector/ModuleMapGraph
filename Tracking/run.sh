@@ -1,7 +1,7 @@
 rm OUTPUT_DIR_GEN/*
 build/tracking.exe \
     --input-dir=events \
-    --input-module-map=/sps/l2it/crougier/testing_zone/GNN/ModuleMapTriplet_particleInformation/test/MMTriplet_3hits_ptCut300MeV_events_0kto1_woutOverlapSP_particleInfo.root \
+    --input-module-map=/sps/l2it/collard/Tracking/events/MMTriplet_3hits_ptCut300MeV_events_0kto1_woutOverlapSP_particleInfo.root \
     --output-dir=OUTPUT_DIR_GEN \
     --give-true-graph=False \
     --save-graph-on-disk=True \

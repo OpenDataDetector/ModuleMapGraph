@@ -12,6 +12,7 @@ hits<T>::hits ()
 //----------------
 {
   _size = 0;
+  _event_id = -1;
 }
 
 
@@ -21,6 +22,7 @@ hits<T>& hits<T>::operator = (const hits<T>& ht)
 //----------------------------------------------
 {
   _size = ht._size;
+  _event_id = ht._event_id;
   _HitsMap = ht._HitsMap;
 
   return *this;
@@ -45,6 +47,7 @@ bool operator == (const hits<Tf>& ht1, const hits<Tf>& ht2)
 //---------------------------------------------------------
 {
   bool test = (ht1._size == ht2._size);
+  test *= (ht1._event_id == ht2._event_id);
 
   if (test)
     { std::_Rb_tree_const_iterator <std::pair <const uint64_t, hit<Tf> > > it_ht2 = ht2._HitsMap.begin();
@@ -72,6 +75,8 @@ template <class Tf>
 std::ostream& operator << (std::ostream& s, const hits<Tf>& ht)
 //-------------------------------------------------------------
 {
+  s << "event ID = " << ht._event_id << std::endl;
+
   s << "event ID = ";
   for (int i=0; i<(*ht.particle_id).size(); i++)
     s << (*ht.particle_id)[i] << " ";
@@ -187,12 +192,22 @@ void hits<T>::read_csv (const std::string& filename)
   std::string content;
   file >> content;
 
+  // store index names
+  std::stringstream ssi (content);
+  std::vector<std::string> column_id;
+  std::string line;
+  char delim = ',';
+  std::map<std::string,int> index;
+  for (int i=0; getline (ssi, line, delim); i++)
+      index[line] = i;
+
   for (bool eof = false; !eof;)
     { hit<T> ht;
-      eof = ht.read_csv (file);
-      if (!eof) 
-        _HitsMap.insert (std::pair<int long, hit<T>> (ht.module_ID(), ht));
-        _size++;
+      eof = ht.read_csv (index, file);
+      if (!eof)
+        { _HitsMap.insert (std::pair<int long, hit<T>> (ht.module_ID(), ht));
+          _size++;
+        }
     }
 
   file.close();
@@ -223,8 +238,17 @@ void hits<T>::read_csv_once (std::string filename)
   // delete first line = comments
   getline (sstream, content);
 
+  // store index names
+  std::stringstream ssi (content);
+  std::vector<std::string> column_id;
+  std::string line;
+  char delim = ',';
+  std::map<std::string,int> index;
+  for (int i=0;getline (ssi, line, delim);i++)
+    index[line] = i;
+
   for (;getline (sstream, content);)
-    { hit<T> ht (content);
+    { hit<T> ht (index, content);
       _HitsMap.insert (std::pair<int long, hit<T>> (ht.module_ID(), ht));
       _size++;
     }

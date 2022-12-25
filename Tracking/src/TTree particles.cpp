@@ -11,7 +11,6 @@ template <class T>
 void TTree_particles<T>::allocate_memory ()
 //-----------------------------------------
 {
-  event_id = new std::vector<int>;
   particle_id = new std::vector<int long>;
   subevent = new std::vector<int>; //PU or HS
   barcode = new std::vector<int>;
@@ -29,8 +28,8 @@ void TTree_particles<T>::allocate_memory ()
   cut_phiSlope = new std::vector<std::pair<double,double>>;
   cut_deta = new std::vector<std::pair<double,double>>;
 
-  cut_diff_dzdr = new std::vector<double>;
-  cut_diff_dxdy = new std::vector<double>;
+  //cut_diff_dzdr = new std::vector<double>;
+  //cut_diff_dxdy = new std::vector<double>;
 }
 
 
@@ -39,6 +38,7 @@ template <class T>
 TTree_particles<T>::TTree_particles ()
 //------------------------------------
 {
+  _event_id = -1;
   allocate_memory();
 }
 
@@ -49,6 +49,7 @@ TTree_particles<T>::TTree_particles (particles<T>& p)
 //---------------------------------------------------
 {
   allocate_memory();
+  _event_id = p.event_id();
   for (std::_Rb_tree_iterator <std::pair <const uint64_t, particle<T> > > it=p.begin(); it!=p.end(); ++it)
     push_back (it->second);
       // converts multinap of particles into standard type
@@ -60,7 +61,6 @@ template <class T>
 TTree_particles<T>::~TTree_particles ()
 //-------------------------------------
 {
-  delete event_id;
   delete particle_id;
   delete subevent;
   delete barcode;
@@ -78,8 +78,8 @@ TTree_particles<T>::~TTree_particles ()
   delete cut_phiSlope;
   delete cut_deta;
 
-  delete cut_diff_dzdr;
-  delete cut_diff_dxdy;
+  //delete cut_diff_dzdr;
+  //delete cut_diff_dxdy;
 }
 
 
@@ -88,7 +88,6 @@ template <class T>
 void TTree_particles<T>::branch (TTree* treeParticles)
 //----------------------------------------------------
 {
-  treeParticles -> Branch ("event_id", "std::vector<int>", &event_id);
   treeParticles -> Branch ("particle_id", "std::vector<long int>", &particle_id);
   treeParticles -> Branch ("subevent", "std::vector<int>", &subevent);
   treeParticles -> Branch ("barcode", "std::vector<int>", &barcode);
@@ -108,8 +107,8 @@ void TTree_particles<T>::branch (TTree* treeParticles)
   treeParticles -> Branch ("cut_phiSlope", "std::vector<std::pair<double,double>>", &cut_phiSlope);
   treeParticles -> Branch ("cut_deta", "std::vector<std::pair<double,double>>", &cut_deta);
 
-  treeParticles -> Branch ("cut_diff_dzdr", "std::vector<double>", &cut_diff_dzdr);
-  treeParticles -> Branch ("cut_diff_dxdy", "std::vector<double>", &cut_diff_dxdy);
+//  treeParticles -> Branch ("cut_diff_dzdr", "std::vector<double>", &cut_diff_dzdr);
+//  treeParticles -> Branch ("cut_diff_dxdy", "std::vector<double>", &cut_diff_dxdy);
 }
 
 
@@ -118,7 +117,6 @@ template <class T>
 void TTree_particles<T>::set_branch_address (TTree* treeParticles)
 //----------------------------------------------------------------
 {
-  treeParticles -> SetBranchAddress ("event_id", &event_id);
   treeParticles -> SetBranchAddress ("particle_id", (&particle_id));
   treeParticles -> SetBranchAddress ("subevent", &subevent);
   treeParticles -> SetBranchAddress ("barcode", &barcode);
@@ -137,8 +135,8 @@ void TTree_particles<T>::set_branch_address (TTree* treeParticles)
   treeParticles -> SetBranchAddress ("cut_phiSlope", &cut_phiSlope);
   treeParticles -> SetBranchAddress ("cut_deta", &cut_deta);
 
-  treeParticles -> SetBranchAddress ("&cut_diff_dzdr", &cut_diff_dzdr);
-  treeParticles -> SetBranchAddress ("&cut_diff_dxdy", &cut_diff_dxdy);
+//  treeParticles -> SetBranchAddress ("&cut_diff_dzdr", &cut_diff_dzdr);
+//  treeParticles -> SetBranchAddress ("&cut_diff_dxdy", &cut_diff_dxdy);
 }
 
 
@@ -147,14 +145,13 @@ template <class T>
 void TTree_particles<T>::push_back (particle<T>& p)
 //-------------------------------------------------
 {
-  (*event_id).push_back (p.event_id());
   (*particle_id).push_back (p.particle_id());
   (*subevent).push_back (p.subevent());
   (*barcode).push_back (p.barcode());
   (*N_SP).push_back (p.N_SP());
   (*pdgID).push_back (p.pdgID());
   (*eta).push_back (p.eta());
-  (*phi).push_back (p.phi());
+//  (*phi).push_back (p.phi());
   (*pT).push_back (p.pT());
   (*v_x).push_back (p.v_x());
   (*v_y).push_back (p.v_y());
@@ -165,8 +162,8 @@ void TTree_particles<T>::push_back (particle<T>& p)
   (*cut_phiSlope).push_back (p.cut_phiSlope());
   (*cut_deta).push_back (p.cut_deta());
 
-  (*cut_diff_dzdr).push_back (p.cut_diff_dzdr());
-  (*cut_diff_dxdy).push_back (p.cut_diff_dxdy());
+//  (*cut_diff_dzdr).push_back (p.cut_diff_dzdr());
+//  (*cut_diff_dxdy).push_back (p.cut_diff_dxdy());
 }
 
 
@@ -176,8 +173,9 @@ TTree_particles<T>::operator particles<T> ()
 //------------------------------------------
 {
   particles<T> p;
-  for (int i=0; i<event_id->size(); i++)
-    p += particle<T> ((*event_id)[i], (*particle_id)[i], (*subevent)[i], (*barcode)[i], (*N_SP)[i], (*pdgID)[i], (*eta)[i], (*phi)[i], (*pT)[i], (*v_x)[i], (*v_y)[i], (*v_z)[i], (*cut_z0)[i], (*cut_dphi)[i], (*cut_phiSlope)[i], (*cut_deta)[i], (*cut_diff_dzdr)[i], (*cut_diff_dxdy)[i]);
+  p.event_id() = _event_id;
+  for (int i=0; i<particle_id->size(); i++)
+    p += particle<T> ((*particle_id)[i], (*subevent)[i], (*barcode)[i], (*N_SP)[i], (*pdgID)[i], (*eta)[i], (*phi)[i], (*pT)[i], (*v_x)[i], (*v_y)[i], (*v_z)[i], (*cut_z0)[i], (*cut_dphi)[i], (*cut_phiSlope)[i], (*cut_deta)[i]);//, (*cut_diff_dzdr)[i], (*cut_diff_dxdy)[i]);
 
   return p;
 }
@@ -227,6 +225,8 @@ void TTree_particles<T>::read (const std::string& filename)
 
   RootFile -> Close ();
 //  create_multimap ();
+// get   _event_id from filename
+  _event_id = -1; // modify this line
 }
 
 

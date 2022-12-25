@@ -65,6 +65,7 @@ template <class T> class hits
 {
   private:
     int _size;
+    int _event_id;
     std::multimap<uint64_t, hit<T>> _HitsMap;
 
   public:
@@ -83,6 +84,8 @@ template <class T> class hits
     // overload for iostream
     template <class Tf> friend std::ostream& operator << (std::ostream&, const hits<Tf>&);
 //    friend istream& operator >> (istream&, const particle&);
+
+    inline int& event_id () {return _event_id;}
 
     void save_root (std::string);
     void save_csv (const std::string&);

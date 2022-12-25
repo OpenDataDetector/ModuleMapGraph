@@ -69,13 +69,13 @@ template <class T> class particles
 {
   private:
     int _size;
+    int _event_id;
     std::multimap<uint64_t, particle<T>> _ParticlesMap;
     // correspondance between eventID and storage position
 
     std::vector<int> subevent_table;
 
     // particles properties
-    std::vector<int>* event_id;
     std::vector<int long>* particle_id;
     std::vector<int>* subevent; //PU or HS
     std::vector<int>* barcode;
@@ -116,6 +116,8 @@ template <class T> class particles
     int size () {return _size;}
     inline std::_Rb_tree_iterator <std::pair <const uint64_t, particle<T> > > begin() {return _ParticlesMap.begin();}
     inline std::_Rb_tree_iterator <std::pair <const uint64_t, particle<T> > > end() {return _ParticlesMap.end();}
+
+    inline int& event_id () {return _event_id;}
 
     void save_csv (const std::string&);
     void read_csv (const std::string&);

@@ -47,7 +47,7 @@ template <class T> class TTree_particles
 {
   private:
     // particles properties
-    std::vector<int>* event_id;
+    int _event_id;
     std::vector<int long>* particle_id;
     std::vector<int>* subevent; //PU or HS
     std::vector<int>* barcode;
@@ -65,8 +65,8 @@ template <class T> class TTree_particles
     std::vector<std::pair<double,double>>* cut_phiSlope;
     std::vector<std::pair<double,double>>* cut_deta;
 
-    std::vector<double>* cut_diff_dzdr;
-    std::vector<double>* cut_diff_dxdy;
+//    std::vector<double>* cut_diff_dzdr;
+//    std::vector<double>* cut_diff_dxdy;
 
     void allocate_memory();
 

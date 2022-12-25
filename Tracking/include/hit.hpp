@@ -46,6 +46,9 @@
 #include <vector>
 #endif
 
+#ifndef __map
+#include <map>
+#endif
 
 //==========================
 template <class T> class hit {
@@ -106,7 +109,7 @@ template <class T> class hit {
 
  public:
     hit() {}
-    explicit hit(std::string);
+    explicit hit(const std::map<std::string,int>&, std::string);
     hit(const uint64_t&, const T&, const T&, const T&, const uint64_t&, const uint64_t&);
     ~hit() {}
 
@@ -121,7 +124,7 @@ template <class T> class hit {
     inline const T& z () {return _z;}
 
     void save_csv(std::ofstream&);
-    bool read_csv(std::ifstream&);
+    bool read_csv(const std::map<std::string,int>&, std::ifstream&);
 };
 
 #endif  // TRACKING_INCLUDE_HIT_HPP_

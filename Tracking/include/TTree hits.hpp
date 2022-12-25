@@ -49,6 +49,7 @@ template <class T> class TTree_hits
 
   private:
     int _size;
+    int _event_id;
     // particles properties for std root files compatibility only
     std::vector<int>* hit_id;
     std::vector<T> *x, *y, *z;

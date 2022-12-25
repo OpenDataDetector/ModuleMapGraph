@@ -9,6 +9,7 @@ particles<T>::particles ()
 //------------------------
 {
   _size = 0;
+  _event_id = -1;
 }
 
 
@@ -28,6 +29,7 @@ particles<T>& particles<T>::operator = (const particles<T>& p)
 //------------------------------------------------------------
 {
   _size = p._size;
+  _event_id = p._event_id;
   _ParticlesMap = p._ParticlesMap;
 
   return *this;
@@ -52,6 +54,7 @@ bool operator == (const particles<Tf>& p1, const particles<Tf>& p2)
 //-----------------------------------------------------------------
 {
   bool test = (p1._size == p2._size);
+//  test *= (p1._event_id == p2._event_id);
 
   if (test)
     { std::_Rb_tree_const_iterator <std::pair <const uint64_t, particle<Tf> > > it_p2 = p2._ParticlesMap.begin();
@@ -79,7 +82,9 @@ template <class Tf>
 std::ostream& operator << (std::ostream& s, const particles<Tf>& p)
 //-----------------------------------------------------------------
 {
-  s << "event ID = ";
+  s << "event ID = " << p._event_id << std::endl;
+
+  s << "particle ID = ";
   for (int i=0; i<(*p.particle_id).size(); i++)
     s << (*p.particle_id)[i] << " ";
   std::cout << std::endl;
@@ -134,6 +139,7 @@ template <class T>
 void particles<T>::read_csv (const std::string& filename)
 //-------------------------------------------------------
 {
+  // get event_id from filename
   std::ifstream file (filename);
   if (file.fail()) throw std::invalid_argument ("Cannot open file " + filename);
 
@@ -141,12 +147,22 @@ void particles<T>::read_csv (const std::string& filename)
   std::string content;
   file >> content;
 
+  // store index names
+  std::stringstream ssi (content);
+  std::vector<std::string> column_id;
+  std::string line;
+  char delim = ',';
+  std::map<std::string,int> index;
+  for (int i=0; getline (ssi, line, delim); i++)
+      index[line] = i;
+
   for (bool eof = false; !eof;)
     { particle<T> p;
-      eof = p.read_csv (file);
-      if (!eof) 
-        _ParticlesMap.insert (std::pair<int long, particle<T>> (p.particle_id(), p));
-        _size++;
+      eof = p.read_csv (index, file);
+      if (!eof)
+        { _ParticlesMap.insert (std::pair<int long, particle<T>> (p.particle_id(), p));
+          _size++;
+        }
     }
 
   file.close();
@@ -177,8 +193,17 @@ void particles<T>::read_csv_once (std::string filename)
   // delete first line = comments
   getline (sstream, content);
 
+  // store index names
+  std::stringstream ssi (content);
+  std::vector<std::string> column_id;
+  std::string line;
+  char delim = ',';
+  std::map<std::string,int> index;
+  for (int i=0;getline (ssi, line, delim);i++)
+    index[line] = i;
+
   for (;getline (sstream, content);)
-    { particle<T> p (content);
+    { particle<T> p (index, content);
       _ParticlesMap.insert (std::pair<int long, particle<T>> (p.particle_id(), p));
       _size++;
     }

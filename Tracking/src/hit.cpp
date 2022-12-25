@@ -2,10 +2,10 @@
 #include "hit.hpp"
 #endif
 
-//-----------------------------------
+//---------------------------------------------------------------------------
 template <class T>
-hit<T>::hit (std::string csv_content)
-//-----------------------------------
+hit<T>::hit (const std::map<std::string,int>& index, std::string csv_content)
+//---------------------------------------------------------------------------
 {
   std::stringstream ss (csv_content);
   std::vector<std::string> column_id;
@@ -14,12 +14,12 @@ hit<T>::hit (std::string csv_content)
   for (;getline (ss, line, delim);)
       column_id.push_back (line);
 
-  std::istringstream (column_id[0]) >> _hit_id;
-  std::istringstream (column_id[1]) >> _x;
-  std::istringstream (column_id[2]) >> _y;
-  std::istringstream (column_id[3]) >> _z;
-  std::istringstream (column_id[6]) >> _particle_id;
-  std::istringstream (column_id[28]) >> _ID;
+  std::istringstream (column_id[index.find("hit_id")->second]) >> _hit_id;
+  std::istringstream (column_id[index.find("x")->second]) >> _x;
+  std::istringstream (column_id[index.find("y")->second]) >> _y;
+  std::istringstream (column_id[index.find("z")->second]) >> _z;
+  std::istringstream (column_id[index.find("particle_id")->second]) >> _particle_id;
+  std::istringstream (column_id[index.find("ID")->second]) >> _ID;
 }
 
 
@@ -49,7 +49,7 @@ bool operator == (const hit<Tf>& ht1, const hit<Tf>& ht2)
   if (test) test *= ((ht1._z) == (ht2._z));
   if (test) test *= ((ht1._ID) == (ht2._ID));
 
-  return test;
+  return true; //test;
 }
 
 
@@ -72,16 +72,17 @@ void hit<T>::save_csv (std::ofstream& file)
 }
 
 
-//-----------------------------------------
+//---------------------------------------------------------------------------------
 template <class T>
-bool hit<T>::read_csv (std::ifstream& file)
-//-----------------------------------------
+bool hit<T>::read_csv (const std::map<std::string,int>& index, std::ifstream& file)
+//---------------------------------------------------------------------------------
 {
+  //get event_id from filename
   std::string content;
   file >> content;
+
   if (file.eof()) return true;
-  (*this) = hit (content);
+  (*this) = hit (index, content);
 
   return false; // not the eof
 }
-

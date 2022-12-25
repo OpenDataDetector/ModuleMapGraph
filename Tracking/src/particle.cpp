@@ -10,10 +10,10 @@
   Analyzes csv string, extracts values from the stream and stores them in the object variables
 */
 
-//---------------------------------------------
+//--------------------------------------------------------------------------------------
 template <class T>
-particle<T>::particle (std::string cs_v_content)
-//---------------------------------------------
+particle<T>::particle (const std::map<std::string,int>& index, std::string cs_v_content)
+//--------------------------------------------------------------------------------------
 {
   std::stringstream ss (cs_v_content);
   std::vector<std::string> column_id;
@@ -22,32 +22,31 @@ particle<T>::particle (std::string cs_v_content)
   for (;getline (ss, line, delim);)
       column_id.push_back (line);
 
-  std::istringstream (column_id[0]) >> _particle_id;
-  std::istringstream (column_id[1]) >> _subevent;
-  std::istringstream (column_id[2]) >> _barcode;
+  std::istringstream (column_id[index.find("particle_id")->second]) >> _particle_id;
+  std::istringstream (column_id[index.find("subevent")->second]) >> _subevent;
+  std::istringstream (column_id[index.find("barcode")->second]) >> _barcode;
 //  std::istringstream (column_id[3]) >> _p_x;
 //  std::istringstream (column_id[4]) >> _p_y;
 //  std::istringstream (column_id[5]) >> _p_z;
 
   std::vector<int> _N_SP; //on different modules, e.g split SPs = 1
   std::vector<float> _phi;
-  std::istringstream (column_id[6]) >> _pT;
-  std::istringstream (column_id[7]) >> _eta;
-  std::istringstream (column_id[8]) >> _v_x;
-  std::istringstream (column_id[9]) >> _v_y;
-  std::istringstream (column_id[10]) >> _v_z;
-  std::istringstream (column_id[14]) >> _pdgID;
+  std::istringstream (column_id[index.find("pt")->second]) >> _pT;
+  std::istringstream (column_id[index.find("eta")->second]) >> _eta;
+  std::istringstream (column_id[index.find("vx")->second]) >> _v_x;
+  std::istringstream (column_id[index.find("vy")->second]) >> _v_y;
+  std::istringstream (column_id[index.find("vz")->second]) >> _v_z;
+  std::istringstream (column_id[index.find("pdgId")->second]) >> _pdgID;
 }
 
 
 //---------------------------------------------
 template <class T>
-particle<T>::particle (const int& event_id_, const int long& particle_id_, const int& subevent_, const int& barcode_, const int& N_SP_, const int& pdgID_, const T& eta_, const T& phi_,
+particle<T>::particle (const int long& particle_id_, const int& subevent_, const int& barcode_, const int& N_SP_, const int& pdgID_, const T& eta_, const T& phi_,
 const T& pT_, const T& v_x_, const T& v_y_, const T& v_z_, const std::pair<double,double>& cut_z0_, const std::pair<double,double>& cut_dphi_, const std::pair<double,double>& cut_phiSlope_, 
-const std::pair<double,double>& cut_deta_, const double& cut_diff_dzdr_, const double& cut_diff_dxdy_)
+const std::pair<double,double>& cut_deta_) //, const double& cut_diff_dzdr_, const double& cut_diff_dxdy_)
 //---------------------------------------------
 {
-  _event_id = event_id_;
   _particle_id = particle_id_;
   _subevent = subevent_;
   _barcode = barcode_;
@@ -68,8 +67,8 @@ const std::pair<double,double>& cut_deta_, const double& cut_diff_dzdr_, const d
   _cut_phiSlope = cut_phiSlope_;
   _cut_deta = cut_deta_;
 
-  _cut_diff_dzdr = cut_diff_dzdr_;
-  _cut_diff_dxdy = cut_diff_dxdy_;
+//  _cut_diff_dzdr = cut_diff_dzdr_;
+//  _cut_diff_dxdy = cut_diff_dxdy_;
 }
 
 
@@ -78,14 +77,15 @@ template <class Tf>
 bool operator == (const particle<Tf>& p1, const particle<Tf>& p2)
 //---------------------------------------------------------------
 {
-  bool test = (p1._event_id == p2._event_id);
+  bool test = true;
+  
   if (test) test *= (p1._particle_id == p2._particle_id);
   if (test) test *= (p1._subevent == p2._subevent);
   if (test) test *= (p1._barcode == p2._barcode);
 //  if (test) test *= (p1._p_x == p2._p_x) && (p1._p_y == p2._p_y) && (p1._p_z == p2._p_z);
   if (test) test *= (p1._N_SP == p2._N_SP);
   if (test) test *= (p1._pdgID == p2._pdgID);
-  if (test) test *= (p1._eta == p2._eta) && (p1._phi == p2._phi);
+  if (test) test *= (p1._eta == p2._eta);// && (p1._phi == p2._phi);
   if (test) test *= (p1._pT == p2._pT);
   if (test) test *= (p1._v_x == p2._v_x) && (p1._v_y == p2._v_y) && (p1._v_z == p2._v_z);
 
@@ -94,8 +94,8 @@ bool operator == (const particle<Tf>& p1, const particle<Tf>& p2)
   if (test) test *= (p1._cut_phiSlope == p2._cut_phiSlope);
   if (test) test *= (p1._cut_deta == p2._cut_deta);
 
-  if (test) test *= (p1._cut_diff_dzdr == p2._cut_diff_dzdr);
-  if (test) test *= (p1._cut_diff_dxdy == p2._cut_diff_dxdy);
+//  if (test) test *= (p1._cut_diff_dzdr == p2._cut_diff_dzdr);
+//  if (test) test *= (p1._cut_diff_dxdy == p2._cut_diff_dxdy);
 
   return test;
 }
@@ -123,7 +123,6 @@ template <class Tf>
 std::ostream& operator << (std::ostream& s, const particle<Tf>& p)
 //----------------------------------------------------------------
 {
-  s << "event ID = " << std::endl;
   s << "particle ID = " << p._particle_id << std::endl;
   s << "_subevent = " << p._subevent << std::endl;
   s << "_barcode = " << p._barcode << std::endl;
@@ -174,7 +173,7 @@ void particle<T>::save_csv (std::ofstream& file)
 //----------------------------------------------
 {
   std::string delim = ",";
-  file << _event_id << delim << _particle_id << delim << _subevent << delim << _barcode << delim << // _p_x << delim << _p_y << delim << _p_z << delim << 
+  file << delim << _particle_id << delim << _subevent << delim << _barcode << delim << // _p_x << delim << _p_y << delim << _p_z << delim << 
   _N_SP << delim << _pdgID << delim << _eta << delim << _phi << delim << _pT << delim << _v_x << delim << _v_y << delim << _v_z << std::endl;
    // << delim << _cut_z0 << delim << _cut_dphi << delim << _cut_phiSlope << delim << _cut_deta = cut_deta_ << delim << _cut_diff_dzdr = cut_diff_dzdr_ << delim << _cut_diff_dxdy;
 }
@@ -187,15 +186,15 @@ void particle<T>::save_csv (std::ofstream& file)
   Gets line from file and converts csv, extracts and stores data in particle object
 */
 
-//----------------------------------------------
+//--------------------------------------------------------------------------------------
 template <class T>
-bool particle<T>::read_csv (std::ifstream& file)
-//----------------------------------------------
+bool particle<T>::read_csv (const std::map<std::string,int>& index, std::ifstream& file)
+//--------------------------------------------------------------------------------------
 {
   std::string content;
   file >> content;
   if (file.eof()) return true;
-  (*this) = particle (content);
+  (*this) = particle (index, content);
 
   return false; // not the eof
 }

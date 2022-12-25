@@ -11,17 +11,18 @@ template <class T>
 void TTree_hits<T>::allocate_memory ()
 //------------------------------------
 {
-    hit_id = new std::vector<int>;
-    x = new std::vector<T>;
-    y = new std::vector<T>;
-    z = new std::vector<T>;
+  _event_id = -1;
+  hit_id = new std::vector<int>;
+  x = new std::vector<T>;
+  y = new std::vector<T>;
+  z = new std::vector<T>;
 //    vx = new vector<T>;
 //    vy = new vector<T>;
 //    vz = new vector<T>;
 //    x_v = new vector<T>;
 //    y_v = new vector<T>;
 //    z_v = new vector<T>;
-    particle_id = new std::vector <long int>;
+  particle_id = new std::vector <long int>;
 //    pt_particle = new vector<T>;
 //    eta_particle = new vector<T>;
 //    vx_particle = new vector<T>;
@@ -31,7 +32,7 @@ void TTree_hits<T>::allocate_memory ()
 //    barcode = new vector<long int>;
 //    subevent = new vector<int>;
 //    particle_pdgId = new vector<int>;
-    module_ID = new std::vector <uint64_t>;
+  module_ID = new std::vector <uint64_t>;
 }
 
 
@@ -134,6 +135,7 @@ TTree_hits<T>::operator hits<T> ()
 //--------------------------------
 {
   hits<T> hts;
+  hts.event_id() = _event_id;
   for (int i=0; i<hit_id->size(); i++)
     hts += hit<T> ((*hit_id)[i], (*x)[i], (*y)[i], (*z)[i], (*particle_id)[i], (*module_ID)[i]);
 

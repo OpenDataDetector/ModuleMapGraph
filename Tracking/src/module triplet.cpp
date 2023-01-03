@@ -47,8 +47,8 @@ std::ostream& operator << (std::ostream& s, const module_triplet<Tf>& mt)
 //-----------------------------------------------------------------------
 {
   s << "occurence # " << mt.occurence << std::endl;
-  s << mt._MD1;
-  s << mt._MD2;
+  s << mt._MD12;
+  s << mt._MD23;
   s << "diff dy dx max = " << mt._diff_dydx_min << std::endl;
   s << "diff dy dx max = " << mt._diff_dydx_max << std::endl;
   s << "diff dz dr min = " << mt._diff_dzdr_min << std::endl;

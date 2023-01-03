@@ -95,6 +95,7 @@ void module_map_triplet<T>::read_TTree (std::string MM_input)
   treeModuleTriplets -> SetBranchAddress ("Module1", &module1);
   treeModuleTriplets -> SetBranchAddress ("Module2", &module2);
   treeModuleTriplets -> SetBranchAddress ("Module3", &module3);
+
   ModuleTriplet.set_branch_address (treeModuleTriplets);
 
   int nb_entries = treeModuleTriplets -> GetEntries();
@@ -105,6 +106,8 @@ void module_map_triplet<T>::read_TTree (std::string MM_input)
       std::vector<unsigned long long> triplet = {module1, module2, module3};
 
       m_ModMap[triplet] = ModuleTriplet;
+//      m_ModMap.insert (std::pair<std::vector<unsigned long long>, module_triplet<T>> (triplet, ModuleTriplet));
+//      std::cout << m_ModMap[triplet] <<std::endl;
 //      if (!connection) cout << m_ModMap[triplet];
     }
 

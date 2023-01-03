@@ -68,7 +68,6 @@ int main (int argc, char* argv[])
 
 //  my_common_options.read_sequencer_config (vm)
 
-
 // detector.addOptions(desc);
 
   boost::program_options::variables_map vm = my_common_options.parse (desc, argc, argv);
@@ -203,6 +202,7 @@ int main (int argc, char* argv[])
   //------------------
   // read line by line
   //------------------
+
   std::cout << "starting read file" << std::endl;
   start_csv = clock();
   particles<type> part;

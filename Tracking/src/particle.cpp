@@ -42,11 +42,13 @@ particle<T>::particle (const std::map<std::string,int>& index, std::string cs_v_
 
 //---------------------------------------------
 template <class T>
-particle<T>::particle (const int long& particle_id_, const int& subevent_, const int& barcode_, const int& N_SP_, const int& pdgID_, const T& eta_, const T& phi_,
+//particle<T>::particle (const int long& particle_id_, const int& subevent_, const int& barcode_, const int& N_SP_, const int& pdgID_, const T& eta_, const T& phi_,
+particle<T>::particle (const int& event_id_, const int long& particle_id_, const int& subevent_, const int& barcode_, const int& N_SP_, const int& pdgID_, const T& eta_,
 const T& pT_, const T& v_x_, const T& v_y_, const T& v_z_, const std::pair<double,double>& cut_z0_, const std::pair<double,double>& cut_dphi_, const std::pair<double,double>& cut_phiSlope_, 
-const std::pair<double,double>& cut_deta_) //, const double& cut_diff_dzdr_, const double& cut_diff_dxdy_)
+const std::pair<double,double>& cut_deta_, const double& cut_diff_dzdr_, const double& cut_diff_dxdy_)
 //---------------------------------------------
 {
+  _event_id = event_id_;
   _particle_id = particle_id_;
   _subevent = subevent_;
   _barcode = barcode_;
@@ -56,7 +58,7 @@ const std::pair<double,double>& cut_deta_) //, const double& cut_diff_dzdr_, con
   _N_SP = N_SP_;
   _pdgID = pdgID_;
   _eta = eta_;
-  _phi = phi_;
+//  _phi = phi_;
   _pT = pT_;
   _v_x = v_x_;
   _v_y = v_y_;
@@ -67,8 +69,8 @@ const std::pair<double,double>& cut_deta_) //, const double& cut_diff_dzdr_, con
   _cut_phiSlope = cut_phiSlope_;
   _cut_deta = cut_deta_;
 
-//  _cut_diff_dzdr = cut_diff_dzdr_;
-//  _cut_diff_dxdy = cut_diff_dxdy_;
+  _cut_diff_dzdr = cut_diff_dzdr_;
+  _cut_diff_dxdy = cut_diff_dxdy_;
 }
 
 
@@ -78,7 +80,8 @@ bool operator == (const particle<Tf>& p1, const particle<Tf>& p2)
 //---------------------------------------------------------------
 {
   bool test = true;
-  
+
+  test *= (p1._event_id == p2._event_id);
   if (test) test *= (p1._particle_id == p2._particle_id);
   if (test) test *= (p1._subevent == p2._subevent);
   if (test) test *= (p1._barcode == p2._barcode);
@@ -94,8 +97,8 @@ bool operator == (const particle<Tf>& p1, const particle<Tf>& p2)
   if (test) test *= (p1._cut_phiSlope == p2._cut_phiSlope);
   if (test) test *= (p1._cut_deta == p2._cut_deta);
 
-//  if (test) test *= (p1._cut_diff_dzdr == p2._cut_diff_dzdr);
-//  if (test) test *= (p1._cut_diff_dxdy == p2._cut_diff_dxdy);
+  if (test) test *= (p1._cut_diff_dzdr == p2._cut_diff_dzdr);
+  if (test) test *= (p1._cut_diff_dxdy == p2._cut_diff_dxdy);
 
   return test;
 }
@@ -123,6 +126,7 @@ template <class Tf>
 std::ostream& operator << (std::ostream& s, const particle<Tf>& p)
 //----------------------------------------------------------------
 {
+  s << "event ID = " << p._event_id;
   s << "particle ID = " << p._particle_id << std::endl;
   s << "_subevent = " << p._subevent << std::endl;
   s << "_barcode = " << p._barcode << std::endl;
@@ -173,8 +177,9 @@ void particle<T>::save_csv (std::ofstream& file)
 //----------------------------------------------
 {
   std::string delim = ",";
-  file << delim << _particle_id << delim << _subevent << delim << _barcode << delim << // _p_x << delim << _p_y << delim << _p_z << delim << 
-  _N_SP << delim << _pdgID << delim << _eta << delim << _phi << delim << _pT << delim << _v_x << delim << _v_y << delim << _v_z << std::endl;
+  file << _event_id << delim << _particle_id << delim << _subevent << delim << _barcode << delim << // _p_x << delim << _p_y << delim << _p_z << delim << 
+  _N_SP << delim << _pdgID << delim << _eta << delim << _pT << delim << _v_x << delim << _v_y << delim << _v_z << std::endl;
+//  _N_SP << delim << _pdgID << delim << _eta << delim << _phi << delim << _pT << delim << _v_x << delim << _v_y << delim << _v_z << std::endl;
    // << delim << _cut_z0 << delim << _cut_dphi << delim << _cut_phiSlope << delim << _cut_deta = cut_deta_ << delim << _cut_diff_dzdr = cut_diff_dzdr_ << delim << _cut_diff_dxdy;
 }
 

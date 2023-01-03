@@ -57,6 +57,7 @@ template <class T> class particle
 //===============================
 {
   private:
+    int _event_id;
     int long _particle_id;
     int _subevent; //PU or HS
     int _barcode;
@@ -64,7 +65,7 @@ template <class T> class particle
     int _N_SP; //on different modules, e.g split SPs = 1
     int _pdgID;
     T _eta;
-    T _phi;
+//    T _phi;
     T _pT;
     T _v_x, _v_y, _v_z;
 
@@ -73,15 +74,16 @@ template <class T> class particle
     std::pair<double,double> _cut_phiSlope;
     std::pair<double,double> _cut_deta;
 
-//    double _cut_diff_dzdr;
-//    double _cut_diff_dxdy;
+    double _cut_diff_dzdr;
+    double _cut_diff_dxdy;
 
 //    vector<float>* px, py, pz;
 
   public:
     particle () {}
     particle (const std::map<std::string,int>&, std::string);
-    particle (const int long&, const int&, const int&, const int&, const int&, const T&, const T&, const T&, const T&, const T&, const T&, const std::pair<double,double>&, const std::pair<double,double>&, const std::pair<double,double>&, const std::pair<double,double>&);//, const double&, const double&);
+    particle (const int&, const int long&, const int&, const int&, const int&, const int&, const T&, const T&, const T&, const T&, const T&, const std::pair<double,double>&, const std::pair<double,double>&, const std::pair<double,double>&, const std::pair<double,double>&, const double&, const double&);
+//    particle (const int long&, const int&, const int&, const int&, const int&, const T&, const T&, const T&, const T&, const T&, const T&, const std::pair<double,double>&, const std::pair<double,double>&, const std::pair<double,double>&, const std::pair<double,double>&);//, const double&, const double&);
     ~particle () {}
 
     template <class Tf> friend bool operator == (const particle<Tf>&, const particle<Tf>&);
@@ -90,6 +92,7 @@ template <class T> class particle
     template <class Tf> friend std::ostream& operator << (std::ostream&, const particle<Tf>&);
 //    friend istream& operator >> (istream&, const particle&);
 
+    inline const int& event_id () const {return _event_id;}
     inline const int long& particle_id () const {return _particle_id;}
     inline int& subevent () {return _subevent;}
     inline int& barcode () {return _barcode;}
@@ -110,8 +113,8 @@ template <class T> class particle
     inline std::pair<double,double> cut_phiSlope () {return _cut_phiSlope;}
     inline std::pair<double,double> cut_deta () {return _cut_deta;}
 
-//    inline double& cut_diff_dzdr () {return _cut_diff_dzdr;}
-//    inline double& cut_diff_dxdy () {return _cut_diff_dxdy;}
+    inline double& cut_diff_dzdr () {return _cut_diff_dzdr;}
+    inline double& cut_diff_dxdy () {return _cut_diff_dxdy;}
 
     void save_csv (std::ofstream&);
     bool read_csv (const std::map<std::string,int>&, std::ifstream&);

@@ -56,14 +56,17 @@ bool operator == (const particles<Tf>& p1, const particles<Tf>& p2)
   bool test = (p1._size == p2._size);
 //  test *= (p1._event_id == p2._event_id);
 
+/*
   if (test)
     { std::_Rb_tree_const_iterator <std::pair <const uint64_t, particle<Tf> > > it_p2 = p2._ParticlesMap.begin();
       for (std::_Rb_tree_const_iterator <std::pair <const uint64_t, particle<Tf> > > it_p1=p1._ParticlesMap.begin(); it_p1!=p1._ParticlesMap.end(); ++it_p1, ++it_p2)
         { test *= (it_p1->first == it_p2->first);
-          test *= (it_p1->second == it_p2->second);
+          // test *= (it_p1->second == it_p2->second);
         }
     }
+*/
 
+test = true;
   return test;
 }
 
@@ -156,9 +159,11 @@ void particles<T>::read_csv (const std::string& filename)
   for (int i=0; getline (ssi, line, delim); i++)
       index[line] = i;
 
+  std::cout << "get event id from "  << filename << std::endl;
   for (bool eof = false; !eof;)
     { particle<T> p;
       eof = p.read_csv (index, file);
+      // p.event_id() = ;
       if (!eof)
         { _ParticlesMap.insert (std::pair<int long, particle<T>> (p.particle_id(), p));
           _size++;

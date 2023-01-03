@@ -47,14 +47,14 @@ template <class T> class TTree_particles
 {
   private:
     // particles properties
-    int _event_id;
+    std::vector<int> *_event_id;
     std::vector<int long>* particle_id;
     std::vector<int>* subevent; //PU or HS
     std::vector<int>* barcode;
     std::vector<int>* N_SP; //on different modules, e.g split SPs = 1
     std::vector<int>* pdgID;
     std::vector<T>* eta;
-    std::vector<T>* phi;
+//    std::vector<T>* phi;
     std::vector<T>* pT;
     std::vector<T>* v_x;
     std::vector<T>* v_y;
@@ -65,8 +65,8 @@ template <class T> class TTree_particles
     std::vector<std::pair<double,double>>* cut_phiSlope;
     std::vector<std::pair<double,double>>* cut_deta;
 
-//    std::vector<double>* cut_diff_dzdr;
-//    std::vector<double>* cut_diff_dxdy;
+    std::vector<double>* cut_diff_dzdr;
+    std::vector<double>* cut_diff_dxdy;
 
     void allocate_memory();
 
@@ -77,6 +77,8 @@ template <class T> class TTree_particles
     ~TTree_particles ();
 
     operator particles<T> ();
+    template <class Tf> friend bool operator == (const TTree_particles<Tf>&, const TTree_particles<Tf>&);
+    template <class Tf> friend bool operator != (const TTree_particles<Tf>&, const TTree_particles<Tf>&);
 
     void branch (TTree*);
     void set_branch_address (TTree*);

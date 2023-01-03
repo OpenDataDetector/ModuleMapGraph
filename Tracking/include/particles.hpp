@@ -73,6 +73,7 @@ template <class T> class particles
     std::multimap<uint64_t, particle<T>> _ParticlesMap;
     // correspondance between eventID and storage position
 
+/*
     std::vector<int> subevent_table;
 
     // particles properties
@@ -98,6 +99,7 @@ template <class T> class particles
 
 //    vector<float>* px, py, pz;
     std::vector<long int> location;
+*/
 
   public:
     particles ();

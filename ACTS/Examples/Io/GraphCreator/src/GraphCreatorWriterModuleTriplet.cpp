@@ -50,6 +50,7 @@ GraphCreatorWriterModuleTriplet::GraphCreatorWriterModuleTriplet (const GraphCre
     //    ACTS_INFO ("Number of module connections in module map: " << m_modMap -> Map().size());
 
     end_main = clock();
+//    m_modMap->writeTTree ("OUTPUT_DIR_GEN", "SortedMMtripletMerged_3hits_ptCut1GeV_woutSec_events_0kto90k_woutElectron_woutOverlapSP.v2.root");
     cout << red << "cpu time for GraphCreatorWriterModuleTriplet: " << (long double)(end_main-start_main)/CLOCKS_PER_SEC << reset;
  }
 
@@ -112,27 +113,27 @@ ProcessCode GraphCreatorWriterModuleTriplet::write(const AlgorithmContext& ctx)
     { unsigned int long module1 = ModuleTriplet.first[0];
       unsigned int long module2 = ModuleTriplet.first[1];
       unsigned int long module3 = ModuleTriplet.first[2];
-cout << module1 << endl;
-cout << module2 << endl;
-cout << module3 << endl;
+//cout << module1 << endl;
+//cout << module2 << endl;
+//cout << module3 << endl;
 using HitsContainerIterator = std::_Rb_tree_const_iterator<std::pair<const long int, ActsExamples::CsvHitReader_athenaDataCsv_graphCreation::Hitinformation> >;
 std::pair <HitsContainerIterator, HitsContainerIterator> ret = inputHits.equal_range(module1);
 
-int i=0;
-for (auto it=ret.first; it!=ret.second; ++it, i++)
-      std::cout << ' ' << it->first;
-    std::cout << '\n';
-cout << "i -> " << i << endl;
+//int i=0;
+//for (auto it=ret.first; it!=ret.second; ++it, i++)
+//      std::cout << ' ' << it->first;
+//    std::cout << '\n';
+//cout << "i -> " << i << endl;
 
       Range hits1 = makeRange(inputHits.equal_range(module1));
       Range hits2 = makeRange(inputHits.equal_range(module2));
       Range hits3 = makeRange(inputHits.equal_range(module3));
 
       float loop_edges = hits1.size() * hits2.size() + hits2.size() * hits3.size();
-      cout << hits1.size() << endl;
-      cout << hits2.size() << endl;
-      cout << hits3.size() << endl;
-      cout << loop_edges << endl;
+      //cout << hits1.size() << endl;
+      //cout << hits2.size() << endl;
+      //cout << hits3.size() << endl;
+      //cout << loop_edges << endl;
 
       if (loop_edges)
 	{ edges += loop_edges;
@@ -144,7 +145,7 @@ cout << "i -> " << i << endl;
 	    { float x_centralSP = centralSP.second.x;
 	      float y_centralSP = centralSP.second.y;
 	      float z_centralSP = centralSP.second.z;
-        std::cout << x_centralSP << " " << y_centralSP << " " << z_centralSP << std::endl;
+        //std::cout << x_centralSP << " " << y_centralSP << " " << z_centralSP << std::endl;
 
 	      vector<struct m_Links> vector_top_links;
 	      vector<struct m_Links> vector_bottom_links;
@@ -152,19 +153,19 @@ cout << "i -> " << i << endl;
 	      float phi_central = Phi (x_centralSP, y_centralSP);
 	      float eta_central = Eta (x_centralSP, y_centralSP, z_centralSP);
 
-        cout << "phi central = " << phi_central << endl;
-        cout << "eta central = " << eta_central << endl;
+//        cout << "phi central = " << phi_central << endl;
+//        cout << "eta central = " << eta_central << endl;
 
 	      if (m_cfg.phiSlice && (phi_central > m_cfg.phiSlice_cut2 || phi_central < m_cfg.phiSlice_cut1)) continue;
 	      if (m_cfg.etaRegion && (eta_central > m_cfg.eta_cut2 || eta_central < m_cfg.eta_cut1)) continue;
-        cout << m_cfg.phiSlice << " " << m_cfg.phiSlice_cut2 << " " << m_cfg.phiSlice_cut1 << endl;
-        cout << m_cfg.etaRegion << " " << m_cfg.eta_cut2 << " " << m_cfg.eta_cut1 << endl;
+//        cout << m_cfg.phiSlice << " " << m_cfg.phiSlice_cut2 << " " << m_cfg.phiSlice_cut1 << endl;
+//        cout << m_cfg.etaRegion << " " << m_cfg.eta_cut2 << " " << m_cfg.eta_cut1 << endl;
 
 	      for (pair<const long int, CsvHitReader_athenaDataCsv_graphCreation::Hitinformation> bottomSP : hits1)
 		{ float x_bottomSP = bottomSP.second.x;
 		  float y_bottomSP = bottomSP.second.y;
 		  float z_bottomSP = bottomSP.second.z;
-                      std::cout << x_bottomSP << " " << y_bottomSP << "  " << z_bottomSP << std::endl;
+//                      std::cout << x_bottomSP << " " << y_bottomSP << "  " << z_bottomSP << std::endl;
 
 		  float phi_bottom = Phi(x_bottomSP, y_bottomSP);
 		  float eta_bottom = Eta(x_bottomSP, y_bottomSP, z_bottomSP);
@@ -172,9 +173,7 @@ cout << "i -> " << i << endl;
 		  if (m_cfg.phiSlice && (phi_bottom > m_cfg.phiSlice_cut2 || phi_bottom < m_cfg.phiSlice_cut1)) continue;
 		  if (m_cfg.etaRegion && (eta_bottom > m_cfg.eta_cut2 || eta_bottom < m_cfg.eta_cut1)) continue;
 
-      cout << ModuleTriplet.second.dphimin_12 << " " << ModuleTriplet.second.dphimax_12 << endl;
-
-exit(0);
+      //cout << ModuleTriplet.second.dphimin_12 << " " << ModuleTriplet.second.dphimax_12 << endl;
 
 		  //applied cuts
 		  double dphi_bc = Dphi(x_bottomSP, y_bottomSP, x_centralSP, y_centralSP);

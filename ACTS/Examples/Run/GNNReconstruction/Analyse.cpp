@@ -25,12 +25,10 @@ using namespace ActsExamples;
 int main(int argc, char* argv[]) {
 
     // setup and parse options
-//    auto desc = Options::makeDefaultOptions();
-//    Options::addSequencerOptions(desc);
   boost::program_options::options_description desc;
   common_options my_common_options (desc);
   my_common_options.add_sequencer_options (desc);
-    Options::addInputOptions(desc);
+  my_common_options.add_input_options (desc);
     Options::addGraphCreationOptions(desc);
     Options::addOutputOptions(desc,OutputFormat::Root);
     auto vm = Options::parse(desc, argc, argv);

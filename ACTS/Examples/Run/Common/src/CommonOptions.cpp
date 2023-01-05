@@ -6,10 +6,12 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
+#ifndef __common_options
 #include "ActsExamples/Options/CommonOptions.hpp"
+#endif
 
 #include "Acts/Utilities/Helpers.hpp"
-#include "ActsExamples/Utilities/Options.hpp"
+//#include "ActsExamples/Utilities/Options.hpp"
 
 // using namespace boost::program_options;
 
@@ -141,38 +143,95 @@ void common_options::add_material_options (boost::program_options::options_descr
     opt.add_options() ("output-txt", bool_switch(), "Switch on to write '.txt' ouput file(s).");
 */
 
+//----------------------------------------------------------------------------------------------------------------------------------------------------------
+boost::program_options::variables_map common_options::parse (const boost::program_options::options_description& opt, int argc, char* argv[]) noexcept(false)
+//----------------------------------------------------------------------------------------------------------------------------------------------------------
+{
+  variables_map vm;
+  store (command_line_parser (argc, argv).options(opt).run(), vm);
+    boost::program_options::notify (vm);
 
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  if (vm.count("response-file") and not vm["response-file"].template as<std::string>().empty())
+    { // Load the file and tokenize it
+      std::ifstream ifs(vm["response-file"].as<std::string>().c_str());
+      if (!ifs)
+        throw(std::system_error(std::error_code(), "Could not open response file."));
+
+      // Read the whole file into a string
+      std::stringstream ss;
+      ss << ifs.rdbuf();
+      string rString = ss.str();
+      vector<string> args;
+      const regex rgx("[ \t\r\n\f]");
+      sregex_token_iterator iter(rString.begin(), rString.end(), rgx, -1);
+//      sregex_token_iterator end;
+//    std::stringstream ss;
+//    std::sregex_token_iterator iter(rString.begin(), rString.end(), rgx, -1);
+    std::sregex_token_iterator end;
+      for (; iter != end; ++iter)
+        { if (std::string(*iter).empty())
+           { continue;
+           }
+          args.push_back(*iter);
+        }
+      // Parse the file and store the options
+      store(command_line_parser(args).options(opt).run(), vm);
+    }
+
+  // Automatically handle help
+  if (vm.count("help"))
+    { cout << opt << endl;
+      vm.clear();
+    }
+
+  return vm;
+}
 
 /*
 
+    for (; iter != end; ++iter) {
+      if (std::string(*iter).empty()) {
+        continue;
+      }
+      args.push_back(*iter);
+    }
+    // Parse the file and store the options
+    store(command_line_parser(args).options(opt).run(), vm);
+  }
 
-void ActsExamples::Options::addMaterialOptions(
-    boost::program_options::options_description& opt) {
-  opt.add_options()(
-      "mat-input-type", value<std::string>()->default_value("build"),
-      "The way material is loaded: 'none', 'build', 'proto', 'file'.")(
-      "mat-input-file", value<std::string>()->default_value(""),
-      "Name of the material map input file, supported: '.json' or '.root'.")(
-      "mat-output-file", value<std::string>()->default_value(""),
-      "Name of the material map output file (without extension).")(
-      "mat-output-sensitives", value<bool>()->default_value(true),
-      "Write material information of sensitive surfaces.")(
-      "mat-output-approaches", value<bool>()->default_value(true),
-      "Write material information of approach surfaces.")(
-      "mat-output-representing", value<bool>()->default_value(true),
-      "Write material information of representing surfaces.")(
-      "mat-output-boundaries", value<bool>()->default_value(true),
-      "Write material information of boundary surfaces.")(
-      "mat-output-volumes", value<bool>()->default_value(true),
-      "Write material information of volumes.")(
-      "mat-output-dense-volumes", value<bool>()->default_value(false),
-      "Write material information of dense volumes.")(
-      "mat-output-allmaterial", value<bool>()->default_value(false),
-      "Add protoMaterial to all surfaces and volume for the mapping.");
+  // Automatically handle help
+  if (vm.count("help")) {
+    std::cout << opt << std::endl;
+    vm.clear();
+  }
+  return vm;
 }
 */
+
+Acts::Logging::Level common_options::read_log_level (const boost::program_options::variables_map& vm)
+{
+  return Acts::Logging::Level (vm["loglevel"].as<size_t>());
+}
+
+
+ActsExamples::Sequencer::Config common_options::read_sequencer_config (const boost::program_options::variables_map& vm)
+  {
+    ActsExamples::Sequencer::Config cfg;
+    cfg.skip = vm["skip"].as<size_t>();
+    if (not vm["events"].empty())
+      cfg.events = vm["events"].as<size_t>();
+    cfg.logLevel = read_log_level (vm);
+    cfg.numThreads = vm["jobs"].as<int>();
+    if (!vm["output-dir"].empty())
+      cfg.outputDir = vm["output-dir"].as<std::string>();
+
+  return cfg;
+}
+
+
+
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 void ActsExamples::Options::addOutputOptions(
     boost::program_options::options_description& opt,
@@ -184,53 +243,53 @@ void ActsExamples::Options::addOutputOptions(
                     "Output directory location.");
 
   if (ACTS_CHECK_BIT(formatFlags, OutputFormat::Root))
-    opt.add_options()("output-root", bool_switch(),
+    { cout << "root file format" << endl;
+      opt.add_options()("output-root", bool_switch(),
                       "Switch on to write '.root' output file(s).");
+    } 
 
   if (ACTS_CHECK_BIT(formatFlags, OutputFormat::Csv))
-    opt.add_options()("output-csv", bool_switch(),
+    { cout << "CSV file format" << endl;
+      opt.add_options()("output-csv", bool_switch(),
                       "Switch on to write '.csv' output file(s).");
+    }
 
   if (ACTS_CHECK_BIT(formatFlags, OutputFormat::Obj))
-    opt.add_options()("output-obj", bool_switch(),
+    { cout << "Obj file format" << endl;
+      opt.add_options()("output-obj", bool_switch(),
                       "Switch on to write '.obj' ouput file(s).");
+    }
 
   if (ACTS_CHECK_BIT(formatFlags, OutputFormat::Json))
-    opt.add_options()("output-json", bool_switch(),
+    { cout << "Json file format" << endl;
+      opt.add_options()("output-json", bool_switch(),
                       "Switch on to write '.json' ouput file(s).");
+    }
 
   if (ACTS_CHECK_BIT(formatFlags, OutputFormat::Txt))
-    opt.add_options()("output-txt", bool_switch(),
+    { cout << "Txt file format" << endl;
+      opt.add_options()("output-txt", bool_switch(),
                       "Switch on to write '.txt' ouput file(s).");
+    }
 }
 
-void ActsExamples::Options::addInputOptions(
-    boost::program_options::options_description& opt) {
-  // Add specific options for this example
-  opt.add_options()("input-dir", value<std::string>()->default_value(""),
-                    "Input directory location.")(
-      "input-files", value<std::vector<std::string>>(),
-      "Input files, can occur multiple times.")(
-      "input-root", value<bool>()->default_value(false),
-      "Switch on to read '.root' file(s).")(
-      "input-csv", value<bool>()->default_value(false),
-      "Switch on to read '.csv' file(s).")("input-obj",
-                                           value<bool>()->default_value(false),
-                                           "Switch on to read '.obj' file(s).")(
-      "input-json", value<bool>()->default_value(false),
-      "Switch on to read '.json' file(s).");
-}
 
 boost::program_options::variables_map ActsExamples::Options::parse(
     const boost::program_options::options_description& opt, int argc,
     char* argv[]) noexcept(false) {
   variables_map vm;
-  store(command_line_parser(argc, argv).options(opt).run(), vm);
+  store (command_line_parser(argc, argv).options(opt).run(), vm);
   notify(vm);
+  cout << "I'm in parse prog" << endl;
+  cout << "test = " << vm.count ("response-file") << endl;
+  cout << vm["response-file"].as<std::string>().c_str() << endl;
+//  exit(0);
 
   if (vm.count("response-file") and
       not vm["response-file"].template as<std::string>().empty()) {
     // Load the file and tokenize it
+    cout << "filename = " << vm["response-file"].as<std::string>().c_str() << endl;
+    exit(0);
     std::ifstream ifs(vm["response-file"].as<std::string>().c_str());
     if (!ifs) {
       throw(std::system_error(std::error_code(),

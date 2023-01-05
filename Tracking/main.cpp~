@@ -1,0 +1,21 @@
+
+#ifndef __iostream
+#include <iostream>
+#endif
+
+#ifndef __boost_program_options_hpp
+#include <boost/program_options.hpp>
+#endif
+
+
+using namespace std;
+using namespace boost::program_options;
+
+//-------------------------------
+int main (int argc, char* argv[])
+//-------------------------------
+{
+  boost::program_options::options_description desc;
+  cout << "hello"<< endl;
+};
+

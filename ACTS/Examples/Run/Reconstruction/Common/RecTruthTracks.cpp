@@ -46,7 +46,7 @@ int runRecTruthTracks(int argc, char* argv[],
   my_common_options.add_random_numbers_options (desc);
   my_common_options.add_geometry_options (desc);
   my_common_options.add_material_options (desc);
-  Options::addInputOptions(desc);
+  my_common_options.add_input_options (desc);
   Options::addOutputOptions(desc, OutputFormat::DirectoryOnly);
   detector->addOptions(desc);
   Options::addMagneticFieldOptions(desc);

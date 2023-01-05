@@ -24,18 +24,19 @@ namespace ActsExamples {
 /// Get data from the event store and write it to disk. The writer can have
 /// internal state and implementations are responsible to handle concurrent
 /// calls.
-class IWriter {
- public:
-  virtual ~IWriter() = default;
+class IWriter
+{
+  public:
+    virtual ~IWriter() = default;
 
-  /// The writer name.
-  virtual std::string name() const = 0;
+    /// The writer name.
+    virtual std::string name() const = 0;
 
-  /// Write data from one event.
-  virtual ProcessCode write(const AlgorithmContext& context) = 0;
+    /// Write data from one event.
+    virtual ProcessCode write(const AlgorithmContext& context) = 0;
 
-  /// End the run (e.g. aggregate statistics, write down output, close files).
-  virtual ProcessCode endRun() = 0;
+    /// End the run (e.g. aggregate statistics, write down output, close files).
+    virtual ProcessCode endRun() = 0;
 };
 
 }  // namespace ActsExamples

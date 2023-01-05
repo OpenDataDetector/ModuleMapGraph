@@ -37,7 +37,7 @@ int main(int argc, char* argv[]) {
   my_common_options.add_random_numbers_options (desc);
   ParticleSelector::addOptions(desc);
   Options::addVertexingOptions(desc);
-  Options::addInputOptions(desc);
+  my_common_options.add_input_options (desc);
   Options::addOutputOptions(desc, OutputFormat::DirectoryOnly);
   auto vars = Options::parse(desc, argc, argv);
   if (vars.empty()) {

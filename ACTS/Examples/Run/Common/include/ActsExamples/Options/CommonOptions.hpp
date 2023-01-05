@@ -43,6 +43,7 @@
 using namespace boost::program_options;
 using namespace std;
 
+
 enum class output_format : uint8_t {
   DirectoryOnly = 0,
   Root = 1,
@@ -59,16 +60,28 @@ class common_options
     common_options (boost::program_options::options_description&);
     ~common_options () {}
 
-    // Add sequencer options, e.g. number of events.
+    /// Add sequencer options, e.g. number of events.
     void add_sequencer_options (boost::program_options::options_description&);
+    /// Add common input-related options.
     void add_input_options (boost::program_options::options_description&);
     void add_output_options (boost::program_options::options_description&, const output_format&);
-    // Add random number options such as the global seed.
+    /// Add random number options such as the global seed.
     void add_random_numbers_options (boost::program_options::options_description&);
-    // Add common geometry-related options.
+    /// Add common geometry-related options.
     void add_geometry_options (boost::program_options::options_description&);
-// Add common material-related options.
+    /// Add common material-related options.
     void add_material_options (boost::program_options::options_description&);
+
+    /// Parse options and return the resulting variables map.
+    ///
+    /// Automatically prints the help text if requested.
+    ///
+    /// @returns Empty variables map if help text was shown.
+    boost::program_options::variables_map parse (const boost::program_options::options_description&, int, char**) noexcept(false);
+    /// Read the log level.
+    Acts::Logging::Level read_log_level (const boost::program_options::variables_map&);
+    /// Read the sequencer config.
+    ActsExamples::Sequencer::Config read_sequencer_config (const boost::program_options::variables_map&);
 };
 
 namespace ActsExamples {
@@ -92,10 +105,6 @@ namespace Options {
 ///
 /// @param caption Optional help text caption
 
-// void addMaterialOptions(boost::program_options::options_description& opt);
-
-/// Add common input-related options.
-void addInputOptions(boost::program_options::options_description& opt);
 
 /// Add common output-related options.
 void addOutputOptions(boost::program_options::options_description& opt,

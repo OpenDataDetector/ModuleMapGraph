@@ -16,7 +16,7 @@ using namespace ActsExamples;
 
 
 //-------------------------------------------------------------------------------------------------------------------------------------------------
-GraphCreatorWriterModuleTriplet::GraphCreatorWriterModuleTriplet (const GraphCreatorWriterModuleTriplet::Config& cfg, Acts::Logging::Level lvl) : m_cfg(cfg), m_logger(Acts::getDefaultLogger("GraphCreatorWriterModuleTriplet", lvl))
+GraphCreatorWriterModuleTriplet::GraphCreatorWriterModuleTriplet (const GraphCreatorWriterModuleTriplet::Config& cfg, Acts::Logging::Level lvl) : m_cfg(cfg)//, m_logger(Acts::getDefaultLogger("GraphCreatorWriterModuleTriplet", lvl))
 //-------------------------------------------------------------------------------------------------------------------------------------------------
 {
   clock_t start, end;
@@ -79,7 +79,8 @@ ProcessCode GraphCreatorWriterModuleTriplet::write(const AlgorithmContext& ctx)
 
   start_main = start = clock();
 
-  using HitsContainer = multimap<int long, CsvHitReader_athenaDataCsv_graphCreation::Hitinformation>;
+  exit(0);
+  using HitsContainer = std::multimap<int long, CsvHitReader_athenaDataCsv_graphCreation::Hitinformation>;
   const HitsContainer inputHits = ctx.eventStore.get<HitsContainer> ("hits");
   using PartHitsContainer = multimap<int long, vector<CsvHitReader_athenaDataCsv_graphCreation::Hitinformation>>;
   const PartHitsContainer inputPartHits = ctx.eventStore.get<PartHitsContainer> ("Particles_hits");

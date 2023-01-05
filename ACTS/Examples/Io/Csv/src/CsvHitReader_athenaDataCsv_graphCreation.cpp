@@ -17,6 +17,7 @@
 #include <dfe/dfe_io_dsv.hpp>
 #include "CsvOutputData_athena.hpp"
 #include <boost/unordered_map.hpp>
+
 //#include "ActsExamples/EventData/SimParticle.hpp"
 
 ActsExamples::CsvHitReader_athenaDataCsv_graphCreation::CsvHitReader_athenaDataCsv_graphCreation(
@@ -24,8 +25,9 @@ ActsExamples::CsvHitReader_athenaDataCsv_graphCreation::CsvHitReader_athenaDataC
     Acts::Logging::Level lvl)
     : m_cfg(cfg),
       // TODO check that all files (hits,cells,truth) exists
-      m_eventsRange(determineEventFilesRange(cfg.inputDir, "truth.csv")),
+      m_eventsRange (determineEventFilesRange(cfg.inputDir, "truth.csv")),
       m_logger(Acts::getDefaultLogger("CsvHitReader_athenaDataCsv_graphCreation", lvl)) {
+    std::cout << "call CsvHitReader_athenaDataCsv_graphCreation constructor" << std::endl;
 }
 
 std::string ActsExamples::CsvHitReader_athenaDataCsv_graphCreation::CsvHitReader_athenaDataCsv_graphCreation::name()

@@ -35,8 +35,8 @@ int main(int argc, char* argv[]) {
   common_options my_common_options (desc);
  // Options::addGeometryOptions(desc);
   //Options::addMaterialOptions(desc);
-  Options::addInputOptions(desc);
-  Options::addGraphCreationOptions(desc);
+  my_common_options.add_input_options (desc);
+    Options::addGraphCreationOptions(desc);
   Options::addOutputOptions(desc,OutputFormat::Root);
 
   //detector.addOptions(desc);

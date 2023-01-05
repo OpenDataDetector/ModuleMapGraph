@@ -61,8 +61,7 @@ TTree_particles<T>::~TTree_particles ()
 //-------------------------------------
 {
   delete _event_id;
-//  delete particle_id;
-/*
+  delete particle_id;
   delete subevent;
   delete barcode;
   delete N_SP;
@@ -79,9 +78,52 @@ TTree_particles<T>::~TTree_particles ()
   delete cut_phiSlope;
   delete cut_deta;
 
-  //delete cut_diff_dzdr;
-  //delete cut_diff_dxdy;
-  */
+  delete cut_diff_dzdr;
+  delete cut_diff_dxdy;
+}
+
+
+//------------------------------------------
+template <class T>
+TTree_particles<T>::operator particles<T> ()
+//------------------------------------------
+{
+  particles<T> p;
+  for (int i=0; i<particle_id->size(); i++)
+    p += particle<T> ((*_event_id)[i], (*particle_id)[i], (*subevent)[i], (*barcode)[i], (*N_SP)[i], (*pdgID)[i], (*eta)[i], (*pT)[i], (*v_x)[i], (*v_y)[i], (*v_z)[i], (*cut_z0)[i], (*cut_dphi)[i], (*cut_phiSlope)[i], (*cut_deta)[i], (*cut_diff_dzdr)[i], (*cut_diff_dxdy)[i]);
+//    p += particle<T> ((*_event_id)[i], (*particle_id)[i], (*subevent)[i], (*barcode)[i], (*N_SP)[i], (*pdgID)[i], (*eta)[i], (*phi)[i], (*pT)[i], (*v_x)[i], (*v_y)[i], (*v_z)[i], (*cut_z0)[i], (*cut_dphi)[i], (*cut_phiSlope)[i], (*cut_deta)[i]);//, (*cut_diff_dzdr)[i], (*cut_diff_dxdy)[i]);
+
+  return p;
+}
+
+
+//------------------------------------------------------------------------------
+template <class T>
+TTree_particles<T>& TTree_particles<T>::operator = (const TTree_particles<T>& p)
+//------------------------------------------------------------------------------
+{
+  *_event_id = *p._event_id;
+  *particle_id = *p.particle_id;
+  *subevent = *p.subevent;
+  *barcode = *p.barcode;
+  *N_SP = *p.N_SP;
+  *pdgID = *p.pdgID;
+  *eta = *p.eta;
+//  *phi = *p.phi;
+  *pT = *p.pT;
+  *v_x = *p.v_x;
+  *v_y = *p.v_y;
+  *v_z = *p.v_z;
+
+  *cut_z0 = *p.cut_z0;
+  *cut_dphi = *p.cut_dphi;
+  *cut_phiSlope = *p.cut_phiSlope;
+  *cut_deta = *p.cut_deta;
+
+  *cut_diff_dzdr = *p.cut_diff_dzdr;
+  *cut_diff_dxdy = *p.cut_diff_dxdy;
+
+  return *this;
 }
 
 
@@ -94,12 +136,7 @@ bool operator == (const TTree_particles<Tf>& p1, const TTree_particles<Tf>& p2)
 
   bool test = (size == p2._event_id->size());
 
-  if (test)
-    for (int i=0; i<=size && test; i++)
-    { test *= (p1._event_id[i] == p2._event_id[i]);
-      std::cout << p1._event_id[i][0] << std::endl;
-    }
-/*
+  if (test) test *= (*p1._event_id == *p2._event_id);
   if (test) test *= ((*p1.particle_id) == (*p2.particle_id));
   if (test) test *= ((*p1.subevent) == (*p2.subevent));
   if (test) test *= ((*p1.barcode) == (*p2.barcode));
@@ -117,7 +154,6 @@ bool operator == (const TTree_particles<Tf>& p1, const TTree_particles<Tf>& p2)
   if (test) test *= ((*p1.cut_deta) == (*p2.cut_deta));
   if (test) test *= ((*p1.cut_diff_dzdr) == (*p2.cut_diff_dzdr));
   if (test) test *= ((*p1.cut_diff_dxdy) == (*p2.cut_diff_dxdy));
-  */
 
   return test;
 }
@@ -218,19 +254,6 @@ void TTree_particles<T>::push_back (particle<T>& p)
   (*cut_diff_dxdy).push_back (p.cut_diff_dxdy());
 }
 
-
-//------------------------------------------
-template <class T>
-TTree_particles<T>::operator particles<T> ()
-//------------------------------------------
-{
-  particles<T> p;
-  for (int i=0; i<particle_id->size(); i++)
-    p += particle<T> ((*_event_id)[i], (*particle_id)[i], (*subevent)[i], (*barcode)[i], (*N_SP)[i], (*pdgID)[i], (*eta)[i], (*pT)[i], (*v_x)[i], (*v_y)[i], (*v_z)[i], (*cut_z0)[i], (*cut_dphi)[i], (*cut_phiSlope)[i], (*cut_deta)[i], (*cut_diff_dzdr)[i], (*cut_diff_dxdy)[i]);
-//    p += particle<T> ((*_event_id)[i], (*particle_id)[i], (*subevent)[i], (*barcode)[i], (*N_SP)[i], (*pdgID)[i], (*eta)[i], (*phi)[i], (*pT)[i], (*v_x)[i], (*v_y)[i], (*v_z)[i], (*cut_z0)[i], (*cut_dphi)[i], (*cut_phiSlope)[i], (*cut_deta)[i]);//, (*cut_diff_dzdr)[i], (*cut_diff_dxdy)[i]);
-
-  return p;
-}
 
 /*
 //-----------------------------------------------------

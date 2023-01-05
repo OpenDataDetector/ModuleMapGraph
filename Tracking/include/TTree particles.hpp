@@ -77,6 +77,7 @@ template <class T> class TTree_particles
     ~TTree_particles ();
 
     operator particles<T> ();
+    virtual TTree_particles<T>& operator = (const TTree_particles<T>&);
     template <class Tf> friend bool operator == (const TTree_particles<Tf>&, const TTree_particles<Tf>&);
     template <class Tf> friend bool operator != (const TTree_particles<Tf>&, const TTree_particles<Tf>&);
 

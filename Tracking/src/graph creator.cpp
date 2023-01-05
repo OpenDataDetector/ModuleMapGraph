@@ -25,13 +25,14 @@ graph_creator<T>::graph_creator (boost::program_options::variables_map& po_vm)
 
   m_modMapTriplet.read_TTree (module_map_dir.c_str());
 
+/*
   std::string module_map_dir_output = "/sps/l2it/collard/MMTriplet_3hits_ptCut300MeV_events_0kto1_woutOverlapSP_particleInfo.out.root";
   m_modMapTriplet.save_TTree (module_map_dir_output);
   module_map_triplet<T> m_modMap2;
   m_modMap2.read_TTree (module_map_dir_output);
   if (m_modMapTriplet == m_modMap2) std::cout << "OK !!!!! YUPI" << std::endl;
+*/
 
-  std::cout << "uncomment file in graph creator constructor" << std::endl;
   if (!m_modMapTriplet) throw std::runtime_error ("Cannot retrieve ModuleMap from " + module_map_dir);
   event_id = "";
 }

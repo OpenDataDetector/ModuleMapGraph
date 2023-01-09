@@ -38,12 +38,15 @@ template <class T> class edge
 
   public:
     edge () {}
+    edge (const T&, const T&, const T&, const T&);
     ~edge () {}
 
-  T& dEta () {return _dEta;}
-  T& dPhi () {return _dPhi;}
-  T& dr () {return _dr;}
-  T& dz () {return _dz;}
+    edge<T>& operator = (const edge<T>&);
+
+//    T& dEta () {return _dEta;}
+//    T& dPhi () {return _dPhi;}
+//    T& dr () {return _dr;}
+//    T& dz () {return _dz;}
 };
 
 

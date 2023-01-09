@@ -257,7 +257,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
 		                  if (hit2_in_graph == hit_to_node.end())
                   			{ v2 = G.add_node (&centralSP->second);
-			                    //add_nodeTrueGraph (v2, x_centralSP, y_centralSP, z_centralSP, centralSP.second.hit_id, G_true);
+			                    // G_true.add_node_graph_true (v2, &centralSP->second);
                   			  hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (centralSP->second.hit_id(), v2));
       			            }
             		      else
@@ -283,7 +283,9 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
                       //HERE MODIF
                       if (!G.get_edge(v2,v3).second)
-                        G.add_edge (v2, v3, t_hits.deta, t_hits.dphi, dr_ct, dz_ct);
+                        { edge<T> edg (t_hits.deta, t_hits.dphi, dr_ct, dz_ct);
+                          G.add_edge (v2, v3, edg);
+                        }
 
 /* to do
                       if (m_cfg.trueGraph)
@@ -332,7 +334,9 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
                       // HERE MODIF
                       if (!G.get_edge (v1, v2).second)
-                        G.add_edge (v1, v2, b_hits.deta, b_hits.dphi, dr_bc, dz_bc );
+                        { edge<T> edg (b_hits.deta, b_hits.dphi, dr_bc, dz_bc);
+                          G.add_edge (v1, v2, edg);
+                        }
 
 // to do
 /*

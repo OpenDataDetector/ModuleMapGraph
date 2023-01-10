@@ -18,6 +18,9 @@
 #include <assert.h>
 #endif
 
+#include <iostream>
+#include <iomanip>
+
 #ifndef __TMath_h
 #include <TMath.h>
 #endif
@@ -63,7 +66,26 @@ template <class T>
 inline T R(const T& x, const T& y)
 //--------------------------------
 {
-  return sqrt (pow(x,2) + pow(y,2)); 
+/*
+double x1 = 0;
+x1 += x;
+double y1 = 0;
+y1+=y;
+  if (sqrt(x*x + y*y) != sqrt (pow(x,2) + pow(y,2)))
+    {
+      std::cout << "x = " << std::setprecision(8) << x << std::endl;
+      std::cout << "y = " << std::setprecision(8) << y << std::endl;
+      std::cout << "x*x + y*y = " << std::setprecision(8) << x*x + y*y << std::endl;
+      std::cout << "pow = " << std::setprecision(8) << pow(x,2) + pow(y,2) << std::endl;
+      std::cout << "delta = " << x*x + y*y - pow(x,2) - pow(y,2) << std::endl;
+      std::cout << "delta = " << x1*x1 + y1*y1 - x*x - y*y << std::endl;
+      std::cout << "delta = " << x1*x1 + y1*y1 - pow(x,2) - pow(y,2) << std::endl;
+      std::cout << "delta = " << x1*x1 + y1*y1 - pow(x1,2) - pow(y1,2) << std::endl;
+      exit(0);
+    }
+*/
+
+  return sqrt (x*x + y*y);
 }
 
 //--------------------------------------------------------------
@@ -80,7 +102,8 @@ inline T Eta(const T& x, const T& y, const T& z)
 //----------------------------------------------
 {
   T r = R(x,y);
-  T r3 = sqrt(pow(r,2) + pow(z,2));
+//  T r3 = sqrt(pow(r,2) + pow(z,2));
+  T r3 = sqrt (r*r + z*z);
   T theta = acos(z/r3);
 
   return -log(tan(theta*0.5));

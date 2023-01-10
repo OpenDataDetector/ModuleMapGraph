@@ -42,6 +42,11 @@ template <class T>
 void graph_creator<T>::build (std::string hits_filename, std::string particles_filename)
 //--------------------------------------------------------------------------------------
 {
+  clock_t start, end;
+  clock_t start_main, end_main;
+
+  start_main = start = clock();
+
   event_id = boost::regex_replace (hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
   if (event_id != boost::regex_replace (particles_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1")))
     throw std::invalid_argument ("hits and particules file are not part of the same event");
@@ -86,6 +91,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
   // loop over module triplets
 
   std::cout << m_modMapTriplet.size() << std::endl;
+  int nloops = 0;
 
   for (auto ModuleTriplet = m_modMapTriplet.begin(); ModuleTriplet != m_modMapTriplet.end(); ModuleTriplet++)
     { unsigned int long module1 = ModuleTriplet -> first[0];
@@ -167,6 +173,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
             		  T phi_slope_bc = phi_slope (x_bottomSP, y_bottomSP, x_centralSP, y_centralSP);
             		  if (phi_slope_bc < ModuleTriplet->second.modules12().phi_slope_min() || phi_slope_bc > ModuleTriplet->second.modules12().phi_slope_max()) continue;
 
+nloops++;
                   // a reecrire avec des objets
             		  m_Links bottom_link;
 //		              bottom_link.hit_id = bottomSP->second.hit_id();
@@ -183,7 +190,6 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 		              //bottom_link.dz = Dz(z_bottomSP, z_centralSP) ;
 
             		  vector_bottom_links.push_back(bottom_link);
-                  continue;
                 }
 
               for (std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<T> > > topSP = hits3.first; topSP != hits3.second; topSP++)
@@ -237,6 +243,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
   		                T diff_dzdr = Diff_dzdr (b_hits.hitInfo->x(), x_centralSP, t_hits.hitInfo->x(), b_hits.hitInfo->y(), y_centralSP, t_hits.hitInfo->y(), b_hits.hitInfo->z(), z_centralSP, t_hits.hitInfo->z());
             		      if ((diff_dzdr < ModuleTriplet->second.diff_dzdr_min()) || (diff_dzdr > ModuleTriplet->second.diff_dzdr_max())) continue;
+// nloops++;
 
             		      /////Graph creation
           	  	      /// 2 edges to add: bottom -> central and central -> top  
@@ -438,8 +445,9 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 //          write_TrueGraph(G_true, eventid, outputDir);
       }
 
-//    end_main = clock();
-//    std::cout << blue << "cpu time for GraphCreatorWriterModuleTriplet: " << (long double)(end_main-start_main)/CLOCKS_PER_SEC << reset;
+end_main = clock();
+std::cout << "cpu time for GraphCreatorWriterModuleTriplet: " << (long double)(end_main-start_main)/CLOCKS_PER_SEC << std::endl;
+std::cout << "nb loops = " << nloops << std::endl;
 }
 
 /*

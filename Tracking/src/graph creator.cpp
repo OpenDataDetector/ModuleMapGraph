@@ -73,7 +73,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
     }
   else throw std::invalid_argument ("unkonow extension for particles file" + particles_filename);
 
-  using HitGraphContainer = boost::unordered::iterator_detail::iterator <boost::unordered::detail::ptr_node <std::pair<const long unsigned int, int> > >;
+  using HitGraphContainer = boost::unordered::iterator_detail::iterator<boost::unordered::detail::ptr_node <std::pair<const uint64_t, int> > >;
 
 
   graph<T> G;
@@ -86,7 +86,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
   //map hit-node to not add multiple time the same node
   mapB hit_to_node;
-  double edges = 0;
+  uint32_t edges = 0;
 
   // loop over module triplets
 
@@ -94,14 +94,10 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
   int nloops = 0;
 
   for (auto ModuleTriplet = m_modMapTriplet.begin(); ModuleTriplet != m_modMapTriplet.end(); ModuleTriplet++)
-    { unsigned int long module1 = ModuleTriplet -> first[0];
-      unsigned int long module2 = ModuleTriplet -> first[1];
-      unsigned int long module3 = ModuleTriplet -> first[2];
-//      std::cout << module1 << ", " << module2 << ", " << module3 << std::endl;
+    { uint64_t module1 = ModuleTriplet->first[0];
+      uint64_t module2 = ModuleTriplet->first[1];
+      uint64_t module3 = ModuleTriplet->first[2];
 
-//      Range hits1 = makeRange(inputHits.equal_range(module1));
-//      Range hits2 = makeRange(inputHits.equal_range(module2));
-//      Range hits3 = makeRange(inputHits.equal_range(module3));
       auto hits1 = hit_pts.equal_range(module1);
       auto hits2 = hit_pts.equal_range(module2);
       auto hits3 = hit_pts.equal_range(module3);
@@ -111,35 +107,19 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
       uint64_t nb_hits3 = std::distance(hits3.first, hits3.second);
       uint64_t loop_edges = nb_hits1 * nb_hits2 + nb_hits2 * nb_hits3;
 
-      // loop over central module
-//      int i=0;
-//      for (auto it=hits1.first; it!=hits1.second; ++it, i++)
-//        std::cout << ' ' << it->first;
-//      std::cout << '\n';
-
-//      std::cout << "i -> " << i << std::endl;
-//      std::cout << nb_hits1 << std::endl;
-//      std::cout << nb_hits2 << std::endl;
-//      std::cout << nb_hits3 << std::endl;
-//      std::cout << loop_edges << std::endl;
-
       if (loop_edges)
         { edges += loop_edges;
           //loop over central SP
-          for (std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<T> > > centralSP = hits2.first; centralSP != hits2.second; centralSP++)
+          for (std::_Rb_tree_iterator<std::pair<const uint64_t, hit<T> > > centralSP = hits2.first; centralSP != hits2.second; centralSP++)
             { T x_centralSP = centralSP->second.x();
               T y_centralSP = centralSP->second.y();
               T z_centralSP = centralSP->second.z();
-//              std::cout << x_centralSP << " " << y_centralSP << " " << z_centralSP << std::endl;
 
       	      std::vector<struct m_Links> vector_top_links;
               std::vector<struct m_Links> vector_bottom_links;
 
               T phi_central = Phi (x_centralSP, y_centralSP);
               T eta_central = Eta (x_centralSP, y_centralSP, z_centralSP);
-
-//              std::cout << "phi central = " << phi_central << std::endl;
-//              std::cout << "eta central = " << eta_central << std::endl;
 
               if (_phi_slice && (phi_central > _phi_slice_cut2 || phi_central < _phi_slice_cut1)) continue;
      	        if (_eta_region && (eta_central > _eta_cut2 || eta_central < _eta_cut1)) continue;
@@ -173,7 +153,6 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
             		  T phi_slope_bc = phi_slope (x_bottomSP, y_bottomSP, x_centralSP, y_centralSP);
             		  if (phi_slope_bc < ModuleTriplet->second.modules12().phi_slope_min() || phi_slope_bc > ModuleTriplet->second.modules12().phi_slope_max()) continue;
 
-nloops++;
                   // a reecrire avec des objets
             		  m_Links bottom_link;
 //		              bottom_link.hit_id = bottomSP->second.hit_id();
@@ -318,7 +297,7 @@ nloops++;
                       //----------------------
                       //So far, I did not find a way to check if a node already exist based on the hit_id feature
                       //So I had to map the node vertex id to the hit id
-                    
+
                       vertex_type<T> v1;
                       HitGraphContainer hit1_in_graph = hit_to_node.find (b_hits.hitInfo->hit_id());
                       if (hit1_in_graph == hit_to_node.end())

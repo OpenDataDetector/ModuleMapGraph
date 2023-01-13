@@ -107,8 +107,6 @@ void module_map_triplet<T>::read_TTree (std::string MM_input)
 
 //      m_ModMap[triplet] = ModuleTriplet;
       m_ModMap.insert (std::pair<std::vector<uint64_t>, module_triplet<T>> (triplet, ModuleTriplet));
-//      std::cout << m_ModMap[triplet] <<std::endl;
-//      if (!connection) cout << m_ModMap[triplet];
     }
 
   RootFile -> Close ("R");

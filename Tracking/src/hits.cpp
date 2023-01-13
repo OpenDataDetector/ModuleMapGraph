@@ -109,10 +109,10 @@ std::ostream& operator << (std::ostream& s, const hits<Tf>& ht)
 }
 
 
-//--------------------------------------------
+//---------------------------------------------------
 template <class T>
-void hits<T>::save_root (std::string filename)
-//--------------------------------------------
+void hits<T>::save_root (const std::string& filename)
+//---------------------------------------------------
 {
 //  TFile* RootFile = TFile::Open (filename.c_str(), "RECREATE");
 //  TTree* treeEventHits = new TTree ("TreeEventHits", "Tree containing the hits of an event' features");
@@ -220,10 +220,10 @@ void hits<T>::read_csv (const std::string& filename)
   read the whole csv file as text and send each line to \ref particle::particle(string) contructor
 */
 
-//------------------------------------------------
+//-------------------------------------------------------
 template <class T>
-void hits<T>::read_csv_once (std::string filename)
-//------------------------------------------------
+void hits<T>::read_csv_once (const std::string& filename)
+//-------------------------------------------------------
 {
   std::ostringstream ss;
   std::ifstream file (filename);

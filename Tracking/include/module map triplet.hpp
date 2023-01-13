@@ -52,8 +52,8 @@ template <class T> class module_map_triplet : public TObject
     bool operator ! () {return !m_ModMap.size();}
     template <class Tf> friend bool operator == (const module_map_triplet<Tf>&, const module_map_triplet<Tf>&);
     template <class Tf> friend bool operator != (const module_map_triplet<Tf>&, const module_map_triplet<Tf>&);
-    std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T>>> begin() {return m_ModMap.begin();}
-    std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T>>> end() {return m_ModMap.end();}
+    inline std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T>>> begin() {return m_ModMap.begin();}
+    inline std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T>>> end() {return m_ModMap.end();}
     int size () {return m_ModMap.size();}
 //    void begin () {p = m_ModMap.begin();}
 
@@ -61,7 +61,7 @@ template <class T> class module_map_triplet : public TObject
     const std::vector<uint64_t>* first () {return &p->first;}
     std::pair <const std::vector <uint64_t>, module_triplet<T>>* get () {return &(*p);}
     const std::map <std::vector <uint64_t>, module_triplet<T>>* operator () () const {return &m_ModMap;}
-    const std::map< std::vector<uint64_t> , module_triplet<T> >& Map () const {return m_ModMap;}
+    const std::map <std::vector<uint64_t> , module_triplet<T> >& Map () const {return m_ModMap;}
 
     void save_TTree (std::string);
     void read_TTree (std::string);

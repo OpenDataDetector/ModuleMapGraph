@@ -1,7 +1,7 @@
-#ifndef __particle_hpp
-#include "particle.hpp"
-#endif
+#ifndef TRACKING_PARTICLE_CPP_
+#define TRACKING_PARTICLE_CPP_
 
+#include "particle.hpp"
 
 /*!
   \brief Constructor that analyzes csv text and initializes object data
@@ -203,3 +203,5 @@ bool particle<T>::read_csv (const std::map<std::string,int>& index, std::ifstrea
 
   return false; // not the eof
 }
+
+#endif

@@ -1,17 +1,17 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2022 ROUGIER Charline
- * copyright © 2022 COLLARD Christophe
- * copyright © 2022 Centre National de la Recherche Scientifique
- * copyright © 2022 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023 ROUGIER Charline
+ * copyright © 2022,2023 COLLARD Christophe
+ * copyright © 2022,2023 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef TRACKING_INCLUDE_HIT_HPP_
 #define TRACKING_INCLUDE_HIT_HPP_
 
 #ifndef __cplusplus
-#error Must use C++ for the type vector
+#error Must use C++ for the type hits
 #endif
 
 #ifndef __assert_h
@@ -44,6 +44,10 @@
 
 #ifndef __vector
 #include <vector>
+#endif
+
+#ifndef __TTree_h
+#include <TTree.h>
 #endif
 
 #ifndef __map
@@ -92,6 +96,7 @@ template <class T> class hit {
     ID;
 */
 //////////////////////
+    TTree* _HitTTree;
     uint64_t _hit_id;
     T _x, _y, _z;
 //    T vx, vy, vz;
@@ -116,12 +121,18 @@ template <class T> class hit {
     template <class Tf> friend bool operator == (const hit<Tf>&, const hit<Tf>&);
     template <class Tf> friend bool operator != (const hit<Tf>&, const hit<Tf>&);
 
-    inline const uint64_t& particle_id () {return _particle_id;}
-    inline const uint64_t& hit_id () {return _hit_id;}
+    inline const uint64_t& particle_id () const {return _particle_id;}
+    inline const uint64_t& hit_id () const {return _hit_id;}
     inline const uint64_t& module_ID () const {return _ID;}
-    inline const T& x () {return _x;}
-    inline const T& y () {return _y;}
-    inline const T& z () {return _z;}
+    inline const T& x () const {return _x;}
+    inline const T& y () const {return _y;}
+    inline const T& z () const {return _z;}
+
+//---test avec TTree
+    void branch ();
+    void set_branch_address ();
+    inline void get (const uint64_t module_ID) {_HitTTree -> Scan("*", "_ID==moduleID");}
+//-------------------
 
     void save_csv(std::ofstream&);
     bool read_csv(const std::map<std::string,int>&, std::ifstream&);

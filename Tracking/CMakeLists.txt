@@ -68,6 +68,7 @@ include/TTree\ particles
 include/particle.hpp
 include/particles.hpp
 include/edge.hpp
+include/edge\ true.hpp
 include/vertex.hpp
 include/vertex\ true.hpp
 include/module\ duet.hpp
@@ -84,6 +85,7 @@ src/TTree\ particles
 src/particle.cpp
 src/particles.cpp
 src/edge.cpp
+src/edge\ true.cpp
 src/vertex.cpp
 src/module\ triplet.cpp
 src/common\ options.cpp
@@ -98,6 +100,7 @@ headers/TTree\ particles
 headers/particle
 headers/particles
 headers/edge
+headers/edge\ true
 headers/module\ duet
 headers/module\ triplet
 headers/graph\ creator

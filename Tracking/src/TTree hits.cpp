@@ -1,9 +1,16 @@
-#ifndef __TTree_hits_cpp
-#define __TTree_hits_cpp
+/***************************************************************
+ * Tracking project library - L2IT
+ * Trace reconstruction in LHC
+ * copyright © 2022,2023 ROUGIER Charline
+ * copyright © 2022,2023 COLLARD Christophe
+ * copyright © 2022,2023 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ ***************************************************************/
 
-#ifndef __TTree_hits_hpp
+#ifndef TRACKING_SRC_TTREE_HITS_CPP_
+#define TRACKING_SRC_TTREE_HITS_CPP_
+
 #include "TTree hits.hpp"
-#endif
 
 
 //------------------------------------
@@ -91,7 +98,7 @@ void TTree_hits<T>::branch (TTree* treeHits)
 {
   treeHits -> Branch ("hit_id", "std::vector<int>", &hit_id);
   treeHits -> Branch ("particle_id", "std::vector<long int>", &particle_id);
-  
+
   std::string vector_Tname = "vector<" + boost::typeindex::type_id<T>().pretty_name() + ">";
   treeHits -> Branch ("x", vector_Tname.c_str(), &x);
   treeHits -> Branch ("y", vector_Tname.c_str(), &y);

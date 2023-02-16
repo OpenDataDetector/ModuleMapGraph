@@ -1,6 +1,7 @@
-#ifndef __vertex_hpp
+#ifndef TRACKING_VERTEX_CPP_
+#define TRACKING_VERTEX_CPP_
+
 #include "vertex.hpp"
-#endif
 
 //-------------------------------------------------------------------
 template <class T>
@@ -12,3 +13,5 @@ vertex<T>::vertex (const T& r, const T& phi, const T& z, const T& id)
   _z = z;
   _hit_id = id;
 }
+
+#endif

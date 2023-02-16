@@ -1,6 +1,16 @@
-#ifndef __hit_hpp
+/***************************************************************
+ * Tracking project library - L2IT
+ * Trace reconstruction in LHC
+ * copyright © 2022,2023 ROUGIER Charline
+ * copyright © 2022,2023 COLLARD Christophe
+ * copyright © 2022,2023 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ ***************************************************************/
+
+#ifndef TRACKING_SRC_HIT_CPP_
+#define TRACKING_SRC_HIT_CPP_
+
 #include "hit.hpp"
-#endif
 
 //---------------------------------------------------------------------------
 template <class T>
@@ -62,6 +72,35 @@ bool operator != (const hit<Tf>& ht1, const hit<Tf>& ht2)
 }
 
 
+//--------------------
+template <class T>
+void hit<T>::branch ()
+//--------------------
+{
+  _HitTTree -> Branch ("hit_id", &_hit_id);
+  _HitTTree -> Branch ("particle_id", &_particle_id);
+
+  _HitTTree -> Branch ("x", &_x);
+  _HitTTree -> Branch ("y", &_y);
+  _HitTTree -> Branch ("z", &_z);
+  _HitTTree -> Branch ("ID", &_ID);
+}
+
+
+//--------------------------------
+template <class T>
+void hit<T>::set_branch_address ()
+//--------------------------------
+{
+  _HitTTree -> SetBranchAddress ("hit_id", &_hit_id);
+  _HitTTree -> SetBranchAddress ("particle_id", &_particle_id);
+  _HitTTree -> SetBranchAddress ("x", &_x);
+  _HitTTree -> SetBranchAddress ("y", &_y);
+  _HitTTree -> SetBranchAddress ("z", &_z);
+  _HitTTree -> SetBranchAddress ("ID", &_ID);
+}
+
+
 //-----------------------------------------
 template <class T>
 void hit<T>::save_csv (std::ofstream& file)
@@ -86,3 +125,5 @@ bool hit<T>::read_csv (const std::map<std::string,int>& index, std::ifstream& fi
 
   return false; // not the eof
 }
+
+#endif

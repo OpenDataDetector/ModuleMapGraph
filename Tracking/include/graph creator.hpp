@@ -54,9 +54,9 @@
 #include <graph>
 #endif
 
-//#ifndef __graph_true
-//#include <graph true>
-//#endif
+#ifndef __graph_true
+#include <graph true>
+#endif
 
 //#include "Acts/Utilities/Logger.hpp"
 // #include "ModuleMapCreatorWriter.hpp"
@@ -105,8 +105,8 @@ typedef boost::unordered_map<uint64_t,int> mapB;
         hit<float>* hitInfo;
         };
 
-    using graph_true = boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, VertexPropertyTrue,EdgePropertyTrue>;
-    typedef boost::graph_traits<graph_true>::edge_descriptor edge_true; 
+//    using graph_true = boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, VertexPropertyTrue,EdgePropertyTrue>;
+//    typedef boost::graph_traits<graph_true>::edge_descriptor edge_true_type;
 
 //====================================
 template <class T> class graph_creator

@@ -77,7 +77,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
 
   graph<T> G;
-  graph_true G_true;
+  graph_true<T> G_true;
   std::vector<T> triplets_score_fake_edges;
   std::vector<T> triplets_score_true_edges;
 
@@ -243,7 +243,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
 		                  if (hit2_in_graph == hit_to_node.end())
                   			{ v2 = G.add_node (&centralSP->second);
-			                    // G_true.add_node_graph_true (v2, &centralSP->second);
+			                    G_true.add_node (centralSP->second);
                   			  hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (centralSP->second.hit_id(), v2));
       			            }
             		      else

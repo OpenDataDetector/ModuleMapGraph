@@ -2,30 +2,30 @@
 #include "graph.hpp"
 #endif
 
-//--------------------------------------------
+//--------------------------------------------------
 template <class T>
-vertex_type<T> graph<T>::add_node (hit<T>* ht)
-//--------------------------------------------
+vertex_type<T> graph<T>::add_node (const hit<T>& ht)
+//--------------------------------------------------
 {
   vertex_type<T> v = boost::add_vertex (G);
-  vertex<T> vt (R (ht->x(), ht->y()) * 0.001, Phi (ht->x(), ht->y()) / TMath::Pi(), ht->z() * 0.001, ht->hit_id());
+  vertex<T> vt (R (ht.x(), ht.y()) * 0.001, Phi (ht.x(), ht.y()) / TMath::Pi(), ht.z() * 0.001, ht.hit_id());
   G[v] = vt;
 
   return v;
 }
 
 
-//---------------------------------------------------------------
+//---------------------------------------------------------------------
 template <class T>
-void graph<T>::add_node_graph_true (vertex_type<T> v, hit<T>* ht)
-//---------------------------------------------------------------
+void graph<T>::add_node_graph_true (vertex_type<T> v, const hit<T>& ht)
+//---------------------------------------------------------------------
 {
   v = boost::add_vertex (G);
-  G[v].r() = R (ht->x(), ht->y());
-  G[v].z() = ht->z();
-  G[v].eta = Eta (ht->x(), ht->y(), ht->z());
-  G[v].phi() =  Phi (ht->x(), ht->y());
-  G[v].hit_id() = ht->hit_id();
+  G[v].r() = R (ht.x(), ht.y());
+  G[v].z() = ht.z();
+  G[v].eta = Eta (ht.x(), ht.y(), ht.z());
+  G[v].phi() =  Phi (ht.x(), ht.y());
+  G[v].hit_id() = ht.hit_id();
 }
 
 

@@ -253,8 +253,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 		                  HitGraphContainer hit3_in_graph = hit_to_node.find (t_hits.hitInfo->hit_id());
                       if (hit3_in_graph == hit_to_node.end())
                         { v3 = G.add_node (*t_hits.hitInfo);
-// to do
-                          //add_nodeTrueGraph(v3, t_hits.x, t_hits.y, t_hits.z, t_hits.hit_id, G_true);
+                          G_true.add_node (*t_hits.hitInfo);
                           hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (t_hits.hitInfo->hit_id(), v3));
                         }
                       else

@@ -144,7 +144,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
                   T dphi_bc = Dphi (x_bottomSP, y_bottomSP, x_centralSP, y_centralSP);
 		              if (dphi_bc < ModuleTriplet->second.modules12().dphi_min() || dphi_bc > ModuleTriplet->second.modules12().dphi_max()) continue;
 
-		              T z0_bc = Z0 (x_bottomSP, y_bottomSP, z_bottomSP, x_centralSP, y_centralSP, z_centralSP);
+		              T z0_bc = Z0 (bottomSP->second, centralSP->second);
 		              if (z0_bc < ModuleTriplet->second.modules12().z0_min() || z0_bc > ModuleTriplet->second.modules12().z0_max()) continue;
 
             		  T deta_bc = Eta (x_bottomSP, y_bottomSP, z_bottomSP) - Eta (x_centralSP, y_centralSP, z_centralSP);
@@ -186,7 +186,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 		              T dphi_ct = Dphi (x_centralSP, y_centralSP, x_topSP, y_topSP);
             		  if (dphi_ct < ModuleTriplet->second.modules23().dphi_min() || dphi_ct > ModuleTriplet->second.modules23().dphi_max()) continue;
 
-            		  T z0_ct = Z0 (x_centralSP, y_centralSP, z_centralSP, x_topSP, y_topSP, z_topSP);
+                  T z0_ct = Z0 (centralSP->second, topSP->second);
 		              if (z0_ct < ModuleTriplet->second.modules23().z0_min() || z0_ct > ModuleTriplet->second.modules23().z0_max()) continue;
 
             		  T deta_ct = Eta (x_centralSP, y_centralSP, z_centralSP) - Eta(x_topSP , y_topSP, z_topSP);

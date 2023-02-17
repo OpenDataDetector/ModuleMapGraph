@@ -25,6 +25,10 @@
 #include <TMath.h>
 #endif
 
+#ifndef __hit
+#include <hit>
+#endif
+
 template <class T> class graph;
 
 //===========================
@@ -154,19 +158,20 @@ inline T phi_slope (const T& x1, const T& y1, const T& x2, const T& y2)
     return phi_slope;
 }
 
-//----------------------------------------------------------------------------------------
+
+//----------------------------------------------
 template <class T>
-inline T Z0 (const T& x1, const T& y1, const T& z1, const T& x2, const T& y2, const T& z2)
-//----------------------------------------------------------------------------------------
+inline T Z0 (const hit<T>& h1, const hit<T>& h2)
+//----------------------------------------------
 {
-  T dz = z2 - z1;
-  T r1 = R(x1,y1);
-  T dr = R(x2,y2) - r1;
+  T dz = h2.z() - h1.z();
+  T r1 = R(h1.x(),h1.y());
+  T dr = R(h2.x(),h2.y()) - r1;
 
   T z0 = -999;
 
   if (abs (dr) > 0 )
-    z0 = z1 - r1 * dz / dr;
+    z0 = h1.z() - r1 * dz / dr;
   else
     { // if dr==0, put float highest value instead of "inf"
       // +max() if z2 >= z1
@@ -175,7 +180,9 @@ inline T Z0 (const T& x1, const T& y1, const T& z1, const T& x2, const T& y2, co
     }
 
   return z0;
+
 }
+
 
 //-----------------------------------------------------------------------------------------------
 template <class T>

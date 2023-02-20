@@ -1,3 +1,0 @@
-source CI/setup_cvmfs_lcg.sh
-cmake -B build -S . -DACTS_BUILD_FATRAS=on -DACTS_BUILD_EXAMPLES=on -DACTS_BUILD_EXAMPLES_PYTHIA8=on -DACTS_BUILD_PLUGIN_TGEO=on -DACTS_BUILD_PLUGIN_DIGITIZATION=on -DTEST_GRAPH=off 
-cmake --build build -j 10

@@ -1,0 +1,33 @@
+#ifndef edge_true_cpp
+#define edge_true_cpp
+
+#include "edge true.hpp"
+
+//-----------------------------------------------------------------------------------------------------------------
+template <class T>
+edge_true<T>::edge_true (const int& is_segment_true, const T& pt_particle, const int& mask_edge, const int& region)
+//-----------------------------------------------------------------------------------------------------------------
+{
+  _is_segment_true = is_segment_true;
+  _pt_particle = pt_particle;
+  _mask_edge = mask_edge;
+  _region = region;
+}
+
+
+/*
+//-------------------------------------------------------
+template <class T>
+edge_true<T>& edge_true<T>::operator = (const edge<T>& e)
+//-------------------------------------------------------
+{
+  _is_segment_true;
+  _pt_particle;
+  _mask_edge;
+  _region;
+
+  return (*this);
+}
+*/
+
+#endif

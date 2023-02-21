@@ -100,17 +100,17 @@ y1+=y;
 //    return R(x2, y2) - R(x1, y1);
 //}
 
-//----------------------------------------------
+//----------------------------
 template <class T>
-inline T Eta(const T& x, const T& y, const T& z)
-//----------------------------------------------
+inline T Eta (const hit<T>& h)
+//----------------------------
 {
-  T r = R(x,y);
+  T r = R(h.x(), h.y());
 //  T r3 = sqrt(pow(r,2) + pow(z,2));
-  T r3 = sqrt (r*r + z*z);
-  T theta = acos(z/r3);
+  T r3 = sqrt (r*r + h.z()*h.z());
+  T theta = acos (h.z() / r3);
 
-  return -log(tan(theta*0.5));
+  return -log (tan (theta*0.5));
 }
 
 // =============
@@ -132,14 +132,13 @@ inline T Dphi (const T& x1, const T& y1, const T& x2, const T& y2)
   return dphi;
 }
 
-//---------------------------------------------------------------------
+//-----------------------------------------------------
 template <class T>
-inline T phi_slope (const T& x1, const T& y1, const T& x2, const T& y2)
-//---------------------------------------------------------------------
+inline T phi_slope (const hit<T>& h1, const hit<T>& h2)
+//-----------------------------------------------------
 {
-  T dphi = Dphi (x1, y1, x2, y2);
-  T dr   = R(x2,y2) - R(x1,y1);
-  
+  T dphi = Dphi (h1.x(), h1.y(), h2.x(), h2.y());
+  T dr   = R (h2.x(), h2.y()) - R (h1.x(), h1.y());
   T phi_slope = -999;
 
   if (abs (dr) > 0)
@@ -156,29 +155,6 @@ inline T phi_slope (const T& x1, const T& y1, const T& x2, const T& y2)
     }
 
     return phi_slope;
-}
-
-//----------------------------------------------------------------------------------------
-template <class T>
-inline T Z0 (const T& x1, const T& y1, const T& z1, const T& x2, const T& y2, const T& z2)
-//----------------------------------------------------------------------------------------
-{
-  T dz = z2 - z1;
-  T r1 = R(x1,y1);
-  T dr = R(x2,y2) - r1;
-
-  T z0 = -999;
-
-  if (abs (dr) > 0 )
-    z0 = z1 - r1 * dz / dr;
-  else
-    { // if dr==0, put float highest value instead of "inf"
-      // +max() if z2 >= z1
-      // -max() if z1 < z2 (we assume that in principle r2>r1)
-      z0 = (dz>=0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
-    }
-
-  return z0;
 }
 
 //-----------------------------------------------
@@ -204,15 +180,15 @@ inline T Z0 (const hit<T>& h1, const hit<T>& h2)
   return z0;
 }
 
-//-----------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------
 template <class T>
-inline T Diff_dydx (const T& x1, const T& x2, const T& x3, const T& y1, const T& y2, const T& y3)
-//-----------------------------------------------------------------------------------------------
+inline T Diff_dydx (const hit<T>& h1, const hit<T>& h2, const hit<T>& h3)
+//-----------------------------------------------------------------------
 {
-  T dy_12 = y2 - y1;
-  T dy_23 = y2 - y3;
-  T dx_12 = x1 - x2;
-  T dx_23 = x2 - x3;
+  T dy_12 = h2.y() - h1.y();
+  T dy_23 = h2.y() - h3.y();
+  T dx_12 = h1.x() - h2.x();
+  T dx_23 = h2.x() - h3.x();
 
   T diff_dydx= 999;
   if (dx_12 && dx_23)
@@ -227,35 +203,16 @@ inline T Diff_dydx (const T& x1, const T& x2, const T& x3, const T& y1, const T&
     return diff_dydx;
 }
 
-//---------------------------------------------------------------------------------
+//-----------------------------------------------------------------------
 template <class T>
-inline T Diff_dzdr (const T& dz_12, const T& dz_23, const T& dr_12, const T& dr_23)
-//---------------------------------------------------------------------------------
+inline T Diff_dzdr (const hit<T>& h1, const hit<T>& h2, const hit<T>& h3)
+//-----------------------------------------------------------------------
 {
-  T diff_dzdr = 999;
+  T dz_12 = h2.z() - h1.z();
+  T dz_23 = h3.z() - h2.z();
+  T dr_12 = R (h2.x(), h2.y()) - R (h1.x(), h1.y());
+  T dr_23 = R (h3.x(), h3.y()) - R (h2.x(), h2.y());
 
-  if (dr_12 && dr_23)
-    diff_dzdr = (dz_12 / dr_12) - (dz_23 / dr_23);
-  else if (dr_12)
-    diff_dzdr= ((dz_12 / dr_12) >=0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
-  else if (dr_23)
-    diff_dzdr= ((-dz_23 / dr_23) >=0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
-  else
-    diff_dzdr = 0;
-
-    return diff_dzdr;
-}
-
-//--------------------------------------------------------------------------------------------------------------------------------------
-template <class T>
-inline T Diff_dzdr (const T& x1, const T& x2, const T& x3, const T& y1, const T& y2, const T& y3, const T& z1, const T& z2, const T& z3)
-//--------------------------------------------------------------------------------------------------------------------------------------
-{
-  T dz_12 = z2 - z1;
-  T dz_23 = z3 - z2;
-  T dr_12 = R (x2, y2) - R (x1, y1);
-  T dr_23 = R (x3, y3) - R(x2, y2);
-  
   T diff_dzdr = 999;
 
   if (dr_12 && dr_23)
@@ -265,10 +222,9 @@ inline T Diff_dzdr (const T& x1, const T& x2, const T& x3, const T& y1, const T&
   else if (dr_23)
     diff_dzdr = ((-dz_23 / dr_23) >= 0 )? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
   else
-    diff_dzdr = 0; 
+    diff_dzdr = 0;
 
     return diff_dzdr;
 }
-
 
 #endif

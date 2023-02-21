@@ -263,7 +263,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
                       // Graph creation: edge
                       //---------------------
                       // create an edge if it does not already exist
-                      T dr_ct = R (y_centralSP, t_hits.hitInfo->y()) - R (x_centralSP, t_hits.hitInfo->x());
+                      T dr_ct = dR (centralSP->second, *t_hits.hitInfo);
                       T dz_ct = t_hits.hitInfo->z() - z_centralSP;
 
                       //HERE MODIF
@@ -314,7 +314,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
                       // Graph creation: edge
                       //---------------------
                       // create an edge if it does not already exist
-                      T dr_bc = R (b_hits.hitInfo->y(), y_centralSP) - R (b_hits.hitInfo->x(), x_centralSP);
+                      T dr_bc = dR (*b_hits.hitInfo, centralSP->second);
                       T dz_bc = z_centralSP - b_hits.hitInfo->z();
 
                       // HERE MODIF

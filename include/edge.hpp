@@ -67,7 +67,7 @@ inline T Phi(const T& x, const T& y)
 
 //--------------------------------
 template <class T>
-inline T R(const T& x, const T& y)
+inline T R (const T& x, const T& y)
 //--------------------------------
 {
 /*
@@ -92,13 +92,13 @@ y1+=y;
   return sqrt (x*x + y*y);
 }
 
-//--------------------------------------------------------------
-//template <class T>
-//inline T dR (const T& x1, const T& y1, const T& x2, const T& y2)
-//--------------------------------------------------------------
-//{
-//    return R(x2, y2) - R(x1, y1);
-//}
+//---------------------------------------
+template <class T>
+T dR (const hit<T>& h1, const hit<T>& h2)
+//---------------------------------------
+{
+  return R (h1.y(), h2.y()) - R (h1.x(), h2.x()); // R (x2, y2) - R(x1, y1);
+}
 
 //----------------------------
 template <class T>

@@ -1,17 +1,17 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2022 ROUGIER Charline
- * copyright © 2022 COLLARD Christophe
- * copyright © 2022 Centre National de la Recherche Scientifique
- * copyright © 2022 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023 ROUGIER Charline
+ * copyright © 2022,2023 COLLARD Christophe
+ * copyright © 2022,2023 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef TRACKING_INCLUDE_EDGE_HPP_
 #define TRACKING_INCLUDE_EDGE_HPP_
 
 #ifndef __cplusplus
-#error Must use C++ for the type vector
+#error Must use C++ for the type edge
 #endif
 
 #ifndef __assert_h
@@ -108,6 +108,9 @@ inline T Eta (const hit<T>& h)
   T r = R(h.x(), h.y());
 //  T r3 = sqrt(pow(r,2) + pow(z,2));
   T r3 = sqrt (r*r + h.z()*h.z());
+ // T r3_bis = h.norm();
+ // long double r4 = sqrt (pow(h.x(),2) + pow(h.y(),2) + pow(h.z(),2));
+ // if (r3 != r3_bis) std::cout << "numerical error: " << r3 << " " << r3_bis << " " << abs(r3 - r3_bis) << " // " << abs (r3 - r4) << " " << abs ( r3_bis - r4) << std::endl;
   T theta = acos (h.z() / r3);
 
   return -log (tan (theta*0.5));
@@ -163,8 +166,8 @@ inline T Z0 (const hit<T>& h1, const hit<T>& h2)
 //-----------------------------------------------
 {
   T dz = h2.z() - h1.z();
-  T r1 = R (h1.x(), h1.y());
-  T dr = R (h2.x(), h2.y()) - r1;
+  T r1 = h1.R();
+  T dr = h2.R() - r1;
 
   T z0 = -999;
 

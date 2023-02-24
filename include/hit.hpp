@@ -127,6 +127,8 @@ template <class T> class hit {
     inline const T& x () const {return _x;}
     inline const T& y () const {return _y;}
     inline const T& z () const {return _z;}
+    inline T R () const {return sqrt(_x*_x + _y*_y);}
+    inline T norm () const {return sqrt(_x*_x + _y*_y + _z*_z);}
 
 //---test avec TTree
     void branch ();

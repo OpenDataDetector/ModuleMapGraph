@@ -60,7 +60,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
       TTh.read (hits_filename);
       hit_pts = TTh;
     }
-  else throw std::invalid_argument ("unkonow extension for hit file" + hits_filename);
+  else throw std::invalid_argument ("unknow extension for hit file" + hits_filename);
 
   // load event particles
   particles<T> p;
@@ -272,20 +272,18 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
                           G.add_edge (v2, v3, edg);
                         }
 
-/* to do
-                      if (m_cfg.trueGraph)
-                        { auto v_hits = makeRange(inputPartHits.equal_range(centralSP.second.particle_id));
+                      if (true_graph)
+                        { auto v_hits = p.equal_range(centralSP->second.particle_id());
 
-                        if (!boost::edge(v2, v3, G_true).second){
-                            true_edges_number = add_TrueEdge(v2, v3, true_edges_number, G_true, minPt, minNHits, 
-                                                                centralSP.second, t_hits.hitInfo, v_hits);
-                        }else if (G_true[boost::edge(v2, v3, G_true).first].is_segment_true == 0)
-                        { //the edge exist already. As there are shared hits, let's check if the edge is a true one
-                            true_edges_number = ModifyTrueFlag(v2, v3, true_edges_number, G_true, minPt, minNHits, 
-                                                                centralSP.second, t_hits.hitInfo, v_hits);
-                        }                    
+//                        if (!boost::edge(v2, v3, G_true).second){
+//                            true_edges_number = add_TrueEdge(v2, v3, true_edges_number, G_true, minPt, minNHits, 
+//                                                                centralSP.second, t_hits.hitInfo, v_hits);
+//                        }else if (G_true[boost::edge(v2, v3, G_true).first].is_segment_true == 0)
+//                        { //the edge exist already. As there are shared hits, let's check if the edge is a true one
+//                            true_edges_number = ModifyTrueFlag(v2, v3, true_edges_number, G_true, minPt, minNHits, 
+//                                                                centralSP.second, t_hits.hitInfo, v_hits);
+//                        }                    
                     }
-*/
 
                       ///////////////////////////////////////////////////////
                       ///////////////////BOTTOM TO CENTRAL///////////////////

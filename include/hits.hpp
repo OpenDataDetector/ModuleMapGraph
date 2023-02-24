@@ -80,7 +80,7 @@ template <class T> class hits
     int size () {return _size;}
     inline std::_Rb_tree_iterator <std::pair <const uint64_t, hit<T> > > begin() {return _HitsMap.begin();}
     inline std::_Rb_tree_iterator <std::pair <const uint64_t, hit<T> > > end() {return _HitsMap.end();}
-    std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, hit<T> > >, std::_Rb_tree_iterator<std::pair<const uint64_t, hit<T> > > > equal_range (const uint64_t& module) {return _HitsMap.equal_range(module);}
+    inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, hit<T> > >, std::_Rb_tree_iterator<std::pair<const uint64_t, hit<T> > > > equal_range (const uint64_t& module) {return _HitsMap.equal_range(module);}
     // overload for iostream
     template <class Tf> friend std::ostream& operator << (std::ostream&, const hits<Tf>&);
 //    friend istream& operator >> (istream&, const particle&);

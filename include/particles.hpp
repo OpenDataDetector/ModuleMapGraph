@@ -118,6 +118,7 @@ template <class T> class particles
     int size () {return _size;}
     inline std::_Rb_tree_iterator <std::pair <const uint64_t, particle<T> > > begin() {return _ParticlesMap.begin();}
     inline std::_Rb_tree_iterator <std::pair <const uint64_t, particle<T> > > end() {return _ParticlesMap.end();}
+    inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, particle<T> > >, std::_Rb_tree_iterator<std::pair<const uint64_t, particle<T> > > > equal_range (const uint64_t& module) {return _ParticlesMap.equal_range(module);}
 
     inline int& event_id () {return _event_id;}
 

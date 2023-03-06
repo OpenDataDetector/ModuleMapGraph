@@ -44,7 +44,7 @@ hits<T>& hits<T>::operator += (const hit<T>& ht)
 //----------------------------------------------
 {
   _size++;
-  _HitsMap.insert (std::pair<int long, hit<T>> (ht.module_ID(), ht));
+  _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.module_ID(), ht));
 
   return *this;
 }
@@ -182,7 +182,7 @@ void hits<T>::save_csv (const std::string& filename)
   std::string content = "hit_id,x,y,z,particle_id,ID \n";
   file << content;
 
-  for (std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<T> > > it = _HitsMap.begin(); it != _HitsMap.end(); it++)
+  for (std::_Rb_tree_iterator<std::pair<const uint64_t, hit<T> > > it = _HitsMap.begin(); it != _HitsMap.end(); it++)
     (it->second).save_csv(file);
 
   file.close ();
@@ -214,7 +214,7 @@ void hits<T>::read_csv (const std::string& filename)
     { hit<T> ht;
       eof = ht.read_csv (index, file);
       if (!eof)
-        { _HitsMap.insert (std::pair<int long, hit<T>> (ht.module_ID(), ht));
+        { _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.module_ID(), ht));
           _size++;
         }
     }
@@ -258,9 +258,56 @@ void hits<T>::read_csv_once (const std::string& filename)
 
   for (;getline (sstream, content);)
     { hit<T> ht (index, content);
-      _HitsMap.insert (std::pair<int long, hit<T>> (ht.module_ID(), ht));
+      _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.module_ID(), ht));
       _size++;
     }
+}
+
+//--------------------------------------------------------------
+template<class Tf>
+int define_region (const hit<Tf>& source, const hit<Tf>& target)
+//--------------------------------------------------------------
+{
+  // the two nodes are in the same region
+  if ((source.hardware == target.hardware) && (source.barrel_or_endcap == target.barrel_or_endcap))
+    { //same region
+      if (source.hardware == "PIXEL" && source.barrel_or_endcap == -2) {return 1;}
+      if (source.hardware == "PIXEL" && source.barrel_or_endcap == 0) {return 2;}
+      if (source.hardware == "PIXEL" && source.barrel_or_endcap == 2) {return 3;}
+      if (source.hardware == "STRIP" && source.barrel_or_endcap == -2) {return 4;}
+      if (source.hardware == "STRIP" && source.barrel_or_endcap == 0) {return 5;}
+      if (source.hardware == "STRIP" && source.barrel_or_endcap == 2) {return 6;}
+    } 
+    // the two nodes are not in the same region but on the same sub-detector
+    else
+      if ((source.hardware == target.hardware))
+        { if (source.hardware == "PIXEL")
+            { if ( (source.barrel_or_endcap == -2 && target.barrel_or_endcap == 0) || (target.barrel_or_endcap == -2 && source.barrel_or_endcap == 0) ) {return 7;}
+              if ( (source.barrel_or_endcap == 2 && target.barrel_or_endcap == 0) || (target.barrel_or_endcap == 2 && source.barrel_or_endcap == 0) ) {return 8;}
+              return 0;
+            }
+          else
+            if (source.hardware == "STRIP")
+              { if ((source.barrel_or_endcap == -2 && target.barrel_or_endcap == 0) || (target.barrel_or_endcap == -2 && source.barrel_or_endcap == 0)) {return 9;}
+                if ( (source.barrel_or_endcap == 2 && target.barrel_or_endcap == 0) || (target.barrel_or_endcap == 2 && source.barrel_or_endcap == 0) ) {return 10;}
+                return 0;
+              }
+          else {return 0;}
+        }
+    //not the same region neither the same sub-detector but the same barrel or endcaps
+    else
+      if (source.barrel_or_endcap == target.barrel_or_endcap)
+        { if (source.barrel_or_endcap == 0) {return 11;}
+          if (source.barrel_or_endcap == 2) {return 12;}
+          if (source.barrel_or_endcap == -2) {return 13;}
+          return 0;
+        }
+      else
+        if ( (source.barrel_or_endcap ==0 && source.hardware == "PIXEL") || (target.barrel_or_endcap ==0 && target.hardware == "PIXEL"))
+          { if ((source.barrel_or_endcap ==2 && source.hardware == "STRIP") || (target.barrel_or_endcap ==2 && target.hardware == "STRIP")) {return 14;}
+            if ((source.barrel_or_endcap ==-2 && source.hardware == "STRIP") || (target.barrel_or_endcap ==-2 && target.hardware == "STRIP")) {return 15;}
+          }
+      else {return 0;}
 }
 
 

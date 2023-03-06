@@ -87,6 +87,8 @@ template <class T> class hits
 
     inline int& event_id () {return _event_id;}
 
+    template <class Tf> friend int define_region (const hit<Tf>& source, const hit<Tf>&);
+
     void save_root (const std::string&);
     void save_csv (const std::string&);
     void read_csv (const std::string&);

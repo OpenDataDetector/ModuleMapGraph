@@ -59,20 +59,20 @@ template <class T> class TTree_hits
   private:
     int _size;
     // particles properties for std root files compatibility only
-    std::vector<int>* hit_id;
-    std::vector<T> *x, *y, *z;
-//    vector<T> *vx, *vy, *vz;
+    std::vector<int>* _hit_id;
+    std::vector<T> *_x, *_y, *_z;
+//    std::vector<T> *_vx, *_vy, *_vz;
 //    vector<T> *x_v, *y_v, *z_v;
-    std::vector<int long>* particle_id;
+    std::vector<int long>* _particle_id;
+    std::vector<uint64_t>* _module_ID;
 //    vector<T>* pt_particle;
-//    vector<T>* eta_particle;
+//    std::vector<T>* _eta_particle;
 //    vector<T> *vx_particle, *vy_particle;
 //    std::vector<uint64_t>* athena_moduleId;
 //    vector<int>* index;
 //    vector<int long>* barcode;
 //    vector<int>* subevent;
-//    vector<int>* particle_pdgId;
-    std::vector<uint64_t>* module_ID;
+//    std::vector<int>* _particle_pdgId;
 
     void allocate_memory();
 

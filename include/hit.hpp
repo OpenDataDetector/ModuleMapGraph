@@ -99,34 +99,43 @@ template <class T> class hit {
     TTree* _HitTTree;
     uint64_t _hit_id;
     T _x, _y, _z;
-//    T vx, vy, vz;
-//    T x_v, y_v, z_v;
+
+    // needed by graph_true
+    // position of the hit relative to the mother particle
+//    T _vx, _vy, _vz;
     uint64_t _particle_id, _ID;
 //    T pt_particle;
-//    T eta_particle;
+//    T _eta_particle;
+
 //    T vx_particle, vy_particle;
 //    int long athena_moduleId;
 //    int index;
 //    int long barcode;
 //    int subevent;
-//    int particle_pdgId;
+//    int _particle_pdgId;
 
 
  public:
     hit() {}
     explicit hit(const std::map<std::string,int>&, std::string);
+//    hit(const uint64_t&, const T&, const T&, const T&, const T&, const T&, const T&, const uint64_t&, const uint64_t&, const T&, const int&);
     hit(const uint64_t&, const T&, const T&, const T&, const uint64_t&, const uint64_t&);
     ~hit() {}
 
     template <class Tf> friend bool operator == (const hit<Tf>&, const hit<Tf>&);
     template <class Tf> friend bool operator != (const hit<Tf>&, const hit<Tf>&);
 
-    inline const uint64_t& particle_id () const {return _particle_id;}
     inline const uint64_t& hit_id () const {return _hit_id;}
-    inline const uint64_t& module_ID () const {return _ID;}
     inline const T& x () const {return _x;}
     inline const T& y () const {return _y;}
     inline const T& z () const {return _z;}
+//    inline const T& vx () const {return _vx;}
+//    inline const T& vy () const {return _vy;}
+//    inline const T& vz () const {return _vz;}
+    inline const uint64_t& particle_id () const {return _particle_id;}
+    inline uint64_t module_ID () const {return _ID;}
+//    inline const T& eta_particle () const {return _eta_particle;}
+//    inline const int particle_pdgId () const {return _particle_pdgId;}
     inline T R () const {return sqrt(_x*_x + _y*_y);}
     inline T norm () const {return sqrt(_x*_x + _y*_y + _z*_z);}
 

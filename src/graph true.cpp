@@ -20,7 +20,7 @@ void graph_true<T>::add_node (const hit<T>& ht)
 //---------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
 void graph_true<T>::add_edge (const vertex_true_type<T>& v1, const vertex_true_type<T>& v2, int& n_edges, const T& minPt, const uint64_t& minNHits, hit<T>& h1, hit<T>& h2, 
-  const std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, particle<T>>>, std::_Rb_tree_iterator<std::pair<const uint64_t, particle<T>>>>&  v_hits)
+  const std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, hit<T>>>, std::_Rb_tree_iterator<std::pair<const uint64_t, hit<T>>>>&  v_hits)
 //---------------------------------------------------------------------------------------------------------------------------------------
 //  inline int long ActsExamples::add_TrueEdge(vertex& v1, vertex& v2, int long n_true_edges, graph_true& G, float minPt, int minNHits, 
 //                                    ActsExamples::CsvHitReader_athenaDataCsv_graphCreation::Hitinformation h1,
@@ -38,11 +38,12 @@ void graph_true<T>::add_edge (const vertex_true_type<T>& v1, const vertex_true_t
   G[e].is_segment_true() = 0;
   G[e].region() = define_region (h1, h2);
 
-  if (h1.particle_id() == *h2.particle_id() && std::abs(h1.particle_pdgId())!=11 )
+  if (h1.particle_id() == h2.particle_id() && std::abs(h1.particle_pdgId()) != 11)
     // check marginal particles
-    if (!(std::abs(h1.eta_particle())>4 || std::sqrt(h1.vx*h1.vx + h1.vy*h1.vy) > 260))
-      for (auto& hits: v_hits) {
-        if (hits.second.size()<3) break;
+    if (!(std::abs(h1.eta_particle())>4 || std::sqrt(h1.vx()*h1.vx() + h1.vy()*h1.vy()) > 260))
+//      for (auto& hits: v_hits) {
+      for (std::_Rb_tree_iterator<std::pair<const uint64_t, hit<T>>> hits = v_hits.first; hits != v_hits.second; hits++) {
+        if (std::sort(v_hits.first, v_hits.second)<3) break;
             for (size_t hh=0; hh<hits.second.size()-1;hh++){
                 auto it1=hh;
                 auto it2=hh+1;

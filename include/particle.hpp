@@ -67,6 +67,7 @@ template <class T> class particle
     T _eta;
 //    T _phi;
     T _pT;
+    // position of the vertex relative to the particle
     T _v_x, _v_y, _v_z;
 
     std::pair<double,double> _cut_z0; //two entries per index: 12 and 23

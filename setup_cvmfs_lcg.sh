@@ -12,3 +12,4 @@ fi
 
 dir="$( cd "$( dirname "${this_script}" )" && pwd )"
 source $dir/setup_cvmfs_lcg97.sh
+

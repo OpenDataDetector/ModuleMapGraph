@@ -272,18 +272,27 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
                           G.add_edge (v2, v3, edg);
                         }
 
+/*
                       if (true_graph)
-                        { auto v_hits = p.equal_range(centralSP->second.particle_id());
+                        { std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, hit<T>>>, std::_Rb_tree_iterator<std::pair<const uint64_t, hit<T>>>> v_hits = hit_pts.equal_range(centralSP->second.particle_id());
+                          std::cout << centralSP->second.particle_id() << std::endl;
+                          std::cout << v_hits.first->second.hit_id() << std::endl;
+                          std::cout << v_hits.second->second.hit_id() << std::endl;
+                          for (std::_Rb_tree_iterator<std::pair<const uint64_t, hit<T>>> hits = v_hits.first; hits != v_hits.second; hits++)
+                            { std::cout << hits->second.hit_id() << std::endl;
 
-//                        if (!boost::edge(v2, v3, G_true).second){
-//                            true_edges_number = add_TrueEdge(v2, v3, true_edges_number, G_true, minPt, minNHits, 
-//                                                                centralSP.second, t_hits.hitInfo, v_hits);
+                            }
+//                            exit(0);
+/*
+                          if (!G_true.get_edge (v2, v3).second) {
+                            G_true.add_edge (v2, v3, true_edges_number, min_pt, min_N_hits, centralSP->second, *t_hits.hitInfo, v_hits);
 //                        }else if (G_true[boost::edge(v2, v3, G_true).first].is_segment_true == 0)
 //                        { //the edge exist already. As there are shared hits, let's check if the edge is a true one
 //                            true_edges_number = ModifyTrueFlag(v2, v3, true_edges_number, G_true, minPt, minNHits, 
 //                                                                centralSP.second, t_hits.hitInfo, v_hits);
-//                        }                    
-                    }
+                        }                    
+  */
+//                      }
 
                       ///////////////////////////////////////////////////////
                       ///////////////////BOTTOM TO CENTRAL///////////////////

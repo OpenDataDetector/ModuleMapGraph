@@ -93,20 +93,6 @@ TTree_hits<T>::~TTree_hits ()
 //    delete _particle_pdgId;
 }
 
-/*
-//--------------------------------
-template <class T>
-TTree_hits<T>::operator hits<T> ()
-//--------------------------------
-{
-  hits<T> hts;
-  for (int i=0; i<_hit_id->size(); i++)
-    hts += hit<T> ((*_hit_id)[i], (*_x)[i], (*_y)[i], (*_z)[i], (*_particle_id)[i], (*_module_ID)[i]);
-//    hts += hit<T> ((*_hit_id)[i], (*_x)[i], (*_y)[i], (*_z)[i], (*_vx)[i], (*_vy)[i], (*_vz)[i], (*_particle_id)[i], (*_module_ID)[i], (*_eta_particle)[i], (*_particle_pdgId)[i]);
-
-  return hts;
-}
-*/
 
 //-----------------------------
 template <class T>
@@ -169,20 +155,6 @@ void TTree_hits<T>::push_back (hit<T>& ht)
 //  (*_eta_particle).push_back (ht.eta_particle());
 //  (*_particle_pdgId).push_back (ht.particle_pdgId());
 }
-
-
-/*
-//-----------------------------------------------------
-template <class T>
-void TTree_hits<T>::create_hits_multimap (hits<T>& hts)
-//-----------------------------------------------------
-{
-  for (int i=0; i<hit_id->size(); i++)
-    { hit<T> ht ((*hit_id)[i], (*x)[i], (*y)[i], (*z)[i], (*particle_id)[i], (*module_ID)[i]);
-      hts += HitsMap.insert (std::pair<int long, hit<T>> (ht.module_ID(), ht));
-    }
-}
-*/
 
 
 //----------------------------------------------------

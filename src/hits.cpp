@@ -38,6 +38,7 @@ hits<T>::hits (TTree_hits<T>& TTh)
       uint64_t module = TTh.module_ID();
       ht = hit<T> (TTh.hit_id(), TTh.x(), TTh.y(), TTh.z(), TTh.particle_ID(), TTh.module_ID());
       _HitsMap.insert (std::pair<uint64_t, hit<T>> (module, ht));
+      _moduleID_TTreeHits_Map.insert (std::pair<uint64_t, int> (module, i));
     }
   _size = TTh.size();
 }
@@ -65,6 +66,7 @@ hits<T>& hits<T>::operator = (const hits<T>& ht)
   _size = ht._size;
 //  _event_id = ht._event_id;
   _HitsMap = ht._HitsMap;
+  _moduleID_TTreeHits_Map = ht._moduleID_TTreeHits_Map;
 
   return *this;
 }
@@ -76,7 +78,9 @@ hits<T>& hits<T>::operator += (const hit<T>& ht)
 //----------------------------------------------
 {
   _size++;
+  _TTreeHits.push_back (ht);
   _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.module_ID(), ht));
+  _moduleID_TTreeHits_Map.insert (std::pair<uint64_t, int> (ht.module_ID(), _size++));
 
   return *this;
 }

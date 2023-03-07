@@ -46,9 +46,6 @@
 #include <hit>
 #endif
 
-//#ifndef __hits
-//#include <hits>
-//#endif
 
 //=================================
 template <class T> class TTree_hits
@@ -79,11 +76,9 @@ template <class T> class TTree_hits
 
   public:
     TTree_hits ();
-//    TTree_hits (const string&);  // constructor with TTree build
 //    TTree_hits (hits<T>&);  // cast conversion to hits
     ~TTree_hits ();
 
-//    operator hits<T> ();
     void get (int);
     inline int size () {return _size;}
     inline const uint64_t& hit_id () const {return (*_hit_id)[_position];}

@@ -72,6 +72,8 @@ template <class T> class TTree_hits
 //    vector<int>* subevent;
 //    std::vector<int>* _particle_pdgId;
 
+    std::multimap<uint64_t, int> _moduleID_TTreeHits_map;
+
     void allocate_memory();
 
   public:
@@ -89,6 +91,8 @@ template <class T> class TTree_hits
     inline const T& z () const {return (*_z)[_position];}
     inline const long int& particle_ID () {return (*_particle_id)[_position];}
     inline const uint64_t& module_ID () {return (*_module_ID)[_position];}
+
+    inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> moduleID_equal_range (const uint64_t& module) {return _moduleID_TTreeHits_map.equal_range(module);}
 
     void branch (TTree*);
     void set_branch_address (TTree*);

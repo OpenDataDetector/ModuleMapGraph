@@ -218,7 +218,11 @@ void TTree_hits<T>::read (const std::string& filename)
   treeEventHits -> GetEntry(0);
 
   RootFile -> Close ();
+
   _size = (*_hit_id).size();
+
+  for (int i=0; i<_size; i++)
+    _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> ((*_module_ID)[i], i));
 }
 
 

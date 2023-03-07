@@ -39,7 +39,8 @@ void TTree_hits<T>::allocate_memory ()
 //    barcode = new vector<long int>;
 //    subevent = new vector<int>;
 //    _particle_pdgId = new std::vector<int>;
-_position = 0;
+  _size = -1;
+  _position = 0;
 }
 
 
@@ -51,6 +52,7 @@ TTree_hits<T>::TTree_hits ()
   allocate_memory();
 }
 
+/*
 //--------------------------------------
 template <class T>
 TTree_hits<T>::TTree_hits (hits<T>& hts)
@@ -61,7 +63,7 @@ TTree_hits<T>::TTree_hits (hits<T>& hts)
     push_back (it->second);
       // converts multinap of hits into standard type
 }
-
+*/
 
 //---------------------------
 template <class T>
@@ -91,7 +93,7 @@ TTree_hits<T>::~TTree_hits ()
 //    delete _particle_pdgId;
 }
 
-
+/*
 //--------------------------------
 template <class T>
 TTree_hits<T>::operator hits<T> ()
@@ -104,15 +106,15 @@ TTree_hits<T>::operator hits<T> ()
 
   return hts;
 }
-
+*/
 
 //-----------------------------
 template <class T>
 void TTree_hits<T>::get (int i)
 //-----------------------------
 {
-  assert (i>0 && i<_size);
-  _position = i-1;
+  assert (i>=0 && i<_size);
+  _position = i;
 }
 
 
@@ -163,6 +165,7 @@ void TTree_hits<T>::push_back (hit<T>& ht)
   (*_z).push_back (ht.z());
   (*_particle_id).push_back (ht.particle_id());
   (*_module_ID).push_back (ht.module_ID());
+  _size++;
 //  (*_eta_particle).push_back (ht.eta_particle());
 //  (*_particle_pdgId).push_back (ht.particle_pdgId());
 }
@@ -213,7 +216,7 @@ void TTree_hits<T>::read (const std::string& filename)
   treeEventHits -> GetEntry(0);
 
   RootFile -> Close ();
-//  create_multimap ();
+  _size = (*_hit_id).size();
 }
 
 

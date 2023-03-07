@@ -21,7 +21,39 @@ hits<T>::hits ()
 //----------------
 {
   _size = 0;
-  _event_id = -1;
+//  _event_id = -1;
+}
+
+
+//--------------------------------
+template <class T>
+hits<T>::hits (TTree_hits<T>& TTh)
+//--------------------------------
+{
+  assert (TTh.size());
+  hit<T> ht;
+  
+  for (int i=0; i<TTh.size(); i++)
+    { TTh.get(i);
+      uint64_t module = TTh.module_ID();
+      ht = hit<T> (TTh.hit_id(), TTh.x(), TTh.y(), TTh.z(), TTh.particle_ID(), TTh.module_ID());
+      _HitsMap.insert (std::pair<uint64_t, hit<T>> (module, ht));
+    }
+  _size = TTh.size();
+}
+
+
+//--------------------------------
+template <class T>
+hits<T>::operator TTree_hits<T> ()
+//--------------------------------
+{
+  TTree_hits<T> TTh;
+
+  for (std::_Rb_tree_iterator <std::pair <const uint64_t, hit<T> > > it=_HitsMap.begin(); it!=_HitsMap.end(); ++it)
+    TTh.push_back (it->second);
+
+  return TTh;
 }
 
 
@@ -31,7 +63,7 @@ hits<T>& hits<T>::operator = (const hits<T>& ht)
 //----------------------------------------------
 {
   _size = ht._size;
-  _event_id = ht._event_id;
+//  _event_id = ht._event_id;
   _HitsMap = ht._HitsMap;
 
   return *this;
@@ -56,7 +88,7 @@ bool operator == (const hits<Tf>& ht1, const hits<Tf>& ht2)
 //---------------------------------------------------------
 {
   bool test = (ht1._size == ht2._size);
-  test *= (ht1._event_id == ht2._event_id);
+//  test *= (ht1._event_id == ht2._event_id);
 
   if (test)
     { std::_Rb_tree_const_iterator <std::pair <const uint64_t, hit<Tf> > > it_ht2 = ht2._HitsMap.begin();
@@ -166,6 +198,20 @@ void hits<T>::save_root (const std::string& filename)
 //  treeEventHits -> Write ();
  
 //  RootFile -> Close ();
+}
+
+
+//---------------------------------------------------
+template <class T>
+void hits<T>::read_root (const std::string& filename)
+//---------------------------------------------------
+{
+  _TTreeHits.read(filename);
+
+  for (int i=0; i<_TTreeHits.size(); i++)
+    { _TTreeHits.get (i);
+      _moduleID_TTreeHits_Map.insert (std::pair<uint64_t, int> (_TTreeHits.module_ID(), i));
+    }
 }
 
 

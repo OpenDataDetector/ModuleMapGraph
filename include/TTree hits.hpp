@@ -46,9 +46,9 @@
 #include <hit>
 #endif
 
-#ifndef __hits
-#include <hits>
-#endif
+//#ifndef __hits
+//#include <hits>
+//#endif
 
 //=================================
 template <class T> class TTree_hits
@@ -80,15 +80,18 @@ template <class T> class TTree_hits
   public:
     TTree_hits ();
 //    TTree_hits (const string&);  // constructor with TTree build
-    TTree_hits (hits<T>&);  // cast conversion to hits
+//    TTree_hits (hits<T>&);  // cast conversion to hits
     ~TTree_hits ();
 
-    operator hits<T> ();
+//    operator hits<T> ();
     void get (int);
+    inline int size () {return _size;}
     inline const uint64_t& hit_id () const {return (*_hit_id)[_position];}
     inline const T& x () const {return (*_x)[_position];}
     inline const T& y () const {return (*_y)[_position];}
     inline const T& z () const {return (*_z)[_position];}
+    inline const long int& particle_ID () {return (*_particle_id)[_position];}
+    inline const uint64_t& module_ID () {return (*_module_ID)[_position];}
 
     void branch (TTree*);
     void set_branch_address (TTree*);

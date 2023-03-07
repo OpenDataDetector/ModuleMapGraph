@@ -56,9 +56,9 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
   std::filesystem::path hits_path = hits_filename;
   if (hits_path.extension () == ".csv") hit_pts.read_csv (hits_filename);
   else if (hits_path.extension () == ".root")
-    { TTree_hits<T> TTh;
-      TTh.read (hits_filename);
-      hit_pts = TTh;
+    { TTree_hits<T> TThits;
+      TThits.read (hits_filename);
+      hit_pts = TThits;
     }
   else throw std::invalid_argument ("unknow extension for hit file" + hits_filename);
 

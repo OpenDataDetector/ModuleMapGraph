@@ -59,21 +59,28 @@
 #include <hit>
 #endif
 
+#ifndef __TTree_hits
+#include <TTree hits>
+#endif
+
+
 //===========================
 template <class T> class hits
 //===========================
 {
   private:
     int _size;
-    int _event_id;
-    //TTree_hits<T>* _TTreeHits;
+//    int _event_id;
+    TTree_hits<T> _TTreeHits;
     std::multimap<uint64_t, hit<T>> _HitsMap;
-    std::multimap<uint64_t, int> _TTreeHitsMap;
+    std::multimap<uint64_t, int> _moduleID_TTreeHits_Map;
 
   public:
     hits ();
+    hits (TTree_hits<T>&);  // cast conversion TTree_hits -> hits
     ~hits () {}
 
+    operator TTree_hits<T> (); // cast conversion hits -> TTree_hits
     hits& operator = (const hits<T>&);
     hits& operator += (const hit<T>&);
     template <class Tf> friend bool operator == (const hits<Tf>&, const hits<Tf>&);
@@ -87,11 +94,12 @@ template <class T> class hits
     template <class Tf> friend std::ostream& operator << (std::ostream&, const hits<Tf>&);
 //    friend istream& operator >> (istream&, const particle&);
 
-    inline int& event_id () {return _event_id;}
+//    inline int& event_id () {return _event_id;}
 
     template <class Tf> friend int define_region (const hit<Tf>& source, const hit<Tf>&);
 
     void save_root (const std::string&);
+    inline void read_root (const std::string&);
 //    inline void read_root (const std::string& filename) {_TTreeHits.read(filename);}
     void save_csv (const std::string&);
     void read_csv (const std::string&);

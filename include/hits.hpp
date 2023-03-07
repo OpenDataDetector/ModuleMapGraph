@@ -66,7 +66,9 @@ template <class T> class hits
   private:
     int _size;
     int _event_id;
+    //TTree_hits<T>* _TTreeHits;
     std::multimap<uint64_t, hit<T>> _HitsMap;
+    std::multimap<uint64_t, int> _TTreeHitsMap;
 
   public:
     hits ();
@@ -90,6 +92,7 @@ template <class T> class hits
     template <class Tf> friend int define_region (const hit<Tf>& source, const hit<Tf>&);
 
     void save_root (const std::string&);
+//    inline void read_root (const std::string& filename) {_TTreeHits.read(filename);}
     void save_csv (const std::string&);
     void read_csv (const std::string&);
     void read_csv_once (const std::string&);

@@ -58,8 +58,9 @@ template <class T> class TTree_hits
 
   private:
     int _size;
+    int _position;
     // particles properties for std root files compatibility only
-    std::vector<int>* _hit_id;
+    std::vector<uint64_t>* _hit_id;
     std::vector<T> *_x, *_y, *_z;
 //    std::vector<T> *_vx, *_vy, *_vz;
 //    vector<T> *x_v, *y_v, *z_v;
@@ -83,6 +84,11 @@ template <class T> class TTree_hits
     ~TTree_hits ();
 
     operator hits<T> ();
+    void get (int);
+    inline const uint64_t& hit_id () const {return (*_hit_id)[_position];}
+    inline const T& x () const {return (*_x)[_position];}
+    inline const T& y () const {return (*_y)[_position];}
+    inline const T& z () const {return (*_z)[_position];}
 
     void branch (TTree*);
     void set_branch_address (TTree*);

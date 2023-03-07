@@ -169,8 +169,6 @@ void hits<T>::save_root (const std::string& filename)
 }
 
 
-
-
 //--------------------------------------------------
 template <class T>
 void hits<T>::save_csv (const std::string& filename)

@@ -18,7 +18,7 @@ template <class T>
 void TTree_hits<T>::allocate_memory ()
 //------------------------------------
 {
-    _hit_id = new std::vector<int>;
+    _hit_id = new std::vector<uint64_t>;
     _x = new std::vector<T>;
     _y = new std::vector<T>;
     _z = new std::vector<T>;
@@ -39,6 +39,7 @@ void TTree_hits<T>::allocate_memory ()
 //    barcode = new vector<long int>;
 //    subevent = new vector<int>;
 //    _particle_pdgId = new std::vector<int>;
+_position = 0;
 }
 
 
@@ -91,12 +92,36 @@ TTree_hits<T>::~TTree_hits ()
 }
 
 
+//--------------------------------
+template <class T>
+TTree_hits<T>::operator hits<T> ()
+//--------------------------------
+{
+  hits<T> hts;
+  for (int i=0; i<_hit_id->size(); i++)
+    hts += hit<T> ((*_hit_id)[i], (*_x)[i], (*_y)[i], (*_z)[i], (*_particle_id)[i], (*_module_ID)[i]);
+//    hts += hit<T> ((*_hit_id)[i], (*_x)[i], (*_y)[i], (*_z)[i], (*_vx)[i], (*_vy)[i], (*_vz)[i], (*_particle_id)[i], (*_module_ID)[i], (*_eta_particle)[i], (*_particle_pdgId)[i]);
+
+  return hts;
+}
+
+
+//-----------------------------
+template <class T>
+void TTree_hits<T>::get (int i)
+//-----------------------------
+{
+  assert (i>0 && i<_size);
+  _position = i-1;
+}
+
+
 //------------------------------------------
 template <class T>
 void TTree_hits<T>::branch (TTree* treeHits)
 //------------------------------------------
 {
-  treeHits -> Branch ("hit_id", "std::vector<int>", &_hit_id);
+  treeHits -> Branch ("hit_id", &_hit_id);
   treeHits -> Branch ("particle_id", "std::vector<long int>", &_particle_id);
 
   std::string vector_Tname = "vector<" + boost::typeindex::type_id<T>().pretty_name() + ">";
@@ -122,6 +147,8 @@ void TTree_hits<T>::set_branch_address (TTree* treeHits)
   treeHits -> SetBranchAddress ("ID", &_module_ID);
 //  treeHits -> SetBranchAddress ("eta_particle", &_eta_particle);
 //  treeHits -> SetBranchAddress ("particle_pdgId", &_particle_pdgId);
+//_size = _hit_id.size();
+//_position = 0;
 }
 
 
@@ -141,19 +168,6 @@ void TTree_hits<T>::push_back (hit<T>& ht)
 }
 
 
-//--------------------------------
-template <class T>
-TTree_hits<T>::operator hits<T> ()
-//--------------------------------
-{
-  hits<T> hts;
-  for (int i=0; i<_hit_id->size(); i++)
-    hts += hit<T> ((*_hit_id)[i], (*_x)[i], (*_y)[i], (*_z)[i], (*_particle_id)[i], (*_module_ID)[i]);
-//    hts += hit<T> ((*_hit_id)[i], (*_x)[i], (*_y)[i], (*_z)[i], (*_vx)[i], (*_vy)[i], (*_vz)[i], (*_particle_id)[i], (*_module_ID)[i], (*_eta_particle)[i], (*_particle_pdgId)[i]);
-
-  return hts;
-}
-
 /*
 //-----------------------------------------------------
 template <class T>
@@ -166,6 +180,7 @@ void TTree_hits<T>::create_hits_multimap (hits<T>& hts)
     }
 }
 */
+
 
 //----------------------------------------------------
 template <class T>

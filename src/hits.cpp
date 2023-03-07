@@ -38,7 +38,8 @@ hits<T>::hits (TTree_hits<T>& TTh)
       uint64_t module = TTh.module_ID();
       ht = hit<T> (TTh.hit_id(), TTh.x(), TTh.y(), TTh.z(), TTh.particle_ID(), TTh.module_ID());
       _HitsMap.insert (std::pair<uint64_t, hit<T>> (module, ht));
-      _moduleID_TTreeHits_Map.insert (std::pair<uint64_t, int> (module, i));
+      _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (module, i));
+      _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (TTh.particle_ID(), i));
     }
   _size = TTh.size();
 }
@@ -66,7 +67,8 @@ hits<T>& hits<T>::operator = (const hits<T>& ht)
   _size = ht._size;
 //  _event_id = ht._event_id;
   _HitsMap = ht._HitsMap;
-  _moduleID_TTreeHits_Map = ht._moduleID_TTreeHits_Map;
+  _moduleID_TTreeHits_map = ht._moduleID_TTreeHits_map;
+  _particleID_TTreeHits_map = ht._particleID_TTreeHits_map;
 
   return *this;
 }
@@ -80,7 +82,8 @@ hits<T>& hits<T>::operator += (const hit<T>& ht)
   _size++;
   _TTreeHits.push_back (ht);
   _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.module_ID(), ht));
-  _moduleID_TTreeHits_Map.insert (std::pair<uint64_t, int> (ht.module_ID(), _size++));
+  _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.module_ID(), _size));
+  _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.particle_ID(), _size));
 
   return *this;
 }
@@ -93,6 +96,7 @@ bool operator == (const hits<Tf>& ht1, const hits<Tf>& ht2)
 {
   bool test = (ht1._size == ht2._size);
 //  test *= (ht1._event_id == ht2._event_id);
+//  test *= (ht1._TTreeHits == ht2._TTreeHits);
 
   if (test)
     { std::_Rb_tree_const_iterator <std::pair <const uint64_t, hit<Tf> > > it_ht2 = ht2._HitsMap.begin();
@@ -214,7 +218,8 @@ void hits<T>::read_root (const std::string& filename)
 
   for (int i=0; i<_TTreeHits.size(); i++)
     { _TTreeHits.get (i);
-      _moduleID_TTreeHits_Map.insert (std::pair<uint64_t, int> (_TTreeHits.module_ID(), i));
+      _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (_TTreeHits.module_ID(), i));
+      _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (_TTreeHits.particle_id(), i));
     }
 }
 
@@ -263,7 +268,10 @@ void hits<T>::read_csv (const std::string& filename)
       eof = ht.read_csv (index, file);
       if (!eof)
         { _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.module_ID(), ht));
+          _TTreeHits.push_back (ht);
           _size++;
+          _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (_TTreeHits.module_ID(), _size));
+          _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (_TTreeHits.particle_ID(), _size));
         }
     }
 

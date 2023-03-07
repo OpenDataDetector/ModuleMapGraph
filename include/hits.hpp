@@ -73,7 +73,8 @@ template <class T> class hits
 //    int _event_id;
     TTree_hits<T> _TTreeHits;
     std::multimap<uint64_t, hit<T>> _HitsMap;
-    std::multimap<uint64_t, int> _moduleID_TTreeHits_Map;
+    std::multimap<uint64_t, int> _moduleID_TTreeHits_map;
+    std::multimap<uint64_t, int> _particleID_TTreeHits_map;
 
   public:
     hits ();

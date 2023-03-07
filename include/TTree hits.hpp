@@ -76,8 +76,10 @@ template <class T> class TTree_hits
 
   public:
     TTree_hits ();
-//    TTree_hits (hits<T>&);  // cast conversion to hits
     ~TTree_hits ();
+
+    template <class Tf> friend bool operator == (const TTree_hits<Tf>&, const TTree_hits<Tf>&);
+    template <class Tf> friend bool operator != (const TTree_hits<Tf>&, const TTree_hits<Tf>&);
 
     void get (int);
     inline int size () {return _size;}

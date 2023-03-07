@@ -94,6 +94,36 @@ TTree_hits<T>::~TTree_hits ()
 }
 
 
+//-----------------------------------------------------------------------
+template <class Tf>
+bool operator == (const TTree_hits<Tf>& TTh1, const TTree_hits<Tf>& TTh2)
+//-----------------------------------------------------------------------
+{
+  bool test = (TTh1._size >= 0);
+  test *= (TTh1._size == TTh2._size);
+
+  for (int i=0; i<TTh1._size && test; i++)
+    { test *= (TTh1._hit_id[i] == TTh2._hit_id[i]);
+      test *= (TTh1._x[i] == TTh2._x[i]);
+      test *= (TTh1._y[i] == TTh2._y[i]);
+      test *= (TTh1._z[i] == TTh2._z[i]);
+      test *= (TTh1._particle_id[i] == TTh2._particle_id[i]);
+      test *= (TTh1._module_ID[i] == TTh2._module_ID[i]);
+    }
+
+  return test;
+}
+
+
+//-----------------------------------------------------------------------
+template <class Tf>
+bool operator != (const TTree_hits<Tf>& TTh1, const TTree_hits<Tf>& TTh2)
+//-----------------------------------------------------------------------
+{
+  return !(TTh1==TTh2);
+}
+
+
 //-----------------------------
 template <class T>
 void TTree_hits<T>::get (int i)

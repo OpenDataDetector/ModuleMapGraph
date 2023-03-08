@@ -98,7 +98,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
       uint64_t module3 = ModuleTriplet->first[2];
 
       auto hits1 = TThits.moduleID_equal_range (module1);
-      auto hits2 = hit_pts.equal_range(module2);
+      auto hits2 = TThits.moduleID_equal_range (module2);
       auto hits3 = hit_pts.equal_range(module3);
 
       uint64_t nb_hits1 = std::distance(hits1.first, hits1.second);
@@ -109,21 +109,21 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
       if (loop_edges)
         { edges += loop_edges;
           //loop over central SP
-          for (std::_Rb_tree_iterator<std::pair<const uint64_t, hit<T> > > centralSP = hits2.first; centralSP != hits2.second; centralSP++)
-            { T x_centralSP = centralSP->second.x();
-              T y_centralSP = centralSP->second.y();
-              T z_centralSP = centralSP->second.z();
+          for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> centralSP = hits2.first; centralSP != hits2.second; centralSP++)
+            { TThits.get (centralSP->second);
+              hit<T> hit_centralSP = TThits.get_hit();
+              T x_centralSP = TThits.x();
+              T y_centralSP = TThits.y();
+              T z_centralSP = TThits.z();
 
       	      std::vector<struct m_Links> vector_top_links;
               std::vector<struct m_Links> vector_bottom_links;
 
               T phi_central = Phi (x_centralSP, y_centralSP);
-              T eta_central = Eta (centralSP->second);
+              T eta_central = Eta (hit_centralSP);
 
               if (_phi_slice && (phi_central > _phi_slice_cut2 || phi_central < _phi_slice_cut1)) continue;
      	        if (_eta_region && (eta_central > _eta_cut2 || eta_central < _eta_cut1)) continue;
-//              std::cout << _phi_slice << " " << _phi_slice_cut2 << " " << _phi_slice_cut1 << std::endl;
-//              std::cout << _eta_region << " " << _eta_cut2 << " " << _eta_cut1 << std::endl;
 
               // loop over bottom module
               for (std::_Rb_tree_iterator<std::pair<const long unsigned int, int>> bottomSP = hits1.first; bottomSP != hits1.second; bottomSP++)
@@ -132,7 +132,6 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
                   T x_bottomSP = TThits.x();
                   T y_bottomSP = TThits.y();
                   T z_bottomSP = TThits.z();
-//                  std::cout << x_bottomSP << " " << y_bottomSP << "  " << z_bottomSP << std::endl;
 		              T phi_bottom = Phi (x_bottomSP, y_bottomSP);
 		              T eta_bottom = Eta (hit_bottomSP);
 
@@ -145,13 +144,13 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
                   T dphi_bc = Dphi (x_bottomSP, y_bottomSP, x_centralSP, y_centralSP);
 		              if (dphi_bc < ModuleTriplet->second.modules12().dphi_min() || dphi_bc > ModuleTriplet->second.modules12().dphi_max()) continue;
 
-		              T z0_bc = Z0 (hit_bottomSP, centralSP->second);
+		              T z0_bc = Z0 (hit_bottomSP, hit_centralSP);
 		              if (z0_bc < ModuleTriplet->second.modules12().z0_min() || z0_bc > ModuleTriplet->second.modules12().z0_max()) continue;
 
-            		  T deta_bc = Eta (hit_bottomSP) - Eta (centralSP->second);
+            		  T deta_bc = Eta (hit_bottomSP) - Eta (hit_centralSP);
             		  if (deta_bc < ModuleTriplet->second.modules12().deta_min() || deta_bc > ModuleTriplet->second.modules12().deta_max()) continue;
 
-            		  T phi_slope_bc = phi_slope (hit_bottomSP, centralSP->second);
+            		  T phi_slope_bc = phi_slope (hit_bottomSP, hit_centralSP);
             		  if (phi_slope_bc < ModuleTriplet->second.modules12().phi_slope_min() || phi_slope_bc > ModuleTriplet->second.modules12().phi_slope_max()) continue;
 
                   // a reecrire avec des objets
@@ -187,13 +186,13 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 		              T dphi_ct = Dphi (x_centralSP, y_centralSP, x_topSP, y_topSP);
             		  if (dphi_ct < ModuleTriplet->second.modules23().dphi_min() || dphi_ct > ModuleTriplet->second.modules23().dphi_max()) continue;
 
-            		  T z0_ct = Z0 (centralSP->second, topSP->second);
+            		  T z0_ct = Z0 (hit_centralSP, topSP->second);
 		              if (z0_ct < ModuleTriplet->second.modules23().z0_min() || z0_ct > ModuleTriplet->second.modules23().z0_max()) continue;
 
-            		  T deta_ct = Eta (centralSP->second) - Eta(topSP->second);
+            		  T deta_ct = Eta (hit_centralSP) - Eta(topSP->second);
 		              if (deta_ct < ModuleTriplet->second.modules23().deta_min() || deta_ct > ModuleTriplet->second.modules23().deta_max()) continue;
 
-	            	  T phi_slope_ct = phi_slope (centralSP->second, topSP->second);
+	            	  T phi_slope_ct = phi_slope (hit_centralSP, topSP->second);
             		  if (phi_slope_ct < ModuleTriplet->second.modules23().phi_slope_min() || phi_slope_ct > ModuleTriplet->second.modules23().phi_slope_max()) continue;
 
                   // a modifier avec des objets
@@ -218,10 +217,10 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 	            for (m_Links b_hits: vector_bottom_links)
 		            { //loop over list of top hits
 		              for (m_Links t_hits: vector_top_links)
-		                { T diff_dydx = Diff_dydx (b_hits.hitInfo, centralSP->second, t_hits.hitInfo);
+		                { T diff_dydx = Diff_dydx (b_hits.hitInfo, hit_centralSP, t_hits.hitInfo);
             		      if (diff_dydx < ModuleTriplet->second.diff_dydx_min()  ||  diff_dydx > ModuleTriplet->second.diff_dydx_max()) continue;
 
-  		                T diff_dzdr = Diff_dzdr (b_hits.hitInfo, centralSP->second, t_hits.hitInfo);
+  		                T diff_dzdr = Diff_dzdr (b_hits.hitInfo, hit_centralSP, t_hits.hitInfo);
             		      if ((diff_dzdr < ModuleTriplet->second.diff_dzdr_min()) || (diff_dzdr > ModuleTriplet->second.diff_dzdr_max())) continue;
 // nloops++;
 
@@ -240,12 +239,12 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
             		      //So I had to map the node vertex id to the hit id
 
             		      vertex_type<T> v2;
-                      HitGraphContainer hit2_in_graph = hit_to_node.find (centralSP->second.hit_id());
+                      HitGraphContainer hit2_in_graph = hit_to_node.find (hit_centralSP.hit_id());
 
 		                  if (hit2_in_graph == hit_to_node.end())
-                  			{ v2 = G.add_node (centralSP->second);
-			                    G_true.add_node (centralSP->second);
-                  			  hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (centralSP->second.hit_id(), v2));
+                  			{ v2 = G.add_node (hit_centralSP);
+			                    G_true.add_node (hit_centralSP);
+                  			  hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (hit_centralSP.hit_id(), v2));
       			            }
             		      else
                         v2 = hit2_in_graph->second;
@@ -264,7 +263,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
                       // Graph creation: edge
                       //---------------------
                       // create an edge if it does not already exist
-                      T dr_ct = dR (centralSP->second, t_hits.hitInfo);
+                      T dr_ct = dR (hit_centralSP, t_hits.hitInfo);
                       T dz_ct = t_hits.hitInfo.z() - z_centralSP;
 
                       //HERE MODIF
@@ -322,7 +321,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
                       // Graph creation: edge
                       //---------------------
                       // create an edge if it does not already exist
-                      T dr_bc = dR (b_hits.hitInfo, centralSP->second);
+                      T dr_bc = dR (b_hits.hitInfo, hit_centralSP);
                       T dz_bc = z_centralSP - b_hits.hitInfo.z();
 
                       // HERE MODIF

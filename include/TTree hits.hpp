@@ -78,8 +78,10 @@ template <class T> class TTree_hits
 
   public:
     TTree_hits ();
+    TTree_hits (const TTree_hits<T>&); // copy constructor
     ~TTree_hits ();
 
+    TTree_hits<T>& operator = (const TTree_hits<T>&);
     template <class Tf> friend bool operator == (const TTree_hits<Tf>&, const TTree_hits<Tf>&);
     template <class Tf> friend bool operator != (const TTree_hits<Tf>&, const TTree_hits<Tf>&);
 

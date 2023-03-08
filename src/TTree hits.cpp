@@ -39,8 +39,8 @@ void TTree_hits<T>::allocate_memory ()
 //    barcode = new vector<long int>;
 //    subevent = new vector<int>;
 //    _particle_pdgId = new std::vector<int>;
-  _size = -1;
-  _position = 0;
+  _size = 0;
+  _position = -1;
 }
 
 
@@ -51,6 +51,16 @@ TTree_hits<T>::TTree_hits ()
 {
   allocate_memory();
 }
+
+
+//--------------------------------------------------
+template <class T>
+TTree_hits<T>::TTree_hits (const TTree_hits<T>& TTh)
+//--------------------------------------------------
+{
+  *this = TTh;
+}
+
 
 /*
 //--------------------------------------
@@ -93,6 +103,29 @@ TTree_hits<T>::~TTree_hits ()
 //    delete _particle_pdgId;
 }
 
+
+//-----------------------------------------------------------------
+template <class T>
+TTree_hits<T>& TTree_hits<T>::operator = (const TTree_hits<T>& TTh)
+//-----------------------------------------------------------------
+{
+  assert (!_size || _size == TTh._size);
+  assert (TTh._size);
+  if (!_size) allocate_memory();
+  _size = TTh._size;
+  _position = TTh._position;
+  for (int i=0; i<_size; i++)
+    { (*_hit_id).push_back ((*TTh._hit_id)[i]);
+      (*_x).push_back ((*TTh._x)[i]);
+      (*_y).push_back ((*TTh._y)[i]);
+      (*_z).push_back ((*TTh._z)[i]);
+      (*_particle_ID).push_back ((*TTh._particle_ID)[i]);
+      (*_module_ID).push_back ((*TTh._module_ID)[i]);
+    }
+  _moduleID_TTreeHits_map = TTh._moduleID_TTreeHits_map;
+
+  return *this;
+}
 
 //-----------------------------------------------------------------------
 template <class Tf>
@@ -190,6 +223,8 @@ void TTree_hits<T>::push_back (hit<T>& ht)
   (*_z).push_back (ht.z());
   (*_particle_ID).push_back (ht.particle_id());
   (*_module_ID).push_back (ht.module_ID());
+
+  _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.module_ID(), _size));
   _size++;
 //  (*_eta_particle).push_back (ht.eta_particle());
 //  (*_particle_pdgId).push_back (ht.particle_pdgId());

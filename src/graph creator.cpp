@@ -55,11 +55,12 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
   hits<T> hit_pts;  // define in class data ?
   TTree_hits<T> TThits;
   std::filesystem::path hits_path = hits_filename;
-  if (hits_path.extension () == ".csv") hit_pts.read_csv (hits_filename);
-  else if (hits_path.extension () == ".root")
-    { TThits.read (hits_filename);
-      hit_pts = TThits;
+  if (hits_path.extension () == ".csv")
+    { hit_pts.read_csv (hits_filename);
+      TThits = hit_pts;
     }
+  else if (hits_path.extension () == ".root")
+    TThits.read (hits_filename);
   else throw std::invalid_argument ("unknow extension for hit file" + hits_filename);
 
   // load event particles
@@ -99,7 +100,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
       auto hits1 = TThits.moduleID_equal_range (module1);
       auto hits2 = TThits.moduleID_equal_range (module2);
-      auto hits3 = hit_pts.equal_range(module3);
+      auto hits3 = TThits.moduleID_equal_range (module3);
 
       uint64_t nb_hits1 = std::distance(hits1.first, hits1.second);
       uint64_t nb_hits2 = std::distance(hits2.first, hits2.second);
@@ -126,7 +127,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
      	        if (_eta_region && (eta_central > _eta_cut2 || eta_central < _eta_cut1)) continue;
 
               // loop over bottom module
-              for (std::_Rb_tree_iterator<std::pair<const long unsigned int, int>> bottomSP = hits1.first; bottomSP != hits1.second; bottomSP++)
+              for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> bottomSP = hits1.first; bottomSP != hits1.second; bottomSP++)
                 { TThits.get (bottomSP->second);
                   hit<T> hit_bottomSP = TThits.get_hit();
                   T x_bottomSP = TThits.x();
@@ -171,13 +172,15 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
             		  vector_bottom_links.push_back(bottom_link);
                 }
 
-              for (std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<T> > > topSP = hits3.first; topSP != hits3.second; topSP++)
-                { T x_topSP = topSP->second.x();
-        		      T y_topSP = topSP->second.y();
-		              T z_topSP = topSP->second.z();
+              for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> topSP = hits3.first; topSP != hits3.second; topSP++)
+                { TThits.get (topSP->second);
+                  hit<T> hit_topSP = TThits.get_hit();
+                  T x_topSP = TThits.x();
+        		      T y_topSP = TThits.y();
+		              T z_topSP = TThits.z();
 
                   T phi_top = Phi (x_topSP, y_topSP);
-          		    T eta_top = Eta (topSP->second);
+          		    T eta_top = Eta (hit_topSP);
 
 		              if (_phi_slice && (phi_top > _phi_slice_cut2 || phi_top < _phi_slice_cut1)) continue;
 		              if (_eta_region && (eta_top > _eta_cut2 || eta_top < _eta_cut1)) continue;
@@ -186,13 +189,13 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 		              T dphi_ct = Dphi (x_centralSP, y_centralSP, x_topSP, y_topSP);
             		  if (dphi_ct < ModuleTriplet->second.modules23().dphi_min() || dphi_ct > ModuleTriplet->second.modules23().dphi_max()) continue;
 
-            		  T z0_ct = Z0 (hit_centralSP, topSP->second);
+            		  T z0_ct = Z0 (hit_centralSP, hit_topSP);
 		              if (z0_ct < ModuleTriplet->second.modules23().z0_min() || z0_ct > ModuleTriplet->second.modules23().z0_max()) continue;
 
-            		  T deta_ct = Eta (hit_centralSP) - Eta(topSP->second);
+            		  T deta_ct = Eta (hit_centralSP) - Eta(hit_topSP);
 		              if (deta_ct < ModuleTriplet->second.modules23().deta_min() || deta_ct > ModuleTriplet->second.modules23().deta_max()) continue;
 
-	            	  T phi_slope_ct = phi_slope (hit_centralSP, topSP->second);
+	            	  T phi_slope_ct = phi_slope (hit_centralSP, hit_topSP);
             		  if (phi_slope_ct < ModuleTriplet->second.modules23().phi_slope_min() || phi_slope_ct > ModuleTriplet->second.modules23().phi_slope_max()) continue;
 
                   // a modifier avec des objets
@@ -201,7 +204,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 //            		  top_link.x = x_topSP;
 //            		  top_link.y = y_topSP;
 //            		  top_link.z = z_topSP;
-		              top_link.hitInfo = topSP->second;
+		              top_link.hitInfo = hit_topSP;
             		  top_link.dphi = dphi_ct;
 		              top_link.deta = deta_ct;
 		              //top_link.dx = x_topSP - x_centralSP;

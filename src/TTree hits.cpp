@@ -28,7 +28,7 @@ void TTree_hits<T>::allocate_memory ()
 //    x_v = new vector<T>;
 //    y_v = new vector<T>;
 //    z_v = new vector<T>;
-    _particle_id = new std::vector <long int>;
+    _particle_ID = new std::vector <long int>;
     _module_ID = new std::vector <uint64_t>;
 //    pt_particle = new vector<T>;
 //    _eta_particle = new std::vector<T>;
@@ -80,7 +80,7 @@ TTree_hits<T>::~TTree_hits ()
 //    delete x_v;
 //    delete y_v;
 //    delete z_v;
-    delete _particle_id;
+    delete _particle_ID;
     delete _module_ID;
 //    delete pt_particle;
 //    delete _eta_particle;
@@ -107,7 +107,7 @@ bool operator == (const TTree_hits<Tf>& TTh1, const TTree_hits<Tf>& TTh2)
       test *= (TTh1._x[i] == TTh2._x[i]);
       test *= (TTh1._y[i] == TTh2._y[i]);
       test *= (TTh1._z[i] == TTh2._z[i]);
-      test *= (TTh1._particle_id[i] == TTh2._particle_id[i]);
+      test *= (TTh1._particle_ID[i] == TTh2._particle_ID[i]);
       test *= (TTh1._module_ID[i] == TTh2._module_ID[i]);
     }
 
@@ -140,7 +140,7 @@ void TTree_hits<T>::branch (TTree* treeHits)
 //------------------------------------------
 {
   treeHits -> Branch ("hit_id", &_hit_id);
-  treeHits -> Branch ("particle_id", "std::vector<long int>", &_particle_id);
+  treeHits -> Branch ("particle_ID", "std::vector<long int>", &_particle_ID);
 
   std::string vector_Tname = "vector<" + boost::typeindex::type_id<T>().pretty_name() + ">";
   treeHits -> Branch ("x", vector_Tname.c_str(), &_x);
@@ -161,7 +161,7 @@ void TTree_hits<T>::set_branch_address (TTree* treeHits)
   treeHits -> SetBranchAddress ("x", &_x);
   treeHits -> SetBranchAddress ("y", &_y);
   treeHits -> SetBranchAddress ("z", &_z);
-  treeHits -> SetBranchAddress ("particle_id", (&_particle_id));
+  treeHits -> SetBranchAddress ("particle_ID", (&_particle_ID));
   treeHits -> SetBranchAddress ("ID", &_module_ID);
 //  treeHits -> SetBranchAddress ("eta_particle", &_eta_particle);
 //  treeHits -> SetBranchAddress ("particle_pdgId", &_particle_pdgId);
@@ -179,7 +179,7 @@ void TTree_hits<T>::push_back (hit<T>& ht)
   (*_x).push_back (ht.x());
   (*_y).push_back (ht.y());
   (*_z).push_back (ht.z());
-  (*_particle_id).push_back (ht.particle_id());
+  (*_particle_ID).push_back (ht.particle_id());
   (*_module_ID).push_back (ht.module_ID());
   _size++;
 //  (*_eta_particle).push_back (ht.eta_particle());

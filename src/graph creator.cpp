@@ -97,17 +97,14 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
       uint64_t module2 = ModuleTriplet->first[1];
       uint64_t module3 = ModuleTriplet->first[2];
 
-      auto ht1 = TThits.moduleID_equal_range (module1);
-      auto hits1 = hit_pts.equal_range(module1);
+      auto hits1 = TThits.moduleID_equal_range (module1);
       auto hits2 = hit_pts.equal_range(module2);
       auto hits3 = hit_pts.equal_range(module3);
 
-      uint64_t nb_ht1 = std::distance(ht1.first, ht1.second);
       uint64_t nb_hits1 = std::distance(hits1.first, hits1.second);
       uint64_t nb_hits2 = std::distance(hits2.first, hits2.second);
       uint64_t nb_hits3 = std::distance(hits3.first, hits3.second);
       uint64_t loop_edges = nb_hits1 * nb_hits2 + nb_hits2 * nb_hits3;
-      assert (nb_ht1 == nb_hits1);
 
       if (loop_edges)
         { edges += loop_edges;
@@ -129,11 +126,9 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 //              std::cout << _eta_region << " " << _eta_cut2 << " " << _eta_cut1 << std::endl;
 
               // loop over bottom module
-              std::_Rb_tree_iterator<std::pair<const uint64_t, int>> bottomSP_TT = ht1.first;
-              for (std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<T> > > bottomSP = hits1.first; bottomSP != hits1.second; bottomSP++)
-                { TThits.get (bottomSP_TT->second);
+              for (std::_Rb_tree_iterator<std::pair<const long unsigned int, int>> bottomSP = hits1.first; bottomSP != hits1.second; bottomSP++)
+                { TThits.get (bottomSP->second);
                   hit<T> hit_bottomSP = TThits.get_hit();
-                  bottomSP_TT++;
                   T x_bottomSP = TThits.x();
                   T y_bottomSP = TThits.y();
                   T z_bottomSP = TThits.z();
@@ -165,7 +160,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 //		              bottom_link.x = x_bottomSP;
 //            		  bottom_link.y = y_bottomSP;
 //		              bottom_link.z = z_bottomSP;
-		              bottom_link.hitInfo = bottomSP->second;
+		              bottom_link.hitInfo = hit_bottomSP;
 		              bottom_link.dphi = dphi_bc;
 		              bottom_link.deta = deta_bc;
 		              //		  bottom_link.z0 = z0_bc;

@@ -134,6 +134,15 @@ void TTree_hits<T>::get (int i)
 }
 
 
+//------------------------------
+template <class T>
+hit<T> TTree_hits<T>::get_hit ()
+//------------------------------
+{
+  return hit<T> ((*_hit_id)[_position], (*_x)[_position], (*_y)[_position], (*_z)[_position], (*_particle_ID)[_position], (*_module_ID)[_position]);
+}
+
+
 //------------------------------------------
 template <class T>
 void TTree_hits<T>::branch (TTree* treeHits)

@@ -53,11 +53,11 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
   // load event hits
   hits<T> hit_pts;  // define in class data ?
+  TTree_hits<T> TThits;
   std::filesystem::path hits_path = hits_filename;
   if (hits_path.extension () == ".csv") hit_pts.read_csv (hits_filename);
   else if (hits_path.extension () == ".root")
-    { TTree_hits<T> TThits;
-      TThits.read (hits_filename);
+    { TThits.read (hits_filename);
       hit_pts = TThits;
     }
   else throw std::invalid_argument ("unknow extension for hit file" + hits_filename);
@@ -97,14 +97,17 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
       uint64_t module2 = ModuleTriplet->first[1];
       uint64_t module3 = ModuleTriplet->first[2];
 
+      auto ht1 = TThits.moduleID_equal_range (module1);
       auto hits1 = hit_pts.equal_range(module1);
       auto hits2 = hit_pts.equal_range(module2);
       auto hits3 = hit_pts.equal_range(module3);
 
+      uint64_t nb_ht1 = std::distance(ht1.first, ht1.second);
       uint64_t nb_hits1 = std::distance(hits1.first, hits1.second);
       uint64_t nb_hits2 = std::distance(hits2.first, hits2.second);
       uint64_t nb_hits3 = std::distance(hits3.first, hits3.second);
       uint64_t loop_edges = nb_hits1 * nb_hits2 + nb_hits2 * nb_hits3;
+      assert (nb_ht1 == nb_hits1);
 
       if (loop_edges)
         { edges += loop_edges;
@@ -126,10 +129,14 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 //              std::cout << _eta_region << " " << _eta_cut2 << " " << _eta_cut1 << std::endl;
 
               // loop over bottom module
+              std::_Rb_tree_iterator<std::pair<const uint64_t, int>> bottomSP_TT = ht1.first;
               for (std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<T> > > bottomSP = hits1.first; bottomSP != hits1.second; bottomSP++)
-                { T x_bottomSP = bottomSP->second.x();
-                  T y_bottomSP = bottomSP->second.y();
-                  T z_bottomSP = bottomSP->second.z();
+                { TThits.get (bottomSP_TT->second);
+                  hit<T> hit_bottomSP = TThits.get_hit();
+                  bottomSP_TT++;
+                  T x_bottomSP = TThits.x();
+                  T y_bottomSP = TThits.y();
+                  T z_bottomSP = TThits.z();
 //                  std::cout << x_bottomSP << " " << y_bottomSP << "  " << z_bottomSP << std::endl;
 		              T phi_bottom = Phi (x_bottomSP, y_bottomSP);
 		              T eta_bottom = Eta (bottomSP->second);

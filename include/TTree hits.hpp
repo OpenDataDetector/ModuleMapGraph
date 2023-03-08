@@ -84,6 +84,7 @@ template <class T> class TTree_hits
     template <class Tf> friend bool operator != (const TTree_hits<Tf>&, const TTree_hits<Tf>&);
 
     void get (int);
+    hit<T> get_hit ();
     inline int size () {return _size;}
     inline const uint64_t& hit_id () const {return (*_hit_id)[_position];}
     inline const T& x () const {return (*_x)[_position];}

@@ -58,6 +58,7 @@ template <class T>
 TTree_hits<T>::TTree_hits (const TTree_hits<T>& TTh)
 //--------------------------------------------------
 {
+  _size = 0;
   *this = TTh;
 }
 
@@ -113,9 +114,11 @@ TTree_hits<T>& TTree_hits<T>::operator = (const TTree_hits<T>& TTh)
 {
   assert (!_size || _size == TTh._size);
   assert (TTh._size);
+
   if (!_size) allocate_memory();
   _size = TTh._size;
   _position = TTh._position;
+
   for (int i=0; i<_size; i++)
     { (*_hit_id).push_back ((*TTh._hit_id)[i]);
       (*_x).push_back ((*TTh._x)[i]);

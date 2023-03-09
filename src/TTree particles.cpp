@@ -55,10 +55,10 @@ TTree_particles<T>::TTree_particles ()
 }
 
 
-//------------------------------------------------------------
+//---------------------------------------------------------------
 template <class T>
-TTree_particles<T>::TTree_particles (const TTree_particles& p)
-//------------------------------------------------------------
+TTree_particles<T>::TTree_particles (const TTree_particles<T>& p)
+//---------------------------------------------------------------
 {
   allocate_memory ();
   _size = p._size;
@@ -98,7 +98,7 @@ TTree_particles<T>::TTree_particles (particles<T>& p)
   for (std::_Rb_tree_iterator <std::pair <const uint64_t, particle<T> > > it=p.begin(); it!=p.end(); ++it)
     push_back (it->second);
 
-      // converts multinap of particles into standard type
+  _size = p.size();
 }
 
 
@@ -140,7 +140,7 @@ TTree_particles<T>::operator particles<T> ()
   particles<T> p;
   for (int i=0; i<_particle_ID->size(); i++)
     p += particle<T> ((*_event_id)[i], (*_particle_ID)[i], (*_subevent)[i], (*_barcode)[i], (*_N_SP)[i], (*_pdgID)[i], (*_eta)[i], (*_pT)[i], (*_v_x)[i], (*_v_y)[i], (*_v_z)[i], (*_cut_z0)[i], (*_cut_dphi)[i], (*_cut_phiSlope)[i], (*_cut_deta)[i], (*_cut_diff_dzdr)[i], (*_cut_diff_dxdy)[i]);
-  _size++;
+
 //    p += particle<T> ((*_event_id)[i], (*_particle_ID)[i], (*_subevent)[i], (*_barcode)[i], (*_N_SP)[i], (*_pdgID)[i], (*_eta)[i], (*phi)[i], (*_pT)[i], (*_v_x)[i], (*_v_y)[i], (*_v_z)[i], (*_cut_z0)[i], (*_cut_dphi)[i], (*_cut_phiSlope)[i], (*_cut_deta)[i]);//, (*_cut_diff_dzdr)[i], (*_cut_diff_dxdy)[i]);
 
   return p;
@@ -152,6 +152,9 @@ template <class T>
 TTree_particles<T>& TTree_particles<T>::operator = (const TTree_particles<T>& p)
 //------------------------------------------------------------------------------
 {
+  assert (!_size || _size == p._size);
+  assert (p._size);
+
   if (!(*_event_id).size()) allocate_memory ();
   _size = p._size;
   _position = p._position;
@@ -188,7 +191,8 @@ template <class Tf>
 bool operator == (const TTree_particles<Tf>& p1, const TTree_particles<Tf>& p2)
 //-----------------------------------------------------------------------------
 {
-  bool test = (p1._size == p2._size);
+  bool test = (p1._size >= 0);
+  test *= (p1._size == p2._size);
 
   if (test) test *= (*p1._event_id == *p2._event_id);
   if (test) test *= ((*p1._particle_ID) == (*p2._particle_ID));
@@ -375,7 +379,11 @@ void TTree_particles<T>::read (const std::string& filename)
   treeEventParticles -> GetEntry(0);
 
   RootFile -> Close ();
-//  create_multimap ();
+
+  _size = (*_particle_ID).size();
+
+//  for (int i=0; i<_size; i++)
+//    _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> ((*_module_ID)[i], i));
 // get   _event_id from filename
 }
 

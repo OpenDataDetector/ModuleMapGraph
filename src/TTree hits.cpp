@@ -28,7 +28,7 @@ void TTree_hits<T>::allocate_memory ()
 //    x_v = new vector<T>;
 //    y_v = new vector<T>;
 //    z_v = new vector<T>;
-    _particle_ID = new std::vector <long int>;
+    _particle_ID = new std::vector <uint64_t>;
     _module_ID = new std::vector <uint64_t>;
 //    pt_particle = new vector<T>;
 //    _eta_particle = new std::vector<T>;
@@ -80,6 +80,8 @@ template <class T>
 TTree_hits<T>::~TTree_hits ()
 //---------------------------
 {
+    _size = 0;
+    _position = -1;
     delete _hit_id;
     delete _x;
     delete _y;
@@ -182,13 +184,14 @@ void TTree_hits<T>::branch (TTree* treeHits)
 //------------------------------------------
 {
   treeHits -> Branch ("hit_id", &_hit_id);
-  treeHits -> Branch ("particle_ID", "std::vector<long int>", &_particle_ID);
+  treeHits -> Branch ("particle_ID", &_particle_ID);
 
-  std::string vector_Tname = "vector<" + boost::typeindex::type_id<T>().pretty_name() + ">";
-  treeHits -> Branch ("x", vector_Tname.c_str(), &_x);
-  treeHits -> Branch ("y", vector_Tname.c_str(), &_y);
-  treeHits -> Branch ("z", vector_Tname.c_str(), &_z);
-  treeHits -> Branch ("ID", "std::vector<uint64_t>", &_module_ID);
+//  std::string vector_Tname = "vector<" + boost::typeindex::type_id<T>().pretty_name() + ">";
+//  treeHits -> Branch ("x", vector_Tname.c_str(), &_x);
+  treeHits -> Branch ("x", &_x);
+  treeHits -> Branch ("y", &_y);
+  treeHits -> Branch ("z", &_z);
+  treeHits -> Branch ("ID", &_module_ID);
 //  treeHits -> Branch ("eta_module", &_eta_particle);
 //  treeHits -> Branch ("particle_pdgId", &_particle_pdgId);
 }

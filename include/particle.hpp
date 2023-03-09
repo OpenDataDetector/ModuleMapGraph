@@ -1,3 +1,12 @@
+/***************************************************************
+ * Tracking project library - L2IT
+ * Trace reconstruction in LHC
+ * copyright © 2022,2023 ROUGIER Charline
+ * copyright © 2022,2023 COLLARD Christophe
+ * copyright © 2022,2023 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ ***************************************************************/
+
 /*! \class particle
     \brief particle library \n
 
@@ -10,7 +19,7 @@
 
     Particle data  \n
     \param event_id event id (extrated from filename)
-    \param particle_id unique tag to recognize a particle (combination of subevent and barcode)
+    \param particle_ID unique tag to recognize a particle (combination of subevent and barcode)
 
     \authors copyright \htmlonly &#169; \endhtmlonly 2022 Christophe COLLARD \n
              copyright \htmlonly &#169; \endhtmlonly 2022 Charline Rougier \n
@@ -58,7 +67,7 @@ template <class T> class particle
 {
   private:
     int _event_id;
-    int long _particle_id;
+    int long _particle_ID;
     int _subevent; //PU or HS
     int _barcode;
 //    T _p_x, _p_y, _p_z;
@@ -94,7 +103,7 @@ template <class T> class particle
 //    friend istream& operator >> (istream&, const particle&);
 
     inline const int& event_id () const {return _event_id;}
-    inline const int long& particle_id () const {return _particle_id;}
+    inline uint64_t particle_ID () const {return _particle_ID;}
     inline int& subevent () {return _subevent;}
     inline int& barcode () {return _barcode;}
 //    inline T& p_x () {return _p_x;}
@@ -121,7 +130,7 @@ template <class T> class particle
     bool read_csv (const std::map<std::string,int>&, std::ifstream&);
 
 //    struct_ModuleTriplet_particlesInfo(): event_id{},
-//    particle_id{}, subevent{},
+//    particle_ID{}, subevent{},
 //    barcode{},
 //    N_SP{}, pdgID{},
 //    eta{}, phi{}, 

@@ -1,3 +1,12 @@
+/***************************************************************
+ * Tracking project library - L2IT
+ * Trace reconstruction in LHC
+ * copyright © 2022,2023 ROUGIER Charline
+ * copyright © 2022,2023 COLLARD Christophe
+ * copyright © 2022,2023 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ ***************************************************************/
+
 #ifndef __particles_hpp
 #include "particles.hpp"
 #endif
@@ -42,7 +51,7 @@ particles<T>& particles<T>::operator += (const particle<T>& p)
 //------------------------------------------------------------
 {
   _size++;
-  _ParticlesMap.insert (std::pair<int long, particle<T>> (p.particle_id(), p));
+  _ParticlesMap.insert (std::pair<int long, particle<T>> (p.particle_ID(), p));
 
   return *this;
 }
@@ -163,14 +172,16 @@ void particles<T>::read_csv (const std::string& filename)
   for (bool eof = false; !eof;)
     { particle<T> p;
       eof = p.read_csv (index, file);
+exit(0);
       // p.event_id() = ;
       if (!eof)
-        { _ParticlesMap.insert (std::pair<int long, particle<T>> (p.particle_id(), p));
+        { _ParticlesMap.insert (std::pair<int long, particle<T>> (p.particle_ID(), p));
           _size++;
         }
     }
 
   file.close();
+  exit(0);
 }
 
 /*!
@@ -209,7 +220,7 @@ void particles<T>::read_csv_once (std::string filename)
 
   for (;getline (sstream, content);)
     { particle<T> p (index, content);
-      _ParticlesMap.insert (std::pair<int long, particle<T>> (p.particle_id(), p));
+      _ParticlesMap.insert (std::pair<int long, particle<T>> (p.particle_ID(), p));
       _size++;
     }
 }

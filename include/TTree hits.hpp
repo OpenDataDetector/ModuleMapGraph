@@ -61,7 +61,7 @@ template <class T> class TTree_hits
     std::vector<T> *_x, *_y, *_z;
 //    std::vector<T> *_vx, *_vy, *_vz;
 //    vector<T> *x_v, *y_v, *z_v;
-    std::vector<int long>* _particle_ID;
+    std::vector<uint64_t>* _particle_ID;
     std::vector<uint64_t>* _module_ID;
 //    vector<T>* pt_particle;
 //    std::vector<T>* _eta_particle;
@@ -92,7 +92,7 @@ template <class T> class TTree_hits
     inline const T& x () const {return (*_x)[_position];}
     inline const T& y () const {return (*_y)[_position];}
     inline const T& z () const {return (*_z)[_position];}
-    inline const long int& particle_ID () {return (*_particle_ID)[_position];}
+    inline const uint64_t& particle_ID () {return (*_particle_ID)[_position];}
     inline const uint64_t& module_ID () {return (*_module_ID)[_position];}
 
     inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> moduleID_equal_range (const uint64_t& module) {return _moduleID_TTreeHits_map.equal_range(module);}

@@ -1,3 +1,12 @@
+/***************************************************************
+ * Tracking project library - L2IT
+ * Trace reconstruction in LHC
+ * copyright © 2022,2023 ROUGIER Charline
+ * copyright © 2022,2023 COLLARD Christophe
+ * copyright © 2022,2023 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ ***************************************************************/
+
 #ifndef __TTree_particles_cpp
 #define __TTree_particles_cpp
 
@@ -12,7 +21,7 @@ void TTree_particles<T>::allocate_memory ()
 //-----------------------------------------
 {
   _event_id = new std::vector<int>;
-  particle_id = new std::vector<int long>;
+  particle_id = new std::vector<uint64_t>;
   subevent = new std::vector<int>; //PU or HS
   barcode = new std::vector<int>;
   N_SP = new std::vector<int>; //on different modules, e.g split SPs = 1
@@ -31,6 +40,9 @@ void TTree_particles<T>::allocate_memory ()
 
   cut_diff_dzdr = new std::vector<double>;
   cut_diff_dxdy = new std::vector<double>;
+
+  _size = 0;
+  _position = -1;
 }
 
 
@@ -49,6 +61,9 @@ TTree_particles<T>::TTree_particles (const TTree_particles& p)
 //------------------------------------------------------------
 {
   allocate_memory ();
+  _size = p._size;
+  _position = p._position;
+
   *_event_id = *p._event_id;
   *particle_id = *p.particle_id;
   *subevent = *p.subevent;
@@ -69,6 +84,8 @@ TTree_particles<T>::TTree_particles (const TTree_particles& p)
 
   *cut_diff_dzdr = *p.cut_diff_dzdr;
   *cut_diff_dxdy = *p.cut_diff_dxdy;
+
+  _particleID_TTreeParticles_map = p._particleID_TTreeParticles_map;
 }
 
 
@@ -80,6 +97,7 @@ TTree_particles<T>::TTree_particles (particles<T>& p)
   allocate_memory();
   for (std::_Rb_tree_iterator <std::pair <const uint64_t, particle<T> > > it=p.begin(); it!=p.end(); ++it)
     push_back (it->second);
+
       // converts multinap of particles into standard type
 }
 
@@ -89,6 +107,8 @@ template <class T>
 TTree_particles<T>::~TTree_particles ()
 //-------------------------------------
 {
+  _size = 0;
+  _position = -1;
   delete _event_id;
   delete particle_id;
   delete subevent;
@@ -120,6 +140,7 @@ TTree_particles<T>::operator particles<T> ()
   particles<T> p;
   for (int i=0; i<particle_id->size(); i++)
     p += particle<T> ((*_event_id)[i], (*particle_id)[i], (*subevent)[i], (*barcode)[i], (*N_SP)[i], (*pdgID)[i], (*eta)[i], (*pT)[i], (*v_x)[i], (*v_y)[i], (*v_z)[i], (*cut_z0)[i], (*cut_dphi)[i], (*cut_phiSlope)[i], (*cut_deta)[i], (*cut_diff_dzdr)[i], (*cut_diff_dxdy)[i]);
+  _size++;
 //    p += particle<T> ((*_event_id)[i], (*particle_id)[i], (*subevent)[i], (*barcode)[i], (*N_SP)[i], (*pdgID)[i], (*eta)[i], (*phi)[i], (*pT)[i], (*v_x)[i], (*v_y)[i], (*v_z)[i], (*cut_z0)[i], (*cut_dphi)[i], (*cut_phiSlope)[i], (*cut_deta)[i]);//, (*cut_diff_dzdr)[i], (*cut_diff_dxdy)[i]);
 
   return p;
@@ -132,6 +153,9 @@ TTree_particles<T>& TTree_particles<T>::operator = (const TTree_particles<T>& p)
 //------------------------------------------------------------------------------
 {
   if (!(*_event_id).size()) allocate_memory ();
+  _size = p._size;
+  _position = p._position;
+
   *_event_id = *p._event_id;
   *particle_id = *p.particle_id;
   *subevent = *p.subevent;
@@ -153,6 +177,8 @@ TTree_particles<T>& TTree_particles<T>::operator = (const TTree_particles<T>& p)
   *cut_diff_dzdr = *p.cut_diff_dzdr;
   *cut_diff_dxdy = *p.cut_diff_dxdy;
 
+  _particleID_TTreeParticles_map = p._particleID_TTreeParticles_map;
+
   return *this;
 }
 
@@ -162,9 +188,7 @@ template <class Tf>
 bool operator == (const TTree_particles<Tf>& p1, const TTree_particles<Tf>& p2)
 //-----------------------------------------------------------------------------
 {
-  int size = p1._event_id->size();
-
-  bool test = (size == p2._event_id->size());
+  bool test = (p1._size == p2._size);
 
   if (test) test *= (*p1._event_id == *p2._event_id);
   if (test) test *= ((*p1.particle_id) == (*p2.particle_id));
@@ -263,7 +287,7 @@ void TTree_particles<T>::push_back (particle<T>& p)
 //-------------------------------------------------
 {
   (*_event_id).push_back(p.event_id());
-  (*particle_id).push_back (p.particle_id());
+  (*particle_id).push_back (p.particle_ID());
   (*subevent).push_back (p.subevent());
   (*barcode).push_back (p.barcode());
   (*N_SP).push_back (p.N_SP());
@@ -282,6 +306,9 @@ void TTree_particles<T>::push_back (particle<T>& p)
 
   (*cut_diff_dzdr).push_back (p.cut_diff_dzdr());
   (*cut_diff_dxdy).push_back (p.cut_diff_dxdy());
+
+  _particleID_TTreeParticles_map.insert (std::pair<uint64_t, int> (p.particle_ID(), _size));
+  _size++;
 }
 
 

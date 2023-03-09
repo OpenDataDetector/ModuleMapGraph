@@ -1,3 +1,12 @@
+/***************************************************************
+ * Tracking project library - L2IT
+ * Trace reconstruction in LHC
+ * copyright © 2022,2023 ROUGIER Charline
+ * copyright © 2022,2023 COLLARD Christophe
+ * copyright © 2022,2023 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ ***************************************************************/
+
 #ifndef TRACKING_INCLUDE_TTREE_PARTICLES_HPP_
 #define TRACKING_INCLUDE_TTREE_PARTICLES_HPP_
 
@@ -46,9 +55,12 @@ template <class T> class TTree_particles
 //======================================
 {
   private:
+    int _size;
+    int _position;
+
     // particles properties
     std::vector<int> *_event_id;
-    std::vector<int long>* particle_id;
+    std::vector<uint64_t>* particle_id;
     std::vector<int>* subevent; //PU or HS
     std::vector<int>* barcode;
     std::vector<int>* N_SP; //on different modules, e.g split SPs = 1
@@ -67,6 +79,8 @@ template <class T> class TTree_particles
 
     std::vector<double>* cut_diff_dzdr;
     std::vector<double>* cut_diff_dxdy;
+
+    std::multimap<uint64_t, int> _particleID_TTreeParticles_map;
 
     void allocate_memory();
 

@@ -1,3 +1,12 @@
+/***************************************************************
+ * Tracking project library - L2IT
+ * Trace reconstruction in LHC
+ * copyright © 2022,2023 ROUGIER Charline
+ * copyright © 2022,2023 COLLARD Christophe
+ * copyright © 2022,2023 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ ***************************************************************/
+
 #ifndef TRACKING_PARTICLE_CPP_
 #define TRACKING_PARTICLE_CPP_
 
@@ -10,19 +19,19 @@
   Analyzes csv string, extracts values from the stream and stores them in the object variables
 */
 
-//--------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------
 template <class T>
-particle<T>::particle (const std::map<std::string,int>& index, std::string cs_v_content)
-//--------------------------------------------------------------------------------------
+particle<T>::particle (const std::map<std::string,int>& index, std::string csv_content)
+//-------------------------------------------------------------------------------------
 {
-  std::stringstream ss (cs_v_content);
+  std::stringstream ss (csv_content);
   std::vector<std::string> column_id;
   std::string line;
   char delim = ',';
   for (;getline (ss, line, delim);)
       column_id.push_back (line);
 
-  std::istringstream (column_id[index.find("particle_id")->second]) >> _particle_id;
+  std::istringstream (column_id[index.find("particle_id")->second]) >> _particle_ID;
   std::istringstream (column_id[index.find("subevent")->second]) >> _subevent;
   std::istringstream (column_id[index.find("barcode")->second]) >> _barcode;
 //  std::istringstream (column_id[3]) >> _p_x;
@@ -42,14 +51,14 @@ particle<T>::particle (const std::map<std::string,int>& index, std::string cs_v_
 
 //---------------------------------------------
 template <class T>
-//particle<T>::particle (const int long& particle_id_, const int& subevent_, const int& barcode_, const int& N_SP_, const int& pdgID_, const T& eta_, const T& phi_,
-particle<T>::particle (const int& event_id_, const int long& particle_id_, const int& subevent_, const int& barcode_, const int& N_SP_, const int& pdgID_, const T& eta_,
+//particle<T>::particle (const int long& particle_ID_, const int& subevent_, const int& barcode_, const int& N_SP_, const int& pdgID_, const T& eta_, const T& phi_,
+particle<T>::particle (const int& event_id_, const int long& particle_ID_, const int& subevent_, const int& barcode_, const int& N_SP_, const int& pdgID_, const T& eta_,
 const T& pT_, const T& v_x_, const T& v_y_, const T& v_z_, const std::pair<double,double>& cut_z0_, const std::pair<double,double>& cut_dphi_, const std::pair<double,double>& cut_phiSlope_, 
 const std::pair<double,double>& cut_deta_, const double& cut_diff_dzdr_, const double& cut_diff_dxdy_)
 //---------------------------------------------
 {
   _event_id = event_id_;
-  _particle_id = particle_id_;
+  _particle_ID = particle_ID_;
   _subevent = subevent_;
   _barcode = barcode_;
 //  _p_x= p_x_;
@@ -82,7 +91,7 @@ bool operator == (const particle<Tf>& p1, const particle<Tf>& p2)
   bool test = true;
 
   test *= (p1._event_id == p2._event_id);
-  if (test) test *= (p1._particle_id == p2._particle_id);
+  if (test) test *= (p1._particle_ID == p2._particle_ID);
   if (test) test *= (p1._subevent == p2._subevent);
   if (test) test *= (p1._barcode == p2._barcode);
 //  if (test) test *= (p1._p_x == p2._p_x) && (p1._p_y == p2._p_y) && (p1._p_z == p2._p_z);
@@ -127,7 +136,7 @@ std::ostream& operator << (std::ostream& s, const particle<Tf>& p)
 //----------------------------------------------------------------
 {
   s << "event ID = " << p._event_id;
-  s << "particle ID = " << p._particle_id << std::endl;
+  s << "particle ID = " << p._particle_ID << std::endl;
   s << "_subevent = " << p._subevent << std::endl;
   s << "_barcode = " << p._barcode << std::endl;
   s << "px = " << p._p_x << std::endl;
@@ -145,7 +154,7 @@ std::ostream& operator << (std::ostream& s, const particle<Tf>& p)
   s << std::endl;
 
 /*
-  s << "particle ID = " << p._particle_id[0] << endl;
+  s << "particle ID = " << p._particle_ID[0] << endl;
   s << "_subevent = " << p._subevent[1] << endl;
   s << "_barcode = " << p._barcode[1] << endl;; 
 /*
@@ -177,7 +186,7 @@ void particle<T>::save_csv (std::ofstream& file)
 //----------------------------------------------
 {
   std::string delim = ",";
-  file << _event_id << delim << _particle_id << delim << _subevent << delim << _barcode << delim << // _p_x << delim << _p_y << delim << _p_z << delim << 
+  file << _event_id << delim << _particle_ID << delim << _subevent << delim << _barcode << delim << // _p_x << delim << _p_y << delim << _p_z << delim << 
   _N_SP << delim << _pdgID << delim << _eta << delim << _pT << delim << _v_x << delim << _v_y << delim << _v_z << std::endl;
 //  _N_SP << delim << _pdgID << delim << _eta << delim << _phi << delim << _pT << delim << _v_x << delim << _v_y << delim << _v_z << std::endl;
    // << delim << _cut_z0 << delim << _cut_dphi << delim << _cut_phiSlope << delim << _cut_deta = cut_deta_ << delim << _cut_diff_dzdr = cut_diff_dzdr_ << delim << _cut_diff_dxdy;
@@ -198,6 +207,7 @@ bool particle<T>::read_csv (const std::map<std::string,int>& index, std::ifstrea
 {
   std::string content;
   file >> content;
+
   if (file.eof()) return true;
   (*this) = particle (index, content);
 

@@ -67,6 +67,7 @@ include/hits.hpp
 include/TTree\ particles
 include/particle.hpp
 include/particles.hpp
+include/hits\ infos.hpp
 include/edge.hpp
 include/edge\ true.hpp
 include/vertex.hpp
@@ -84,6 +85,7 @@ src/hits.cpp
 src/TTree\ particles
 src/particle.cpp
 src/particles.cpp
+src/hits\ infos.cpp
 src/edge.cpp
 src/edge\ true.cpp
 src/vertex.cpp
@@ -99,6 +101,7 @@ headers/hits
 headers/TTree\ particles
 headers/particle
 headers/particles
+headers/hits\ infos
 headers/edge
 headers/edge\ true
 headers/module\ duet

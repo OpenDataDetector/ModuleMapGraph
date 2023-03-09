@@ -185,7 +185,6 @@ void TTree_hits<T>::branch (TTree* treeHits)
 {
   treeHits -> Branch ("hit_id", &_hit_id);
   treeHits -> Branch ("particle_ID", &_particle_ID);
-
 //  std::string vector_Tname = "vector<" + boost::typeindex::type_id<T>().pretty_name() + ">";
 //  treeHits -> Branch ("x", vector_Tname.c_str(), &_x);
   treeHits -> Branch ("x", &_x);
@@ -206,7 +205,7 @@ void TTree_hits<T>::set_branch_address (TTree* treeHits)
   treeHits -> SetBranchAddress ("x", &_x);
   treeHits -> SetBranchAddress ("y", &_y);
   treeHits -> SetBranchAddress ("z", &_z);
-  treeHits -> SetBranchAddress ("particle_ID", (&_particle_ID));
+  treeHits -> SetBranchAddress ("particle_ID", &_particle_ID);
   treeHits -> SetBranchAddress ("ID", &_module_ID);
 //  treeHits -> SetBranchAddress ("eta_particle", &_eta_particle);
 //  treeHits -> SetBranchAddress ("particle_pdgId", &_particle_pdgId);

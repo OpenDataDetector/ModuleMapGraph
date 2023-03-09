@@ -86,6 +86,8 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
   using HitGraphContainer = boost::unordered::iterator_detail::iterator<boost::unordered::detail::ptr_node <std::pair<const uint64_t, int> > >;
 
+  hits_infos<T> HitsInfos (TThits, TTp);
+
   graph<T> G;
   graph_true<T> G_true;
   std::vector<T> triplets_score_fake_edges;

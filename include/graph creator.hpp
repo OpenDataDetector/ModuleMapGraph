@@ -59,6 +59,10 @@
 #include <TTree particles>
 #endif
 
+#ifndef __hits_infos
+#include <hits infos>
+#endif
+
 #ifndef __graph
 #include <graph>
 #endif

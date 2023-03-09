@@ -60,25 +60,25 @@ template <class T> class TTree_particles
 
     // particles properties
     std::vector<int> *_event_id;
-    std::vector<uint64_t>* particle_id;
-    std::vector<int>* subevent; //PU or HS
-    std::vector<int>* barcode;
-    std::vector<int>* N_SP; //on different modules, e.g split SPs = 1
-    std::vector<int>* pdgID;
-    std::vector<T>* eta;
+    std::vector<uint64_t>* _particle_ID;
+    std::vector<int>* _subevent; //PU or HS
+    std::vector<int>* _barcode;
+    std::vector<int>* _N_SP; //on different modules, e.g split SPs = 1
+    std::vector<int>* _pdgID;
+    std::vector<T>* _eta;
 //    std::vector<T>* phi;
-    std::vector<T>* pT;
-    std::vector<T>* v_x;
-    std::vector<T>* v_y;
-    std::vector<T>* v_z;
+    std::vector<T>* _pT;
+    std::vector<T>* _v_x;
+    std::vector<T>* _v_y;
+    std::vector<T>* _v_z;
 
-    std::vector<std::pair<double,double>>* cut_z0; //two entries per index: 12 and 23
-    std::vector<std::pair<double,double>>* cut_dphi;
-    std::vector<std::pair<double,double>>* cut_phiSlope;
-    std::vector<std::pair<double,double>>* cut_deta;
+    std::vector<std::pair<double,double>>* _cut_z0; //two entries per index: 12 and 23
+    std::vector<std::pair<double,double>>* _cut_dphi;
+    std::vector<std::pair<double,double>>* _cut_phiSlope;
+    std::vector<std::pair<double,double>>* _cut_deta;
 
-    std::vector<double>* cut_diff_dzdr;
-    std::vector<double>* cut_diff_dxdy;
+    std::vector<double>* _cut_diff_dzdr;
+    std::vector<double>* _cut_diff_dxdy;
 
     std::multimap<uint64_t, int> _particleID_TTreeParticles_map;
 
@@ -96,6 +96,9 @@ template <class T> class TTree_particles
     template <class Tf> friend bool operator == (const TTree_particles<Tf>&, const TTree_particles<Tf>&);
     template <class Tf> friend bool operator != (const TTree_particles<Tf>&, const TTree_particles<Tf>&);
 
+    void get (int);
+    particle<T> get_particle ();
+    inline int size () const {return _size;}
     void branch (TTree*);
     void set_branch_address (TTree*);
     void push_back (particle<T>&);

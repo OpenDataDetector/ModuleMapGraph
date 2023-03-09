@@ -87,7 +87,7 @@ template <class T> class TTree_hits
 
     void get (int);
     hit<T> get_hit ();
-    inline int size () {return _size;}
+    inline int size () const {return _size;}
     inline const uint64_t& hit_id () const {return (*_hit_id)[_position];}
     inline const T& x () const {return (*_x)[_position];}
     inline const T& y () const {return (*_y)[_position];}

@@ -16,7 +16,7 @@
 template <class T>
 hits_infos<T>::hits_infos (const TTree_hits<T>& TTh, const TTree_particles<T>& TTp)
 //---------------------------------------------------------------------------------
-{ assert (TTh.size());// && TTp.size());
+{ assert (TTh.size() && TTp.size());
 //  for (int i=0; i<TTp.size(); i++)
 }
 

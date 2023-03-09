@@ -61,31 +61,33 @@ TTree_particles<T>::TTree_particles (const TTree_particles<T>& p)
 //---------------------------------------------------------------
 {
   allocate_memory ();
-  _size = p._size;
-  _position = p._position;
+  if (p._size)
+    { _size = p._size;
+    _position = p._position;
 
-  *_event_id = *p._event_id;
-  *_particle_ID = *p._particle_ID;
-  *_subevent = *p._subevent;
-  *_barcode = *p._barcode;
-  *_N_SP = *p._N_SP;
-  *_pdgID = *p._pdgID;
-  *_eta = *p._eta;
+    *_event_id = *p._event_id;
+    *_particle_ID = *p._particle_ID;
+    *_subevent = *p._subevent;
+    *_barcode = *p._barcode;
+    *_N_SP = *p._N_SP;
+    *_pdgID = *p._pdgID;
+    *_eta = *p._eta;
 //  *phi = *p.phi;
-  *_pT = *p._pT;
-  *_v_x = *p._v_x;
-  *_v_y = *p._v_y;
-  *_v_z = *p._v_z;
+    *_pT = *p._pT;
+    *_v_x = *p._v_x;
+    *_v_y = *p._v_y;
+    *_v_z = *p._v_z;
 
-  *_cut_z0 = *p._cut_z0;
-  *_cut_dphi = *p._cut_dphi;
-  *_cut_phiSlope = *p._cut_phiSlope;
-  *_cut_deta = *p._cut_deta;
+    *_cut_z0 = *p._cut_z0;
+    *_cut_dphi = *p._cut_dphi;
+    *_cut_phiSlope = *p._cut_phiSlope;
+    *_cut_deta = *p._cut_deta;
 
-  *_cut_diff_dzdr = *p._cut_diff_dzdr;
-  *_cut_diff_dxdy = *p._cut_diff_dxdy;
+    *_cut_diff_dzdr = *p._cut_diff_dzdr;
+    *_cut_diff_dxdy = *p._cut_diff_dxdy;
 
-  _particleID_TTreeParticles_map = p._particleID_TTreeParticles_map;
+    _particleID_TTreeParticles_map = p._particleID_TTreeParticles_map;
+  }
 }
 
 

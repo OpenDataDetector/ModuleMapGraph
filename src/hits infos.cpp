@@ -14,10 +14,16 @@
 
 //---------------------------------------------------------------------------------
 template <class T>
-hits_infos<T>::hits_infos (const TTree_hits<T>& TTh, const TTree_particles<T>& TTp)
+hits_infos<T>::hits_infos (TTree_hits<T>& TTh, TTree_particles<T>& TTp)
 //---------------------------------------------------------------------------------
 { assert (TTh.size() && TTp.size());
-//  for (int i=0; i<TTp.size(); i++)
+
+  hits = &TTh;
+  particles = &TTp;
+  for (int i=0; i<TTh.size(); i++)
+    { TTh.get(i);
+      r = R(TTh.x(), TTh.y()); // sqrt (TTh.x() * TTh.x() + TTh.y() * TTh.y());
+    }
 }
 
 

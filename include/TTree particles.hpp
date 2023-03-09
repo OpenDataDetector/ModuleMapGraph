@@ -99,6 +99,8 @@ template <class T> class TTree_particles
     void get (int);
     particle<T> get_particle ();
     inline int size () const {return _size;}
+    inline const T& pT () const {return (*_pT)[_position];}
+
     void branch (TTree*);
     void set_branch_address (TTree*);
     void push_back (particle<T>&);

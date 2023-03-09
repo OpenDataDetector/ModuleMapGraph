@@ -46,15 +46,17 @@ template <class T> class hits_infos : TTree_hits<T>, TTree_particles<T>
 //  friend hits;
 
   private:
-    T r;
-    T x_v, y_v, z_v;
     int _size;
     int _position;
+    T r;
+    T x_v, y_v, z_v;
+    TTree_hits<T>* hits;
+    TTree_particles<T>* particles;
     // particles properties for std root files compatibility only
 
   public:
     hits_infos ();
-    hits_infos (const TTree_hits<T>&, const TTree_particles<T>&);
+    hits_infos (TTree_hits<T>&, TTree_particles<T>&);
 };
 
 

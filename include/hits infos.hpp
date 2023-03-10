@@ -48,7 +48,7 @@ template <class T> class hits_infos : TTree_hits<T>, TTree_particles<T>
   private:
     int _size;
     int _position;
-    T r;
+    std::vector<T> r;
     T x_v, y_v, z_v;
     TTree_hits<T>* hits;
     TTree_particles<T>* particles;

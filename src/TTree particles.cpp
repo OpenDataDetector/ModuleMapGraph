@@ -252,28 +252,29 @@ template <class T>
 void TTree_particles<T>::branch (TTree* treeParticles)
 //----------------------------------------------------
 {
-  treeParticles -> Branch ("event_id", "std::vector<int>", &_event_id);
-  treeParticles -> Branch ("particle_id", "std::vector<long int>", &_particle_ID);
-  treeParticles -> Branch ("subevent", "std::vector<int>", &_subevent);
-  treeParticles -> Branch ("barcode", "std::vector<int>", &_barcode);
-  treeParticles -> Branch ("N_SP", "std::vector<int>", &_N_SP);
-  treeParticles -> Branch ("pdgID", "std::vector<int>", &_pdgID);
+  treeParticles -> Branch ("event_id", &_event_id);
+  treeParticles -> Branch ("particle_id", &_particle_ID);
+  treeParticles -> Branch ("subevent", &_subevent);
+  treeParticles -> Branch ("barcode", &_barcode);
+  treeParticles -> Branch ("N_SP", &_N_SP);
+  treeParticles -> Branch ("pdgID", &_pdgID);
 
-  std::string vector_Tname = "vector<" + boost::typeindex::type_id<T>().pretty_name() + ">";
-  treeParticles -> Branch ("eta", vector_Tname.c_str(), &_eta);
+//  std::string vector_Tname = "vector<" + boost::typeindex::type_id<T>().pretty_name() + ">";
+//  treeParticles -> Branch ("eta", vector_Tname.c_str(), &_eta);
 //  treeParticles -> Branch ("phi", vector_Tname.c_str(), &phi);
-  treeParticles -> Branch ("pT", vector_Tname.c_str(), &_pT);
-  treeParticles -> Branch ("v_x", vector_Tname.c_str(), &_v_x);
-  treeParticles -> Branch ("v_y", vector_Tname.c_str(), &_v_y);
-  treeParticles -> Branch ("v_z", vector_Tname.c_str(), &_v_z);
+  treeParticles -> Branch ("eta", &_eta);
+  treeParticles -> Branch ("pT", &_pT);
+  treeParticles -> Branch ("v_x", &_v_x);
+  treeParticles -> Branch ("v_y", &_v_y);
+  treeParticles -> Branch ("v_z", &_v_z);
 
-  treeParticles -> Branch ("cut_z0", "std::vector<std::pair<double,double>>", &_cut_z0);
-  treeParticles -> Branch ("cut_dphi", "std::vector<std::pair<double,double>>", &_cut_dphi);
-  treeParticles -> Branch ("cut_phiSlope", "std::vector<std::pair<double,double>>", &_cut_phiSlope);
-  treeParticles -> Branch ("cut_deta", "std::vector<std::pair<double,double>>", &_cut_deta);
+  treeParticles -> Branch ("cut_z0", &_cut_z0);
+  treeParticles -> Branch ("cut_dphi", &_cut_dphi);
+  treeParticles -> Branch ("cut_phiSlope", &_cut_phiSlope);
+  treeParticles -> Branch ("cut_deta", &_cut_deta);
 
-  treeParticles -> Branch ("cut_diff_dzdr", "std::vector<double>", &_cut_diff_dzdr);
-  treeParticles -> Branch ("cut_diff_dxdy", "std::vector<double>", &_cut_diff_dxdy);
+  treeParticles -> Branch ("cut_diff_dzdr", &_cut_diff_dzdr);
+  treeParticles -> Branch ("cut_diff_dxdy", &_cut_diff_dxdy);
 }
 
 

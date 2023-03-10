@@ -63,6 +63,10 @@ template <class T> class TTree_hits
 //    vector<T> *x_v, *y_v, *z_v;
     std::vector<uint64_t>* _particle_ID;
     std::vector<uint64_t>* _module_ID;
+    std::vector<std::string> *_hardware;
+    std::vector<int> *_barrel_endcap;
+    std::vector<uint64_t> *_particle_ID1;
+    std::vector<uint64_t> *_particle_ID2;
 //    vector<T>* pt_particle;
 //    std::vector<T>* _eta_particle;
 //    vector<T> *vx_particle, *vy_particle;
@@ -94,7 +98,12 @@ template <class T> class TTree_hits
     inline const T& z () const {return (*_z)[_position];}
     inline const uint64_t& particle_ID () {return (*_particle_ID)[_position];}
     inline const uint64_t& module_ID () {return (*_module_ID)[_position];}
+    inline const std::string& hardware () const {return (*_hardware)[_position];}
+    inline const int& barrel_endcap () const {return (*_barrel_endcap)[_position];}
+    inline const uint64_t& particle_ID1 () const {return (*_particle_ID1)[_position];}
+    inline const uint64_t& particle_ID2 () const {return (*_particle_ID2)[_position];}
 
+    inline T R () const {return sqrt((*_x)[_position]*(*_x)[_position] + (*_y)[_position]*(*_y)[_position]);}
     inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> moduleID_equal_range (const uint64_t& module) {return _moduleID_TTreeHits_map.equal_range(module);}
 
     void branch (TTree*);

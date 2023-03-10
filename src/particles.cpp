@@ -172,7 +172,7 @@ void particles<T>::read_csv (const std::string& filename)
   for (bool eof = false; !eof;)
     { particle<T> p;
       eof = p.read_csv (index, file);
-exit(0);
+
       // p.event_id() = ;
       if (!eof)
         { _ParticlesMap.insert (std::pair<int long, particle<T>> (p.particle_ID(), p));
@@ -181,7 +181,6 @@ exit(0);
     }
 
   file.close();
-  exit(0);
 }
 
 /*!

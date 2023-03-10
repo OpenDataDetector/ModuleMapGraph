@@ -22,14 +22,12 @@ void TTree_hits<T>::allocate_memory ()
     _x = new std::vector<T>;
     _y = new std::vector<T>;
     _z = new std::vector<T>;
-//    _vx = new std::vector<T>;
-//    _vy = new std::vector<T>;
-//    _vz = new std::vector<T>;
-//    x_v = new vector<T>;
-//    y_v = new vector<T>;
-//    z_v = new vector<T>;
     _particle_ID = new std::vector <uint64_t>;
     _module_ID = new std::vector <uint64_t>;
+    _hardware = new std::vector<std::string>;
+    _barrel_endcap = new std::vector<int>;
+    _particle_ID1 = new std::vector<uint64_t>;
+    _particle_ID2 = new std:: vector<uint64_t>;
 //    pt_particle = new vector<T>;
 //    _eta_particle = new std::vector<T>;
 //    vx_particle = new vector<T>;
@@ -87,14 +85,12 @@ TTree_hits<T>::~TTree_hits ()
     delete _x;
     delete _y;
     delete _z;
-//    delete vx;
-//    delete vy;
-//    delete vz;
-//    delete x_v;
-//    delete y_v;
-//    delete z_v;
     delete _particle_ID;
     delete _module_ID;
+    delete _hardware;
+    delete _barrel_endcap;
+    delete _particle_ID1;
+    delete _particle_ID2;
 //    delete pt_particle;
 //    delete _eta_particle;
 //    delete vx_particle;
@@ -126,6 +122,10 @@ TTree_hits<T>& TTree_hits<T>::operator = (const TTree_hits<T>& TTh)
       (*_z).push_back ((*TTh._z)[i]);
       (*_particle_ID).push_back ((*TTh._particle_ID)[i]);
       (*_module_ID).push_back ((*TTh._module_ID)[i]);
+      (*_hardware).push_back ((*TTh._hardware)[i]);
+      (*_barrel_endcap).push_back ((*TTh._barrel_endcap)[i]);
+      (*_particle_ID1).push_back ((*TTh._particle_ID1)[i]);
+      (*_particle_ID2).push_back ((*TTh._particle_ID2)[i]);
     }
   _moduleID_TTreeHits_map = TTh._moduleID_TTreeHits_map;
 
@@ -147,6 +147,10 @@ bool operator == (const TTree_hits<Tf>& TTh1, const TTree_hits<Tf>& TTh2)
       test *= (TTh1._z[i] == TTh2._z[i]);
       test *= (TTh1._particle_ID[i] == TTh2._particle_ID[i]);
       test *= (TTh1._module_ID[i] == TTh2._module_ID[i]);
+      test *= (TTh1._hardware[i] == TTh2._hardware[i]);
+      test *= (TTh1._barrel_endcap[i] == TTh2._barrel_endcap[i]);
+      test *= (TTh1._particle_ID1[i] == TTh2.particle_ID1[i]);
+      test *= (TTh1._particle_ID2[i] == TTh2._particle_ID2[i]);
     }
 
   return test;
@@ -177,7 +181,7 @@ template <class T>
 hit<T> TTree_hits<T>::get_hit ()
 //------------------------------
 {
-  return hit<T> ((*_hit_id)[_position], (*_x)[_position], (*_y)[_position], (*_z)[_position], (*_particle_ID)[_position], (*_module_ID)[_position]);
+  return hit<T> ((*_hit_id)[_position], (*_x)[_position], (*_y)[_position], (*_z)[_position], (*_particle_ID)[_position], (*_module_ID)[_position], (*_hardware)[_position], (*_barrel_endcap)[_position], (*_particle_ID1)[_position], (*_particle_ID2)[_position]);
 }
 
 
@@ -194,8 +198,10 @@ void TTree_hits<T>::branch (TTree* treeHits)
   treeHits -> Branch ("y", &_y);
   treeHits -> Branch ("z", &_z);
   treeHits -> Branch ("ID", &_module_ID);
-//  treeHits -> Branch ("eta_module", &_eta_particle);
-//  treeHits -> Branch ("particle_pdgId", &_particle_pdgId);
+  treeHits -> Branch ("hardware", &_hardware);
+  treeHits -> Branch ("barrel_endcap", &_barrel_endcap);
+  treeHits -> Branch ("particle_ID1", &_particle_ID1);
+  treeHits -> Branch ("particle_ID2", &_particle_ID2);
 }
 
 
@@ -210,8 +216,11 @@ void TTree_hits<T>::set_branch_address (TTree* treeHits)
   treeHits -> SetBranchAddress ("z", &_z);
   treeHits -> SetBranchAddress ("particle_ID", &_particle_ID);
   treeHits -> SetBranchAddress ("ID", &_module_ID);
-//  treeHits -> SetBranchAddress ("eta_particle", &_eta_particle);
-//  treeHits -> SetBranchAddress ("particle_pdgId", &_particle_pdgId);
+  treeHits -> SetBranchAddress ("hardware", &_hardware);
+  treeHits -> SetBranchAddress ("barrel_endcap", &_barrel_endcap);
+  treeHits -> SetBranchAddress ("particle_ID1", &_particle_ID1);
+  treeHits -> SetBranchAddress ("particle_ID2", &_particle_ID2);
+
 //_size = _hit_id.size();
 //_position = 0;
 }
@@ -228,6 +237,10 @@ void TTree_hits<T>::push_back (hit<T>& ht)
   (*_z).push_back (ht.z());
   (*_particle_ID).push_back (ht.particle_id());
   (*_module_ID).push_back (ht.module_ID());
+  (*_hardware).push_back (ht.hardware());
+  (*_barrel_endcap).push_back (ht.barrel_endcap());
+  (*_particle_ID1).push_back (ht.particle_ID1());
+  (*_particle_ID2).push_back (ht.particle_ID2());
 
   _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.module_ID(), _size));
   _size++;

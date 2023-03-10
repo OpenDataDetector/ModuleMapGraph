@@ -104,6 +104,11 @@ template <class T> class hit {
     // position of the hit relative to the mother particle
 //    T _vx, _vy, _vz;
     uint64_t _particle_id, _ID;
+    std::string _hardware;
+    int _barrel_endcap;
+    uint64_t _particle_ID1;
+    uint64_t _particle_ID2;
+
 //    T pt_particle;
 //    T _eta_particle;
 
@@ -119,7 +124,7 @@ template <class T> class hit {
     hit() {}
     explicit hit(const std::map<std::string,int>&, std::string);
 //    hit(const uint64_t&, const T&, const T&, const T&, const T&, const T&, const T&, const uint64_t&, const uint64_t&, const T&, const int&);
-    hit(const uint64_t&, const T&, const T&, const T&, const uint64_t&, const uint64_t&);
+    hit(const uint64_t&, const T&, const T&, const T&, const uint64_t&, const uint64_t&, const std::string&, const int&, const uint64_t&, const uint64_t&);
     ~hit() {}
 
     template <class Tf> friend bool operator == (const hit<Tf>&, const hit<Tf>&);
@@ -134,6 +139,10 @@ template <class T> class hit {
 //    inline const T& vz () const {return _vz;}
     inline const uint64_t& particle_id () const {return _particle_id;}
     inline uint64_t module_ID () const {return _ID;}
+    inline const std::string& hardware () const {return _hardware;}
+    inline const int& barrel_endcap () const {return _barrel_endcap;}
+    inline const uint64_t& particle_ID1 () const {return _particle_ID1;}
+    inline const uint64_t& particle_ID2 () const {return _particle_ID2;}
 //    inline const T& eta_particle () const {return _eta_particle;}
 //    inline const int particle_pdgId () const {return _particle_pdgId;}
     inline T R () const {return sqrt(_x*_x + _y*_y);}

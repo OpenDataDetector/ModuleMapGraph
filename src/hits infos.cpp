@@ -22,7 +22,7 @@ hits_infos<T>::hits_infos (TTree_hits<T>& TTh, TTree_particles<T>& TTp)
   particles = &TTp;
   for (int i=0; i<TTh.size(); i++)
     { TTh.get(i);
-      r = R(TTh.x(), TTh.y()); // sqrt (TTh.x() * TTh.x() + TTh.y() * TTh.y());
+      r.push_back(TTh.R()); //R(TTh.x(), TTh.y()); // sqrt (TTh.x() * TTh.x() + TTh.y() * TTh.y());
     }
 }
 

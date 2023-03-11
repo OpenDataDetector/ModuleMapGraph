@@ -49,7 +49,9 @@ template <class T> class hits_infos : TTree_hits<T>, TTree_particles<T>
     int _size;
     int _position;
     std::vector<T> r;
-    T x_v, y_v, z_v;
+    std::vector<int> particle;
+    T _x_v, _y_v, _z_v;
+
     TTree_hits<T>* hits;
     TTree_particles<T>* particles;
     // particles properties for std root files compatibility only

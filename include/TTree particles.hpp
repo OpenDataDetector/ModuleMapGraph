@@ -68,9 +68,9 @@ template <class T> class TTree_particles
     std::vector<T>* _eta;
 //    std::vector<T>* phi;
     std::vector<T>* _pT;
-    std::vector<T>* _v_x;
-    std::vector<T>* _v_y;
-    std::vector<T>* _v_z;
+    std::vector<T>* _vx;
+    std::vector<T>* _vy;
+    std::vector<T>* _vz;
 
     std::vector<std::pair<double,double>>* _cut_z0; //two entries per index: 12 and 23
     std::vector<std::pair<double,double>>* _cut_dphi;
@@ -99,7 +99,13 @@ template <class T> class TTree_particles
     void get (int);
     particle<T> get_particle ();
     inline int size () const {return _size;}
+    inline const T& vx () const {return (*_vx)[_position];}
+    inline const T& vy () const {return (*_vy)[_position];}
+    inline const T& vz () const {return (*_vz)[_position];}
     inline const T& pT () const {return (*_pT)[_position];}
+
+    inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> particleID_equal_range (const uint64_t& ID) {return _particleID_TTreeParticles_map.equal_range(ID);}
+    int find_particle (int ID);
 
     void branch (TTree*);
     void set_branch_address (TTree*);

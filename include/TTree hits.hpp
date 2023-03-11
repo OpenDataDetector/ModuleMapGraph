@@ -104,7 +104,7 @@ template <class T> class TTree_hits
     inline const uint64_t& particle_ID2 () const {return (*_particle_ID2)[_position];}
 
     inline T R () const {return sqrt((*_x)[_position]*(*_x)[_position] + (*_y)[_position]*(*_y)[_position]);}
-    inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> moduleID_equal_range (const uint64_t& module) {return _moduleID_TTreeHits_map.equal_range(module);}
+    inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> moduleID_equal_range (const uint64_t& ID) {return _moduleID_TTreeHits_map.equal_range(ID);}
 
     void branch (TTree*);
     void set_branch_address (TTree*);

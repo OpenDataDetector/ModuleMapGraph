@@ -124,7 +124,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
           //loop over central SP
           for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> centralSP = hits2.first; centralSP != hits2.second; centralSP++)
             { TThits.get (centralSP->second);
-              hit<T> hit_centralSP = TThits.get_hit();
+              hit<T> hit_centralSP = TThits.get_hit(); // ptr ?
               T x_centralSP = TThits.x();
               T y_centralSP = TThits.y();
               T z_centralSP = TThits.z();
@@ -141,7 +141,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
               // loop over bottom module
               for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> bottomSP = hits1.first; bottomSP != hits1.second; bottomSP++)
                 { TThits.get (bottomSP->second);
-                  hit<T> hit_bottomSP = TThits.get_hit();
+                  hit<T> hit_bottomSP = TThits.get_hit(); // ptr ?
                   T x_bottomSP = TThits.x();
                   T y_bottomSP = TThits.y();
                   T z_bottomSP = TThits.z();
@@ -172,7 +172,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 //		              bottom_link.x = x_bottomSP;
 //            		  bottom_link.y = y_bottomSP;
 //		              bottom_link.z = z_bottomSP;
-		              bottom_link.hitInfo = hit_bottomSP;
+		              bottom_link.hitInfo = hit_bottomSP; // ptr ?
 		              bottom_link.dphi = dphi_bc;
 		              bottom_link.deta = deta_bc;
 		              //		  bottom_link.z0 = z0_bc;
@@ -181,12 +181,12 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
             		  //bottom_link.dr = Dr(x_bottomSP, y_bottomSP, x_centralSP, y_centralSP);
 		              //bottom_link.dz = Dz(z_bottomSP, z_centralSP) ;
 
-            		  vector_bottom_links.push_back(bottom_link);
+            		  vector_bottom_links.push_back (bottom_link);
                 }
 
               for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> topSP = hits3.first; topSP != hits3.second; topSP++)
                 { TThits.get (topSP->second);
-                  hit<T> hit_topSP = TThits.get_hit();
+                  hit<T> hit_topSP = TThits.get_hit(); // ptr ?
                   T x_topSP = TThits.x();
         		      T y_topSP = TThits.y();
 		              T z_topSP = TThits.z();
@@ -216,7 +216,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 //            		  top_link.x = x_topSP;
 //            		  top_link.y = y_topSP;
 //            		  top_link.z = z_topSP;
-		              top_link.hitInfo = hit_topSP;
+		              top_link.hitInfo = hit_topSP; // prt ?
             		  top_link.dphi = dphi_ct;
 		              top_link.deta = deta_ct;
 		              //top_link.dx = x_topSP - x_centralSP;
@@ -287,17 +287,19 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
                           G.add_edge (v2, v3, edg);
                         }
 
-/*
                       if (true_graph)
-                        { std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, hit<T>>>, std::_Rb_tree_iterator<std::pair<const uint64_t, hit<T>>>> v_hits = hit_pts.equal_range(centralSP->second.particle_id());
-                          std::cout << centralSP->second.particle_id() << std::endl;
-                          std::cout << v_hits.first->second.hit_id() << std::endl;
-                          std::cout << v_hits.second->second.hit_id() << std::endl;
-                          for (std::_Rb_tree_iterator<std::pair<const uint64_t, hit<T>>> hits = v_hits.first; hits != v_hits.second; hits++)
-                            { std::cout << hits->second.hit_id() << std::endl;
+                        { std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> v_hits = TThits.particleID_equal_range (hit_centralSP.particle_id());
+                          std::cout << hit_centralSP.particle_id() << std::endl;
+                          std::cout << v_hits.first->second << std::endl;
+                          std::cout << v_hits.second->second << std::endl;
+                          std::cout << "-------------------------------" << std::endl;
+                          int i = 0;
+                          for (auto hits = v_hits.first; hits != v_hits.second; hits++)
+                            { TThits.get(hits->second);
+                              std::cout << hits->first << " / " << TThits.particle_ID() << " / " << TThits.hit_id() << std::endl;
 
                             }
-//                            exit(0);
+                            exit(0);
 /*
                           if (!G_true.get_edge (v2, v3).second) {
                             G_true.add_edge (v2, v3, true_edges_number, min_pt, min_N_hits, centralSP->second, *t_hits.hitInfo, v_hits);
@@ -307,7 +309,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 //                                                                centralSP.second, t_hits.hitInfo, v_hits);
                         }                    
   */
-//                      }
+                      }
 
                       ///////////////////////////////////////////////////////
                       ///////////////////BOTTOM TO CENTRAL///////////////////

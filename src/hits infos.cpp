@@ -38,6 +38,8 @@ hits_infos<T>::hits_infos (TTree_hits<T>& TTh, TTree_particles<T>& TTp)
         }
       particle.push_back (p);
 
+//      PID_hitsinfo.insert (TTh.particle_ID(), i);
+//      hitID_hitsinfo.insert (TTh.hit_id(), i);
     }
 }
 

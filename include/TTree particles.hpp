@@ -103,6 +103,8 @@ template <class T> class TTree_particles
     inline const T& vy () const {return (*_vy)[_position];}
     inline const T& vz () const {return (*_vz)[_position];}
     inline const T& pT () const {return (*_pT)[_position];}
+    inline const int& pdgID () const {return (*_pdgID)[_position];}
+    inline const int& subevent () const {return (*_subevent)[_position];}
 
     inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> particleID_equal_range (const uint64_t& ID) {return _particleID_TTreeParticles_map.equal_range(ID);}
     int find_particle (int ID);

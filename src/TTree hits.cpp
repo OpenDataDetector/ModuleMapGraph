@@ -243,6 +243,7 @@ void TTree_hits<T>::push_back (hit<T>& ht)
   (*_particle_ID2).push_back (ht.particle_ID2());
 
   _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.module_ID(), _size));
+  _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.particle_id(), _size));
   _size++;
 //  (*_eta_particle).push_back (ht.eta_particle());
 //  (*_particle_pdgId).push_back (ht.particle_pdgId());
@@ -283,8 +284,10 @@ void TTree_hits<T>::read (const std::string& filename)
 
   _size = (*_hit_id).size();
 
-  for (int i=0; i<_size; i++)
+  for (int i=0; i<_size; i++) {
     _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> ((*_module_ID)[i], i));
+    _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> ((*_particle_ID)[i], i));
+  }
 }
 
 

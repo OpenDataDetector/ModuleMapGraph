@@ -278,7 +278,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
                       // Graph creation: edge
                       //---------------------
                       // create an edge if it does not already exist
-                      T dr_ct = dR (hit_centralSP, t_hits.hitInfo);
+                      T dr_ct = R(t_hits.hitInfo) - R(hit_centralSP); //dR (hit_centralSP, t_hits.hitInfo);
                       T dz_ct = t_hits.hitInfo.z() - z_centralSP;
 
                       //HERE MODIF
@@ -289,26 +289,24 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
                       if (true_graph)
                         { std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> v_hits = TThits.particleID_equal_range (hit_centralSP.particle_id());
-                          std::cout << hit_centralSP.particle_id() << std::endl;
-                          std::cout << v_hits.first->second << std::endl;
-                          std::cout << v_hits.second->second << std::endl;
-                          std::cout << "-------------------------------" << std::endl;
-                          int i = 0;
-                          for (auto hits = v_hits.first; hits != v_hits.second; hits++)
-                            { TThits.get(hits->second);
-                              std::cout << hits->first << " / " << TThits.particle_ID() << " / " << TThits.hit_id() << std::endl;
+//                          std::cout << hit_centralSP.particle_id() << std::endl;
+//                          std::cout << v_hits.first->second << std::endl;
+//                          std::cout << v_hits.second->second << std::endl;
+//                          std::cout << "-------------------------------" << std::endl;
+//                          int i = 0;
+//                          for (auto hits = v_hits.first; hits != v_hits.second; hits++)
+//                            { TThits.get(hits->second);
+//                              std::cout << hits->first << " / " << TThits.particle_ID() << " / " << TThits.hit_id() << std::endl;
+//
+//                            }
 
-                            }
-                            exit(0);
-/*
-                          if (!G_true.get_edge (v2, v3).second) {
-                            G_true.add_edge (v2, v3, true_edges_number, min_pt, min_N_hits, centralSP->second, *t_hits.hitInfo, v_hits);
+//                          if (!G_true.get_edge (v2, v3).second) {
+//                            G_true.add_edge (v2, v3, true_edges_number, min_pt, min_N_hits, hit_centralSP, t_hits.hitInfo, v_hits);
 //                        }else if (G_true[boost::edge(v2, v3, G_true).first].is_segment_true == 0)
 //                        { //the edge exist already. As there are shared hits, let's check if the edge is a true one
 //                            true_edges_number = ModifyTrueFlag(v2, v3, true_edges_number, G_true, minPt, minNHits, 
 //                                                                centralSP.second, t_hits.hitInfo, v_hits);
-                        }                    
-  */
+//                        }                    
                       }
 
                       ///////////////////////////////////////////////////////
@@ -338,7 +336,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
                       // Graph creation: edge
                       //---------------------
                       // create an edge if it does not already exist
-                      T dr_bc = dR (b_hits.hitInfo, hit_centralSP);
+                      T dr_bc = R(hit_centralSP) - R(b_hits.hitInfo); //  dR (b_hits.hitInfo, hit_centralSP); bug
                       T dz_bc = z_centralSP - b_hits.hitInfo.z();
 
                       // HERE MODIF

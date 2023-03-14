@@ -166,10 +166,10 @@ bool operator != (const TTree_hits<Tf>& TTh1, const TTree_hits<Tf>& TTh2)
 }
 
 
-//-----------------------------
+//-----------------------------------
 template <class T>
-void TTree_hits<T>::get (int i)
-//-----------------------------
+void TTree_hits<T>::get (int i) const
+//-----------------------------------
 {
   assert (i>=0 && i<_size);
   _position = i;

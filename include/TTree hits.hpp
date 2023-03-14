@@ -55,7 +55,8 @@ template <class T> class TTree_hits
 
   private:
     int _size;
-    int _position;
+    mutable int _position;
+
     // particles properties for std root files compatibility only
     std::vector<uint64_t>* _hit_id;
     std::vector<T> *_x, *_y, *_z;
@@ -86,12 +87,14 @@ template <class T> class TTree_hits
     TTree_hits (const TTree_hits<T>&); // copy constructor
     ~TTree_hits ();
 
+    inline TTree_hits<T>& operator [] (const int& i) {get(i); return *this;}
     TTree_hits<T>& operator = (const TTree_hits<T>&);
     template <class Tf> friend bool operator == (const TTree_hits<Tf>&, const TTree_hits<Tf>&);
     template <class Tf> friend bool operator != (const TTree_hits<Tf>&, const TTree_hits<Tf>&);
 
-    void get (int);
+    void get (int) const;
     hit<T> get_hit ();
+    hit<T>* get_hit_addr ();
     inline int size () const {return _size;}
     inline const uint64_t& hit_id () const {return (*_hit_id)[_position];}
     inline const T& x () const {return (*_x)[_position];}

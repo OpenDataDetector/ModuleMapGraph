@@ -45,8 +45,9 @@ template <class T> class edge_true
     ~edge_true () {}
 
     inline int& is_segment_true () {return _is_segment_true;}
+    inline T& pT () {return _pt_particle;}
     inline int& mask_edge () {return _mask_edge;}
-    inline int& region () {return region;}
+    inline int& region () {return _region;}
 };
 
 #endif

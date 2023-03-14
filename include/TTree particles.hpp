@@ -56,7 +56,7 @@ template <class T> class TTree_particles
 {
   private:
     int _size;
-    int _position;
+    mutable int _position;
 
     // particles properties
     std::vector<int> *_event_id;
@@ -96,7 +96,8 @@ template <class T> class TTree_particles
     template <class Tf> friend bool operator == (const TTree_particles<Tf>&, const TTree_particles<Tf>&);
     template <class Tf> friend bool operator != (const TTree_particles<Tf>&, const TTree_particles<Tf>&);
 
-    void get (int);
+    void get (int) const;
+    void getID (const uint64_t&) const;
     particle<T> get_particle ();
     inline int size () const {return _size;}
     inline const T& vx () const {return (*_vx)[_position];}
@@ -104,7 +105,9 @@ template <class T> class TTree_particles
     inline const T& vz () const {return (*_vz)[_position];}
     inline const T& pT () const {return (*_pT)[_position];}
     inline const int& pdgID () const {return (*_pdgID)[_position];}
+    inline const T& eta () const {return (*_eta)[_position];}
     inline const int& subevent () const {return (*_subevent)[_position];}
+    inline const int& barcode () const {return (*_barcode)[_position];}
 
     inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> particleID_equal_range (const uint64_t& ID) {return _particleID_TTreeParticles_map.equal_range(ID);}
     int find_particle (int ID);

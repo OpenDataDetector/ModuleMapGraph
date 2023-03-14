@@ -97,6 +97,83 @@ void graph_true<T>::add_edge (const vertex_true_type<T>& v1, const vertex_true_t
 }
 
 
+//---------------------------------------------------------------------------------------------------------------------------------------
+template <class T>
+void graph_true<T>::add_edge (const vertex_true_type<T>& v1, const vertex_true_type<T>& v2, int& n_edges, const T& minPt, const uint64_t& minNHits, hit<T>& h1, hit<T>& h2, 
+  const std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>>&  v_hits, TTree_hits<T>& TThits, TTree_particles<T>& TTp)
+//---------------------------------------------------------------------------------------------------------------------------------------
+//  inline int long ActsExamples::add_TrueEdge(vertex& v1, vertex& v2, int long n_true_edges, graph_true& G, float minPt, int minNHits, 
+//                                    ActsExamples::CsvHitReader_athenaDataCsv_graphCreation::Hitinformation h1,
+//                                    ActsExamples::CsvHitReader_athenaDataCsv_graphCreation::Hitinformation h2,
+                                    //ActsExamples::Range<std::_Rb_tree_const_iterator<std::pair<const long int, std::vector<ActsExamples::CsvHitReader_athenaDataCsv_graphCreation::Hitinformation> > > > v_hits)
+{
+  /*
+    Add a true edge and its features (true boolean flag, pt, mask) 
+  */
+
+  edge_true_type<T> e;
+  bool b;
+  boost::tie(e, b) = boost::add_edge(v1, v2, G);
+  G[e].mask_edge() = 1;
+  G[e].is_segment_true() = 0;
+  G[e].region() = define_region (h1, h2);
+  TTp.getID (h1.particle_id());
+
+  if (h1.particle_id() == h2.particle_id() && std::abs(TTp.pdgID()) != 11)
+    // check marginal particles
+    if (!(std::abs(TTp.eta())>4 || std::sqrt(TTp.vx()*TTp.vx() + TTp.vy()*TTp.vy()) > 260))
+//      for (auto& hits: v_hits) {
+      for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> hits = v_hits.first; hits != v_hits.second; hits++)
+        { //        if (std::sort(v_hits.first, v_hits.second)<3) break;
+          int size = std::distance (v_hits.first, v_hits.second);
+          if (size < 3) break;
+            for (size_t hh=0; hh<size-1;hh++)
+              {
+                auto it1=hh;
+                auto it2=hh+1;
+                int p = TTp.find_particle(TThits[it1].particle_ID());
+                TTp.get(p);
+                //There is a possibility that two successives hits of a particles are on the same silicon module,du to clustering effect.
+                //In such case, one must be carefull of how to flag a connection as true as the module map only connect one module to another one.
+                //Taken A->B->C->D four hits of a particle, with B and C on the same module, the true connection must be:
+                //A->B
+                //B->D  
+                //check standard successives hits on differents modules
+                if (TThits[it1].module_ID() == TThits[it2].module_ID()) { //check if hits are on the same modules
+                    //two successives hits are indeed on the same module
+                    //find that B and C are on the same module
+                    it2 = hh+2;
+
+                    //let's check if the edge seen is made of B and D
+                    if (TThits[it1].hit_id() == h1.hit_id() && TThits[it2].hit_id() == h2.hit_id())
+                      { if (size - 1 < minNHits) break; //in that case we need to be sure that by removing C the particle still leave 3 hits in the detector
+                        if (TTp.pT() >= minPt   && TTp.barcode()<200000 )
+                          { G[e].is_segment_true () = 1;
+                            n_edges++;
+                          }
+                        else
+                          G[e].mask_edge () = 0;
+                        G[e].pT () = TTp.pT();
+                        break;
+                    }
+                }
+                else
+                  if (TThits[it1].hit_id() == h1.hit_id() && TThits[it2].hit_id() == h2.hit_id())
+                    { if (TTp.pT() >= minPt && TTp.barcode() <200000 )
+                        { G[e].is_segment_true () = 1;
+                          n_edges++;
+                        }
+                      else
+                        G[e].mask_edge () = 0;
+                      G[e].pT () = TTp.pT ();
+                      break;
+                    }
+            }
+        }  
+//  return n_edges;
+}
+
+
 //---------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
 void graph_true<T>::modify_flag (const vertex_type<T>& v1, const vertex_type<T>& v2, int& n_true_edges, const T& minPt, const uint64_t& minNHits, const hit<T>& h1,  const hit<T>& h2,

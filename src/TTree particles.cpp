@@ -228,13 +228,24 @@ bool operator != (const TTree_particles<Tf>& p1, const TTree_particles<Tf>& p2)
 }
 
 
-//----------------------------------
+//----------------------------------------
 template <class T>
-void TTree_particles<T>::get (int i)
-//----------------------------------
+void TTree_particles<T>::get (int i) const
+//----------------------------------------
 {
   assert (i>=0 && i<_size);
   _position = i;
+}
+
+
+//------------------------------------------------------
+template <class T>
+void TTree_particles<T>::getID (const uint64_t& i) const
+//------------------------------------------------------
+{
+  int position = -1;
+  position = _particleID_TTreeParticles_map.find(i)->second;
+ get (position);
 }
 
 

@@ -46,7 +46,7 @@ template <class T> class graph
     ~graph () {}
 
     vertex_type<T> add_node (const hit<T>&);
-    void add_node_graph_true (vertex_type<T>, const hit<T>&);
+//    void add_node_graph_true (vertex_type<T>, const hit<T>&);
     void add_edge (const vertex_type<T>&, const vertex_type<T>&, const edge<T>&);
     inline int num_edges () {return boost::num_edges(G);}
     inline int num_vertices () { return boost::num_vertices(G);}

@@ -7,9 +7,10 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef __graph_hpp
+#ifndef TRACKING_SRC_GRAPH_CPP_
+#define TRACKING_SRC_GRAPH_CPP_
+
 #include "graph.hpp"
-#endif
 
 //--------------------------------------------------
 template <class T>
@@ -19,11 +20,13 @@ vertex_type<T> graph<T>::add_node (const hit<T>& ht)
   vertex_type<T> v = boost::add_vertex (G);
   vertex<T> vt (R (ht.x(), ht.y()) * 0.001, Phi (ht.x(), ht.y()) / TMath::Pi(), ht.z() * 0.001, ht.hit_id());
   G[v] = vt;
+    std::cout << G[v].r() << std::endl;
+
 
   return v;
 }
 
-
+/*
 //---------------------------------------------------------------------
 template <class T>
 void graph<T>::add_node_graph_true (vertex_type<T> v, const hit<T>& ht)
@@ -36,6 +39,7 @@ void graph<T>::add_node_graph_true (vertex_type<T> v, const hit<T>& ht)
   G[v].phi() =  Phi (ht.x(), ht.y());
   G[v].hit_id() = ht.hit_id();
 }
+*/
 
 
 //----------------------------------------------------------------------------------------------------------------------------------
@@ -84,3 +88,5 @@ void graph<T>::save (const std::string& event_id, const std::string& output_dir)
   boost::write_graphml (outGraph, G, dp, true);
   outGraph.close();
 }
+
+#endif

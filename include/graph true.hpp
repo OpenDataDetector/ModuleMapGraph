@@ -21,7 +21,7 @@
 #include <boost/property_map/dynamic_property_map.hpp>
 #include <boost/graph/graphml.hpp>
 
-#ifndef __vertex_true
+#ifndef __vertex
 #include <vertex true>
 #endif
 
@@ -29,11 +29,15 @@
 #include <edge true>
 #endif
 
+#ifndef __graph
+#include <graph>
+#endif
+
 //    using graph_true = boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, VertexPropertyTrue,EdgePropertyTrue>;
 //    typedef boost::graph_traits<graph_true>::edge_descriptor edge_true; 
 
 template <class T> using graph_true_type = boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, vertex_true<T>, edge_true<T>>;
-template <class T> using vertex_true_type = typename boost::graph_traits<graph_true_type<T>>::vertex_descriptor;
+//template <class T> using vertex_true_type = typename boost::graph_traits<graph_true_type<T>>::vertex_descriptor;
 template <class T> using edge_true_type = typename boost::graph_traits<graph_true_type<T>>::edge_descriptor;
 
 //=================================
@@ -49,12 +53,12 @@ template <class T> class graph_true
 
     edge_true<T>& operator [] (const edge_true_type<T>& e) {return G[e];}
     void add_node (const hit<T>&);
-    void add_edge (const vertex_true_type<T>&, const vertex_true_type<T>&, int&, const T&, const uint64_t&, hit<T>&, hit<T>&, const std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, hit<T>>>, std::_Rb_tree_iterator<std::pair<const uint64_t, hit<T>>>>&);
-    void add_edge (const vertex_true_type<T>&, const vertex_true_type<T>&, int&, const T&, const uint64_t&, hit<T>&, hit<T>&, const std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>>&, TTree_hits<T>&, TTree_particles<T>&);
-    void modify_flag (const vertex_type<T>&, const vertex_type<T>&, int&, const T&, const uint64_t&, const hit<T>&, const hit<T>&, const std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, particle<T>>>, std::_Rb_tree_iterator<std::pair<const uint64_t, particle<T>>>>&);
+    void add_edge (const vertex_type<T>&, const vertex_type<T>&, int&, const T&, const uint64_t&, hit<T>&, hit<T>&, const std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, hit<T>>>, std::_Rb_tree_iterator<std::pair<const uint64_t, hit<T>>>>&);
+    void add_edge (const vertex_type<T>&, const vertex_type<T>&, int&, const T&, const uint64_t&, hit<T>&, hit<T>&, const std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>>&, TTree_hits<T>&, TTree_particles<T>&);
+    void modify_flag (vertex_type<T>&, vertex_type<T>&, int&, const T&, const uint64_t&, const hit<T>&, const hit<T>&, const std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>>&, TTree_hits<T>& TThits, TTree_particles<T>& TTp);
     inline int num_edges () {return boost::num_edges(G);}
     inline int num_vertices () { return boost::num_vertices(G);}
-    inline std::pair<edge_true_type<T>, bool> get_edge (vertex_true_type<T>& v1, vertex_true_type<T>& v2) {return boost::edge (v1, v2, G);}
+    inline std::pair<edge_true_type<T>, bool> get_edge (vertex_type<T>& v1, vertex_type<T>& v2) {return boost::edge (v1, v2, G);}
     void save (const std::string&, const std::string&);
 };
 

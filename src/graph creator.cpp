@@ -123,7 +123,8 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
         { edges += loop_edges;
           //loop over central SP
           for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> centralSP = hits2.first; centralSP != hits2.second; centralSP++)
-            { TThits.get (centralSP->second);
+            { std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> v_hits;
+              TThits.get (centralSP->second);
               hit<T> hit_centralSP = TThits.get_hit(); // ptr ?
               T x_centralSP = TThits.x();
               T y_centralSP = TThits.y();
@@ -288,7 +289,8 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
                         }
 
                       if (true_graph)
-                        { std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> v_hits = TThits.particleID_equal_range (hit_centralSP.particle_id());
+                        { //std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> v_hits = TThits.particleID_equal_range (hit_centralSP.particle_id());
+                          v_hits = TThits.particleID_equal_range (hit_centralSP.particle_id());
 //                          std::cout << hit_centralSP.particle_id() << std::endl;
 //                          std::cout << v_hits.first->second << std::endl;
 //                          std::cout << v_hits.second->second << std::endl;
@@ -301,8 +303,8 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 //                            exit(0);
 
 
-//                          if (!G_true.get_edge (v2, v3).second)
-//                              G_true.add_edge (v2, v3, true_edges_number, min_pt, min_N_hits, hit_centralSP, t_hits.hitInfo, v_hits, TThits, TTp);
+                          if (!G_true.get_edge (v2, v3).second)
+                            G_true.add_edge (v2, v3, true_edges_number, min_pt, min_N_hits, hit_centralSP, t_hits.hitInfo, v_hits, TThits, TTp);
 //                          else
 //                            if (!G_true[G_true.get_edge (v2, v3).first].is_segment_true())
                               //the edge exist already. As there are shared hits, let's check if the edge is a true one

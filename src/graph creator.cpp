@@ -305,10 +305,10 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
                           if (!G_true.get_edge (v2, v3).second)
                             G_true.add_edge (v2, v3, true_edges_number, min_pt, min_N_hits, hit_centralSP, t_hits.hitInfo, v_hits, TThits, TTp);
-//                          else
-//                            if (!G_true[G_true.get_edge (v2, v3).first].is_segment_true())
+                          else
+                            if (!G_true[G_true.get_edge (v2, v3).first].is_segment_true())
                               //the edge exist already. As there are shared hits, let's check if the edge is a true one
-//                              G_true.modify_flag (v2, v3, true_edges_number, min_pt, min_N_hits, hit_centralSP, t_hits.hitInfo, v_hits, TThits, TTp);
+                              G_true.modify_flag (v2, v3, true_edges_number, min_pt, min_N_hits, hit_centralSP, t_hits.hitInfo, v_hits, TThits, TTp);
                         }
 
                       ///////////////////////////////////////////////////////

@@ -346,20 +346,15 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
                           G.add_edge (v1, v2, edg);
                         }
 
-// to do
-/*
-                    if (graph_true) {
-                        std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> v_hits = TThits.particleID_equal_range (hit_centralSP.particle_id()); // why repeated ? definir más arriba
-                    
-                        if (!G_true.get_edge(v1, v2).second){
-                            true_edges_number = add_TrueEdge(v1, v2, true_edges_number, G_true, minPt, minNHits, 
-                                                                b_hits.hitInfo, centralSP.second, v_hits);
-                        }else if (G_true[boost::edge(v1, v2, G_true).first].is_segment_true == 0){ //the edge exist already. As there are shared hits, let's check if the edge is a true one
-                            true_edges_number = ModifyTrueFlag(v1, v2, true_edges_number, G_true, minPt, minNHits, 
-                                                                b_hits.hitInfo, centralSP.second, v_hits);
-                        }
-                    }
-*/
+                    if (true_graph)
+//                        std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> v_hits = TThits.particleID_equal_range (hit_centralSP.particle_id()); // why repeated ? definir más arriba
+                      if (!G_true.get_edge(v1, v2).second)
+                        G_true.add_edge (v1, v2, true_edges_number, min_pt, min_N_hits, b_hits.hitInfo, hit_centralSP, v_hits, TThits, TTp);
+                      else
+                        if (!G_true[G_true.get_edge (v1, v2).first].is_segment_true())
+                          //the edge exist already. As there are shared hits, let's check if the edge is a true one
+                          G_true.modify_flag (v1, v2, true_edges_number, min_pt, min_N_hits, b_hits.hitInfo, hit_centralSP, v_hits, TThits, TTp);
+
 
 		    /*
 		    cout << "begin scoring" << endl;

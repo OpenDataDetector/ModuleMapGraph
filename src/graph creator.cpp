@@ -301,17 +301,12 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 //                            { TThits.get(hits->second);
 //                              std::cout << hits->first << " / " << TThits.particle_ID() << " / " << TThits.hit_id() << std::endl;
 //                            }
-//                            exit(0);
-//std::cout << "G.2nd = " << G_true.get_edge (v2, v3).second << std::endl;
-//std::cout << "G.1st = " << G_true.get_edge (v2, v3).first << std::endl;
-//std::cout << "is segment = " << G_true[G_true.get_edge (v2, v3).first].is_segment_true() << std::endl;
                           if (!G_true.get_edge (v2, v3).second)
                             G_true.add_edge (v2, v3, true_edges_number, min_pt, min_N_hits, hit_centralSP, t_hits.hitInfo, v_hits, TThits, TTp);
                           else
                             if (G_true[G_true.get_edge (v2, v3).first].is_segment_true() == 0){
                               //the edge exist already. As there are shared hits, let's check if the edge is a true one
                              G_true.modify_flag (v2, v3, true_edges_number, min_pt, min_N_hits, hit_centralSP, t_hits.hitInfo, v_hits, TThits, TTp);
-  //                            exit(0);
                             }
                         }
 //std::cout << ".";
@@ -438,14 +433,13 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
         G.save (event_id, output_dir);
 
-// to do
-//        if (true-graph)
-//          write_TrueGraph(G_true, eventid, outputDir);
+        if (true_graph)
+          G.save (event_id, output_dir);
       }
 
-end_main = clock();
-std::cout << "cpu time for GraphCreatorWriterModuleTriplet: " << (long double)(end_main-start_main)/CLOCKS_PER_SEC << std::endl;
-std::cout << "nb loops = " << nloops << std::endl;
+  end_main = clock();
+  std::cout << "cpu time for GraphCreatorWriterModuleTriplet: " << (long double)(end_main-start_main)/CLOCKS_PER_SEC << std::endl;
+  std::cout << "nb loops = " << nloops << std::endl;
 }
 
 /*

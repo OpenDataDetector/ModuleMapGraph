@@ -20,8 +20,6 @@ vertex_type<T> graph<T>::add_node (const hit<T>& ht)
   vertex_type<T> v = boost::add_vertex (G);
   vertex<T> vt (R (ht.x(), ht.y()) * 0.001, Phi (ht.x(), ht.y()) / TMath::Pi(), ht.z() * 0.001, ht.hit_id());
   G[v] = vt;
-    std::cout << G[v].r() << std::endl;
-
 
   return v;
 }

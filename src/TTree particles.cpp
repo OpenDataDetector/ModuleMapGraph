@@ -63,31 +63,31 @@ TTree_particles<T>::TTree_particles (const TTree_particles<T>& p)
   allocate_memory ();
   if (p._size)
     { _size = p._size;
-    _position = p._position;
+      _position = p._position;
 
-    *_event_id = *p._event_id;
-    *_particle_ID = *p._particle_ID;
-    *_subevent = *p._subevent;
-    *_barcode = *p._barcode;
-    *_N_SP = *p._N_SP;
-    *_pdgID = *p._pdgID;
-    *_eta = *p._eta;
+      *_event_id = *p._event_id;
+      *_particle_ID = *p._particle_ID;
+      *_subevent = *p._subevent;
+      *_barcode = *p._barcode;
+      *_N_SP = *p._N_SP;
+      *_pdgID = *p._pdgID;
+      *_eta = *p._eta;
 //  *phi = *p.phi;
-    *_pT = *p._pT;
-    *_vx = *p._vx;
-    *_vy = *p._vy;
-    *_vz = *p._vz;
+      *_pT = *p._pT;
+      *_vx = *p._vx;
+      *_vy = *p._vy;
+      *_vz = *p._vz;
 
-    *_cut_z0 = *p._cut_z0;
-    *_cut_dphi = *p._cut_dphi;
-    *_cut_phiSlope = *p._cut_phiSlope;
-    *_cut_deta = *p._cut_deta;
+      *_cut_z0 = *p._cut_z0;
+      *_cut_dphi = *p._cut_dphi;
+      *_cut_phiSlope = *p._cut_phiSlope;
+      *_cut_deta = *p._cut_deta;
 
-    *_cut_diff_dzdr = *p._cut_diff_dzdr;
-    *_cut_diff_dxdy = *p._cut_diff_dxdy;
+      *_cut_diff_dzdr = *p._cut_diff_dzdr;
+      *_cut_diff_dxdy = *p._cut_diff_dxdy;
 
-    _particleID_TTreeParticles_map = p._particleID_TTreeParticles_map;
-  }
+      _particleID_TTreeParticles_map = p._particleID_TTreeParticles_map;
+    }
 }
 
 
@@ -243,9 +243,10 @@ template <class T>
 void TTree_particles<T>::getID (const uint64_t& i) const
 //------------------------------------------------------
 {
-  int position = -1;
-  position = _particleID_TTreeParticles_map.find(i)->second;
- get (position);
+  _position = -1;
+  std::_Rb_tree_const_iterator<std::pair<const uint64_t,int> > ptr = _particleID_TTreeParticles_map.find(i);
+  if (ptr != _particleID_TTreeParticles_map.end())
+    _position = ptr->second;
 }
 
 
@@ -258,13 +259,14 @@ particle<T> TTree_particles<T>::get_particle ()
 }
 
 
-//--------------------------------------------
+//--------------------------------------------------------
 template <class T>
-int TTree_particles<T>::find_particle (int ID)
-//--------------------------------------------
+int TTree_particles<T>::find_particle (const uint64_t& ID)
+//--------------------------------------------------------
 {
   int p = -1;
   p = _particleID_TTreeParticles_map.find (ID) -> second;
+  std::cout << p << " / " << ID << std::endl;
 
   return p;
 }
@@ -407,9 +409,8 @@ void TTree_particles<T>::read (const std::string& filename)
 
   _size = (*_particle_ID).size();
 
-//  for (int i=0; i<_size; i++)
-//    _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> ((*_module_ID)[i], i));
-// get   _event_id from filename
+  for (int i=0; i<_size; i++)
+    _particleID_TTreeParticles_map.insert (std::pair<uint64_t, int> ((*_particle_ID)[i], i));
 }
 
 

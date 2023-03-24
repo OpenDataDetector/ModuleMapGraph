@@ -26,6 +26,9 @@
 #include <assert.h>
 #endif
 
+#include <utility>
+#include <set>
+
 #ifndef __vector
 #include <vector>
 #endif
@@ -46,6 +49,26 @@
 #include <hit>
 #endif
 
+/*
+//---------------------------------------------------------------------
+template <class _A, class _B, class _Compare=std::less<_A>>
+  class sorted_multimap : public std::set <std::pair<_A, _B>, _Compare>
+//---------------------------------------------------------------------
+{
+  public :
+    sorted_multimap () : std::set<std::pair<_A, _B >, _Compare> () {};
+    ~sorted_multimap () {};
+};
+
+template <typename InPair>
+struct MMapComp{
+        bool operator() (InPair a , InPair b){
+                if( a.first == b.first ) return a.second > b.second;
+                else
+                        return a.first < b.first;
+        }
+};
+*/
 
 //=================================
 template <class T> class TTree_hits
@@ -79,8 +102,10 @@ template <class T> class TTree_hits
 
     std::multimap<uint64_t, int> _moduleID_TTreeHits_map;
     std::multimap<uint64_t, int> _particleID_TTreeHits_map;
+    std::multimap<uint64_t, uint64_t> _particleID_moduleID_map;
 
     void allocate_memory();
+    void create_sorted_map();
 
   public:
     TTree_hits ();
@@ -96,6 +121,7 @@ template <class T> class TTree_hits
     hit<T> get_hit ();
     hit<T>* get_hit_addr ();
     inline int size () const {return _size;}
+//    inline int location const {return _position;}
     inline const uint64_t& hit_id () const {return (*_hit_id)[_position];}
     inline const T& x () const {return (*_x)[_position];}
     inline const T& y () const {return (*_y)[_position];}

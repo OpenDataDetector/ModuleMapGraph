@@ -1,3 +1,4 @@
+#!/bin/sh -i
 # setup lowest, supported LCG release via cvmfs
 
 if test -n "$BASH_SOURCE"; then

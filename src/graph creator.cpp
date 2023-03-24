@@ -288,9 +288,11 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
                           G.add_edge (v2, v3, edg);
                         }
 
+/*
                       if (true_graph)
                         { //std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> v_hits = TThits.particleID_equal_range (hit_centralSP.particle_id());
-                          v_hits = TThits.particleID_equal_range (hit_centralSP.particle_id());
+//                          v_hits = TThits.particleID_equal_range (hit_centralSP.particle_id());
+                          v_hits = HitsInfos.particleID_equal_range (hit_centralSP.particle_id());
 //                          std::cout << hit_centralSP.particle_id() << std::endl;
 //                          std::cout << v_hits.first->second << std::endl;
 //                          std::cout << v_hits.second->second << std::endl;
@@ -301,16 +303,20 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 //                              std::cout << hits->first << " / " << TThits.particle_ID() << " / " << TThits.hit_id() << std::endl;
 //                            }
 //                            exit(0);
-
-
+//std::cout << "G.2nd = " << G_true.get_edge (v2, v3).second << std::endl;
+//std::cout << "G.1st = " << G_true.get_edge (v2, v3).first << std::endl;
+//std::cout << "is segment = " << G_true[G_true.get_edge (v2, v3).first].is_segment_true() << std::endl;
                           if (!G_true.get_edge (v2, v3).second)
                             G_true.add_edge (v2, v3, true_edges_number, min_pt, min_N_hits, hit_centralSP, t_hits.hitInfo, v_hits, TThits, TTp);
                           else
-                            if (!G_true[G_true.get_edge (v2, v3).first].is_segment_true())
+                            if (G_true[G_true.get_edge (v2, v3).first].is_segment_true() == 0){
                               //the edge exist already. As there are shared hits, let's check if the edge is a true one
                               G_true.modify_flag (v2, v3, true_edges_number, min_pt, min_N_hits, hit_centralSP, t_hits.hitInfo, v_hits, TThits, TTp);
+  //                            exit(0);
+                            }
                         }
-
+//std::cout << ".";
+*/
                       ///////////////////////////////////////////////////////
                       ///////////////////BOTTOM TO CENTRAL///////////////////
                       ///////////////////////////////////////////////////////
@@ -345,7 +351,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
                         { edge<T> edg (b_hits.deta, b_hits.dphi, dr_bc, dz_bc);
                           G.add_edge (v1, v2, edg);
                         }
-
+/*
                     if (true_graph)
 //                        std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> v_hits = TThits.particleID_equal_range (hit_centralSP.particle_id()); // why repeated ? definir más arriba
                       if (!G_true.get_edge(v1, v2).second)
@@ -354,8 +360,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
                         if (!G_true[G_true.get_edge (v1, v2).first].is_segment_true())
                           //the edge exist already. As there are shared hits, let's check if the edge is a true one
                           G_true.modify_flag (v1, v2, true_edges_number, min_pt, min_N_hits, b_hits.hitInfo, hit_centralSP, v_hits, TThits, TTp);
-
-
+*/
 		    /*
 		    cout << "begin scoring" << endl;
                     /// Seeder scoring 
@@ -401,7 +406,6 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
                         triplets_score_fakeEdges.push_back(Q);
                     }
 		    */
-
 
                 } //end top vector SP loop
             } // end bottom vector SP loop

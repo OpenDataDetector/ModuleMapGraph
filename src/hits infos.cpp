@@ -12,38 +12,53 @@
 
 #include "hits infos.hpp"
 
-//---------------------------------------------------------------------------------
+//---------------------------------------------------------------------
 template <class T>
 hits_infos<T>::hits_infos (TTree_hits<T>& TTh, TTree_particles<T>& TTp)
-//---------------------------------------------------------------------------------
+//---------------------------------------------------------------------
 { assert (TTh.size() && TTp.size());
 
   hits = &TTh;
   particles = &TTp;
-  for (int i=0; i<TTh.size(); i++)
-    { TTh.get(i);
-      r.push_back(TTh.R()); //R(TTh.x(), TTh.y()); // sqrt (TTh.x() * TTh.x() + TTh.y() * TTh.y());
 
-      _x_v = TTh.x();
-      _y_v = TTh.y();
-      _z_v = TTh.z();
-//      int p = -1;
-//      std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> particles_range = TTp.equal_range (TTh.particle_ID());
-      int p = TTp.find_particle (TTh.particle_ID());
-      if (p>=0)
-        { TTp.get(p);
-          _x_v -= TTp.vx();
-          _y_v -= TTp.vy();
-          _z_v -= TTp.vz();
-        }
-      particle.push_back (p);
-
-//      PID_hitsinfo.insert (TTh.particle_ID(), i);
-//      hitID_hitsinfo.insert (TTh.hit_id(), i);
+//  for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> ptr = _particleID_TThits_map.begin(); ptr != _particleID_TTreeHits_map.end(); ptr++){
+  // loop on particles (faster - no particles set to 0 like in hits)
+  for (int pID=0; pID<TTp.size(); pID++){
+    TTp.get(pID);
+    uint64_t particleID = TTp.particle_ID();
+    std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> HitRange = TTh.particleID_equal_range (particleID);
+    std::multimap<uint64_t, std::pair<int, T>> moduleID_HitRange_map; // moduleID / hit nb / norm of (x_v, y_v, z_v)
+    std::multimap<T, int> norm_Hit_map;
+    for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> hit = HitRange.first; hit != HitRange.second; hit++){
+      TTh.get(hit->second);
+      // sort HitRange by moduleID
+      T x_v = TTh.x() - TTp.vx();
+      T y_v = TTh.y() - TTp.vy();
+      T z_v = TTh.z() - TTp.vz();
+      T norm = std::sqrt (x_v * x_v + y_v * y_v + z_v * z_v);
+      moduleID_HitRange_map.insert (std::pair<uint64_t, std::pair<int, T>> (TTh.module_ID(), std::pair<int, T> (hit->second, norm)));
     }
+
+    for (std::_Rb_tree_iterator<std::pair<const uint64_t, std::pair<int, T>>> hit = moduleID_HitRange_map.begin(); hit != moduleID_HitRange_map.end();){
+      std::_Rb_tree_iterator<std::pair<const uint64_t, std::pair<int, T>>> next_hit = hit;
+      next_hit++;
+      if (hit->first == next_hit->first)
+        if (hit->second.second > next_hit->second.second)
+          moduleID_HitRange_map.erase (next_hit);
+        else{
+          moduleID_HitRange_map.erase (hit);
+          hit = next_hit;
+        }
+      else{
+        norm_Hit_map.insert (std::pair<T, int> (hit->second.second, hit->second.first));
+        hit++;
+      }
+    }
+
+    for (std::pair<T, int> hit : norm_Hit_map)
+      _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (particleID, hit.second));
+  }
 }
 
 
 #endif
-
-

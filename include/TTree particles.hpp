@@ -100,6 +100,7 @@ template <class T> class TTree_particles
     void getID (const uint64_t&) const;
     particle<T> get_particle ();
     inline int size () const {return _size;}
+    inline const uint64_t& particle_ID () const {return (*_particle_ID)[_position];}
     inline const T& vx () const {return (*_vx)[_position];}
     inline const T& vy () const {return (*_vy)[_position];}
     inline const T& vz () const {return (*_vz)[_position];}
@@ -110,7 +111,7 @@ template <class T> class TTree_particles
     inline const int& barcode () const {return (*_barcode)[_position];}
 
     inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> particleID_equal_range (const uint64_t& ID) {return _particleID_TTreeParticles_map.equal_range(ID);}
-    int find_particle (int ID);
+    int find_particle (const uint64_t& ID);
 
     void branch (TTree*);
     void set_branch_address (TTree*);

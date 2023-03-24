@@ -1,3 +1,4 @@
+#!/bin/sh -i
 # setup appropriate LCG 97 release via cvmfs
 
 if test -e /etc/centos-release && grep 'CentOS Linux release 7' /etc/centos-release; then

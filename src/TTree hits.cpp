@@ -42,6 +42,67 @@ void TTree_hits<T>::allocate_memory ()
 }
 
 
+//--------------------------------------
+template <class T>
+void TTree_hits<T>::create_sorted_map ()
+//--------------------------------------
+{ assert (_size);
+
+/*
+  std::cout << "sub\n";
+//  for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> TThits_ptr = _particleID_TTreeHits_map.begin(); TThits_ptr != _particleID_TTreeHits_map.end(); TThits_ptr++)
+  for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> ptr = _particleID_TThits_map.begin(); ptr != _particleID_TTreeHits_map.end(); ptr++)
+    { uint64_t particleID = ptr->first;
+      std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> HitRange = _particleID_TTreeHits_map.equal_range (particleID);
+      assert (v_hits.first != v_hits.second);
+      for ()
+//      int v_hits_size = std::distance (v_hits.first, v_hits.second);
+
+///      std::multimap <std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, int> v_hits_map;
+      std::_Rb_tree_iterator<std::pair<const uint64_t, uint64_t>> v_hits_ptr = v_hits.first;
+//      for (int i=0; i<v_hits_size; i++)
+//        v_hits_map.insert (std::pair <std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, int> (v_hits_ptr, v_hits_ptr->second);
+
+//      if (v_hits_size > 1)
+//        { std::vector<size_t> m_iterator_to_delete;
+//          std::_Rb_tree_iterator<std::pair<const uint64_t, uint64_t>> v_hits_ptr = v_hits.first;
+
+
+//        std::sort (v_hits.first, v_hits.second, [] (std::multimap<uint64_t, uint64_t>& map1, std::multimap<uint64_t, uint64_t>& map2 ){
+//        return (std::sqrt(a.x_v*a.x_v+a.y_v*a.y_v+a.z_v*a.z_v) < std::sqrt(b.x_v*b.x_v+b.y_v*b.y_v+b.z_v*b.z_v));
+//        } );
+
+
+          
+//        for (size_t i=0; i<v_hits_size-1; i++)
+//          { std::_Rb_tree_iterator<std::pair<const uint64_t, int>> v_hits_nextptr = v_hits.first;
+//            v_hits_nextptr++;
+//              if ((*this)[v_hits_ptr->second].module_ID() == (*v_hits_nextptr->second).moduleID()) && i< v_hits.size() -1){
+//                if (std::sqrt(v_hits[i].x_v*v_hits[i].x_v+v_hits[i].y_v*v_hits[i].y_v+v_hits[i].z_v*v_hits[i].z_v) > std::sqrt(v_hits[i+1].x_v*v_hits[i+1].x_v+v_hits[i+1].y_v*v_hits[i+1].y_v+v_hits[i+1].z_v*v_hits[i+1].z_v)){
+//                    m_iterator_to_delete.push_back(i+1);
+//                }else{
+//                    m_iterator_to_delete.push_back(i);
+//                }
+//            }
+//        }
+
+particleID == (*_particle_ID)[0];
+auto vn_hits = _particleID_TTreeHits_map.equal_range(particleID);
+auto hits2=vn_hits.first;
+      if (particleID == (*_particle_ID)[0])
+        {      // std::cout << (*_particle_ID)[0] << " / " << particleID << std::endl; exit(0);
+          for (auto hits = v_hits.first; hits != v_hits.second; hits++)
+            { //get(hits->second);
+              std::cout << "table : " << hits->first << " / " << hits->second << " / " << _moduleID_TTreeHits_map.find(hits->second)->second << " / " << hits2->first << " / " << hits2->second << std::endl;
+              hits2++;
+            }
+          exit(0);
+        }
+    }
+    */
+}
+
+
 //--------------------------
 template <class T>
 TTree_hits<T>::TTree_hits ()
@@ -128,6 +189,8 @@ TTree_hits<T>& TTree_hits<T>::operator = (const TTree_hits<T>& TTh)
       (*_particle_ID2).push_back ((*TTh._particle_ID2)[i]);
     }
   _moduleID_TTreeHits_map = TTh._moduleID_TTreeHits_map;
+  _particleID_TTreeHits_map = TTh._particleID_TTreeHits_map;
+  _particleID_moduleID_map = TTh._particleID_moduleID_map;
 
   return *this;
 }
@@ -244,6 +307,7 @@ void TTree_hits<T>::push_back (hit<T>& ht)
 
   _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.module_ID(), _size));
   _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.particle_id(), _size));
+//  create_sorted_map();
   _size++;
 //  (*_eta_particle).push_back (ht.eta_particle());
 //  (*_particle_pdgId).push_back (ht.particle_pdgId());
@@ -288,6 +352,8 @@ void TTree_hits<T>::read (const std::string& filename)
     _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> ((*_module_ID)[i], i));
     _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> ((*_particle_ID)[i], i));
   }
+
+  //create_sorted_map ();
 }
 
 

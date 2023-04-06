@@ -122,7 +122,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
       if (loop_edges)
         { edges += loop_edges;
           //loop over central SP
-          for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> centralSP = hits2.first; centralSP != hits2.second; centralSP++)
+          for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> centralSP = hits2.first; centralSP != hits2.second; centralSP++, nloops++)
             { std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> v_hits;
               TThits.get (centralSP->second);
               hit<T> hit_centralSP = TThits.get_hit(); // ptr ?
@@ -141,7 +141,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
      	        if (_eta_region && (eta_central > _eta_cut2 || eta_central < _eta_cut1)) continue;
 
               // loop over bottom module
-              for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> bottomSP = hits1.first; bottomSP != hits1.second; bottomSP++)
+              for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> bottomSP = hits1.first; bottomSP != hits1.second; bottomSP++, nloops++)
                 { TThits.get (bottomSP->second);
                   hit<T> hit_bottomSP = TThits.get_hit(); // ptr ?
                   T x_bottomSP = TThits.x();
@@ -186,7 +186,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
             		  vector_bottom_links.push_back (bottom_link);
                 }
 
-              for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> topSP = hits3.first; topSP != hits3.second; topSP++)
+              for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> topSP = hits3.first; topSP != hits3.second; topSP++, nloops++)
                 { TThits.get (topSP->second);
                   hit<T> hit_topSP = TThits.get_hit(); // ptr ?
                   T x_topSP = TThits.x();
@@ -239,12 +239,11 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
   		                T diff_dzdr = Diff_dzdr (b_hits.hitInfo, hit_centralSP, t_hits.hitInfo);
             		      if ((diff_dzdr < ModuleTriplet->second.diff_dzdr_min()) || (diff_dzdr > ModuleTriplet->second.diff_dzdr_max())) continue;
-// nloops++;
+ nloops++;
 
             		      /////Graph creation
           	  	      /// 2 edges to add: bottom -> central and central -> top  
 		                  /// 3 nodes to add: v1 -> v2 -> v3
-
             		      ///////////////////////////////////////////////////////
 	  	                ///////////////////CENTRAL TO TOP//////////////////////
 		                  ///////////////////////////////////////////////////////
@@ -297,14 +296,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 //                          std::cout << v_hits.second->second << std::endl;
 //                          std::cout << "-------------------------------" << std::endl;
 //                          int i = 0;
-                          nloops++;
-                          for (auto hits = v_hits.first; hits != v_hits.second; hits++)
-                            { TThits.get(hits->second);
-                              std::cout << "particleID vs hitID: " << hits->first << " / " << TThits.module_ID() << " / " << TThits.hit_id() << std::endl;
-                            }
-                          std::cout << std::endl;
-//                            exit(0);
-std::cout << "Gtrue.2nd = " << G_true.get_edge (v2, v3).second << std::endl;
+//                          nloops++;
 
                           if (!G_true.get_edge (v2, v3).second)
                             G_true.add_edge (v2, v3, true_edges_number, min_pt, min_N_hits, hit_centralSP, t_hits.hitInfo, v_hits, TThits, TTp);
@@ -317,9 +309,7 @@ std::cout << "Gtrue.2nd = " << G_true.get_edge (v2, v3).second << std::endl;
                           }
 //                          if (nloops==300) exit(0);
                         }
-                                            std::cout << "endloop------------------\n";
 
-//std::cout << ".";
                       ///////////////////////////////////////////////////////
                       ///////////////////BOTTOM TO CENTRAL///////////////////
                       ///////////////////////////////////////////////////////

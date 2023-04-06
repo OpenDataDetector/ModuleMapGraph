@@ -21,7 +21,6 @@ hits_infos<T>::hits_infos (TTree_hits<T>& TTh, TTree_particles<T>& TTp)
   hits = &TTh;
   particles = &TTp;
 
-//  for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> ptr = _particleID_TThits_map.begin(); ptr != _particleID_TTreeHits_map.end(); ptr++){
   // loop on particles (faster - no particles set to 0 like in hits)
   for (int pID=0; pID<TTp.size(); pID++){
     TTp.get(pID);
@@ -38,24 +37,15 @@ hits_infos<T>::hits_infos (TTree_hits<T>& TTh, TTree_particles<T>& TTp)
       T norm = std::sqrt (x_v * x_v + y_v * y_v + z_v * z_v);
       moduleID_HitRange_map.insert (std::pair<uint64_t, std::pair<int, T>> (TTh.module_ID(), std::pair<int, T> (hit->second, norm)));
     }
-//  for (auto hits = moduleID_HitRange_map.begin(); hits != moduleID_HitRange_map.end(); hits++)
-//    { TTh.get(hits->second.first);
-//      std::cout << "particleID vs hitID: " << particleID << " / " << TTh.module_ID() << " / " << TTh.hit_id() << " / " << hits->second.second << std::endl;
-//    }
-//    exit(0);
 
     for (std::_Rb_tree_iterator<std::pair<const uint64_t, std::pair<int, T>>> hit = moduleID_HitRange_map.begin(); hit != moduleID_HitRange_map.end();){
       std::_Rb_tree_iterator<std::pair<const uint64_t, std::pair<int, T>>> next_hit = hit;
       next_hit++;
       assert (next_hit != hit);
-//      if (next_hit == moduleID_HitRange_map.end()) {hit++; continue;}
       if (hit->first == next_hit->first)
-        if (hit->second.second > next_hit->second.second){
+        if (hit->second.second > next_hit->second.second)
           moduleID_HitRange_map.erase (next_hit);
-//          hit = next_hit;
-        }
         else{
-//          assert (hit->second.second != next_hit->second.second);
           moduleID_HitRange_map.erase (hit);
           hit = next_hit;
         }
@@ -68,18 +58,8 @@ hits_infos<T>::hits_infos (TTree_hits<T>& TTh, TTree_particles<T>& TTp)
     for (std::pair<T, int> hit : norm_Hit_map){
       _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (particleID, hit.second));
       TTh.get (hit.second);
-//      std::cout << "PID = " << particleID << " / ID = " << TTh.module_ID() <<  " / norm = " << hit.first << std::endl;
     }
   }
-
-//  for (auto hits = _particleID_TTreeHits_map.begin(); hits != _particleID_TTreeHits_map.end(); hits++)
-//    { TTh.get(hits->second);
-//    TTp.getID(hits->first);
-//      std::cout << "particleID vs hitID: " << hits->first << " / " << TTh.module_ID() << " / " << TTh.hit_id() << " / " << std::sqrt((TTh.x() - TTp.vx())*(TTh.x() - TTp.vx()) + (TTh.y() - TTp.vy())*(TTh.y() - TTp.vy()) + (TTh.z() - TTp.vz())*(TTh.z() - TTp.vz())) << std::endl;
-//    }
-//    std::cout << std::endl;
-//    exit(0);
-
 }
 
 

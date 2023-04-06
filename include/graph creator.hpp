@@ -86,23 +86,6 @@
 //typedef boost::graph_traits<graphdef>::edge_descriptor edge;
 typedef boost::unordered_map<uint64_t,int> mapB;
 
-    struct VertexPropertyTrue {
-        float r;
-        float phi;
-        float z;
-        int hit_id;
-        float pt_particle;
-        float eta;
-        //int index; //not set yet
-    };
-
-    struct EdgePropertyTrue { 
-        int is_segment_true;
-        float pt_particle;
-        int mask_edge;
-        int region;
-    };
-
         struct m_Links{
         float z0;
         float dy;
@@ -119,8 +102,6 @@ typedef boost::unordered_map<uint64_t,int> mapB;
         float dz;
         };
 
-//    using graph_true = boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, VertexPropertyTrue,EdgePropertyTrue>;
-//    typedef boost::graph_traits<graph_true>::edge_descriptor edge_true_type;
 
 //====================================
 template <class T> class graph_creator

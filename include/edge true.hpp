@@ -31,7 +31,7 @@ template <class T> class graph_true;
 template <class T> class edge_true
 //================================
 {
-//  template<class Tf> friend void graph<Tf>::save (const std::string&, const std::string&);
+  template<class Tf> friend void graph_true<Tf>::save (const std::string&, const std::string&);
 
   private:
     int _is_segment_true;
@@ -40,9 +40,11 @@ template <class T> class edge_true
     int _region;
 
   public:
-    edge_true () {}
+    edge_true () {_is_segment_true = _pt_particle = 0; _mask_edge = 1;}
     edge_true (const int&, const T&, const int&, const int&);
     ~edge_true () {}
+
+    edge_true<T>& operator = (const edge_true<T>&);
 
     inline int& is_segment_true () {return _is_segment_true;}
     inline T& pT () {return _pt_particle;}

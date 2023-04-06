@@ -44,7 +44,7 @@ template <class T> class edge
     T _dz;
 
   public:
-    edge () {}
+    edge () {_dEta = _dPhi = _dr = _dz = 0;}
     edge (const T&, const T&, const T&, const T&);
     ~edge () {}
 

@@ -246,7 +246,9 @@ void TTree_particles<T>::getID (const uint64_t& i) const
   _position = -1;
   std::_Rb_tree_const_iterator<std::pair<const uint64_t,int> > ptr = _particleID_TTreeParticles_map.find(i);
   if (ptr != _particleID_TTreeParticles_map.end())
-    _position = ptr->second;
+    { _position = ptr->second;
+      assert (_position>=0 && _position<_size);
+    }
 }
 
 

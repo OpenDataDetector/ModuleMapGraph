@@ -39,6 +39,7 @@
 template <class T> using graph_true_type = boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, vertex_true<T>, edge_true<T>>;
 //template <class T> using vertex_true_type = typename boost::graph_traits<graph_true_type<T>>::vertex_descriptor;
 template <class T> using edge_true_type = typename boost::graph_traits<graph_true_type<T>>::edge_descriptor;
+static int loops = 0;
 
 //=================================
 template <class T> class graph_true
@@ -52,8 +53,8 @@ template <class T> class graph_true
     ~graph_true () {}
 
     edge_true<T>& operator [] (const edge_true_type<T>& e) {return G[e];}
+    vertex_true<T>& operator [] (const vertex_type<T>& v) {return G[v];}
     void add_node (const hit<T>&);
-    void add_edge (const vertex_type<T>&, const vertex_type<T>&, int&, const T&, const uint64_t&, hit<T>&, hit<T>&, const std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, hit<T>>>, std::_Rb_tree_iterator<std::pair<const uint64_t, hit<T>>>>&);
     void add_edge (const vertex_type<T>&, const vertex_type<T>&, int&, const T&, const uint64_t&, hit<T>&, hit<T>&, const std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>>&, TTree_hits<T>&, TTree_particles<T>&);
     void modify_flag (vertex_type<T>&, vertex_type<T>&, int&, const T&, const uint64_t&, const hit<T>&, const hit<T>&, const std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>>&, TTree_hits<T>& TThits, TTree_particles<T>& TTp);
     inline int num_edges () {return boost::num_edges(G);}

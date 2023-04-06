@@ -129,6 +129,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
               T x_centralSP = TThits.x();
               T y_centralSP = TThits.y();
               T z_centralSP = TThits.z();
+              if (true_graph) v_hits = HitsInfos.particleID_equal_range (hit_centralSP.particle_id());
 
       	      std::vector<struct m_Links> vector_top_links;
               std::vector<struct m_Links> vector_bottom_links;
@@ -289,26 +290,35 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
                         }
 
                       if (true_graph)
-                        { //std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> v_hits = TThits.particleID_equal_range (hit_centralSP.particle_id());
-//                          v_hits = TThits.particleID_equal_range (hit_centralSP.particle_id());
-                          v_hits = HitsInfos.particleID_equal_range (hit_centralSP.particle_id());
+                        { std::cout << "---------------------- "  << G_true[v2].hit_id() << " / " << G_true[v3].hit_id() << std::endl;
+
 //                          std::cout << hit_centralSP.particle_id() << std::endl;
 //                          std::cout << v_hits.first->second << std::endl;
 //                          std::cout << v_hits.second->second << std::endl;
 //                          std::cout << "-------------------------------" << std::endl;
 //                          int i = 0;
-//                          for (auto hits = v_hits.first; hits != v_hits.second; hits++)
-//                            { TThits.get(hits->second);
-//                              std::cout << hits->first << " / " << TThits.particle_ID() << " / " << TThits.hit_id() << std::endl;
-//                            }
+                          nloops++;
+                          for (auto hits = v_hits.first; hits != v_hits.second; hits++)
+                            { TThits.get(hits->second);
+                              std::cout << "particleID vs hitID: " << hits->first << " / " << TThits.module_ID() << " / " << TThits.hit_id() << std::endl;
+                            }
+                          std::cout << std::endl;
+//                            exit(0);
+std::cout << "Gtrue.2nd = " << G_true.get_edge (v2, v3).second << std::endl;
+
                           if (!G_true.get_edge (v2, v3).second)
                             G_true.add_edge (v2, v3, true_edges_number, min_pt, min_N_hits, hit_centralSP, t_hits.hitInfo, v_hits, TThits, TTp);
                           else
-                            if (G_true[G_true.get_edge (v2, v3).first].is_segment_true() == 0){
+                          { std::cout << "is segment = " << G_true[G_true.get_edge (v2, v3).first].is_segment_true() << std::endl;
+                            if (G_true[G_true.get_edge (v2, v3).first].is_segment_true() == 0){ std::cout << G_true[G_true.get_edge (v2, v3).first].is_segment_true() << " : ";
                               //the edge exist already. As there are shared hits, let's check if the edge is a true one
                              G_true.modify_flag (v2, v3, true_edges_number, min_pt, min_N_hits, hit_centralSP, t_hits.hitInfo, v_hits, TThits, TTp);
                             }
+                          }
+//                          if (nloops==300) exit(0);
                         }
+                                            std::cout << "endloop------------------\n";
+
 //std::cout << ".";
                       ///////////////////////////////////////////////////////
                       ///////////////////BOTTOM TO CENTRAL///////////////////
@@ -408,7 +418,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
         //std::cout<<"fake edges scores"<<std::endl;
         //for(auto& score : triplets_score_fakeEdges) std::cout<<score<<std::endl;
-    	}
+    	}  // endif loop_edges
     } // end loop over module triplet
 
     std::cout << event_id << " " << "There are " << G.num_edges() << " edges" << std::endl;
@@ -434,7 +444,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
         G.save (event_id, output_dir);
 
         if (true_graph)
-          G.save (event_id, output_dir);
+          G_true.save (event_id, output_dir);
       }
 
   end_main = clock();

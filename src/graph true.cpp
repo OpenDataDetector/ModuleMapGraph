@@ -37,7 +37,7 @@ void graph_true<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2
                                     //ActsExamples::Range<std::_Rb_tree_const_iterator<std::pair<const long int, std::vector<ActsExamples::CsvHitReader_athenaDataCsv_graphCreation::Hitinformation> > > > v_hits)
 {
   /*
-    Add a true edge and its features (true boolean flag, pt, mask) 
+    Add a true edge and its features (true boolean flag, pt, mask)
   */
 
   edge_true_type<T> e;

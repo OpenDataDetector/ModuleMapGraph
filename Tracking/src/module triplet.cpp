@@ -2,9 +2,10 @@
 #include "module triplet.hpp"
 #endif
 
-//-------------------------------
-module_triplet::module_triplet ()
-//-------------------------------
+//----------------------------------
+template <class T>
+module_triplet<T>::module_triplet ()
+//----------------------------------
 {
   occurence = 0;
   z0_max_12 = -999;
@@ -30,9 +31,10 @@ module_triplet::module_triplet ()
 }
 
 
-//---------------------------------------------------------------------
-bool operator == (const module_triplet& mt1, const module_triplet& mt2)
-//---------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+template <class Tf>
+bool operator == (const module_triplet<Tf>& mt1, const module_triplet<Tf>& mt2)
+//-----------------------------------------------------------------------------
 {
   bool test = (mt1.occurence == mt2.occurence);
 
@@ -51,17 +53,19 @@ bool operator == (const module_triplet& mt1, const module_triplet& mt2)
 }
 
 
-//---------------------------------------------------------------------
-bool operator != (const module_triplet& mt1, const module_triplet& mt2)
-//---------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+template <class Tf>
+bool operator != (const module_triplet<Tf>& mt1, const module_triplet<Tf>& mt2)
+//-----------------------------------------------------------------------------
 {
   return !(mt1 == mt2);
 }
 
 
-//---------------------------------------------------------
-ostream& operator << (ostream& s, const module_triplet& mt)
-//---------------------------------------------------------
+//-------------------------------------------------------------
+template <class Tf>
+ostream& operator << (ostream& s, const module_triplet<Tf>& mt)
+//-------------------------------------------------------------
 {
   s << "occurence # " << mt.occurence << endl;
   s << "z0 max 12 = " << mt.z0_max_12 << endl;
@@ -91,9 +95,10 @@ ostream& operator << (ostream& s, const module_triplet& mt)
 }
 
 
-//-----------------------------------------------------
-void module_triplet::branch (TTree* treeModuleTriplets)
-//-----------------------------------------------------
+//--------------------------------------------------------
+template <class T>
+void module_triplet<T>::branch (TTree* treeModuleTriplets)
+//--------------------------------------------------------
 {
   treeModuleTriplets -> Branch ("Occurence", &occurence, "Occurence/i");
   treeModuleTriplets -> Branch ("z0max_12", &z0_max_12, "z0max_12/D");
@@ -121,9 +126,10 @@ void module_triplet::branch (TTree* treeModuleTriplets)
 }
 
 
-//-----------------------------------------------------------------
-void module_triplet::set_branch_address (TTree* treeModuleTriplets)
-//-----------------------------------------------------------------
+//--------------------------------------------------------------------
+template <class T>
+void module_triplet<T>::set_branch_address (TTree* treeModuleTriplets)
+//--------------------------------------------------------------------
 {
   treeModuleTriplets -> SetBranchAddress ("Occurence", &occurence);
   treeModuleTriplets -> SetBranchAddress ("z0max_12", &z0_max_12);

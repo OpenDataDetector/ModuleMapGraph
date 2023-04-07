@@ -3,32 +3,35 @@
 #endif
 
 
-//-------------------------------------------------------------------------------
-bool operator == (const module_map_triplet& mmt1, const module_map_triplet& mmt2)
-//-------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+template <class Tf>
+bool operator == (const module_map_triplet<Tf>& mmt1, const module_map_triplet<Tf>& mmt2)
+//---------------------------------------------------------------------------------------
 {
   return (mmt1.m_ModMap == mmt2.m_ModMap);
 }
 
 
-//-------------------------------------------------------------------------------
-bool operator != (const module_map_triplet& mmt1, const module_map_triplet& mmt2)
-//-------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
+template <class Tf>
+bool operator != (const module_map_triplet<Tf>& mmt1, const module_map_triplet<Tf>& mmt2)
+//---------------------------------------------------------------------------------------
 {
   return !(mmt1.m_ModMap == mmt2.m_ModMap);
 }
 
 
-//----------------------------------------------------
-void module_map_triplet::save_TTree (string MM_output)
-//----------------------------------------------------
+//-------------------------------------------------------
+template <class T>
+void module_map_triplet<T>::save_TTree (string MM_output)
+//-------------------------------------------------------
 {
   clock_t start, end;
   start = clock();
 
   int long module1, module2, module3;
   module1 = module2 = module3 = 0;
-  module_triplet ModuleTriplet;
+  module_triplet<T> ModuleTriplet;
 
   cout << "Save the module map as " << MM_output << endl;
 
@@ -48,7 +51,8 @@ void module_map_triplet::save_TTree (string MM_output)
   int size = m_ModMap.size();
   int count = 0;
 
-  for (pair <const vector<int long>, module_triplet >  &MMentry : m_ModMap)
+//  for (pair <const vector<int long>, module_triplet<T> >  &MMentry : m_ModMap)
+  for (pair <const vector<unsigned long long>, module_triplet<T> >  &MMentry : m_ModMap)
     { module1 = MMentry.first[0]; //mmentry.first[0];
       module2 = MMentry.first[1];
       module3 = MMentry.first[2];
@@ -70,15 +74,16 @@ void module_map_triplet::save_TTree (string MM_output)
 }
 
 
-//---------------------------------------------------
-void module_map_triplet::read_TTree (string MM_input)
-//---------------------------------------------------
+//------------------------------------------------------
+template <class T>
+void module_map_triplet<T>::read_TTree (string MM_input)
+//------------------------------------------------------
 {
   clock_t start, end;
   start = clock();
 
-  long int module1, module2, module3;
-  module_triplet ModuleTriplet;
+  unsigned long long module1, module2, module3;
+  module_triplet<T> ModuleTriplet;
 
   cout << "Read the Module Map in " << MM_input << endl;
   TFile* RootFile = TFile::Open (MM_input.c_str(), "READ");
@@ -96,13 +101,11 @@ void module_map_triplet::read_TTree (string MM_input)
   cout << "nb entries = " << nb_entries << endl;
 
   for (int connection=0; connection < nb_entries; connection++)
-//  for (int connection=0; connection < 2; connection++) // for cout option
-    {
-      treeModuleTriplets -> GetEntry (connection);
-      vector<int long> triplet = {module1, module2, module3};
+    { treeModuleTriplets -> GetEntry (connection);
+      vector<unsigned long long> triplet = {module1, module2, module3};
 
       m_ModMap[triplet] = ModuleTriplet;
-      if (!connection) cout << m_ModMap[triplet];
+//      if (!connection) cout << m_ModMap[triplet];
     }
 
   RootFile -> Close ("R");

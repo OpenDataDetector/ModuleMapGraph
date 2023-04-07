@@ -1,5 +1,10 @@
+#ifndef __cplusplus
+#error Must use C++ for the type vector
+#endif
+
 #ifndef __graph_creation_options_hpp
 #define __graph_creation_options_hpp
+
 
 #ifndef __time_h
 #include <time.h>
@@ -21,25 +26,34 @@
 #include <TTree.h>
 #endif
 
-#ifndef __module_triplet_hpp
-#include "module triplet.hpp"
+#ifndef __module_triplet
+#include <module triplet>
 #endif
+
+#include <iterator>
 
 using namespace std;
 
-//=======================================
-class module_map_triplet : public TObject
-//=======================================
+//==========================================================
+template <class T> class module_map_triplet : public TObject
+//==========================================================
 {
   private:
-    map <vector<int long>, module_triplet > m_ModMap;
+    map <vector<unsigned long long>, module_triplet<T>> m_ModMap;
+//    pair <const vector<unsigned long long>, module_triplet<T>> pr;
+    _Rb_tree_iterator <pair <const vector<long long unsigned int>, module_triplet<T>>> p;
 
   public:
-    module_map_triplet () {}
-    ~module_map_triplet () {}
+    module_map_triplet () {} //p = new _Rb_tree_iterator <pair <const vector<long long unsigned int>, module_triplet<float> > >;}
+    ~module_map_triplet () {} //delete p;}
 
-    friend bool operator == (const module_map_triplet&, const module_map_triplet&);
-    friend bool operator != (const module_map_triplet&, const module_map_triplet&);
+    bool operator ! () {return !m_ModMap.size();}
+    template <class Tf> friend bool operator == (const module_map_triplet<Tf>&, const module_map_triplet<Tf>&);
+    template <class Tf> friend bool operator != (const module_map_triplet<Tf>&, const module_map_triplet<Tf>&);
+
+    int size () {return m_ModMap.size();}
+    void begin () {p = m_ModMap.begin(); cout << "first element = " << (p)->first[2] << endl; cout << "first element = " << (++p)->first[2] << endl;}// (p)->first[0] = 10; cout << m_ModMap.begin()->first[0] << endl;}
+    const map <vector <unsigned long long>, module_triplet<T>>& operator () () const {return m_ModMap;}
 
     void save_TTree (string);
     void read_TTree (string);

@@ -4,10 +4,13 @@
 #endif
 
 //#include "Acts/Geometry/GeometryIdentifier.hpp"
+//template class graph_creator<float>;
+//template class graph_creator<double>;
 
-//--------------------------------------------------------------------------
-graph_creator::graph_creator ( boost::program_options::variables_map& po_vm)
-//--------------------------------------------------------------------------
+//----------------------------------------------------------------------------
+template <class T>
+graph_creator<T>::graph_creator (boost::program_options::variables_map& po_vm)
+//----------------------------------------------------------------------------
 {
   input_dir = po_vm["input-dir"].as<string> ();
   output_dir = po_vm["output-dir"].as<string> ();
@@ -15,29 +18,80 @@ graph_creator::graph_creator ( boost::program_options::variables_map& po_vm)
   module_map_dir = po_vm["input-module-map"].template as<string> ();
   save_graph = po_vm["save-graph-on-disk"].as<bool> ();
   min_N_hits = po_vm["min-nhits"].as<long unsigned int> ();
-  min_pt = po_vm["min-pt-cut"].as<float> ();
+  min_pt = po_vm["min-pt-cut"].as<T> ();
   phi_slice = po_vm["phi-slice"].as<bool> ();
-  phi_slice_cut1 = po_vm["cut1-phi-slice"].as<float> ();
-  phi_slice_cut2 = po_vm["cut2-phi-slice"].as<float> ();
+  phi_slice_cut1 = po_vm["cut1-phi-slice"].as<T> ();
+  phi_slice_cut2 = po_vm["cut2-phi-slice"].as<T> ();
   eta_region = po_vm["eta-region"].as<bool> ();
-  eta_cut1 = po_vm["cut1-eta"].as<float> ();
-  eta_cut2 = po_vm["cut2-eta"].as<float> ();
+  eta_cut1 = po_vm["cut1-eta"].as<T> ();
+  eta_cut2 = po_vm["cut2-eta"].as<T> ();
 
   if (module_map_dir.empty()) throw invalid_argument ("Missing Module Map");
 
-  m_modMap.read_TTree (module_map_dir.c_str());
-  string module_map_dir_output = "/sps/l2it/collard/MMTriplet_3hits_ptCut300MeV_events_0kto1_woutOverlapSP_particleInfo.out.root";
-  m_modMap.save_TTree (module_map_dir_output);
-  module_map_triplet m_modMap2;
-  m_modMap2.read_TTree (module_map_dir_output);
-  if (m_modMap == m_modMap2) cout << "OK !!!!! YUPI" << endl;
+  m_modMapTriplet.read_TTree (module_map_dir.c_str());
 
-//  if (!m_modMap) throw runtime_error ("Cannot retrieve ModuleMap from " + module_map_dir);
+//  string module_map_dir_output = "/sps/l2it/collard/MMTriplet_3hits_ptCut300MeV_events_0kto1_woutOverlapSP_particleInfo.out.root";
+//  m_modMap.save_TTree (module_map_dir_output);
+//  module_map_triplet<T> m_modMap2;
+//  m_modMap2.read_TTree (module_map_dir_output);
+//  if (m_modMap == m_modMap2) cout << "OK !!!!! YUPI" << endl;
 
-//using HitsContainer = multimap<long int, hit>;
-
+  if (!m_modMapTriplet) throw runtime_error ("Cannot retrieve ModuleMap from " + module_map_dir);
+  event_id = "";
 }
 
+//----------------------------------------------------------------------------
+template <class T>
+void graph_creator<T>::build (string hits_filename, string particles_filename)
+//----------------------------------------------------------------------------
+{
+  event_id = boost::regex_replace (hits_filename, boost::regex("[^0-9]*([0-9]+).*"), string("\\1"));
+  if (event_id != boost::regex_replace (particles_filename, boost::regex("[^0-9]*([0-9]+).*"), string("\\1")))
+    throw invalid_argument ("hits and particules file are not part of the same event");
+
+  // load event hits
+  hits<T> hit_pts;  // define in class data ?
+  filesystem::path hits_path = hits_filename;
+  if (hits_path.extension () == ".csv") hit_pts.read_csv (hits_filename);
+  else if (hits_path.extension () == ".root") hit_pts.read_TTree (hits_filename);
+  else throw invalid_argument ("unkonow extension for hit file" + hits_filename);
+
+  particles<T> p;
+  filesystem::path particles_path = particles_filename;
+  if (particles_path.extension () == ".csv") p.read_csv (particles_filename);
+  else if (particles_path.extension () == ".root") p.read_TTree (particles_filename);
+  else throw invalid_argument ("unkonow extension for particles file" + particles_filename);
+
+  graph G;
+  vector<T> triplets_score_fake_edges;
+  vector<T> triplets_score_true_edges;
+
+ //check purpose
+  int true_edges_number = 0;
+
+  //map hit-node to not add multiple time the same node
+  mapB hit_to_node;
+  double edges = 0;
+
+  // loop over module triplets
+
+  cout << m_modMapTriplet.size() << endl;
+
+  m_modMapTriplet.begin();
+
+  int i=0;
+  for (pair <const vector<unsigned long long>, module_triplet<T>> ModuleTriplet : m_modMapTriplet())
+  //for (int i=0; i<m_modMapTriplet.size(); i++)
+    { // pair <const vector<unsigned long long>, module_triplet<T>> *ModuleTriplet = m_modMapTriplet[i];
+      unsigned int long module1 = ModuleTriplet.first[0];
+      unsigned int long module2 = ModuleTriplet.first[1];
+      unsigned int long module3 = ModuleTriplet.first[2];
+      cout << module1 << ", " << module2 << ", " << module3 << endl;
+
+      i++;
+      if (i==2) exit(0);
+    }
+}
 /*
 ActsExamples::ModuleMapCreatorWriter::Config
 ActsExamples::Options::readModuleMapWriterConfig(

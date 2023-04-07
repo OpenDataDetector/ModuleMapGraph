@@ -3,9 +3,10 @@
 #endif
 
 
-//---------------------
-particles::particles ()
-//---------------------
+//------------------------
+template <class T>
+particles<T>::particles ()
+//------------------------
 {
   event_id = new vector<int>;
   particle_id = new vector<int long>;
@@ -13,12 +14,12 @@ particles::particles ()
   barcode = new vector<int>;
   N_SP = new vector<int>;
   pdgID = new vector<int>;
-  eta = new vector<float>;
-  phi = new vector<float>;
-  pT = new vector<float>;
-  v_x = new vector<float>;
-  v_y = new vector<float>;
-  v_z = new vector<float>;
+  eta = new vector<T>;
+  phi = new vector<T>;
+  pT = new vector<T>;
+  v_x = new vector<T>;
+  v_y = new vector<T>;
+  v_z = new vector<T>;
   cut_z0 = new vector<pair<double,double>>;
   cut_dphi = new vector<pair<double,double>>;
   cut_phiSlope = new vector<pair<double,double>>;
@@ -28,9 +29,10 @@ particles::particles ()
 }
 
 
-//----------------------
-particles::~particles ()
-//----------------------
+//-------------------------
+template <class T>
+particles<T>::~particles ()
+//-------------------------
 {
   delete event_id;
   delete particle_id;
@@ -63,9 +65,10 @@ particle& particles::operator [] (long int paticuleID) const
 */
 
 
-//---------------------------------------------------
-particles& particles::operator = (const particles& p)
-//---------------------------------------------------
+//------------------------------------------------------------
+template <class T>
+particles<T>& particles<T>::operator = (const particles<T>& p)
+//------------------------------------------------------------
 {
   // do not allocate memory for *this pointers since operator = of class vector does the job
   *event_id = *p.event_id;
@@ -91,9 +94,10 @@ particles& particles::operator = (const particles& p)
 }
 
 
-//---------------------------------------------------------
-bool operator == (const particles& p1, const particles& p2)
-//---------------------------------------------------------
+//-----------------------------------------------------------------
+template <class Tf>
+bool operator == (const particles<Tf>& p1, const particles<Tf>& p2)
+//-----------------------------------------------------------------
 {
   bool test = true;
 
@@ -120,20 +124,22 @@ bool operator == (const particles& p1, const particles& p2)
 }
 
 
-//---------------------------------------------------------
-bool operator != (const particles& p1, const particles& p2)
-//---------------------------------------------------------
+//-----------------------------------------------------------------
+template <class Tf>
+bool operator != (const particles<Tf>& p1, const particles<Tf>& p2)
+//-----------------------------------------------------------------
 {
   return !(p1 == p2);
 }
 
 
-//---------------------------------------------------
-ostream& operator << (ostream& s, const particles& p)
-//---------------------------------------------------
+//-------------------------------------------------------
+template <class Tf>
+ostream& operator << (ostream& s, const particles<Tf>& p)
+//-------------------------------------------------------
 {
   s << "event ID = ";
-  for (int i=0; i<(*p.event_id).size(); i++)
+  for (int i=0; i<(*p.particle_id).size(); i++)
     s << (*p.particle_id)[i] << " ";
   cout << endl;
 
@@ -164,9 +170,10 @@ ostream& operator << (ostream& s, const particles& p)
 }
 
 
-//------------------------------------------------
-void particles::branch (TTree* treeModuleTriplets)
-//------------------------------------------------
+//---------------------------------------------------
+template <class T>
+void particles<T>::branch (TTree* treeModuleTriplets)
+//---------------------------------------------------
 {
   treeModuleTriplets -> Branch ("event_id", "std::vector<int>", &event_id);
   treeModuleTriplets -> Branch ("particle_id", "std::vector<int long>", &particle_id);
@@ -174,12 +181,15 @@ void particles::branch (TTree* treeModuleTriplets)
   treeModuleTriplets -> Branch ("barcode", "std::vector<int>", &barcode); //PU or HS
   treeModuleTriplets -> Branch ("N_SP", "std::vector<int>", &N_SP); //on different modules, e.g split SPs = 1
   treeModuleTriplets -> Branch ("pdgID", "std::vector<int>", &pdgID);
-  treeModuleTriplets -> Branch ("eta","std::vector<float>",&eta);
-  treeModuleTriplets -> Branch ("phi", "std::vector<float>", &phi);
-  treeModuleTriplets -> Branch ("pT", "std::vector<float>", &pT);
-  treeModuleTriplets -> Branch ("v_x", "std::vector<float>", &v_x);
-  treeModuleTriplets -> Branch ("v_y", "std::vector<float>", &v_y);
-  treeModuleTriplets -> Branch ("v_z", "std::vector<float>", &v_z);
+
+  string vector_Tname = "vector<" + boost::typeindex::type_id<T>().pretty_name() + ">";
+  treeModuleTriplets -> Branch ("eta", vector_Tname.c_str(), &eta);
+  treeModuleTriplets -> Branch ("phi", vector_Tname.c_str(), &phi);
+  treeModuleTriplets -> Branch ("pT", vector_Tname.c_str(), &pT);
+  treeModuleTriplets -> Branch ("v_x", vector_Tname.c_str(), &v_x);
+  treeModuleTriplets -> Branch ("v_y", vector_Tname.c_str(), &v_y);
+  treeModuleTriplets -> Branch ("v_z", vector_Tname.c_str(), &v_z);
+
   treeModuleTriplets -> Branch ("cut_z0", "std::vector<std::pair<double,double>>", &cut_z0); //two entries per index: 12 and 23
   treeModuleTriplets -> Branch ("cut_dphi", "std::vector<std::pair<double,double>>", &cut_dphi);
   treeModuleTriplets -> Branch ("cut_phiSlope", "std::vector<std::pair<double,double>>", &cut_phiSlope);
@@ -189,9 +199,10 @@ void particles::branch (TTree* treeModuleTriplets)
 }
 
 
-//------------------------------------------------------------
-void particles::set_branch_address (TTree* treeModuleTriplets)
-//------------------------------------------------------------
+//---------------------------------------------------------------
+template <class T>
+void particles<T>::set_branch_address (TTree* treeModuleTriplets)
+//---------------------------------------------------------------
 {
   treeModuleTriplets -> SetBranchAddress ("event_id", &event_id);
   treeModuleTriplets -> SetBranchAddress ("particle_id", (&particle_id));
@@ -214,9 +225,10 @@ void particles::set_branch_address (TTree* treeModuleTriplets)
 }
 
 
-//------------------------------------------
-void particles::save_TTree (string filename)
-//------------------------------------------
+//---------------------------------------------
+template <class T>
+void particles<T>::save_TTree (string filename)
+//---------------------------------------------
 {
   TFile* RootFile = TFile::Open (filename.c_str(), "RECREATE");
   TTree* treeEventParticles = new TTree ("TreeEventParticles", "Tree containing the particles of an event' features");
@@ -231,18 +243,21 @@ void particles::save_TTree (string filename)
 }
 
 
-//------------------------------------------
-void particles::read_TTree (string filename)
-//------------------------------------------
+//---------------------------------------------
+template <class T>
+void particles<T>::read_TTree (string filename)
+//---------------------------------------------
 {
   TFile* RootFile = TFile::Open (filename.c_str(), "READ");
   if (!RootFile) throw invalid_argument ("Cannot open file " + filename);
 
   TTree* treeEventParticles = (TTree*) RootFile -> Get ("TreeEventParticles");
   set_branch_address (treeEventParticles);
-  int nb_entries = treeEventParticles -> GetEntries();
+//  int nb_entries = treeEventParticles -> GetEntries();
   treeEventParticles -> GetEntry(0);
+  RootFile -> Close ();
 
+  // build subevent table (events are ordered by increasing order of subevent value - stores in this table the coefficient of first new subevent)
   int last_subevent = (*subevent)[0];
   subevent_table.push_back (last_subevent);
   for (int i=0; i < (*subevent).size(); i++)
@@ -253,9 +268,10 @@ void particles::read_TTree (string filename)
 }
 
 
-//-------------------------------------
-void particles::push_back (particle& p)
-//-------------------------------------
+//-------------------------------------------
+template <class T>
+void particles<T>::push_back (particle<T>& p)
+//-------------------------------------------
 {
   bool known_event = false;
   if (!subevent_table.size())
@@ -291,9 +307,10 @@ void particles::push_back (particle& p)
 }
 
 
-//----------------------------------------
-void particles::save_csv (string filename)
-//----------------------------------------
+//-------------------------------------------
+template <class T>
+void particles<T>::save_csv (string filename)
+//-------------------------------------------
 {
   ostringstream ss;
   ofstream file (filename);
@@ -313,11 +330,11 @@ void particles::save_csv (string filename)
 }
 
 
-//----------------------------------------
-void particles::read_csv (string filename)
-//----------------------------------------
+//-------------------------------------------
+template <class T>
+void particles<T>::read_csv (string filename)
+//-------------------------------------------
 {
-  ostringstream ss;
   ifstream file (filename);
   if (file.fail()) throw invalid_argument ("Cannot open file " + filename);
 
@@ -325,26 +342,44 @@ void particles::read_csv (string filename)
   string content;
   file >> content;
 
-// block reading
-//  ss << file.rdbuf();
-//  file.close ();
-/*
+  for (bool eof = false; !eof;)
+    { particle<T> p;
+      eof = p.read_csv (file);
+      if (!eof) push_back (p);
+    }
+
+  file.close ();
+}
+
+/*!
+  \brief Reads csv file in one shot
+  \param filename csv filename
+  \n \n
+  read the whole csv file as text and send each line to \ref particle::particle(string) contructor
+*/
+
+//------------------------------------------------
+template <class T>
+void particles<T>::read_csv_once (string filename)
+//------------------------------------------------
+{
+  ostringstream ss;
+  ifstream file (filename);
+  if (file.fail()) throw invalid_argument ("Cannot open file " + filename);
+
+  // block reading
+  ss << file.rdbuf();
+  file.close ();
+
   istringstream sstream (ss.str());
   string content;
+  // delete first line = comments
   getline (sstream, content);
   cout << content << endl;
   cout << "start reading data\n";
 
   for (;getline (sstream, content);)
-    { particle p (content);
+    { particle<T> p (content);
       push_back (p);
     }
-*/
-
-  for (bool eof = false; !eof;)
-    { particle part;
-      eof = part.read_csv (file);
-      if (!eof) push_back (part);
-    }
-  file.close ();
 }

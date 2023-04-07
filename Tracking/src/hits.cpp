@@ -1,0 +1,320 @@
+#ifndef __hits_cpp
+#define __hits_cpp
+
+#ifndef __hits_hpp
+#include "hits.hpp"
+#endif
+
+
+//----------------
+template <class T>
+hits<T>::hits ()
+//----------------
+{
+    hit_id = new vector<int>;
+    x = new vector<T>;
+    y = new vector<T>;
+    z = new vector<T>;
+//    vx = new vector<T>;
+//    vy = new vector<T>;
+//    vz = new vector<T>;
+//    x_v = new vector<T>;
+//    y_v = new vector<T>;
+//    z_v = new vector<T>;
+    particle_id = new vector <long int>;
+//    pt_particle = new vector<T>;
+//    eta_particle = new vector<T>;
+//    vx_particle = new vector<T>;
+//    vy_particle = new vector<T>;
+//    athena_moduleId = new vector<long int>;
+//    index = new vector<int>;
+//    barcode = new vector<long int>;
+//    subevent = new vector<int>;
+//    particle_pdgId = new vector<int>;
+}
+
+
+//----------------
+template <class T>
+hits<T>::~hits ()
+//----------------
+{
+    delete hit_id;
+    delete x;
+    delete y;
+    delete z;
+//    delete vx;
+//    delete vy;
+//    delete vz;
+//    delete x_v;
+//    delete y_v;
+//    delete z_v;
+    delete particle_id;
+//    delete pt_particle;
+//    delete eta_particle;
+//    delete vx_particle;
+//    delete vy_particle;
+//    delete athena_moduleId;
+//    delete index;
+//    delete barcode;
+//    delete subevent;
+//    delete particle_pdgId;
+}
+
+
+/*
+//------------------------------------------------------------
+particle& particles::operator [] (long int paticuleID) const
+//------------------------------------------------------------
+{
+  return *this;
+}
+*/
+
+
+//----------------------------------------------
+template <class T>
+hits<T>& hits<T>::operator = (const hits<T>& ht)
+//----------------------------------------------
+{
+  // do not allocate memory for *this pointers since operator = of class vector does the job
+    *hit_id = *ht.hit_id;
+    *x = *ht.x;
+    *y = *ht.y;
+    *z = *ht.z;
+    //*vx = ht.vx;
+    //*vy = ht.vy;
+    //*vz = ht.vz;
+    //*x_v = ht.x_v;
+    //*y_v = ht.y_v;
+    //*z_v = ht.z_v;
+    *particle_id = *ht.particle_id;
+    //*pt_particle = ht.pt_particle;
+    //*eta_particle = ht.eta_particle;
+    //*vx_particle = ht.vx_particle;
+    //*vy_particle = ht.vy_particle;
+    //*athena_moduleId = ht.athena_moduleId;
+    //*index = ht.index;
+    //*barcode = ht.barcode;
+    //*subevent = ht.subevent;
+    //*particle_pdgId = ht.particle_pdgId;
+
+  return *this;
+}
+
+
+//---------------------------------------------------------
+template <class Tf>
+bool operator == (const hits<Tf>& ht1, const hits<Tf>& ht2)
+//---------------------------------------------------------
+{
+  bool test = true;
+
+  test *= ((*ht1.hit_id) == (*ht2.hit_id));
+  if (test) test *= ((*ht1.particle_id) == (*ht2.particle_id));
+  if (test) test *= ((*ht1.x) == (*ht2.x));
+  if (test) test *= ((*ht1.y) == (*ht2.y));
+  if (test) test *= ((*ht1.z) == (*ht2.z));
+
+  return test;
+}
+
+
+//-------------------------------------------------------
+template <class Tf>
+bool operator != (const hits<Tf>& p1, const hits<Tf>& p2)
+//-------------------------------------------------------
+{
+  return !(p1 == p2);
+}
+
+
+//---------------------------------------------------
+template <class Tf>
+ostream& operator << (ostream& s, const hits<Tf>& ht)
+//---------------------------------------------------
+{
+  s << "event ID = ";
+  for (int i=0; i<(*ht.particle_id).size(); i++)
+    s << (*ht.particle_id)[i] << " ";
+  cout << endl;
+
+/*
+  s << "particle ID = " << p.particle_id[0] << endl;
+  s << "subevent = " << p.subevent[1] << endl;
+  s << "barcode = " << p.barcode[1] << endl;; 
+/*
+    vector<int> N_SP; //on different modules, e.g split SPs = 1
+    vector<int> pdgID;
+    vector<float> eta;
+    vector<float> phi;
+    vector<float> pT;
+    vector<float> v_x;
+    vector<float> v_y;
+    vector<float> v_z;
+
+    vector<pair<double,double>> cut_z0; //two entries per index: 12 and 23
+    vector<pair<double,double>> cut_dphi;
+    vector<pair<double,double>> cut_phiSlope;
+    vector<pair<double,double>> cut_deta;
+
+    vector<double> cut_diff_dzdr;
+    vector<double> cut_diff_dxdy;
+*/
+
+  return s;
+}
+
+
+//----------------------------------------------
+template <class T>
+void hits<T>::branch (TTree* treeModuleTriplets)
+//----------------------------------------------
+{
+  treeModuleTriplets -> Branch ("hit_id", "std::vector<int>", &hit_id);
+  treeModuleTriplets -> Branch ("particle_id", "std::vector<long int>", &particle_id);
+  
+  string vector_Tname = "vector<" + boost::typeindex::type_id<T>().pretty_name() + ">";
+  treeModuleTriplets -> Branch ("x", vector_Tname.c_str(), &x);
+  treeModuleTriplets -> Branch ("y", vector_Tname.c_str(), &y);
+  treeModuleTriplets -> Branch ("z", vector_Tname.c_str(), &z);
+}
+
+
+//----------------------------------------------------------
+template <class T>
+void hits<T>::set_branch_address (TTree* treeModuleTriplets)
+//----------------------------------------------------------
+{
+  treeModuleTriplets -> SetBranchAddress ("hit_id", &hit_id);
+  treeModuleTriplets -> SetBranchAddress ("particle_id", (&particle_id));
+  treeModuleTriplets -> SetBranchAddress ("x", &x);
+  treeModuleTriplets -> SetBranchAddress ("y", &y);
+  treeModuleTriplets -> SetBranchAddress ("z", &z);
+}
+
+
+//----------------------------------------
+template <class T>
+void hits<T>::save_TTree (string filename)
+//----------------------------------------
+{
+  TFile* RootFile = TFile::Open (filename.c_str(), "RECREATE");
+  TTree* treeEventHits = new TTree ("TreeEventHits", "Tree containing the hits of an event' features");
+
+  //Set up the branches
+  branch (treeEventHits);
+  treeEventHits -> Fill();
+  RootFile -> cd ();
+  treeEventHits -> Write ();
+  RootFile -> Close (); // also deletes TTree if not already deleted
+  cout << "hits root file written in " << filename << endl;
+}
+
+
+//----------------------------------------
+template <class T>
+void hits<T>::read_TTree (string filename)
+//----------------------------------------
+{
+  TFile* RootFile = TFile::Open (filename.c_str(), "READ");
+  if (!RootFile) throw invalid_argument ("Cannot open file " + filename);
+
+  TTree* treeEventHits = (TTree*) RootFile -> Get ("TreeEventHits");
+  set_branch_address (treeEventHits);
+  treeEventHits -> GetEntry(0);
+
+  RootFile -> Close ();
+}
+
+
+//----------------------------------
+template <class T>
+void hits<T>::push_back (hit<T>& ht)
+//----------------------------------
+{
+  (*hit_id).push_back (ht.hit_id);
+  (*particle_id).push_back (ht.particle_id);
+  (*x).push_back (ht.x);
+  (*y).push_back (ht.y);
+  (*z).push_back (ht.z);
+}
+
+
+//--------------------------------------
+template <class T>
+void hits<T>::save_csv (string filename)
+//--------------------------------------
+{
+  ostringstream ss;
+  ofstream file (filename);
+  if (file.fail()) throw invalid_argument ("Cannot open file " + filename);
+
+  int size = (*particle_id).size();
+  string content = "hit_id,x,y,z,particle_id\n";
+  string delim = ",";
+  for (int i=0; i<size; i++)
+    { content += (*hit_id)[i] + delim + (*x)[i] + delim + (*y)[i] + delim + (*z)[i] + delim + (*particle_id)[i];
+//      content +=  (*v_x)[i] + delim + (*v_y)[i] + delim + (*v_z)[i] + delim + (*pdgID)[i] + delim;
+      content += "\n";
+    }
+
+  file << content;
+  file.close ();
+}
+
+
+//--------------------------------------
+template <class T>
+void hits<T>::read_csv (string filename)
+//--------------------------------------
+{
+  ifstream file (filename);
+  if (file.fail()) throw invalid_argument ("Cannot open file " + filename);
+
+  // delete first line = comments
+  string content;
+  file >> content;
+
+  for (bool eof = false; !eof;)
+    { hit<T> ht;
+      eof = ht.read_csv (file);
+      if (!eof) push_back (ht);
+    }
+
+  file.close();
+}
+
+/*!
+  \brief Reads csv file in one shot
+  \param filename csv filename
+  \n \n
+  read the whole csv file as text and send each line to \ref particle::particle(string) contructor
+*/
+
+//-------------------------------------------
+template <class T>
+void hits<T>::read_csv_once (string filename)
+//-------------------------------------------
+{
+  ostringstream ss;
+  ifstream file (filename);
+  if (file.fail()) throw invalid_argument ("Cannot open file " + filename);
+
+  // block reading
+  ss << file.rdbuf();
+  file.close ();
+
+  istringstream sstream (ss.str());
+  string content;
+  // delete first line = comments
+  getline (sstream, content);
+
+  for (;getline (sstream, content);)
+    { hit<T> ht (content);
+      push_back (ht);
+    }
+}
+
+
+#endif

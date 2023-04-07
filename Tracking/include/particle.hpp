@@ -1,5 +1,36 @@
+/*! \class particle
+    \brief particle library \n
+
+    \htmlonly 
+    <FONT color="#838383">
+
+    insert license
+    </FONT>
+    \endhtmlonly
+
+    Particle data  \n
+    \param event_id event id (extrated from filename)
+    \param particle_id unique tag to recognize a particle (combination of subevent and barcode)
+
+    \authors copyright \htmlonly &#169; \endhtmlonly 2022 Christophe COLLARD \n
+             copyright \htmlonly &#169; \endhtmlonly 2022 Charline Rougier \n
+             copyright \htmlonly 2022 Centre National de la Recherche Scientifique \endhtmlonly \n
+             copyright \htmlonly 2022 Universit&#233; Paul Sabatier, Toulouse 3 \endhtmlonly \n
+             copyright \htmlonly &#169; 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007 Laboratoire des 2 infinis de Toulouse (L2ITV) \endhtmlonly \n
+             copyright \htmlonly &#169; 2012 Centre d'Elaboration de Mat&#233;riaux et d'Etudes Structurales (CEMES - CNRS) \endhtmlonly \n
+    \version 1.1
+    \date 2022
+    \bug none
+    \warning none
+*/
+
+#ifndef __cplusplus
+#error Must use C++ for the type vector
+#endif
+
 #ifndef __particle_hpp
 #define __particle_hpp
+
 
 #ifndef __iostream
 #include <iostream>
@@ -23,26 +54,26 @@
 
 using namespace std;
 
-class particles;
+template <class T> class particles;
 
-//============
-class particle
-//============
+//===============================
+template <class T> class particle
+//===============================
 {
-  friend particles;
+  friend particles<T>;
 
   private:
     int event_id;
     int long particle_id;
     int subevent; //PU or HS
     int barcode;
-    float p_x, p_y, p_z;
+    T p_x, p_y, p_z;
     int N_SP; //on different modules, e.g split SPs = 1
     int pdgID;
-    float eta;
-    float phi;
-    float pT;
-    float v_x, v_y, v_z;
+    T eta;
+    T phi;
+    T pT;
+    T v_x, v_y, v_z;
 
     pair<double,double> cut_z0; //two entries per index: 12 and 23
     pair<double,double> cut_dphi;
@@ -60,12 +91,8 @@ class particle
     ~particle () {}
 
     // overload for iostream
-    friend ostream& operator << (ostream&, const particle&);
+    template <class Tf> friend ostream& operator << (ostream&, const particle<Tf>&);
 //    friend istream& operator >> (istream&, const particle&);
-
-    int& event_id_ref () {return event_id;}
-    int& subevent_ref () {return subevent;}
-    long int& particle_id_ref () {return particle_id;}
 
     void branch (TTree*);
     void set_branch_address (TTree*);

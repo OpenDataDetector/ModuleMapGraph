@@ -3,9 +3,17 @@
 #endif
 
 
-//-------------------------------------
-particle::particle (string csv_content)
-//-------------------------------------
+/*!
+  \brief Constructor that analyzes csv text and initializes object data
+  \param csv_content string containing object data in csv format
+  \n \n
+  Analyzes csv string, extracts values from the stream and stores them in the object variables
+*/
+
+//----------------------------------------
+template <class T>
+particle<T>::particle (string csv_content)
+//----------------------------------------
 {
   stringstream ss (csv_content);
   vector<string> column_id;
@@ -32,9 +40,18 @@ particle::particle (string csv_content)
 }
 
 
-//--------------------------------------------------
-ostream& operator << (ostream& s, const particle& p)
-//--------------------------------------------------
+/*!
+  \brief Output stream for particle
+  \param ostream s output stream
+  \param particle p single particle
+  \n \n
+  overloads operator << for particle (send to ostream particle data informations)
+*/
+
+//------------------------------------------------------
+template <class Tf>
+ostream& operator << (ostream& s, const particle<Tf>& p)
+//------------------------------------------------------
 {
   s << "event ID = " << endl;
   s << "particle ID = " << p.particle_id << endl;
@@ -81,9 +98,17 @@ ostream& operator << (ostream& s, const particle& p)
 }
 
 
-//-----------------------------------------------
-void particle::branch (TTree* treeModuleTriplets)
-//-----------------------------------------------
+/*!
+  \brief Create TTree branches
+  \param TTree treeModuleTriplet TTree pointer
+  \n \n
+  Builds TTree branches to store particle data in root format
+*/
+
+//--------------------------------------------------
+template <class T>
+void particle<T>::branch (TTree* treeModuleTriplets)
+//--------------------------------------------------
 {
   treeModuleTriplets -> Branch ("event_id", "std::vector<int>", &event_id);
   treeModuleTriplets -> Branch ("particle_id", "std::vector<int long>", &particle_id);
@@ -106,9 +131,17 @@ void particle::branch (TTree* treeModuleTriplets)
 }
 
 
-//-----------------------------------------------------------
-void particle::set_branch_address (TTree* treeModuleTriplets)
-//-----------------------------------------------------------
+/*!
+  \brief Creates TTree branches from data
+  \param TTree treeModuleTriplet TTree pointer
+  \n \n
+  Builds TTree branch to read particle data in root format
+*/
+
+//--------------------------------------------------------------
+template <class T>
+void particle<T>::set_branch_address (TTree* treeModuleTriplets)
+//--------------------------------------------------------------
 {
   treeModuleTriplets -> SetBranchAddress ("event_id", &event_id);
   treeModuleTriplets -> SetBranchAddress ("particle_id", (&particle_id));
@@ -131,9 +164,17 @@ void particle::set_branch_address (TTree* treeModuleTriplets)
 }
 
 
-//--------------------------------------
-bool particle::read_csv (ifstream& file)
-//--------------------------------------
+/*!
+  \brief Read particle data from csv file
+  \param file ifstream name
+  \n \n
+  Gets line from file and converts csv, extracts and stores data in particle object
+*/
+
+//-----------------------------------------
+template <class T>
+bool particle<T>::read_csv (ifstream& file)
+//-----------------------------------------
 {
   string content;
   file >> content;

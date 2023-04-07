@@ -10,20 +10,29 @@
 #include <boost/program_options.hpp>
 #endif
 
-#ifndef __common_options_hpp
-#include "common options.hpp"
+#ifndef __common_options
+#include <common options>
 #endif
 
-#ifndef __graph_creator_hpp
-#include "graph creator.hpp"
+#ifndef __graph_creator
+#include <graph creator>
 #endif
 
-#ifndef __hit_hpp
-#include "hit.hpp"
+#ifndef __hits
+#include <hits>
 #endif
+
+#include <string>
+#include <numeric>
+#include <string_view>
+#include <list>
+
+#include <algorithm>
 
 using namespace std;
 using namespace boost::program_options;
+
+#define type float
 
 //-------------------------------
 int main (int argc, char* argv[])
@@ -44,7 +53,7 @@ int main (int argc, char* argv[])
   my_common_options.add_input_options (desc);
   //  Options::addGraphCreationOptions (desc);
   my_common_options.add_output_options (desc, output_format::Root);
-  my_common_options.add_graph_options (desc);
+  my_common_options.add_graph_options<type> (desc);
 
 //  my_common_options.read_sequencer_config (vm)
 
@@ -54,30 +63,109 @@ int main (int argc, char* argv[])
   boost::program_options::variables_map vm = my_common_options.parse (desc, argc, argv);
   if (vm.empty()) return EXIT_FAILURE;
 
-  // graph_creator my_graph (vm);
-  
-  hit hit_pt;
-  hit_pt.read_csv ("events/event000000421-hits.csv");
+  graph_creator<type> my_graph (vm);
 
-  cout << "starting read file" << endl;
+  string events_path = vm["input-dir"].as<string>() + "/";
+
+  // log all particles events filenames
+  string log_particles_filenames = "events-particles.txt";
+  string cmd_particles = "ls " + events_path + "|grep event |grep particles.csv > " + log_particles_filenames;
+  system (cmd_particles.c_str());
+  // open log file
+  ifstream p_file (log_particles_filenames);
+  if (p_file.fail()) throw invalid_argument ("Cannot open file " + log_particles_filenames);
+
+  // log all hits events filenames
+  string log_hits_filenames = "events-hits.txt";
+  string cmd_hits = "ls " + events_path + "|grep event |grep hits.csv > " + log_hits_filenames;
+  system (cmd_hits.c_str());
+  // open log file  
+  ifstream h_file (log_hits_filenames);
+  if (h_file.fail()) throw invalid_argument ("Cannot open file " + log_hits_filenames);
+
+  //----------------------------------------------------
+  // parallel computation on events OR loop on filenames
+  //----------------------------------------------------
+  string particles_filename, hits_filename;
+  p_file >> particles_filename;
+  h_file >> hits_filename;
+
+  // do this 2 lines by master thread
+  p_file.close();
+  h_file.close();
+
+  start = clock();
+  // my_graph.build ("events/event000000421-hits.root", "events/event000000421-particles.root");
+  my_graph.build (events_path+hits_filename, events_path+particles_filename);
+  end = clock();
+  cout<<"graph build cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << endl;
+  cout << "end read file" << endl;
+
   clock_t start_csv, end_csv;
   start_csv = clock();
-  particles part;
-  part.read_csv ("events/event000000421-particles.csv");
+  hits<type> hit_pt;
+  hit_pt.read_csv (events_path + hits_filename);
   end_csv = clock();
-  cout<<"csv cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << endl;
+  cout<<"csv hits cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << endl;
+  cout << "end read file" << endl;
+
+filesystem::path file_path = "myfile.name.cs.csv";//hits_filename;
+cout << file_path.extension() << endl;
+
+  start_csv = clock();
+  hits<type> hit_pt2;
+  hit_pt2.read_csv_once (events_path + hits_filename);
+  end_csv = clock();
+  cout<<"csv hits once cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << endl;
+  cout << "end read file" << endl;
+
+  hit_pt.save_TTree ("events/event000000421-hits.root");
+
+  clock_t start_root, end_root;
+  start_root = clock();
+  hits<type> ht2;
+  hit_pt2.read_TTree ("events/event000000421-hits.root");
+  end_root = clock();
+  cout<<"root cpu time : " << (long double)(end_root-start_root)/CLOCKS_PER_SEC << endl;
+
+  assert (hit_pt == hit_pt2);
+
+  hit_pt2.save_csv ("events/event000000421-hits.light.csv");
+
+//  start_csv = clock();
+//  hits<type> hit_pt3;
+//  hit_pt3.read_csv_once ("events/event000000421-hits.light.csv");
+//  end_csv = clock();
+//  cout<<"csv hits fast once cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << endl;
+
+
+  cout << "starting read file" << endl;
+  start_csv = clock();
+  particles<type> part;
+  part.read_csv (events_path + particles_filename);
+  end_csv = clock();
+  cout<<"csv particles cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << endl;
+  cout << "end read file" << endl;
+
+  start_csv = clock();
+  particles<type> part2;
+  part2.read_csv_once (events_path + particles_filename);
+  end_csv = clock();
+  cout<<"csv particles once cpu time : " << (long double)(end_csv-start_csv)/CLOCKS_PER_SEC << endl;
   cout << "end read file" << endl;
 
   part.save_TTree ("events/event000000421-particles.root");
 
-  clock_t start_root, end_root;
   start_root = clock();
-  particles p2;
+  particles<float> p2;
   p2.read_TTree ("events/event000000421-particles.root");
   end_root = clock();
   cout<<"root cpu time : " << (long double)(end_root-start_root)/CLOCKS_PER_SEC << endl;
 
-  part.save_csv ("events/event000000421-particles.light.csv");
+  assert (part == p2);
+
+  p2.save_csv ("events/event000000421-particles.light.csv");
+
 
 // ACTS
   // Sequencer sequencer (Options::readSequencerConfig (vm));

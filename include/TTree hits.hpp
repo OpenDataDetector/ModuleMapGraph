@@ -105,7 +105,6 @@ template <class T> class TTree_hits
     std::multimap<uint64_t, uint64_t> _particleID_moduleID_map;
 
     void allocate_memory();
-    void create_sorted_map();
 
   public:
     TTree_hits ();

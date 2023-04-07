@@ -153,8 +153,6 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
                   if (_phi_slice && (phi_bottom > _phi_slice_cut2 || phi_bottom < _phi_slice_cut1)) continue;
 		              if (_eta_region && (eta_bottom > _eta_cut2 || eta_bottom < _eta_cut1)) continue;
 
-//                  std::cout << "dphin min / max " << " " << ModuleTriplet->second.modules12().dphi_min() << " " << ModuleTriplet->second.modules12().dphi_max() << std:: endl;
-
                   //applied cuts
                   T dphi_bc = Dphi (x_bottomSP, y_bottomSP, x_centralSP, y_centralSP);
 		              if (dphi_bc < ModuleTriplet->second.modules12().dphi_min() || dphi_bc > ModuleTriplet->second.modules12().dphi_max()) continue;
@@ -235,11 +233,11 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 		            { //loop over list of top hits
 		              for (m_Links t_hits: vector_top_links)
 		                { T diff_dydx = Diff_dydx (b_hits.hitInfo, hit_centralSP, t_hits.hitInfo);
+ nloops++;
             		      if (diff_dydx < ModuleTriplet->second.diff_dydx_min()  ||  diff_dydx > ModuleTriplet->second.diff_dydx_max()) continue;
 
   		                T diff_dzdr = Diff_dzdr (b_hits.hitInfo, hit_centralSP, t_hits.hitInfo);
             		      if ((diff_dzdr < ModuleTriplet->second.diff_dzdr_min()) || (diff_dzdr > ModuleTriplet->second.diff_dzdr_max())) continue;
- nloops++;
 
             		      /////Graph creation
           	  	      /// 2 edges to add: bottom -> central and central -> top  
@@ -289,25 +287,13 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
                         }
 
                       if (true_graph)
-                        { std::cout << "---------------------- "  << G_true[v2].hit_id() << " / " << G_true[v3].hit_id() << std::endl;
-
-//                          std::cout << hit_centralSP.particle_id() << std::endl;
-//                          std::cout << v_hits.first->second << std::endl;
-//                          std::cout << v_hits.second->second << std::endl;
-//                          std::cout << "-------------------------------" << std::endl;
-//                          int i = 0;
-//                          nloops++;
-
-                          if (!G_true.get_edge (v2, v3).second)
+                        { if (!G_true.get_edge (v2, v3).second)
                             G_true.add_edge (v2, v3, true_edges_number, min_pt, min_N_hits, hit_centralSP, t_hits.hitInfo, v_hits, TThits, TTp);
                           else
-                          { std::cout << "is segment = " << G_true[G_true.get_edge (v2, v3).first].is_segment_true() << std::endl;
-                            if (G_true[G_true.get_edge (v2, v3).first].is_segment_true() == 0){ std::cout << G_true[G_true.get_edge (v2, v3).first].is_segment_true() << " : ";
+                          { if (G_true[G_true.get_edge (v2, v3).first].is_segment_true() == 0)
                               //the edge exist already. As there are shared hits, let's check if the edge is a true one
                              G_true.modify_flag (v2, v3, true_edges_number, min_pt, min_N_hits, hit_centralSP, t_hits.hitInfo, v_hits, TThits, TTp);
-                            }
                           }
-//                          if (nloops==300) exit(0);
                         }
 
                       ///////////////////////////////////////////////////////
@@ -413,7 +399,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
     std::cout << event_id << " " << "There are " << G.num_edges() << " edges" << std::endl;
 // to do
-//    cout << ctx.eventNumber << " " << "There are " << true_edges_number << " true edges" << endl;
+    std::cout << event_id << " " << "There are " << true_edges_number << " true edges" << std::endl;
     std::cout << event_id << " " << "There are " << G.num_vertices() << " nodes" << std::endl;
 
     /*

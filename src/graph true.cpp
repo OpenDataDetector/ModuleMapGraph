@@ -49,16 +49,6 @@ void graph_true<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2
 //  G[e].pT () = 0;
   TTp.getID (h1.particle_id());
   T pT = 0.001 * TTp.pT();
-//std::cout << G[v1].pt_particle() << std::endl;
-//std::cout << G[v2].pt_particle() << std::endl;
- // std::cout << "node.pt_particle = " << boost::get (&vertex_true<T>::_pt_particle, G) << std::endl;
-//  exit(0);
-  std::cout << "+\n";
-  std::cout << "TAG mask edge = " << G[e].mask_edge() <<std::endl;
-//  std::cout << "----------------------------------------------------------------------------------" << std::endl;
-//  std::cout << h1.particle_id() << " / " << h2.particle_id() << " / " << TTp.particle_ID() << " / " << TTp.pdgID() << std::endl;
-//  std::cout << std::abs(TTp.eta()) << " " << std::sqrt(TTp.vx()*TTp.vx() + TTp.vy()*TTp.vy()) << std::endl;
-//  std::cout << pT << " " << minPt << " " << TTp.barcode() << std::endl;
 
   if (std::distance (v_hits.first, v_hits.second) > 2)
     if (h1.particle_id() == h2.particle_id() && std::abs(TTp.pdgID()) != 11)
@@ -71,9 +61,6 @@ void graph_true<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2
             int it2 = (++next_hit)->second;
             if (next_hit == v_hits.second) break;
 
-//            std::cout << TThits[it1].hit_id() << " " << TThits[it2].hit_id() << std::endl;
-//            std::cout << TThits[it1].module_ID() << " / " << TThits[it2].module_ID() << std::endl;
-//                  std::cout << TThits[it1].hit_id() << " / " << TThits[it2].hit_id() << std::endl;
                   //There is a possibility that two successives hits of a particles are on the same silicon module,du to clustering effect.
                   //In such case, one must be carefull of how to flag a connection as true as the module map only connect one module to another one.
                   //Taken A->B->C->D four hits of a particle, with B and C on the same module, the true connection must be:
@@ -107,18 +94,10 @@ void graph_true<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2
                     std::cout << "TAG segment = " << G[e].is_segment_true() << std::endl;
                     std::cout << loops++ << " / " << h1.hit_id() << " / " << h2.hit_id () << std::endl;
                     n_edges++;
-//              std::cout << "TAG segment = " << G[e].is_segment_true() <<std::endl;
-//              exit(0);
                   }
                 else
-                  { G[e].mask_edge () = 0;
-                    std::cout << "TAG edge = " << G[e].mask_edge() <<std::endl;
-                  }
-std:: cout << "XXXXXXXXXXXXXXXXXXXXXX\n";
+                  G[e].mask_edge () = 0;
                 G[e].pT () = pT;
-                std::cout << "values = " << minPt << " / " << pT << " / " << TTp.barcode() << std::endl;
-//                        std::cout << "TAG pT = " << G[e].pT() <<std::endl;
-//              exit(0);
                 break;
               }
           }

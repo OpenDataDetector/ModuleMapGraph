@@ -59,48 +59,36 @@
 #include <hit>
 #endif
 
-using namespace std;
-
 //===========================
 template <class T> class hits
 //===========================
 {
   private:
-    // particles properties
-    vector<int>* hit_id;
-    vector<T> *x, *y, *z;
-//    vector<T> *vx, *vy, *vz;
-//    vector<T> *x_v, *y_v, *z_v;
-    vector<int long>* particle_id;
-//    vector<T>* pt_particle;
-//    vector<T>* eta_particle;
-//    vector<T> *vx_particle, *vy_particle;
-//    vector<int long>* athena_moduleId;
-//    vector<int>* index;
-//    vector<int long>* barcode;
-//    vector<int>* subevent;
-//    vector<int>* particle_pdgId;
+    int _size;
+    int _event_id;
+    std::multimap<uint64_t, hit<T>> _HitsMap;
 
   public:
     hits ();
-    hits (long int);
-    ~hits ();
+    ~hits () {}
 
-//    particle& operator [] (long int) const;     // returns the address of an element
     hits& operator = (const hits<T>&);
+    hits& operator += (const hit<T>&);
     template <class Tf> friend bool operator == (const hits<Tf>&, const hits<Tf>&);
     template <class Tf> friend bool operator != (const hits<Tf>&, const hits<Tf>&);
 
+    int size () {return _size;}
+    inline std::_Rb_tree_iterator <std::pair <const uint64_t, hit<T> > > begin() {return _HitsMap.begin();}
+    inline std::_Rb_tree_iterator <std::pair <const uint64_t, hit<T> > > end() {return _HitsMap.end();}
+    std::pair<std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<float> > >, std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<float> > > > equal_range (const uint64_t module) {return _HitsMap.equal_range(module);}
     // overload for iostream
-    template <class Tf> friend ostream& operator << (ostream&, const hits<Tf>&);
+    template <class Tf> friend std::ostream& operator << (std::ostream&, const hits<Tf>&);
 //    friend istream& operator >> (istream&, const particle&);
 
-    void branch (TTree*);
-    void set_branch_address (TTree*);
-    void save_TTree (string);
-    void read_TTree (string);
-    void push_back (hit<T>&);
-    void save_csv (string);
-    void read_csv (string);
-    void read_csv_once (string);
+    inline int& event_id () {return _event_id;}
+
+    void save_root (std::string);
+    void save_csv (const std::string&);
+    void read_csv (const std::string&);
+    void read_csv_once (std::string);
 };

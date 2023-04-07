@@ -21,10 +21,10 @@ bool operator != (const module_map_triplet<Tf>& mmt1, const module_map_triplet<T
 }
 
 
-//-------------------------------------------------------
+//------------------------------------------------------------
 template <class T>
-void module_map_triplet<T>::save_TTree (string MM_output)
-//-------------------------------------------------------
+void module_map_triplet<T>::save_TTree (std::string MM_output)
+//------------------------------------------------------------
 {
   clock_t start, end;
   start = clock();
@@ -33,7 +33,7 @@ void module_map_triplet<T>::save_TTree (string MM_output)
   module1 = module2 = module3 = 0;
   module_triplet<T> ModuleTriplet;
 
-  cout << "Save the module map as " << MM_output << endl;
+  std::cout << "Save the module map as " << MM_output << std::endl;
 
   //  string path_RootFile = joinPaths(outputDir, MMname);
   TFile* RootFile = TFile::Open (MM_output.c_str(), "RECREATE");
@@ -52,12 +52,12 @@ void module_map_triplet<T>::save_TTree (string MM_output)
   int count = 0;
 
 //  for (pair <const vector<int long>, module_triplet<T> >  &MMentry : m_ModMap)
-  for (pair <const vector<unsigned long long>, module_triplet<T> >  &MMentry : m_ModMap)
+  for (std::pair <const std::vector<unsigned long long>, module_triplet<T> >  &MMentry : m_ModMap)
     { module1 = MMentry.first[0]; //mmentry.first[0];
       module2 = MMentry.first[1];
       module3 = MMentry.first[2];
 
-      vector<int long> triplet = {module1, module2, module3};
+      std::vector<int long> triplet = {module1, module2, module3};
       ModuleTriplet = MMentry.second;
 
       treeModuleTriplets -> Fill();
@@ -69,15 +69,15 @@ void module_map_triplet<T>::save_TTree (string MM_output)
   RootFile -> Close (); // also deletes TTree if not already deleted
 
   end = clock ();
-  cout << "Module Map saved to disk" << endl;
-  cout<<"cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << endl;
+  std::cout << "Module Map saved to disk" << std::endl;
+  std::cout << "cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
 }
 
 
-//------------------------------------------------------
+//-----------------------------------------------------------
 template <class T>
-void module_map_triplet<T>::read_TTree (string MM_input)
-//------------------------------------------------------
+void module_map_triplet<T>::read_TTree (std::string MM_input)
+//-----------------------------------------------------------
 {
   clock_t start, end;
   start = clock();
@@ -85,9 +85,9 @@ void module_map_triplet<T>::read_TTree (string MM_input)
   unsigned long long module1, module2, module3;
   module_triplet<T> ModuleTriplet;
 
-  cout << "Read the Module Map in " << MM_input << endl;
+  std::cout << "Read the Module Map in " << MM_input << std::endl;
   TFile* RootFile = TFile::Open (MM_input.c_str(), "READ");
-  if (!RootFile) throw invalid_argument ("Cannot open file " + MM_input);
+  if (!RootFile) throw std::invalid_argument ("Cannot open file " + MM_input);
 
   TTree* treeModuleTriplets = (TTree*) RootFile -> Get ("TreeModuleTriplet");
 
@@ -95,22 +95,25 @@ void module_map_triplet<T>::read_TTree (string MM_input)
   treeModuleTriplets -> SetBranchAddress ("Module1", &module1);
   treeModuleTriplets -> SetBranchAddress ("Module2", &module2);
   treeModuleTriplets -> SetBranchAddress ("Module3", &module3);
+
   ModuleTriplet.set_branch_address (treeModuleTriplets);
 
   int nb_entries = treeModuleTriplets -> GetEntries();
-  cout << "nb entries = " << nb_entries << endl;
+  std::cout << "nb entries = " << nb_entries << std::endl;
 
   for (int connection=0; connection < nb_entries; connection++)
     { treeModuleTriplets -> GetEntry (connection);
-      vector<unsigned long long> triplet = {module1, module2, module3};
+      std::vector<unsigned long long> triplet = {module1, module2, module3};
 
       m_ModMap[triplet] = ModuleTriplet;
+//      m_ModMap.insert (std::pair<std::vector<unsigned long long>, module_triplet<T>> (triplet, ModuleTriplet));
+//      std::cout << m_ModMap[triplet] <<std::endl;
 //      if (!connection) cout << m_ModMap[triplet];
     }
 
   RootFile -> Close ("R");
 
   end = clock();
-  cout << "Module Map loaded in memory" << endl;
-  cout<<"cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << endl;
+  std::cout << "Module Map loaded in memory" << std::endl;
+  std::cout << "cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
 }

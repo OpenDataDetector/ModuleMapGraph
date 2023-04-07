@@ -1,10 +1,26 @@
+/***************************************************************
+ * Tracking project library - L2IT
+ * Trace reconstruction in LHC
+ * copyright © 2022 ROUGIER Charline
+ * copyright © 2022 COLLARD Christophe
+ * copyright © 2022 Centre National de la Recherche Scientifique
+ * copyright © 2022 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ ***************************************************************/
+
+#ifndef TRACKING_INCLUDE_HIT_HPP_
+#define TRACKING_INCLUDE_HIT_HPP_
+
 #ifndef __cplusplus
 #error Must use C++ for the type vector
 #endif
 
-#ifndef __hit_hpp
-#define __hit_hpp
+#ifndef __assert_h
+#include <assert.h>
+#endif
 
+#ifndef __string
+#include <string>
+#endif
 
 #ifndef __iostream
 #include <iostream>
@@ -26,34 +42,18 @@
 #include <stdlib.h>
 #endif
 
-#ifndef __assert_h
-#include <assert.h>
-#endif
-
 #ifndef __vector
 #include <vector>
 #endif
 
-#ifndef __tools_hpp
-#include "tools.hpp"
+#ifndef __map
+#include <map>
 #endif
 
-//#ifndef __vectors_hpp
-//#include "MOL++/vectors.hpp"
-//#endif
-
-using namespace std;
-
-template <class T> class hits;
-
 //==========================
-template <class T> class hit
+template <class T> class hit {
 //==========================
-{
-  friend hits<T>;
-
-  private:
-
+ private:
  /*
         float vx;
         float vy;
@@ -72,7 +72,7 @@ template <class T> class hit
         int particle_pdgId;
 */
 /*
-    uint64_t hit_id;
+    uint64_t _hit_id;
     float x, y, z;
 //    cluster_index_1, cluster_index_2;
     long int particle_id;
@@ -92,11 +92,11 @@ template <class T> class hit
     ID;
 */
 //////////////////////
-    int hit_id;
-    T x, y, z;
+    uint64_t _hit_id;
+    T _x, _y, _z;
 //    T vx, vy, vz;
 //    T x_v, y_v, z_v;
-    int long particle_id;
+    uint64_t _particle_id, _ID;
 //    T pt_particle;
 //    T eta_particle;
 //    T vx_particle, vy_particle;
@@ -106,13 +106,25 @@ template <class T> class hit
 //    int subevent;
 //    int particle_pdgId;
 
-  public :
-    hit () {}
-    hit (string);
-    ~hit () {}
 
-    void read_csv (string);
-    bool read_csv (ifstream&);
+ public:
+    hit() {}
+    explicit hit(const std::map<std::string,int>&, std::string);
+    hit(const uint64_t&, const T&, const T&, const T&, const uint64_t&, const uint64_t&);
+    ~hit() {}
+
+    template <class Tf> friend bool operator == (const hit<Tf>&, const hit<Tf>&);
+    template <class Tf> friend bool operator != (const hit<Tf>&, const hit<Tf>&);
+
+    inline const uint64_t& particle_id () {return _particle_id;}
+    inline const uint64_t& hit_id () {return _hit_id;}
+    inline const uint64_t& module_ID () const {return _ID;}
+    inline const T& x () {return _x;}
+    inline const T& y () {return _y;}
+    inline const T& z () {return _z;}
+
+    void save_csv(std::ofstream&);
+    bool read_csv(const std::map<std::string,int>&, std::ifstream&);
 };
 
-#endif
+#endif  // TRACKING_INCLUDE_HIT_HPP_

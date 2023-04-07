@@ -59,28 +59,43 @@ add_executable (tracking.exe main.cpp)
 
 add_library(
 GraphCreator SHARED
+include/TTree\ hits.hpp
+#include/array\ hits.hpp
+#include/event.hpp
 include/hit.hpp
 include/hits.hpp
-#include/event.hpp
+include/TTree\ particles
 include/particle.hpp
 include/particles.hpp
+include/edge.hpp
+include/vertex.hpp
+include/module\ duet.hpp
 include/module\ triplet.hpp
 include/common\ options.hpp
 include/module\ map\ triplet.hpp
 include/graph\ creator.hpp
+src/TTree\ hits.cpp
+#src/array\ hits.cpp
+#src/event.hpp
 src/hit.cpp
 src/hits.cpp
-#src/event.hpp
+src/TTree\ particles
 src/particle.cpp
 src/particles.cpp
 src/module\ triplet.cpp
 src/common\ options.cpp
 src/graph\ creator.cpp
+src/module\ duet.cpp
 src/module\ map\ triplet.cpp
+headers/TTree\ hits
+#headers/array\ hits
 headers/hit
 headers/hits
+headers/TTree\ particles
 headers/particle
 headers/particles
+headers/edge
+headers/module\ duet
 headers/module\ triplet
 headers/graph\ creator
 headers/common\ options

@@ -91,8 +91,6 @@ void graph_true<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2
             if (TThits[it1].hit_id() == h1.hit_id() && TThits[it2].hit_id() == h2.hit_id())
               { if (pT >= minPt && TTp.barcode () <200000)
                   { G[e].is_segment_true () = 1;
-                    std::cout << "TAG segment = " << G[e].is_segment_true() << std::endl;
-                    std::cout << loops++ << " / " << h1.hit_id() << " / " << h2.hit_id () << std::endl;
                     n_edges++;
                   }
                 else
@@ -117,14 +115,7 @@ void graph_true<T>::modify_flag (vertex_type<T>& v1, vertex_type<T>& v2, int& n_
 //  uint64_t id1 = h1.hit_id();
 //  uint64_t id2 = h2.hit_id();
   T pT = 0.001 * TTp.pT();
-//  if (h1.particle_id() == h2.particle_id() && std::abs(TTp.pdgID()) != 11) std::cout <<"OK\n";
   std::cout << "modify flag " << h1.particle_id() << " / " << h2.particle_id() << " / " << std::endl;
-//  std::cout << "mask distance = " << std::distance (v_hits.first, v_hits.second) << std::endl;
-//std::cout << "vhits.particleID = " << v_hits.first->first << " /  " << v_hits.first->second << std::endl;
-//std::cout << G[v1].pt_particle() << std::endl;
-//std::cout << G[v2].pt_particle() << std::endl;
-//exit(0);
-// 242327 / 245245
   if (std::distance (v_hits.first, v_hits.second) > 2)
     if (h1.particle_id() == h2.particle_id() && std::abs(TTp.pdgID()) != 11)
       if ((std::abs(TTp.eta()) <= 4) && (std::sqrt(TTp.vx() * TTp.vx() + TTp.vy() * TTp.vy()) <= 260))
@@ -133,18 +124,13 @@ void graph_true<T>::modify_flag (vertex_type<T>& v1, vertex_type<T>& v2, int& n_
             int it1 = hit->second;
             int it2 = (++next_hit)->second;
             if (next_hit == v_hits.second) break;
-            std::cout << TThits[it1].hit_id() << " " << TThits[it2].hit_id() << std::endl;
-//            std::cout << hit->first << ": " << hit->second << " / " << it1 << " / " << it2 << std::endl;
-//              int it1 = nhit->second;
-//              std::_Rb_tree_iterator<std::pair<const uint64_t, int>> next_nhit = nhit;
-//              int it2 = (++next_nhit)->second;
+
             //There is a possibility that two successives hits of a particles are on the same silicon module,du to clustering effect.
             //In such case, one must be carefull of how to flag a connection as true as the module map only connect one module to another one.
             //Taken A->B->C->D four hits of a particle, with B and C on the same module, the true connection must be:
             //A->B
             //B->D  
               //check standard successives hits on differents modules
-//  std::cout << TThits[it1].hit_id() << ", " << TThits[it2].hit_id() << std::endl;
 ///              if (TThits[it1].module_ID() == TThits[it2].module_ID())
 ///                { //check if hits are on the same modules
                   //two successives hits are indeed on the same module
@@ -171,15 +157,10 @@ void graph_true<T>::modify_flag (vertex_type<T>& v1, vertex_type<T>& v2, int& n_
                     std::cout << "mask " << pT << " / " << minPt << " | " << TTp.barcode() << std::endl;
                     if (pT >= minPt && TTp.barcode() < 200000)
                       { G[get_edge(v1, v2).first].is_segment_true() = 1;
-//                        std::cout << loops << " / " << h1.hit_id() << " / " << h2.hit_id () << std::endl;
-                        std::cout << "TAG edge modify = " << G[get_edge(v1, v2).first].is_segment_true() << std::endl;
                         n_true_edges++;
                       }  
                     else
-                    {
                       G[get_edge(v1, v2).first].mask_edge() = 0;
-                      std::cout << "TAG mask modify = " <<  G[boost::edge(v1, v2, G).first].mask_edge() << std::endl;
-                    }
                     break;
                   }   
               }

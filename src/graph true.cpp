@@ -115,7 +115,6 @@ void graph_true<T>::modify_flag (vertex_type<T>& v1, vertex_type<T>& v2, int& n_
 //  uint64_t id1 = h1.hit_id();
 //  uint64_t id2 = h2.hit_id();
   T pT = 0.001 * TTp.pT();
-  std::cout << "modify flag " << h1.particle_id() << " / " << h2.particle_id() << " / " << std::endl;
   if (std::distance (v_hits.first, v_hits.second) > 2)
     if (h1.particle_id() == h2.particle_id() && std::abs(TTp.pdgID()) != 11)
       if ((std::abs(TTp.eta()) <= 4) && (std::sqrt(TTp.vx() * TTp.vx() + TTp.vy() * TTp.vy()) <= 260))
@@ -153,16 +152,14 @@ void graph_true<T>::modify_flag (vertex_type<T>& v1, vertex_type<T>& v2, int& n_
 ///                }
 ///              else
                 if (TThits[it1].hit_id() == h1.hit_id() && TThits[it2].hit_id() == h2.hit_id())
-                  { std::cout << "mask h1 / h2 : " << h1.hit_id() << " / " << h2.hit_id () << std::endl;
-                    std::cout << "mask " << pT << " / " << minPt << " | " << TTp.barcode() << std::endl;
-                    if (pT >= minPt && TTp.barcode() < 200000)
+                  { if (pT >= minPt && TTp.barcode() < 200000)
                       { G[get_edge(v1, v2).first].is_segment_true() = 1;
                         n_true_edges++;
                       }  
                     else
                       G[get_edge(v1, v2).first].mask_edge() = 0;
                     break;
-                  }   
+                  }
               }
 }
 

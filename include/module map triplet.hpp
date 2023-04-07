@@ -59,6 +59,7 @@ template <class T> class module_map_triplet : public TObject
     ~module_map_triplet () {} //delete p;}
 
     bool operator ! () {return !m_ModMap.size();}
+//    bool operator += (const module_triplet<T>);
     template <class Tf> friend bool operator == (const module_map_triplet<Tf>&, const module_map_triplet<Tf>&);
     template <class Tf> friend bool operator != (const module_map_triplet<Tf>&, const module_map_triplet<Tf>&);
     inline std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T>>> begin() {return m_ModMap.begin();}

@@ -43,6 +43,35 @@ TTree_particles<T>::TTree_particles ()
 }
 
 
+//------------------------------------------------------------
+template <class T>
+TTree_particles<T>::TTree_particles (const TTree_particles& p)
+//------------------------------------------------------------
+{
+  allocate_memory ();
+  *_event_id = *p._event_id;
+  *particle_id = *p.particle_id;
+  *subevent = *p.subevent;
+  *barcode = *p.barcode;
+  *N_SP = *p.N_SP;
+  *pdgID = *p.pdgID;
+  *eta = *p.eta;
+//  *phi = *p.phi;
+  *pT = *p.pT;
+  *v_x = *p.v_x;
+  *v_y = *p.v_y;
+  *v_z = *p.v_z;
+
+  *cut_z0 = *p.cut_z0;
+  *cut_dphi = *p.cut_dphi;
+  *cut_phiSlope = *p.cut_phiSlope;
+  *cut_deta = *p.cut_deta;
+
+  *cut_diff_dzdr = *p.cut_diff_dzdr;
+  *cut_diff_dxdy = *p.cut_diff_dxdy;
+}
+
+
 //---------------------------------------------------
 template <class T>
 TTree_particles<T>::TTree_particles (particles<T>& p)
@@ -102,6 +131,7 @@ template <class T>
 TTree_particles<T>& TTree_particles<T>::operator = (const TTree_particles<T>& p)
 //------------------------------------------------------------------------------
 {
+  if (!(*_event_id).size()) allocate_memory ();
   *_event_id = *p._event_id;
   *particle_id = *p.particle_id;
   *subevent = *p.subevent;

@@ -72,6 +72,7 @@ template <class T> class TTree_particles
 
   public:
     TTree_particles ();
+    TTree_particles (const TTree_particles&); // copy constructor
 //    TTree_hits (const string&);  // constructor with TTree build
     TTree_particles (particles<T>&);  // cast conversion to hits
     ~TTree_particles ();

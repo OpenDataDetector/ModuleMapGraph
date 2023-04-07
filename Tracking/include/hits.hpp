@@ -80,15 +80,15 @@ template <class T> class hits
     int size () {return _size;}
     inline std::_Rb_tree_iterator <std::pair <const uint64_t, hit<T> > > begin() {return _HitsMap.begin();}
     inline std::_Rb_tree_iterator <std::pair <const uint64_t, hit<T> > > end() {return _HitsMap.end();}
-    std::pair<std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<float> > >, std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<float> > > > equal_range (const uint64_t module) {return _HitsMap.equal_range(module);}
+    std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, hit<T> > >, std::_Rb_tree_iterator<std::pair<const uint64_t, hit<T> > > > equal_range (const uint64_t& module) {return _HitsMap.equal_range(module);}
     // overload for iostream
     template <class Tf> friend std::ostream& operator << (std::ostream&, const hits<Tf>&);
 //    friend istream& operator >> (istream&, const particle&);
 
     inline int& event_id () {return _event_id;}
 
-    void save_root (std::string);
+    void save_root (const std::string&);
     void save_csv (const std::string&);
     void read_csv (const std::string&);
-    void read_csv_once (std::string);
+    void read_csv_once (const std::string&);
 };

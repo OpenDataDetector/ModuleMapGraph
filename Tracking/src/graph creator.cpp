@@ -42,6 +42,11 @@ template <class T>
 void graph_creator<T>::build (std::string hits_filename, std::string particles_filename)
 //--------------------------------------------------------------------------------------
 {
+  clock_t start, end;
+  clock_t start_main, end_main;
+
+  start_main = start = clock();
+
   event_id = boost::regex_replace (hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
   if (event_id != boost::regex_replace (particles_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1")))
     throw std::invalid_argument ("hits and particules file are not part of the same event");
@@ -68,7 +73,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
     }
   else throw std::invalid_argument ("unkonow extension for particles file" + particles_filename);
 
-  using HitGraphContainer = boost::unordered::iterator_detail::iterator <boost::unordered::detail::ptr_node <std::pair<const long unsigned int, int> > >;
+  using HitGraphContainer = boost::unordered::iterator_detail::iterator<boost::unordered::detail::ptr_node <std::pair<const uint64_t, int> > >;
 
 
   graph<T> G;
@@ -81,21 +86,18 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
   //map hit-node to not add multiple time the same node
   mapB hit_to_node;
-  double edges = 0;
+  uint32_t edges = 0;
 
   // loop over module triplets
 
   std::cout << m_modMapTriplet.size() << std::endl;
+  int nloops = 0;
 
   for (auto ModuleTriplet = m_modMapTriplet.begin(); ModuleTriplet != m_modMapTriplet.end(); ModuleTriplet++)
-    { unsigned int long module1 = ModuleTriplet -> first[0];
-      unsigned int long module2 = ModuleTriplet -> first[1];
-      unsigned int long module3 = ModuleTriplet -> first[2];
-//      std::cout << module1 << ", " << module2 << ", " << module3 << std::endl;
+    { uint64_t module1 = ModuleTriplet->first[0];
+      uint64_t module2 = ModuleTriplet->first[1];
+      uint64_t module3 = ModuleTriplet->first[2];
 
-//      Range hits1 = makeRange(inputHits.equal_range(module1));
-//      Range hits2 = makeRange(inputHits.equal_range(module2));
-//      Range hits3 = makeRange(inputHits.equal_range(module3));
       auto hits1 = hit_pts.equal_range(module1);
       auto hits2 = hit_pts.equal_range(module2);
       auto hits3 = hit_pts.equal_range(module3);
@@ -105,35 +107,19 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
       uint64_t nb_hits3 = std::distance(hits3.first, hits3.second);
       uint64_t loop_edges = nb_hits1 * nb_hits2 + nb_hits2 * nb_hits3;
 
-      // loop over central module
-//      int i=0;
-//      for (auto it=hits1.first; it!=hits1.second; ++it, i++)
-//        std::cout << ' ' << it->first;
-//      std::cout << '\n';
-
-//      std::cout << "i -> " << i << std::endl;
-//      std::cout << nb_hits1 << std::endl;
-//      std::cout << nb_hits2 << std::endl;
-//      std::cout << nb_hits3 << std::endl;
-//      std::cout << loop_edges << std::endl;
-
       if (loop_edges)
         { edges += loop_edges;
           //loop over central SP
-          for (std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<T> > > centralSP = hits2.first; centralSP != hits2.second; centralSP++)
+          for (std::_Rb_tree_iterator<std::pair<const uint64_t, hit<T> > > centralSP = hits2.first; centralSP != hits2.second; centralSP++)
             { T x_centralSP = centralSP->second.x();
               T y_centralSP = centralSP->second.y();
               T z_centralSP = centralSP->second.z();
-//              std::cout << x_centralSP << " " << y_centralSP << " " << z_centralSP << std::endl;
 
       	      std::vector<struct m_Links> vector_top_links;
               std::vector<struct m_Links> vector_bottom_links;
 
               T phi_central = Phi (x_centralSP, y_centralSP);
               T eta_central = Eta (x_centralSP, y_centralSP, z_centralSP);
-
-//              std::cout << "phi central = " << phi_central << std::endl;
-//              std::cout << "eta central = " << eta_central << std::endl;
 
               if (_phi_slice && (phi_central > _phi_slice_cut2 || phi_central < _phi_slice_cut1)) continue;
      	        if (_eta_region && (eta_central > _eta_cut2 || eta_central < _eta_cut1)) continue;
@@ -183,7 +169,6 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 		              //bottom_link.dz = Dz(z_bottomSP, z_centralSP) ;
 
             		  vector_bottom_links.push_back(bottom_link);
-                  continue;
                 }
 
               for (std::_Rb_tree_iterator<std::pair<const long unsigned int, hit<T> > > topSP = hits3.first; topSP != hits3.second; topSP++)
@@ -237,6 +222,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
   		                T diff_dzdr = Diff_dzdr (b_hits.hitInfo->x(), x_centralSP, t_hits.hitInfo->x(), b_hits.hitInfo->y(), y_centralSP, t_hits.hitInfo->y(), b_hits.hitInfo->z(), z_centralSP, t_hits.hitInfo->z());
             		      if ((diff_dzdr < ModuleTriplet->second.diff_dzdr_min()) || (diff_dzdr > ModuleTriplet->second.diff_dzdr_max())) continue;
+// nloops++;
 
             		      /////Graph creation
           	  	      /// 2 edges to add: bottom -> central and central -> top  
@@ -257,7 +243,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
 		                  if (hit2_in_graph == hit_to_node.end())
                   			{ v2 = G.add_node (&centralSP->second);
-			                    //add_nodeTrueGraph (v2, x_centralSP, y_centralSP, z_centralSP, centralSP.second.hit_id, G_true);
+			                    // G_true.add_node_graph_true (v2, &centralSP->second);
                   			  hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (centralSP->second.hit_id(), v2));
       			            }
             		      else
@@ -283,7 +269,9 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
                       //HERE MODIF
                       if (!G.get_edge(v2,v3).second)
-                        G.add_edge (v2, v3, t_hits.deta, t_hits.dphi, dr_ct, dz_ct);
+                        { edge<T> edg (t_hits.deta, t_hits.dphi, dr_ct, dz_ct);
+                          G.add_edge (v2, v3, edg);
+                        }
 
 /* to do
                       if (m_cfg.trueGraph)
@@ -309,7 +297,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
                       //----------------------
                       //So far, I did not find a way to check if a node already exist based on the hit_id feature
                       //So I had to map the node vertex id to the hit id
-                    
+
                       vertex_type<T> v1;
                       HitGraphContainer hit1_in_graph = hit_to_node.find (b_hits.hitInfo->hit_id());
                       if (hit1_in_graph == hit_to_node.end())
@@ -332,7 +320,9 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
                       // HERE MODIF
                       if (!G.get_edge (v1, v2).second)
-                        G.add_edge (v1, v2, b_hits.deta, b_hits.dphi, dr_bc, dz_bc );
+                        { edge<T> edg (b_hits.deta, b_hits.dphi, dr_bc, dz_bc);
+                          G.add_edge (v1, v2, edg);
+                        }
 
 // to do
 /*
@@ -434,8 +424,9 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 //          write_TrueGraph(G_true, eventid, outputDir);
       }
 
-//    end_main = clock();
-//    std::cout << blue << "cpu time for GraphCreatorWriterModuleTriplet: " << (long double)(end_main-start_main)/CLOCKS_PER_SEC << reset;
+end_main = clock();
+std::cout << "cpu time for GraphCreatorWriterModuleTriplet: " << (long double)(end_main-start_main)/CLOCKS_PER_SEC << std::endl;
+std::cout << "nb loops = " << nloops << std::endl;
 }
 
 /*

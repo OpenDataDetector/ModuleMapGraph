@@ -5,6 +5,10 @@
 #ifndef __vertex_hpp
 #define __vertex_hpp
 
+#ifndef __string
+#include <string>
+#endif
+
 template <class T> class graph;
 
 //=============================
@@ -21,6 +25,8 @@ template <class T> class vertex
 
   public:
     vertex () {}
+    vertex (const T&, const T&, const T&, const T&);
+
     T& r () {return _r;}
     T& phi () {return _phi;}
     T& z () {return _z;}

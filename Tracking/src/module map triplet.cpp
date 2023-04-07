@@ -52,7 +52,7 @@ void module_map_triplet<T>::save_TTree (std::string MM_output)
   int count = 0;
 
 //  for (pair <const vector<int long>, module_triplet<T> >  &MMentry : m_ModMap)
-  for (std::pair <const std::vector<unsigned long long>, module_triplet<T> >  &MMentry : m_ModMap)
+  for (std::pair <const std::vector<uint64_t>, module_triplet<T> >  &MMentry : m_ModMap)
     { module1 = MMentry.first[0]; //mmentry.first[0];
       module2 = MMentry.first[1];
       module3 = MMentry.first[2];
@@ -103,12 +103,10 @@ void module_map_triplet<T>::read_TTree (std::string MM_input)
 
   for (int connection=0; connection < nb_entries; connection++)
     { treeModuleTriplets -> GetEntry (connection);
-      std::vector<unsigned long long> triplet = {module1, module2, module3};
+      std::vector<uint64_t> triplet = {module1, module2, module3};
 
-      m_ModMap[triplet] = ModuleTriplet;
-//      m_ModMap.insert (std::pair<std::vector<unsigned long long>, module_triplet<T>> (triplet, ModuleTriplet));
-//      std::cout << m_ModMap[triplet] <<std::endl;
-//      if (!connection) cout << m_ModMap[triplet];
+//      m_ModMap[triplet] = ModuleTriplet;
+      m_ModMap.insert (std::pair<std::vector<uint64_t>, module_triplet<T>> (triplet, ModuleTriplet));
     }
 
   RootFile -> Close ("R");

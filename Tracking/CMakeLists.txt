@@ -69,6 +69,7 @@ include/particle.hpp
 include/particles.hpp
 include/edge.hpp
 include/vertex.hpp
+include/vertex\ true.hpp
 include/module\ duet.hpp
 include/module\ triplet.hpp
 include/common\ options.hpp
@@ -82,6 +83,8 @@ src/hits.cpp
 src/TTree\ particles
 src/particle.cpp
 src/particles.cpp
+src/edge.cpp
+src/vertex.cpp
 src/module\ triplet.cpp
 src/common\ options.cpp
 src/graph\ creator.cpp

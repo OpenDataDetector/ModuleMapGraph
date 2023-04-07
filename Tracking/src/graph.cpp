@@ -8,30 +8,46 @@ vertex_type<T> graph<T>::add_node (hit<T>* ht)
 //--------------------------------------------
 {
   vertex_type<T> v = boost::add_vertex (G);
-  G[v].r() = R (ht->x(), ht->y()) / (T)1000;
-  G[v].phi() =  Phi (ht->x(), ht->y()) / TMath::Pi();
-  G[v].z() = ht->z() / (T) 1000;
-  G[v].hit_id() = ht->hit_id();
+  vertex<T> vt (R (ht->x(), ht->y()) * 0.001, Phi (ht->x(), ht->y()) / TMath::Pi(), ht->z() * 0.001, ht->hit_id());
+  G[v] = vt;
 
   return v;
 }
 
+
+//---------------------------------------------------------------
+template <class T>
+void graph<T>::add_node_graph_true (vertex_type<T> v, hit<T>* ht)
+//---------------------------------------------------------------
+{
+  v = boost::add_vertex (G);
+  G[v].r() = R (ht->x(), ht->y());
+  G[v].z() = ht->z();
+  G[v].eta = Eta (ht->x(), ht->y(), ht->z());
+  G[v].phi() =  Phi (ht->x(), ht->y());
+  G[v].hit_id() = ht->hit_id();
+}
+
+
 //----------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-void graph<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2, const T& deta, const T& dphi, const T& dr, const T& dz)
+void graph<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2, const edge<T>& edg) //const T& deta, const T& dphi, const T& dr, const T& dz)
 //void graph<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2, const edge_type<T>& edge) ????
 //----------------------------------------------------------------------------------------------------------------------------------
 {
-    /*
+  /*
     Add an edge and its 4 features (deta, dephi, dr, dz)
-    */
-    edge_type<T> e; 
-    bool b;
-    boost::tie (e, b) = boost::add_edge (v1, v2, G);
-    G[e].dEta() = deta;
-    G[e].dPhi() = dphi;
-    G[e].dr() = dr;
-    G[e].dz() = dz;
+  */
+  edge_type<T> e; 
+  bool b;
+  boost::tie (e, b) = boost::add_edge (v1, v2, G);
+
+//  edge<T> edg (deta, dphi, dr, dz);
+  G[e] = edg;
+//    G[e].dEta() = deta;
+//    G[e].dPhi() = dphi;
+//    G[e].dr() = dr;
+//    G[e].dz() = dz;
 }
 
 //------------------------------------------------------------------------------

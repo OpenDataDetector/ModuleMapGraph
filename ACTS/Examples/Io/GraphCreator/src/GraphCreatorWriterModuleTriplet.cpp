@@ -107,6 +107,7 @@ ProcessCode GraphCreatorWriterModuleTriplet::write(const AlgorithmContext& ctx)
 
   end = clock();
   cout << cyan << "cpu time for GraphCreatorWriterModuleTriplet: " << (long double)(end-start_main)/CLOCKS_PER_SEC << reset;
+  int nloops = 0;
 
   //LOOP OVER THE MODULE TRIPLET
   for (pair<const vector<int long>, ModuleTriplet> ModuleTriplet : m_modMap->Map())
@@ -188,6 +189,8 @@ std::pair <HitsContainerIterator, HitsContainerIterator> ret = inputHits.equal_r
 		  double phi_slope_bc = Phi_slope(x_bottomSP, y_bottomSP, x_centralSP, y_centralSP);
 		  if(( phi_slope_bc < ModuleTriplet.second.phiSlopemin_12 || phi_slope_bc > ModuleTriplet.second.phiSlopemax_12)) continue;
 
+nloops++;
+
 		  m_Links bottom_link;
 		  bottom_link.hit_id = bottomSP.second.hit_id;
 		  bottom_link.x = x_bottomSP;
@@ -251,6 +254,7 @@ std::pair <HitsContainerIterator, HitsContainerIterator> ret = inputHits.equal_r
 		  for (m_Links t_hits: vector_top_links)
 		    { double diff_dydx = DiffDyDx(b_hits.x,x_centralSP, t_hits.x, b_hits.y, y_centralSP, t_hits.y);
 		      if(( diff_dydx < ModuleTriplet.second.diff_dydx_min) || (diff_dydx > ModuleTriplet.second.diff_dydx_max)) continue;
+// nloops++;
 
 		      double diff_dzdr = DiffDzDr(b_hits.x, x_centralSP, t_hits.x, b_hits.y, y_centralSP, t_hits.y, b_hits.z, z_centralSP, t_hits.z);
 		      if (( diff_dzdr < ModuleTriplet.second.diff_dzdr_min) || (diff_dzdr > ModuleTriplet.second.diff_dzdr_max)) continue;
@@ -444,7 +448,7 @@ std::pair <HitsContainerIterator, HitsContainerIterator> ret = inputHits.equal_r
 
     end_main = clock();
     cout << blue << "cpu time for GraphCreatorWriterModuleTriplet: " << (long double)(end_main-start_main)/CLOCKS_PER_SEC << reset;
-
+    cout << blue << "nb loops = " << nloops << reset;
     return ProcessCode::SUCCESS;
 }
 

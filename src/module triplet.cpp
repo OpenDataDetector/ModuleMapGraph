@@ -77,11 +77,11 @@ void module_triplet<T,Uf>::branch (TTree* treeModuleTriplets)
   treeModuleTriplets -> Branch ("Occurence", &occurence, "Occurence/i");
   _MD12.branch (treeModuleTriplets, "12");
   _MD23.branch (treeModuleTriplets, "23");
-  treeModuleTriplets -> Branch ("diff_dzdr_max", &_diff_dzdr_max, "_diff_dzdr_max/D");
-  treeModuleTriplets -> Branch ("diff_dzdr_min", &_diff_dzdr_min, "_diff_dzdr_min/D");
-  treeModuleTriplets -> Branch ("diff_dydx_max", &_diff_dydx_max, "_diff_dydx_max/D");
-  treeModuleTriplets -> Branch ("diff_dydx_min", &_diff_dydx_min, "_diff_dydx_min/D");
-
+  treeModuleTriplets -> Branch ("diff_dzdr_max", &_diff_dzdr_max);
+  treeModuleTriplets -> Branch ("diff_dzdr_min", &_diff_dzdr_min);
+  treeModuleTriplets -> Branch ("diff_dydx_max", &_diff_dydx_max);
+  treeModuleTriplets -> Branch ("diff_dydx_min", &_diff_dydx_min);
+  
   ModuleTriplet_particlesInfo.branch (treeModuleTriplets);
 }
 

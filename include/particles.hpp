@@ -33,7 +33,7 @@
 */
 
 #ifndef __cplusplus
-#error Must use C++ for the type vector
+#error Must use C++ for the type pareticles
 #endif
 
 #ifndef __particles_hpp

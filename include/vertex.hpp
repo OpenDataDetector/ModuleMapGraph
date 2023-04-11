@@ -8,7 +8,7 @@
  ***************************************************************/
 
 #ifndef __cplusplus
-#error Must use C++ for the type vector
+#error Must use C++ for the type vertex
 #endif
 
 #ifndef __vertex_hpp

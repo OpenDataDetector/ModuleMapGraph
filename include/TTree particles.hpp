@@ -11,7 +11,7 @@
 #define TRACKING_INCLUDE_TTREE_PARTICLES_HPP_
 
 #ifndef __cplusplus
-#error Must use C++ for the type vector
+#error Must use C++ for the type TTree particles
 #endif
 
 #ifndef __iostream

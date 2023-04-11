@@ -7,6 +7,10 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
+#ifndef __cplusplus
+#error Must use C++ for the type module duet
+#endif
+
 #ifndef __module_duet_hpp
 #define __module_duet_hpp
 

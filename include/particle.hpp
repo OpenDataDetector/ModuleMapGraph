@@ -34,7 +34,7 @@
 */
 
 #ifndef __cplusplus
-#error Must use C++ for the type vector
+#error Must use C++ for the type particle
 #endif
 
 #ifndef __particle_hpp

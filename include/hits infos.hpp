@@ -11,7 +11,7 @@
 #define TRACKING_INCLUDE_HITS__INFOS_HPP_
 
 #ifndef __cplusplus
-#error Must use C++ for the type TTree hits
+#error Must use C++ for the type hits infos
 #endif
 
 #ifndef __iostream

@@ -8,7 +8,7 @@
  ***************************************************************/
 
 #ifndef __cplusplus
-#error Must use C++ for the type vector
+#error Must use C++ for the type module map triplet
 #endif
 
 #ifndef __graph_creation_options_hpp

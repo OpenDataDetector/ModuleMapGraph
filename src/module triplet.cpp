@@ -128,42 +128,43 @@ bool add_triplet_occurence (const int mod1, const int mod2, const int mod3, cons
     return false;
   }
 
-/*
   if (isnan (diff_dydx)) {
-        std::cout<<"Error : diff_dydx Not A Number , you cannot add the link to the module map."<<std::endl;
-        return false;
-    }
+    std::cout << "Error : diff_dydx Not A Number , you cannot add the link to the module map." << std::endl;
+    return false;
+  }
 
-    if( isnan(diff_dzdr)){
-        std::cout<<"Error : diff_dzdr Not A Number , you cannot add the link to the module map."<<std::endl;
-        return false;
-    }
+  if (isnan (diff_dzdr)) {
+    std::cout << "Error : diff_dzdr Not A Number , you cannot add the link to the module map." << std::endl;
+    return false;
+  }
 
-    if( isinf(z0_12) || isinf(z0_23) ){
-        std::cout<<"Error : z0 is infinite , you cannot add the link to the module map. "<<std::endl;
-        return false;
-    }
-    if( isinf(dphi_12) || isinf(dphi_23)){
-        std::cout<<"Error : dphi is infinite , you cannot add the link to the module map."<<std::endl;
-        return false;
-    }
-    if( isinf(phiSlope_12) || isinf(phiSlope_23)){
-        std::cout<<"Error : phiSlope is infinite , you cannot add the link to the module map."<<std::endl;
-        return false;
-    }
-    if( isinf(deta_12) || isinf(deta_23) ){
-        std::cout<<"Error : deta is infinite , you cannot add the link to the module map."<<std::endl;
-        return false;
-    }
+  if (isinf (cuts12.z0()) || isinf (cuts23.z0())) {
+    std::cout << "Error : z0 is infinite , you cannot add the link to the module map. " << std::endl;
+    return false;
+  }
 
-    if( isinf(diff_dzdr) ){
-        std::cout<<"Error : diff_dzdr is infinite , you cannot add the link to the module map."<<std::endl;
-        return false;
-    }
+  if (isinf (cuts12.d_phi()) || isinf (cuts23.d_phi())) {
+    std::cout << "Error : dphi is infinite , you cannot add the link to the module map." << std::endl;
+    return false;
+  }
 
-    if( isinf(diff_dydx)){
-        std::cout<<"Error : diff_dydx is infinite , you cannot add the link to the module map."<<std::endl;
-        return false;
-    }
-*/
+  if (isinf (cuts12.phiSlope()) || isinf (cuts12.phiSlope())) {
+    std::cout << "Error : phiSlope is infinite , you cannot add the link to the module map." << std::endl;
+    return false;
+  }
+
+  if (isinf (cuts12.d_eta()) || isinf (cuts23.d_eta())) {
+    std::cout << "Error : deta is infinite , you cannot add the link to the module map." << std::endl;
+    return false;
+  }
+
+  if (isinf (diff_dzdr)) {
+    std::cout << "Error : diff_dzdr is infinite , you cannot add the link to the module map." << std::endl;
+    return false;
+  }
+
+  if (isinf(diff_dydx)) {
+    std::cout << "Error : diff_dydx is infinite , you cannot add the link to the module map." << std::endl;
+    return false;
+  }
 }

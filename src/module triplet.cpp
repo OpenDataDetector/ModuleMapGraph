@@ -11,10 +11,10 @@
 #include "module triplet.hpp"
 #endif
 
-//----------------------------------
-template <class T>
-module_triplet<T>::module_triplet ()
-//----------------------------------
+//------------------------------------
+template <class T, class U>
+module_triplet<T,U>::module_triplet ()
+//------------------------------------
 {
   occurence = 0;
   _diff_dzdr_min = 999;
@@ -24,10 +24,10 @@ module_triplet<T>::module_triplet ()
 }
 
 
-//-----------------------------------------------------------------------------
-template <class Tf>
-bool operator == (const module_triplet<Tf>& mt1, const module_triplet<Tf>& mt2)
-//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------
+template <class Tf, class Uf>
+bool operator == (const module_triplet<Tf,Uf>& mt1, const module_triplet<Tf,Uf>& mt2)
+//-----------------------------------------------------------------------------------
 {
   bool test = (mt1.occurence == mt2.occurence);
   test *= (mt1._MD12 == mt2._MD12);
@@ -41,19 +41,19 @@ bool operator == (const module_triplet<Tf>& mt1, const module_triplet<Tf>& mt2)
 }
 
 
-//-----------------------------------------------------------------------------
-template <class Tf>
-bool operator != (const module_triplet<Tf>& mt1, const module_triplet<Tf>& mt2)
-//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------
+template <class Tf, class Uf>
+bool operator != (const module_triplet<Tf,Uf>& mt1, const module_triplet<Tf,Uf>& mt2)
+//-----------------------------------------------------------------------------------
 {
   return !(mt1 == mt2);
 }
 
 
-//-----------------------------------------------------------------------
-template <class Tf>
-std::ostream& operator << (std::ostream& s, const module_triplet<Tf>& mt)
-//-----------------------------------------------------------------------
+//--------------------------------------------------------------------------
+template <class Tf, class Uf>
+std::ostream& operator << (std::ostream& s, const module_triplet<Tf,Uf>& mt)
+//--------------------------------------------------------------------------
 {
   s << "occurence # " << mt.occurence << std::endl;
   s << mt._MD12;
@@ -69,10 +69,10 @@ std::ostream& operator << (std::ostream& s, const module_triplet<Tf>& mt)
 }
 
 
-//--------------------------------------------------------
-template <class T>
-void module_triplet<T>::branch (TTree* treeModuleTriplets)
-//--------------------------------------------------------
+//-----------------------------------------------------------
+template <class T, class Uf>
+void module_triplet<T,Uf>::branch (TTree* treeModuleTriplets)
+//-----------------------------------------------------------
 {
   treeModuleTriplets -> Branch ("Occurence", &occurence, "Occurence/i");
   _MD12.branch (treeModuleTriplets, "12");
@@ -86,10 +86,10 @@ void module_triplet<T>::branch (TTree* treeModuleTriplets)
 }
 
 
-//--------------------------------------------------------------------
-template <class T>
-void module_triplet<T>::set_branch_address (TTree* treeModuleTriplets)
-//--------------------------------------------------------------------
+//-----------------------------------------------------------------------
+template <class T, class Uf>
+void module_triplet<T,Uf>::set_branch_address (TTree* treeModuleTriplets)
+//-----------------------------------------------------------------------
 {
   treeModuleTriplets -> SetBranchAddress ("Occurence", &occurence);
   _MD12.set_branch_address (treeModuleTriplets, "12");
@@ -100,4 +100,70 @@ void module_triplet<T>::set_branch_address (TTree* treeModuleTriplets)
   treeModuleTriplets -> SetBranchAddress ("diff_dydx_min", &_diff_dydx_min);
 
   ModuleTriplet_particlesInfo.set_branch_address (treeModuleTriplets);
+}
+
+
+//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+template <class T, class U>
+bool add_triplet_occurence (const int mod1, const int mod2, const int mod3, const geometric_cuts<T>& cuts12, const geometric_cuts<T>& cuts23, const particle<T>& p, U diff_dydx, U diff_dzdr)
+//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+{
+  if (isnan (cuts12.z0()) || isnan (cuts23.z0())) {
+    std::cout << "Error : z0 Not A Number , you cannot add the link to the module map." << std::endl;
+    return false;
+  }
+
+  if (isnan (cuts12.d_phi()) || isnan (cuts23.d_phi())) {
+    std::cout << "Error : dphi Not A Number , you cannot add the link to the module map." << std::endl;
+    return false;
+  }
+
+  if (isnan (cuts12.phiSlope()) || isnan (cuts23.phiSlope())) {
+    std::cout << "Error : phiSlope Not A Number , you cannot add the link to the module map." << std::endl;
+    return false;
+  }
+
+  if (isnan (cuts12.d_eta()) || isnan (cuts23.d_eta())) {
+    std::cout << "Error : deta Not A Number , you cannot add the link to the module map." << std::endl;
+    return false;
+  }
+
+/*
+  if (isnan (diff_dydx)) {
+        std::cout<<"Error : diff_dydx Not A Number , you cannot add the link to the module map."<<std::endl;
+        return false;
+    }
+
+    if( isnan(diff_dzdr)){
+        std::cout<<"Error : diff_dzdr Not A Number , you cannot add the link to the module map."<<std::endl;
+        return false;
+    }
+
+    if( isinf(z0_12) || isinf(z0_23) ){
+        std::cout<<"Error : z0 is infinite , you cannot add the link to the module map. "<<std::endl;
+        return false;
+    }
+    if( isinf(dphi_12) || isinf(dphi_23)){
+        std::cout<<"Error : dphi is infinite , you cannot add the link to the module map."<<std::endl;
+        return false;
+    }
+    if( isinf(phiSlope_12) || isinf(phiSlope_23)){
+        std::cout<<"Error : phiSlope is infinite , you cannot add the link to the module map."<<std::endl;
+        return false;
+    }
+    if( isinf(deta_12) || isinf(deta_23) ){
+        std::cout<<"Error : deta is infinite , you cannot add the link to the module map."<<std::endl;
+        return false;
+    }
+
+    if( isinf(diff_dzdr) ){
+        std::cout<<"Error : diff_dzdr is infinite , you cannot add the link to the module map."<<std::endl;
+        return false;
+    }
+
+    if( isinf(diff_dydx)){
+        std::cout<<"Error : diff_dydx is infinite , you cannot add the link to the module map."<<std::endl;
+        return false;
+    }
+*/
 }

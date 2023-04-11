@@ -114,6 +114,7 @@ headers/module\ map\ triplet
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../simula+ Simula+)
 
 target_compile_features (GraphCreator INTERFACE cxx_std_17)
+target_compile_options (GraphCreator INTERFACE -O3)
 # target_compile_features (MOL++ INTERFACE cxx_std_17)
 set_target_properties(STL++ PROPERTIES LINKER_LANGUAGE CXX)
 set_target_properties(MOL++ PROPERTIES LINKER_LANGUAGE CXX)

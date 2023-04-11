@@ -11,10 +11,10 @@
 #include "graph creator.hpp"
 #endif
 
-//----------------------------------------------------------------------------
-template <class T>
-graph_creator<T>::graph_creator (boost::program_options::variables_map& po_vm)
-//----------------------------------------------------------------------------
+//------------------------------------------------------------------------------
+template <class T, class U>
+graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm)
+//------------------------------------------------------------------------------
 {
   input_dir = po_vm["input-dir"].as<std::string> ();
   output_dir = po_vm["output-dir"].as<std::string> ();
@@ -46,10 +46,10 @@ graph_creator<T>::graph_creator (boost::program_options::variables_map& po_vm)
   event_id = "";
 }
 
-//--------------------------------------------------------------------------------------
-template <class T>
-void graph_creator<T>::build (std::string hits_filename, std::string particles_filename)
-//--------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------
+template <class T, class U>
+void graph_creator<T,U>::build (std::string hits_filename, std::string particles_filename)
+//----------------------------------------------------------------------------------------
 {
   clock_t start, end;
   clock_t start_main, end_main;

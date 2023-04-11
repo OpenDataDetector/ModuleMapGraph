@@ -103,9 +103,9 @@ typedef boost::unordered_map<uint64_t,int> mapB;
         };
 
 
-//====================================
-template <class T> class graph_creator
-//====================================
+//=============================================
+template <class T, class U> class graph_creator
+//=============================================
 {
   private:
     std::string event_id;
@@ -120,7 +120,7 @@ template <class T> class graph_creator
     T _eta_cut1;
     T _eta_cut2;
 
-    module_map_triplet<T> m_modMapTriplet; // pointer ??????
+    module_map_triplet<T,U> m_modMapTriplet; // pointer ??????
 
 
   public:

@@ -7,9 +7,10 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef __module_map_triplet_hpp
+#ifndef TRACKING_MODULE_MAP_TRIPLET_CPP_
+#define TRACKING_MODULE_MAP_TRIPLET_CPP_
+
 #include "module map triplet.hpp"
-#endif
 
 
 /*
@@ -80,7 +81,7 @@ template <class Tf, class Uf>
 bool operator == (const module_map_triplet<Tf,Uf>& mmt1, const module_map_triplet<Tf,Uf>& mmt2)
 //---------------------------------------------------------------------------------------------
 {
-  return (mmt1.m_ModMap == mmt2.m_ModMap);
+  return (mmt1._ModMap == mmt2._ModMap);
 }
 
 
@@ -89,7 +90,32 @@ template <class Tf, class Uf>
 bool operator != (const module_map_triplet<Tf,Uf>& mmt1, const module_map_triplet<Tf,Uf>& mmt2)
 //---------------------------------------------------------------------------------------------
 {
-  return !(mmt1.m_ModMap == mmt2.m_ModMap);
+  return !(mmt1._ModMap == mmt2._ModMap);
+}
+
+
+//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+template <class T, class U>
+bool module_map_triplet<T,U>::add_triplet_occurence (const int& mod1, const int& mod2, const int& mod3, const geometric_cuts<T>& cuts12, const geometric_cuts<T>& cuts23, const particle<T>& p, const U& diff_dydx, const U& diff_dzdr)
+//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+{
+  bool new_particle = true;
+  std::vector<uint64_t> triplet {mod1, mod2, mod3};
+  int nb_particles = p.size();
+
+  if (_ModMap.find (triplet) != _ModMap.end() ) {
+    module_triplet<T,U> *module_triplet = &_ModMap.at(triplet);
+
+    for (int i=0; i<p->size(); i++) {
+      if (p -> eta() == p.eta())
+        if (p -> pT() == p.pT())
+          new_particle = false;
+
+    }
+
+  }
+
+  return new_particle;
 }
 
 
@@ -120,11 +146,11 @@ void module_map_triplet<T,U>::save_TTree (std::string MM_output)
 
   //Save module per module connection in the MM (because of the 1GB limit per buffer in ROOT)
   //    int c = 0;
-  int size = m_ModMap.size();
+  int size = _ModMap.size();
   int count = 0;
 
-//  for (pair <const vector<int long>, module_triplet<T> >  &MMentry : m_ModMap)
-  for (std::pair <const std::vector<uint64_t>, module_triplet<T,U> >  &MMentry : m_ModMap)
+//  for (pair <const vector<int long>, module_triplet<T> >  &MMentry : _ModMap)
+  for (std::pair <const std::vector<uint64_t>, module_triplet<T,U> >  &MMentry : _ModMap)
     { module1 = MMentry.first[0]; //mmentry.first[0];
       module2 = MMentry.first[1];
       module3 = MMentry.first[2];
@@ -177,8 +203,8 @@ void module_map_triplet<T,U>::read_TTree (std::string MM_input)
     { treeModuleTriplets -> GetEntry (connection);
       std::vector<uint64_t> triplet = {module1, module2, module3};
 
-//      m_ModMap[triplet] = ModuleTriplet;
-      m_ModMap.insert (std::pair<std::vector<uint64_t>, module_triplet<T,U>> (triplet, ModuleTriplet));
+//      _ModMap[triplet] = ModuleTriplet;
+      _ModMap.insert (std::pair<std::vector<uint64_t>, module_triplet<T,U>> (triplet, ModuleTriplet));
     }
 
   RootFile -> Close ("R");
@@ -187,3 +213,5 @@ void module_map_triplet<T,U>::read_TTree (std::string MM_input)
   std::cout << "Module Map loaded in memory" << std::endl;
   std::cout << "cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
 }
+
+#endif

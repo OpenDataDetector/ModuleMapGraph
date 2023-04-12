@@ -34,9 +34,6 @@ bool operator == (const module_triplet<Tf,Uf>& mt1, const module_triplet<Tf,Uf>&
   test *= (mt1._MD23 == mt2._MD23);
   test *= (mt1._diff_dzdr_max == mt2._diff_dzdr_max)  &&  (mt1._diff_dzdr_min == mt2._diff_dzdr_min)  &&  (mt1._diff_dydx_max == mt2._diff_dydx_max)  &&  (mt1._diff_dydx_min == mt2._diff_dydx_min);
 
-  if (test)
-    test *= (mt1.ModuleTriplet_particlesInfo == mt2.ModuleTriplet_particlesInfo);
-
   return test;
 }
 
@@ -63,8 +60,6 @@ std::ostream& operator << (std::ostream& s, const module_triplet<Tf,Uf>& mt)
   s << "diff dz dr min = " << mt._diff_dzdr_min << std::endl;
   s << "diff dz dr max = " << mt._diff_dzdr_max << std::endl;
 
-  s << mt.ModuleTriplet_particlesInfo;
-
   return s;
 }
 
@@ -81,8 +76,6 @@ void module_triplet<T,Uf>::branch (TTree* treeModuleTriplets)
   treeModuleTriplets -> Branch ("diff_dzdr_min", &_diff_dzdr_min);
   treeModuleTriplets -> Branch ("diff_dydx_max", &_diff_dydx_max);
   treeModuleTriplets -> Branch ("diff_dydx_min", &_diff_dydx_min);
-  
-  ModuleTriplet_particlesInfo.branch (treeModuleTriplets);
 }
 
 
@@ -98,8 +91,6 @@ void module_triplet<T,Uf>::set_branch_address (TTree* treeModuleTriplets)
   treeModuleTriplets -> SetBranchAddress ("diff_dzdr_min", &_diff_dzdr_min);
   treeModuleTriplets -> SetBranchAddress ("diff_dydx_max", &_diff_dydx_max);
   treeModuleTriplets -> SetBranchAddress ("diff_dydx_min", &_diff_dydx_min);
-
-  ModuleTriplet_particlesInfo.set_branch_address (treeModuleTriplets);
 }
 
 

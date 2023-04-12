@@ -47,7 +47,6 @@ template <class T, class U> class module_triplet
     U _diff_dydx_max;
     U _diff_dzdr_min;
     U _diff_dzdr_max;
-    TTree_particles<T> ModuleTriplet_particlesInfo;
 
   public:
     module_triplet ();

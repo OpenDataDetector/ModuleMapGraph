@@ -18,8 +18,13 @@
 #include <boost/graph/adjacency_list.hpp>
 #endif
 
+#ifndef __dynamic_property_map_hpp
 #include <boost/property_map/dynamic_property_map.hpp>
+#endif
+
+#ifndef __grapjmn_hpp
 #include <boost/graph/graphml.hpp>
+#endif
 
 #ifndef __vertex
 #include <vertex true>

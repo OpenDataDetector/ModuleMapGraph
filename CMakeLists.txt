@@ -72,11 +72,12 @@ include/edge.hpp
 include/edge\ true.hpp
 include/vertex.hpp
 include/vertex\ true.hpp
+include/graph\ creator.hpp
 include/module\ duet.hpp
 include/module\ triplet.hpp
-include/common\ options.hpp
 include/module\ map\ triplet.hpp
-include/graph\ creator.hpp
+include/module\ map\ creator.hpp
+include/common\ options.hpp
 src/TTree\ hits.cpp
 #src/array\ hits.cpp
 #src/event.hpp
@@ -89,11 +90,12 @@ src/hits\ infos.cpp
 src/edge.cpp
 src/edge\ true.cpp
 src/vertex.cpp
-src/module\ triplet.cpp
-src/common\ options.cpp
 src/graph\ creator.cpp
 src/module\ duet.cpp
+src/module\ triplet.cpp
 src/module\ map\ triplet.cpp
+src/module\ map\ creator.cpp
+src/common\ options.cpp
 headers/TTree\ hits
 #headers/array\ hits
 headers/hit
@@ -104,11 +106,12 @@ headers/particles
 headers/hits\ infos
 headers/edge
 headers/edge\ true
+headers/graph\ creator
 headers/module\ duet
 headers/module\ triplet
-headers/graph\ creator
-headers/common\ options
 headers/module\ map\ triplet
+headers/module\ map\ creator
+headers/common\ options
 )
 
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../simula+ Simula+)

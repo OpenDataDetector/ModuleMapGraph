@@ -75,9 +75,9 @@
 #include <hits infos>
 #endif
 
-//#ifndef __module_map_triplet
-//#include <module map triplet>
-//#endif
+#ifndef __module_map_triplet
+#include <module map triplet>
+#endif
 
 
 //===================================================================
@@ -97,6 +97,8 @@ template <class T, class U> class module_map_creator : public TObject
 //    bool _eta_region;
 //    T _eta_cut1;
 //    T _eta_cut2;
+
+    module_map_triplet<T,U> _module_map_triplet;
 
   public:
     module_map_creator () {} //p = new _Rb_tree_iterator <pair <const vector<long long unsigned int>, module_triplet<float> > >;}

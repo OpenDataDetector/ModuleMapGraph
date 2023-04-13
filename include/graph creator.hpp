@@ -51,10 +51,6 @@
 #include <TTree hits>
 #endif
 
-#ifndef __particles
-#include <particles>
-#endif
-
 #ifndef __TTree_particles
 #include <TTree particles>
 #endif
@@ -120,7 +116,7 @@ template <class T, class U> class graph_creator
     T _eta_cut1;
     T _eta_cut2;
 
-    module_map_triplet<T,U> m_modMapTriplet; // pointer ??????
+    module_map_triplet<T,U> _module_map_triplet; // pointer ??????
 
 
   public:

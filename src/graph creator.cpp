@@ -32,17 +32,17 @@ graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm)
 
   if (module_map_dir.empty()) throw std::invalid_argument ("Missing Module Map");
 
-  m_modMapTriplet.read_TTree (module_map_dir.c_str());
+  _module_map_triplet.read_TTree (module_map_dir.c_str());
 
 /*
   std::string module_map_dir_output = "/sps/l2it/collard/MMTriplet_3hits_ptCut300MeV_events_0kto1_woutOverlapSP_particleInfo.out.root";
-  m_modMapTriplet.save_TTree (module_map_dir_output);
+  _module_map_triplet.save_TTree (module_map_dir_output);
   module_map_triplet<T> m_modMap2;
   m_modMap2.read_TTree (module_map_dir_output);
-  if (m_modMapTriplet == m_modMap2) std::cout << "OK !!!!! YUPI" << std::endl;
+  if (_module_map_triplet == m_modMap2) std::cout << "OK !!!!! YUPI" << std::endl;
 */
 
-  if (!m_modMapTriplet) throw std::runtime_error ("Cannot retrieve ModuleMap from " + module_map_dir);
+  if (!_module_map_triplet) throw std::runtime_error ("Cannot retrieve ModuleMap from " + module_map_dir);
   event_id = "";
 }
 
@@ -102,10 +102,10 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
 
   // loop over module triplets
 
-  std::cout << m_modMapTriplet.size() << std::endl;
+  std::cout << _module_map_triplet.size() << std::endl;
   int nloops = 0;
 
-  for (auto ModuleTriplet = m_modMapTriplet.begin(); ModuleTriplet != m_modMapTriplet.end(); ModuleTriplet++)
+  for (auto ModuleTriplet = _module_map_triplet.begin(); ModuleTriplet != _module_map_triplet.end(); ModuleTriplet++)
     { uint64_t module1 = ModuleTriplet->first[0];
       uint64_t module2 = ModuleTriplet->first[1];
       uint64_t module3 = ModuleTriplet->first[2];

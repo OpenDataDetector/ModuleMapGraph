@@ -22,7 +22,8 @@ module_map_creator<T,U>::module_map_creator (boost::program_options::variables_m
 //  output_dir = po_vm["output-dir"].as<std::string> ();
 //  true_graph = po_vm["give-true-graph"].as<bool> ();
   _module_map_dir = po_vm["input-module-map"].template as<std::string> ();
-//  save_graph = po_vm["save-graph-on-disk"].as<bool> ();
+//  not_follow_electrons = po_vm["no-follow-electron"].as<bool> ();
+  //  save_graph = po_vm["save-graph-on-disk"].as<bool> ();
   _min_N_hits = po_vm["min-nhits"].as<long unsigned int> ();
   _min_pt = po_vm["min-pt-cut"].as<T> ();
 //  _phi_slice = po_vm["phi-slice"].as<bool> ();
@@ -96,6 +97,68 @@ void module_map_creator<T,U>::build (std::string hits_filename, std::string part
   using HitGraphContainer = boost::unordered::iterator_detail::iterator<boost::unordered::detail::ptr_node <std::pair<const uint64_t, int> > >;
 
   hits_infos<T> HitsInfos (TThits, TTp);
+
+  // loop on particles (faster - no particles set to 0 like in hits)
+  for (int pID=0; pID<TTp.size(); pID++){
+    TTp.get(pID);
+    uint64_t particleID = TTp.particle_ID();
+//    T pT = 0.001 * TTp.pT();
+
+    //----------
+    // cut on pt
+    //----------
+    if (TTp.pT() < _min_pt) continue;
+
+    //------------------------------------
+    // cut on barcode (ignore secondaries)
+    //------------------------------------
+    if (TTp.barcode() > 200000) continue;
+
+    //--------------------------------
+    // Do we want to follow electron ?
+    //--------------------------------
+    if (not_follow_electrons)
+      if (TTp.pdgID() == 11) continue;
+
+    //-------------------------------------------------
+    // Preselection on number of hits (at least 2 hits)
+    //-------------------------------------------------
+//    std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> HitRange = TThits.particleID_equal_range (particleID);
+    std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> HitRange = HitsInfos.particleID_equal_range (particleID); // test on HitsInfo (should be faster)
+    int size = distance (HitRange.first, HitRange.second);
+    if (size < 2) continue; //remove particles leaving only one hit here (or no hit)
+
+    //-------------------------
+    // Split cluster management
+    //-------------------------
+    // it happens that two hits (or even more) belonging to the same particle are on the same module (i.e split clusters)
+    // in that case, as the module map connect a module to another one, one of the hit is removed (the second)
+
+    // sort the hits so that hit belonging to the same module are next to each other in the vector
+    if (TTp.eta() > 4) continue;
+    if (std::sqrt(TTp.vx()*TTp.vx() + TTp.vy()*TTp.vy()) > 260) continue;
+
+    //--------------------
+    // Module Map creation
+    //--------------------
+/*
+    for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> hit = HitRange.first; hit != HitRange.second; hit++){
+      int it1 = hit->second;
+      std::_Rb_tree_iterator<std::pair<const uint64_t, int>> next_hit, next_next_hit;
+      next_next_hit = next_hit = hit;
+      int it2 = (++next_hit)->second;
+      int it3 = (++(++next_next_hit))->second;
+
+      if (next_hit == HitRange.second) break;
+      if (next_next_hit == HitRange.second) break;
+
+      uint64_t module1 = TThits[it1].hit_id();
+      uint64_t module2 = TThits[it2].hit_id();
+      uint64_t module3 = TThits[it1].hit_id();
+    }
+*/
+
+  }
 }
 
 

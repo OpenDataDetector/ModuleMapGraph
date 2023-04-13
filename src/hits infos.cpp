@@ -60,6 +60,8 @@ hits_infos<T>::hits_infos (TTree_hits<T>& TTh, TTree_particles<T>& TTp)
       TTh.get (hit.second);
     }
   }
+
+  _size = _particleID_TTreeHits_map.size();
 }
 
 

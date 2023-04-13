@@ -33,14 +33,6 @@ void TTree_particles<T>::allocate_memory ()
   _vy = new std::vector<T>;
   _vz = new std::vector<T>;
 
-  _cut_z0 = new std::vector<std::pair<double,double>>; //two entries per index: 12 and 23
-  _cut_dphi = new std::vector<std::pair<double,double>>;
-  _cut_phiSlope = new std::vector<std::pair<double,double>>;
-  _cut_deta = new std::vector<std::pair<double,double>>;
-
-  _cut_diff_dzdr = new std::vector<double>;
-  _cut_diff_dxdy = new std::vector<double>;
-
   _size = 0;
   _position = -1;
 }
@@ -77,14 +69,6 @@ TTree_particles<T>::TTree_particles (const TTree_particles<T>& p)
       *_vx = *p._vx;
       *_vy = *p._vy;
       *_vz = *p._vz;
-
-      *_cut_z0 = *p._cut_z0;
-      *_cut_dphi = *p._cut_dphi;
-      *_cut_phiSlope = *p._cut_phiSlope;
-      *_cut_deta = *p._cut_deta;
-
-      *_cut_diff_dzdr = *p._cut_diff_dzdr;
-      *_cut_diff_dxdy = *p._cut_diff_dxdy;
 
       _particleID_TTreeParticles_map = p._particleID_TTreeParticles_map;
     }
@@ -123,14 +107,6 @@ TTree_particles<T>::~TTree_particles ()
   delete _vx;
   delete _vy;
   delete _vz;
-
-  delete _cut_z0;
-  delete _cut_dphi;
-  delete _cut_phiSlope;
-  delete _cut_deta;
-
-  delete _cut_diff_dzdr;
-  delete _cut_diff_dxdy;
 }
 
 
@@ -141,9 +117,7 @@ TTree_particles<T>::operator particles<T> ()
 {
   particles<T> p;
   for (int i=0; i<_particle_ID->size(); i++)
-    p += particle<T> ((*_event_id)[i], (*_particle_ID)[i], (*_subevent)[i], (*_barcode)[i], (*_N_SP)[i], (*_pdgID)[i], (*_eta)[i], (*_pT)[i], (*_vx)[i], (*_vy)[i], (*_vz)[i], (*_cut_z0)[i], (*_cut_dphi)[i], (*_cut_phiSlope)[i], (*_cut_deta)[i], (*_cut_diff_dzdr)[i], (*_cut_diff_dxdy)[i]);
-
-//    p += particle<T> ((*_event_id)[i], (*_particle_ID)[i], (*_subevent)[i], (*_barcode)[i], (*_N_SP)[i], (*_pdgID)[i], (*_eta)[i], (*phi)[i], (*_pT)[i], (*_vx)[i], (*_vy)[i], (*_vz)[i], (*_cut_z0)[i], (*_cut_dphi)[i], (*_cut_phiSlope)[i], (*_cut_deta)[i]);//, (*_cut_diff_dzdr)[i], (*_cut_diff_dxdy)[i]);
+    p += particle<T> ((*_event_id)[i], (*_particle_ID)[i], (*_subevent)[i], (*_barcode)[i], (*_N_SP)[i], (*_pdgID)[i], (*_eta)[i], (*_pT)[i], (*_vx)[i], (*_vy)[i], (*_vz)[i]);
 
   return p;
 }
@@ -174,14 +148,6 @@ TTree_particles<T>& TTree_particles<T>::operator = (const TTree_particles<T>& p)
   *_vy = *p._vy;
   *_vz = *p._vz;
 
-  *_cut_z0 = *p._cut_z0;
-  *_cut_dphi = *p._cut_dphi;
-  *_cut_phiSlope = *p._cut_phiSlope;
-  *_cut_deta = *p._cut_deta;
-
-  *_cut_diff_dzdr = *p._cut_diff_dzdr;
-  *_cut_diff_dxdy = *p._cut_diff_dxdy;
-
   _particleID_TTreeParticles_map = p._particleID_TTreeParticles_map;
 
   return *this;
@@ -208,12 +174,6 @@ bool operator == (const TTree_particles<Tf>& p1, const TTree_particles<Tf>& p2)
   if (test) test *= ((*p1._vx) == (*p2._vx));
   if (test) test *= ((*p1._vy) == (*p2._vy));
   if (test) test *= ((*p1._vz) == (*p2._vz));
-  if (test) test *= ((*p1._cut_z0) == (*p2._cut_z0));
-  if (test) test *= ((*p1._cut_dphi) == (*p2._cut_dphi));
-  if (test) test *= ((*p1._cut_phiSlope) == (*p2._cut_phiSlope));
-  if (test) test *= ((*p1._cut_deta) == (*p2._cut_deta));
-  if (test) test *= ((*p1._cut_diff_dzdr) == (*p2._cut_diff_dzdr));
-  if (test) test *= ((*p1._cut_diff_dxdy) == (*p2._cut_diff_dxdy));
 
   return test;
 }
@@ -257,7 +217,7 @@ template <class T>
 particle<T> TTree_particles<T>::get_particle ()
 //---------------------------------------------
 {
-  return particle<T> ((*_event_id)[_position], (*_particle_ID)[_position], (*_subevent)[_position], (*_barcode)[_position], (*_N_SP)[_position], (*_pdgID)[_position], (*_eta)[_position], (*_pT)[_position], (*_vx)[_position], (*_vy)[_position], (*_vz)[_position], (*_cut_z0)[_position], (*_cut_dphi)[_position], (*_cut_phiSlope)[_position], (*_cut_deta)[_position], (*_cut_diff_dzdr)[_position], (*_cut_diff_dxdy)[_position]);
+  return particle<T> ((*_event_id)[_position], (*_particle_ID)[_position], (*_subevent)[_position], (*_barcode)[_position], (*_N_SP)[_position], (*_pdgID)[_position], (*_eta)[_position], (*_pT)[_position], (*_vx)[_position], (*_vy)[_position], (*_vz)[_position]);
 }
 
 
@@ -293,14 +253,6 @@ void TTree_particles<T>::branch (TTree* treeParticles)
   treeParticles -> Branch ("v_x", &_vx);
   treeParticles -> Branch ("v_y", &_vy);
   treeParticles -> Branch ("v_z", &_vz);
-
-  treeParticles -> Branch ("cut_z0", &_cut_z0);
-  treeParticles -> Branch ("cut_dphi", &_cut_dphi);
-  treeParticles -> Branch ("cut_phiSlope", &_cut_phiSlope);
-  treeParticles -> Branch ("cut_deta", &_cut_deta);
-
-  treeParticles -> Branch ("cut_diff_dzdr", &_cut_diff_dzdr);
-  treeParticles -> Branch ("cut_diff_dxdy", &_cut_diff_dxdy);
 }
 
 
@@ -322,14 +274,6 @@ void TTree_particles<T>::set_branch_address (TTree* treeParticles)
   treeParticles -> SetBranchAddress ("v_x", &_vx);
   treeParticles -> SetBranchAddress ("v_y", &_vy);
   treeParticles -> SetBranchAddress ("v_z", &_vz);
-
-  treeParticles -> SetBranchAddress ("cut_z0", &_cut_z0);
-  treeParticles -> SetBranchAddress ("cut_dphi", &_cut_dphi);
-  treeParticles -> SetBranchAddress ("cut_phiSlope", &_cut_phiSlope);
-  treeParticles -> SetBranchAddress ("cut_deta", &_cut_deta);
-
-  treeParticles -> SetBranchAddress ("cut_diff_dzdr", &_cut_diff_dzdr);
-  treeParticles -> SetBranchAddress ("cut_diff_dxdy", &_cut_diff_dxdy);
 }
 
 
@@ -350,14 +294,6 @@ void TTree_particles<T>::push_back (particle<T>& p)
   (*_vx).push_back (p.v_x());
   (*_vy).push_back (p.v_y());
   (*_vz).push_back (p.v_z());
-
-  (*_cut_z0).push_back (p.cut_z0());
-  (*_cut_dphi).push_back (p.cut_dphi());
-  (*_cut_phiSlope).push_back (p.cut_phiSlope());
-  (*_cut_deta).push_back (p.cut_deta());
-
-  (*_cut_diff_dzdr).push_back (p.cut_diff_dzdr());
-  (*_cut_diff_dxdy).push_back (p.cut_diff_dxdy());
 
   _particleID_TTreeParticles_map.insert (std::pair<uint64_t, int> (p.particle_ID(), _size));
   _size++;

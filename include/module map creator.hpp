@@ -87,6 +87,7 @@ template <class T, class U> class module_map_creator : public TObject
   private:
     std::string _event_id;
     std::string _input_dir, _output_dir, _module_map_dir;
+    bool not_follow_electrons;
 //    bool true_graph, save_graph;
     T _min_pt;
     long unsigned int _min_N_hits;

@@ -72,14 +72,6 @@ template <class T> class TTree_particles
     std::vector<T>* _vy;
     std::vector<T>* _vz;
 
-    std::vector<std::pair<double,double>>* _cut_z0; //two entries per index: 12 and 23
-    std::vector<std::pair<double,double>>* _cut_dphi;
-    std::vector<std::pair<double,double>>* _cut_phiSlope;
-    std::vector<std::pair<double,double>>* _cut_deta;
-
-    std::vector<double>* _cut_diff_dzdr;
-    std::vector<double>* _cut_diff_dxdy;
-
     std::multimap<uint64_t, int> _particleID_TTreeParticles_map;
 
     void allocate_memory();

@@ -141,22 +141,21 @@ void module_map_creator<T,U>::build (std::string hits_filename, std::string part
     //--------------------
     // Module Map creation
     //--------------------
-/*
+
     for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> hit = HitRange.first; hit != HitRange.second; hit++){
       int it1 = hit->second;
       std::_Rb_tree_iterator<std::pair<const uint64_t, int>> next_hit, next_next_hit;
       next_next_hit = next_hit = hit;
       int it2 = (++next_hit)->second;
-      int it3 = (++(++next_next_hit))->second;
-
       if (next_hit == HitRange.second) break;
+
+      int it3 = (++(++next_next_hit))->second;
       if (next_next_hit == HitRange.second) break;
 
       uint64_t module1 = TThits[it1].hit_id();
       uint64_t module2 = TThits[it2].hit_id();
       uint64_t module3 = TThits[it1].hit_id();
     }
-*/
 
   }
 }

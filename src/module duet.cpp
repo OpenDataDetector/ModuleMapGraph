@@ -66,12 +66,6 @@ std::ostream& operator << (std::ostream& s, const module_duet<Tf>& md)
   s << "phi slope min 12 = " << md._phi_slope_min << std::endl;
   s << "delta max 12 = " << md._deta_max << std::endl;
   s << "delta min 12 = " << md._deta_min << std::endl;
-//  s << "diff dz dr max = " << mt.diff_dzdr_max << std::endl;
-//  s << "diff dz dr min = " << mt.diff_dzdr_min << std::endl;
-//  s << "diff dy dx max = " << mt.diff_dydx_max << std::endl;
-//  s << "diff dy dx max = " << mt.diff_dydx_min << std::endl;
-
-//  s << mt.ModuleDuet_particlesInfo;
 
   return s;
 }

@@ -24,8 +24,8 @@ module_map_creator<T,U>::module_map_creator (boost::program_options::variables_m
   _module_map_dir = po_vm["input-module-map"].template as<std::string> ();
 //  not_follow_electrons = po_vm["no-follow-electron"].as<bool> ();
   //  save_graph = po_vm["save-graph-on-disk"].as<bool> ();
-  _min_N_hits = po_vm["min-nhits"].as<long unsigned int> ();
-  _min_pt = po_vm["min-pt-cut"].as<T> ();
+  uint64_t min_N_hits = po_vm["min-nhits"].as<long unsigned int> ();
+  T min_pt = po_vm["min-pt-cut"].as<T> ();
 //  _phi_slice = po_vm["phi-slice"].as<bool> ();
 //  _phi_slice_cut1 = po_vm["cut1-phi-slice"].as<T> ();
 //  _phi_slice_cut2 = po_vm["cut2-phi-slice"].as<T> ();
@@ -39,8 +39,8 @@ module_map_creator<T,U>::module_map_creator (boost::program_options::variables_m
 
   std::cout << "#############" << "\n"
     << "Input options: "<< "\n"
-    << "  #cut on pt = " << _min_pt << "\n"
-    << "  #cut on nhits = " << _min_N_hits << "\n"
+    << "  #cut on pt = " << min_pt << "\n"
+    << "  #cut on nhits = " << min_N_hits << "\n"
 //    << " with cuts ? " << m_cfg.giveCutsValues << "\n"
     << std::endl;
 
@@ -155,6 +155,9 @@ void module_map_creator<T,U>::build (std::string hits_filename, std::string part
       uint64_t module1 = TThits[it1].hit_id();
       uint64_t module2 = TThits[it2].hit_id();
       uint64_t module3 = TThits[it1].hit_id();
+      const std::vector<uint64_t> module = {module1, module2, module3};
+
+      _module_map_triplet (module, TThits, TTp);
     }
 
   }

@@ -27,6 +27,10 @@
 #include <iostream>
 #endif
 
+#ifndef __filesystem
+#include <filesystem>
+#endif
+
 #ifndef __map
 #include <map>
 #endif
@@ -39,8 +43,40 @@
 #include <TTree.h>
 #endif
 
+#ifndef __boost_program_options_hpp
+#include <boost/program_options.hpp>
+#endif
+
+#ifndef __boost_graph_adjacency_list_hpp
+#include <boost/graph/adjacency_list.hpp>
+#endif
+
+#ifndef __boost_regex_hpp
+#include <boost/regex.hpp>
+#endif
+
+#ifndef __hits
+#include <hits>
+#endif
+
+#ifndef __TTree_hits
+#include <TTree hits>
+#endif
+
+#ifndef __TTree_particles
+#include <TTree particles>
+#endif
+
+#ifndef __hits_infos
+#include <hits infos>
+#endif
+
 #ifndef __module_triplet
 #include <module triplet>
+#endif
+
+#ifndef __module_map_triplet
+#include <module map triplet>
 #endif
 
 #ifndef __iterator
@@ -60,6 +96,7 @@ template <class T, class U> class module_map_triplet : public TObject
 
   public:
     module_map_triplet () {} //p = new _Rb_tree_iterator <pair <const vector<long long unsigned int>, module_triplet<float> > >;}
+    module_map_triplet (boost::program_options::variables_map&, const std::string&, const std::string&);
     ~module_map_triplet () {} //delete p;}
 
     bool operator ! () {return !_ModMap.size();}

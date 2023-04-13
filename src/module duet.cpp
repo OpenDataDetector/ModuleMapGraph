@@ -7,9 +7,10 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef __module_duet_hpp
+#ifndef TRACKING_MODULE_DUET_CPP_
+#define TRACKING_MODULE_DUET_CPP_
+
 #include "module duet.hpp"
-#endif
 
 //----------------------------
 template <class T>
@@ -82,20 +83,14 @@ void module_duet<T>::branch (TTree* treeModuleDuets, const std::string& modules)
 //------------------------------------------------------------------------------
 {
 //  treeModuleDuets -> Branch ("Occurence", &occurence, "Occurence/i");
-  treeModuleDuets -> Branch ((std::string("z0max_")+modules).c_str(), &_z0_max, "_z0max/D");
-  treeModuleDuets -> Branch ((std::string("z0min_")+modules).c_str(), &_z0_min, "_z0min/D");
-  treeModuleDuets -> Branch ((std::string("dphimax_")+modules).c_str(), &_dphi_max, "_dphimax/D");
-  treeModuleDuets -> Branch ((std::string("dphimin_")+modules).c_str(), &_dphi_min, "_dphimin/D");
-  treeModuleDuets -> Branch ((std::string("phiSlopemax_")+modules).c_str(), &_phi_slope_max, "_phi_slope_max/D");
-  treeModuleDuets -> Branch ((std::string("phiSlopemin_")+modules).c_str(), &_phi_slope_min, "_phi_slope_min/D");
-  treeModuleDuets -> Branch ((std::string("detamax_")+modules).c_str(), &_deta_max, "_detamax/D");
-  treeModuleDuets -> Branch ((std::string("detamin_")+modules).c_str(), &_deta_min, "_detamin/D");
-//  treeModuleDuets -> Branch ("diff_dzdr_max", &diff_dzdr_max, "diff_dzdr_max/D");
-//  treeModuleDuets -> Branch ("diff_dzdr_min", &diff_dzdr_min, "diff_dzdr_min/D");
-//  treeModuleDuets -> Branch ("diff_dydx_max", &diff_dydx_max, "diff_dydx_max/D");
-//  treeModuleDuets -> Branch ("diff_dydx_min", &diff_dydx_min, "diff_dydx_min/D");
-
-//  ModuleDuet_particlesInfo.branch (treeModuleDuets);
+  treeModuleDuets -> Branch ((std::string("z0max_")+modules).c_str(), &_z0_max);
+  treeModuleDuets -> Branch ((std::string("z0min_")+modules).c_str(), &_z0_min);
+  treeModuleDuets -> Branch ((std::string("dphimax_")+modules).c_str(), &_dphi_max);
+  treeModuleDuets -> Branch ((std::string("dphimin_")+modules).c_str(), &_dphi_min);
+  treeModuleDuets -> Branch ((std::string("phiSlopemax_")+modules).c_str(), &_phi_slope_max);
+  treeModuleDuets -> Branch ((std::string("phiSlopemin_")+modules).c_str(), &_phi_slope_min);
+  treeModuleDuets -> Branch ((std::string("detamax_")+modules).c_str(), &_deta_max);
+  treeModuleDuets -> Branch ((std::string("detamin_")+modules).c_str(), &_deta_min);
 }
 
 
@@ -113,10 +108,6 @@ void module_duet<T>::set_branch_address (TTree* treeModuleDuets, const std::stri
   treeModuleDuets -> SetBranchAddress ((std::string("phiSlopemin_")+modules).c_str(), &_phi_slope_min);
   treeModuleDuets -> SetBranchAddress ((std::string("detamax_")+modules).c_str(), &_deta_max);
   treeModuleDuets -> SetBranchAddress ((std::string("detamin_")+modules).c_str(), &_deta_min);
-//  treeModuleDuets -> SetBranchAddress ("diff_dzdr_max", &diff_dzdr_max);
-//  treeModuleDuets -> SetBranchAddress ("diff_dzdr_min", &diff_dzdr_min);
-//  treeModuleDuets -> SetBranchAddress ("diff_dydx_max", &diff_dydx_max);
-//  treeModuleDuets -> SetBranchAddress ("diff_dydx_min", &diff_dydx_min);
-
-//  ModuleDuet_particlesInfo.set_branch_address (treeModuleDuets);
 }
+
+#endif

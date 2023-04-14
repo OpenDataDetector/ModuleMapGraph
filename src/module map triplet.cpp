@@ -158,9 +158,9 @@ module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_m
       uint64_t module3 = TThits[it3].hit_id();
       const std::vector<uint64_t> module = {module1, module2, module3};
 
-      T R1 = it1.R();
-      T R2 = it2.R();
-      T R3 = it3.R();
+      T R1 = TThits[it1].R();
+      T R2 = TThits[it2].R();
+      T R3 = TThits[it3].R();
 //      _module_map_triplet (module, TThits, TTp);
     }
 

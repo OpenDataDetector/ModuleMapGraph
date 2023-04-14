@@ -193,7 +193,7 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
 		              T z_topSP = TThits.z();
 
                   T phi_top = Phi (x_topSP, y_topSP);
-          		    T eta_top = Eta (hit_topSP);
+          		    T eta_top = TThits.Eta (topSP->second);
 
 		              if (_phi_slice && (phi_top > _phi_slice_cut2 || phi_top < _phi_slice_cut1)) continue;
 		              if (_eta_region && (eta_top > _eta_cut2 || eta_top < _eta_cut1)) continue;

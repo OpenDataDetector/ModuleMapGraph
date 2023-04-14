@@ -65,39 +65,12 @@ inline T Phi(const T& x, const T& y)
   return atan2(y,x); 
 }
 
-//--------------------------------
-template <class T>
-inline T R (const T& x, const T& y)
-//--------------------------------
-{
-/*
-double x1 = 0;
-x1 += x;
-double y1 = 0;
-y1+=y;
-  if (sqrt(x*x + y*y) != sqrt (pow(x,2) + pow(y,2)))
-    {
-      std::cout << "x = " << std::setprecision(8) << x << std::endl;
-      std::cout << "y = " << std::setprecision(8) << y << std::endl;
-      std::cout << "x*x + y*y = " << std::setprecision(8) << x*x + y*y << std::endl;
-      std::cout << "pow = " << std::setprecision(8) << pow(x,2) + pow(y,2) << std::endl;
-      std::cout << "delta = " << x*x + y*y - pow(x,2) - pow(y,2) << std::endl;
-      std::cout << "delta = " << x1*x1 + y1*y1 - x*x - y*y << std::endl;
-      std::cout << "delta = " << x1*x1 + y1*y1 - pow(x,2) - pow(y,2) << std::endl;
-      std::cout << "delta = " << x1*x1 + y1*y1 - pow(x1,2) - pow(y1,2) << std::endl;
-      exit(0);
-    }
-*/
-
-  return sqrt (x*x + y*y);
-}
-
 //----------------------------
 template <class T>
 inline T Eta (const hit<T>& h)
 //----------------------------
 {
-  T r = R(h.x(), h.y());
+  T r = h.R();
 //  T r3 = sqrt(pow(r,2) + pow(z,2));
   T r3 = sqrt (r*r + h.z()*h.z());
  // T r3_bis = h.norm();
@@ -133,7 +106,7 @@ inline T phi_slope (const hit<T>& h1, const hit<T>& h2)
 //-----------------------------------------------------
 {
   T dphi = Dphi (h1.x(), h1.y(), h2.x(), h2.y());
-  T dr   = R (h2.x(), h2.y()) - R (h1.x(), h1.y());
+  T dr   = h2.R() - h1.R();
   T phi_slope = -999;
 
   if (abs (dr) > 0)
@@ -205,8 +178,8 @@ inline T Diff_dzdr (const hit<T>& h1, const hit<T>& h2, const hit<T>& h3)
 {
   T dz_12 = h2.z() - h1.z();
   T dz_23 = h3.z() - h2.z();
-  T dr_12 = R (h2.x(), h2.y()) - R (h1.x(), h1.y());
-  T dr_23 = R (h3.x(), h3.y()) - R (h2.x(), h2.y());
+  T dr_12 = h2.R() - h1.R();
+  T dr_23 = h3.R() - h2.R();
 
   T diff_dzdr = 999;
 

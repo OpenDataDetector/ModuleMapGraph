@@ -18,7 +18,7 @@ void graph_true<T>::add_node (const hit<T>& ht)
 //---------------------------------------------
 {
   vertex_type<T> v = boost::add_vertex (G);
-  G[v].r() = R (ht.x(), ht.y());
+  G[v].r() = ht.R();
   G[v].z() = ht.z();
   G[v].eta() = Eta (ht);
   G[v].phi() =  Phi (ht.x(), ht.y());

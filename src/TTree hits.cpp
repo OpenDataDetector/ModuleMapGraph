@@ -187,6 +187,17 @@ hit<T> TTree_hits<T>::get_hit ()
 }
 
 
+//------------------------------
+template <class T>
+T TTree_hits<T>::R (int i) const
+//------------------------------
+{
+  assert (i>=0 && i<_size);
+
+  return sqrt((*_x)[i]*(*_x)[i] + (*_y)[i]*(*_y)[i]);
+}
+
+
 //---------------------------
 template <class T>
 T TTree_hits<T>::Eta () const

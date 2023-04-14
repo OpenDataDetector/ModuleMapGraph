@@ -92,23 +92,6 @@ y1+=y;
   return sqrt (x*x + y*y);
 }
 
-/*
-//---------------------------
-template <class T>
-inline T R (const hit<T>& ht)
-//---------------------------
-{
-  return sqrt (ht.x() * ht.x()  +  ht.y() * ht.y());
-}
-
-//---------------------------------------
-template <class T>
-T dR (const hit<T>& h1, const hit<T>& h2)
-//---------------------------------------
-{
-  return R (h1.y(), h2.y()) - R (h1.x(), h2.x()); // R (x2, y2) - R(x1, y1);
-}
-*/
 //----------------------------
 template <class T>
 inline T Eta (const hit<T>& h)

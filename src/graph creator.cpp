@@ -124,7 +124,8 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
           //loop over central SP
           for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> centralSP = hits2.first; centralSP != hits2.second; centralSP++, nloops++)
             { std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> v_hits;
-              TThits.get (centralSP->second);
+              int central_SP = centralSP->second;
+              TThits.get (central_SP);
               hit<T> hit_centralSP = TThits.get_hit(); // ptr ?
               T x_centralSP = TThits.x();
               T y_centralSP = TThits.y();
@@ -277,7 +278,7 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
                       // Graph creation: edge
                       //---------------------
                       // create an edge if it does not already exist
-                      T dr_ct = t_hits.hitInfo.R() - hit_centralSP.R(); //dR (hit_centralSP, t_hits.hitInfo);
+                      T dr_ct = t_hits.hitInfo.R() - TThits.R (central_SP); //dR (hit_centralSP, t_hits.hitInfo);
                       T dz_ct = t_hits.hitInfo.z() - z_centralSP;
 
                       //HERE MODIF

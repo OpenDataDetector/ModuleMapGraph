@@ -136,7 +136,7 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
               std::vector<struct m_Links> vector_bottom_links;
 
               T phi_central = Phi (x_centralSP, y_centralSP);
-              T eta_central = Eta (hit_centralSP);
+              T eta_central = TThits.Eta (centralSP->second);
 
               if (_phi_slice && (phi_central > _phi_slice_cut2 || phi_central < _phi_slice_cut1)) continue;
      	        if (_eta_region && (eta_central > _eta_cut2 || eta_central < _eta_cut1)) continue;

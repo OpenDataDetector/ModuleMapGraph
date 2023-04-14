@@ -212,6 +212,20 @@ T TTree_hits<T>::Eta () const
 }
 
 
+//--------------------------------
+template <class T>
+T TTree_hits<T>::Eta (int i) const
+//--------------------------------
+{
+  T r = R(i); // use template U
+  T z = (*_z)[i];
+  T r3 = std::sqrt (r * r + z * z); // use U for template
+  T theta = acos (z / r3);
+
+  return log (tan (theta * 0.5));
+}
+
+
 //------------------------------------------
 template <class T>
 void TTree_hits<T>::branch (TTree* treeHits)

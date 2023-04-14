@@ -323,7 +323,7 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
                       // Graph creation: edge
                       //---------------------
                       // create an edge if it does not already exist
-                      T dr_bc = hit_centralSP.R() - b_hits.hitInfo.R(); //  dR (b_hits.hitInfo, hit_centralSP); bug
+                      T dr_bc = TThits.R(central_SP) - b_hits.hitInfo.R(); //  dR (b_hits.hitInfo, hit_centralSP); bug
                       T dz_bc = z_centralSP - b_hits.hitInfo.z();
 
                       // HERE MODIF

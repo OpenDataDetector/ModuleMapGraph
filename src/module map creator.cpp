@@ -157,7 +157,7 @@ void module_map_creator<T,U>::build (std::string hits_filename, std::string part
       uint64_t module3 = TThits[it1].hit_id();
       const std::vector<uint64_t> module = {module1, module2, module3};
 
-      _module_map_triplet (module, TThits, TTp);
+      _module_map_triplet.add_triplet_occurence (module, TThits, TTp);
     }
 
   }

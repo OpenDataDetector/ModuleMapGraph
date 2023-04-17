@@ -159,8 +159,29 @@ module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_m
       const std::vector<uint64_t> module = {module1, module2, module3};
 
       T R1 = TThits[it1].R();
+      T x1 = TThits.x();
+      T y1 = TThits.y();
+      T z1 = TThits.z();
+      T eta1 = TThits.Eta();
+      T phi1 = TThits.Phi();
+
       T R2 = TThits[it2].R();
+      T x2 = TThits.x();
+      T y2 = TThits.y();
+      T z2 = TThits.z();
+      T eta2 = TThits.Eta();
+      T phi2 = TThits.Phi();
+
       T R3 = TThits[it3].R();
+      T x3 = TThits.x();
+      T y3 = TThits.y();
+      T z3 = TThits.z();
+      T eta3 = TThits.Eta();
+      T phi3 = TThits.Phi();
+
+      T deta12 = eta1 - eta2;
+      T dphi12 = Dphi (phi1, phi2);
+      module_triplet<T,U> MT; (TThits, TTp);
 //      _module_map_triplet (module, TThits, TTp);
     }
 

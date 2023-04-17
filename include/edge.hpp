@@ -69,6 +69,21 @@ inline T Phi(const T& x, const T& y)
 // Edge features
 // =============
 
+
+//------------------------------------------
+template <class T>
+inline T Dphi (const T& phi1, const T& phi2)
+//------------------------------------------
+{
+  T dphi = phi2 - phi1;
+
+  if (dphi > TMath::Pi()) dphi -= 2 * TMath::Pi();
+  if (dphi < -TMath::Pi()) dphi += 2 * TMath::Pi();
+
+  return dphi;
+}
+
+
 //----------------------------------------------------------------
 template <class T>
 inline T Dphi (const T& x1, const T& y1, const T& x2, const T& y2)

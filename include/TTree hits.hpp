@@ -135,6 +135,8 @@ template <class T> class TTree_hits
     inline T R (int) const;
     T Eta () const;
     T Eta (int) const;
+    inline T Phi () {return atan2 ((*_y)[_position], (*_x)[_position]);}
+    T Phi (int) const;
     inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> moduleID_equal_range (const uint64_t& ID) {return _moduleID_TTreeHits_map.equal_range(ID);}
     inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> particleID_equal_range (const uint64_t& ID) {return _particleID_TTreeHits_map.equal_range(ID);}
 

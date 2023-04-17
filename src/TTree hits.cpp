@@ -226,6 +226,17 @@ T TTree_hits<T>::Eta (int i) const
 }
 
 
+//--------------------------------
+template <class T>
+T TTree_hits<T>::Phi (int i) const
+//--------------------------------
+{
+  assert (i>=0 && i<_size);
+
+  return atan2 ((*_y)[i], (*_x)[i]);
+}
+
+
 //------------------------------------------
 template <class T>
 void TTree_hits<T>::branch (TTree* treeHits)

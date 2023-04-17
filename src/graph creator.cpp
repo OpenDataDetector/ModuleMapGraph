@@ -174,6 +174,7 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
 //            		  bottom_link.y = y_bottomSP;
 //		              bottom_link.z = z_bottomSP;
 		              bottom_link.hitInfo = hit_bottomSP; // ptr ?
+                  bottom_link.location = TThits.location();
 		              bottom_link.dphi = dphi_bc;
 		              bottom_link.deta = deta_bc;
 		              //		  bottom_link.z0 = z0_bc;
@@ -218,6 +219,7 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
 //            		  top_link.y = y_topSP;
 //            		  top_link.z = z_topSP;
 		              top_link.hitInfo = hit_topSP; // prt ?
+                  top_link.location = TThits.location();
             		  top_link.dphi = dphi_ct;
 		              top_link.deta = deta_ct;
 		              //top_link.dx = x_topSP - x_centralSP;
@@ -258,7 +260,8 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
 
 		                  if (hit2_in_graph == hit_to_node.end())
                   			{ v2 = G.add_node (hit_centralSP);
-			                    G_true.add_node (hit_centralSP);
+//			                    G_true.add_node (hit_centralSP);
+			                    G_true.add_node (TThits[central_SP]);
                   			  hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (hit_centralSP.hit_id(), v2));
       			            }
             		      else
@@ -268,7 +271,7 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
 		                  HitGraphContainer hit3_in_graph = hit_to_node.find (t_hits.hitInfo.hit_id());
                       if (hit3_in_graph == hit_to_node.end())
                         { v3 = G.add_node (t_hits.hitInfo);
-                          G_true.add_node (t_hits.hitInfo);
+                          G_true.add_node (TThits[t_hits.location]);
                           hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (t_hits.hitInfo.hit_id(), v3));
                         }
                       else
@@ -311,7 +314,7 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
                       HitGraphContainer hit1_in_graph = hit_to_node.find (b_hits.hitInfo.hit_id());
                       if (hit1_in_graph == hit_to_node.end())
                         { v1 = G.add_node (b_hits.hitInfo);
-                          G_true.add_node (b_hits.hitInfo);
+                          G_true.add_node (TThits[b_hits.location]);
                           hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (b_hits.hitInfo.hit_id(), v1));
                         }
                       else

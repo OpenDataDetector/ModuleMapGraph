@@ -87,6 +87,7 @@ typedef boost::unordered_map<uint64_t,int> mapB;
         float dy;
         float dx;
         hit<float> hitInfo;
+        int location;
 //        int hit_id;
 //        float x;
 //        float y;

@@ -75,7 +75,6 @@ template <class T> class TTree_hits
 //=================================
 {
 //  friend hits;
-
   private:
     int _size;
     mutable int _position;
@@ -120,7 +119,7 @@ template <class T> class TTree_hits
     hit<T> get_hit ();
     hit<T>* get_hit_addr ();
     inline int size () const {return _size;}
-//    inline int location const {return _position;}
+    inline int location () const {return _position;}
     inline const uint64_t& hit_id () const {return (*_hit_id)[_position];}
     inline const T& x () const {return (*_x)[_position];}
     inline const T& y () const {return (*_y)[_position];}

@@ -65,22 +65,6 @@ inline T Phi(const T& x, const T& y)
   return atan2(y,x); 
 }
 
-//----------------------------
-template <class T>
-inline T Eta (const hit<T>& h)
-//----------------------------
-{
-  T r = h.R();
-//  T r3 = sqrt(pow(r,2) + pow(z,2));
-  T r3 = sqrt (r*r + h.z()*h.z());
- // T r3_bis = h.norm();
- // long double r4 = sqrt (pow(h.x(),2) + pow(h.y(),2) + pow(h.z(),2));
- // if (r3 != r3_bis) std::cout << "numerical error: " << r3 << " " << r3_bis << " " << abs(r3 - r3_bis) << " // " << abs (r3 - r4) << " " << abs ( r3_bis - r4) << std::endl;
-  T theta = acos (h.z() / r3);
-
-  return -log (tan (theta*0.5));
-}
-
 // =============
 // Edge features
 // =============

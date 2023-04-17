@@ -135,11 +135,11 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
       	      std::vector<struct m_Links> vector_top_links;
               std::vector<struct m_Links> vector_bottom_links;
 
-              T phi_central = Phi (x_centralSP, y_centralSP);
-              T eta_central = TThits.Eta (centralSP->second);
+              T phi_centralSP = Phi (x_centralSP, y_centralSP);
+              T eta_centralSP = TThits.Eta (centralSP->second);
 
-              if (_phi_slice && (phi_central > _phi_slice_cut2 || phi_central < _phi_slice_cut1)) continue;
-     	        if (_eta_region && (eta_central > _eta_cut2 || eta_central < _eta_cut1)) continue;
+              if (_phi_slice && (phi_centralSP > _phi_slice_cut2 || phi_centralSP < _phi_slice_cut1)) continue;
+     	        if (_eta_region && (eta_centralSP > _eta_cut2 || eta_centralSP < _eta_cut1)) continue;
 
               // loop over bottom module
               for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> bottomSP = hits1.first; bottomSP != hits1.second; bottomSP++, nloops++)
@@ -148,11 +148,11 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
                   T x_bottomSP = TThits.x();
                   T y_bottomSP = TThits.y();
                   T z_bottomSP = TThits.z();
-		              T phi_bottom = Phi (x_bottomSP, y_bottomSP);
-		              T eta_bottom = TThits.Eta (bottomSP->second);
+		              T phi_bottomSP = Phi (x_bottomSP, y_bottomSP);
+		              T eta_bottomSP = TThits.Eta (bottomSP->second);
 
-                  if (_phi_slice && (phi_bottom > _phi_slice_cut2 || phi_bottom < _phi_slice_cut1)) continue;
-		              if (_eta_region && (eta_bottom > _eta_cut2 || eta_bottom < _eta_cut1)) continue;
+                  if (_phi_slice && (phi_bottomSP > _phi_slice_cut2 || phi_bottomSP < _phi_slice_cut1)) continue;
+		              if (_eta_region && (eta_bottomSP > _eta_cut2 || eta_bottomSP < _eta_cut1)) continue;
 
                   //applied cuts
                   T dphi_bc = Dphi (x_bottomSP, y_bottomSP, x_centralSP, y_centralSP);
@@ -161,7 +161,7 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
 		              T z0_bc = Z0 (hit_bottomSP, hit_centralSP);
 		              if (z0_bc < ModuleTriplet->second.modules12().z0_min() || z0_bc > ModuleTriplet->second.modules12().z0_max()) continue;
 
-            		  T deta_bc = Eta (hit_bottomSP) - Eta (hit_centralSP);
+            		  T deta_bc = eta_bottomSP - eta_centralSP;
             		  if (deta_bc < ModuleTriplet->second.modules12().deta_min() || deta_bc > ModuleTriplet->second.modules12().deta_max()) continue;
 
             		  T phi_slope_bc = phi_slope (hit_bottomSP, hit_centralSP);
@@ -192,11 +192,11 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
         		      T y_topSP = TThits.y();
 		              T z_topSP = TThits.z();
 
-                  T phi_top = Phi (x_topSP, y_topSP);
-          		    T eta_top = TThits.Eta (topSP->second);
+                  T phi_topSP = Phi (x_topSP, y_topSP);
+          		    T eta_topSP = TThits.Eta (topSP->second);
 
-		              if (_phi_slice && (phi_top > _phi_slice_cut2 || phi_top < _phi_slice_cut1)) continue;
-		              if (_eta_region && (eta_top > _eta_cut2 || eta_top < _eta_cut1)) continue;
+		              if (_phi_slice && (phi_topSP > _phi_slice_cut2 || phi_topSP < _phi_slice_cut1)) continue;
+		              if (_eta_region && (eta_topSP > _eta_cut2 || eta_topSP < _eta_cut1)) continue;
 
             		  //applied cuts
 		              T dphi_ct = Dphi (x_centralSP, y_centralSP, x_topSP, y_topSP);
@@ -205,7 +205,7 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
             		  T z0_ct = Z0 (hit_centralSP, hit_topSP);
 		              if (z0_ct < ModuleTriplet->second.modules23().z0_min() || z0_ct > ModuleTriplet->second.modules23().z0_max()) continue;
 
-            		  T deta_ct = Eta (hit_centralSP) - Eta(hit_topSP);
+            		  T deta_ct = eta_centralSP - eta_topSP;
 		              if (deta_ct < ModuleTriplet->second.modules23().deta_min() || deta_ct > ModuleTriplet->second.modules23().deta_max()) continue;
 
 	            	  T phi_slope_ct = phi_slope (hit_centralSP, hit_topSP);

@@ -205,10 +205,10 @@ T TTree_hits<T>::Eta () const
 {
   T r = R(); // use template U
   T z = (*_z)[_position];
-  T r3 = std::sqrt(r * r + z * z); // use U for template
+  T r3 = std::sqrt (r * r + z * z); // use U for template
   T theta = acos (z / r3);
 
-  return log (tan(theta * 0.5));
+  return -log (tan (theta * 0.5));
 }
 
 
@@ -222,7 +222,7 @@ T TTree_hits<T>::Eta (int i) const
   T r3 = std::sqrt (r * r + z * z); // use U for template
   T theta = acos (z / r3);
 
-  return log (tan (theta * 0.5));
+  return -log (tan (theta * 0.5));
 }
 
 

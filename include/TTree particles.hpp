@@ -87,6 +87,7 @@ template <class T> class TTree_particles
     virtual TTree_particles<T>& operator = (const TTree_particles<T>&);
     template <class Tf> friend bool operator == (const TTree_particles<Tf>&, const TTree_particles<Tf>&);
     template <class Tf> friend bool operator != (const TTree_particles<Tf>&, const TTree_particles<Tf>&);
+    TTree_particles<T>& operator += (const TTree_particles<T>&);
 
     void get (int) const;
     void getID (const uint64_t&) const;

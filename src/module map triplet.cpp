@@ -322,9 +322,13 @@ bool module_map_triplet<T,U>::add_triplet_occurence (const std::vector<uint64_t>
   std::pair <std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T, U>>>, std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T, U>>>> module_triplets = _ModMap.equal_range (triplet);
 //  std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T, U>>> mod_triplet = _ModMap.find (triplet);
   module_triplet<T, U> mod_triplet = _ModMap.find (triplet)->second;
+  std::vector<int> particles_indices = _module_particles.find (triplet)->second;
 //  int size = distance (module_triplets.first, module_triplets.second);
 
-  for (std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, module_triplet<T, U>>> module_triplet = module_triplets.first; module_triplet != module_triplets.second; module_triplet++){
+  for (int i=0; i<particles_indices.size() && new_particle; i++) {
+    _ModMap_particles.get (particles_indices[i]);
+    new_particle *= (TTp.eta() == _ModMap_particles.eta());
+//  for (std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, module_triplet<T, U>>> module_triplet = module_triplets.first; module_triplet != module_triplets.second; module_triplet++){
 //    new_particle *= TTp.eta() == module_triplet->second.particles().eta();
 //        if (p -> pT() == TTp.pT())
 //          new_particle = false;

@@ -187,6 +187,39 @@ hit<T> TTree_hits<T>::get_hit ()
 }
 
 
+//-------------------------------------
+template <class T>
+const T& TTree_hits<T>::x (int i) const
+//-------------------------------------
+{
+  assert (i>=0 && i<_size);
+
+  return (*_x)[i];
+}
+
+
+//-------------------------------------
+template <class T>
+const T& TTree_hits<T>::y (int i) const
+//-------------------------------------
+{
+  assert (i>=0 && i<_size);
+
+  return (*_y)[i];
+}
+
+
+//-------------------------------------
+template <class T>
+const T& TTree_hits<T>::z (int i) const
+//-------------------------------------
+{
+  assert (i>=0 && i<_size);
+
+  return (*_z)[i];
+}
+
+
 //------------------------------
 template <class T>
 T TTree_hits<T>::R (int i) const

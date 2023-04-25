@@ -67,6 +67,10 @@
 #include <TTree hits>
 #endif
 
+#ifndef __TTree_hit
+#include <TTree hit>
+#endif
+
 #ifndef __TTree_particles
 #include <TTree particles>
 #endif

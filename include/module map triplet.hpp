@@ -94,7 +94,9 @@ template <class T, class U> class module_map_triplet : public TObject
   private:
     // event nb / modules triplet nb (ex: 1,2,3) / module_triplet
     // std::multimap <std::pair<int, std::vector<uint64_t>, module_triplet<T,U>> _ModMap;
+    TTree_particles<T> _ModMap_particles;
     std::multimap <std::vector<uint64_t>, module_triplet<T,U>> _ModMap;
+    std::multimap <std::vector<uint64_t>, std::vector<int>> _modules_particles;
 //    pair <const vector<unsigned long long>, module_triplet<T>> pr;
     std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T,U>>> p;
 

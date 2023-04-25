@@ -90,14 +90,11 @@ template <class T> class TTree_hits
     std::vector<int> *_barrel_endcap;
     std::vector<uint64_t> *_particle_ID1;
     std::vector<uint64_t> *_particle_ID2;
-//    vector<T>* pt_particle;
-//    std::vector<T>* _eta_particle;
-//    vector<T> *vx_particle, *vy_particle;
+
 //    std::vector<uint64_t>* athena_moduleId;
 //    vector<int>* index;
 //    vector<int long>* barcode;
 //    vector<int>* subevent;
-//    std::vector<int>* _particle_pdgId;
 
     std::multimap<uint64_t, int> _moduleID_TTreeHits_map;
     std::multimap<uint64_t, int> _particleID_TTreeHits_map;
@@ -132,11 +129,17 @@ template <class T> class TTree_hits
     inline const uint64_t& particle_ID2 () const {return (*_particle_ID2)[_position];}
 
     inline T R () const {return sqrt((*_x)[_position]*(*_x)[_position] + (*_y)[_position]*(*_y)[_position]);}
-    inline T R (int) const;
     T Eta () const;
-    T Eta (int) const;
     inline T Phi () {return atan2 ((*_y)[_position], (*_x)[_position]);}
+
+    const T& x (int) const;
+    const T& y (int) const;
+    const T& z (int) const;
+
+    T R (int) const;
+    T Eta (int) const;
     T Phi (int) const;
+
     inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> moduleID_equal_range (const uint64_t& ID) {return _moduleID_TTreeHits_map.equal_range(ID);}
     inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> particleID_equal_range (const uint64_t& ID) {return _particleID_TTreeHits_map.equal_range(ID);}
 

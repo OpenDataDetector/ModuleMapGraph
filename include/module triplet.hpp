@@ -22,10 +22,6 @@
 #include <TTree.h>
 #endif
 
-#ifndef __TTree_particles_hpp
-#include <TTree particles> // "particles.hpp"
-#endif
-
 #ifndef __geometric_cuts
 #include <geometric cuts>
 #endif

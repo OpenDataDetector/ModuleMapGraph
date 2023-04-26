@@ -105,7 +105,7 @@ inline T Dphi (const T& x1, const T& y1, const T& x2, const T& y2)
 
 //---------------------------------------------
 template <class T>
-inline T phi_slope (const T& dphi, const T& dr)
+inline T Phi_Slope (const T& dphi, const T& dr)
 //---------------------------------------------
 {
   T phi_slope = -999;
@@ -129,7 +129,7 @@ inline T phi_slope (const T& dphi, const T& dr)
 
 //-----------------------------------------------------
 template <class T>
-inline T phi_slope (const hit<T>& h1, const hit<T>& h2)
+inline T Phi_Slope (const hit<T>& h1, const hit<T>& h2)
 //-----------------------------------------------------
 {
   T dphi = Dphi (h1.x(), h1.y(), h2.x(), h2.y());

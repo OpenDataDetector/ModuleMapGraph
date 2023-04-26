@@ -179,20 +179,13 @@ module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_m
       T eta3 = TThits.Eta();
       T phi3 = TThits.Phi();
 
-      T deta12 = eta1 - eta2;
-      T dphi12 = Dphi (phi1, phi2);
-      T phi_slope12 = phi_slope (dphi12, R2-R1);
-      T z0_12 = Z0 (z1, z2, R1, R2);
-
-      T deta23 = eta2 - eta3;
-      T dphi23 = Dphi (phi2, phi3);
-      T phi_slope23 = phi_slope (dphi23, R3-R2);
-      T z0_23 = Z0 (z2, z3, R2, R3);
+      geometric_cuts<T> cuts12 (TThits, it1, it2);
+      geometric_cuts<T> cuts23 (TThits, it2, it3);
 
       T diff_dzdr = Diff_dzdr (TThits, it1, it2, it3);
       T diff_dydx = Diff_dydx (TThits, it1, it2, it3);
 
-      module_triplet<T,U> MT; (TThits, TTp);
+      module_triplet<T,U> MT;
 //      _module_map_triplet (module, TThits, TTp);
     }
 
@@ -314,16 +307,20 @@ bool module_map_triplet<T,U>::add_triplet_occurence (const int& mod1, const int&
 
 //-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T, class U>
-bool module_map_triplet<T,U>::add_triplet_occurence (const std::vector<uint64_t>& triplet, const TTree_hits<T>& TTh, const TTree_particles<T>& TTp) //, const geometric_cuts<T>& cuts12, const geometric_cuts<T>& cuts23, const particle<T>& p, const U& diff_dydx, const U& diff_dzdr)
+bool module_map_triplet<T,U>::add_triplet_occurence (const std::vector<uint64_t>& triplet, const TTree_hits<T>& TTh, const TTree_particles<T>& TTp, const geometric_cuts<T>& cuts12) //, const geometric_cuts<T>& cuts23, const particle<T>& p, const U& diff_dydx, const U& diff_dzdr)
 //-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   bool new_particle = true;
 //  int nb_particles = p.size();
-  std::pair <std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T, U>>>, std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T, U>>>> module_triplets = _ModMap.equal_range (triplet);
+//  std::pair <std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T, U>>>, std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T, U>>>> module_triplets = _ModMap.equal_range (triplet);
 //  std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T, U>>> mod_triplet = _ModMap.find (triplet);
   module_triplet<T, U> mod_triplet = _ModMap.find (triplet)->second;
   std::vector<int> particles_indices = _module_particles.find (triplet)->second;
 //  int size = distance (module_triplets.first, module_triplets.second);
+
+//  if (mod_triplet == _ModMap.end()) {
+//    _ModMap.insert (triplet);
+//  }
 
   for (int i=0; i<particles_indices.size() && new_particle; i++) {
     _ModMap_particles.get (particles_indices[i]);
@@ -335,7 +332,10 @@ bool module_map_triplet<T,U>::add_triplet_occurence (const std::vector<uint64_t>
                   && TTp.pdgID() == _ModMap_particles.pdgID());
   }
 
-  if (new_particle || !particles_indices.size()) _ModMap_particles += TTp;
+  if (new_particle || !particles_indices.size()) {
+    _ModMap_particles += TTp;
+//    _module_GeometricCuts (triplet).push_back (cuts12);
+  }
 
   return new_particle;
 }

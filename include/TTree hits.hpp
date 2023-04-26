@@ -130,7 +130,7 @@ template <class T> class TTree_hits
 
     inline T R () const {return sqrt((*_x)[_position]*(*_x)[_position] + (*_y)[_position]*(*_y)[_position]);}
     T Eta () const;
-    inline T Phi () {return atan2 ((*_y)[_position], (*_x)[_position]);}
+    inline T Phi () const {return atan2 ((*_y)[_position], (*_x)[_position]);}
 
     const T& x (int) const;
     const T& y (int) const;

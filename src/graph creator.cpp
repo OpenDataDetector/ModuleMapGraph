@@ -143,18 +143,25 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
 
               // loop over bottom module
               for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> bottomSP = hits1.first; bottomSP != hits1.second; bottomSP++, nloops++)
-                { TThits.get (bottomSP->second);
+                { int bottom_SP = bottomSP->second;
+                  TThits.get (bottom_SP);
                   hit<T> hit_bottomSP = TThits.get_hit(); // ptr ?
                   T x_bottomSP = TThits.x();
                   T y_bottomSP = TThits.y();
                   T z_bottomSP = TThits.z();
 		              T phi_bottomSP = Phi (x_bottomSP, y_bottomSP);
-		              T eta_bottomSP = TThits.Eta (bottomSP->second);
+		              T eta_bottomSP = TThits.Eta (bottom_SP);
 
                   if (_phi_slice && (phi_bottomSP > _phi_slice_cut2 || phi_bottomSP < _phi_slice_cut1)) continue;
 		              if (_eta_region && (eta_bottomSP > _eta_cut2 || eta_bottomSP < _eta_cut1)) continue;
 
                   //applied cuts
+//                  geometric_cuts<T> cuts_bc (TThits, bottom_SP, central_SP);
+//		              if (cuts_bc.d_phi() < ModuleTriplet->second.modules12().dphi_min() || cuts_bc.d_phi() > ModuleTriplet->second.modules12().dphi_max()) continue;
+//		              if (cuts_bc.z0() < ModuleTriplet->second.modules12().z0_min() || cuts_bc.z0() > ModuleTriplet->second.modules12().z0_max()) continue;
+//            		  if (cuts_bc.d_eta() < ModuleTriplet->second.modules12().deta_min() || cuts_bc.d_eta() > ModuleTriplet->second.modules12().deta_max()) continue;
+//            		  if (cuts_bc.phi_slope() < ModuleTriplet->second.modules12().phi_slope_min() || cuts_bc.phi_slope() > ModuleTriplet->second.modules12().phi_slope_max()) continue;
+
                   T dphi_bc = Dphi (x_bottomSP, y_bottomSP, x_centralSP, y_centralSP);
 		              if (dphi_bc < ModuleTriplet->second.modules12().dphi_min() || dphi_bc > ModuleTriplet->second.modules12().dphi_max()) continue;
 
@@ -164,7 +171,7 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
             		  T deta_bc = eta_bottomSP - eta_centralSP;
             		  if (deta_bc < ModuleTriplet->second.modules12().deta_min() || deta_bc > ModuleTriplet->second.modules12().deta_max()) continue;
 
-            		  T phi_slope_bc = phi_slope (hit_bottomSP, hit_centralSP);
+            		  T phi_slope_bc = Phi_Slope (hit_bottomSP, hit_centralSP);
             		  if (phi_slope_bc < ModuleTriplet->second.modules12().phi_slope_min() || phi_slope_bc > ModuleTriplet->second.modules12().phi_slope_max()) continue;
 
                   // a reecrire avec des objets
@@ -175,6 +182,8 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
 //		              bottom_link.z = z_bottomSP;
 		              bottom_link.hitInfo = hit_bottomSP; // ptr ?
                   bottom_link.location = TThits.location();
+//		              bottom_link.dphi = dphi_bc;
+//		              bottom_link.deta = deta_bc;
 		              bottom_link.dphi = dphi_bc;
 		              bottom_link.deta = deta_bc;
 		              //		  bottom_link.z0 = z0_bc;
@@ -209,7 +218,7 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
             		  T deta_ct = eta_centralSP - eta_topSP;
 		              if (deta_ct < ModuleTriplet->second.modules23().deta_min() || deta_ct > ModuleTriplet->second.modules23().deta_max()) continue;
 
-	            	  T phi_slope_ct = phi_slope (hit_centralSP, hit_topSP);
+	            	  T phi_slope_ct = Phi_Slope (hit_centralSP, hit_topSP);
             		  if (phi_slope_ct < ModuleTriplet->second.modules23().phi_slope_min() || phi_slope_ct > ModuleTriplet->second.modules23().phi_slope_max()) continue;
 
                   // a modifier avec des objets

@@ -332,13 +332,10 @@ bool module_map_triplet<T,U>::add_triplet_occurence (const std::vector<uint64_t>
                   && TTp.vx() == _ModMap_particles.vx()
                   && TTp.vy() == _ModMap_particles.vy()
                   && TTp.vz() == _ModMap_particles.vz()
-                  && TTp.pdgID() == _ModMap_particles.pdgID()); //{
-//  for (std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, module_triplet<T, U>>> module_triplet = module_triplets.first; module_triplet != module_triplets.second; module_triplet++){
-//    new_particle *= TTp.eta() == module_triplet->second.particles().eta();
-//        if (p -> pT() == TTp.pT())
-//          new_particle = false;
-
+                  && TTp.pdgID() == _ModMap_particles.pdgID());
   }
+
+  if (new_particle || !particles_indices.size()) _ModMap_particles += TTp;
 
   return new_particle;
 }

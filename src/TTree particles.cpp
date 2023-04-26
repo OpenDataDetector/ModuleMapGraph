@@ -193,18 +193,18 @@ template <class T>
 TTree_particles<T>& TTree_particles<T>::operator += (const TTree_particles<T>& p)
 //-------------------------------------------------------------------------------
 {
-  (*_event_id).push_back(p.event_id());
+  (*_event_id).push_back(p.event_ID());
   (*_particle_ID).push_back (p.particle_ID());
   (*_subevent).push_back (p.subevent());
   (*_barcode).push_back (p.barcode());
-  (*_N_SP).push_back (p.N_SP());
+  (*_N_SP).push_back (p.n_space_points());
   (*_pdgID).push_back (p.pdgID());
   (*_eta).push_back (p.eta());
 //  (*phi).push_back (p.phi());
   (*_pT).push_back (p.pT());
-  (*_vx).push_back (p.v_x());
-  (*_vy).push_back (p.v_y());
-  (*_vz).push_back (p.v_z());
+  (*_vx).push_back (p.vx());
+  (*_vy).push_back (p.vy());
+  (*_vz).push_back (p.vz());
 
   _particleID_TTreeParticles_map.insert (std::pair<uint64_t, int> (p.particle_ID(), _size));
   _size++;

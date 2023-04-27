@@ -73,7 +73,7 @@ inline T Phi(const T& x, const T& y)
 // Edge features
 // =============
 
-
+/*
 //------------------------------------------
 template <class T>
 inline T Dphi (const T& phi1, const T& phi2)
@@ -102,7 +102,7 @@ inline T Dphi (const T& x1, const T& y1, const T& x2, const T& y2)
 
   return dphi;
 }
-
+*/
 //---------------------------------------------
 template <class T>
 inline T Phi_Slope (const T& dphi, const T& dr)
@@ -152,53 +152,6 @@ inline T Phi_Slope (const hit<T>& h1, const hit<T>& h2)
     return phi_slope;
 }
 
-/*
-//-----------------------------------------------
-template <class T>
-inline T Z0 (const hit<T>& h1, const hit<T>& h2)
-//-----------------------------------------------
-{
-  T dz = h2.z() - h1.z();
-  T r1 = h1.R();
-  T dr = h2.R() - r1;
-
-  T z0 = -999;
-
-  if (abs (dr) > 0)
-    z0 = h1.z() - r1 * dz / dr;
-  else
-    { // if dr==0, put float highest value instead of "inf"
-      // +max() if z2 >= z1
-      // -max() if z1 < z2 (we assume that in principle r2>r1)
-      z0 = (dz>=0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
-    }
-
-  return z0;
-}
-
-
-//-------------------------------------------------
-template <class T>
-inline T Z0 (const T& z1, const T& z2, const T& r1, const T& r2)
-//-------------------------------------------------
-{
-  T dr = r2 - r1;
-  T dz = z2 - z1;
-
-  T z0 = -999;
-
-  if (abs (dr) > 0)
-    z0 = z1 - r1 * dz / dr;
-  else
-    { // if dr==0, put float highest value instead of "inf"
-      // +max() if z2 >= z1
-      // -max() if z1 < z2 (we assume that in principle r2>r1)
-      z0 = (dz>=0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
-    }
-
-  return z0;
-}
-*/
 
 //-----------------------------------------------------------------------
 template <class T>

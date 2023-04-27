@@ -152,7 +152,7 @@ inline T Phi_Slope (const hit<T>& h1, const hit<T>& h2)
     return phi_slope;
 }
 
-
+/*
 //-----------------------------------------------
 template <class T>
 inline T Z0 (const hit<T>& h1, const hit<T>& h2)
@@ -198,7 +198,7 @@ inline T Z0 (const T& z1, const T& z2, const T& r1, const T& r2)
 
   return z0;
 }
-
+*/
 
 //-----------------------------------------------------------------------
 template <class T>

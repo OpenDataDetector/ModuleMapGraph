@@ -204,18 +204,6 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
 		              if (cuts_ct.d_eta() < ModuleTriplet->second.modules23().deta_min() || cuts_ct.d_eta() > ModuleTriplet->second.modules23().deta_max()) continue;
             		  if (cuts_ct.phi_slope() < ModuleTriplet->second.modules23().phi_slope_min() || cuts_ct.phi_slope() > ModuleTriplet->second.modules23().phi_slope_max()) continue;
 
-//		              T dphi_ct = Dphi (x_centralSP, y_centralSP, x_topSP, y_topSP);
-//            		  if (dphi_ct < ModuleTriplet->second.modules23().dphi_min() || dphi_ct > ModuleTriplet->second.modules23().dphi_max()) continue;
-
-//            		  T z0_ct = Z0 (hit_centralSP, hit_topSP);
-//		              if (z0_ct < ModuleTriplet->second.modules23().z0_min() || z0_ct > ModuleTriplet->second.modules23().z0_max()) continue;
-
-//            		  T deta_ct = eta_centralSP - eta_topSP;
-//		              if (deta_ct < ModuleTriplet->second.modules23().deta_min() || deta_ct > ModuleTriplet->second.modules23().deta_max()) continue;
-
-//	            	  T phi_slope_ct = Phi_Slope (hit_centralSP, hit_topSP);
-//            		  if (phi_slope_ct < ModuleTriplet->second.modules23().phi_slope_min() || phi_slope_ct > ModuleTriplet->second.modules23().phi_slope_max()) continue;
-
                   // a modifier avec des objets
             		  m_Links top_link;
 //            		  top_link.hit_id = topSP->second.hit_id();

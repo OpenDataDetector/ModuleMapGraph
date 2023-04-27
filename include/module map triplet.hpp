@@ -101,8 +101,6 @@ template <class T, class U> class module_map_triplet : public TObject
     TTree_particles<T> _ModMap_particles;
     std::multimap <std::vector<uint64_t>, module_triplet<T,U>> _ModMap;
     std::multimap <std::vector<uint64_t>, std::vector<int>> _module_particles;
-    std::multimap <std::vector<uint64_t>, geometric_cuts<T>> _module12_GeometricCuts;
-    std::multimap <std::vector<uint64_t>, geometric_cuts<T>> _module23_GeometricCuts;
 
 //    pair <const vector<unsigned long long>, module_triplet<T>> pr;
     std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T,U>>> p;

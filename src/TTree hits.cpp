@@ -245,6 +245,33 @@ T TTree_hits<T>::Phi (int i) const
 }
 
 
+//-----------------------------------------------------------------------
+template <class Tf>
+Tf Diff_dydx (const TTree_hits<Tf>& TThits, const int& it1, const int& it2, const int& it3)
+//-----------------------------------------------------------------------
+{
+//////////////////////////////////////////
+// !!!!!!!!!! typo dy_12 = y1 - y2 !!!!!!
+//////////////////////////////////////////
+  Tf dy_12 = (*TThits._y)[it2] - (*TThits._y)[it1];
+  Tf dy_23 = (*TThits._y)[it2] - (*TThits._y)[it3];
+  Tf dx_12 = (*TThits._x)[it1] - (*TThits._x)[it2];
+  Tf dx_23 = (*TThits._x)[it2] - (*TThits._x)[it3];
+
+  Tf diff_dydx;
+  if (dx_12 && dx_23)
+    diff_dydx = (dy_12 / dx_12) - (dy_23 / dx_23);
+  else if (dx_12)
+    diff_dydx = ((dy_12 / dx_12) >= 0) ? std::numeric_limits<Tf>::max() : -std::numeric_limits<Tf>::max();
+  else if (dx_23)
+    diff_dydx = ((-dy_23 / dx_23) >= 0) ? std::numeric_limits<Tf>::max() : -std::numeric_limits<Tf>::max();
+  else
+    diff_dydx = 0;
+
+    return diff_dydx;
+}
+
+
 //------------------------------------------
 template <class T>
 void TTree_hits<T>::branch (TTree* treeHits)

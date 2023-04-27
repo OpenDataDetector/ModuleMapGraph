@@ -100,33 +100,6 @@ inline T Diff_dydx (const hit<T>& h1, const hit<T>& h2, const hit<T>& h3)
     return diff_dydx;
 }
 
-//----------------------------------------------------------------------------------------
-template <class T>
-inline T Diff_dydx (const TTree_hits<T>& TTh, const int& h1, const int& h2, const int& h3)
-//----------------------------------------------------------------------------------------
-{
-  T dy_12, dy_23;
-  dy_12 = dy_23 = TTh.y(h2);
-//////////////////////////////////////////
-// !!!!!!!!!! typo dy_12 = y1 - y2 !!!!!!
-//////////////////////////////////////////
-  dy_12 -= TTh.y(h1);
-  dy_23 -= TTh.y(h3);
-  T dx_12 = TTh.x(h1) - TTh.x(h2);
-  T dx_23 = TTh.x(h2) - TTh.x(h3);
-
-  T diff_dydx= 999;
-  if (dx_12 && dx_23)
-    diff_dydx = (dy_12 / dx_12) - (dy_23 / dx_23);
-  else if (dx_12)
-    diff_dydx = ((dy_12 / dx_12) >= 0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
-  else if (dx_23)
-    diff_dydx = ((-dy_23 / dx_23) >= 0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
-  else
-    diff_dydx = 0;
-
-    return diff_dydx;
-}
 
 //-----------------------------------------------------------------------
 template <class T>

@@ -130,6 +130,7 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
               T x_centralSP = TThits.x();
               T y_centralSP = TThits.y();
               T z_centralSP = TThits.z();
+              uint64_t central_hitID = TThits.hit_id();
               if (true_graph) v_hits = HitsInfos.particleID_equal_range (TThits.particle_ID());
 
       	      std::vector<struct m_Links> vector_top_links;
@@ -248,12 +249,12 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
             		      //So I had to map the node vertex id to the hit id
 
             		      vertex_type<T> v2;
-                      HitGraphContainer hit2_in_graph = hit_to_node.find (hit_centralSP.hit_id());
+                      HitGraphContainer hit2_in_graph = hit_to_node.find (central_hitID);
 
 		                  if (hit2_in_graph == hit_to_node.end())
                   			{ v2 = G.add_node (TThits[central_SP]);
 			                    G_true.add_node (TThits);
-                  			  hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (hit_centralSP.hit_id(), v2));
+                  			  hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (central_hitID, v2));
       			            }
             		      else
                         v2 = hit2_in_graph->second;
@@ -272,7 +273,7 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
                       // Graph creation: edge
                       //---------------------
                       // create an edge if it does not already exist
-                      T dr_ct = t_hits.hitInfo.R() - TThits.R (central_SP); //dR (hit_centralSP, t_hits.hitInfo);
+                      T dr_ct = t_hits.hitInfo.R() - TThits.R (central_SP);
                       T dz_ct = t_hits.hitInfo.z() - z_centralSP;
 
                       //HERE MODIF
@@ -317,7 +318,7 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
                       // Graph creation: edge
                       //---------------------
                       // create an edge if it does not already exist
-                      T dr_bc = TThits.R(central_SP) - b_hits.hitInfo.R(); //  dR (b_hits.hitInfo, hit_centralSP); bug
+                      T dr_bc = TThits.R(central_SP) - b_hits.hitInfo.R();
                       T dz_bc = z_centralSP - b_hits.hitInfo.z();
 
                       // HERE MODIF
@@ -327,7 +328,6 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
                         }
 
                     if (true_graph)
-//                        std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> v_hits = TThits.particleID_equal_range (hit_centralSP.particle_id()); // why repeated ? definir más arriba
                       if (!G_true.get_edge(v1, v2).second)
                         G_true.add_edge (v1, v2, true_edges_number, min_pt, min_N_hits, b_hits.hitInfo, hit_centralSP, v_hits, TThits, TTp);
                       else

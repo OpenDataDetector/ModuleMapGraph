@@ -12,18 +12,17 @@
 
 #include "graph true.hpp"
 
-//---------------------------------------------
+//----------------------------------------------------
 template <class T>
-//void graph_true<T>::add_node (const hit<T>& ht)
 void graph_true<T>::add_node (const TTree_hits<T>& ht)
-//---------------------------------------------
+//----------------------------------------------------
 {
   vertex_type<T> v = boost::add_vertex (G);
   G[v].r() = ht.R();
   G[v].z() = ht.z();
 //  G[v].eta() = Eta (ht);
   G[v].eta() = ht.Eta ();
-  G[v].phi() =  Phi (ht.x(), ht.y());
+  G[v].phi() =  ht.Phi ();
   G[v].hit_id() = ht.hit_id();
 }
 

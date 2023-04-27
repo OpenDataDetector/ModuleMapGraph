@@ -130,7 +130,7 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
               T x_centralSP = TThits.x();
               T y_centralSP = TThits.y();
               T z_centralSP = TThits.z();
-              if (true_graph) v_hits = HitsInfos.particleID_equal_range (hit_centralSP.particle_id());
+              if (true_graph) v_hits = HitsInfos.particleID_equal_range (TThits.particle_ID());
 
       	      std::vector<struct m_Links> vector_top_links;
               std::vector<struct m_Links> vector_bottom_links;
@@ -227,7 +227,7 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
 	            for (m_Links b_hits: vector_bottom_links)
 		            { //loop over list of top hits
 		              for (m_Links t_hits: vector_top_links)
-		                { T diff_dydx = Diff_dydx (b_hits.hitInfo, hit_centralSP, t_hits.hitInfo);
+		                { T diff_dydx = Diff_dydx (TThits, b_hits.location, central_SP, t_hits.location);
  nloops++;
             		      if (diff_dydx < ModuleTriplet->second.diff_dydx_min()  ||  diff_dydx > ModuleTriplet->second.diff_dydx_max()) continue;
 

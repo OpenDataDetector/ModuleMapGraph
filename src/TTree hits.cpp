@@ -245,10 +245,10 @@ T TTree_hits<T>::Phi (int i) const
 }
 
 
-//-----------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------
 template <class Tf>
 Tf Diff_dydx (const TTree_hits<Tf>& TThits, const int& it1, const int& it2, const int& it3)
-//-----------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------
 {
 //////////////////////////////////////////
 // !!!!!!!!!! typo dy_12 = y1 - y2 !!!!!!
@@ -269,6 +269,31 @@ Tf Diff_dydx (const TTree_hits<Tf>& TThits, const int& it1, const int& it2, cons
     diff_dydx = 0;
 
     return diff_dydx;
+}
+
+
+//------------------------------------------------------------------------------------------
+template <class Tf>
+ Tf Diff_dzdr (const TTree_hits<Tf>& TThits, const int& it1, const int& it2, const int& it3)
+//------------------------------------------------------------------------------------------
+{
+  Tf dz_12 = (*TThits._z)[it2] - (*TThits._z)[it1];
+  Tf dz_23 = (*TThits._z)[it3] - (*TThits._z)[it2];
+  Tf dr_12 = (*TThits._R)[it2] - (*TThits._R)[it1];
+  Tf dr_23 = (*TThits._R)[it3] - (*TThits._R)[it2];
+
+  Tf diff_dzdr;
+
+  if (dr_12 && dr_23)
+    diff_dzdr = (dz_12 / dr_12) - (dz_23 / dr_23);
+  else if (dr_12)
+    diff_dzdr = ((dz_12 / dr_12) >= 0 )? std::numeric_limits<Tf>::max() : -std::numeric_limits<Tf>::max();
+  else if (dr_23)
+    diff_dzdr = ((-dz_23 / dr_23) >= 0 )? std::numeric_limits<Tf>::max() : -std::numeric_limits<Tf>::max();
+  else
+    diff_dzdr = 0;
+
+    return diff_dzdr;
 }
 
 

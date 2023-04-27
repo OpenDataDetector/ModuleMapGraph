@@ -125,28 +125,5 @@ inline T Diff_dzdr (hit<T>& h1, const hit<T>& h2, const hit<T>& h3)
     return diff_dzdr;
 }
 
-//----------------------------------------------------------------------------------------
-template <class T>
-inline T Diff_dzdr (const TTree_hits<T>& TTh, const int& h1, const int& h2, const int& h3)
-//----------------------------------------------------------------------------------------
-{
-  T dz_12 = TTh.z(h2) - TTh.z(h1);
-  T dz_23 = TTh.z(h3) - TTh.z(h2);
-  T dr_12 = TTh.R(h2) - TTh.z(h1);
-  T dr_23 = TTh.R(h3) - TTh.z(h2);
-
-  T diff_dzdr = 999;
-
-  if (dr_12 && dr_23)
-    diff_dzdr = (dz_12 / dr_12) - (dz_23 / dr_23);
-  else if (dr_12)
-    diff_dzdr = ((dz_12 / dr_12) >= 0 )? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
-  else if (dr_23)
-    diff_dzdr = ((-dz_23 / dr_23) >= 0 )? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
-  else
-    diff_dzdr = 0;
-
-    return diff_dzdr;
-}
 
 #endif

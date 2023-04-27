@@ -18,25 +18,20 @@ template <class T>
 void TTree_hits<T>::allocate_memory ()
 //------------------------------------
 {
-    _hit_id = new std::vector<uint64_t>;
-    _x = new std::vector<T>;
-    _y = new std::vector<T>;
-    _z = new std::vector<T>;
-    _particle_ID = new std::vector <uint64_t>;
-    _module_ID = new std::vector <uint64_t>;
-    _hardware = new std::vector<std::string>;
-    _barrel_endcap = new std::vector<int>;
-    _particle_ID1 = new std::vector<uint64_t>;
-    _particle_ID2 = new std:: vector<uint64_t>;
-//    pt_particle = new vector<T>;
-//    _eta_particle = new std::vector<T>;
-//    vx_particle = new vector<T>;
-//    vy_particle = new vector<T>;
-//    athena_moduleId = new vector<long int>;
-//    index = new vector<int>;
-//    barcode = new vector<long int>;
-//    subevent = new vector<int>;
-//    _particle_pdgId = new std::vector<int>;
+  _hit_id = new std::vector<uint64_t>;
+  _x = new std::vector<T>;
+  _y = new std::vector<T>;
+  _z = new std::vector<T>;
+  _particle_ID = new std::vector <uint64_t>;
+  _module_ID = new std::vector <uint64_t>;
+  _hardware = new std::vector<std::string>;
+  _barrel_endcap = new std::vector<int>;
+  _particle_ID1 = new std::vector<uint64_t>;
+  _particle_ID2 = new std:: vector<uint64_t>;
+  _R = new std::vector<T>;
+  _eta = new std::vector<T>;
+  _phi = new std::vector<T>;
+
   _size = 0;
   _position = -1;
 }
@@ -79,27 +74,21 @@ template <class T>
 TTree_hits<T>::~TTree_hits ()
 //---------------------------
 {
-    _size = 0;
-    _position = -1;
-    delete _hit_id;
-    delete _x;
-    delete _y;
-    delete _z;
-    delete _particle_ID;
-    delete _module_ID;
-    delete _hardware;
-    delete _barrel_endcap;
-    delete _particle_ID1;
-    delete _particle_ID2;
-//    delete pt_particle;
-//    delete _eta_particle;
-//    delete vx_particle;
-//    delete vy_particle;
-//    delete athena_moduleId;
-//    delete index;
-//    delete barcode;
-//    delete subevent;
-//    delete _particle_pdgId;
+  _size = 0;
+  _position = -1;
+  delete _hit_id;
+  delete _x;
+  delete _y;
+  delete _z;
+  delete _particle_ID;
+  delete _module_ID;
+  delete _hardware;
+  delete _barrel_endcap;
+  delete _particle_ID1;
+  delete _particle_ID2;
+  delete _R;
+  delete _eta;
+  delete _phi;
 }
 
 
@@ -126,6 +115,9 @@ TTree_hits<T>& TTree_hits<T>::operator = (const TTree_hits<T>& TTh)
       (*_barrel_endcap).push_back ((*TTh._barrel_endcap)[i]);
       (*_particle_ID1).push_back ((*TTh._particle_ID1)[i]);
       (*_particle_ID2).push_back ((*TTh._particle_ID2)[i]);
+      (*_R).push_back ((*TTh._R)[i]);
+      (*_eta).push_back ((*TTh._eta)[i]);
+      (*_phi).push_back ((*TTh._phi)[i]);
     }
   _moduleID_TTreeHits_map = TTh._moduleID_TTreeHits_map;
   _particleID_TTreeHits_map = TTh._particleID_TTreeHits_map;
@@ -227,21 +219,7 @@ T TTree_hits<T>::R (int i) const
 {
   assert (i>=0 && i<_size);
 
-  return sqrt((*_x)[i]*(*_x)[i] + (*_y)[i]*(*_y)[i]);
-}
-
-
-//---------------------------
-template <class T>
-T TTree_hits<T>::Eta () const
-//---------------------------
-{
-  T r = R(); // use template U
-  T z = (*_z)[_position];
-  T r3 = std::sqrt (r * r + z * z); // use U for template
-  T theta = acos (z / r3);
-
-  return -log (tan (theta * 0.5));
+  return (*_R)[i];
 }
 
 
@@ -250,12 +228,9 @@ template <class T>
 T TTree_hits<T>::Eta (int i) const
 //--------------------------------
 {
-  T r = R(i); // use template U
-  T z = (*_z)[i];
-  T r3 = std::sqrt (r * r + z * z); // use U for template
-  T theta = acos (z / r3);
+  assert (i>=0 && i<_size);
 
-  return -log (tan (theta * 0.5));
+  return (*_eta)[i];
 }
 
 
@@ -266,7 +241,7 @@ T TTree_hits<T>::Phi (int i) const
 {
   assert (i>=0 && i<_size);
 
-  return atan2 ((*_y)[i], (*_x)[i]);
+  return (*_phi)[i];
 }
 
 
@@ -326,6 +301,17 @@ void TTree_hits<T>::push_back (hit<T>& ht)
   (*_barrel_endcap).push_back (ht.barrel_endcap());
   (*_particle_ID1).push_back (ht.particle_ID1());
   (*_particle_ID2).push_back (ht.particle_ID2());
+  (*_R).push_back (sqrt (ht.x() * ht.x() + ht.y() * ht.y()));
+    T r = sqrt (ht.x() * ht.x() + ht.y() * ht.y());
+    (*_R).push_back (r);
+
+    T r3 = std::sqrt (r * r + ht.z() * ht.z()); // use U for template
+    T theta = acos (ht.z() / r3);
+    T eta = -log (tan (theta * 0.5));
+    (*_eta).push_back (eta);
+
+    (*_phi).push_back (atan2 (ht.y(), ht.x()));
+
 
   _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.module_ID(), _size));
   _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.particle_id(), _size));
@@ -371,6 +357,19 @@ void TTree_hits<T>::read (const std::string& filename)
   _size = (*_hit_id).size();
 
   for (int i=0; i<_size; i++) {
+    T xi = (*_x)[i];
+    T yi = (*_y)[i];
+    T r = sqrt (xi * xi + yi * yi);
+    (*_R).push_back (r);
+
+    T zi = (*_z)[i];
+    T r3 = std::sqrt (r * r + zi * zi); // use U for template
+    T theta = acos (zi / r3);
+    T eta = -log (tan (theta * 0.5));
+    (*_eta).push_back (eta);
+
+    (*_phi).push_back (atan2 (yi, xi));
+
     _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> ((*_module_ID)[i], i));
     _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> ((*_particle_ID)[i], i));
   }

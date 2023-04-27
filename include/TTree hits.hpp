@@ -96,6 +96,8 @@ template <class T> class TTree_hits
 //    vector<int long>* barcode;
 //    vector<int>* subevent;
 
+    std::vector<T> *_R, *_eta, *_phi;
+
     std::multimap<uint64_t, int> _moduleID_TTreeHits_map;
     std::multimap<uint64_t, int> _particleID_TTreeHits_map;
     std::multimap<uint64_t, uint64_t> _particleID_moduleID_map;
@@ -128,15 +130,15 @@ template <class T> class TTree_hits
     inline const uint64_t& particle_ID1 () const {return (*_particle_ID1)[_position];}
     inline const uint64_t& particle_ID2 () const {return (*_particle_ID2)[_position];}
 
-    inline T R () const {return sqrt((*_x)[_position]*(*_x)[_position] + (*_y)[_position]*(*_y)[_position]);}
-    T Eta () const;
-    inline T Phi () const {return atan2 ((*_y)[_position], (*_x)[_position]);}
+    inline T R () const {return (*_R)[_position];}
+    inline T Eta () const {return (*_eta)[_position];}
+    inline T Phi () const {return (*_phi)[_position];}
 
     const T& x (int) const;
     const T& y (int) const;
     const T& z (int) const;
 
-    T R (int) const;
+    inline T R (int) const;
     T Eta (int) const;
     T Phi (int) const;
 

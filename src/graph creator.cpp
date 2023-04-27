@@ -149,30 +149,30 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
                   T x_bottomSP = TThits.x();
                   T y_bottomSP = TThits.y();
                   T z_bottomSP = TThits.z();
-		              T phi_bottomSP = Phi (x_bottomSP, y_bottomSP);
-		              T eta_bottomSP = TThits.Eta (bottom_SP);
+		              T phi_bottomSP = TThits.Phi();
+		              T eta_bottomSP = TThits.Eta();
 
                   if (_phi_slice && (phi_bottomSP > _phi_slice_cut2 || phi_bottomSP < _phi_slice_cut1)) continue;
 		              if (_eta_region && (eta_bottomSP > _eta_cut2 || eta_bottomSP < _eta_cut1)) continue;
 
                   //applied cuts
-//                  geometric_cuts<T> cuts_bc (TThits, bottom_SP, central_SP);
-//		              if (cuts_bc.d_phi() < ModuleTriplet->second.modules12().dphi_min() || cuts_bc.d_phi() > ModuleTriplet->second.modules12().dphi_max()) continue;
-//		              if (cuts_bc.z0() < ModuleTriplet->second.modules12().z0_min() || cuts_bc.z0() > ModuleTriplet->second.modules12().z0_max()) continue;
-//            		  if (cuts_bc.d_eta() < ModuleTriplet->second.modules12().deta_min() || cuts_bc.d_eta() > ModuleTriplet->second.modules12().deta_max()) continue;
-//            		  if (cuts_bc.phi_slope() < ModuleTriplet->second.modules12().phi_slope_min() || cuts_bc.phi_slope() > ModuleTriplet->second.modules12().phi_slope_max()) continue;
+                  geometric_cuts<T> cuts_bc (TThits, bottom_SP, central_SP);
+		              if (cuts_bc.d_phi() < ModuleTriplet->second.modules12().dphi_min() || cuts_bc.d_phi() > ModuleTriplet->second.modules12().dphi_max()) continue;
+		              if (cuts_bc.z0() < ModuleTriplet->second.modules12().z0_min() || cuts_bc.z0() > ModuleTriplet->second.modules12().z0_max()) continue;
+            		  if (cuts_bc.d_eta() < ModuleTriplet->second.modules12().deta_min() || cuts_bc.d_eta() > ModuleTriplet->second.modules12().deta_max()) continue;
+            		  if (cuts_bc.phi_slope() < ModuleTriplet->second.modules12().phi_slope_min() || cuts_bc.phi_slope() > ModuleTriplet->second.modules12().phi_slope_max()) continue;
 
-                  T dphi_bc = Dphi (x_bottomSP, y_bottomSP, x_centralSP, y_centralSP);
-		              if (dphi_bc < ModuleTriplet->second.modules12().dphi_min() || dphi_bc > ModuleTriplet->second.modules12().dphi_max()) continue;
+//                  T dphi_bc = Dphi (x_bottomSP, y_bottomSP, x_centralSP, y_centralSP);
+//		              if (dphi_bc < ModuleTriplet->second.modules12().dphi_min() || dphi_bc > ModuleTriplet->second.modules12().dphi_max()) continue;
 
-		              T z0_bc = Z0 (hit_bottomSP, hit_centralSP);
-		              if (z0_bc < ModuleTriplet->second.modules12().z0_min() || z0_bc > ModuleTriplet->second.modules12().z0_max()) continue;
+//		              T z0_bc = Z0 (hit_bottomSP, hit_centralSP);
+//		              if (z0_bc < ModuleTriplet->second.modules12().z0_min() || z0_bc > ModuleTriplet->second.modules12().z0_max()) continue;
 
-            		  T deta_bc = eta_bottomSP - eta_centralSP;
-            		  if (deta_bc < ModuleTriplet->second.modules12().deta_min() || deta_bc > ModuleTriplet->second.modules12().deta_max()) continue;
+//            		  T deta_bc = eta_bottomSP - eta_centralSP;
+//            		  if (deta_bc < ModuleTriplet->second.modules12().deta_min() || deta_bc > ModuleTriplet->second.modules12().deta_max()) continue;
 
-            		  T phi_slope_bc = Phi_Slope (hit_bottomSP, hit_centralSP);
-            		  if (phi_slope_bc < ModuleTriplet->second.modules12().phi_slope_min() || phi_slope_bc > ModuleTriplet->second.modules12().phi_slope_max()) continue;
+//            		  T phi_slope_bc = Phi_Slope (hit_bottomSP, hit_centralSP);
+//            		  if (phi_slope_bc < ModuleTriplet->second.modules12().phi_slope_min() || phi_slope_bc > ModuleTriplet->second.modules12().phi_slope_max()) continue;
 
                   // a reecrire avec des objets
             		  m_Links bottom_link;
@@ -184,8 +184,8 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
                   bottom_link.location = TThits.location();
 //		              bottom_link.dphi = dphi_bc;
 //		              bottom_link.deta = deta_bc;
-		              bottom_link.dphi = dphi_bc;
-		              bottom_link.deta = deta_bc;
+		              bottom_link.dphi = cuts_bc.d_phi();
+		              bottom_link.deta = cuts_bc.d_eta();
 		              //		  bottom_link.z0 = z0_bc;
 		              //bottom_link.dx = x_centralSP - x_bottomSP;
 		              //bottom_link.dy = y_centralSP - y_bottomSP;

@@ -182,10 +182,27 @@ module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_m
       geometric_cuts<T> cuts12 (TThits, it1, it2);
       geometric_cuts<T> cuts23 (TThits, it2, it3);
 
+      cuts12.check_cut_values ();
+      cuts23.check_cut_values ();
+
       T diff_dzdr = Diff_dzdr (TThits, it1, it2, it3);
       T diff_dydx = Diff_dydx (TThits, it1, it2, it3);
 
-      module_triplet<T,U> MT;
+      if (isnan (diff_dzdr))
+          std::cout << "Error: diff_dzdr Not A Number, you cannot add the link to the module map." << std::endl;
+
+      if (isnan (diff_dydx))
+        std::cout << "Error: diff_dydx Not A Number, you cannot add the link to the module map." << std::endl;
+
+      if (isinf(diff_dzdr))
+        std::cout << "Error: diff_dzdr is infinite, you cannot add the link to the module map." << std::endl;
+
+      if (isinf(diff_dydx))
+        std::cout << "Error: diff_dydx is infinite, you cannot add the link to the module map." << std::endl;
+
+      add_triplet_occurence(module, TThits, TTp, cuts12);
+//      _ModMap.at(module).add_triplet_occurence (module, TThits, TTp, cuts12);
+//      module_triplet<T,U> MT = _ModMap.find(module)->second;
 //      _module_map_triplet (module, TThits, TTp);
     }
 
@@ -311,6 +328,7 @@ bool module_map_triplet<T,U>::add_triplet_occurence (const std::vector<uint64_t>
 //-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   bool new_particle = true;
+
 //  int nb_particles = p.size();
 //  std::pair <std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T, U>>>, std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T, U>>>> module_triplets = _ModMap.equal_range (triplet);
 //  std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T, U>>> mod_triplet = _ModMap.find (triplet);

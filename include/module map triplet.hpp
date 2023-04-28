@@ -102,8 +102,6 @@ template <class T, class U> class module_map_triplet : public TObject
     std::multimap <std::vector<uint64_t>, module_triplet<T,U>> _ModMap;
     std::multimap <std::vector<uint64_t>, std::vector<int>> _module_particles;
 
-//    pair <const vector<unsigned long long>, module_triplet<T>> pr;
-    std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T,U>>> p;
 
   public:
     module_map_triplet () {} //p = new _Rb_tree_iterator <pair <const vector<long long unsigned int>, module_triplet<float> > >;}
@@ -117,14 +115,9 @@ template <class T, class U> class module_map_triplet : public TObject
     inline std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T,U>>> begin() {return _ModMap.begin();}
     inline std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T,U>>> end() {return _ModMap.end();}
     int size () {return _ModMap.size();}
-//    void begin () {p = _ModMap.begin();}
 
-    module_map_triplet<T,U>& operator ++ (int) {p++; return *this;}
-    const std::vector<uint64_t>* first () {return &p->first;}
-    std::pair <const std::vector <uint64_t>, module_triplet<T,U>>* get () {return &(*p);}
     const std::map <std::vector <uint64_t>, module_triplet<T,U>>* operator () () const {return &_ModMap;}
     const std::map <std::vector<uint64_t> , module_triplet<T,U> >& Map () const {return _ModMap;}
-    bool add_triplet_occurence (const int&, const int&, const int&, const geometric_cuts<T>&, const geometric_cuts<T>&, const particle<T>&, const U&, const U&);
     bool add_triplet_occurence (const std::vector<uint64_t>&, const TTree_hits<T>&, const TTree_particles<T>&, const geometric_cuts<T>&);
 
     void save_TTree (std::string);

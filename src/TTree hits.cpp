@@ -297,6 +297,61 @@ template <class Tf>
 }
 
 
+//--//--------------------------------------------------------------------------------
+template<class Tf>
+int define_region (const TTree_hits<Tf>& TThits, const int& source, const int& target)
+//------------------------------------------------------------------------------------
+{
+  std::string source_hardware = (*TThits._hardware)[source];
+  std::string target_hardware = (*TThits._hardware)[target];
+  int source_barrel_endcap = (*TThits._barrel_endcap)[source];
+  int target_barrel_endcap = (*TThits._barrel_endcap)[target];
+
+  // the two nodes are in the same region
+  if ((source_hardware == target_hardware) && (source_barrel_endcap == target_barrel_endcap)) {
+    //same region
+    if (source_hardware == "PIXEL" && source_barrel_endcap == -2) {return 1;}
+    if (source_hardware == "PIXEL" && source_barrel_endcap == 0) {return 2;}
+    if (source_hardware == "PIXEL" && source_barrel_endcap == 2) {return 3;}
+    if (source_hardware == "STRIP" && source_barrel_endcap == -2) {return 4;}
+    if (source_hardware == "STRIP" && source_barrel_endcap == 0) {return 5;}
+    if (source_hardware == "STRIP" && source_barrel_endcap == 2) {return 6;}
+  } 
+  // the two nodes are not in the same region but on the same sub-detector
+  else
+    if ((source_hardware == target_hardware)) {
+      if (source_hardware == "PIXEL") {
+        if ( (source_barrel_endcap == -2 && target_barrel_endcap == 0) || (target_barrel_endcap == -2 && source_barrel_endcap == 0) ) {return 7;}
+        if ( (source_barrel_endcap == 2 && target_barrel_endcap == 0) || (target_barrel_endcap == 2 && source_barrel_endcap == 0) ) {return 8;}
+        return 0;
+      }
+      else
+        if (source_hardware == "STRIP") {
+          if ((source_barrel_endcap == -2 && target_barrel_endcap == 0) || (target_barrel_endcap == -2 && source_barrel_endcap == 0)) {return 9;}
+          if ( (source_barrel_endcap == 2 && target_barrel_endcap == 0) || (target_barrel_endcap == 2 && source_barrel_endcap == 0) ) {return 10;}
+          return 0;
+        }
+      else return 0;
+    }
+  //not the same region neither the same sub-detector but the same barrel or endcaps
+  else
+    if (source_barrel_endcap == target_barrel_endcap) {
+      if (source_barrel_endcap == 0) {return 11;}
+      if (source_barrel_endcap == 2) {return 12;}
+      if (source_barrel_endcap == -2) {return 13;}
+      return 0;
+    }
+  else
+    if ( (source_barrel_endcap ==0 && source_hardware == "PIXEL") || (target_barrel_endcap ==0 && target_hardware == "PIXEL")) {
+      if ((source_barrel_endcap ==2 && source_hardware == "STRIP") || (target_barrel_endcap ==2 && target_hardware == "STRIP")) {return 14;}
+      if ((source_barrel_endcap ==-2 && source_hardware == "STRIP") || (target_barrel_endcap ==-2 && target_hardware == "STRIP")) {return 15;}
+    }
+  else return 0;
+
+  return 0;
+}
+
+
 //------------------------------------------
 template <class T>
 void TTree_hits<T>::branch (TTree* treeHits)

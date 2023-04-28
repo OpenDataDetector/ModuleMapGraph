@@ -144,6 +144,7 @@ template <class T> class TTree_hits
 
     template <class Tf> friend Tf Diff_dydx (const TTree_hits<Tf>&, const int&, const int&, const int&);
     template <class Tf> friend Tf Diff_dzdr (const TTree_hits<Tf>&, const int&, const int&, const int&);
+    template <class Tf> friend int define_region (const TTree_hits<Tf>&, const int&, const int&);
 
     inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> moduleID_equal_range (const uint64_t& ID) {return _moduleID_TTreeHits_map.equal_range(ID);}
     inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> particleID_equal_range (const uint64_t& ID) {return _particleID_TTreeHits_map.equal_range(ID);}
@@ -155,6 +156,5 @@ template <class T> class TTree_hits
     void save (const std::string&);
     void read (const std::string&);
 };
-
 
 #endif

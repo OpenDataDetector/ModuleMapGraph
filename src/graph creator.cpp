@@ -53,6 +53,7 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
 {
   clock_t start, end;
   clock_t start_main, end_main;
+  clock_t start_loop, end_loop;
 
   start_main = start = clock();
 
@@ -103,7 +104,8 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
   // loop over module triplets
 
   std::cout << _module_map_triplet.size() << std::endl;
-  int nloops = 0;
+
+  start_loop = clock();
 
   for (auto ModuleTriplet = _module_map_triplet.begin(); ModuleTriplet != _module_map_triplet.end(); ModuleTriplet++)
     { uint64_t module1 = ModuleTriplet->first[0];
@@ -122,7 +124,7 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
       if (loop_edges)
         { edges += loop_edges;
           //loop over central SP
-          for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> centralSP = hits2.first; centralSP != hits2.second; centralSP++, nloops++)
+          for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> centralSP = hits2.first; centralSP != hits2.second; centralSP++)
             { std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> v_hits;
               int central_SP = centralSP->second;
               TThits.get (central_SP);
@@ -142,7 +144,7 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
      	        if (_eta_region && (eta_centralSP > _eta_cut2 || eta_centralSP < _eta_cut1)) continue;
 
               // loop over bottom module
-              for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> bottomSP = hits1.first; bottomSP != hits1.second; bottomSP++, nloops++)
+              for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> bottomSP = hits1.first; bottomSP != hits1.second; bottomSP++)
                 { int bottom_SP = bottomSP->second;
                   TThits.get (bottom_SP);
                   T x_bottomSP = TThits.x();
@@ -181,7 +183,7 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
             		  vector_bottom_links.push_back (bottom_link);
                 }
 
-              for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> topSP = hits3.first; topSP != hits3.second; topSP++, nloops++)
+              for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> topSP = hits3.first; topSP != hits3.second; topSP++)
                 { int top_SP = topSP->second;
                   TThits.get (top_SP);
                   T x_topSP = TThits.x();
@@ -224,7 +226,6 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
 		            { //loop over list of top hits
 		              for (m_Links t_hits: vector_top_links)
 		                { T diff_dydx = Diff_dydx (TThits, b_hits.location, central_SP, t_hits.location);
- nloops++;
             		      if (diff_dydx < ModuleTriplet->second.diff_dydx_min()  ||  diff_dydx > ModuleTriplet->second.diff_dydx_max()) continue;
 
   		                T diff_dzdr = Diff_dzdr (TThits, b_hits.location, central_SP, t_hits.location);
@@ -390,6 +391,9 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
     	}  // endif loop_edges
     } // end loop over module triplet
 
+  end_loop = clock();
+  std::cout << "cpu time for GraphCreatorWriterModuleTriplet (loop only - no i/o): " << (long double)(end_loop-start_loop)/CLOCKS_PER_SEC << std::endl;
+
     std::cout << event_id << " " << "There are " << G.num_edges() << " edges" << std::endl;
 // to do
     std::cout << event_id << " " << "There are " << true_edges_number << " true edges" << std::endl;
@@ -418,7 +422,6 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
 
   end_main = clock();
   std::cout << "cpu time for GraphCreatorWriterModuleTriplet: " << (long double)(end_main-start_main)/CLOCKS_PER_SEC << std::endl;
-  std::cout << "nb loops = " << nloops << std::endl;
 }
 
 /*

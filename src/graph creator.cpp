@@ -165,20 +165,9 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
 
                   // a reecrire avec des objets
             		  m_Links bottom_link;
-//		              bottom_link.hit_id = bottomSP->second.hit_id();
-//		              bottom_link.x = x_bottomSP;
-//            		  bottom_link.y = y_bottomSP;
-//		              bottom_link.z = z_bottomSP;
                   bottom_link.location = TThits.location();
-//		              bottom_link.dphi = dphi_bc;
-//		              bottom_link.deta = deta_bc;
 		              bottom_link.dphi = cuts_bc.d_phi();
 		              bottom_link.deta = cuts_bc.d_eta();
-		              //		  bottom_link.z0 = z0_bc;
-		              //bottom_link.dx = x_centralSP - x_bottomSP;
-		              //bottom_link.dy = y_centralSP - y_bottomSP;
-            		  //bottom_link.dr = Dr(x_bottomSP, y_bottomSP, x_centralSP, y_centralSP);
-		              //bottom_link.dz = Dz(z_bottomSP, z_centralSP) ;
 
             		  vector_bottom_links.push_back (bottom_link);
                 }
@@ -205,17 +194,9 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
 
                   // a modifier avec des objets
             		  m_Links top_link;
-//            		  top_link.hit_id = topSP->second.hit_id();
-//            		  top_link.x = x_topSP;
-//            		  top_link.y = y_topSP;
-//            		  top_link.z = z_topSP;
                   top_link.location = TThits.location();
             		  top_link.dphi = cuts_ct.d_phi();
 		              top_link.deta = cuts_ct.d_eta();
-		              //top_link.dx = x_topSP - x_centralSP;
-		              //top_link.dy = y_topSP - y_centralSP;
-		              //top_link.dr = Dr(x_centralSP, y_centralSP, x_topSP, y_topSP);
-		              //top_link.dz = Dz(z_centralSP, z_topSP);
 
 		              vector_top_links.push_back (top_link);
                 }

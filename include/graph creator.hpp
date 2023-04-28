@@ -82,21 +82,12 @@
 //typedef boost::graph_traits<graphdef>::edge_descriptor edge;
 typedef boost::unordered_map<uint64_t,int> mapB;
 
-        struct m_Links{
-        float z0;
-        float dy;
-        float dx;
-        int location;
-//        int hit_id;
-//        float x;
-//        float y;
-//        float z;
+struct m_Links{
+  int location;
 //      edge<T>* edgeInfo;
-        float deta;
-        float dphi;
-        float dr;
-        float dz;
-        };
+  float deta;
+  float dphi;
+};
 
 
 //=============================================

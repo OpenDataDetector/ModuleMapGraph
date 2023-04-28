@@ -126,7 +126,6 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
             { std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> v_hits;
               int central_SP = centralSP->second;
               TThits.get (central_SP);
-              hit<T> hit_centralSP = TThits.get_hit(); // ptr ?
               T x_centralSP = TThits.x();
               T y_centralSP = TThits.y();
               T z_centralSP = TThits.z();
@@ -146,7 +145,6 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
               for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> bottomSP = hits1.first; bottomSP != hits1.second; bottomSP++, nloops++)
                 { int bottom_SP = bottomSP->second;
                   TThits.get (bottom_SP);
-                  hit<T> hit_bottomSP = TThits.get_hit(); // ptr ?
                   T x_bottomSP = TThits.x();
                   T y_bottomSP = TThits.y();
                   T z_bottomSP = TThits.z();
@@ -169,7 +167,6 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
 //		              bottom_link.x = x_bottomSP;
 //            		  bottom_link.y = y_bottomSP;
 //		              bottom_link.z = z_bottomSP;
-		              bottom_link.hitInfo = hit_bottomSP; // ptr ?
                   bottom_link.location = TThits.location();
 //		              bottom_link.dphi = dphi_bc;
 //		              bottom_link.deta = deta_bc;
@@ -187,7 +184,6 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
               for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> topSP = hits3.first; topSP != hits3.second; topSP++, nloops++)
                 { int top_SP = topSP->second;
                   TThits.get (top_SP);
-                  hit<T> hit_topSP = TThits.get_hit(); // ptr ?
                   T x_topSP = TThits.x();
         		      T y_topSP = TThits.y();
 		              T z_topSP = TThits.z();
@@ -211,7 +207,6 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
 //            		  top_link.x = x_topSP;
 //            		  top_link.y = y_topSP;
 //            		  top_link.z = z_topSP;
-		              top_link.hitInfo = hit_topSP; // prt ?
                   top_link.location = TThits.location();
             		  top_link.dphi = cuts_ct.d_phi();
 		              top_link.deta = cuts_ct.d_eta();
@@ -259,12 +254,13 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
             		      else
                         v2 = hit2_in_graph->second;
 
+                      TThits.get (t_hits.location);
                       vertex_type<T> v3;
-		                  HitGraphContainer hit3_in_graph = hit_to_node.find (t_hits.hitInfo.hit_id());
+		                  HitGraphContainer hit3_in_graph = hit_to_node.find (TThits.hit_id());
                       if (hit3_in_graph == hit_to_node.end())
-                        { v3 = G.add_node (TThits[t_hits.location]);
+                        { v3 = G.add_node (TThits);
                           G_true.add_node (TThits);
-                          hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (t_hits.hitInfo.hit_id(), v3));
+                          hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (TThits.hit_id(), v3));
                         }
                       else
                         v3 = hit3_in_graph->second;
@@ -273,8 +269,9 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
                       // Graph creation: edge
                       //---------------------
                       // create an edge if it does not already exist
-                      T dr_ct = t_hits.hitInfo.R() - TThits.R (central_SP);
-                      T dz_ct = t_hits.hitInfo.z() - z_centralSP;
+                      TThits.get ( t_hits.location);
+                      T dr_ct = TThits.R() - TThits.R (central_SP);
+                      T dz_ct = TThits.z() - z_centralSP;
 
                       //HERE MODIF
                       if (!G.get_edge(v2,v3).second)
@@ -303,11 +300,12 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
                       //So I had to map the node vertex id to the hit id
 
                       vertex_type<T> v1;
-                      HitGraphContainer hit1_in_graph = hit_to_node.find (b_hits.hitInfo.hit_id());
+                      TThits.get(b_hits.location);
+                      HitGraphContainer hit1_in_graph = hit_to_node.find (TThits.hit_id());
                       if (hit1_in_graph == hit_to_node.end())
-                        { v1 = G.add_node (TThits[b_hits.location]);
+                        { v1 = G.add_node (TThits);
                           G_true.add_node (TThits);
-                          hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (b_hits.hitInfo.hit_id(), v1));
+                          hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (TThits.hit_id(), v1));
                         }
                       else
                         v1 = hit1_in_graph->second;
@@ -318,8 +316,8 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
                       // Graph creation: edge
                       //---------------------
                       // create an edge if it does not already exist
-                      T dr_bc = TThits.R(central_SP) - b_hits.hitInfo.R();
-                      T dz_bc = z_centralSP - b_hits.hitInfo.z();
+                      T dr_bc = TThits.R(central_SP) - TThits.R();
+                      T dz_bc = z_centralSP - TThits.z();
 
                       // HERE MODIF
                       if (!G.get_edge (v1, v2).second)

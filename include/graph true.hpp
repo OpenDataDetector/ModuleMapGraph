@@ -66,7 +66,7 @@ template <class T> class graph_true
 //    void add_node (const hit<T>&);
     void add_node (const TTree_hits<T>&);
     void add_edge (const vertex_type<T>&, const vertex_type<T>&, int&, const T&, const uint64_t&, const int&, const int&, const std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>>&, TTree_hits<T>&, TTree_particles<T>&);
-    void modify_flag (vertex_type<T>&, vertex_type<T>&, int&, const T&, const uint64_t&, const hit<T>&, const hit<T>&, const std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>>&, TTree_hits<T>& TThits, TTree_particles<T>& TTp);
+    void modify_flag (vertex_type<T>&, vertex_type<T>&, int&, const T&, const uint64_t&, const int&, const int&, const std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>>&, TTree_hits<T>& TThits, TTree_particles<T>& TTp);
     inline int num_edges () {return boost::num_edges(G);}
     inline int num_vertices () { return boost::num_vertices(G);}
     inline std::pair<edge_true_type<T>, bool> get_edge (vertex_type<T>& v1, vertex_type<T>& v2) {return boost::edge (v1, v2, G);}

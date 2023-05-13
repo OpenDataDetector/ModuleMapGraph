@@ -73,6 +73,7 @@ include/edge\ true.hpp
 include/vertex.hpp
 include/vertex\ true.hpp
 include/graph\ creator.hpp
+include/geometric\ cuts.hpp
 include/module\ duet.hpp
 include/module\ triplet.hpp
 include/module\ map\ triplet.hpp
@@ -91,6 +92,7 @@ src/edge.cpp
 src/edge\ true.cpp
 src/vertex.cpp
 src/graph\ creator.cpp
+src/geometric\ cuts.cpp
 src/module\ duet.cpp
 src/module\ triplet.cpp
 src/module\ map\ triplet.cpp
@@ -107,6 +109,7 @@ headers/hits\ infos
 headers/edge
 headers/edge\ true
 headers/graph\ creator
+headers/geometric\ cuts
 headers/module\ duet
 headers/module\ triplet
 headers/module\ map\ triplet

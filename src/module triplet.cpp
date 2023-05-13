@@ -24,6 +24,18 @@ module_triplet<T,U>::module_triplet ()
 }
 
 
+//--------------------------------------------------------------------------------------------------------------------------------------------
+template <class T, class U>
+module_triplet<T,U>::module_triplet (const geometric_cuts<T>& cuts12, const geometric_cuts<T>& cuts23, const U& diff_dzdr, const U& diff_dydx)
+//--------------------------------------------------------------------------------------------------------------------------------------------
+{
+  _MD12 = module_duet<double> (cuts12);
+  _MD23 = module_duet<double> (cuts23);
+  _diff_dzdr_min = _diff_dzdr_max = diff_dzdr;
+  _diff_dydx_min = _diff_dydx_max = diff_dydx;
+}
+
+
 //-----------------------------------------------------------------------------------
 template <class Tf, class Uf>
 bool operator == (const module_triplet<Tf,Uf>& mt1, const module_triplet<Tf,Uf>& mt2)
@@ -64,10 +76,10 @@ std::ostream& operator << (std::ostream& s, const module_triplet<Tf,Uf>& mt)
 }
 
 
-//-----------------------------------------------------------
-template <class T, class Uf>
-void module_triplet<T,Uf>::branch (TTree* treeModuleTriplets)
-//-----------------------------------------------------------
+//----------------------------------------------------------
+template <class T, class U>
+void module_triplet<T,U>::branch (TTree* treeModuleTriplets)
+//----------------------------------------------------------
 {
   treeModuleTriplets -> Branch ("Occurence", &occurence, "Occurence/i");
   _MD12.branch (treeModuleTriplets, "12");
@@ -79,10 +91,10 @@ void module_triplet<T,Uf>::branch (TTree* treeModuleTriplets)
 }
 
 
-//-----------------------------------------------------------------------
-template <class T, class Uf>
-void module_triplet<T,Uf>::set_branch_address (TTree* treeModuleTriplets)
-//-----------------------------------------------------------------------
+//----------------------------------------------------------------------
+template <class T, class U>
+void module_triplet<T,U>::set_branch_address (TTree* treeModuleTriplets)
+//----------------------------------------------------------------------
 {
   treeModuleTriplets -> SetBranchAddress ("Occurence", &occurence);
   _MD12.set_branch_address (treeModuleTriplets, "12");
@@ -94,31 +106,11 @@ void module_triplet<T,Uf>::set_branch_address (TTree* treeModuleTriplets)
 }
 
 
-//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T, class U>
-bool add_triplet_occurence (const int mod1, const int mod2, const int mod3, const geometric_cuts<T>& cuts12, const geometric_cuts<T>& cuts23, const particle<T>& p, U diff_dydx, U diff_dzdr)
-//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+bool module_triplet<T,U>::add_occurence (const geometric_cuts<U>& cuts12, const geometric_cuts<U>& cuts23, const U& diff_dydx, const U& diff_dzdr)
+//------------------------------------------------------------------------------------------------------------------------------------------------
 {
-  if (isnan (cuts12.z0()) || isnan (cuts23.z0())) {
-    std::cout << "Error : z0 Not A Number , you cannot add the link to the module map." << std::endl;
-    return false;
-  }
-
-  if (isnan (cuts12.d_phi()) || isnan (cuts23.d_phi())) {
-    std::cout << "Error : dphi Not A Number , you cannot add the link to the module map." << std::endl;
-    return false;
-  }
-
-  if (isnan (cuts12.phiSlope()) || isnan (cuts23.phiSlope())) {
-    std::cout << "Error : phiSlope Not A Number , you cannot add the link to the module map." << std::endl;
-    return false;
-  }
-
-  if (isnan (cuts12.d_eta()) || isnan (cuts23.d_eta())) {
-    std::cout << "Error : deta Not A Number , you cannot add the link to the module map." << std::endl;
-    return false;
-  }
-
   if (isnan (diff_dydx)) {
     std::cout << "Error : diff_dydx Not A Number , you cannot add the link to the module map." << std::endl;
     return false;
@@ -126,26 +118,6 @@ bool add_triplet_occurence (const int mod1, const int mod2, const int mod3, cons
 
   if (isnan (diff_dzdr)) {
     std::cout << "Error : diff_dzdr Not A Number , you cannot add the link to the module map." << std::endl;
-    return false;
-  }
-
-  if (isinf (cuts12.z0()) || isinf (cuts23.z0())) {
-    std::cout << "Error : z0 is infinite , you cannot add the link to the module map. " << std::endl;
-    return false;
-  }
-
-  if (isinf (cuts12.d_phi()) || isinf (cuts23.d_phi())) {
-    std::cout << "Error : dphi is infinite , you cannot add the link to the module map." << std::endl;
-    return false;
-  }
-
-  if (isinf (cuts12.phiSlope()) || isinf (cuts12.phiSlope())) {
-    std::cout << "Error : phiSlope is infinite , you cannot add the link to the module map." << std::endl;
-    return false;
-  }
-
-  if (isinf (cuts12.d_eta()) || isinf (cuts23.d_eta())) {
-    std::cout << "Error : deta is infinite , you cannot add the link to the module map." << std::endl;
     return false;
   }
 
@@ -158,4 +130,15 @@ bool add_triplet_occurence (const int mod1, const int mod2, const int mod3, cons
     std::cout << "Error : diff_dydx is infinite , you cannot add the link to the module map." << std::endl;
     return false;
   }
+
+  if (_diff_dzdr_max < diff_dzdr) _diff_dzdr_max = diff_dzdr;
+  if (_diff_dzdr_min > diff_dzdr) _diff_dzdr_min = diff_dzdr;
+
+  if (_diff_dydx_max < diff_dydx) _diff_dydx_max = diff_dydx;
+  if (_diff_dydx_min > diff_dydx) _diff_dydx_min = diff_dydx;
+
+  _MD12.add_occurence (cuts12);
+  _MD23.add_occurence (cuts23);
+
+  return true;
 }

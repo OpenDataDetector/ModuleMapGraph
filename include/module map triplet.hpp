@@ -99,8 +99,13 @@ template <class T, class U> class module_map_triplet : public TObject
     // event nb / modules triplet nb (ex: 1,2,3) / module_triplet
     // std::multimap <std::pair<int, std::vector<uint64_t>, module_triplet<T,U>> _ModMap;
     TTree_particles<T> _ModMap_particles;
+    std::vector<geometric_cuts<T>> _cuts12, _cuts23;
+    std::vector<T> _diff_dzdr, _diff_dydx;
+
     std::multimap <std::vector<uint64_t>, module_triplet<T,U>> _ModMap;
-    std::multimap <std::vector<uint64_t>, std::vector<int>> _module_particles;
+///    std::multimap <std::vector<uint64_t>, std::vector<int>> _module_particles;
+    std::multimap <std::vector<uint64_t>, std::vector<T>> _modules_particlesKey;
+    std::multimap <std::vector<T>, int> _particlesSPECS_TTp_link;
 
 
   public:
@@ -118,7 +123,7 @@ template <class T, class U> class module_map_triplet : public TObject
 
     const std::map <std::vector <uint64_t>, module_triplet<T,U>>* operator () () const {return &_ModMap;}
     const std::map <std::vector<uint64_t> , module_triplet<T,U> >& Map () const {return _ModMap;}
-    bool add_triplet_occurence (const std::vector<uint64_t>&, const TTree_hits<T>&, const TTree_particles<T>&, const geometric_cuts<T>&);
+    bool add_triplet_occurence (const std::vector<uint64_t>&, const TTree_hits<T>&, const TTree_particles<T>&, const geometric_cuts<T>&, const geometric_cuts<T>&);
 
     void save_TTree (std::string);
     void read_TTree (std::string);

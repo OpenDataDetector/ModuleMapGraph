@@ -26,6 +26,10 @@
 #include <particles> // "particles.hpp"
 #endif
 
+#ifndef __geometric_cuts
+#include <geometric cuts>
+#endif
+
 //==================================
 template <class T> class module_duet
 //==================================
@@ -42,6 +46,7 @@ template <class T> class module_duet
 
   public:
     module_duet ();
+    module_duet (const geometric_cuts<float>&);
     ~module_duet () {}
 
     template <class Tf> friend bool operator == (const module_duet<Tf>&, const module_duet<Tf>&);
@@ -64,6 +69,8 @@ template <class T> class module_duet
     T& phi_slope_max () {return _phi_slope_max;}
     T& deta_min () {return _deta_min;}
     T& deta_max () {return _deta_max;}
+
+    bool add_occurence (const geometric_cuts<T>&);
 };
 
 

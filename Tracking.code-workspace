@@ -78,7 +78,9 @@
 			"__tree": "cpp",
 			"map": "cpp",
 			"functional": "cpp",
-			"set": "cpp"
+			"set": "cpp",
+			"bit": "cpp",
+			"__verbose_abort": "cpp"
 		},
 		"workbench.editor.closeOnFileDelete": false,
 		"debug.saveBeforeStart": "none",

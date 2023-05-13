@@ -28,6 +28,18 @@ module_duet<T>::module_duet ()
 }
 
 
+//---------------------------------------------------------
+template <class T>
+module_duet<T>::module_duet (const geometric_cuts<float>& cuts)
+//---------------------------------------------------------
+{
+  _z0_min = _z0_max = cuts.z0();
+  _dphi_min = _dphi_max = cuts.d_phi();
+  _phi_slope_min = _phi_slope_max = cuts.phi_slope();
+  _deta_min = _deta_max = cuts.d_eta();
+}
+
+
 //-----------------------------------------------------------------------
 template <class Tf>
 bool operator == (const module_duet<Tf>& mt1, const module_duet<Tf>& mt2)
@@ -103,5 +115,67 @@ void module_duet<T>::set_branch_address (TTree* treeModuleDuets, const std::stri
   treeModuleDuets -> SetBranchAddress ((std::string("detamax_")+modules).c_str(), &_deta_max);
   treeModuleDuets -> SetBranchAddress ((std::string("detamin_")+modules).c_str(), &_deta_min);
 }
+
+
+//----------------------------------------------------------------
+template <class T>
+bool module_duet<T>::add_occurence (const geometric_cuts<T>& cuts)
+//----------------------------------------------------------------
+{
+  if (isnan (cuts.z0())) {
+    std::cout << "Error : z0 Not A Number , you cannot add the link to the module map." << std::endl;
+    return false;
+  }
+
+  if (isnan (cuts.d_phi())) {
+    std::cout << "Error : dphi Not A Number , you cannot add the link to the module map." << std::endl;
+    return false;
+  }
+
+  if (isnan (cuts.phi_slope())) {
+    std::cout << "Error : phiSlope Not A Number , you cannot add the link to the module map." << std::endl;
+    return false;
+  }
+
+  if (isnan (cuts.d_eta())) {
+    std::cout << "Error : deta Not A Number , you cannot add the link to the module map." << std::endl;
+    return false;
+  }
+
+  if (isinf (cuts.z0())) {
+    std::cout << "Error : z0 is infinite , you cannot add the link to the module map. " << std::endl;
+    return false;
+  }
+
+  if (isinf (cuts.d_phi())) {
+    std::cout << "Error : dphi is infinite , you cannot add the link to the module map." << std::endl;
+    return false;
+  }
+
+  if (isinf (cuts.phi_slope())) {
+    std::cout << "Error : phiSlope is infinite , you cannot add the link to the module map." << std::endl;
+    return false;
+  }
+
+  if (isinf (cuts.d_eta())) {
+    std::cout << "Error : deta is infinite , you cannot add the link to the module map." << std::endl;
+    return false;
+  }
+
+  if (_z0_max < cuts.z0()) _z0_max = cuts.z0();
+  if (_z0_min > cuts.z0()) _z0_min = cuts.z0(); 
+
+  if (_dphi_max < cuts.d_phi()) _dphi_max = cuts.d_phi();
+  if (_dphi_min > cuts.d_phi()) _dphi_min = cuts.d_phi();
+
+  if (_phi_slope_max < cuts.phi_slope()) _phi_slope_max = cuts.phi_slope();
+  if (_phi_slope_min > cuts.phi_slope()) _phi_slope_min = cuts.phi_slope();
+
+  if (_deta_max < cuts.d_eta()) _deta_max = cuts.d_eta();
+  if (_deta_min > cuts.d_eta()) _deta_min = cuts.d_eta();
+
+  return true;
+}
+
 
 #endif

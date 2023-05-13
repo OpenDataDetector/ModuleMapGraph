@@ -46,6 +46,7 @@ template <class T, class U> class module_triplet
 
   public:
     module_triplet ();
+    module_triplet (const geometric_cuts<T>&, const geometric_cuts<T>&, const U&, const U&);
 //    module_triplet (const TTree_hits<T>&, const TTree_particles<T>&);
     ~module_triplet () {}
 
@@ -66,7 +67,7 @@ template <class T, class U> class module_triplet
     double& diff_dzdr_min () {return _diff_dzdr_min;}
     double& diff_dzdr_max () {return _diff_dzdr_max;}
 
-//    bool add_triplet_occurence (int, int, int, const geometric_cuts<T>& cuts_12, const geometric_cuts<T>& cuts_23, const particle<T>& p, const U&, const U&);
+    bool add_occurence (const geometric_cuts<U>&, const geometric_cuts<U>&, const U&, const U&);
 //    inline double
 };
 

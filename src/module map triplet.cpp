@@ -101,14 +101,15 @@ module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_m
 
   // loop on particles (faster - no particles set to 0 like in hits)
   for (int pID=0; pID<TTp.size(); pID++){
-    TTp.get(pID);
+    TTp.get (pID);
     uint64_t particleID = TTp.particle_ID();
 //    T pT = 0.001 * TTp.pT();
 
     //----------
     // cut on pt
     //----------
-    if (TTp.pT() < min_pt) continue;
+    if (0.001*TTp.pT() < min_pt) continue;
+
 
     //------------------------------------
     // cut on barcode (ignore secondaries)
@@ -119,7 +120,7 @@ module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_m
     // Do we want to follow electron ?
     //--------------------------------
 //    if (not_follow_electrons)
-      if (TTp.pdgID() == 11) continue;
+      if (abs (TTp.pdgID()) == 11) continue;
 
     //-------------------------------------------------
     // Preselection on number of hits (at least 2 hits)
@@ -153,9 +154,9 @@ module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_m
       int it3 = (++(++next_next_hit))->second;
       if (next_next_hit == HitRange.second) break;
 
-      uint64_t module1 = TThits[it1].hit_id();
-      uint64_t module2 = TThits[it2].hit_id();
-      uint64_t module3 = TThits[it3].hit_id();
+      uint64_t module1 = TThits[it1].module_ID();
+      uint64_t module2 = TThits[it2].module_ID();
+      uint64_t module3 = TThits[it3].module_ID();
       const std::vector<uint64_t> module = {module1, module2, module3};
 
       T R1 = TThits[it1].R();
@@ -351,7 +352,6 @@ bool module_map_triplet<T,U>::add_triplet_occurence (const std::vector<uint64_t>
     _modules_particlesKey.insert (std::pair <std::vector<uint64_t>, std::vector<T>> (triplet, key));
     if (_particlesSPECS_TTp_link.find (key) == _particlesSPECS_TTp_link.end()) {
       _particlesSPECS_TTp_link.insert (std::pair <std::vector<T>, int> (key, _ModMap_particles.size()));
-      _ModMap_particles += TTp;
 ////      _modules_particles.insert (std::pair <const std::vector<uint64_t>, int> (triplet, _ModMap_particles.size()));
     }
 ////    else 
@@ -376,6 +376,11 @@ bool module_map_triplet<T,U>::add_triplet_occurence (const std::vector<uint64_t>
 //    _module_particles.erase (triplet);
 //    _module_particles.insert (std::pair <std::vector<uint64_t>, std::vector<int>> (triplet, particles_indices));
   }
+
+  std::cout << "Modules : (" << triplet[0] << ", " << triplet[1] << ", " << triplet[2] << ") \n";
+  std::cout << (_ModMap.find (triplet) -> second).modules12().z0_min() << " / " << (_ModMap.find (triplet) -> second).modules12().z0_max() << std::endl;
+//  if (triplet[0] == 296278801267032064 && triplet[1] == 295724647406632960 && triplet[2] == 334014040332304384) exit(0);
+//  if (triplet[0] == 290675690011885568 && triplet[1] == 327276233077293056 && triplet[2] == 365020268235587584) exit(0);
 
   return new_particle;
 }

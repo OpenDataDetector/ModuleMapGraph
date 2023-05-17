@@ -138,13 +138,12 @@ module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_m
 
     // sort the hits so that hit belonging to the same module are next to each other in the vector
     if (abs (TThits.Eta ((HitRange.first)->second)) > 4) continue;
+
     if (std::sqrt(TTp.vx()*TTp.vx() + TTp.vy()*TTp.vy()) > 260) continue;
 
     //--------------------
     // Module Map creation
     //--------------------
-
-    std::cout << "hits size = " << size << std::endl;
 
     for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> hit = HitRange.first; hit != HitRange.second; hit++){
       int it1 = hit->second;
@@ -382,7 +381,7 @@ bool module_map_triplet<T,U>::add_triplet_occurence (const std::vector<uint64_t>
 
   std::cout << "Modules : (" << triplet[0] << ", " << triplet[1] << ", " << triplet[2] << ") \n";
   std::cout << (_ModMap.find (triplet) -> second).modules12().z0_min() << " / " << (_ModMap.find (triplet) -> second).modules12().z0_max() << std::endl;
-  std::cout << "PID = " << TTp.particle_ID() << std::endl;
+//  std::cout << "PID = " << TTp.particle_ID() << std::endl;
 //  if (abs ((_ModMap.find (triplet) -> second).modules12().z0_min() + 39.7335) < 1E-4) exit(0);
 //  if (triplet[0] == 296278801267032064 && triplet[1] == 295724647406632960 && triplet[2] == 334014040332304384) exit(0);
 //  if (triplet[0] == 8162774324609024 && triplet[1] == 7608620464209920 && triplet[2] == 8171570417631232) exit(0);

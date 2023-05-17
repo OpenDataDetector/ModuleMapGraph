@@ -137,12 +137,14 @@ module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_m
     // in that case, as the module map connect a module to another one, one of the hit is removed (the second)
 
     // sort the hits so that hit belonging to the same module are next to each other in the vector
-    if (TTp.eta() > 4) continue;
+    if (abs (TThits.Eta ((HitRange.first)->second)) > 4) continue;
     if (std::sqrt(TTp.vx()*TTp.vx() + TTp.vy()*TTp.vy()) > 260) continue;
 
     //--------------------
     // Module Map creation
     //--------------------
+
+    std::cout << "hits size = " << size << std::endl;
 
     for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> hit = HitRange.first; hit != HitRange.second; hit++){
       int it1 = hit->second;
@@ -370,6 +372,7 @@ bool module_map_triplet<T,U>::add_triplet_occurence (const std::vector<uint64_t>
 
     if (!size) _ModMap.insert (std::pair <std::vector<uint64_t>, module_triplet<T,U>> (triplet, module_triplet<T,U> (cuts12, cuts23, Diff_dzdr (TThits, triplet[0], triplet[1], triplet[2]), Diff_dydx (TThits, triplet[0], triplet[1], triplet[2]))));
     else (_ModMap.find (triplet) -> second).add_occurence (cuts12d, cuts23d, Diff_dzdr (TThits, triplet[0], triplet[1], triplet[2]), Diff_dydx (TThits, triplet[0], triplet[1], triplet[2]));
+
 //    particles_indices.push_back(_ModMap_particles.size()); // is not gonna work -> add vector apart
     // too slow - replace by a table of std::multimap <std::vector<uint64_t>, int> _module_particles;
     // no need to copy, delete and insert => faster
@@ -379,7 +382,10 @@ bool module_map_triplet<T,U>::add_triplet_occurence (const std::vector<uint64_t>
 
   std::cout << "Modules : (" << triplet[0] << ", " << triplet[1] << ", " << triplet[2] << ") \n";
   std::cout << (_ModMap.find (triplet) -> second).modules12().z0_min() << " / " << (_ModMap.find (triplet) -> second).modules12().z0_max() << std::endl;
+  std::cout << "PID = " << TTp.particle_ID() << std::endl;
+//  if (abs ((_ModMap.find (triplet) -> second).modules12().z0_min() + 39.7335) < 1E-4) exit(0);
 //  if (triplet[0] == 296278801267032064 && triplet[1] == 295724647406632960 && triplet[2] == 334014040332304384) exit(0);
+//  if (triplet[0] == 8162774324609024 && triplet[1] == 7608620464209920 && triplet[2] == 8171570417631232) exit(0);
 //  if (triplet[0] == 290675690011885568 && triplet[1] == 327276233077293056 && triplet[2] == 365020268235587584) exit(0);
 
   return new_particle;

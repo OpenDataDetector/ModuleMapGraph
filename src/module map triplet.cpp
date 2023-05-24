@@ -104,12 +104,11 @@ module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_m
     TTp.get (pID);
     uint64_t particleID = TTp.particle_ID();
 //    T pT = 0.001 * TTp.pT();
-
+        std::cout << "PID = " << TTp.particle_ID() << std::endl;
     //----------
     // cut on pt
     //----------
     if (0.001*TTp.pT() < min_pt) continue;
-
 
     //------------------------------------
     // cut on barcode (ignore secondaries)
@@ -137,7 +136,7 @@ module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_m
     // in that case, as the module map connect a module to another one, one of the hit is removed (the second)
 
     // sort the hits so that hit belonging to the same module are next to each other in the vector
-    if (abs (TThits.Eta ((HitRange.first)->second)) > 4) continue;
+    if (abs (TTp.eta ()) > 4) continue;
 
     if (std::sqrt(TTp.vx()*TTp.vx() + TTp.vy()*TTp.vy()) > 260) continue;
 

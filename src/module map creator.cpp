@@ -103,6 +103,7 @@ void module_map_creator<T,U>::build (std::string hits_filename, std::string part
     TTp.get(pID);
     uint64_t particleID = TTp.particle_ID();
 //    T pT = 0.001 * TTp.pT();
+        std::cout << "PID = " << TTp.particle_ID() << std::endl;
 
     //----------
     // cut on pt
@@ -118,7 +119,7 @@ void module_map_creator<T,U>::build (std::string hits_filename, std::string part
     // Do we want to follow electron ?
     //--------------------------------
     if (not_follow_electrons)
-      if (TTp.pdgID() == 11) continue;
+      if (abs(TTp.pdgID()) == 11) continue;
 
     //-------------------------------------------------
     // Preselection on number of hits (at least 2 hits)

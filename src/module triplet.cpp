@@ -33,6 +33,7 @@ module_triplet<T,U>::module_triplet (const geometric_cuts<T>& cuts12, const geom
   _MD23 = module_duet<double> (cuts23);
   _diff_dzdr_min = _diff_dzdr_max = diff_dzdr;
   _diff_dydx_min = _diff_dydx_max = diff_dydx;
+  occurence = 1;
 }
 
 
@@ -108,7 +109,7 @@ void module_triplet<T,U>::set_branch_address (TTree* treeModuleTriplets)
 
 //------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T, class U>
-bool module_triplet<T,U>::add_occurence (const geometric_cuts<U>& cuts12, const geometric_cuts<U>& cuts23, const U& diff_dydx, const U& diff_dzdr)
+bool module_triplet<T,U>::add_occurence (const geometric_cuts<U>& cuts12, const geometric_cuts<U>& cuts23, const U& diff_dzdr, const U& diff_dydx)
 //------------------------------------------------------------------------------------------------------------------------------------------------
 {
   if (isnan (diff_dydx)) {
@@ -139,6 +140,8 @@ bool module_triplet<T,U>::add_occurence (const geometric_cuts<U>& cuts12, const 
 
   _MD12.add_occurence (cuts12);
   _MD23.add_occurence (cuts23);
+
+  occurence++;
 
   return true;
 }

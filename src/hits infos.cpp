@@ -18,9 +18,6 @@ hits_infos<T>::hits_infos (TTree_hits<T>& TTh, TTree_particles<T>& TTp)
 //---------------------------------------------------------------------
 { assert (TTh.size() && TTp.size());
 
-  hits = &TTh;
-  particles = &TTp;
-
   // loop on particles (faster - no particles set to 0 like in hits)
   for (int pID=0; pID<TTp.size(); pID++){
     TTp.get(pID);
@@ -41,6 +38,9 @@ hits_infos<T>::hits_infos (TTree_hits<T>& TTh, TTree_particles<T>& TTp)
     for (std::_Rb_tree_iterator<std::pair<const uint64_t, std::pair<int, T>>> hit = moduleID_HitRange_map.begin(); hit != moduleID_HitRange_map.end();){
       std::_Rb_tree_iterator<std::pair<const uint64_t, std::pair<int, T>>> next_hit = hit;
       next_hit++;
+      TTh.get(hit->second.first);
+      TTh.get(next_hit->second.first);
+
       assert (next_hit != hit);
       if (hit->first == next_hit->first)
         if (hit->second.second > next_hit->second.second)

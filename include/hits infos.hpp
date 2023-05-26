@@ -53,8 +53,6 @@ template <class T> class hits_infos : TTree_hits<T>, TTree_particles<T>
 //    vector<T> _x_v, _y_v, _z_v;
     std::multimap<uint64_t, int> _particleID_TTreeHits_map;
 
-    TTree_hits<T>* hits;
-    TTree_particles<T>* particles;
     // particles properties for std root files compatibility only
 
   public:

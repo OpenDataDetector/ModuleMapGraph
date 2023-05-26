@@ -19,10 +19,10 @@
 //=====Public methods for module map triplet============================================
 
 
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T, class U>
-module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_map& po_vm, const std::string& hits_filename, const std::string& particles_filename)
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_map& po_vm, const std::string& events_path, const std::string& hits_filenames, const std::string& particles_filenames)
+//---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   std::string input_dir = po_vm["input-dir"].as<std::string> ();
 //  output_dir = po_vm["output-dir"].as<std::string> ();
@@ -67,10 +67,43 @@ module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_m
 
   start_main = start = clock();
 
-  std::string event_id = boost::regex_replace (hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
-  if (event_id != boost::regex_replace (particles_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1")))
-    throw std::invalid_argument ("hits and particules file are not part of the same event");
+  // open files containing events filenames
+  std::ifstream h_file (hits_filenames);
+  if (h_file.fail()) throw std::invalid_argument ("Cannot open file " + hits_filenames);
+  std::ifstream p_file (particles_filenames);
+  if (p_file.fail()) throw std::invalid_argument ("Cannot open file " + particles_filenames);
 
+  std::string hits_filename, particles_filename;
+  h_file >> hits_filename;
+  p_file >> particles_filename;
+
+int i=0;
+    std::cout << "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX i = " << i << std::endl;
+  for (; !h_file.eof() && !p_file.eof(); i++) {
+    if (i < 4) {
+    std::string event_id = boost::regex_replace (hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
+    if (event_id != boost::regex_replace (particles_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1")))
+      throw std::invalid_argument ("hits and particules file are not part of the same event");
+
+    std::cout << "event ID = " << event_id << std::endl;
+    add_event_triplets (events_path+hits_filename, events_path+particles_filename, min_pt);
+    std::cout << hits_filename << " / " << particles_filename << std::endl;
+    }
+    std::cout << "--------------------------------------- i = " << i << std::endl;
+    h_file >> hits_filename;
+    p_file >> particles_filename;
+  }
+
+  h_file.close();
+  p_file.close();
+}
+
+
+//-----------------------------------------------------------------------------------------------------------------------------------------
+template <class T, class U>
+void module_map_triplet<T,U>::add_event_triplets (const std::string& hits_filename, const std::string& particles_filename, const T& min_pt)
+//-----------------------------------------------------------------------------------------------------------------------------------------
+{
   // load event hits
   hits<T> hit_pts;  // define in class data ?
   TTree_hits<T> TThits;
@@ -189,6 +222,9 @@ module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_m
       T diff_dzdr = Diff_dzdr (TThits, it1, it2, it3);
       T diff_dydx = Diff_dydx (TThits, it1, it2, it3);
 
+//std::cout << "dzdr = " << diff_dzdr << std::endl;
+//      if (module1 == 453755254643621888 && module2 == 1446526293595127808 && module3 == 1160371795396657152) exit(0);
+
       if (isnan (diff_dzdr))
           std::cout << "Error: diff_dzdr Not A Number, you cannot add the link to the module map." << std::endl;
 
@@ -208,12 +244,6 @@ module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_m
     }
 
   }
-
-
-
-
-
-
 }
 
 

@@ -94,6 +94,7 @@ template <class T, class U> class module_map_triplet : public TObject
   private:
     // event nb / modules triplet nb (ex: 1,2,3) / module_triplet
     // std::multimap <std::pair<int, std::vector<uint64_t>, module_triplet<T,U>> _ModMap;
+    int temp_eventID; // delete this after debug
     TTree_particles<T> _ModMap_particles;
     std::vector<geometric_cuts<T>> _cuts12, _cuts23;
     std::vector<T> _diff_dzdr, _diff_dydx;

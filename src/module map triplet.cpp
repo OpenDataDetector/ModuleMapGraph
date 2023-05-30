@@ -80,7 +80,8 @@ module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_m
 int i=0;
     std::cout << "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX i = " << i << std::endl;
   for (; !h_file.eof() && !p_file.eof(); i++) {
-    if (i < 4) {
+    if (i < 5) {
+    temp_eventID = i+1;
     std::string event_id = boost::regex_replace (hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
     if (event_id != boost::regex_replace (particles_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1")))
       throw std::invalid_argument ("hits and particules file are not part of the same event");
@@ -221,6 +222,8 @@ void module_map_triplet<T,U>::add_event_triplets (const std::string& hits_filena
 
       T diff_dzdr = Diff_dzdr (TThits, it1, it2, it3);
       T diff_dydx = Diff_dydx (TThits, it1, it2, it3);
+
+  std::cout << "diff = " << diff_dzdr << std::endl;
 
 //std::cout << "dzdr = " << diff_dzdr << std::endl;
 //      if (module1 == 453755254643621888 && module2 == 1446526293595127808 && module3 == 1160371795396657152) exit(0);
@@ -384,13 +387,11 @@ bool module_map_triplet<T,U>::add_triplet_occurence (const std::vector<uint64_t>
     _diff_dzdr.push_back (diff_dzdr);
     _diff_dydx.push_back (diff_dydx);
 
+  }
   // CHANGE THIS SHIT !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   geometric_cuts<double> cuts12d (cuts12.z0(), cuts12.d_phi(), cuts12.phi_slope(), cuts12.d_eta());
   geometric_cuts<double> cuts23d (cuts23.z0(), cuts23.d_phi(), cuts23.phi_slope(), cuts23.d_eta());
   //--------------------------------------------------------------------------------------
-
-  std::cout << "diff = " << diff_dzdr << std::endl;
-
     if (!size) _ModMap.insert (std::pair <std::vector<uint64_t>, module_triplet<T,U>> (triplet, module_triplet<T,U> (cuts12, cuts23, diff_dzdr, diff_dydx)));
     else (_ModMap.find (triplet) -> second).add_occurence (cuts12d, cuts23d, diff_dzdr, diff_dydx);
 
@@ -399,11 +400,12 @@ bool module_map_triplet<T,U>::add_triplet_occurence (const std::vector<uint64_t>
     // no need to copy, delete and insert => faster
 //    _module_particles.erase (triplet);
 //    _module_particles.insert (std::pair <std::vector<uint64_t>, std::vector<int>> (triplet, particles_indices));
-  }
+//  }
 
   std::cout << "Modules : (" << triplet[0] << ", " << triplet[1] << ", " << triplet[2] << ") \n";
   std::cout << (_ModMap.find (triplet) -> second).modules12().z0_min() << " / " << (_ModMap.find (triplet) -> second).modules12().z0_max() << std::endl;
 //  std::cout << "PID = " << TTp.particle_ID() << std::endl;
+//if (triplet[0] == 414612640694796288 && triplet[1] == 455162629527175168 && triplet[2] == 1446728603734638592 && temp_eventID == 5) exit(0);
 //  if (abs ((_ModMap.find (triplet) -> second).modules12().z0_min() + 39.7335) < 1E-4) exit(0);
 //  if (triplet[0] == 296278801267032064 && triplet[1] == 295724647406632960 && triplet[2] == 334014040332304384) exit(0);
 //  if (triplet[0] == 8162774324609024 && triplet[1] == 7608620464209920 && triplet[2] == 8171570417631232) exit(0);

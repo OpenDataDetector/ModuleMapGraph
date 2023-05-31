@@ -77,7 +77,6 @@ include/geometric\ cuts.hpp
 include/module\ duet.hpp
 include/module\ triplet.hpp
 include/module\ map\ triplet.hpp
-include/module\ map\ creator.hpp
 include/common\ options.hpp
 src/TTree\ hits.cpp
 #src/array\ hits.cpp
@@ -96,7 +95,6 @@ src/geometric\ cuts.cpp
 src/module\ duet.cpp
 src/module\ triplet.cpp
 src/module\ map\ triplet.cpp
-src/module\ map\ creator.cpp
 src/common\ options.cpp
 headers/TTree\ hits
 #headers/array\ hits
@@ -113,7 +111,6 @@ headers/geometric\ cuts
 headers/module\ duet
 headers/module\ triplet
 headers/module\ map\ triplet
-headers/module\ map\ creator
 headers/common\ options
 )
 

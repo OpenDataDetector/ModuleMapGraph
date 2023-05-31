@@ -80,8 +80,6 @@ module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_m
 int i=0;
     std::cout << "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX i = " << i << std::endl;
   for (; !h_file.eof() && !p_file.eof(); i++) {
-    if (i < 5) {
-    temp_eventID = i+1;
     std::string event_id = boost::regex_replace (hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
     if (event_id != boost::regex_replace (particles_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1")))
       throw std::invalid_argument ("hits and particules file are not part of the same event");
@@ -89,7 +87,6 @@ int i=0;
     std::cout << "event ID = " << event_id << std::endl;
     add_event_triplets (events_path+hits_filename, events_path+particles_filename, min_pt);
     std::cout << hits_filename << " / " << particles_filename << std::endl;
-    }
     std::cout << "--------------------------------------- i = " << i << std::endl;
     h_file >> hits_filename;
     p_file >> particles_filename;
@@ -138,7 +135,7 @@ void module_map_triplet<T,U>::add_event_triplets (const std::string& hits_filena
     TTp.get (pID);
     uint64_t particleID = TTp.particle_ID();
 //    T pT = 0.001 * TTp.pT();
-        std::cout << "PID = " << TTp.particle_ID() << std::endl;
+//x        std::cout << "PID = " << TTp.particle_ID() << std::endl;
     //----------
     // cut on pt
     //----------
@@ -223,7 +220,7 @@ void module_map_triplet<T,U>::add_event_triplets (const std::string& hits_filena
       T diff_dzdr = Diff_dzdr (TThits, it1, it2, it3);
       T diff_dydx = Diff_dydx (TThits, it1, it2, it3);
 
-  std::cout << "diff = " << diff_dzdr << std::endl;
+//  std::cout << "diff = " << diff_dzdr << std::endl;
 
 //std::cout << "dzdr = " << diff_dzdr << std::endl;
 //      if (module1 == 453755254643621888 && module2 == 1446526293595127808 && module3 == 1160371795396657152) exit(0);
@@ -402,8 +399,8 @@ bool module_map_triplet<T,U>::add_triplet_occurence (const std::vector<uint64_t>
 //    _module_particles.insert (std::pair <std::vector<uint64_t>, std::vector<int>> (triplet, particles_indices));
 //  }
 
-  std::cout << "Modules : (" << triplet[0] << ", " << triplet[1] << ", " << triplet[2] << ") \n";
-  std::cout << (_ModMap.find (triplet) -> second).modules12().z0_min() << " / " << (_ModMap.find (triplet) -> second).modules12().z0_max() << std::endl;
+//x  std::cout << "Modules : (" << triplet[0] << ", " << triplet[1] << ", " << triplet[2] << ") \n";
+//x  std::cout << (_ModMap.find (triplet) -> second).modules12().z0_min() << " / " << (_ModMap.find (triplet) -> second).modules12().z0_max() << std::endl;
 //  std::cout << "PID = " << TTp.particle_ID() << std::endl;
 //if (triplet[0] == 414612640694796288 && triplet[1] == 455162629527175168 && triplet[2] == 1446728603734638592 && temp_eventID == 5) exit(0);
 //  if (abs ((_ModMap.find (triplet) -> second).modules12().z0_min() + 39.7335) < 1E-4) exit(0);

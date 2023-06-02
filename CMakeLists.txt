@@ -56,6 +56,7 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../simula+/)
 # defines how to build the executable from source files
 #add_executable (tracking.exe main.cpp ${SOURCE_FILES})
 add_executable (tracking.exe main.cpp)
+add_executable (converter.exe root\ converter.cpp)
 
 add_library(
 GraphCreator SHARED
@@ -122,6 +123,7 @@ target_compile_options (GraphCreator INTERFACE -O3)
 set_target_properties(STL++ PROPERTIES LINKER_LANGUAGE CXX)
 set_target_properties(MOL++ PROPERTIES LINKER_LANGUAGE CXX)
 target_link_libraries(tracking.exe GraphCreator STL++ MOL++ ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries(converter.exe GraphCreator STL++ MOL++ ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 
 # ==================
 # Module Map Library 

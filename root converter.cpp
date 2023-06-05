@@ -47,8 +47,9 @@
 #include <TTree particles>
 #endif
 
-
-#include "colors.hpp"
+#ifndef __colors
+#include <colors>
+#endif
 
 #define type float   // variables precision
 #define type2 double // diff_dydx diff_dzdr

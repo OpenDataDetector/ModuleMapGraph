@@ -17,6 +17,7 @@
 #ifndef __iostream
 #include <iostream>
 #endif
+#include <iomanip>
 
 #ifndef __TTree_h
 #include <TTree.h>

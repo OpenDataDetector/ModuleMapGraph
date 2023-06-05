@@ -45,11 +45,8 @@ template <class Tf>
 bool operator == (const module_duet<Tf>& mt1, const module_duet<Tf>& mt2)
 //-----------------------------------------------------------------------
 {
-  bool test = (mt1._z0_max == mt2._z0_max)  &&  (mt1._z0_min == mt2._z0_min)  &&  (mt1._dphi_max == mt2._dphi_max)  &&  (mt1._dphi_min == mt2._dphi_min)  &&
-          (mt1._phi_slope_max == mt2._phi_slope_max)  &&  (mt1._phi_slope_min == mt2._phi_slope_min)  &&  (mt1._deta_max == mt2._deta_max)  &&  (mt1._deta_min == mt2._deta_min);
-
-
-//  test *= (mt1.diff_dzdr_max == mt2.diff_dzdr_max)  &&  (mt1.diff_dzdr_min == mt2.diff_dzdr_min)  &&  (mt1.diff_dydx_max == mt2.diff_dydx_max)  &&  (mt1.diff_dydx_min == mt2.diff_dydx_min);
+  bool test = (mt1._z0_max == mt2._z0_max)  && (mt1._z0_min == mt2._z0_min)  &&  (mt1._dphi_max == mt2._dphi_max)  &&  (mt1._dphi_min == mt2._dphi_min)  &&
+              (mt1._phi_slope_max == mt2._phi_slope_max)  &&  (mt1._phi_slope_min == mt2._phi_slope_min)  &&  (mt1._deta_max == mt2._deta_max)  &&  (mt1._deta_min == mt2._deta_min);
 
   return test;
 }

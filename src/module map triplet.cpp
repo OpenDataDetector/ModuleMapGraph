@@ -85,10 +85,9 @@ int i=0;
       throw std::invalid_argument ("hits and particules file are not part of the same event");
 
     std::cout << "event ID = " << event_id << std::endl;
-    temp_eventID = i+1;;
+    temp_eventID = i+1;
     add_event_triplets (events_path+hits_filename, events_path+particles_filename, min_pt);
     std::cout << hits_filename << " / " << particles_filename << std::endl;
-    std::cout << "--------------------------------------- i = " << i << std::endl;
     h_file >> hits_filename;
     p_file >> particles_filename;
   }
@@ -243,7 +242,6 @@ void module_map_triplet<T,U>::add_event_triplets (const std::string& hits_filena
 //      module_triplet<T,U> MT = _ModMap.find(module)->second;
 //      _module_map_triplet (module, TThits, TTp);
     }
-
   }
 }
 
@@ -400,11 +398,9 @@ bool module_map_triplet<T,U>::add_triplet_occurence (const std::vector<uint64_t>
 //    _module_particles.insert (std::pair <std::vector<uint64_t>, std::vector<int>> (triplet, particles_indices));
 //  }
 
-    if (temp_eventID > 699) {
        std::cout << "Modules : (" << triplet[0] << ", " << triplet[1] << ", " << triplet[2] << ") \n";
-       std::cout << (_ModMap.find (triplet) -> second).modules12().z0_min() << " / " << (_ModMap.find (triplet) -> second).modules12().z0_max() << std::endl;
+       std::cout << (_ModMap.find (triplet) -> second).modules23().z0_min() << " / " << (_ModMap.find (triplet) -> second).modules23().z0_max() << std::endl;
 
-    }
 //  std::cout << "PID = " << TTp.particle_ID() << std::endl;
 //if (triplet[0] == 414612640694796288 && triplet[1] == 455162629527175168 && triplet[2] == 1446728603734638592 && temp_eventID == 5) exit(0);
 //  if (abs ((_ModMap.find (triplet) -> second).modules12().z0_min() + 39.7335) < 1E-4) exit(0);

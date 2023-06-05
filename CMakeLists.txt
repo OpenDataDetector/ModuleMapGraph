@@ -49,7 +49,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/headers/)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include/)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src/)
-include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../simula+/)
+#include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../simula+/)
 
 # removes leading or trailing whitespace
 #string (STRIP ${SOURCE_FILES} SOURCE_FILES)
@@ -60,6 +60,7 @@ add_executable (converter.exe root\ converter.cpp)
 
 add_library(
 GraphCreator SHARED
+include/colors.hpp
 include/TTree\ hits.hpp
 #include/array\ hits.hpp
 #include/event.hpp
@@ -97,6 +98,7 @@ src/module\ duet.cpp
 src/module\ triplet.cpp
 src/module\ map\ triplet.cpp
 src/common\ options.cpp
+headers/colors
 headers/TTree\ hits
 #headers/array\ hits
 headers/hit
@@ -115,15 +117,17 @@ headers/module\ map\ triplet
 headers/common\ options
 )
 
-add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../simula+ Simula+)
+# add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../simula+ Simula+)
 
 target_compile_features (GraphCreator INTERFACE cxx_std_17)
 target_compile_options (GraphCreator INTERFACE -O3)
 # target_compile_features (MOL++ INTERFACE cxx_std_17)
-set_target_properties(STL++ PROPERTIES LINKER_LANGUAGE CXX)
-set_target_properties(MOL++ PROPERTIES LINKER_LANGUAGE CXX)
-target_link_libraries(tracking.exe GraphCreator STL++ MOL++ ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
-target_link_libraries(converter.exe GraphCreator STL++ MOL++ ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+#set_target_properties(STL++ PROPERTIES LINKER_LANGUAGE CXX)
+#   set_target_properties(MOL++ PROPERTIES LINKER_LANGUAGE CXX)
+#target_link_libraries(tracking.exe GraphCreator STL++ MOL++ ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+#target_link_libraries(converter.exe GraphCreator STL++ MOL++ ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries(tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries(converter.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 
 # ==================
 # Module Map Library 

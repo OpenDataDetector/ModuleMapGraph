@@ -115,6 +115,7 @@ headers/module\ duet
 headers/module\ triplet
 headers/module\ map\ triplet
 headers/common\ options
+headers/parameters
 )
 
 # add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../simula+ Simula+)

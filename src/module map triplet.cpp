@@ -190,27 +190,6 @@ void module_map_triplet<T,U>::add_event_triplets (const std::string& hits_filena
       uint64_t module3 = TThits[it3].module_ID();
       const std::vector<uint64_t> module = {module1, module2, module3};
 
-      T R1 = TThits[it1].R();
-      T x1 = TThits.x();
-      T y1 = TThits.y();
-      T z1 = TThits.z();
-      T eta1 = TThits.Eta();
-      T phi1 = TThits.Phi();
-
-      T R2 = TThits[it2].R();
-      T x2 = TThits.x();
-      T y2 = TThits.y();
-      T z2 = TThits.z();
-      T eta2 = TThits.Eta();
-      T phi2 = TThits.Phi();
-
-      T R3 = TThits[it3].R();
-      T x3 = TThits.x();
-      T y3 = TThits.y();
-      T z3 = TThits.z();
-      T eta3 = TThits.Eta();
-      T phi3 = TThits.Phi();
-
       geometric_cuts<T> cuts12 (TThits, it1, it2);
       geometric_cuts<T> cuts23 (TThits, it2, it3);
 
@@ -360,14 +339,6 @@ bool module_map_triplet<T,U>::add_triplet_occurence (const std::vector<uint64_t>
     new_particle *= (it -> second != key);
 ////    _ModMap_particles.get (it->second);
 
-//  for (int i=0; i<particles_indices.size() && new_particle; i++) {
-//    _ModMap_particles.get (particles_indices[i]);
-////    new_particle *= !(TTp.eta() == _ModMap_particles.eta()
-////                  && TTp.pT()  == _ModMap_particles.pT()
-////                  && TTp.vx() == _ModMap_particles.vx()
-////                  && TTp.vy() == _ModMap_particles.vy()
-////                  && TTp.vz() == _ModMap_particles.vz()
-////                  && TTp.pdgID() == _ModMap_particles.pdgID());
   }
 
   if (new_particle) {
@@ -402,8 +373,17 @@ bool module_map_triplet<T,U>::add_triplet_occurence (const std::vector<uint64_t>
        std::cout << (_ModMap.find (triplet) -> second).modules23().z0_min() << " / " << (_ModMap.find (triplet) -> second).modules23().z0_max() << std::endl;
 
 //  std::cout << "PID = " << TTp.particle_ID() << std::endl;
+//x    if (abs (cuts12.d_phi() + 0.00243449) < 1E-8 || abs (cuts23.d_phi() + 0.00243449) < 1E-8) {
+//x      std::cout << "Module : (" << triplet[0] << ", " << triplet[1] << ", " << triplet[2] << ") \n";
+//x      exit(0);
+//x    }
 //if (triplet[0] == 414612640694796288 && triplet[1] == 455162629527175168 && triplet[2] == 1446728603734638592 && temp_eventID == 5) exit(0);
-//  if (abs ((_ModMap.find (triplet) -> second).modules12().z0_min() + 39.7335) < 1E-4) exit(0);
+//  if (triplet[0] == 114463558497992704 && triplet[1] == 151644643702865920 && triplet[2] == 1341914359282008064) {
+//x  if (triplet[0] == 293367294476681216 && triplet[1] == 158329674399744 && triplet[2] == 167125767421952) {
+//x    std::cout << cuts12.d_phi() << " / " << cuts23.d_phi() << std::endl;
+//x    exit(0);
+//x  }
+    if (abs ((_ModMap.find (triplet) -> second).modules12().z0_min() + 39.7335) < 1E-4) exit(0);
 //  if (triplet[0] == 296278801267032064 && triplet[1] == 295724647406632960 && triplet[2] == 334014040332304384) exit(0);
 //  if (triplet[0] == 8162774324609024 && triplet[1] == 7608620464209920 && triplet[2] == 8171570417631232) exit(0);
 //  if (triplet[0] == 290675690011885568 && triplet[1] == 327276233077293056 && triplet[2] == 365020268235587584) exit(0);

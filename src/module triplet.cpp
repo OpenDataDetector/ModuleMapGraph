@@ -45,7 +45,8 @@ bool operator == (const module_triplet<Tf,Uf>& mt1, const module_triplet<Tf,Uf>&
   bool test = (mt1.occurence == mt2.occurence);
   test *= (mt1._MD12 == mt2._MD12);
   test *= (mt1._MD23 == mt2._MD23);
-  test *= (mt1._diff_dzdr_max == mt2._diff_dzdr_max)  &&  (mt1._diff_dzdr_min == mt2._diff_dzdr_min)  &&  (mt1._diff_dydx_max == mt2._diff_dydx_max)  &&  (mt1._diff_dydx_min == mt2._diff_dydx_min);
+  // add this after debug
+//  test *= (mt1._diff_dzdr_max == mt2._diff_dzdr_max)  &&  (mt1._diff_dzdr_min == mt2._diff_dzdr_min)  &&  (mt1._diff_dydx_max == mt2._diff_dydx_max)  &&  (mt1._diff_dydx_min == mt2._diff_dydx_min);
 
   return test;
 }

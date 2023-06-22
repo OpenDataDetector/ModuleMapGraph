@@ -413,16 +413,15 @@ void TTree_hits<T>::push_back (hit<T>& ht)
   (*_particle_ID1).push_back (ht.particle_ID1());
   (*_particle_ID2).push_back (ht.particle_ID2());
   (*_R).push_back (sqrt (ht.x() * ht.x() + ht.y() * ht.y()));
-    T r = sqrt (ht.x() * ht.x() + ht.y() * ht.y());
-    (*_R).push_back (r);
+  T r = sqrt (ht.x() * ht.x() + ht.y() * ht.y());
+  (*_R).push_back (r);
 
-    T r3 = std::sqrt (r * r + ht.z() * ht.z()); // use U for template
-    T theta = acos (ht.z() / r3);
-    T eta = -log (tan (theta * 0.5));
-    (*_eta).push_back (eta);
+  T r3 = std::sqrt (r * r + ht.z() * ht.z()); // use U for template
+  T theta = acos (ht.z() / r3);
+  T eta = -log (tan (theta * 0.5));
+  (*_eta).push_back (eta);
 
-    (*_phi).push_back (atan2 (ht.y(), ht.x()));
-
+  (*_phi).push_back (atan2 (ht.y(), ht.x()));
 
   _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.module_ID(), _size));
   _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.particle_id(), _size));

@@ -48,6 +48,12 @@ bool operator == (const module_duet<Tf>& mt1, const module_duet<Tf>& mt2)
   bool test = (mt1._z0_max == mt2._z0_max)  && (mt1._z0_min == mt2._z0_min)  &&  (mt1._dphi_max == mt2._dphi_max)  &&  (mt1._dphi_min == mt2._dphi_min)  &&
               (mt1._phi_slope_max == mt2._phi_slope_max)  &&  (mt1._phi_slope_min == mt2._phi_slope_min)  &&  (mt1._deta_max == mt2._deta_max)  &&  (mt1._deta_min == mt2._deta_min);
 
+//bool test = (mt1._z0_max == mt2._z0_max)  && (mt1._z0_min == mt2._z0_min)  &&  (mt1._dphi_max == mt2._dphi_max)  &&  (mt1._dphi_min == mt2._dphi_min);
+//if (!test){
+// std::cout << mt1._dphi_max << " / " << mt2._dphi_max << " | " << mt1._dphi_min << " / " << mt2._dphi_min << std::endl;
+// exit(0);
+//}
+
   return test;
 }
 
@@ -160,7 +166,7 @@ bool module_duet<T>::add_occurence (const geometric_cuts<T>& cuts)
   }
 
   if (_z0_max < cuts.z0()) _z0_max = cuts.z0();
-  if (_z0_min > cuts.z0()) _z0_min = cuts.z0(); 
+  if (_z0_min > cuts.z0()) _z0_min = cuts.z0();
 
   if (_dphi_max < cuts.d_phi()) _dphi_max = cuts.d_phi();
   if (_dphi_min > cuts.d_phi()) _dphi_min = cuts.d_phi();

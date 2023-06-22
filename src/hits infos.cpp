@@ -38,27 +38,27 @@ hits_infos<T>::hits_infos (TTree_hits<T>& TTh, TTree_particles<T>& TTp)
     for (std::_Rb_tree_iterator<std::pair<const uint64_t, std::pair<int, T>>> hit = moduleID_HitRange_map.begin(); hit != moduleID_HitRange_map.end();){
       std::_Rb_tree_iterator<std::pair<const uint64_t, std::pair<int, T>>> next_hit = hit;
       next_hit++;
-      TTh.get(hit->second.first);
-      TTh.get(next_hit->second.first);
 
-      assert (next_hit != hit);
-      if (hit->first == next_hit->first)
-        if (hit->second.second > next_hit->second.second)
-          moduleID_HitRange_map.erase (next_hit);
-        else{
-          moduleID_HitRange_map.erase (hit);
-          hit = next_hit;
-        }
-      else{
+      if (next_hit == moduleID_HitRange_map.end()) {
         norm_Hit_map.insert (std::pair<T, int> (hit->second.second, hit->second.first));
         hit++;
       }
-    }
+      else {
+        assert (next_hit != hit);
+        if (hit->first == next_hit->first)
+          if (hit->second.second > next_hit->second.second)
+            moduleID_HitRange_map.erase (next_hit);
+          else {
+            moduleID_HitRange_map.erase (hit);
+            hit = next_hit;
+          }
+        else {
+          norm_Hit_map.insert (std::pair<T, int> (hit->second.second, hit->second.first));
+          hit++;
+    } } }
 
-    for (std::pair<T, int> hit : norm_Hit_map){
+    for (std::pair<T, int> hit : norm_Hit_map)
       _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (particleID, hit.second));
-      TTh.get (hit.second);
-    }
   }
 
   _size = _particleID_TTreeHits_map.size();

@@ -116,20 +116,20 @@ int main (int argc, char* argv[]) <br/>
   std::ifstream h_file (log_hits_filenames); <br/>
   if (h_file.fail()) throw std::invalid_argument ("Cannot open file " + log_hits_filenames); <br/>
 <br/>
-  //----------------------------------------------------<br/>
-  // parallel computation on events OR loop on filenames<br/>
-  //----------------------------------------------------<br/>
+  //---------------------------------------------------- <br/>
+  // parallel computation on events OR loop on filenames <br/>
+  //---------------------------------------------------- <br/>
   std::string particles_filename, hits_filename; <br/>
   p_file >> particles_filename; <br/>
   h_file >> hits_filename; <br/>
 <br/>
-  // do this 2 lines by master thread
+  // do this 2 lines by master thread <br/>
   p_file.close(); <br/>
   h_file.close(); <br/>
-
-  //////////////////////
-  // build Module Map //
-  //////////////////////
+<br/>
+  ////////////////////// <br/>
+  // build Module Map // <br/>
+  ////////////////////// <br/>
 
   start = clock(); <br/>
   std::string root_particles_filenames = "root-events-particles.txt"; <br/>

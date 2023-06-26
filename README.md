@@ -22,22 +22,22 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef __time_h <br/>;
-#include <time.h> <br/>;
-#endif <br/>;
+#ifndef __time_h <br/>
+#include <time.h> <br/>
+#endif <br/>
 <br/>;
-#ifndef __iostream <br/>;
-#include <iostream> <br/>;
-#endif <br/>;
-
-#ifndef __string
-#include <string>
-#endif
-
-#ifndef __boost_program_options_hpp
-#include <boost/program_options.hpp>
-#endif
-
+#ifndef __iostream <br/>
+#include <iostream> <br/>
+#endif <br/>
+<br/>
+#ifndef __string <br/>
+#include <string> <br/>
+#endif <br/>
+<br/>
+#ifndef __boost_program_options_hpp <br/>
+#include <boost/program_options.hpp> <br/>
+#endif <br/>
+<br/>
 #ifndef __common_options
 #include <common options>
 #endif

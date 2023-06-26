@@ -22,13 +22,13 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef __time_h
-#include <time.h>
-#endif
-
-#ifndef __iostream
-#include <iostream>
-#endif
+#ifndef __time_h <br/>;
+#include <time.h> <br/>;
+#endif <br/>;
+<br/>;
+#ifndef __iostream <br/>;
+#include <iostream> <br/>;
+#endif <br/>;
 
 #ifndef __string
 #include <string>

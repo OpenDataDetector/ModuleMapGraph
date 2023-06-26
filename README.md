@@ -19,7 +19,8 @@
  * copyright © 2022,2023 ROUGIER Charline
  * copyright © 2022,2023 COLLARD Christophe
  * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT) <br/>
+ * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ <br/>
  ***************************************************************/
 
 #ifndef __time_h <br/>

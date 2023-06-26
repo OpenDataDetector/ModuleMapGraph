@@ -25,7 +25,7 @@
 #ifndef __time_h <br/>
 #include <time.h> <br/>
 #endif <br/>
-<br/>;
+<br/>
 #ifndef __iostream <br/>
 #include <iostream> <br/>
 #endif <br/>
@@ -38,47 +38,47 @@
 #include <boost/program_options.hpp> <br/>
 #endif <br/>
 <br/>
-#ifndef __common_options
-#include <common options>
-#endif
-
-#ifndef __graph_creator
-#include <graph creator>
-#endif
-
-#ifndef __hits
-#include <hits>
-#endif
-
-#ifndef __TTree_hits
-#include <TTree hits>
-#endif
-
-#ifndef __particles
-#include <particles>
-#endif
-
-#ifndef __TTree_particles
-#include <TTree particles>
-#endif
-
-#ifndef __colors
-#include <colors>
-#endif
-
-#ifndef __parameters
-#include <parameters>
-#endif
-
-//-------------------------------
-int main (int argc, char* argv[])
-//-------------------------------
-{
-  clock_t start, end;
-  clock_t start_main, end_main;
-
-  start_main = start = clock();
-
+#ifndef __common_options <br/>
+#include <common options> <br/>
+#endif <br/>
+<br/>
+#ifndef __graph_creator <br/>
+#include <graph creator> <br/>
+#endif <br/>
+<br/>
+#ifndef __hits <br/>
+#include <hits> <br/>
+#endif <br/>
+<br/>
+#ifndef __TTree_hits <br/>
+#include <TTree hits> <br/>
+#endif <br/>
+<br/>
+#ifndef __particles <br/>
+#include <particles> <br/>
+#endif <br/>
+<br/>
+#ifndef __TTree_particles <br/>
+#include <TTree particles> <br/>
+#endif <br/>
+<br/>
+#ifndef __colors <br/>
+#include <colors> <br/>
+#endif <br/>
+<br/>
+#ifndef __parameters <br/>
+#include <parameters> <br/>
+#endif <br/>
+<br/>
+//------------------------------- <br/>
+int main (int argc, char* argv[]) <br/>
+//------------------------------- <br/>
+{ <br/>
+  clock_t start, end; <br/>
+  clock_t start_main, end_main; <br/>
+<br/>
+  start_main = start = clock(); <br/>
+<br/>
   boost::program_options::options_description desc;
 
   common_options my_common_options (desc);

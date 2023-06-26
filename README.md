@@ -170,7 +170,7 @@ int main (int argc, char* argv[]) <br/>
  * copyright © 2022,2023 ROUGIER Charline
  * copyright © 2022,2023 COLLARD Christophe
  * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT) <br/>
  <br/>
  ***************************************************************/
 <br/>
@@ -242,47 +242,47 @@ int main (int argc, char* argv[]) <br/>
   //  Options::addGraphCreationOptions (desc); <br/>
   my_common_options.add_output_options (desc, output_format::Root); <br/>
   my_common_options.add_graph_options<type> (desc); <br/>
-
-//  my_common_options.read_sequencer_config (vm)
-
+<br/>
+//  my_common_options.read_sequencer_config (vm) <br/>
+<br/>
 // detector.addOptions(desc); <br/>
-
+<br/>
   boost::program_options::variables_map vm = my_common_options.parse (desc, argc, argv); <br/>
   if (vm.empty()) return EXIT_FAILURE; <br/>
-
+<br/>
   std::string events_path = vm["input-dir"].as<std::string>() + "/"; <br/>
-
-  // log all particles events filenames
+<br/>
+  // log all particles events filenames <br/>
   std::string log_particles_filenames = "events-particles.txt"; <br/>
   std::string cmd_particles = "ls " + events_path + "|grep event |grep particles.csv > " + log_particles_filenames; <br/>
   system (cmd_particles.c_str()); <br/>
-  // open log file
+  // open log file <br/>
   std::ifstream p_file (log_particles_filenames); <br/>
   if (p_file.fail()) throw std::invalid_argument ("Cannot open file " + log_particles_filenames); <br/>
-
-  // log all hits events filenames
+<br/>
+  // log all hits events filenames <br/>
   std::string log_hits_filenames = "events-hits.txt"; <br/>
   std::string cmd_hits = "ls " + events_path + "|grep event |grep hits.csv > " + log_hits_filenames; <br/>
   system (cmd_hits.c_str()); <br/>
-  // open log file  
+  // open log file  <br/>
   std::ifstream h_file (log_hits_filenames); <br/>
   if (h_file.fail()) throw std::invalid_argument ("Cannot open file " + log_hits_filenames); <br/>
-
-  //----------------------------------------------------
-  // parallel computation on events OR loop on filenames
-  //----------------------------------------------------
+<br/>
+  //---------------------------------------------------- <br/>
+  // parallel computation on events OR loop on filenames <br/>
+  //---------------------------------------------------- <br/>
   std::string particles_filename, hits_filename; <br/>
   p_file >> particles_filename; <br/>
   h_file >> hits_filename; <br/>
-
-  // do this 2 lines by master thread
+<br/>
+  // do this 2 lines by master thread <br/>
   p_file.close(); <br/>
   h_file.close(); <br/>
-
-  /////////////////
-  // build graph //
-  /////////////////
-
+<br/>
+  ///////////////// <br/>
+  // build graph // <br/>
+  ///////////////// <br/>
+<br/>
   start = clock(); <br/>
   graph_creator<type,type2> my_graph (vm); <br/>
 ////  my_graph.build ("events/event000000421-hits.root", "events/event000000421-particles.root"); <br/>
@@ -294,12 +294,12 @@ int main (int argc, char* argv[]) <br/>
   min = time / 60; <br/>
   sec = time - 60 * min; <br/>
   std::cout << green << "graph build cpu time : " << min << "'" << sec << "\"" << reset; <br/>
-
+<br/>
   //hits_filename = "event000000421-hits.csv"; <br/>
   //particles_filename = "event000000421-particles.csv"; <br/>
   hits_filename = "event000000018-hits.csv"; <br/>
   particles_filename = "event000000018-particles.csv"; <br/>
-
+<br/>
   return argc; <br/>
 }; <br/>
 

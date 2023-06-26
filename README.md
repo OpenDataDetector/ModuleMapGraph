@@ -131,7 +131,7 @@ int main (int argc, char* argv[]) <br/>
   ////////////////////// <br/>
   // build Module Map // <br/>
   ////////////////////// <br/>
-
+<br/>
   start = clock(); <br/>
   std::string root_particles_filenames = "root-events-particles.txt"; <br/>
   std::string cmd_root_particles = "ls " + events_path + "|grep event |grep particles.root > " + root_particles_filenames; <br/>
@@ -154,11 +154,11 @@ int main (int argc, char* argv[]) <br/>
   int min = time / 60; <br/>
   int sec = time - 60 * min; <br/>
   std::cout << green << "module map build cpu time : " << min << "'" << sec << "\"" << reset; <br/>
-
+<br/>
   return argc; <br/>
 }; <br/>
-
-
+<br/>
+<br/>
 
 #----------------------------------------------------
 #example of main.cpp file to run graph reconstruction
@@ -171,69 +171,70 @@ int main (int argc, char* argv[]) <br/>
  * copyright © 2022,2023 COLLARD Christophe
  * copyright © 2022,2023 Centre National de la Recherche Scientifique
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ <br/>
  ***************************************************************/
-
-#ifndef __time_h
-#include <time.h>
-#endif
-
-#ifndef __iostream
-#include <iostream>
-#endif
-
-#ifndef __string
-#include <string>
-#endif
-
-#ifndef __boost_program_options_hpp
-#include <boost/program_options.hpp>
-#endif
-
-#ifndef __common_options
-#include <common options>
-#endif
-
-#ifndef __graph_creator
-#include <graph creator>
-#endif
-
-#ifndef __hits
-#include <hits>
-#endif
-
-#ifndef __TTree_hits
-#include <TTree hits>
-#endif
-
-#ifndef __particles
-#include <particles>
-#endif
-
-#ifndef __TTree_particles
-#include <TTree particles>
-#endif
-
-#ifndef __colors
-#include <colors>
-#endif
-
-#ifndef __parameters
-#include <parameters>
-#endif
-
-//-------------------------------
-int main (int argc, char* argv[])
-//-------------------------------
-{
+<br/>
+#ifndef __time_h <br/>
+#include <time.h> <br/>
+#endif <br/>
+<br/>
+#ifndef __iostream <br/>
+#include <iostream> <br/>
+#endif <br/>
+<br/>
+#ifndef __string <br/>
+#include <string> <br/>
+#endif <br/>
+<br/>
+#ifndef __boost_program_options_hpp <br/>
+#include <boost/program_options.hpp> <br/>
+#endif <br/>
+<br/>
+#ifndef __common_options <br/>
+#include <common options> <br/>
+#endif <br/>
+<br/>
+#ifndef __graph_creator <br/>
+#include <graph creator> <br/>
+#endif <br/>
+<br/>
+#ifndef __hits <br/>
+#include <hits> <br/>
+#endif <br/>
+<br/>
+#ifndef __TTree_hits <br/>
+#include <TTree hits> <br/>
+#endif <br/>
+<br/>
+#ifndef __particles <br/>
+#include <particles> <br/>
+#endif <br/>
+<br/>
+#ifndef __TTree_particles <br/>
+#include <TTree particles> <br/>
+#endif <br/>
+<br/>
+#ifndef __colors <br/>
+#include <colors> <br/>
+#endif <br/>
+<br/>
+#ifndef __parameters <br/>
+#include <parameters> <br/>
+#endif <br/>
+<br/>
+//------------------------------- <br/>
+int main (int argc, char* argv[]) <br/>
+//------------------------------- <br/>
+{<br/>
   clock_t start, end; <br/>
   clock_t start_main, end_main; <br/>
-
+<br/>
   start_main = start = clock(); <br/>
-
+<br/>
   boost::program_options::options_description desc; <br/>
-
+<br/>
   common_options my_common_options (desc); <br/>
-
+<br/>
   my_common_options.add_sequencer_options (desc); <br/>
   // Options::addGeometryOptions (desc); <br/>
   //Options::addMaterialOptions (desc); <br/>

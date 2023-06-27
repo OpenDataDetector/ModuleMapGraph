@@ -11,21 +11,9 @@
 #error Must use C++ for the type geometric cuts
 #endif
 
-#ifndef __geometric_cuts_hpp
-#define __geometric_cuts_hpp
-
-
-#ifndef __iostream
 #include <iostream>
-#endif
-
-#ifndef __TTree_hits
 #include <TTree hits>
-#endif
-
-#ifndef __edge
 #include <edge>
-#endif
 
 
 //=====================================
@@ -51,5 +39,3 @@ template <class T> class geometric_cuts
 
   bool check_cut_values ();
 };
-
-#endif

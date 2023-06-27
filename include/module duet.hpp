@@ -11,25 +11,11 @@
 #error Must use C++ for the type module duet
 #endif
 
-#ifndef __module_duet_hpp
-#define __module_duet_hpp
-
-#ifndef __iostream
 #include <iostream>
-#endif
 #include <iomanip>
-
-#ifndef __TTree_h
 #include <TTree.h>
-#endif
-
-#ifndef __particles_hpp
 #include <particles> // "particles.hpp"
-#endif
-
-#ifndef __geometric_cuts
 #include <geometric cuts>
-#endif
 
 //==================================
 template <class T> class module_duet
@@ -73,6 +59,3 @@ template <class T> class module_duet
 
     bool add_occurence (const geometric_cuts<T>&);
 };
-
-
-#endif

@@ -8,15 +8,10 @@
  ***************************************************************/
 
 #ifndef __cplusplus
-#error Must use C++ for the type vector
+#error Must use C++ for the type vectex true
 #endif
 
-#ifndef __vertex_true_hpp
-#define __vertex_true_hpp
-
-#ifndef __vectex
 #include <vertex>
-#endif
 
 template <class T> class graph_true;
 
@@ -35,5 +30,3 @@ template <class T> class vertex_true : public vertex<T>
     T& pt_particle () {return _pt_particle;}
     T& eta () {return _eta;}
 };
-
-#endif

@@ -7,9 +7,6 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef TRACKING_SRC__HITS_INFOS_CPP_
-#define TRACKING_SRC__HITS_INFOS_CPP_
-
 #include "hits infos.hpp"
 
 //---------------------------------------------------------------------
@@ -63,6 +60,3 @@ hits_infos<T>::hits_infos (TTree_hits<T>& TTh, TTree_particles<T>& TTp)
 
   _size = _particleID_TTreeHits_map.size();
 }
-
-
-#endif

@@ -36,41 +36,15 @@
 #error Must use C++ for the type hits
 #endif
 
-#ifndef __iostream
 #include <iostream>
-#endif
-
-#ifndef __fstream
 #include <fstream>
-#endif
-
-#ifndef __assert_h
 #include <assert.h>
-#endif
-
-#ifndef __vector
 #include <vector>
-#endif
-
-#ifndef __TFile_h
 #include <TFile.h>
-#endif
-
-#ifndef __TTree_h
 #include <TTree.h>
-#endif
-
-#ifndef __boost_type_index_hpp
 #include <boost/type_index.hpp>
-#endif
-
-#ifndef __hit
 #include <hit>
-#endif
-
-#ifndef __TTree_hits
 #include <TTree hits>
-#endif
 
 
 //===========================

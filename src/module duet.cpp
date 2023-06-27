@@ -7,9 +7,6 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef TRACKING_MODULE_DUET_CPP_
-#define TRACKING_MODULE_DUET_CPP_
-
 #include "module duet.hpp"
 
 //----------------------------
@@ -179,6 +176,3 @@ bool module_duet<T>::add_occurence (const geometric_cuts<T>& cuts)
 
   return true;
 }
-
-
-#endif

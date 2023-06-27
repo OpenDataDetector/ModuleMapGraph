@@ -7,9 +7,6 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef TRACKING_SRC_HIT_CPP_
-#define TRACKING_SRC_HIT_CPP_
-
 #include "hit.hpp"
 
 //---------------------------------------------------------------------------
@@ -163,5 +160,3 @@ bool hit<T>::read_csv (const std::map<std::string,int>& index, std::ifstream& fi
 
   return false; // not the eof
 }
-
-#endif

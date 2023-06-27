@@ -7,17 +7,12 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef __common_options_hpp
 #include "common options.hpp"
-#endif
 
-//#include "/sps/l2it/collard/ACTS/Core/include/Acts/Utilities/Helpers.hpp"
-// #include "/sps/l2it/collard/Acts/Examples/Utilities/Options.hpp"
-
-//=====Private methods for options===========================================
+//=====Private methods for common options===========================================
 
 
-//=====Public methods for options============================================
+//=====Public methods for common options============================================
 
 
 //-------------------------------------------------------------------------------

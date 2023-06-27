@@ -33,44 +33,17 @@
 */
 
 #ifndef __cplusplus
-#error Must use C++ for the type pareticles
+#error Must use C++ for the type particles
 #endif
 
-#ifndef __particles_hpp
-#define __particles_hpp
-
-
-#ifndef __iostream
 #include <iostream>
-#endif
-
-#ifndef __fstream
 #include <fstream>
-#endif
-
-#ifndef __assert_h
 #include <assert.h>
-#endif
-
-#ifndef __vector
 #include <vector>
-#endif
-
-#ifndef __TFile_h
 #include <TFile.h>
-#endif
-
-#ifndef __TTree_h
 #include <TTree.h>
-#endif
-
-#ifndef __boost_type_index_hpp
 #include <boost/type_index.hpp>
-#endif
-
-#ifndef __particle
 #include <particle>
-#endif
 
 //================================
 template <class T> class particles
@@ -149,5 +122,3 @@ template <class T> class particles
 //    cut_deta{},
 //    cut_diff_dzdr{}, cut_diff_dxdy{} {}
 };
-
-#endif

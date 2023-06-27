@@ -7,9 +7,6 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef edge_true_cpp
-#define edge_true_cpp
-
 #include "edge true.hpp"
 
 //-----------------------------------------------------------------------------------------------------------------
@@ -36,6 +33,3 @@ edge_true<T>& edge_true<T>::operator = (const edge_true<T>& e)
 
   return (*this);
 }
-
-
-#endif

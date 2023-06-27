@@ -7,9 +7,6 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef TRACKING_SRC_TTREE_HITS_CPP_
-#define TRACKING_SRC_TTREE_HITS_CPP_
-
 #include "TTree hits.hpp"
 
 
@@ -486,6 +483,3 @@ void TTree_hits<T>::read (const std::string& filename)
 
   //create_sorted_map ();
 }
-
-
-#endif

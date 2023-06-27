@@ -7,13 +7,7 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef TRACKING_SRC_HITS_CPP_
-#define TRACKING_SRC_HITS_CPP_
-
-#ifndef __hits_hpp
 #include "hits.hpp"
-#endif
-
 
 //----------------
 template <class T>
@@ -366,6 +360,3 @@ int define_region (const hit<Tf>& source, const hit<Tf>& target)
       else {return 0;}
      return 0;
 }
-
-
-#endif

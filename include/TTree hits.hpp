@@ -7,47 +7,20 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef TRACKING_INCLUDE_TTREE_HITS_HPP_
-#define TRACKING_INCLUDE_TTREE_HITS_HPP_
-
 #ifndef __cplusplus
 #error Must use C++ for the type TTree hits
 #endif
 
-#ifndef __iostream
 #include <iostream>
-#endif
-
-#ifndef __fstream
 #include <fstream>
-#endif
-
-#ifndef __assert_h
 #include <assert.h>
-#endif
-
 #include <utility>
 #include <set>
-
-#ifndef __vector
 #include <vector>
-#endif
-
-#ifndef __TFile_h
 #include <TFile.h>
-#endif
-
-#ifndef __TTree_h
 #include <TTree.h>
-#endif
-
-#ifndef __boost_type_index_hpp
 #include <boost/type_index.hpp>
-#endif
-
-#ifndef __hit
 #include <hit>
-#endif
 
 /*
 //---------------------------------------------------------------------
@@ -156,5 +129,3 @@ template <class T> class TTree_hits
     void save (const std::string&);
     void read (const std::string&);
 };
-
-#endif

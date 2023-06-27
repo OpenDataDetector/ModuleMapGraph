@@ -1,1 +1,5 @@
+#ifndef TRACKING_GRAPH_TRUE
+#define TRACKING_GRAPH_TRUE
 #include "graph true.cpp"
+#endif
+

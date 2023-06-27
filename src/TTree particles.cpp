@@ -7,12 +7,7 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef __TTree_particles_cpp
-#define __TTree_particles_cpp
-
-#ifndef __TTree_particles_hpp
 #include "TTree particles.hpp"
-#endif
 
 
 //-----------------------------------------
@@ -375,6 +370,3 @@ void TTree_particles<T>::read (const std::string& filename)
   for (int i=0; i<_size; i++)
     _particleID_TTreeParticles_map.insert (std::pair<uint64_t, int> ((*_particle_ID)[i], i));
 }
-
-
-#endif

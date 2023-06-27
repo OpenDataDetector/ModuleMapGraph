@@ -37,29 +37,11 @@
 #error Must use C++ for the type particle
 #endif
 
-#ifndef __particle_hpp
-#define __particle_hpp
-
-
-#ifndef __iostream
 #include <iostream>
-#endif
-
-#ifndef __fstream
 #include <fstream>
-#endif
-
-#ifndef __assert_h
 #include <assert.h>
-#endif
-
-#ifndef __vector
 #include <vector>
-#endif
-
-#ifndef __TTree_h
 #include <TTree.h>
-#endif
 
 //===============================
 template <class T> class particle
@@ -112,5 +94,3 @@ template <class T> class particle
     void save_csv (std::ofstream&);
     bool read_csv (const std::map<std::string,int>&, std::ifstream&);
 };
-
-#endif

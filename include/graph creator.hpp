@@ -11,61 +11,19 @@
 #error Must use C++ for the type graph creator
 #endif
 
-#ifndef __graph_creator_hpp
-#define __graph_creator_hpp
-
-
-#ifndef __string
 #include <string>
-#endif
-
-#ifndef __iostream
 #include <iostream>
-#endif
-
-#ifndef __filesystem
 #include <filesystem>
-#endif
-
-#ifndef __boost_program_options_hpp
 #include <boost/program_options.hpp>
-#endif
-
-#ifndef __boost_refex_hpp
 #include <boost/regex.hpp>
-#endif
-
-#ifndef __boost_graph_adjacency_list_hpp
 #include <boost/graph/adjacency_list.hpp>
-#endif
-
-#ifndef __module_map_triplet
 #include <module map triplet>
-#endif
-
-#ifndef __hits
 #include <hits>
-#endif
-
-#ifndef __TTree_hits
 #include <TTree hits>
-#endif
-
-#ifndef __TTree_particles
 #include <TTree particles>
-#endif
-
-#ifndef __hits_infos
 #include <hits infos>
-#endif
-
-#ifndef __graph
 #include <graph>
-#endif
-
-#ifndef __graph_true
 #include <graph true>
-#endif
 
 //#include "Acts/Utilities/Logger.hpp"
 // #include "ModuleMapCreatorWriter.hpp"
@@ -116,6 +74,3 @@ template <class T, class U> class graph_creator
 
     void build (std::string, std::string);
 };
-
-
-#endif

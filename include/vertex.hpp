@@ -11,12 +11,7 @@
 #error Must use C++ for the type vertex
 #endif
 
-#ifndef __vertex_hpp
-#define __vertex_hpp
-
-#ifndef __string
 #include <string>
-#endif
 
 template <class T> class graph;
 
@@ -41,5 +36,3 @@ template <class T> class vertex
     T& z () {return _z;}
     int& hit_id () {return _hit_id;}
 };
-
-#endif

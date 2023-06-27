@@ -7,9 +7,6 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef TRACKING_INCLUDE_EDGE_CPP_
-#define TRACKING_INCLUDE_EDGE_CPP_
-
 #include "edge.hpp"
 
 //--------------------------------------------------------------------
@@ -36,5 +33,3 @@ edge<T>& edge<T>::operator = (const edge<T>& e)
 
   return (*this);
 }
-
-#endif

@@ -7,48 +7,19 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef TRACKING_INCLUDE_TTREE_PARTICLES_HPP_
-#define TRACKING_INCLUDE_TTREE_PARTICLES_HPP_
-
 #ifndef __cplusplus
 #error Must use C++ for the type TTree particles
 #endif
 
-#ifndef __iostream
 #include <iostream>
-#endif
-
-#ifndef __fstream
 #include <fstream>
-#endif
-
-#ifndef __assert_h
 #include <assert.h>
-#endif
-
-#ifndef __vector
 #include <vector>
-#endif
-
-#ifndef __TFile_h
 #include <TFile.h>
-#endif
-
-#ifndef __TTree_h
 #include <TTree.h>
-#endif
-
-#ifndef __boost_type_index_hpp
 #include <boost/type_index.hpp>
-#endif
-
-#ifndef __particle
 #include <particle>
-#endif
-
-#ifndef __particles
 #include <particles>
-#endif
 
 //======================================
 template <class T> class TTree_particles
@@ -115,6 +86,3 @@ template <class T> class TTree_particles
     void save (const std::string&);
     void read (const std::string&);
 };
-
-
-#endif

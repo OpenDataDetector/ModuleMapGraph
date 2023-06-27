@@ -1,1 +1,5 @@
+#ifndef TRACKING_GRAPH_CREATOR
+#define TRACKING_GRAPH_CREATOR
 #include "graph creator.cpp"
+#endif
+

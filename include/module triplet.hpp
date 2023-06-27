@@ -11,24 +11,10 @@
 #error Must use C++ for the type module triplet
 #endif
 
-#ifndef __module_triplet_hpp
-#define __module_triplet_hpp
-
-#ifndef __iostream
 #include <iostream>
-#endif
-
-#ifndef __TTree_h
 #include <TTree.h>
-#endif
-
-#ifndef __geometric_cuts
 #include <geometric cuts>
-#endif
-
-#ifndef __module_duet
 #include <module duet>
-#endif
 
 //==============================================
 template <class T, class U> class module_triplet
@@ -70,6 +56,3 @@ template <class T, class U> class module_triplet
     bool add_occurence (const geometric_cuts<U>&, const geometric_cuts<U>&, const U&, const U&);
 //    inline double
 };
-
-
-#endif

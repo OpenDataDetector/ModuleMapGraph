@@ -7,9 +7,6 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef TRACKING_MODULE_MAP_TRIPLET_CPP_
-#define TRACKING_MODULE_MAP_TRIPLET_CPP_
-
 #include "module map triplet.hpp"
 
 
@@ -486,5 +483,3 @@ void module_map_triplet<T,U>::read_TTree (std::string MM_input)
   std::cout << "Module Map loaded in memory" << std::endl;
   std::cout << "cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
 }
-
-#endif

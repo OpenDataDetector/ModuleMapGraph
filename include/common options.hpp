@@ -7,36 +7,18 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef __common_options_hpp
-#define __common_options_hpp
+#ifndef __cplusplus
+#error Must use C++ for the type common options
+#endif
 
-#ifndef __string
 #include <string>
-#endif
-
-#ifndef __iostream
 #include <iostream>
-#endif
-
-#ifndef __fstream
 #include <fstream>
-#endif
-
-#ifndef __exception
 #include <exception>
-#endif
-
-#ifndef __regex
 #include <regex>
-#endif
-
-#ifndef __system_error
 #include <system_error>
-#endif
-
-#ifndef __boost_program_options_hpp
 #include <boost/program_options.hpp>
-#endif
+
 
 enum class output_format : uint8_t {
   DirectoryOnly = 0,
@@ -87,6 +69,3 @@ class common_options
     /// Read the sequencer config.
 //    ActsExamples::Sequencer::Config read_sequencer_config (const boost::program_options::variables_map&);
 };
-
-
-#endif

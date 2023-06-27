@@ -7,23 +7,14 @@
  * copyright © 2022 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef TRACKING_INCLUDE_EDGE_TRUE_HPP_
-#define TRACKING_INCLUDE_EDGE_TRUE_HPP_
-
 #ifndef __cplusplus
 #error Must use C++ for the type edge true
 #endif
 
-#ifndef __assert_h
 #include <assert.h>
-#endif
-
 #include <iostream>
 #include <iomanip>
-
-#ifndef __TMath_h
 #include <TMath.h>
-#endif
 
 template <class T> class graph_true;
 
@@ -51,5 +42,3 @@ template <class T> class edge_true
     inline int& mask_edge () {return _mask_edge;}
     inline int& region () {return _region;}
 };
-
-#endif

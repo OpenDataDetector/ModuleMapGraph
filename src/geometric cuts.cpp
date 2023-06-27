@@ -7,9 +7,6 @@
  * copyright © 2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef TRACKING_GEOMETRIC_CUTS_CPP_
-#define TRACKING_GEOMETRIC_CUTS_CPP_
-
 #include "geometric cuts.hpp"
 
 
@@ -121,6 +118,3 @@ bool geometric_cuts<T>::check_cut_values ()
 
   return true;
 }
-
-
-#endif

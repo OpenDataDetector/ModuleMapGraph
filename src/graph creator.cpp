@@ -7,9 +7,7 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef __graph_creator_hpp
 #include "graph creator.hpp"
-#endif
 
 //------------------------------------------------------------------------------
 template <class T, class U>

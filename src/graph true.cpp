@@ -7,9 +7,6 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef TRACKING_GRAPH_TRUE_CPP_
-#define TRACKING_GRAPH_TRUE_CPP_
-
 #include "graph true.hpp"
 
 //----------------------------------------------------
@@ -192,6 +189,3 @@ void graph_true<T>::save (const std::string& event_id, const std::string& output
     boost::write_graphml (outGraph_TRUE, G, dp, true);
     outGraph_TRUE.close();
 }
-
-
-#endif

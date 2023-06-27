@@ -11,81 +11,24 @@
 #error Must use C++ for the type module map triplet
 #endif
 
-#ifndef __module_map_triplet_hpp
-#define __module_map_triplet_hpp
-
-
-#ifndef __time_h
 #include <time.h>
-#endif
-
-#ifndef __string
 #include <string>
-#endif
-
-#ifndef __iostream
 #include <iostream>
-#endif
-
-#ifndef __filesystem
 #include <filesystem>
-#endif
-
-#ifndef __map
 #include <map>
-#endif
-
-#ifndef __TFile_h
 #include <TFile.h>
-#endif
-
-#ifndef __TTree_h
 #include <TTree.h>
-#endif
-
-#ifndef __boost_program_options_hpp
 #include <boost/program_options.hpp>
-#endif
-
-#ifndef __boost_graph_adjacency_list_hpp
 #include <boost/graph/adjacency_list.hpp>
-#endif
-
-#ifndef __boost_regex_hpp
 #include <boost/regex.hpp>
-#endif
-
-#ifndef __hits
 #include <hits>
-#endif
-
-#ifndef __TTree_hits
 #include <TTree hits>
-#endif
-
-#ifndef __TTree_particles
 #include <TTree particles>
-#endif
-
-#ifndef __hits_infos
 #include <hits infos>
-#endif
-
-#ifndef __geometric_cuts
 #include <geometric cuts>
-#endif
-
-#ifndef __module_triplet
 #include <module triplet>
-#endif
-
-#ifndef __edge
 #include <edge>
-#endif
-
-#ifndef __iterator
 #include <iterator>
-#endif
 
 //===================================================================
 template <class T, class U> class module_map_triplet : public TObject
@@ -126,5 +69,3 @@ template <class T, class U> class module_map_triplet : public TObject
     void save_TTree (std::string);
     void read_TTree (std::string);
 };
-
-#endif

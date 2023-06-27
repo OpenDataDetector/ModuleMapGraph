@@ -7,9 +7,6 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef TRACKING_PARTICLE_CPP_
-#define TRACKING_PARTICLE_CPP_
-
 #include "particle.hpp"
 
 /*!
@@ -171,5 +168,3 @@ bool particle<T>::read_csv (const std::map<std::string,int>& index, std::ifstrea
 
   return false; // not the eof
 }
-
-#endif

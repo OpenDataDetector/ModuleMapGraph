@@ -7,11 +7,7 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef TRACKING_SRC_GRAPH_CPP_
-#define TRACKING_SRC_GRAPH_CPP_
-
 #include "graph.hpp"
-
 
 //-------------------------------------------------------------
 template <class T>
@@ -87,5 +83,3 @@ void graph<T>::save (const std::string& event_id, const std::string& output_dir)
   boost::write_graphml (outGraph, G, dp, true);
   outGraph.close();
 }
-
-#endif

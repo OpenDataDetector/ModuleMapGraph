@@ -11,36 +11,13 @@
 #error Must use C++ for the type graph true
 #endif
 
-#ifndef __graph_true_hpp
-#define __graph_true_hpp
-
-#ifndef __boost_graph_adjacency_list_hpp
 #include <boost/graph/adjacency_list.hpp>
-#endif
-
-#ifndef __dynamic_property_map_hpp
 #include <boost/property_map/dynamic_property_map.hpp>
-#endif
-
-#ifndef __grapjmn_hpp
 #include <boost/graph/graphml.hpp>
-#endif
-
-#ifndef __TTree_hits
 #include <TTree hits>
-#endif
-
-#ifndef __vertex
 #include <vertex true>
-#endif
-
-#ifndef __edge_true
 #include <edge true>
-#endif
-
-#ifndef __graph
 #include <graph>
-#endif
 
 //    using graph_true = boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, VertexPropertyTrue,EdgePropertyTrue>;
 //    typedef boost::graph_traits<graph_true>::edge_descriptor edge_true; 
@@ -48,7 +25,6 @@
 template <class T> using graph_true_type = boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, vertex_true<T>, edge_true<T>>;
 //template <class T> using vertex_true_type = typename boost::graph_traits<graph_true_type<T>>::vertex_descriptor;
 template <class T> using edge_true_type = typename boost::graph_traits<graph_true_type<T>>::edge_descriptor;
-static int loops = 0;
 
 //=================================
 template <class T> class graph_true
@@ -72,5 +48,3 @@ template <class T> class graph_true
     inline std::pair<edge_true_type<T>, bool> get_edge (vertex_type<T>& v1, vertex_type<T>& v2) {return boost::edge (v1, v2, G);}
     void save (const std::string&, const std::string&);
 };
-
-#endif

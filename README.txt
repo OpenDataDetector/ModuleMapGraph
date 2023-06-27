@@ -22,53 +22,18 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef __time_h
 #include <time.h>
-#endif
-
-#ifndef __iostream
 #include <iostream>
-#endif
-
-#ifndef __string
 #include <string>
-#endif
-
-#ifndef __boost_program_options_hpp
 #include <boost/program_options.hpp>
-#endif
-
-#ifndef __common_options
 #include <common options>
-#endif
-
-#ifndef __graph_creator
 #include <graph creator>
-#endif
-
-#ifndef __hits
 #include <hits>
-#endif
-
-#ifndef __TTree_hits
 #include <TTree hits>
-#endif
-
-#ifndef __particles
 #include <particles>
-#endif
-
-#ifndef __TTree_particles
 #include <TTree particles>
-#endif
-
-#ifndef __colors
 #include <colors>
-#endif
-
-#ifndef __parameters
 #include <parameters>
-#endif
 
 //-------------------------------
 int main (int argc, char* argv[])
@@ -160,10 +125,10 @@ int main (int argc, char* argv[])
 };
 
 
-
 #----------------------------------------------------
 #example of main.cpp file to run graph reconstruction
 #----------------------------------------------------
+
 
 /***************************************************************
  * Tracking project library - L2IT
@@ -174,53 +139,18 @@ int main (int argc, char* argv[])
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef __time_h
 #include <time.h>
-#endif
-
-#ifndef __iostream
 #include <iostream>
-#endif
-
-#ifndef __string
 #include <string>
-#endif
-
-#ifndef __boost_program_options_hpp
 #include <boost/program_options.hpp>
-#endif
-
-#ifndef __common_options
 #include <common options>
-#endif
-
-#ifndef __graph_creator
 #include <graph creator>
-#endif
-
-#ifndef __hits
 #include <hits>
-#endif
-
-#ifndef __TTree_hits
 #include <TTree hits>
-#endif
-
-#ifndef __particles
 #include <particles>
-#endif
-
-#ifndef __TTree_particles
 #include <TTree particles>
-#endif
-
-#ifndef __colors
 #include <colors>
-#endif
-
-#ifndef __parameters
 #include <parameters>
-#endif
 
 //-------------------------------
 int main (int argc, char* argv[])
@@ -300,9 +230,11 @@ int main (int argc, char* argv[])
 
   //hits_filename = "event000000421-hits.csv";
   //particles_filename = "event000000421-particles.csv";
-  hits_filename = "event000000018-hits.csv";
-  particles_filename = "event000000018-particles.csv";
+  hits_filename = "event000000001-hits.csv";
+  particles_filename = "event000000001-particles.csv";
 
 
   return argc;
 };
+
+

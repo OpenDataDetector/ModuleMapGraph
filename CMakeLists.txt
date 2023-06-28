@@ -130,6 +130,8 @@ target_compile_options (GraphCreator INTERFACE -O3)
 target_link_libraries(tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries(converter.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 
+#add_subdirectory (examples/ModuleMap TrackingExamples)
+
 # ==================
 # Module Map Library 
 # ==================

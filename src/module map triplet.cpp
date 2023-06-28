@@ -366,8 +366,8 @@ bool module_map_triplet<T,U>::add_triplet_occurence (const std::vector<uint64_t>
 //    _module_particles.insert (std::pair <std::vector<uint64_t>, std::vector<int>> (triplet, particles_indices));
 //  }
 
-       std::cout << "Modules : (" << triplet[0] << ", " << triplet[1] << ", " << triplet[2] << ") \n";
-       std::cout << (_ModMap.find (triplet) -> second).modules23().z0_min() << " / " << (_ModMap.find (triplet) -> second).modules23().z0_max() << std::endl;
+//       std::cout << "Modules : (" << triplet[0] << ", " << triplet[1] << ", " << triplet[2] << ") \n";
+//       std::cout << (_ModMap.find (triplet) -> second).modules23().z0_min() << " / " << (_ModMap.find (triplet) -> second).modules23().z0_max() << std::endl;
 
 //  std::cout << "PID = " << TTp.particle_ID() << std::endl;
 //x    if (abs (cuts12.d_phi() + 0.00243449) < 1E-8 || abs (cuts23.d_phi() + 0.00243449) < 1E-8) {

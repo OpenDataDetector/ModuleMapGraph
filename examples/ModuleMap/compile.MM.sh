@@ -1,0 +1,3 @@
+cmake -H. -Bbuild -DCMAKE_CXX_COMPILER=g++
+cmake --build build -- -j3
+

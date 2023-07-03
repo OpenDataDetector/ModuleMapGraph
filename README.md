@@ -30,8 +30,8 @@ Each event should include 2 files, one called hits or truth in root or csv forma
 #-----------------------  
 #to build the Module Map  
 #-----------------------  
-* First parameter the file scripts/GraphBuilder.sh  
-* Second run the script with the command: sh scripts/GraphBuilder.sh  
+* First parameter the file scripts/ModuleMapCreator.sh  
+* Second run the script with the command: sh scripts/ModuleMapCreator.sh  
 
 #---------------------------  
 #to build graph / graph true  

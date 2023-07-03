@@ -106,7 +106,7 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
     }
   else if (particles_path.extension () == ".root")
     TTp.read (particles_filename);
-  else throw std::invalid_argument ("unkonow extension for particles file" + particles_filename);
+  else throw std::invalid_argument ("unknow extension for particles file" + particles_filename);
 
   using HitGraphContainer = boost::unordered::iterator_detail::iterator<boost::unordered::detail::ptr_node <std::pair<const uint64_t, int> > >;
 

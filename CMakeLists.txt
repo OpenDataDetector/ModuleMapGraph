@@ -30,6 +30,11 @@ include_directories (${Boost_INCLUDE_DIRS})
 find_package(ROOT ${root_version} REQUIRED CONFIG COMPONENTS Geom)
 find_package(ROOT ${root_version} REQUIRED CONFIG COMPONENTS Core Geom GenVector Hist Tree TreePlayer)
 
+# Set the output folder where your program will be created
+set(CMAKE_BINARY_DIR ${CMAKE_SOURCE_DIR}/build/bin)
+set(EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR})
+set(LIBRARY_OUTPUT_PATH ${CMAKE_SOURCE_DIR}/build/lib)
+
 #add_subdirectory (include)
 #add_subdirectory (src)
 
@@ -55,8 +60,10 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src/)
 #string (STRIP ${SOURCE_FILES} SOURCE_FILES)
 # defines how to build the executable from source files
 #add_executable (tracking.exe main.cpp ${SOURCE_FILES})
-add_executable (tracking.exe main.cpp)
-add_executable (converter.exe root\ converter.cpp)
+#add_executable (tracking.exe main.cpp)
+add_executable (ModuleMapCreator.exe utils/ModuleMapCreator.cpp)
+add_executable (GraphBuilder.exe utils/GraphBuilder.cpp)
+add_executable (converter.exe utils/root\ converter.cpp)
 
 add_library(
 GraphCreator SHARED
@@ -127,7 +134,9 @@ target_compile_options (GraphCreator INTERFACE -O3)
 #   set_target_properties(MOL++ PROPERTIES LINKER_LANGUAGE CXX)
 #target_link_libraries(tracking.exe GraphCreator STL++ MOL++ ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 #target_link_libraries(converter.exe GraphCreator STL++ MOL++ ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
-target_link_libraries(tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+#target_link_libraries(tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries(ModuleMapCreator.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries(GraphBuilder.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries(converter.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 
 #add_subdirectory (examples/ModuleMap TrackingExamples)

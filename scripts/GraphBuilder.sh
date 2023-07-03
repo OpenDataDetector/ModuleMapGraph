@@ -1,7 +1,7 @@
 rm OUTPUT_DIR_GEN/*
-build/tracking.exe \
-    --input-dir=../events \
-    --input-module-map=../../SortedMMtripletMerged_3hits_ptCut1GeV_woutSec_events_0kto90k_woutElectron_woutOverlapSP.root \
+build/bin/GraphBuilder.exe \
+    --input-dir=events \
+    --input-module-map=SortedMMtripletMerged_3hits_ptCut1GeV_woutSec_events_0kto90k_woutElectron_woutOverlapSP.root \
     --output-dir=OUTPUT_DIR_GEN \
     --give-true-graph=True \
     --save-graph-on-disk=True \

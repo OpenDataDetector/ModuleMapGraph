@@ -15,9 +15,9 @@
 * execute the script:  
   sh scripts/root\ converter.sh  
 
-#----------------  
-# events location  
-#----------------  
+#---------------  
+#events location  
+#---------------  
 * Place the event files in the directory "events"  
 events should be in one of the following formats  
 event000000001-hits.root  

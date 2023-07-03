@@ -85,8 +85,14 @@ int main (int argc, char* argv[])
   std::string root_particles_filenames = "root-events-particles.txt";
   std::string cmd_root_particles = "ls " + events_path + "|grep event |grep particles.root > " + root_particles_filenames;
   system (cmd_root_particles.c_str());
+  cmd_root_particles = "ls " + events_path + "|grep event |grep particles.csv >> " + root_particles_filenames;
+  system (cmd_root_particles.c_str());
   std::string root_hits_filenames = "root-events-hits.txt";
   std::string cmd_root_hits = "ls " + events_path + "|grep event |grep hits.root > " + root_hits_filenames;
+  system (cmd_root_hits.c_str());
+  cmd_root_hits = "ls " + events_path + "|grep event |grep hits.csv >> " + root_hits_filenames;
+  system (cmd_root_hits.c_str());
+  cmd_root_hits = "ls " + events_path + "|grep event |grep truth.csv >> " + root_hits_filenames;
   system (cmd_root_hits.c_str());
   module_map_triplet<type,type2> my_module_map (vm, events_path, root_hits_filenames, root_particles_filenames);
   my_module_map.save_TTree ("MM.root");

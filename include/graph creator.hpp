@@ -69,7 +69,7 @@ template <class T, class U> class graph_creator
 
 
   public:
-    graph_creator (boost::program_options::variables_map&);
+    graph_creator (boost::program_options::variables_map&, const std::string&, const std::string&, const std::string&);
     ~graph_creator () {}
 
     void build (std::string, std::string);

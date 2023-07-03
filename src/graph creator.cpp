@@ -9,10 +9,10 @@
 
 #include "graph creator.hpp"
 
-//------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T, class U>
-graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm)
-//------------------------------------------------------------------------------
+graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm, const std::string& events_path, const std::string& hits_filenames, const std::string& particles_filenames)
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   input_dir = po_vm["input-dir"].as<std::string> ();
   output_dir = po_vm["output-dir"].as<std::string> ();
@@ -32,6 +32,31 @@ graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm)
 
   _module_map_triplet.read_TTree (module_map_dir.c_str());
 
+  // open files containing events filenames
+  std::ifstream h_file (hits_filenames);
+  if (h_file.fail()) throw std::invalid_argument ("Cannot open file " + hits_filenames);
+  std::ifstream p_file (particles_filenames);
+  if (p_file.fail()) throw std::invalid_argument ("Cannot open file " + particles_filenames);
+
+  std::string hits_filename, particles_filename;
+  h_file >> hits_filename;
+  p_file >> particles_filename;
+
+  int i=0;
+  for (; !h_file.eof() && !p_file.eof(); i++) {
+    std::string event_id = boost::regex_replace (hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
+    if (event_id != boost::regex_replace (particles_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1")))
+      throw std::invalid_argument ("hits and particules file are not part of the same event");
+
+    std::cout << "event ID = " << event_id << std::endl;
+    build (events_path+hits_filename, events_path+particles_filename);
+    std::cout << hits_filename << " / " << particles_filename << std::endl;
+    h_file >> hits_filename;
+    p_file >> particles_filename;
+  }
+
+  h_file.close();
+  p_file.close();
 /*
   std::string module_map_dir_output = "/sps/l2it/collard/MMTriplet_3hits_ptCut300MeV_events_0kto1_woutOverlapSP_particleInfo.out.root";
   _module_map_triplet.save_TTree (module_map_dir_output);

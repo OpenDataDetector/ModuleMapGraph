@@ -85,8 +85,17 @@ int main (int argc, char* argv[])
   /////////////////
 
   start = clock();
-  graph_creator<type,type2> my_graph (vm);
-  my_graph.build ("events/event000000001-hits.root", "events/event000000001-particles.root");
+  std::string root_particles_filenames = "root-events-particles.txt";
+  std::string cmd_root_particles = "ls " + events_path + "|grep event |grep particles.root > " + root_particles_filenames;
+  system (cmd_root_particles.c_str());
+  std::string root_hits_filenames = "root-events-hits.txt";
+  std::string cmd_root_hits = "ls " + events_path + "|grep event |grep hits.root > " + root_hits_filenames;
+  system (cmd_root_hits.c_str());
+
+//  graph_creator<type,type2> my_graph (vm);
+//  my_graph.build ("events/event000000001-hits.root", "events/event000000001-particles.root");
+  graph_creator<type,type2> my_graph (vm, events_path, root_hits_filenames, root_particles_filenames);
+
   //////////////////////////////////////////////////////////// my_graph.build (events_path+hits_filename, events_path+particles_filename);
   end = clock();
   std::cout << "graph build cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;

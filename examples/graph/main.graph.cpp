@@ -86,7 +86,7 @@ int main (int argc, char* argv[])
 
   start = clock();
   graph_creator<type,type2> my_graph (vm);
-////  my_graph.build ("events/event000000421-hits.root", "events/event000000421-particles.root");
+  my_graph.build ("../events/event000000001-hits.root", "../events/event000000001-particles.root");
   //////////////////////////////////////////////////////////// my_graph.build (events_path+hits_filename, events_path+particles_filename);
   end = clock();
   std::cout << "graph build cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;

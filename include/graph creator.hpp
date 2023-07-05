@@ -53,8 +53,7 @@ template <class T, class U> class graph_creator
 //=============================================
 {
   private:
-    std::string event_id;
-    std::string input_dir, output_dir, module_map_dir;
+    std::string events_dir, output_dir, module_map_dir;
     bool true_graph, save_graph;
     T min_pt;
     long unsigned int min_N_hits;
@@ -69,7 +68,7 @@ template <class T, class U> class graph_creator
 
 
   public:
-    graph_creator (boost::program_options::variables_map&, const std::string&, const std::string&, const std::string&);
+    graph_creator (boost::program_options::variables_map&);
     ~graph_creator () {}
 
     void build (std::string, std::string);

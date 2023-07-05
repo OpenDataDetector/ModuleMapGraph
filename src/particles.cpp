@@ -149,6 +149,11 @@ void particles<T>::read_csv (const std::string& filename)
 //-------------------------------------------------------
 {
   // get event_id from filename
+  std::string event_id = boost::regex_replace (filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
+  std::stringstream ID;
+  ID << event_id;
+  ID >> _event_id;
+
   std::ifstream file (filename);
   if (file.fail()) throw std::invalid_argument ("Cannot open file " + filename);
 
@@ -168,9 +173,8 @@ void particles<T>::read_csv (const std::string& filename)
   std::cout << "get event id from "  << filename << std::endl;
   for (bool eof = false; !eof;)
     { particle<T> p;
-      eof = p.read_csv (index, file);
-
-      // p.event_id() = ;
+      eof = p.read_csv (index, file, _event_id);
+//      p.event_id() = ;
       if (!eof)
         { _ParticlesMap.insert (std::pair<int long, particle<T>> (p.particle_ID(), p));
           _size++;
@@ -187,10 +191,10 @@ void particles<T>::read_csv (const std::string& filename)
   read the whole csv file as text and send each line to \ref particle::particle(string) contructor
 */
 
-//-----------------------------------------------------
+//----------------------------------------------------------------------------------------
 template <class T>
-void particles<T>::read_csv_once (std::string filename)
-//-----------------------------------------------------
+void particles<T>::read_csv_once (const std::string& filename, const std::string& eventID)
+//----------------------------------------------------------------------------------------
 {
   std::ostringstream ss;
   std::ifstream file (filename);

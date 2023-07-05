@@ -92,5 +92,5 @@ template <class T> class particle
     inline T& v_z () {return _v_z;}
 
     void save_csv (std::ofstream&);
-    bool read_csv (const std::map<std::string,int>&, std::ifstream&);
+    bool read_csv (const std::map<std::string,int>&, std::ifstream&, const int&);
 };

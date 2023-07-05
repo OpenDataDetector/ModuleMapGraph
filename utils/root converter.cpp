@@ -58,6 +58,13 @@
 void convert_file (const std::string& input_path, const std::string output_path, const std::string& hits_filename, std::string& particles_filename)
 //-------------------------------------------------------------------------------------------------------------------------------------------------
 {
+  //-------------
+  // get event ID
+  //-------------
+  std::string event_id = boost::regex_replace (hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
+  if (event_id != boost::regex_replace (particles_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1")))
+    throw std::invalid_argument ("hits and particules file are not part of the same event");
+
   //-------------------------
   // read the whole hits file
   //-------------------------
@@ -73,7 +80,7 @@ void convert_file (const std::string& input_path, const std::string output_path,
   // read the whole particles file
   //------------------------------
   particles<type> part;
-  part.read_csv_once (input_path + particles_filename);
+  part.read_csv_once (input_path + particles_filename, event_id);
   TTree_particles<type> p_root (part);
   std::string particles_rootfilename = particles_filename;
   particles_rootfilename.erase (particles_rootfilename.size() - 4);
@@ -141,7 +148,7 @@ int main (int argc, char* argv[])
 //    std::cout << "output directory: " << events_output_path << std::endl;
 
     std::cout << "hit filename: " << hits_filename << std::endl;
-    std::cout << "paticles filename: " << particles_filename << std::endl;
+    std::cout << "particles filename: " << particles_filename << std::endl;
 
     std::string hits_location = events_path + hits_filename;
     std::string particles_location = events_path + particles_filename;

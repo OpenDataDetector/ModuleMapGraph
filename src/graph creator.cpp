@@ -9,12 +9,12 @@
 
 #include "graph creator.hpp"
 
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//------------------------------------------------------------------------------
 template <class T, class U>
-graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm, const std::string& events_path, const std::string& hits_filenames, const std::string& particles_filenames)
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm)
+//------------------------------------------------------------------------------
 {
-  input_dir = po_vm["input-dir"].as<std::string> ();
+  events_dir = po_vm["input-dir"].as<std::string> () + "/";
   output_dir = po_vm["output-dir"].as<std::string> ();
   true_graph = po_vm["give-true-graph"].as<bool> ();
   module_map_dir = po_vm["input-module-map"].template as<std::string> ();
@@ -32,11 +32,23 @@ graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm,
 
   _module_map_triplet.read_TTree (module_map_dir.c_str());
 
+  // log all hits events filenames
+  std::string log_hits_filenames = "events-hits.txt";
+  std::string cmd_hits = "ls " + events_dir + "|grep event |grep hits.* > " + log_hits_filenames;
+  system (cmd_hits.c_str());
+  cmd_hits = "ls " + events_dir + "|grep event |grep truth.* >> " + log_hits_filenames;
+  system (cmd_hits.c_str());
+
+  // log all particles events filenames
+  std::string log_particles_filenames = "events-particles.txt";
+  std::string cmd_particles = "ls " + events_dir + "|grep event |grep particles.* > " + log_particles_filenames;
+  system (cmd_particles.c_str());
+
   // open files containing events filenames
-  std::ifstream h_file (hits_filenames);
-  if (h_file.fail()) throw std::invalid_argument ("Cannot open file " + hits_filenames);
-  std::ifstream p_file (particles_filenames);
-  if (p_file.fail()) throw std::invalid_argument ("Cannot open file " + particles_filenames);
+  std::ifstream h_file (log_hits_filenames);
+  if (h_file.fail()) throw std::invalid_argument ("Cannot open file " + log_hits_filenames);
+  std::ifstream p_file (log_particles_filenames);
+  if (p_file.fail()) throw std::invalid_argument ("Cannot open file " + log_particles_filenames);
 
   std::string hits_filename, particles_filename;
   h_file >> hits_filename;
@@ -44,13 +56,9 @@ graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm,
 
   int i=0;
   for (; !h_file.eof() && !p_file.eof(); i++) {
-    std::string event_id = boost::regex_replace (hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
-    if (event_id != boost::regex_replace (particles_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1")))
-      throw std::invalid_argument ("hits and particules file are not part of the same event");
-
-    std::cout << "event ID = " << event_id << std::endl;
-    build (events_path+hits_filename, events_path+particles_filename);
+    build (events_dir+hits_filename, events_dir+particles_filename);
     std::cout << hits_filename << " / " << particles_filename << std::endl;
+
     h_file >> hits_filename;
     p_file >> particles_filename;
   }
@@ -66,8 +74,8 @@ graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm,
 */
 
   if (!_module_map_triplet) throw std::runtime_error ("Cannot retrieve ModuleMap from " + module_map_dir);
-  event_id = "";
 }
+
 
 //----------------------------------------------------------------------------------------
 template <class T, class U>
@@ -80,10 +88,17 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
 
   start_main = start = clock();
 
-  event_id = boost::regex_replace (hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
+  std::string event_id = boost::regex_replace (hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
   if (event_id != boost::regex_replace (particles_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1")))
     throw std::invalid_argument ("hits and particules file are not part of the same event");
+  std::stringstream ID;
+  ID << event_id;
+  int eventID = 0;
+  ID >> eventID;
 
+std::cout << "event ID = " << event_id << std::endl;
+std::cout << "hits filename" << hits_filename << std::endl;
+std::cout << "particles filename" << particles_filename << std::endl;
   // load event hits
   hits<T> hit_pts;  // define in class data ?
   TTree_hits<T> TThits;
@@ -96,6 +111,11 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
     TThits.read (hits_filename);
   else throw std::invalid_argument ("unknow extension for hit file" + hits_filename);
 
+  TTree_hits<T> TThits2;
+  std::string filename = "event000000001-hits.root";
+  TThits2.read (filename);
+  assert (TThits2==TThits);
+
   // load event particles
   particles<T> p;
   TTree_particles<T> TTp;
@@ -107,6 +127,12 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
   else if (particles_path.extension () == ".root")
     TTp.read (particles_filename);
   else throw std::invalid_argument ("unknow extension for particles file" + particles_filename);
+
+  TTree_particles<T> TTp2;
+  std::string filenamep = "event000000001-particles.root";
+  TTp2.read (filenamep);
+  assert (TTp2==TTp);
+
 
   using HitGraphContainer = boost::unordered::iterator_detail::iterator<boost::unordered::detail::ptr_node <std::pair<const uint64_t, int> > >;
 
@@ -125,8 +151,6 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
   uint32_t edges = 0;
 
   // loop over module triplets
-
-  std::cout << _module_map_triplet.size() << std::endl;
 
   start_loop = clock();
 

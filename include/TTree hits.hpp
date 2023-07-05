@@ -21,6 +21,7 @@
 #include <TTree.h>
 #include <boost/type_index.hpp>
 #include <hit>
+//#include <hits>
 
 /*
 //---------------------------------------------------------------------
@@ -55,8 +56,6 @@ template <class T> class TTree_hits
     // particles properties for std root files compatibility only
     std::vector<uint64_t>* _hit_id;
     std::vector<T> *_x, *_y, *_z;
-//    std::vector<T> *_vx, *_vy, *_vz;
-//    vector<T> *x_v, *y_v, *z_v;
     std::vector<uint64_t>* _particle_ID;
     std::vector<uint64_t>* _module_ID;
     std::vector<std::string> *_hardware;
@@ -73,13 +72,13 @@ template <class T> class TTree_hits
 
     std::multimap<uint64_t, int> _moduleID_TTreeHits_map;
     std::multimap<uint64_t, int> _particleID_TTreeHits_map;
-    std::multimap<uint64_t, uint64_t> _particleID_moduleID_map;
 
     void allocate_memory();
 
   public:
     TTree_hits ();
     TTree_hits (const TTree_hits<T>&); // copy constructor
+//    TTree_hits (hits<T>&);  // cast conversion to hits
     ~TTree_hits ();
 
     inline TTree_hits<T>& operator [] (const int& i) {get(i); return *this;}

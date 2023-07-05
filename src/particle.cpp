@@ -155,13 +155,14 @@ void particle<T>::save_csv (std::ofstream& file)
   Gets line from file and converts csv, extracts and stores data in particle object
 */
 
-//--------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------
 template <class T>
-bool particle<T>::read_csv (const std::map<std::string,int>& index, std::ifstream& file)
-//--------------------------------------------------------------------------------------
+bool particle<T>::read_csv (const std::map<std::string,int>& index, std::ifstream& file, const int& ID)
+//-----------------------------------------------------------------------------------------------------
 {
   std::string content;
   file >> content;
+  _event_id = ID;
 
   if (file.eof()) return true;
   (*this) = particle (index, content);

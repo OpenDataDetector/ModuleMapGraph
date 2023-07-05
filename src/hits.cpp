@@ -9,6 +9,7 @@
 
 #include "hits.hpp"
 
+
 //----------------
 template <class T>
 hits<T>::hits ()
@@ -31,12 +32,14 @@ hits<T>::hits (TTree_hits<T>& TTh)
     { TTh.get(i);
       uint64_t module = TTh.module_ID();
       ht = hit<T> (TTh.hit_id(), TTh.x(), TTh.y(), TTh.z(), TTh.particle_ID(), TTh.module_ID(), TTh.hardware(), TTh.barrel_endcap(), TTh.particle_ID1(), TTh.particle_ID2());
+///      _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.hit_id(), ht));
       _HitsMap.insert (std::pair<uint64_t, hit<T>> (module, ht));
 //      _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (module, i));
 //      _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (TTh.particle_ID(), i));
     }
   _size = TTh.size();
 }
+
 
 
 //--------------------------------
@@ -75,6 +78,7 @@ hits<T>& hits<T>::operator += (const hit<T>& ht)
 {
   _size++;
 //  _TTreeHits.push_back (ht);
+///  _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.hit_id(), ht));
   _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.module_ID(), ht));
 //  _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.module_ID(), _size));
 //  _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.particle_ID(), _size));
@@ -262,6 +266,7 @@ void hits<T>::read_csv (const std::string& filename)
       eof = ht.read_csv (index, file);
       if (!eof)
         { _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.module_ID(), ht));
+///        { _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.hit_id(), ht));
 //          _TTreeHits.push_back (ht);
           _size++;
 //          _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (_TTreeHits.module_ID(), _size));
@@ -309,6 +314,7 @@ void hits<T>::read_csv_once (const std::string& filename)
   for (;getline (sstream, content);)
     { hit<T> ht (index, content);
       _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.module_ID(), ht));
+///      _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.hit_id(), ht));
       _size++;
     }
 }

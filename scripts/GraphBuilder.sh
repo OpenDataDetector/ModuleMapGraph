@@ -5,7 +5,7 @@ build/bin/GraphBuilder.exe \
     --output-dir=OUTPUT_DIR_GEN \
     --give-true-graph=True \
     --save-graph-on-disk=True \
-    --min-pt-cut=0. \
+    --min-pt-cut=0.5 \
     --min-nhits=3 \
     --phi-slice=False \
     --cut1-phi-slice=0. \

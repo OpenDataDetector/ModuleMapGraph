@@ -49,6 +49,7 @@ TTree_hits<T>::TTree_hits (const TTree_hits<T>& TTh)
 //--------------------------------------------------
 {
   _size = 0;
+  _position = -1;
   *this = TTh;
 }
 
@@ -59,12 +60,16 @@ template <class T>
 TTree_hits<T>::TTree_hits (hits<T>& hts)
 //--------------------------------------
 {
+int i = 0;
   allocate_memory();
   for (std::_Rb_tree_iterator <std::pair <const uint64_t, hit<T> > > it=hts.begin(); it!=hts.end(); ++it)
+  { std::cout << "i = " <<  i << std::endl;
     push_back (it->second);
-      // converts multinap of hits into standard type
+    i++;
+  }
 }
 */
+
 
 //---------------------------
 template <class T>
@@ -118,10 +123,10 @@ TTree_hits<T>& TTree_hits<T>::operator = (const TTree_hits<T>& TTh)
     }
   _moduleID_TTreeHits_map = TTh._moduleID_TTreeHits_map;
   _particleID_TTreeHits_map = TTh._particleID_TTreeHits_map;
-  _particleID_moduleID_map = TTh._particleID_moduleID_map;
 
   return *this;
 }
+
 
 //-----------------------------------------------------------------------
 template <class Tf>
@@ -131,18 +136,19 @@ bool operator == (const TTree_hits<Tf>& TTh1, const TTree_hits<Tf>& TTh2)
   bool test = (TTh1._size >= 0);
   test *= (TTh1._size == TTh2._size);
 
-  for (int i=0; i<TTh1._size && test; i++)
-    { test *= (TTh1._hit_id[i] == TTh2._hit_id[i]);
-      test *= (TTh1._x[i] == TTh2._x[i]);
-      test *= (TTh1._y[i] == TTh2._y[i]);
-      test *= (TTh1._z[i] == TTh2._z[i]);
-      test *= (TTh1._particle_ID[i] == TTh2._particle_ID[i]);
-      test *= (TTh1._module_ID[i] == TTh2._module_ID[i]);
-      test *= (TTh1._hardware[i] == TTh2._hardware[i]);
-      test *= (TTh1._barrel_endcap[i] == TTh2._barrel_endcap[i]);
-      test *= (TTh1._particle_ID1[i] == TTh2.particle_ID1[i]);
-      test *= (TTh1._particle_ID2[i] == TTh2._particle_ID2[i]);
-    }
+  test *= (*TTh1._hit_id == *TTh2._hit_id);
+  test *= (*TTh1._x == *TTh2._x);
+  test *= (*TTh1._y == *TTh2._y);
+  test *= (*TTh1._z == *TTh2._z);
+  test *= (*TTh1._particle_ID == *TTh2._particle_ID);
+  test *= (*TTh1._module_ID == *TTh2._module_ID);
+  test *= (*TTh1._hardware == *TTh2._hardware);
+  test *= (*TTh1._barrel_endcap == *TTh2._barrel_endcap);
+  test *= (*TTh1._particle_ID1 == *TTh2._particle_ID1);
+  test *= (*TTh1._particle_ID2 == *TTh2._particle_ID2);
+
+  test *= (TTh1._moduleID_TTreeHits_map == TTh2._moduleID_TTreeHits_map);
+  test *= (TTh1._particleID_TTreeHits_map == TTh1._particleID_TTreeHits_map);
 
   return test;
 }
@@ -410,7 +416,7 @@ void TTree_hits<T>::push_back (hit<T>& ht)
   (*_particle_ID1).push_back (ht.particle_ID1());
   (*_particle_ID2).push_back (ht.particle_ID2());
   (*_R).push_back (sqrt (ht.x() * ht.x() + ht.y() * ht.y()));
-  T r = sqrt (ht.x() * ht.x() + ht.y() * ht.y());
+  T r = std::sqrt (ht.x() * ht.x() + ht.y() * ht.y());
   (*_R).push_back (r);
 
   T r3 = std::sqrt (r * r + ht.z() * ht.z()); // use U for template
@@ -422,10 +428,7 @@ void TTree_hits<T>::push_back (hit<T>& ht)
 
   _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.module_ID(), _size));
   _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.particle_id(), _size));
-//  create_sorted_map();
   _size++;
-//  (*_eta_particle).push_back (ht.eta_particle());
-//  (*_particle_pdgId).push_back (ht.particle_pdgId());
 }
 
 

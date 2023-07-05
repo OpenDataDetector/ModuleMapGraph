@@ -157,18 +157,22 @@ bool operator == (const TTree_particles<Tf>& p1, const TTree_particles<Tf>& p2)
   bool test = (p1._size >= 0);
   test *= (p1._size == p2._size);
 
-  if (test) test *= (*p1._event_id == *p2._event_id);
-  if (test) test *= ((*p1._particle_ID) == (*p2._particle_ID));
-  if (test) test *= ((*p1._subevent) == (*p2._subevent));
-  if (test) test *= ((*p1._barcode) == (*p2._barcode));
-  if (test) test *= ((*p1._N_SP) == (*p2._N_SP));
-  if (test) test *= ((*p1._pdgID) == (*p2._pdgID));
-  if (test) test *= ((*p1._eta) == (*p2._eta));
+  test *= (*p1._event_id == *p2._event_id);
+  std::cout << (*p1._event_id)[0] << " / " << (*p2._event_id)[0] << std::endl;
+assert (test);
+  test *= (*p1._particle_ID == *p2._particle_ID);
+  test *= (*p1._subevent == *p2._subevent);
+  test *= (*p1._barcode == *p2._barcode);
+  test *= (*p1._N_SP == *p2._N_SP);
+  test *= (*p1._pdgID == *p2._pdgID);
+  test *= (*p1._eta == *p2._eta);
   //if (test) test *= ((*p1.phi) == (*p2.phi));
-  if (test) test *= ((*p1._pT) == (*p2._pT));
-  if (test) test *= ((*p1._vx) == (*p2._vx));
-  if (test) test *= ((*p1._vy) == (*p2._vy));
-  if (test) test *= ((*p1._vz) == (*p2._vz));
+  test *= (*p1._pT == *p2._pT);
+  test *= (*p1._vx == *p2._vx);
+  test *= (*p1._vy == *p2._vy);
+  test *= (*p1._vz == *p2._vz);
+
+  test *= (p1._particleID_TTreeParticles_map == p2._particleID_TTreeParticles_map);
 
   return test;
 }
@@ -281,8 +285,8 @@ template <class T>
 void TTree_particles<T>::set_branch_address (TTree* treeParticles)
 //----------------------------------------------------------------
 {
-  treeParticles -> SetBranchAddress ("event_id", (&_event_id));
-  treeParticles -> SetBranchAddress ("particle_id", (&_particle_ID));
+  treeParticles -> SetBranchAddress ("event_id", &_event_id);
+  treeParticles -> SetBranchAddress ("particle_id", &_particle_ID);
   treeParticles -> SetBranchAddress ("subevent", &_subevent);
   treeParticles -> SetBranchAddress ("barcode", &_barcode);
   treeParticles -> SetBranchAddress ("N_SP", &_N_SP);

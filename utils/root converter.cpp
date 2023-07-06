@@ -69,7 +69,7 @@ void convert_file (const std::string& input_path, const std::string output_path,
   // read the whole hits file
   //-------------------------
   hits<type> hit_pt;
-  hit_pt.read_csv_once (input_path + hits_filename);
+  hit_pt.read_csv_once (input_path, hits_filename);
   TTree_hits<type> ht_root (hit_pt);
   std::string hits_rootfilename = hits_filename;
   hits_rootfilename.erase (hits_rootfilename.size() - 9);
@@ -80,7 +80,7 @@ void convert_file (const std::string& input_path, const std::string output_path,
   // read the whole particles file
   //------------------------------
   particles<type> part;
-  part.read_csv_once (input_path + particles_filename, event_id);
+  part.read_csv_once (input_path, particles_filename);
   TTree_particles<type> p_root (part);
   std::string particles_rootfilename = particles_filename;
   particles_rootfilename.erase (particles_rootfilename.size() - 4);

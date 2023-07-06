@@ -19,7 +19,6 @@
 #include <TTree.h>
 #include <boost/type_index.hpp>
 #include <particle>
-#include <particles>
 
 //======================================
 template <class T> class TTree_particles
@@ -51,10 +50,8 @@ template <class T> class TTree_particles
     TTree_particles ();
     TTree_particles (const TTree_particles&); // copy constructor
 //    TTree_hits (const string&);  // constructor with TTree build
-    TTree_particles (particles<T>&);  // cast conversion to particles
     ~TTree_particles ();
 
-    operator particles<T> ();
     virtual TTree_particles<T>& operator = (const TTree_particles<T>&);
     template <class Tf> friend bool operator == (const TTree_particles<Tf>&, const TTree_particles<Tf>&);
     template <class Tf> friend bool operator != (const TTree_particles<Tf>&, const TTree_particles<Tf>&);

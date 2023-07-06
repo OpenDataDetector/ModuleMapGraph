@@ -94,7 +94,7 @@ int main (int argc, char* argv[])
   system (cmd_root_hits.c_str());
   cmd_root_hits = "ls " + events_path + "|grep event |grep truth.csv >> " + root_hits_filenames;
   system (cmd_root_hits.c_str());
-  module_map_triplet<type,type2> my_module_map (vm, events_path, root_hits_filenames, root_particles_filenames);
+  module_map_triplet<type,type2> my_module_map (vm, root_hits_filenames, root_particles_filenames);
   my_module_map.save_TTree ("MM.root");
   module_map_triplet<type,type2> charline_module_map;
   charline_module_map.read_TTree ("MMTriplet_3hits_ptCut300MeV_events_woutOverlapSP_particleInfo.root");

@@ -85,6 +85,6 @@ template <class T> class hits
     inline void read_root (const std::string&);
 //    inline void read_root (const std::string& filename) {_TTreeHits.read(filename);}
     void save_csv (const std::string&);
-    void read_csv (const std::string&);
-    void read_csv_once (const std::string&);
+    void read_csv (const std::string&, const std::string&);
+    void read_csv_once (const std::string&, const std::string&);
 };

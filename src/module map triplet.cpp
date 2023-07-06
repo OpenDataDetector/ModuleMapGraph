@@ -16,12 +16,12 @@
 //=====Public methods for module map triplet============================================
 
 
-//---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T, class U>
-module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_map& po_vm, const std::string& events_path, const std::string& hits_filenames, const std::string& particles_filenames)
-//---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_map& po_vm, const std::string& hits_filenames, const std::string& particles_filenames)
+//-------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
-  std::string input_dir = po_vm["input-dir"].as<std::string> ();
+  std::string events_path = po_vm["input-dir"].as<std::string> ();
 //  output_dir = po_vm["output-dir"].as<std::string> ();
 //  true_graph = po_vm["give-true-graph"].as<bool> ();
   std::string module_map_dir = po_vm["input-module-map"].template as<std::string> ();
@@ -83,7 +83,7 @@ int i=0;
 
     std::cout << "event ID = " << event_id << std::endl;
     temp_eventID = i+1;
-    add_event_triplets (events_path+hits_filename, events_path+particles_filename, min_pt);
+    add_event_triplets (events_path, hits_filename, particles_filename, min_pt);
     std::cout << hits_filename << " / " << particles_filename << std::endl;
     h_file >> hits_filename;
     p_file >> particles_filename;
@@ -94,17 +94,17 @@ int i=0;
 }
 
 
-//-----------------------------------------------------------------------------------------------------------------------------------------
+//------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T, class U>
-void module_map_triplet<T,U>::add_event_triplets (const std::string& hits_filename, const std::string& particles_filename, const T& min_pt)
-//-----------------------------------------------------------------------------------------------------------------------------------------
+void module_map_triplet<T,U>::add_event_triplets (const std::string& path, const std::string& hits_filename, const std::string& particles_filename, const T& min_pt)
+//------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   // load event hits
   hits<T> hit_pts;  // define in class data ?
   TTree_hits<T> TThits;
   std::filesystem::path hits_path = hits_filename;
   if (hits_path.extension () == ".csv")
-    { hit_pts.read_csv (hits_filename);
+    { hit_pts.read_csv (path, hits_filename);
       TThits = hit_pts;
     }
   else if (hits_path.extension () == ".root")
@@ -116,7 +116,7 @@ void module_map_triplet<T,U>::add_event_triplets (const std::string& hits_filena
   TTree_particles<T> TTp;
   std::filesystem::path particles_path = particles_filename;
   if (particles_path.extension () == ".csv")
-    { p.read_csv (particles_filename);
+    { p.read_csv (path, particles_filename);
       TTp = p;
     }
   else if (particles_path.extension () == ".root")

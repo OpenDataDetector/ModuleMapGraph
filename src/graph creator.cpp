@@ -14,13 +14,13 @@ template <class T, class U>
 graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm)
 //------------------------------------------------------------------------------
 {
-  events_dir = po_vm["input-dir"].as<std::string> () + "/";
-  output_dir = po_vm["output-dir"].as<std::string> ();
-  true_graph = po_vm["give-true-graph"].as<bool> ();
-  module_map_dir = po_vm["input-module-map"].template as<std::string> ();
-  save_graph = po_vm["save-graph-on-disk"].as<bool> ();
+  _events_dir = po_vm["input-dir"].as<std::string> () + "/";
+  _output_dir = po_vm["output-dir"].as<std::string> ();
+  _true_graph = po_vm["give-true-graph"].as<bool> ();
+  _module_map_dir = po_vm["input-module-map"].template as<std::string> ();
+  _save_graph = po_vm["save-graph-on-disk"].as<bool> ();
   min_N_hits = po_vm["min-nhits"].as<long unsigned int> ();
-  min_pt = po_vm["min-pt-cut"].as<T> ();
+  _min_pt = po_vm["min-pt-cut"].as<T> ();
   _phi_slice = po_vm["phi-slice"].as<bool> ();
   _phi_slice_cut1 = po_vm["cut1-phi-slice"].as<T> ();
   _phi_slice_cut2 = po_vm["cut2-phi-slice"].as<T> ();
@@ -28,20 +28,20 @@ graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm)
   _eta_cut1 = po_vm["cut1-eta"].as<T> ();
   _eta_cut2 = po_vm["cut2-eta"].as<T> ();
 
-  if (module_map_dir.empty()) throw std::invalid_argument ("Missing Module Map");
+  if (_module_map_dir.empty()) throw std::invalid_argument ("Missing Module Map");
 
-  _module_map_triplet.read_TTree (module_map_dir.c_str());
+  _module_map_triplet.read_TTree (_module_map_dir.c_str());
 
   // log all hits events filenames
   std::string log_hits_filenames = "events-hits.txt";
-  std::string cmd_hits = "ls " + events_dir + "|grep event |grep hits.* > " + log_hits_filenames;
+  std::string cmd_hits = "ls " + _events_dir + "|grep event |grep hits.* > " + log_hits_filenames;
   system (cmd_hits.c_str());
-  cmd_hits = "ls " + events_dir + "|grep event |grep truth.* >> " + log_hits_filenames;
+  cmd_hits = "ls " + _events_dir + "|grep event |grep truth.* >> " + log_hits_filenames;
   system (cmd_hits.c_str());
 
   // log all particles events filenames
   std::string log_particles_filenames = "events-particles.txt";
-  std::string cmd_particles = "ls " + events_dir + "|grep event |grep particles.* > " + log_particles_filenames;
+  std::string cmd_particles = "ls " + _events_dir + "|grep event |grep particles.* > " + log_particles_filenames;
   system (cmd_particles.c_str());
 
   // open files containing events filenames
@@ -56,8 +56,7 @@ graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm)
 
   int i=0;
   for (; !h_file.eof() && !p_file.eof(); i++) {
-    build (events_dir+hits_filename, events_dir+particles_filename);
-    std::cout << hits_filename << " / " << particles_filename << std::endl;
+    build (hits_filename, particles_filename);
 
     h_file >> hits_filename;
     p_file >> particles_filename;
@@ -66,14 +65,14 @@ graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm)
   h_file.close();
   p_file.close();
 /*
-  std::string module_map_dir_output = "/sps/l2it/collard/MMTriplet_3hits_ptCut300MeV_events_0kto1_woutOverlapSP_particleInfo.out.root";
-  _module_map_triplet.save_TTree (module_map_dir_output);
+  std::string _module_map_dir_output = "/sps/l2it/collard/MMTriplet_3hits_ptCut300MeV_events_0kto1_woutOverlapSP_particleInfo.out.root";
+  _module_map_triplet.save_TTree (_module_map_dir_output);
   module_map_triplet<T> m_modMap2;
-  m_modMap2.read_TTree (module_map_dir_output);
+  m_modMap2.read_TTree (_module_map_dir_output);
   if (_module_map_triplet == m_modMap2) std::cout << "OK !!!!! YUPI" << std::endl;
 */
 
-  if (!_module_map_triplet) throw std::runtime_error ("Cannot retrieve ModuleMap from " + module_map_dir);
+  if (!_module_map_triplet) throw std::runtime_error ("Cannot retrieve ModuleMap from " + _module_map_dir);
 }
 
 
@@ -97,23 +96,23 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
   ID >> eventID;
 
 std::cout << "event ID = " << event_id << std::endl;
-std::cout << "hits filename" << hits_filename << std::endl;
-std::cout << "particles filename" << particles_filename << std::endl;
+std::cout << "hits filename: " << hits_filename << std::endl;
+std::cout << "particles filename: " << particles_filename << std::endl;
   // load event hits
   hits<T> hit_pts;  // define in class data ?
   TTree_hits<T> TThits;
   std::filesystem::path hits_path = hits_filename;
   if (hits_path.extension () == ".csv")
-    { hit_pts.read_csv (hits_filename);
+    { hit_pts.read_csv (_events_dir, hits_filename);
       TThits = hit_pts;
     }
   else if (hits_path.extension () == ".root")
-    TThits.read (hits_filename);
-  else throw std::invalid_argument ("unknow extension for hit file" + hits_filename);
+    TThits.read (_events_dir + hits_filename);
+  else throw std::invalid_argument ("unknow extension for hit file: " + hits_filename);
 
   TTree_hits<T> TThits2;
   std::string filename = "event000000001-hits.root";
-  TThits2.read (filename);
+  TThits2.read (_events_dir + filename);
   assert (TThits2==TThits);
 
   // load event particles
@@ -121,16 +120,16 @@ std::cout << "particles filename" << particles_filename << std::endl;
   TTree_particles<T> TTp;
   std::filesystem::path particles_path = particles_filename;
   if (particles_path.extension () == ".csv")
-    { p.read_csv (particles_filename);
+    { p.read_csv (_events_dir, particles_filename);
       TTp = p;
     }
   else if (particles_path.extension () == ".root")
-    TTp.read (particles_filename);
-  else throw std::invalid_argument ("unknow extension for particles file" + particles_filename);
+    TTp.read (_events_dir + particles_filename);
+  else throw std::invalid_argument ("unknow extension for particles file: " + particles_filename);
 
   TTree_particles<T> TTp2;
   std::string filenamep = "event000000001-particles.root";
-  TTp2.read (filenamep);
+  TTp2.read (_events_dir + filenamep);
   assert (TTp2==TTp);
 
 
@@ -179,7 +178,7 @@ std::cout << "particles filename" << particles_filename << std::endl;
               T y_centralSP = TThits.y();
               T z_centralSP = TThits.z();
               uint64_t central_hitID = TThits.hit_id();
-              if (true_graph) v_hits = HitsInfos.particleID_equal_range (TThits.particle_ID());
+              if (_true_graph) v_hits = HitsInfos.particleID_equal_range (TThits.particle_ID());
 
       	      std::vector<struct m_Links> vector_top_links;
               std::vector<struct m_Links> vector_bottom_links;
@@ -308,13 +307,13 @@ std::cout << "particles filename" << particles_filename << std::endl;
                           G.add_edge (v2, v3, edg);
                         }
 
-                      if (true_graph)
+                      if (_true_graph)
                         { if (!G_true.get_edge (v2, v3).second)
-                            G_true.add_edge (v2, v3, true_edges_number, min_pt, min_N_hits, central_SP, t_hits.location, v_hits, TThits, TTp);
+                            G_true.add_edge (v2, v3, true_edges_number, _min_pt, min_N_hits, central_SP, t_hits.location, v_hits, TThits, TTp);
                           else
                           { if (G_true[G_true.get_edge (v2, v3).first].is_segment_true() == 0)
                               //the edge exist already. As there are shared hits, let's check if the edge is a true one
-                             G_true.modify_flag (v2, v3, true_edges_number, min_pt, min_N_hits, central_SP, t_hits.location, v_hits, TThits, TTp);
+                             G_true.modify_flag (v2, v3, true_edges_number, _min_pt, min_N_hits, central_SP, t_hits.location, v_hits, TThits, TTp);
                           }
                         }
 
@@ -354,13 +353,13 @@ std::cout << "particles filename" << particles_filename << std::endl;
                           G.add_edge (v1, v2, edg);
                         }
 
-                    if (true_graph)
+                    if (_true_graph)
                       if (!G_true.get_edge(v1, v2).second)
-                        G_true.add_edge (v1, v2, true_edges_number, min_pt, min_N_hits, b_hits.location, central_SP, v_hits, TThits, TTp);
+                        G_true.add_edge (v1, v2, true_edges_number, _min_pt, min_N_hits, b_hits.location, central_SP, v_hits, TThits, TTp);
                       else
                         if (!G_true[G_true.get_edge (v1, v2).first].is_segment_true())
                           //the edge exist already. As there are shared hits, let's check if the edge is a true one
-                          G_true.modify_flag (v1, v2, true_edges_number, min_pt, min_N_hits, b_hits.location, central_SP, v_hits, TThits, TTp);
+                          G_true.modify_flag (v1, v2, true_edges_number, _min_pt, min_N_hits, b_hits.location, central_SP, v_hits, TThits, TTp);
 
 		    /*
 		    cout << "begin scoring" << endl;
@@ -438,14 +437,14 @@ std::cout << "particles filename" << particles_filename << std::endl;
 
     std::cout << event_id << " " << std::setprecision(20) << edges << std::endl;
 
-    if (save_graph)
-      { std::cout << "writing output to file " << output_dir << std::endl;
+    if (_save_graph)
+      { std::cout << "writing output to file " << _output_dir << std::endl;
         std::cout << "filename = " << event_id << std::endl;
 
-        G.save (event_id, output_dir);
+        G.save (event_id, _output_dir);
 
-        if (true_graph)
-          G_true.save (event_id, output_dir);
+        if (_true_graph)
+          G_true.save (event_id, _output_dir);
       }
 
   end_main = clock();

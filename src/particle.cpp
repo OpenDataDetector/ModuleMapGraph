@@ -18,7 +18,7 @@
 
 //-------------------------------------------------------------------------------------
 template <class T>
-particle<T>::particle (const std::map<std::string,int>& index, std::string csv_content)
+particle<T>::particle (const std::map<std::string,int>& index, const std::string& csv_content, const int& ID)
 //-------------------------------------------------------------------------------------
 {
   std::stringstream ss (csv_content);
@@ -43,6 +43,7 @@ particle<T>::particle (const std::map<std::string,int>& index, std::string csv_c
   std::istringstream (column_id[index.find("vy")->second]) >> _v_y;
   std::istringstream (column_id[index.find("vz")->second]) >> _v_z;
   std::istringstream (column_id[index.find("pdgId")->second]) >> _pdgID;
+  _event_id = ID;
 }
 
 
@@ -162,10 +163,9 @@ bool particle<T>::read_csv (const std::map<std::string,int>& index, std::ifstrea
 {
   std::string content;
   file >> content;
-  _event_id = ID;
 
   if (file.eof()) return true;
-  (*this) = particle (index, content);
+  (*this) = particle (index, content, ID);
 
   return false; // not the eof
 }

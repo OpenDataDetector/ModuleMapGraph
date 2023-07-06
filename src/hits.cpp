@@ -27,7 +27,7 @@ hits<T>::hits (TTree_hits<T>& TTh)
 {
   assert (TTh.size());
   hit<T> ht;
-  
+
   for (int i=0; i<TTh.size(); i++)
     { TTh.get(i);
       uint64_t module = TTh.module_ID();
@@ -240,13 +240,13 @@ void hits<T>::save_csv (const std::string& filename)
 }
 
 
-//--------------------------------------------------
+//---------------------------------------------------------------------------
 template <class T>
-void hits<T>::read_csv (const std::string& filename)
-//--------------------------------------------------
+void hits<T>::read_csv (const std::string& path, const std::string& filename)
+//---------------------------------------------------------------------------
 {
-  std::ifstream file (filename);
-  if (file.fail()) throw std::invalid_argument ("Cannot open file " + filename);
+  std::ifstream file (path + filename);
+  if (file.fail()) throw std::invalid_argument ("Cannot open file " + path + filename);
 
   // delete first line = comments
   std::string content;
@@ -284,14 +284,14 @@ void hits<T>::read_csv (const std::string& filename)
   read the whole csv file as text and send each line to \ref particle::particle(string) contructor
 */
 
-//-------------------------------------------------------
+//--------------------------------------------------------------------------------
 template <class T>
-void hits<T>::read_csv_once (const std::string& filename)
-//-------------------------------------------------------
+void hits<T>::read_csv_once (const std::string& path, const std::string& filename)
+//--------------------------------------------------------------------------------
 {
   std::ostringstream ss;
-  std::ifstream file (filename);
-  if (file.fail()) throw std::invalid_argument ("Cannot open file " + filename);
+  std::ifstream file (path + filename);
+  if (file.fail()) throw std::invalid_argument ("Cannot open file " + path + filename);
 
   // block reading
   ss << file.rdbuf();

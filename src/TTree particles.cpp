@@ -70,19 +70,6 @@ TTree_particles<T>::TTree_particles (const TTree_particles<T>& p)
 }
 
 
-//---------------------------------------------------
-template <class T>
-TTree_particles<T>::TTree_particles (particles<T>& p)
-//---------------------------------------------------
-{
-  allocate_memory();
-  for (std::_Rb_tree_iterator <std::pair <const uint64_t, particle<T> > > it=p.begin(); it!=p.end(); ++it)
-    push_back (it->second);
-
-  _size = p.size();
-}
-
-
 //-------------------------------------
 template <class T>
 TTree_particles<T>::~TTree_particles ()
@@ -102,19 +89,6 @@ TTree_particles<T>::~TTree_particles ()
   delete _vx;
   delete _vy;
   delete _vz;
-}
-
-
-//------------------------------------------
-template <class T>
-TTree_particles<T>::operator particles<T> ()
-//------------------------------------------
-{
-  particles<T> p;
-  for (int i=0; i<_particle_ID->size(); i++)
-    p += particle<T> ((*_event_id)[i], (*_particle_ID)[i], (*_subevent)[i], (*_barcode)[i], (*_N_SP)[i], (*_pdgID)[i], (*_eta)[i], (*_pT)[i], (*_vx)[i], (*_vy)[i], (*_vz)[i]);
-
-  return p;
 }
 
 

@@ -45,6 +45,7 @@
 #include <boost/type_index.hpp>
 #include <boost/regex.hpp>
 #include <particle>
+#include <TTree particles>
 
 //================================
 template <class T> class particles
@@ -86,8 +87,10 @@ template <class T> class particles
 
   public:
     particles ();
+    particles (TTree_particles<T>&);  // cast conversion TTree_particles -> particles
     ~particles () {}
 
+    operator TTree_particles<T> (); // cast conversion hits -> TTree_particles
 //    particle& operator [] (long int) const;     // returns the address of an element
     particles& operator = (const particles<T>&);
     particles& operator += (const particle<T>&); //////////////////////////////////////////////////// continue here - implement this operator
@@ -106,7 +109,7 @@ template <class T> class particles
     inline int& event_id () {return _event_id;}
 
     void save_csv (const std::string&);
-    void read_csv (const std::string&);
+    void read_csv (const std::string&, const std::string&);
     void read_csv_once (const std::string&, const std::string&);
 
 

@@ -65,7 +65,7 @@ template <class T> class particle
 
   public:
     particle () {}
-    particle (const std::map<std::string,int>&, std::string);
+    particle (const std::map<std::string,int>&, const std::string&, const int&);
     particle (const int&, const uint64_t&, const int&, const int&, const int&, const int&, const T&, const T&, const T&, const T&, const T&);
     ~particle () {}
 

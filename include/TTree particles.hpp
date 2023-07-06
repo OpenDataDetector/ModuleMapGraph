@@ -33,7 +33,6 @@ template <class T> class TTree_particles
     std::vector<uint64_t>* _particle_ID;
     std::vector<int>* _subevent; //PU or HS
     std::vector<int>* _barcode;
-    std::vector<int>* _N_SP; //on different modules, e.g split SPs = 1
     std::vector<int>* _pdgID;
     std::vector<T>* _eta;
 //    std::vector<T>* phi;
@@ -71,7 +70,6 @@ template <class T> class TTree_particles
     inline const T& eta () const {return (*_eta)[_position];}
     inline const int& subevent () const {return (*_subevent)[_position];}
     inline const int& barcode () const {return (*_barcode)[_position];}
-    inline const int& n_space_points () const {return (*_N_SP)[_position];}
 
     inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> particleID_equal_range (const uint64_t& ID) {return _particleID_TTreeParticles_map.equal_range(ID);}
     int find_particle (const uint64_t& ID);

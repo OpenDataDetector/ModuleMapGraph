@@ -66,7 +66,7 @@ template <class T> class particle
   public:
     particle () {}
     particle (const std::map<std::string,int>&, const std::string&, const int&);
-    particle (const int&, const uint64_t&, const int&, const int&, const int&, const int&, const T&, const T&, const T&, const T&, const T&);
+    particle (const int&, const uint64_t&, const int&, const int&, const int&, const T&, const T&, const T&, const T&, const T&);
     ~particle () {}
 
     template <class Tf> friend bool operator == (const particle<Tf>&, const particle<Tf>&);
@@ -82,7 +82,7 @@ template <class T> class particle
 //    inline T& p_x () {return _p_x;}
 //    inline T& p_y () {return _p_y;}
 //    inline T& p_z () {return _p_z;}
-    inline int& N_SP () {return _N_SP;}
+    inline int& n_space_points () {return _N_SP;}
     inline int& pdgID () {return _pdgID;}
     inline T& eta () {return _eta;}
 //    inline T& phi () {return _phi;}

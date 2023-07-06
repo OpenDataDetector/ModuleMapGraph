@@ -95,9 +95,6 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
   int eventID = 0;
   ID >> eventID;
 
-std::cout << "event ID = " << event_id << std::endl;
-std::cout << "hits filename: " << hits_filename << std::endl;
-std::cout << "particles filename: " << particles_filename << std::endl;
   // load event hits
   hits<T> hit_pts;  // define in class data ?
   TTree_hits<T> TThits;
@@ -110,11 +107,6 @@ std::cout << "particles filename: " << particles_filename << std::endl;
     TThits.read (_events_dir + hits_filename);
   else throw std::invalid_argument ("unknow extension for hit file: " + hits_filename);
 
-  TTree_hits<T> TThits2;
-  std::string filename = "event000000001-hits.root";
-  TThits2.read (_events_dir + filename);
-  assert (TThits2==TThits);
-
   // load event particles
   particles<T> p;
   TTree_particles<T> TTp;
@@ -126,12 +118,6 @@ std::cout << "particles filename: " << particles_filename << std::endl;
   else if (particles_path.extension () == ".root")
     TTp.read (_events_dir + particles_filename);
   else throw std::invalid_argument ("unknow extension for particles file: " + particles_filename);
-
-  TTree_particles<T> TTp2;
-  std::string filenamep = "event000000001-particles.root";
-  TTp2.read (_events_dir + filenamep);
-  assert (TTp2==TTp);
-
 
   using HitGraphContainer = boost::unordered::iterator_detail::iterator<boost::unordered::detail::ptr_node <std::pair<const uint64_t, int> > >;
 
@@ -153,6 +139,8 @@ std::cout << "particles filename: " << particles_filename << std::endl;
 
   start_loop = clock();
 
+int nloops = 0;
+
   for (auto ModuleTriplet = _module_map_triplet.begin(); ModuleTriplet != _module_map_triplet.end(); ModuleTriplet++)
     { uint64_t module1 = ModuleTriplet->first[0];
       uint64_t module2 = ModuleTriplet->first[1];
@@ -166,6 +154,7 @@ std::cout << "particles filename: " << particles_filename << std::endl;
       uint64_t nb_hits2 = std::distance(hits2.first, hits2.second);
       uint64_t nb_hits3 = std::distance(hits3.first, hits3.second);
       uint64_t loop_edges = nb_hits1 * nb_hits2 + nb_hits2 * nb_hits3;
+      nloops++;
 
       if (loop_edges)
         { edges += loop_edges;
@@ -425,6 +414,7 @@ std::cout << "particles filename: " << particles_filename << std::endl;
 // to do
     std::cout << event_id << " " << "There are " << true_edges_number << " true edges" << std::endl;
     std::cout << event_id << " " << "There are " << G.num_vertices() << " nodes" << std::endl;
+    std::cout << "nb loops = " << nloops << std::endl;
 
     /*
     string out = "/sps/l2it/crougier/GitLab/GNN4ITkTeam/l2it_acts/ACTS/out/test_seederScoring.root";

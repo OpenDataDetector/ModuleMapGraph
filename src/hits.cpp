@@ -49,6 +49,7 @@ hits<T>::operator TTree_hits<T> ()
 {
   TTree_hits<T> TTh;
 
+  std::cout << "cast conversion in hits" << std::endl;
   for (std::_Rb_tree_iterator <std::pair <const uint64_t, hit<T> > > it=_HitsMap.begin(); it!=_HitsMap.end(); ++it)
     TTh.push_back (it->second);
 

@@ -51,7 +51,7 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<T>& TThits, const int& it1, 
   if (_dphi > TMath::Pi()) _dphi -= 2 * TMath::Pi();
   else if (_dphi < -TMath::Pi()) _dphi += 2 * TMath::Pi();
 
-  if (abs (dr) > 0) {
+  if (std::abs (dr) > 0) {
     _phi_slope = _dphi / dr;
     _z0 = z1 - R1 * dz / dr;
   }
@@ -68,6 +68,38 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<T>& TThits, const int& it1, 
     }
 
   TThits.get (pos);
+}
+
+
+//-----------------------------------------------------------------------------
+template <class Tf>
+bool operator == (const geometric_cuts<Tf>& ct1, const geometric_cuts<Tf>& ct2)
+//-----------------------------------------------------------------------------
+{
+  return (ct1._z0 == ct2._z0) && (ct1._dphi == ct2._dphi) && (ct1._phi_slope == ct2._phi_slope) && (ct1._deta == ct2._deta);
+}
+
+
+//-----------------------------------------------------------------------------
+template <class Tf>
+bool operator != (const geometric_cuts<Tf>& ct1, const geometric_cuts<Tf>& ct2)
+//-----------------------------------------------------------------------------
+{
+  return !(ct1==ct2);
+}
+
+
+//-----------------------------------------------------------------------
+template <class Tf>
+std::ostream& operator << (std::ostream& s, const geometric_cuts<Tf>& ct)
+//-----------------------------------------------------------------------
+{
+  s << "z0 = " << ct._z0 << std::endl;
+  s << "Dphi = " << ct._dphi << std::endl;
+  s << "Phi Slope = " << ct._phi_slope << std::endl;
+  s << "Deta = " << ct._deta << std::endl;
+
+  return s;
 }
 
 

@@ -16,10 +16,10 @@
   Analyzes csv string, extracts values from the stream and stores them in the object variables
 */
 
-//-------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------
 template <class T>
 particle<T>::particle (const std::map<std::string,int>& index, const std::string& csv_content, const int& ID)
-//-------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------
 {
   std::stringstream ss (csv_content);
   std::vector<std::string> column_id;
@@ -47,10 +47,10 @@ particle<T>::particle (const std::map<std::string,int>& index, const std::string
 }
 
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-particle<T>::particle (const int& event_id_, const uint64_t& particle_ID_, const int& subevent_, const int& barcode_, const int& N_SP_, const int& pdgID_, const T& eta_, const T& pT_, const T& v_x_, const T& v_y_, const T& v_z_)
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+particle<T>::particle (const int& event_id_, const uint64_t& particle_ID_, const int& subevent_, const int& barcode_, const int& pdgID_, const T& eta_, const T& pT_, const T& v_x_, const T& v_y_, const T& v_z_)
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   _event_id = event_id_;
   _particle_ID = particle_ID_;
@@ -59,7 +59,6 @@ particle<T>::particle (const int& event_id_, const uint64_t& particle_ID_, const
 //  _p_x= p_x_;
 //  _p_y = p_y_;
 //  _p_z = p_z_;
-  _N_SP = N_SP_;
   _pdgID = pdgID_;
   _eta = eta_;
 //  _phi = phi_;

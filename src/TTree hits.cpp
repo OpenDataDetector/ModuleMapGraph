@@ -106,21 +106,21 @@ TTree_hits<T>& TTree_hits<T>::operator = (const TTree_hits<T>& TTh)
   _size = TTh._size;
   _position = TTh._position;
 
-  for (int i=0; i<_size; i++)
-    { (*_hit_id).push_back ((*TTh._hit_id)[i]);
-      (*_x).push_back ((*TTh._x)[i]);
-      (*_y).push_back ((*TTh._y)[i]);
-      (*_z).push_back ((*TTh._z)[i]);
-      (*_particle_ID).push_back ((*TTh._particle_ID)[i]);
-      (*_module_ID).push_back ((*TTh._module_ID)[i]);
-      (*_hardware).push_back ((*TTh._hardware)[i]);
-      (*_barrel_endcap).push_back ((*TTh._barrel_endcap)[i]);
-      (*_particle_ID1).push_back ((*TTh._particle_ID1)[i]);
-      (*_particle_ID2).push_back ((*TTh._particle_ID2)[i]);
-      (*_R).push_back ((*TTh._R)[i]);
-      (*_eta).push_back ((*TTh._eta)[i]);
-      (*_phi).push_back ((*TTh._phi)[i]);
-    }
+  *_hit_id = *TTh._hit_id;
+  *_x = *TTh._x;
+  *_y = *TTh._y;
+  *_z = *TTh._z;
+  *_particle_ID = *TTh._particle_ID;
+  *_module_ID = *TTh._module_ID;
+  *_hardware = *TTh._hardware;
+  *_barrel_endcap = *TTh._barrel_endcap;
+  *_particle_ID1 = *TTh._particle_ID1;
+  *_particle_ID2 = *TTh._particle_ID2;
+  *_R = *TTh._R;
+  std::cout << (*_x)[54] << " / " << (*_y)[54] << " / " << (*_R)[54] << std::endl;
+  *_eta = *TTh._eta;
+  *_phi = *TTh._phi;
+
   _moduleID_TTreeHits_map = TTh._moduleID_TTreeHits_map;
   _particleID_TTreeHits_map = TTh._particleID_TTreeHits_map;
 
@@ -415,10 +415,8 @@ void TTree_hits<T>::push_back (hit<T>& ht)
   (*_barrel_endcap).push_back (ht.barrel_endcap());
   (*_particle_ID1).push_back (ht.particle_ID1());
   (*_particle_ID2).push_back (ht.particle_ID2());
-  (*_R).push_back (sqrt (ht.x() * ht.x() + ht.y() * ht.y()));
   T r = std::sqrt (ht.x() * ht.x() + ht.y() * ht.y());
   (*_R).push_back (r);
-
   T r3 = std::sqrt (r * r + ht.z() * ht.z()); // use U for template
   T theta = acos (ht.z() / r3);
   T eta = -log (tan (theta * 0.5));

@@ -37,5 +37,9 @@ template <class T> class geometric_cuts
   inline const T& phi_slope () const {return _phi_slope;}
   inline const T& d_eta () const {return _deta;}
 
+  template <class Tf> friend bool operator == (const geometric_cuts<Tf>&, const geometric_cuts<Tf>&);
+  template <class Tf> friend bool operator != (const geometric_cuts<Tf>&, const geometric_cuts<Tf>&);
+  template <class Tf> friend std::ostream& operator << (std::ostream&, const geometric_cuts<Tf>&);
+
   bool check_cut_values ();
 };

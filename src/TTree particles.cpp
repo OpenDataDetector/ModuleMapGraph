@@ -19,7 +19,6 @@ void TTree_particles<T>::allocate_memory ()
   _particle_ID = new std::vector<uint64_t>;
   _subevent = new std::vector<int>; //PU or HS
   _barcode = new std::vector<int>;
-  _N_SP = new std::vector<int>; //on different modules, e.g split SPs = 1
   _pdgID = new std::vector<int>;
   _eta = new std::vector<T>;
 //  phi = new std::vector<T>;
@@ -56,7 +55,6 @@ TTree_particles<T>::TTree_particles (const TTree_particles<T>& p)
       *_particle_ID = *p._particle_ID;
       *_subevent = *p._subevent;
       *_barcode = *p._barcode;
-      *_N_SP = *p._N_SP;
       *_pdgID = *p._pdgID;
       *_eta = *p._eta;
 //  *phi = *p.phi;
@@ -81,7 +79,6 @@ TTree_particles<T>::~TTree_particles ()
   delete _particle_ID;
   delete _subevent;
   delete _barcode;
-  delete _N_SP;
   delete _pdgID;
   delete _eta;
 //  delete phi;
@@ -108,7 +105,6 @@ TTree_particles<T>& TTree_particles<T>::operator = (const TTree_particles<T>& p)
   *_particle_ID = *p._particle_ID;
   *_subevent = *p._subevent;
   *_barcode = *p._barcode;
-  *_N_SP = *p._N_SP;
   *_pdgID = *p._pdgID;
   *_eta = *p._eta;
 //  *phi = *p.phi;
@@ -132,12 +128,9 @@ bool operator == (const TTree_particles<Tf>& p1, const TTree_particles<Tf>& p2)
   test *= (p1._size == p2._size);
 
   test *= (*p1._event_id == *p2._event_id);
-  std::cout << (*p1._event_id)[0] << " / " << (*p2._event_id)[0] << std::endl;
-assert (test);
   test *= (*p1._particle_ID == *p2._particle_ID);
   test *= (*p1._subevent == *p2._subevent);
   test *= (*p1._barcode == *p2._barcode);
-  test *= (*p1._N_SP == *p2._N_SP);
   test *= (*p1._pdgID == *p2._pdgID);
   test *= (*p1._eta == *p2._eta);
   //if (test) test *= ((*p1.phi) == (*p2.phi));
@@ -170,7 +163,6 @@ TTree_particles<T>& TTree_particles<T>::operator += (const TTree_particles<T>& p
   (*_particle_ID).push_back (p.particle_ID());
   (*_subevent).push_back (p.subevent());
   (*_barcode).push_back (p.barcode());
-  (*_N_SP).push_back (p.n_space_points());
   (*_pdgID).push_back (p.pdgID());
   (*_eta).push_back (p.eta());
 //  (*phi).push_back (p.phi());
@@ -215,7 +207,7 @@ template <class T>
 particle<T> TTree_particles<T>::get_particle ()
 //---------------------------------------------
 {
-  return particle<T> ((*_event_id)[_position], (*_particle_ID)[_position], (*_subevent)[_position], (*_barcode)[_position], (*_N_SP)[_position], (*_pdgID)[_position], (*_eta)[_position], (*_pT)[_position], (*_vx)[_position], (*_vy)[_position], (*_vz)[_position]);
+  return particle<T> ((*_event_id)[_position], (*_particle_ID)[_position], (*_subevent)[_position], (*_barcode)[_position], (*_pdgID)[_position], (*_eta)[_position], (*_pT)[_position], (*_vx)[_position], (*_vy)[_position], (*_vz)[_position]);
 }
 
 
@@ -240,9 +232,7 @@ void TTree_particles<T>::branch (TTree* treeParticles)
   treeParticles -> Branch ("particle_id", &_particle_ID);
   treeParticles -> Branch ("subevent", &_subevent);
   treeParticles -> Branch ("barcode", &_barcode);
-  treeParticles -> Branch ("N_SP", &_N_SP);
   treeParticles -> Branch ("pdgID", &_pdgID);
-
 //  std::string vector_Tname = "vector<" + boost::typeindex::type_id<T>().pretty_name() + ">";
 //  treeParticles -> Branch ("eta", vector_Tname.c_str(), &_eta);
 //  treeParticles -> Branch ("phi", vector_Tname.c_str(), &phi);
@@ -263,7 +253,6 @@ void TTree_particles<T>::set_branch_address (TTree* treeParticles)
   treeParticles -> SetBranchAddress ("particle_id", &_particle_ID);
   treeParticles -> SetBranchAddress ("subevent", &_subevent);
   treeParticles -> SetBranchAddress ("barcode", &_barcode);
-  treeParticles -> SetBranchAddress ("N_SP", &_N_SP);
   treeParticles -> SetBranchAddress ("pdgID", &_pdgID);
 
   treeParticles -> SetBranchAddress ("eta", &_eta);
@@ -284,7 +273,6 @@ void TTree_particles<T>::push_back (particle<T>& p)
   (*_particle_ID).push_back (p.particle_ID());
   (*_subevent).push_back (p.subevent());
   (*_barcode).push_back (p.barcode());
-  (*_N_SP).push_back (p.N_SP());
   (*_pdgID).push_back (p.pdgID());
   (*_eta).push_back (p.eta());
 //  (*phi).push_back (p.phi());

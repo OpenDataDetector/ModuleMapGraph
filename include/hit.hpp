@@ -21,6 +21,7 @@
 #include <vector>
 #include <TTree.h>
 #include <map>
+#include <string>
 
 //==========================
 template <class T> class hit {

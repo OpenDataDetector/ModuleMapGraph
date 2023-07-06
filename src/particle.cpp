@@ -25,7 +25,7 @@ particle<T>::particle (const std::map<std::string,int>& index, const std::string
   std::vector<std::string> column_id;
   std::string line;
   char delim = ',';
-  for (;getline (ss, line, delim);)
+  for (;std::getline (ss, line, delim);)
       column_id.push_back (line);
 
   std::istringstream (column_id[index.find("particle_id")->second]) >> _particle_ID;

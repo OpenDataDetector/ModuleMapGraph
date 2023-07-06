@@ -42,6 +42,7 @@
 #include <assert.h>
 #include <vector>
 #include <TTree.h>
+#include <string>
 
 //===============================
 template <class T> class particle

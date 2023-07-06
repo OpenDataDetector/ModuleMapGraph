@@ -21,7 +21,7 @@ template <class T, class U>
 module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_map& po_vm, const std::string& hits_filenames, const std::string& particles_filenames)
 //-------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
-  std::string events_path = po_vm["input-dir"].as<std::string> ();
+  std::string events_path = po_vm["input-dir"].as<std::string> () + "/";
 //  output_dir = po_vm["output-dir"].as<std::string> ();
 //  true_graph = po_vm["give-true-graph"].as<bool> ();
   std::string module_map_dir = po_vm["input-module-map"].template as<std::string> ();

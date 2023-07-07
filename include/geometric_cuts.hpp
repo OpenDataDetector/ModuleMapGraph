@@ -12,7 +12,7 @@
 #endif
 
 #include <iostream>
-#include <TTree hits>
+#include <TTree_hits>
 #include <edge>
 
 

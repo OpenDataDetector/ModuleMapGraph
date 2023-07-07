@@ -7,7 +7,7 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#include "common options.hpp"
+#include "common_options.hpp"
 
 //=====Private methods for common options===========================================
 

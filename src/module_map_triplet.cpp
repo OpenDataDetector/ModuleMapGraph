@@ -7,7 +7,7 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#include "module map triplet.hpp"
+#include "module_map_triplet.hpp"
 
 
 //=====Private methods for module map triplet===========================================

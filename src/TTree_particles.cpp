@@ -7,7 +7,7 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#include "TTree particles.hpp"
+#include "TTree_particles.hpp"
 
 
 //-----------------------------------------

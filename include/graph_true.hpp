@@ -14,9 +14,9 @@
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/property_map/dynamic_property_map.hpp>
 #include <boost/graph/graphml.hpp>
-#include <TTree hits>
-#include <vertex true>
-#include <edge true>
+#include <TTree_hits>
+#include <vertex_true>
+#include <edge_true>
 #include <graph>
 
 //    using graph_true = boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, VertexPropertyTrue,EdgePropertyTrue>;

@@ -45,7 +45,7 @@
 #include <boost/type_index.hpp>
 #include <boost/regex.hpp>
 #include <particle>
-#include <TTree particles>
+#include <TTree_particles>
 
 //================================
 template <class T> class particles

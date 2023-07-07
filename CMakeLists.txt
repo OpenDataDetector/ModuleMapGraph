@@ -63,65 +63,65 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src/)
 #add_executable (tracking.exe main.cpp)
 add_executable (ModuleMapCreator.exe utils/ModuleMapCreator.cpp)
 add_executable (GraphBuilder.exe utils/GraphBuilder.cpp)
-add_executable (converter.exe utils/root\ converter.cpp)
+add_executable (converter.exe utils/root_converter.cpp)
 
 add_library(
 GraphCreator SHARED
 include/colors.hpp
-include/TTree\ hits.hpp
+include/TTree_hits.hpp
 #include/array\ hits.hpp
 #include/event.hpp
 include/hit.hpp
 include/hits.hpp
-include/TTree\ particles
+include/TTree_particles
 include/particle.hpp
 include/particles.hpp
-include/hits\ infos.hpp
+include/hits_infos.hpp
 include/edge.hpp
-include/edge\ true.hpp
+include/edge_true.hpp
 include/vertex.hpp
-include/vertex\ true.hpp
-include/graph\ creator.hpp
-include/geometric\ cuts.hpp
-include/module\ duet.hpp
-include/module\ triplet.hpp
-include/module\ map\ triplet.hpp
-include/common\ options.hpp
-src/TTree\ hits.cpp
+include/vertex_true.hpp
+include/graph_creator.hpp
+include/geometric_cuts.hpp
+include/module_duet.hpp
+include/module_triplet.hpp
+include/module_map_triplet.hpp
+include/common_options.hpp
+src/TTree_hits.cpp
 #src/array\ hits.cpp
 #src/event.hpp
 src/hit.cpp
 src/hits.cpp
-src/TTree\ particles
+src/TTree_particles
 src/particle.cpp
 src/particles.cpp
-src/hits\ infos.cpp
+src/hits_infos.cpp
 src/edge.cpp
-src/edge\ true.cpp
+src/edge_true.cpp
 src/vertex.cpp
-src/graph\ creator.cpp
-src/geometric\ cuts.cpp
-src/module\ duet.cpp
-src/module\ triplet.cpp
-src/module\ map\ triplet.cpp
-src/common\ options.cpp
+src/graph_creator.cpp
+src/geometric_cuts.cpp
+src/module_duet.cpp
+src/module_triplet.cpp
+src/module_map_triplet.cpp
+src/common_options.cpp
 headers/colors
-headers/TTree\ hits
+headers/TTree_hits
 #headers/array\ hits
 headers/hit
 headers/hits
-headers/TTree\ particles
+headers/TTree_particles
 headers/particle
 headers/particles
-headers/hits\ infos
+headers/hits_infos
 headers/edge
-headers/edge\ true
-headers/graph\ creator
-headers/geometric\ cuts
-headers/module\ duet
-headers/module\ triplet
-headers/module\ map\ triplet
-headers/common\ options
+headers/edge_true
+headers/graph_creator
+headers/geometric_cuts
+headers/module_duet
+headers/module_triplet
+headers/module_map_triplet
+headers/common_options
 headers/parameters
 )
 

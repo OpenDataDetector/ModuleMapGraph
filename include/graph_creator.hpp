@@ -17,13 +17,13 @@
 #include <boost/program_options.hpp>
 #include <boost/regex.hpp>
 #include <boost/graph/adjacency_list.hpp>
-#include <module map triplet>
+#include <module_map_triplet>
 #include <hits>
-#include <TTree hits>
-#include <TTree particles>
-#include <hits infos>
+#include <TTree_hits>
+#include <TTree_particles>
+#include <hits_infos>
 #include <graph>
-#include <graph true>
+#include <graph_true>
 
 //#include "Acts/Utilities/Logger.hpp"
 // #include "ModuleMapCreatorWriter.hpp"

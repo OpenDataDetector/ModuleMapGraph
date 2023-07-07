@@ -15,8 +15,8 @@
 #include <fstream>
 #include <assert.h>
 #include <vector>
-#include <TTree hits>
-#include <TTree particles>
+#include <TTree_hits>
+#include <TTree_particles>
 
 
 //=====================================================================

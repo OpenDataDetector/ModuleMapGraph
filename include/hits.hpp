@@ -44,7 +44,7 @@
 #include <TTree.h>
 #include <boost/type_index.hpp>
 #include <hit>
-#include <TTree hits>
+#include <TTree_hits>
 
 
 //===========================

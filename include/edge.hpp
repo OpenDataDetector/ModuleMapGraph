@@ -15,7 +15,7 @@
 #include <iostream>
 #include <iomanip>
 #include <TMath.h>
-#include <TTree hits>
+#include <TTree_hits>
 #include <hit>
 
 template <class T> class graph;

@@ -22,11 +22,11 @@
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/regex.hpp>
 #include <hits>
-#include <TTree hits>
-#include <TTree particles>
-#include <hits infos>
-#include <geometric cuts>
-#include <module triplet>
+#include <TTree_hits>
+#include <TTree_particles>
+#include <hits_infos>
+#include <geometric_cuts>
+#include <module_triplet>
 #include <edge>
 #include <iterator>
 

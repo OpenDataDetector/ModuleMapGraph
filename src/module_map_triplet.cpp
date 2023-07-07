@@ -7,7 +7,7 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#include "module map triplet.hpp"
+#include "module_map_triplet.hpp"
 
 
 //=====Private methods for module map triplet===========================================
@@ -108,7 +108,7 @@ void module_map_triplet<T,U>::add_event_triplets (const std::string& path, const
       TThits = hit_pts;
     }
   else if (hits_path.extension () == ".root")
-    TThits.read (hits_filename);
+    TThits.read (path + hits_filename);
   else throw std::invalid_argument ("unknow extension for hit file" + hits_filename);
 
   // load event particles
@@ -120,7 +120,7 @@ void module_map_triplet<T,U>::add_event_triplets (const std::string& path, const
       TTp = p;
     }
   else if (particles_path.extension () == ".root")
-    TTp.read (particles_filename);
+    TTp.read (path + particles_filename);
   else throw std::invalid_argument ("unkonow extension for particles file" + particles_filename);
 
   using HitGraphContainer = boost::unordered::iterator_detail::iterator<boost::unordered::detail::ptr_node <std::pair<const uint64_t, int> > >;

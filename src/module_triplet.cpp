@@ -7,7 +7,7 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#include "module triplet.hpp"
+#include "module_triplet.hpp"
 
 //------------------------------------
 template <class T, class U>

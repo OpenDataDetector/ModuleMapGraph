@@ -13,8 +13,8 @@
 
 #include <iostream>
 #include <TTree.h>
-#include <geometric cuts>
-#include <module duet>
+#include <geometric_cuts>
+#include <module_duet>
 
 //==============================================
 template <class T, class U> class module_triplet

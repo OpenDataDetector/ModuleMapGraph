@@ -7,7 +7,7 @@
  * copyright © 2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#include "geometric cuts.hpp"
+#include "geometric_cuts.hpp"
 
 
 //---------------------------------------------------------------------

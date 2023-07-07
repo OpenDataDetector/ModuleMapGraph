@@ -24,11 +24,11 @@
 #endif
 
 #ifndef __common_options
-#include <common options>
+#include <common_options>
 #endif
 
 #ifndef __graph_creator
-#include <graph creator>
+#include <graph_creator>
 #endif
 
 #ifndef __hits
@@ -36,7 +36,7 @@
 #endif
 
 #ifndef __TTree_hits
-#include <TTree hits>
+#include <TTree_hits>
 #endif
 
 #ifndef __particles
@@ -44,7 +44,7 @@
 #endif
 
 #ifndef __TTree_particles
-#include <TTree particles>
+#include <TTree_particles>
 #endif
 
 #ifndef __colors

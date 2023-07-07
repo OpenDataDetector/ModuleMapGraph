@@ -96,13 +96,17 @@ int main (int argc, char* argv[])
   system (cmd_root_hits.c_str());
   module_map_triplet<type,type2> my_module_map (vm, root_hits_filenames, root_particles_filenames);
   my_module_map.save_TTree ("MM.root");
-  module_map_triplet<type,type2> charline_module_map;
-  charline_module_map.read_TTree ("MMTriplet_3hits_ptCut300MeV_events_woutOverlapSP_particleInfo.root");
-  if (my_module_map == charline_module_map) std::cout << green << "Module Map Build OK" << reset;
-  else std::cout << red << "Module Map Build FAILED" << reset;
-//  module_map_creator<type,type2> my_module_map (vm);
-//  my_module_map.build("events/event000000421-hits.root", "events/event000000421-particles.root");
-//  module_map_triplet<type,type2> my_module_map (vm, "events/event000000421-hits.root", "events/event000000421-particles.root");
+
+  if( vm["input-module-map"].as<std::string>() != "" ){
+    module_map_triplet<type,type2> charline_module_map;
+    //charline_module_map.read_TTree ("MMTriplet_3hits_ptCut300MeV_events_woutOverlapSP_particleInfo.root");
+    charline_module_map.read_TTree (vm["input-module-map"].as<std::string>());
+    if (my_module_map == charline_module_map) std::cout << green << "Module Map Build OK" << reset;
+    else std::cout << red << "Module Map Build FAILED" << reset;
+  //  module_map_creator<type,type2> my_module_map (vm);
+  //  my_module_map.build("events/event000000421-hits.root", "events/event000000421-particles.root");
+  //  module_map_triplet<type,type2> my_module_map (vm, "events/event000000421-hits.root", "events/event000000421-particles.root");
+  }
   end = clock();
   std::cout << "module map build cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
   int time = (long double)(end-start)/CLOCKS_PER_SEC;

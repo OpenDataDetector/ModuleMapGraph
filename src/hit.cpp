@@ -29,7 +29,7 @@ hit<T>::hit (const std::map<std::string,int>& index, std::string csv_content)
 //  std::istringstream (column_id[index.find("vy")->second]) >> _vy;
 //  std::istringstream (column_id[index.find("vz")->second]) >> _vz;
   std::istringstream (column_id[index.find("particle_id")->second]) >> _particle_id;
-  std::istringstream (column_id[index.find("ID")->second]) >> _ID;
+  std::istringstream (column_id[index.find("module_id")->second]) >> _ID;
   std::istringstream (column_id[index.find("hardware")->second]) >> _hardware;
   std::istringstream (column_id[index.find("barrel_endcap")->second]) >> _barrel_endcap;
   std::istringstream (column_id[index.find("particle_id_1")->second]) >> _particle_ID1;

@@ -7,52 +7,18 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef __time_h
 #include <time.h>
-#endif
-
-#ifndef __iostream
 #include <iostream>
-#endif
-
-#ifndef __string
 #include <string>
-#endif
-
-#ifndef __boost_program_options_hpp
 #include <boost/program_options.hpp>
-#endif
-
-#ifndef __common_options
 #include <common_options>
-#endif
-
-#ifndef __graph_creator
 #include <graph_creator>
-#endif
-
-#ifndef __hits
 #include <hits>
-#endif
-
-#ifndef __TTree_hits
 #include <TTree_hits>
-#endif
-
-#ifndef __particles
 #include <particles>
-#endif
-
-#ifndef __TTree_particles
 #include <TTree_particles>
-#endif
-
-#ifndef __colors
 #include <colors>
-#endif
-
-#define type float   // variables precision
-#define type2 double // diff_dydx diff_dzdr
+#include <parameters>
 
 //-------------------------------------------------------------------------------------------------------------------------------------------------
 void convert_file (const std::string& input_path, const std::string output_path, const std::string& hits_filename, std::string& particles_filename)
@@ -68,9 +34,9 @@ void convert_file (const std::string& input_path, const std::string output_path,
   //-------------------------
   // read the whole hits file
   //-------------------------
-  hits<type> hit_pt;
+  hits<data_type1> hit_pt;
   hit_pt.read_csv_once (input_path, hits_filename);
-  TTree_hits<type> ht_root (hit_pt);
+  TTree_hits<data_type1> ht_root (hit_pt);
   std::string hits_rootfilename = hits_filename;
   hits_rootfilename.erase (hits_rootfilename.size() - 9);
   hits_rootfilename += "hits.root";
@@ -79,9 +45,9 @@ void convert_file (const std::string& input_path, const std::string output_path,
   //------------------------------
   // read the whole particles file
   //------------------------------
-  particles<type> part;
+  particles<data_type1> part;
   part.read_csv_once (input_path, particles_filename);
-  TTree_particles<type> p_root (part);
+  TTree_particles<data_type1> p_root (part);
   std::string particles_rootfilename = particles_filename;
   particles_rootfilename.erase (particles_rootfilename.size() - 4);
   particles_rootfilename += ".root";
@@ -107,7 +73,7 @@ int main (int argc, char* argv[])
   my_common_options.add_input_options (desc);
   //  Options::addGraphCreationOptions (desc);
   my_common_options.add_output_options (desc, output_format::Root);
-  my_common_options.add_graph_options<type> (desc);
+  my_common_options.add_graph_options<data_type1> (desc);
 
 //  my_common_options.read_sequencer_config (vm)
 

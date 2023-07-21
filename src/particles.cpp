@@ -30,9 +30,9 @@ particles<T>::particles (TTree_particles<T>& TTp)
   for (int i=0; i<TTp.size(); i++)
     { TTp.get(i);
       uint64_t module = TTp.particle_ID();
-      p = particle<T> (TTp.event_ID(), TTp.particle_ID(), TTp.subevent(), TTp.barcode(), TTp.N_SP(), TTp.pdgID(), TTp.eta(), TTp.pT(), TTp.vx(), TTp.vy(), TTp.vz());
+      p = particle<T> (TTp.event_ID(), TTp.particle_ID(), TTp.subevent(), TTp.barcode(), TTp.pdgID(), TTp.eta(), TTp.pT(), TTp.vx(), TTp.vy(), TTp.vz());
 ///      _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.hit_id(), ht));
-       _ParticlesMap.insert (std::pair<uint64_t, particle<T>> (p.particle_ID, p));
+       _ParticlesMap.insert (std::pair<uint64_t, particle<T>> (p.particle_ID(), p));
 //      _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (module, i));
 //      _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (TTh.particle_ID(), i));
     }

@@ -37,7 +37,7 @@ int main (int argc, char* argv[])
   my_common_options.add_input_options (desc);
   //  Options::addGraphCreationOptions (desc);
   my_common_options.add_output_options (desc, output_format::Root);
-  my_common_options.add_graph_options<type> (desc);
+  my_common_options.add_graph_options<data_type1> (desc);
 
   boost::program_options::variables_map vm = my_common_options.parse (desc, argc, argv);
   if (vm.empty()) return EXIT_FAILURE;
@@ -52,7 +52,7 @@ int main (int argc, char* argv[])
   std::cout << red << "Build Graphs" << reset;
   std::cout << red << "------------" << reset;
 
-  graph_creator<type,type2> my_graph (vm);
+  graph_creator<data_type1,data_type2> my_graph (vm);
   
   end = clock();
   std::cout << "graph build cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;

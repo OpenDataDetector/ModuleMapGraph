@@ -39,7 +39,7 @@ int main (int argc, char* argv[])
   my_common_options.add_input_options (desc);
   //  Options::addGraphCreationOptions (desc);
   my_common_options.add_output_options (desc, output_format::Root);
-  my_common_options.add_graph_options<type> (desc);
+  my_common_options.add_graph_options<data_type1> (desc);
 
 //  my_common_options.read_sequencer_config (vm)
 
@@ -94,18 +94,18 @@ int main (int argc, char* argv[])
   system (cmd_root_hits.c_str());
   cmd_root_hits = "ls " + events_path + "|grep event |grep truth.csv >> " + root_hits_filenames;
   system (cmd_root_hits.c_str());
-  module_map_triplet<type,type2> my_module_map (vm, root_hits_filenames, root_particles_filenames);
+  module_map_triplet<data_type1,data_type2> my_module_map (vm, root_hits_filenames, root_particles_filenames);
   my_module_map.save_TTree ("MM.root");
 
   if( vm["input-module-map"].as<std::string>() != "" ){
-    module_map_triplet<type,type2> charline_module_map;
+    module_map_triplet<data_type1,data_type2> charline_module_map;
     //charline_module_map.read_TTree ("MMTriplet_3hits_ptCut300MeV_events_woutOverlapSP_particleInfo.root");
     charline_module_map.read_TTree (vm["input-module-map"].as<std::string>());
     if (my_module_map == charline_module_map) std::cout << green << "Module Map Build OK" << reset;
     else std::cout << red << "Module Map Build FAILED" << reset;
-  //  module_map_creator<type,type2> my_module_map (vm);
+  //  module_map_creator<data_type1,data_type2> my_module_map (vm);
   //  my_module_map.build("events/event000000421-hits.root", "events/event000000421-particles.root");
-  //  module_map_triplet<type,type2> my_module_map (vm, "events/event000000421-hits.root", "events/event000000421-particles.root");
+  //  module_map_triplet<data_type1,data_type2> my_module_map (vm, "events/event000000421-hits.root", "events/event000000421-particles.root");
   }
   end = clock();
   std::cout << "module map build cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;

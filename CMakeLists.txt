@@ -1,7 +1,7 @@
 #set(MAKE_SOURCE_DIR /sps/l2it/collard/code/charline)
 #set(MAKE_SOURCE_DIR pwd/src)
 
-cmake_minimum_required(VERSION 3.14)
+cmake_minimum_required(VERSION 3.20)
 
 # Project's name
 
@@ -9,10 +9,16 @@ project (GraphCreator
          VERSION 0.1
          LANGUAGES CXX)
 
+
+cmake_policy(SET CMP0115 NEW)
+
 # Set the output folder where your program will be created
 #set(CMAKE_BINARY_DIR ${CMAKE_SOURCE_DIR}/bin)
 #set(EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR})
 #set(LIBRARY_OUTPUT_PATH ${CMAKE_BINARY_DIR})
+
+set (TORCH_DIR python.env/lib64/python3.9/site-packages/torch/include)
+set (TORCH_API_DIR python.env/lib64/python3.9/site-packages/torch/include/torch/csrc/api/include)
 
 # minimal dependency versions. they are defined here in a single place so
 # they can be easily upgraded, although they might not be used if the
@@ -30,10 +36,11 @@ include_directories (${Boost_INCLUDE_DIRS})
 find_package(ROOT ${root_version} REQUIRED CONFIG COMPONENTS Geom)
 find_package(ROOT ${root_version} REQUIRED CONFIG COMPONENTS Core Geom GenVector Hist Tree TreePlayer)
 
+#find_package(Torch REQUIRED)
+
 # Set the output folder where your program will be created
 set(CMAKE_BINARY_DIR ${CMAKE_SOURCE_DIR}/build/bin)
 set(EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR})
-set(LIBRARY_OUTPUT_PATH ${CMAKE_SOURCE_DIR}/build/lib)
 
 #add_subdirectory (include)
 #add_subdirectory (src)
@@ -50,17 +57,21 @@ set(LIBRARY_OUTPUT_PATH ${CMAKE_SOURCE_DIR}/build/lib)
 set(CMAKE_CXX_STANDARD 17 CACHE STRING "C++ standard used for compiling")
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${TORCH_CXX_FLAGS}")
 
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/headers/)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include/)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src/)
+include_directories(${TORCH_DIR})
+include_directories(${TORCH_API_DIR})
+
 #include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../simula+/)
 
 # removes leading or trailing whitespace
 #string (STRIP ${SOURCE_FILES} SOURCE_FILES)
 # defines how to build the executable from source files
 #add_executable (tracking.exe main.cpp ${SOURCE_FILES})
-#add_executable (tracking.exe main.cpp)
+add_executable (tracking.exe main.cpp)
 add_executable (ModuleMapCreator.exe utils/ModuleMapCreator.cpp)
 add_executable (GraphBuilder.exe utils/GraphBuilder.cpp)
 add_executable (converter.exe utils/root_converter.cpp)
@@ -73,7 +84,7 @@ include/TTree_hits.hpp
 #include/event.hpp
 include/hit.hpp
 include/hits.hpp
-include/TTree_particles
+include/TTree_particles.hpp
 include/particle.hpp
 include/particles.hpp
 include/hits_infos.hpp
@@ -92,7 +103,7 @@ src/TTree_hits.cpp
 #src/event.hpp
 src/hit.cpp
 src/hits.cpp
-src/TTree_particles
+src/TTree_particles.cpp
 src/particle.cpp
 src/particles.cpp
 src/hits_infos.cpp
@@ -125,7 +136,12 @@ headers/common_options
 headers/parameters
 )
 
+#add_library(
+#    Python39 SHARED
+#)
+
 # add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../simula+ Simula+)
+#add_subdirectory(/sps/l2it/collard/python.env/lib64/python3.9/site-packages/torch/include/torch/csrc/ Python)
 
 target_compile_features (GraphCreator INTERFACE cxx_std_17)
 target_compile_options (GraphCreator INTERFACE -O3)
@@ -134,7 +150,7 @@ target_compile_options (GraphCreator INTERFACE -O3)
 #   set_target_properties(MOL++ PROPERTIES LINKER_LANGUAGE CXX)
 #target_link_libraries(tracking.exe GraphCreator STL++ MOL++ ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 #target_link_libraries(converter.exe GraphCreator STL++ MOL++ ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
-#target_link_libraries(tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries(tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries(ModuleMapCreator.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries(GraphBuilder.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries(converter.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})

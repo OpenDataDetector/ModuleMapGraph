@@ -11,6 +11,7 @@ project (GraphCreator
 
 
 cmake_policy(SET CMP0115 NEW)
+#cmake_policy(SET CMP0144 NEW)
 
 # Set the output folder where your program will be created
 #set(CMAKE_BINARY_DIR ${CMAKE_SOURCE_DIR}/bin)
@@ -23,8 +24,8 @@ set (TORCH_API_DIR python.env/lib64/python3.9/site-packages/torch/include/torch/
 # minimal dependency versions. they are defined here in a single place so
 # they can be easily upgraded, although they might not be used if the
 # dependency is included via `add_subdirectory(...)`.
-set (boost_version 1.71)
-set (root_version 6.20)
+set (boost_version 1.79)
+set (root_version 6.28)
 
 # required packages
 # NOTE we use boost::filesystem instead of std::filesystem since the later
@@ -35,6 +36,7 @@ include_directories (${Boost_INCLUDE_DIRS})
 
 find_package(ROOT ${root_version} REQUIRED CONFIG COMPONENTS Geom)
 find_package(ROOT ${root_version} REQUIRED CONFIG COMPONENTS Core Geom GenVector Hist Tree TreePlayer)
+include_directories (${ROOT_INCLUDE_DIRS})
 
 #find_package(Torch REQUIRED)
 
@@ -174,17 +176,4 @@ target_link_libraries(converter.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRA
 
 #target_include_directories(
 #  ModuleMap
-#  PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
-
-#target_link_libraries(ModuleMap PUBLIC ROOT::RIO)
-#ROOT_GENERATE_DICTIONARY(ModuleMapDict ModuleMap.hpp LINKDEF include/ActsExamples/Io/GraphCreator/ModuleMapLinkDef.hpp MODULE ModuleMap)
-
-# https://discourse.cmake.org/t/static-and-dynamic-libraries-single-compile/2855/3
-#packageProject(
-#  NAME ${PROJECT_NAME}
-#  VERSION ${PROJECT_VERSION}
-#  BINARY_DIR ${PROJECT_BINARY_DIR}
-#  INCLUDE_DIR ${PROJECT_SOURCE_DIR}/include
-#  INCLUDE_DESTINATION include/${PROJECT_NAME}-${PROJECT_VERSION}
-#  DEPENDENCIES ""
-#)
+#  PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRE

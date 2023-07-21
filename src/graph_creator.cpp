@@ -119,7 +119,8 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
     TTp.read (_events_dir + particles_filename);
   else throw std::invalid_argument ("unknow extension for particles file: " + particles_filename);
 
-  using HitGraphContainer = boost::unordered::iterator_detail::iterator<boost::unordered::detail::ptr_node <std::pair<const uint64_t, int> > >;
+//  using HitGraphContainer = boost::unordered::iterator_detail::iterator<boost::unordered::detail::ptr_node <std::pair<const uint64_t, int> > >;
+  using HitGraphContainer = boost::unordered::unordered_map<long unsigned int, int>::iterator;
 
   hits_infos<T> HitsInfos (TThits, TTp);
 

@@ -39,6 +39,7 @@
 
 #include <iostream>
 #include <fstream>
+#include <sstream>
 #include <assert.h>
 #include <vector>
 #include <TTree.h>

@@ -162,9 +162,9 @@ target_compile_options (GraphCreator INTERFACE -O3)#// -D_GLIBCXX_USE_CXX11_ABI=
 target_link_libraries(tracking.exe Boost::program_options)
 #target_link_libraries(tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries(tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
-target_link_libraries(ModuleMapCreator.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries(ModuleMapCreator.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries(GraphBuilder.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
-target_link_libraries(converter.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries(converter.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 
 #add_subdirectory (examples/ModuleMap TrackingExamples)
 

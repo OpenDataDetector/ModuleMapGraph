@@ -14,7 +14,7 @@
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/property_map/dynamic_property_map.hpp>
 #include <boost/graph/graphml.hpp>
-//#include <boost/python/numpy.hpp>
+#include <boost/python/numpy.hpp>
 #include <vertex>
 #include <edge>
 #include <Python.h>

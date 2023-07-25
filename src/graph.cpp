@@ -91,5 +91,7 @@ void graph<T>::save_npz (const std::string& event_id, const std::string& output_
 //----------------------------------------------------------------------------------
 {
   Py_Initialize();
+  boost::python::numpy::initialize();
+  boost::python::numpy::ndarray *nodes, *receivers, *senders;
   Py_FinalizeEx();
 }

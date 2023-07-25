@@ -18,14 +18,15 @@ cmake_policy(SET CMP0115 NEW)
 #set(EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR})
 #set(LIBRARY_OUTPUT_PATH ${CMAKE_BINARY_DIR})
 
-set (TORCH_DIR python.env/lib64/python3.9/site-packages/torch/include)
-set (TORCH_API_DIR python.env/lib64/python3.9/site-packages/torch/include/torch/csrc/api/include)
+#//set (TORCH_DIR python.env/lib64/python3.9/site-packages/torch/include)
+#//set (TORCH_API_DIR python.env/lib64/python3.9/site-packages/torch/include/torch/csrc/api/include)
 
 # minimal dependency versions. they are defined here in a single place so
 # they can be easily upgraded, although they might not be used if the
 # dependency is included via `add_subdirectory(...)`.
 set (boost_version 1.79)
 set (root_version 6.28)
+#set(CMAKE_CUDA_ARCHITECTURES 75)
 
 # required packages
 # NOTE we use boost::filesystem instead of std::filesystem since the later
@@ -38,7 +39,13 @@ find_package(ROOT ${root_version} REQUIRED CONFIG COMPONENTS Geom)
 find_package(ROOT ${root_version} REQUIRED CONFIG COMPONENTS Core Geom GenVector Hist Tree TreePlayer)
 include_directories (${ROOT_INCLUDE_DIRS})
 
-#find_package(Torch REQUIRED)
+find_package(PythonLibs REQUIRED)
+include_directories(${PYTHON_INCLUDE_DIRS})
+
+#//set(CMAKE_PREFIX_PATH "python.env/lib64/python3.9/site-packages/torch/share/cmake/Torch")
+#//find_package(Torch REQUIRED)
+include_directories(${TORCH_DIR})
+include_directories(${TORCH_API_DIR})
 
 # Set the output folder where your program will be created
 set(CMAKE_BINARY_DIR ${CMAKE_SOURCE_DIR}/build/bin)
@@ -59,13 +66,11 @@ set(EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR})
 set(CMAKE_CXX_STANDARD 17 CACHE STRING "C++ standard used for compiling")
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${TORCH_CXX_FLAGS}")
+#set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${ROOT_CFLAGS} ${Boost_CFLAGS} ${TORCH_CXX_FLAGS}")
 
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/headers/)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include/)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src/)
-include_directories(${TORCH_DIR})
-include_directories(${TORCH_API_DIR})
 
 #include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../simula+/)
 
@@ -146,15 +151,19 @@ headers/parameters
 #add_subdirectory(/sps/l2it/collard/python.env/lib64/python3.9/site-packages/torch/include/torch/csrc/ Python)
 
 target_compile_features (GraphCreator INTERFACE cxx_std_17)
-target_compile_options (GraphCreator INTERFACE -O3)
-# target_compile_features (MOL++ INTERFACE cxx_std_17)
+#target_compile_options (GraphCreator INTERFACE -O3 -I libtorch/include -I libtorch/include/torch/csrc/api/include -D_GLIBCXX_USE_CXX11_ABI=1 -std=gnu++11 -L./libtorch/lib/ -ltorch -ltorch_cpu -lc10)
+target_compile_options (GraphCreator INTERFACE -O3)#// -D_GLIBCXX_USE_CXX11_ABI=1 -ltorch_cpu -lc10)
+#target_compile_features (MOL++ INTERFACE cxx_std_17)
 #set_target_properties(STL++ PROPERTIES LINKER_LANGUAGE CXX)
 #   set_target_properties(MOL++ PROPERTIES LINKER_LANGUAGE CXX)
 #target_link_libraries(tracking.exe GraphCreator STL++ MOL++ ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 #target_link_libraries(converter.exe GraphCreator STL++ MOL++ ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
-target_link_libraries(tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+#//target_link_libraries(tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries(tracking.exe Boost::program_options)
+#target_link_libraries(tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries(tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries(ModuleMapCreator.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
-target_link_libraries(GraphBuilder.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries(GraphBuilder.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries(converter.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 
 #add_subdirectory (examples/ModuleMap TrackingExamples)

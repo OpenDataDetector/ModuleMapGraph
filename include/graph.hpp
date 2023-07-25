@@ -14,8 +14,10 @@
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/property_map/dynamic_property_map.hpp>
 #include <boost/graph/graphml.hpp>
+//#include <boost/python/numpy.hpp>
 #include <vertex>
 #include <edge>
+#include <Python.h>
 
 template <class T> using graph_type = boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, vertex<T>, edge<T>>;
 template <class T> using vertex_type = typename boost::graph_traits<graph_type<T>>::vertex_descriptor;
@@ -39,4 +41,5 @@ template <class T> class graph
     inline int num_vertices () { return boost::num_vertices(G);}
     inline std::pair<edge_type<T>, bool> get_edge (vertex_type<T>& v1, vertex_type<T>& v2) {return boost::edge (v1, v2, G);}
     void save (const std::string&, const std::string&);
+    void save_npz (const std::string&, const std::string&);
 };

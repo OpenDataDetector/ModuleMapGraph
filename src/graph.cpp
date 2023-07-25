@@ -83,3 +83,13 @@ void graph<T>::save (const std::string& event_id, const std::string& output_dir)
   boost::write_graphml (outGraph, G, dp, true);
   outGraph.close();
 }
+
+
+//----------------------------------------------------------------------------------
+template <class T>
+void graph<T>::save_npz (const std::string& event_id, const std::string& output_dir)
+//----------------------------------------------------------------------------------
+{
+  Py_Initialize();
+  Py_FinalizeEx();
+}

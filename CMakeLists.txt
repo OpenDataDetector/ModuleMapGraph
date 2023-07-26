@@ -32,8 +32,8 @@ set (root_version 6.28)
 # NOTE we use boost::filesystem instead of std::filesystem since the later
 #   is not uniformly supported even on compilers that nominally support C++17 
 
-find_package (Boost ${boost_version} REQUIRED CONFIG COMPONENTS filesystem program_options unit_test_framework graph)
-include_directories (${Boost_INCLUDE_DIRS})
+find_package (Boost ${boost_version} REQUIRED CONFIG COMPONENTS filesystem program_options unit_test_framework graph numpy)
+include_directories (${Boost_INCLUDE_DIRS})# {/cvmfs/sft.cern.ch/lcg/views/LCG_103/x86_64-centos7-gcc11-opt/lib/cmake/boost_numpy-1.81.0/})
 
 find_package(ROOT ${root_version} REQUIRED CONFIG COMPONENTS Geom)
 find_package(ROOT ${root_version} REQUIRED CONFIG COMPONENTS Core Geom GenVector Hist Tree TreePlayer)
@@ -159,7 +159,7 @@ target_compile_options (GraphCreator INTERFACE -O3)#// -D_GLIBCXX_USE_CXX11_ABI=
 #target_link_libraries(tracking.exe GraphCreator STL++ MOL++ ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 #target_link_libraries(converter.exe GraphCreator STL++ MOL++ ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 #//target_link_libraries(tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
-target_link_libraries(tracking.exe Boost::program_options)
+#target_link_libraries(tracking.exe Boost::program_options)
 #target_link_libraries(tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries(tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries(ModuleMapCreator.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})

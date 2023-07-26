@@ -22,6 +22,8 @@
 template <class T> using graph_type = boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, vertex<T>, edge<T>>;
 template <class T> using vertex_type = typename boost::graph_traits<graph_type<T>>::vertex_descriptor;
 template <class T> using edge_type = typename boost::graph_traits<graph_type<T>>::edge_descriptor;
+template <class T> using edge_iterator = typename boost::graph_traits<graph_type<T>>::edge_iterator;
+template <class T> using index_map = typename boost::property_map<graph_type<T>, boost::vertex_index_t>::type;
 
 //============================
 template <class T> class graph

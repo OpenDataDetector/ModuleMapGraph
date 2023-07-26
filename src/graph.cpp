@@ -77,6 +77,13 @@ void graph<T>::save (const std::string& event_id, const std::string& output_dir)
   dp.property ("z", boost::get (&vertex<T>::_z, G));
   dp.property ("hit_id", boost::get (&vertex<T>::_hit_id, G));
 
+  index_map<T> index = boost::get (boost::vertex_index, G);
+  edge_iterator<T> ei, ei_end;
+  for (boost::tie(ei, ei_end) = edges(G); ei != ei_end; ++ei)
+    std::cout << "(" << index[source(*ei, G)]
+              << "," << index[target(*ei, G)] << ") ";
+  std::cout << std::endl;
+
   std::string filename="/event" + event_id + "_INPUT.txt";
   std::string path_SaveGraphs = output_dir + filename;
   std::fstream outGraph (path_SaveGraphs.c_str(), std::ios::out);
@@ -90,8 +97,19 @@ template <class T>
 void graph<T>::save_npz (const std::string& event_id, const std::string& output_dir)
 //----------------------------------------------------------------------------------
 {
+  boost::dynamic_properties dp (boost::ignore_other_properties);
+
+  index_map<T> index = boost::get (boost::vertex_index, G);
+  edge_iterator<T> ei, ei_end;
+  for (boost::tie(ei, ei_end) = edges(G); ei != ei_end; ++ei)
+    std::cout << "(" << index[source(*ei, G)]
+              << "," << index[target(*ei, G)] << ") ";
+
+
   Py_Initialize();
   boost::python::numpy::initialize();
   boost::python::numpy::ndarray *nodes, *receivers, *senders;
   Py_FinalizeEx();
+
+//  boost::python::object my_python_class_module = boost::python::import("numpy");
 }

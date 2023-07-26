@@ -433,6 +433,7 @@ int nloops = 0;
         std::cout << "filename = " << event_id << std::endl;
 
         G.save (event_id, _output_dir);
+        G.save_npz (event_id, _output_dir);
 
         if (_true_graph)
           G_true.save (event_id, _output_dir);

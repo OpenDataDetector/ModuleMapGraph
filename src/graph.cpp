@@ -77,13 +77,6 @@ void graph<T>::save (const std::string& event_id, const std::string& output_dir)
   dp.property ("z", boost::get (&vertex<T>::_z, G));
   dp.property ("hit_id", boost::get (&vertex<T>::_hit_id, G));
 
-  index_map<T> index = boost::get (boost::vertex_index, G);
-  edge_iterator<T> ei, ei_end;
-  for (boost::tie(ei, ei_end) = edges(G); ei != ei_end; ++ei)
-    std::cout << "(" << index[source(*ei, G)]
-              << "," << index[target(*ei, G)] << ") ";
-  std::cout << std::endl;
-
   std::string filename="/event" + event_id + "_INPUT.txt";
   std::string path_SaveGraphs = output_dir + filename;
   std::fstream outGraph (path_SaveGraphs.c_str(), std::ios::out);
@@ -99,17 +92,39 @@ void graph<T>::save_npz (const std::string& event_id, const std::string& output_
 {
   boost::dynamic_properties dp (boost::ignore_other_properties);
 
-  index_map<T> index = boost::get (boost::vertex_index, G);
-  edge_iterator<T> ei, ei_end;
-  for (boost::tie(ei, ei_end) = edges(G); ei != ei_end; ++ei)
-    std::cout << "(" << index[source(*ei, G)]
-              << "," << index[target(*ei, G)] << ") ";
-
+// delete folowwing (example) lines
+//  index_map<T> index = boost::get (boost::vertex_index, G);
+//  edge_iterator<T> ei, ei_end;
+//  for (boost::tie(ei, ei_end) = edges(G); ei != ei_end; ++ei)
+//    std::cout << "(" << index[source(*ei, G)]
+//              << "," << index[target(*ei, G)] << ") ";
+//
 
   Py_Initialize();
   boost::python::numpy::initialize();
-  boost::python::numpy::ndarray *nodes, *receivers, *senders;
-  Py_FinalizeEx();
+  boost::python::numpy::ndarray *nodes, *edges, *receivers, *senders;
+  boost::python::object my_python_class_module = boost::python::import("numpy");
 
-//  boost::python::object my_python_class_module = boost::python::import("numpy");
+  int nnodes = boost::num_vertices(G);
+  boost::python::numpy::dtype dtype = boost::python::numpy::dtype::get_builtin<T>();
+  auto node_feat = new T [nnodes][3];
+  int ind = 0;
+  vertex_iterator<T> vi, vi_end;
+  for (boost::tie (vi, vi_end) = boost::vertices(G); vi != vi_end; ++vi, ind++) {
+    node_feat[ind][0] = G[*vi].r();
+    node_feat[ind][1] = G[*vi].phi();
+    node_feat[ind][2] = G[*vi].z();
+  }
+//  boost::python::numpy::ndarray a = boost::python::numpy::from_data (node_feat, dtype, p::make_tuple (nnodes,3), p::make_tuple (3*sizeof(T), sizeof(T)),p::object());
+  boost::python::numpy::ndarray a = boost::python::numpy::from_data (node_feat, dtype, boost::python::make_tuple (nnodes,3), boost::python::make_tuple (3*sizeof(T), sizeof(T)), boost::python::object());
+//  std::cout<<nnodes<<" "<<ind<<std::endl;
+//  np::ndarray a = np::from_data(node_feat,dtype, p::make_tuple(nnodes,3),p::make_tuple(3*sizeof(float),sizeof(float)),p::object());
+
+//  index_map<T> index = boost::get (boost::vertex_index, G);
+//  edge_iterator<T> ei, ei_end;
+//  for (boost::tie(ei, ei_end) = boost::edges(G); ei != ei_end; ++ei) {
+//    edges = boost::python::numpy::array (source(*ei, G));
+//  }
+
+  Py_FinalizeEx();
 }

@@ -12,11 +12,11 @@
 #include <string>
 #include <boost/program_options.hpp>
 #include <common_options>
-#include <graph_creator>
 #include <hits>
 #include <TTree_hits>
 #include <particles>
 #include <TTree_particles>
+#include <module_map_triplet>
 #include <colors>
 #include <parameters>
 

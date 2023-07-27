@@ -12,7 +12,6 @@
 #include <string>
 #include <boost/program_options.hpp>
 #include <common_options>
-#include <graph_creator>
 #include <hits>
 #include <TTree_hits>
 #include <particles>

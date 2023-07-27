@@ -105,7 +105,6 @@ void graph<T>::save_npz (const std::string& event_id, const std::string& output_
   for (boost::tie (vi, vi_end) = boost::vertices(G); vi != vi_end; ++vi, ind++)
     node_feat[ind] = boost::tuple <T, T, T> (G[*vi].r(), G[*vi].phi(), G[*vi].z());
 
-//  boost::python::numpy::ndarray a = boost::python::numpy::from_data (node_feat, dtype, p::make_tuple (nnodes,3), p::make_tuple (3*sizeof(T), sizeof(T)),p::object());
   boost::python::numpy::ndarray nd_nodes = boost::python::numpy::from_data (node_feat, dtype, boost::python::make_tuple (3, nb_nodes), boost::python::make_tuple (sizeof(T) + sizeof(T) + sizeof(T), sizeof(T)), boost::python::object());
 
   // -------------------------------------
@@ -130,14 +129,8 @@ void graph<T>::save_npz (const std::string& event_id, const std::string& output_
   boost::python::numpy::ndarray nd_senders = boost::python::numpy::from_data (senders, dtype2, boost::python::make_tuple (nb_edges), boost::python::make_tuple (sizeof(int)), boost::python::object());
 
   // globals
-//  float glob=0;
-//  boost::python::numpy::ndarray a5 = boost::python::numpy::from_data (&glob, dtype, boost::python::make_tuple (1), boost::python::make_tuple (sizeof(T)), boost::python::object());
-
-//  index_map<T> index = boost::get (boost::vertex_index, G);
-//  edge_iterator<T> ei, ei_end;
-//  for (boost::tie(ei, ei_end) = boost::edges(G); ei != ei_end; ++ei) {
-//    edges = boost::python::numpy::array (source(*ei, G));
-//  }
+  float glob=0;
+  boost::python::numpy::ndarray ndT = boost::python::numpy::from_data (&glob, dtype, boost::python::make_tuple (1), boost::python::make_tuple (sizeof(T)), boost::python::object());
 
   //----------------------------
   // Write out graph to NPZ file
@@ -151,15 +144,14 @@ void graph<T>::save_npz (const std::string& event_id, const std::string& output_
   kw ["edges"] = nd_edges;
   kw["receivers"] = nd_receivers;
   kw["senders"] = nd_senders;
-//  kw["globals"]=a5;
-//  kw ["n_node"] = nb_nodes;
-//  kw ["n_edge"] = nedges;
+  kw["globals"] = ndT;
+  kw ["n_node"] = nb_nodes;
+  kw ["n_edge"] = nb_edges;
   std::string filename="/event" + event_id + "_INPUT.npz";
   std::string path_SaveGraphs = output_dir + filename;
   boost::python::object str_obj = boost::python::str (path_SaveGraphs.c_str());
   boost::python::tuple t = make_tuple (str_obj);
   my_python_class_module.attr ("savez_compressed") (*t, **kw);
-
   std::cout << "... done." << std::endl;
 
   delete [] node_feat;

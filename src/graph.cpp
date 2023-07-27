@@ -90,63 +90,48 @@ template <class T>
 void graph<T>::save_npz (const std::string& event_id, const std::string& output_dir)
 //----------------------------------------------------------------------------------
 {
-  boost::dynamic_properties dp (boost::ignore_other_properties);
-
-// delete folowwing (example) lines
-//  index_map<T> index = boost::get (boost::vertex_index, G);
-//  edge_iterator<T> ei, ei_end;
-//  for (boost::tie(ei, ei_end) = edges(G); ei != ei_end; ++ei)
-//    std::cout << "(" << index[source(*ei, G)]
-//              << "," << index[target(*ei, G)] << ") ";
-//
-
   Py_Initialize();
   boost::python::numpy::initialize();
-//  boost::python::numpy::ndarray *nodes, *edges, *receivers, *senders;
 
+  //--------------
   // node features
-  int n_nodes = boost::num_vertices (G);
-//  boost::python::numpy::dtype dtype = boost::python::numpy::dtype::get_builtin<T>();
+  //--------------
+  int nb_nodes = boost::num_vertices (G);
   boost::python::numpy::dtype dtype = boost::python::numpy::dtype::get_builtin<T>();
-  boost::tuple <T, T, T> *node_feat = new boost::tuple <T, T, T> [n_nodes];
-//  std::cout << "type = " << boost::typeindex::type_id_with_cvr<decltype(node_feat)>() << std::endl;
+  boost::tuple <T, T, T> *node_feat = new boost::tuple <T, T, T> [nb_nodes];
   int ind = 0;
   vertex_iterator<T> vi, vi_end;
+
   for (boost::tie (vi, vi_end) = boost::vertices(G); vi != vi_end; ++vi, ind++)
-    node_feat[ind] = boost::tuple <T, T, T> ( G[*vi].r(), G[*vi].phi(), G[*vi].z());
+    node_feat[ind] = boost::tuple <T, T, T> (G[*vi].r(), G[*vi].phi(), G[*vi].z());
 
 //  boost::python::numpy::ndarray a = boost::python::numpy::from_data (node_feat, dtype, p::make_tuple (nnodes,3), p::make_tuple (3*sizeof(T), sizeof(T)),p::object());
-  boost::python::numpy::ndarray a = boost::python::numpy::from_data (node_feat, dtype, boost::python::make_tuple (3, n_nodes), boost::python::make_tuple (sizeof(T) + sizeof(T) + sizeof(T), sizeof(T)), boost::python::object());
+  boost::python::numpy::ndarray nd_nodes = boost::python::numpy::from_data (node_feat, dtype, boost::python::make_tuple (3, nb_nodes), boost::python::make_tuple (sizeof(T) + sizeof(T) + sizeof(T), sizeof(T)), boost::python::object());
 
-  // edge features ; senders and receivers
-//  int n_edges = boost::num_edges (G);
-//  auto edge_feat = new float[nedges][4];
-//  int* senders = new int[nedges];
-//  int* receivers = new int[nedges];
-//  ind=0;
-//  boost::graph_traits <Graph>::edge_iterator e, eend;
-//  for (boost::tie(e, eend) = edges(graph); e != eend; ++e) {
-//    edge_feat[ind][0] = graph[*e].dEta;
-//    edge_feat[ind][1] = graph[*e].dPhi;
-//    edge_feat[ind][2] = graph[*e].dr;
-//    edge_feat[ind][3] = graph[*e].dz;
-    //
-//    receivers[ind] = boost::target(*e,graph);
-//    senders[ind] = boost::source(*e,graph);
-    //
-//    ind++;
-//  }
-//  std::cout<<nedges<<" "<<ind<<std::endl;
-//  np::ndarray a2 = np::from_data(edge_feat,dtype, p::make_tuple(nedges,4),p::make_tuple(4*sizeof(float),sizeof(float)),p::object());
-//  np::dtype dtype2 = np::dtype::get_builtin<int>();
-//  np::ndarray a3 = np::from_data(receivers,dtype2, p::make_tuple(nedges),p::make_tuple(1*sizeof(int)),p::object());
-//  np::ndarray a4 = np::from_data(senders,dtype2, p::make_tuple(nedges),p::make_tuple(1*sizeof(int)),p::object());
+  // -------------------------------------
+  // edge features / senders and receivers
+  //--------------------------------------
+  int nb_edges = boost::num_edges (G);
+  boost::tuple <T, T, T, T> *edge_feat = new boost::tuple <T, T, T, T> [nb_edges];
+  int* senders = new int [nb_edges];
+  int* receivers = new int [nb_edges];
+  ind = 0;
+  edge_iterator<T> ei, ei_end;
+
+  for (boost::tie(ei, ei_end) = boost::edges(G); ei != ei_end; ++ei, ind++) {
+    edge_feat[ind] = boost::tuple <T, T, T, T> (G[*ei].dEta(), G[*ei].dPhi(), G[*ei].dr(), G[*ei].dz());
+    receivers[ind] = boost::target (*ei, G);
+    senders[ind] = boost::source (*ei, G);
+  }
+
+  boost::python::numpy::ndarray nd_edges = boost::python::numpy::from_data (edge_feat, dtype, boost::python::make_tuple (4, nb_edges), boost::python::make_tuple (sizeof(T) + sizeof(T) + sizeof(T) + sizeof(T), sizeof(T)), boost::python::object());
+  boost::python::numpy::dtype dtype2 = boost::python::numpy::dtype::get_builtin<int>();
+  boost::python::numpy::ndarray nd_receivers = boost::python::numpy::from_data (receivers, dtype2, boost::python::make_tuple (nb_edges), boost::python::make_tuple (sizeof(int)), boost::python::object());
+  boost::python::numpy::ndarray nd_senders = boost::python::numpy::from_data (senders, dtype2, boost::python::make_tuple (nb_edges), boost::python::make_tuple (sizeof(int)), boost::python::object());
 
   // globals
 //  float glob=0;
-//  np::ndarray a5 = np::from_data(&glob,dtype, p::make_tuple(1),p::make_tuple(1*sizeof(float)),p::object());
-
-
+//  boost::python::numpy::ndarray a5 = boost::python::numpy::from_data (&glob, dtype, boost::python::make_tuple (1), boost::python::make_tuple (sizeof(T)), boost::python::object());
 
 //  index_map<T> index = boost::get (boost::vertex_index, G);
 //  edge_iterator<T> ei, ei_end;
@@ -154,18 +139,20 @@ void graph<T>::save_npz (const std::string& event_id, const std::string& output_
 //    edges = boost::python::numpy::array (source(*ei, G));
 //  }
 
+  //----------------------------
   // Write out graph to NPZ file
+  //----------------------------
   std::cout << "Writing graph to NPZ file ..." << std::endl;
   boost::python::object my_python_class_module = boost::python::import ("numpy");
   // Retrieve the main module's namespace
   boost::python::object global (my_python_class_module.attr ("__dict__"));
   boost::python::dict kw;
-  kw ["nodes"] = a;
-//  kw["edges"]=a2;
-//  kw["receivers"]=a3;
-//  kw["senders"]=a4;
+  kw ["nodes"] = nd_nodes;
+  kw ["edges"] = nd_edges;
+  kw["receivers"] = nd_receivers;
+  kw["senders"] = nd_senders;
 //  kw["globals"]=a5;
-//  kw ["n_node"] = n_nodes;
+//  kw ["n_node"] = nb_nodes;
 //  kw ["n_edge"] = nedges;
   std::string filename="/event" + event_id + "_INPUT.npz";
   std::string path_SaveGraphs = output_dir + filename;

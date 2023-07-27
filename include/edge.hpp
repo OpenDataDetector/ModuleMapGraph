@@ -39,8 +39,8 @@ template <class T> class edge
 
     edge<T>& operator = (const edge<T>&);
 
-//    T& dEta () {return _dEta;}
-//    T& dPhi () {return _dPhi;}
-//    T& dr () {return _dr;}
-//    T& dz () {return _dz;}
+    T& dEta () {return _dEta;}
+    T& dPhi () {return _dPhi;}
+    T& dr () {return _dr;}
+    T& dz () {return _dz;}
 };

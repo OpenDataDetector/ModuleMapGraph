@@ -14,6 +14,7 @@ template <class T>
 hit<T>::hit (const std::map<std::string,int>& index, std::string csv_content)
 //---------------------------------------------------------------------------
 {
+  std::string ID_name = (index.find("ID") != index.end()) ? "ID" : "module_id";
   std::stringstream ss (csv_content);
   std::vector<std::string> column_id;
   std::string line;
@@ -25,17 +26,12 @@ hit<T>::hit (const std::map<std::string,int>& index, std::string csv_content)
   std::istringstream (column_id[index.find("x")->second]) >> _x;
   std::istringstream (column_id[index.find("y")->second]) >> _y;
   std::istringstream (column_id[index.find("z")->second]) >> _z;
-//  std::istringstream (column_id[index.find("vx")->second]) >> _vx;
-//  std::istringstream (column_id[index.find("vy")->second]) >> _vy;
-//  std::istringstream (column_id[index.find("vz")->second]) >> _vz;
   std::istringstream (column_id[index.find("particle_id")->second]) >> _particle_id;
-  std::istringstream (column_id[index.find("module_id")->second]) >> _ID;
+  std::istringstream (column_id[index.find(ID_name.c_str())->second]) >> _ID;
   std::istringstream (column_id[index.find("hardware")->second]) >> _hardware;
   std::istringstream (column_id[index.find("barrel_endcap")->second]) >> _barrel_endcap;
   std::istringstream (column_id[index.find("particle_id_1")->second]) >> _particle_ID1;
   std::istringstream (column_id[index.find("particle_id_2")->second]) >> _particle_ID2;
-//  std::istringstream (column_id[index.find("eta_particle")->second]) >> _eta_particle;
-//  std::istringstream (column_id[index.find("particle_pdgId")->second]) >> _particle_pdgId;
 }
 
 

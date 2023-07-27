@@ -105,7 +105,7 @@ void graph<T>::save_npz (const std::string& event_id, const std::string& output_
   for (boost::tie (vi, vi_end) = boost::vertices(G); vi != vi_end; ++vi, ind++)
     node_feat[ind] = boost::tuple <T, T, T> (G[*vi].r(), G[*vi].phi(), G[*vi].z());
 
-  boost::python::numpy::ndarray nd_nodes = boost::python::numpy::from_data (node_feat, dtype, boost::python::make_tuple (3, nb_nodes), boost::python::make_tuple (sizeof(T) + sizeof(T) + sizeof(T), sizeof(T)), boost::python::object());
+  boost::python::numpy::ndarray nd_nodes = boost::python::numpy::from_data (node_feat, dtype, boost::python::make_tuple (nb_nodes, 3), boost::python::make_tuple (sizeof(T) + sizeof(T) + sizeof(T), sizeof(T)), boost::python::object());
 
   // -------------------------------------
   // edge features / senders and receivers
@@ -123,7 +123,7 @@ void graph<T>::save_npz (const std::string& event_id, const std::string& output_
     senders[ind] = boost::source (*ei, G);
   }
 
-  boost::python::numpy::ndarray nd_edges = boost::python::numpy::from_data (edge_feat, dtype, boost::python::make_tuple (4, nb_edges), boost::python::make_tuple (sizeof(T) + sizeof(T) + sizeof(T) + sizeof(T), sizeof(T)), boost::python::object());
+  boost::python::numpy::ndarray nd_edges = boost::python::numpy::from_data (edge_feat, dtype, boost::python::make_tuple (nb_edges, 4), boost::python::make_tuple (sizeof(T) + sizeof(T) + sizeof(T) + sizeof(T), sizeof(T)), boost::python::object());
   boost::python::numpy::dtype dtype2 = boost::python::numpy::dtype::get_builtin<int>();
   boost::python::numpy::ndarray nd_receivers = boost::python::numpy::from_data (receivers, dtype2, boost::python::make_tuple (nb_edges), boost::python::make_tuple (sizeof(int)), boost::python::object());
   boost::python::numpy::ndarray nd_senders = boost::python::numpy::from_data (senders, dtype2, boost::python::make_tuple (nb_edges), boost::python::make_tuple (sizeof(int)), boost::python::object());

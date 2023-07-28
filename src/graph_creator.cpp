@@ -18,8 +18,9 @@ graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm)
   _output_dir = po_vm["output-dir"].as<std::string> ();
   _true_graph = po_vm["give-true-graph"].as<bool> ();
   _module_map_dir = po_vm["input-module-map"].template as<std::string> ();
-  _save_graph = po_vm["save-graph-on-disk"].as<bool> ();
-  min_N_hits = po_vm["min-nhits"].as<long unsigned int> ();
+  _save_graph_graphml = po_vm["save-graph-on-disk-graphml"].as<bool> ();
+  _save_graph_npz = po_vm["save-graph-on-disk-npz"].as<bool> ();
+  _min_N_hits = po_vm["min-nhits"].as<long unsigned int> ();
   _min_pt = po_vm["min-pt-cut"].as<T> ();
   _phi_slice = po_vm["phi-slice"].as<bool> ();
   _phi_slice_cut1 = po_vm["cut1-phi-slice"].as<T> ();
@@ -299,11 +300,11 @@ int nloops = 0;
 
                       if (_true_graph)
                         { if (!G_true.get_edge (v2, v3).second)
-                            G_true.add_edge (v2, v3, true_edges_number, _min_pt, min_N_hits, central_SP, t_hits.location, v_hits, TThits, TTp);
+                            G_true.add_edge (v2, v3, true_edges_number, _min_pt, _min_N_hits, central_SP, t_hits.location, v_hits, TThits, TTp);
                           else
                           { if (G_true[G_true.get_edge (v2, v3).first].is_segment_true() == 0)
                               //the edge exist already. As there are shared hits, let's check if the edge is a true one
-                             G_true.modify_flag (v2, v3, true_edges_number, _min_pt, min_N_hits, central_SP, t_hits.location, v_hits, TThits, TTp);
+                             G_true.modify_flag (v2, v3, true_edges_number, _min_pt, _min_N_hits, central_SP, t_hits.location, v_hits, TThits, TTp);
                           }
                         }
 
@@ -345,11 +346,11 @@ int nloops = 0;
 
                     if (_true_graph)
                       if (!G_true.get_edge(v1, v2).second)
-                        G_true.add_edge (v1, v2, true_edges_number, _min_pt, min_N_hits, b_hits.location, central_SP, v_hits, TThits, TTp);
+                        G_true.add_edge (v1, v2, true_edges_number, _min_pt, _min_N_hits, b_hits.location, central_SP, v_hits, TThits, TTp);
                       else
                         if (!G_true[G_true.get_edge (v1, v2).first].is_segment_true())
                           //the edge exist already. As there are shared hits, let's check if the edge is a true one
-                          G_true.modify_flag (v1, v2, true_edges_number, _min_pt, min_N_hits, b_hits.location, central_SP, v_hits, TThits, TTp);
+                          G_true.modify_flag (v1, v2, true_edges_number, _min_pt, _min_N_hits, b_hits.location, central_SP, v_hits, TThits, TTp);
 
 		    /*
 		    cout << "begin scoring" << endl;
@@ -428,17 +429,17 @@ int nloops = 0;
 
     std::cout << event_id << " " << std::setprecision(20) << edges << std::endl;
 
-    if (_save_graph)
-      { std::cout << "writing output to file " << _output_dir << std::endl;
-        std::cout << "filename = " << event_id << std::endl;
+    if (_save_graph_graphml) {
+      std::cout << "writing output to file " << _output_dir << std::endl;
+      std::cout << "filename = " << event_id << std::endl;
+      G.save (event_id, _output_dir);
+      if (_true_graph) G_true.save (event_id, _output_dir);
+    }
 
-        G.save (event_id, _output_dir);
-        G.save_npz (event_id, _output_dir);
-
-        if (_true_graph)
-          G_true.save (event_id, _output_dir);
-          G_true.save_npz (event_id, _output_dir);
-      }
+    if (_save_graph_npz) {
+      G.save_npz (event_id, _output_dir);
+      if (_true_graph) G_true.save_npz (event_id, _output_dir);
+    }
 
   end_main = clock();
   std::cout << "cpu time for GraphCreatorWriterModuleTriplet: " << (long double)(end_main-start_main)/CLOCKS_PER_SEC << std::endl;

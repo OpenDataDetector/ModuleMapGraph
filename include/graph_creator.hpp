@@ -54,9 +54,9 @@ template <class T, class U> class graph_creator
 {
   private:
     std::string _events_dir, _output_dir, _module_map_dir;
-    bool _true_graph, _save_graph;
+    bool _true_graph, _save_graph_graphml, _save_graph_npz;
     T _min_pt;
-    long unsigned int min_N_hits;
+    long unsigned int _min_N_hits;
     bool _phi_slice;
     T _phi_slice_cut1;
     T _phi_slice_cut2;

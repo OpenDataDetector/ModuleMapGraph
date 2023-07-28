@@ -204,32 +204,38 @@ void graph_true<T>::save_npz (const std::string& event_id, const std::string& ou
   //--------------
   int nb_nodes = boost::num_vertices (G);
   boost::python::numpy::dtype dtype = boost::python::numpy::dtype::get_builtin<T>();
-  boost::tuple <T, T, T, T, int, T> *node_feat = new boost::tuple <T, T, T, T, int, T> [nb_nodes];
+//  boost::tuple <T, T, T, T, int, T> *node_feat = new boost::tuple <T, T, T, T, int, T> [nb_nodes];
+  boost::tuple <T, T, T, T, T, T> *node_feat = new boost::tuple <T, T, T, T, T, T> [nb_nodes];
   int ind = 0;
   vertex_iterator<T> vi, vi_end;
 
   for (boost::tie (vi, vi_end) = boost::vertices(G); vi != vi_end; ++vi, ind++)
-    node_feat[ind] = boost::tuple <T, T, T, T, int, T> (G[*vi].pT(), G[*vi].r(), G[*vi].phi(), G[*vi].z(), G[*vi].hit_id(), G[*vi].eta());
+    node_feat[ind] = boost::tuple <T, T, T, T, T, T> (G[*vi].pT(), G[*vi].r(), G[*vi].phi(), G[*vi].z(), G[*vi].hit_id(), G[*vi].eta());
+//    node_feat[ind] = boost::tuple <T, T, T, T, int, T> (G[*vi].pT(), G[*vi].r(), G[*vi].phi(), G[*vi].z(), G[*vi].hit_id(), G[*vi].eta());
 
-  boost::python::numpy::ndarray nd_nodes = boost::python::numpy::from_data (node_feat, dtype, boost::python::make_tuple (nb_nodes, 3), boost::python::make_tuple (sizeof(T) + sizeof(T) + sizeof(T) + sizeof(T) + sizeof(int) + sizeof(T), sizeof(T)), boost::python::object());
+//  boost::python::numpy::ndarray nd_nodes = boost::python::numpy::from_data (node_feat, dtype, boost::python::make_tuple (nb_nodes, 3), boost::python::make_tuple (sizeof(T) + sizeof(T) + sizeof(T) + sizeof(T) + sizeof(int) + sizeof(T), sizeof(T)), boost::python::object());
+  boost::python::numpy::ndarray nd_nodes = boost::python::numpy::from_data (node_feat, dtype, boost::python::make_tuple (nb_nodes, 3), boost::python::make_tuple (sizeof(T) + sizeof(T) + sizeof(T) + sizeof(T) + sizeof(T) + sizeof(T), sizeof(T)), boost::python::object());
 
   // -------------------------------------
   // edge features / senders and receivers
   //--------------------------------------
   int nb_edges = boost::num_edges (G);
-  boost::tuple <int, T, int, int> *edge_feat = new boost::tuple <int, T, int, int> [nb_edges];
+//  boost::tuple <int, T, int, int> *edge_feat = new boost::tuple <int, T, int, int> [nb_edges];
+  boost::tuple <T, T, T, T> *edge_feat = new boost::tuple <T, T, T, T> [nb_edges];
   int* senders = new int [nb_edges];
   int* receivers = new int [nb_edges];
   ind = 0;
   edge_true_iterator<T> ei, ei_end;
 
   for (boost::tie(ei, ei_end) = boost::edges(G); ei != ei_end; ++ei, ind++) {
-    edge_feat[ind] = boost::tuple <int, T, int, int> (G[*ei].is_segment_true (), G[*ei].pT(), G[*ei].mask_edge(), G[*ei].region());
+    edge_feat[ind] = boost::tuple <T, T, T, T> (G[*ei].is_segment_true (), G[*ei].pT(), G[*ei].mask_edge(), G[*ei].region());
+//    edge_feat[ind] = boost::tuple <int, T, int, int> (G[*ei].is_segment_true (), G[*ei].pT(), G[*ei].mask_edge(), G[*ei].region());
     receivers[ind] = boost::target (*ei, G);
     senders[ind] = boost::source (*ei, G);
   }
 
-  boost::python::numpy::ndarray nd_edges = boost::python::numpy::from_data (edge_feat, dtype, boost::python::make_tuple (nb_edges, 4), boost::python::make_tuple (sizeof(int) + sizeof(T) + sizeof(int) + sizeof(int), sizeof(T)), boost::python::object());
+//  boost::python::numpy::ndarray nd_edges = boost::python::numpy::from_data (edge_feat, dtype, boost::python::make_tuple (nb_edges, 4), boost::python::make_tuple (sizeof(int) + sizeof(T) + sizeof(int) + sizeof(int), sizeof(T)), boost::python::object());
+  boost::python::numpy::ndarray nd_edges = boost::python::numpy::from_data (edge_feat, dtype, boost::python::make_tuple (nb_edges, 4), boost::python::make_tuple (sizeof(T) + sizeof(T) + sizeof(T) + sizeof(T), sizeof(T)), boost::python::object());
   boost::python::numpy::dtype dtype2 = boost::python::numpy::dtype::get_builtin<int>();
   boost::python::numpy::ndarray nd_receivers = boost::python::numpy::from_data (receivers, dtype2, boost::python::make_tuple (nb_edges), boost::python::make_tuple (sizeof(int)), boost::python::object());
   boost::python::numpy::ndarray nd_senders = boost::python::numpy::from_data (senders, dtype2, boost::python::make_tuple (nb_edges), boost::python::make_tuple (sizeof(int)), boost::python::object());

@@ -254,6 +254,7 @@ Tf Diff_dydx (const TTree_hits<Tf>& TThits, const int& it1, const int& it2, cons
 //-----------------------------------------------------------------------------------------
 {
 //////////////////////////////////////////
+// warning : recalculate the MM and then the nb of edges
 // !!!!!!!!!! typo dy_12 = y1 - y2 !!!!!!
 //////////////////////////////////////////
   Tf dy_12 = (*TThits._y)[it2] - (*TThits._y)[it1];

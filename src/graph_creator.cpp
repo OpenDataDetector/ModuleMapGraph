@@ -437,7 +437,7 @@ int nloops = 0;
 
         if (_true_graph)
           G_true.save (event_id, _output_dir);
-//          G_true.save_npz (event_id, _output_dir);
+          G_true.save_npz (event_id, _output_dir);
       }
 
   end_main = clock();

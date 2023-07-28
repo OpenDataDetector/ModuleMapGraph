@@ -22,11 +22,11 @@ template <class T> class vertex_true : public vertex<T>
   template<class Tf> friend void graph_true<Tf>::save (const std::string&, const std::string&);
 
   protected:
-    float _pt_particle;
-    float _eta;
+    T _pt_particle;
+    T _eta;
 
   public:
     vertex_true () : vertex<T>() {_pt_particle = _eta = 0;}
-    T& pt_particle () {return _pt_particle;}
+    T& pT () {return _pt_particle;}
     T& eta () {return _eta;}
 };

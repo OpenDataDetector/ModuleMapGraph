@@ -25,6 +25,7 @@
 template <class T> using graph_true_type = boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, vertex_true<T>, edge_true<T>>;
 //template <class T> using vertex_true_type = typename boost::graph_traits<graph_true_type<T>>::vertex_descriptor;
 template <class T> using edge_true_type = typename boost::graph_traits<graph_true_type<T>>::edge_descriptor;
+template <class T> using edge_true_iterator = typename boost::graph_traits<graph_true_type<T>>::edge_iterator;
 
 //=================================
 template <class T> class graph_true

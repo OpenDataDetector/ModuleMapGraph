@@ -154,6 +154,8 @@ void common_options::add_graph_options (boost::program_options::options_descript
   opt.add_options () ("name-info-geometry", boost::program_options::value<std::string>(), "Name of geometry file with Geo ID information");
   opt.add_options () ("give-true-graph", boost::program_options::value<bool>()->default_value("False"), "Give true graph");
   opt.add_options () ("save-graph-on-disk", boost::program_options::value<bool>()->default_value("False"), "Save graph on disk");
+  opt.add_options () ("graph-file-format-xml", boost::program_options::value<bool>()->default_value("False"), "Save graph on disk in xml format");
+  opt.add_options () ("graph-file-format-npz", boost::program_options::value<bool>()->default_value("False"), "Save graph on disk in npz format");
   opt.add_options () ("MapOrGraph", boost::program_options::value<std::string>()->default_value("ModuleMap"), "Choose which script to run");
   opt.add_options () ("output-root-name", boost::program_options::value<std::string>()->default_value("efficiency.root"), "Name of the root file containing the MM efficiency");
   opt.add_options () ("input-predictedTrack-dir", boost::program_options::value<std::string>(), "Name of the directory containing the predicted tracks");

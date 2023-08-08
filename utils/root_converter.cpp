@@ -124,4 +124,6 @@ int main (int argc, char* argv[])
   // do this 2 lines by master thread
   p_file.close();
   h_file.close();
+
+  return 0;
 }

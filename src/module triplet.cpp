@@ -11,10 +11,10 @@
 #include "module triplet.hpp"
 #endif
 
-//----------------------------------
-template <class T>
-module_triplet<T>::module_triplet ()
-//----------------------------------
+//------------------------------------
+template <class T, class U>
+module_triplet<T,U>::module_triplet ()
+//------------------------------------
 {
   occurence = 0;
   _diff_dzdr_min = 999;
@@ -24,36 +24,46 @@ module_triplet<T>::module_triplet ()
 }
 
 
-//-----------------------------------------------------------------------------
-template <class Tf>
-bool operator == (const module_triplet<Tf>& mt1, const module_triplet<Tf>& mt2)
-//-----------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------------------------------------------
+template <class T, class U>
+module_triplet<T,U>::module_triplet (const geometric_cuts<T>& cuts12, const geometric_cuts<T>& cuts23, const U& diff_dzdr, const U& diff_dydx)
+//--------------------------------------------------------------------------------------------------------------------------------------------
+{
+  _MD12 = module_duet<double> (cuts12);
+  _MD23 = module_duet<double> (cuts23);
+  _diff_dzdr_min = _diff_dzdr_max = diff_dzdr;
+  _diff_dydx_min = _diff_dydx_max = diff_dydx;
+  occurence = 1;
+}
+
+
+//-----------------------------------------------------------------------------------
+template <class Tf, class Uf>
+bool operator == (const module_triplet<Tf,Uf>& mt1, const module_triplet<Tf,Uf>& mt2)
+//-----------------------------------------------------------------------------------
 {
   bool test = (mt1.occurence == mt2.occurence);
   test *= (mt1._MD12 == mt2._MD12);
   test *= (mt1._MD23 == mt2._MD23);
   test *= (mt1._diff_dzdr_max == mt2._diff_dzdr_max)  &&  (mt1._diff_dzdr_min == mt2._diff_dzdr_min)  &&  (mt1._diff_dydx_max == mt2._diff_dydx_max)  &&  (mt1._diff_dydx_min == mt2._diff_dydx_min);
 
-  if (test)
-    test *= (mt1.ModuleTriplet_particlesInfo == mt2.ModuleTriplet_particlesInfo);
-
   return test;
 }
 
 
-//-----------------------------------------------------------------------------
-template <class Tf>
-bool operator != (const module_triplet<Tf>& mt1, const module_triplet<Tf>& mt2)
-//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------
+template <class Tf, class Uf>
+bool operator != (const module_triplet<Tf,Uf>& mt1, const module_triplet<Tf,Uf>& mt2)
+//-----------------------------------------------------------------------------------
 {
   return !(mt1 == mt2);
 }
 
 
-//-----------------------------------------------------------------------
-template <class Tf>
-std::ostream& operator << (std::ostream& s, const module_triplet<Tf>& mt)
-//-----------------------------------------------------------------------
+//--------------------------------------------------------------------------
+template <class Tf, class Uf>
+std::ostream& operator << (std::ostream& s, const module_triplet<Tf,Uf>& mt)
+//--------------------------------------------------------------------------
 {
   s << "occurence # " << mt.occurence << std::endl;
   s << mt._MD12;
@@ -63,33 +73,29 @@ std::ostream& operator << (std::ostream& s, const module_triplet<Tf>& mt)
   s << "diff dz dr min = " << mt._diff_dzdr_min << std::endl;
   s << "diff dz dr max = " << mt._diff_dzdr_max << std::endl;
 
-  s << mt.ModuleTriplet_particlesInfo;
-
   return s;
 }
 
 
-//--------------------------------------------------------
-template <class T>
-void module_triplet<T>::branch (TTree* treeModuleTriplets)
-//--------------------------------------------------------
+//----------------------------------------------------------
+template <class T, class U>
+void module_triplet<T,U>::branch (TTree* treeModuleTriplets)
+//----------------------------------------------------------
 {
   treeModuleTriplets -> Branch ("Occurence", &occurence, "Occurence/i");
   _MD12.branch (treeModuleTriplets, "12");
   _MD23.branch (treeModuleTriplets, "23");
-  treeModuleTriplets -> Branch ("diff_dzdr_max", &_diff_dzdr_max, "_diff_dzdr_max/D");
-  treeModuleTriplets -> Branch ("diff_dzdr_min", &_diff_dzdr_min, "_diff_dzdr_min/D");
-  treeModuleTriplets -> Branch ("diff_dydx_max", &_diff_dydx_max, "_diff_dydx_max/D");
-  treeModuleTriplets -> Branch ("diff_dydx_min", &_diff_dydx_min, "_diff_dydx_min/D");
-
-  ModuleTriplet_particlesInfo.branch (treeModuleTriplets);
+  treeModuleTriplets -> Branch ("diff_dzdr_max", &_diff_dzdr_max);
+  treeModuleTriplets -> Branch ("diff_dzdr_min", &_diff_dzdr_min);
+  treeModuleTriplets -> Branch ("diff_dydx_max", &_diff_dydx_max);
+  treeModuleTriplets -> Branch ("diff_dydx_min", &_diff_dydx_min);
 }
 
 
-//--------------------------------------------------------------------
-template <class T>
-void module_triplet<T>::set_branch_address (TTree* treeModuleTriplets)
-//--------------------------------------------------------------------
+//----------------------------------------------------------------------
+template <class T, class U>
+void module_triplet<T,U>::set_branch_address (TTree* treeModuleTriplets)
+//----------------------------------------------------------------------
 {
   treeModuleTriplets -> SetBranchAddress ("Occurence", &occurence);
   _MD12.set_branch_address (treeModuleTriplets, "12");
@@ -98,6 +104,44 @@ void module_triplet<T>::set_branch_address (TTree* treeModuleTriplets)
   treeModuleTriplets -> SetBranchAddress ("diff_dzdr_min", &_diff_dzdr_min);
   treeModuleTriplets -> SetBranchAddress ("diff_dydx_max", &_diff_dydx_max);
   treeModuleTriplets -> SetBranchAddress ("diff_dydx_min", &_diff_dydx_min);
+}
 
-  ModuleTriplet_particlesInfo.set_branch_address (treeModuleTriplets);
+
+//------------------------------------------------------------------------------------------------------------------------------------------------
+template <class T, class U>
+bool module_triplet<T,U>::add_occurence (const geometric_cuts<U>& cuts12, const geometric_cuts<U>& cuts23, const U& diff_dzdr, const U& diff_dydx)
+//------------------------------------------------------------------------------------------------------------------------------------------------
+{
+  if (isnan (diff_dydx)) {
+    std::cout << "Error : diff_dydx Not A Number , you cannot add the link to the module map." << std::endl;
+    return false;
+  }
+
+  if (isnan (diff_dzdr)) {
+    std::cout << "Error : diff_dzdr Not A Number , you cannot add the link to the module map." << std::endl;
+    return false;
+  }
+
+  if (isinf (diff_dzdr)) {
+    std::cout << "Error : diff_dzdr is infinite , you cannot add the link to the module map." << std::endl;
+    return false;
+  }
+
+  if (isinf(diff_dydx)) {
+    std::cout << "Error : diff_dydx is infinite , you cannot add the link to the module map." << std::endl;
+    return false;
+  }
+
+  if (_diff_dzdr_max < diff_dzdr) _diff_dzdr_max = diff_dzdr;
+  if (_diff_dzdr_min > diff_dzdr) _diff_dzdr_min = diff_dzdr;
+
+  if (_diff_dydx_max < diff_dydx) _diff_dydx_max = diff_dydx;
+  if (_diff_dydx_min > diff_dydx) _diff_dydx_min = diff_dydx;
+
+  _MD12.add_occurence (cuts12);
+  _MD23.add_occurence (cuts23);
+
+  occurence++;
+
+  return true;
 }

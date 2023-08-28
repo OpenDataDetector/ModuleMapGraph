@@ -33,7 +33,7 @@
 */
 
 #ifndef __cplusplus
-#error Must use C++ for the type vector
+#error Must use C++ for the type hits
 #endif
 
 #ifndef __iostream

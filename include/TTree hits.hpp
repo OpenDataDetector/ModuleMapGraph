@@ -75,7 +75,6 @@ template <class T> class TTree_hits
 //=================================
 {
 //  friend hits;
-
   private:
     int _size;
     mutable int _position;
@@ -91,14 +90,13 @@ template <class T> class TTree_hits
     std::vector<int> *_barrel_endcap;
     std::vector<uint64_t> *_particle_ID1;
     std::vector<uint64_t> *_particle_ID2;
-//    vector<T>* pt_particle;
-//    std::vector<T>* _eta_particle;
-//    vector<T> *vx_particle, *vy_particle;
+
 //    std::vector<uint64_t>* athena_moduleId;
 //    vector<int>* index;
 //    vector<int long>* barcode;
 //    vector<int>* subevent;
-//    std::vector<int>* _particle_pdgId;
+
+    std::vector<T> *_R, *_eta, *_phi;
 
     std::multimap<uint64_t, int> _moduleID_TTreeHits_map;
     std::multimap<uint64_t, int> _particleID_TTreeHits_map;
@@ -120,7 +118,7 @@ template <class T> class TTree_hits
     hit<T> get_hit ();
     hit<T>* get_hit_addr ();
     inline int size () const {return _size;}
-//    inline int location const {return _position;}
+    inline int location () const {return _position;}
     inline const uint64_t& hit_id () const {return (*_hit_id)[_position];}
     inline const T& x () const {return (*_x)[_position];}
     inline const T& y () const {return (*_y)[_position];}
@@ -132,7 +130,22 @@ template <class T> class TTree_hits
     inline const uint64_t& particle_ID1 () const {return (*_particle_ID1)[_position];}
     inline const uint64_t& particle_ID2 () const {return (*_particle_ID2)[_position];}
 
-    inline T R () const {return sqrt((*_x)[_position]*(*_x)[_position] + (*_y)[_position]*(*_y)[_position]);}
+    inline T R () const {return (*_R)[_position];}
+    inline T Eta () const {return (*_eta)[_position];}
+    inline T Phi () const {return (*_phi)[_position];}
+
+    const T& x (int) const;
+    const T& y (int) const;
+    const T& z (int) const;
+
+    inline T R (int) const;
+    T Eta (int) const;
+    T Phi (int) const;
+
+    template <class Tf> friend Tf Diff_dydx (const TTree_hits<Tf>&, const int&, const int&, const int&);
+    template <class Tf> friend Tf Diff_dzdr (const TTree_hits<Tf>&, const int&, const int&, const int&);
+    template <class Tf> friend int define_region (const TTree_hits<Tf>&, const int&, const int&);
+
     inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> moduleID_equal_range (const uint64_t& ID) {return _moduleID_TTreeHits_map.equal_range(ID);}
     inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> particleID_equal_range (const uint64_t& ID) {return _particleID_TTreeHits_map.equal_range(ID);}
 
@@ -143,6 +156,5 @@ template <class T> class TTree_hits
     void save (const std::string&);
     void read (const std::string&);
 };
-
 
 #endif

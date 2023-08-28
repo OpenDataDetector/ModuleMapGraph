@@ -12,13 +12,14 @@
 
 #include "graph.hpp"
 
-//--------------------------------------------------
+
+//-------------------------------------------------------------
 template <class T>
-vertex_type<T> graph<T>::add_node (const hit<T>& ht)
-//--------------------------------------------------
+vertex_type<T> graph<T>::add_node (const TTree_hits<T>& TThits)
+//-------------------------------------------------------------
 {
   vertex_type<T> v = boost::add_vertex (G);
-  vertex<T> vt (R (ht.x(), ht.y()) * 0.001, Phi (ht.x(), ht.y()) / TMath::Pi(), ht.z() * 0.001, ht.hit_id());
+  vertex<T> vt (TThits.R() * 0.001, TThits.Phi () / TMath::Pi(), TThits.z() * 0.001, TThits.hit_id());
   G[v] = vt;
 
   return v;

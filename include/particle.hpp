@@ -34,7 +34,7 @@
 */
 
 #ifndef __cplusplus
-#error Must use C++ for the type vector
+#error Must use C++ for the type particle
 #endif
 
 #ifndef __particle_hpp
@@ -67,7 +67,7 @@ template <class T> class particle
 {
   private:
     int _event_id;
-    int long _particle_ID;
+    uint64_t _particle_ID;
     int _subevent; //PU or HS
     int _barcode;
 //    T _p_x, _p_y, _p_z;
@@ -79,21 +79,12 @@ template <class T> class particle
     // position of the vertex relative to the particle
     T _v_x, _v_y, _v_z;
 
-    std::pair<double,double> _cut_z0; //two entries per index: 12 and 23
-    std::pair<double,double> _cut_dphi;
-    std::pair<double,double> _cut_phiSlope;
-    std::pair<double,double> _cut_deta;
-
-    double _cut_diff_dzdr;
-    double _cut_diff_dxdy;
-
 //    vector<float>* px, py, pz;
 
   public:
     particle () {}
     particle (const std::map<std::string,int>&, std::string);
-    particle (const int&, const int long&, const int&, const int&, const int&, const int&, const T&, const T&, const T&, const T&, const T&, const std::pair<double,double>&, const std::pair<double,double>&, const std::pair<double,double>&, const std::pair<double,double>&, const double&, const double&);
-//    particle (const int long&, const int&, const int&, const int&, const int&, const T&, const T&, const T&, const T&, const T&, const T&, const std::pair<double,double>&, const std::pair<double,double>&, const std::pair<double,double>&, const std::pair<double,double>&);//, const double&, const double&);
+    particle (const int&, const uint64_t&, const int&, const int&, const int&, const int&, const T&, const T&, const T&, const T&, const T&);
     ~particle () {}
 
     template <class Tf> friend bool operator == (const particle<Tf>&, const particle<Tf>&);
@@ -118,29 +109,8 @@ template <class T> class particle
     inline T& v_y () {return _v_y;}
     inline T& v_z () {return _v_z;}
 
-    inline std::pair<double,double> cut_z0 () {return _cut_z0;}
-    inline std::pair<double,double> cut_dphi () {return _cut_dphi;}
-    inline std::pair<double,double> cut_phiSlope () {return _cut_phiSlope;}
-    inline std::pair<double,double> cut_deta () {return _cut_deta;}
-
-    inline double& cut_diff_dzdr () {return _cut_diff_dzdr;}
-    inline double& cut_diff_dxdy () {return _cut_diff_dxdy;}
-
     void save_csv (std::ofstream&);
     bool read_csv (const std::map<std::string,int>&, std::ifstream&);
-
-//    struct_ModuleTriplet_particlesInfo(): event_id{},
-//    particle_ID{}, subevent{},
-//    barcode{},
-//    N_SP{}, pdgID{},
-//    eta{}, phi{}, 
-//    pT{}, v_x{},
-//    v_y{}, v_z{},
-//    cut_z0{}, 
-//    cut_dphi{}, 
-//    cut_phiSlope{}, 
-//    cut_deta{},
-//    cut_diff_dzdr{}, cut_diff_dxdy{} {}
 };
 
 #endif

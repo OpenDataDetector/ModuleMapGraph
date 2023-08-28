@@ -49,16 +49,18 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/headers/)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include/)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src/)
-include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../simula+/)
+#include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../simula+/)
 
 # removes leading or trailing whitespace
 #string (STRIP ${SOURCE_FILES} SOURCE_FILES)
 # defines how to build the executable from source files
 #add_executable (tracking.exe main.cpp ${SOURCE_FILES})
 add_executable (tracking.exe main.cpp)
+add_executable (converter.exe root\ converter.cpp)
 
 add_library(
 GraphCreator SHARED
+include/colors.hpp
 include/TTree\ hits.hpp
 #include/array\ hits.hpp
 #include/event.hpp
@@ -72,11 +74,12 @@ include/edge.hpp
 include/edge\ true.hpp
 include/vertex.hpp
 include/vertex\ true.hpp
+include/graph\ creator.hpp
+include/geometric\ cuts.hpp
 include/module\ duet.hpp
 include/module\ triplet.hpp
-include/common\ options.hpp
 include/module\ map\ triplet.hpp
-include/graph\ creator.hpp
+include/common\ options.hpp
 src/TTree\ hits.cpp
 #src/array\ hits.cpp
 #src/event.hpp
@@ -89,11 +92,13 @@ src/hits\ infos.cpp
 src/edge.cpp
 src/edge\ true.cpp
 src/vertex.cpp
-src/module\ triplet.cpp
-src/common\ options.cpp
 src/graph\ creator.cpp
+src/geometric\ cuts.cpp
 src/module\ duet.cpp
+src/module\ triplet.cpp
 src/module\ map\ triplet.cpp
+src/common\ options.cpp
+headers/colors
 headers/TTree\ hits
 #headers/array\ hits
 headers/hit
@@ -104,21 +109,25 @@ headers/particles
 headers/hits\ infos
 headers/edge
 headers/edge\ true
+headers/graph\ creator
+headers/geometric\ cuts
 headers/module\ duet
 headers/module\ triplet
-headers/graph\ creator
-headers/common\ options
 headers/module\ map\ triplet
+headers/common\ options
 )
 
-add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../simula+ Simula+)
+# add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../simula+ Simula+)
 
 target_compile_features (GraphCreator INTERFACE cxx_std_17)
 target_compile_options (GraphCreator INTERFACE -O3)
 # target_compile_features (MOL++ INTERFACE cxx_std_17)
-set_target_properties(STL++ PROPERTIES LINKER_LANGUAGE CXX)
-set_target_properties(MOL++ PROPERTIES LINKER_LANGUAGE CXX)
-target_link_libraries(tracking.exe GraphCreator STL++ MOL++ ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+#set_target_properties(STL++ PROPERTIES LINKER_LANGUAGE CXX)
+#   set_target_properties(MOL++ PROPERTIES LINKER_LANGUAGE CXX)
+#target_link_libraries(tracking.exe GraphCreator STL++ MOL++ ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+#target_link_libraries(converter.exe GraphCreator STL++ MOL++ ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries(tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries(converter.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 
 # ==================
 # Module Map Library 

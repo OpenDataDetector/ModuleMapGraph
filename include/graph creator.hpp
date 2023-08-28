@@ -8,7 +8,7 @@
  ***************************************************************/
 
 #ifndef __cplusplus
-#error Must use C++ for the type vector
+#error Must use C++ for the type graph creator
 #endif
 
 #ifndef __graph_creator_hpp
@@ -51,10 +51,6 @@
 #include <TTree hits>
 #endif
 
-#ifndef __particles
-#include <particles>
-#endif
-
 #ifndef __TTree_particles
 #include <TTree particles>
 #endif
@@ -86,26 +82,17 @@
 //typedef boost::graph_traits<graphdef>::edge_descriptor edge;
 typedef boost::unordered_map<uint64_t,int> mapB;
 
-        struct m_Links{
-        float z0;
-        float dy;
-        float dx;
-        hit<float> hitInfo;
-//        int hit_id;
-//        float x;
-//        float y;
-//        float z;
+struct m_Links{
+  int location;
 //      edge<T>* edgeInfo;
-        float deta;
-        float dphi;
-        float dr;
-        float dz;
-        };
+  float deta;
+  float dphi;
+};
 
 
-//====================================
-template <class T> class graph_creator
-//====================================
+//=============================================
+template <class T, class U> class graph_creator
+//=============================================
 {
   private:
     std::string event_id;
@@ -120,7 +107,7 @@ template <class T> class graph_creator
     T _eta_cut1;
     T _eta_cut2;
 
-    module_map_triplet<T> m_modMapTriplet; // pointer ??????
+    module_map_triplet<T,U> _module_map_triplet; // pointer ??????
 
 
   public:

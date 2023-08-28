@@ -8,11 +8,11 @@
  ***************************************************************/
 
 #ifndef __cplusplus
-#error Must use C++ for the type vector
+#error Must use C++ for the type module map triplet
 #endif
 
-#ifndef __graph_creation_options_hpp
-#define __graph_creation_options_hpp
+#ifndef __module_map_triplet_hpp
+#define __module_map_triplet_hpp
 
 
 #ifndef __time_h
@@ -27,6 +27,10 @@
 #include <iostream>
 #endif
 
+#ifndef __filesystem
+#include <filesystem>
+#endif
+
 #ifndef __map
 #include <map>
 #endif
@@ -39,39 +43,85 @@
 #include <TTree.h>
 #endif
 
+#ifndef __boost_program_options_hpp
+#include <boost/program_options.hpp>
+#endif
+
+#ifndef __boost_graph_adjacency_list_hpp
+#include <boost/graph/adjacency_list.hpp>
+#endif
+
+#ifndef __boost_regex_hpp
+#include <boost/regex.hpp>
+#endif
+
+#ifndef __hits
+#include <hits>
+#endif
+
+#ifndef __TTree_hits
+#include <TTree hits>
+#endif
+
+#ifndef __TTree_particles
+#include <TTree particles>
+#endif
+
+#ifndef __hits_infos
+#include <hits infos>
+#endif
+
+#ifndef __geometric_cuts
+#include <geometric cuts>
+#endif
+
 #ifndef __module_triplet
 #include <module triplet>
 #endif
 
-#include <iterator>
+#ifndef __edge
+#include <edge>
+#endif
 
-//==========================================================
-template <class T> class module_map_triplet : public TObject
-//==========================================================
+#ifndef __iterator
+#include <iterator>
+#endif
+
+//===================================================================
+template <class T, class U> class module_map_triplet : public TObject
+//===================================================================
 {
   private:
-    std::multimap <std::vector<uint64_t>, module_triplet<T>> m_ModMap;
-//    pair <const vector<unsigned long long>, module_triplet<T>> pr;
-    std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T>>> p;
+    // event nb / modules triplet nb (ex: 1,2,3) / module_triplet
+    // std::multimap <std::pair<int, std::vector<uint64_t>, module_triplet<T,U>> _ModMap;
+    int temp_eventID; // delete this after debug
+    TTree_particles<T> _ModMap_particles;
+    std::vector<geometric_cuts<T>> _cuts12, _cuts23;
+    std::vector<T> _diff_dzdr, _diff_dydx;
+
+    std::multimap <std::vector<uint64_t>, module_triplet<T,U>> _ModMap;
+///    std::multimap <std::vector<uint64_t>, std::vector<int>> _moduleID_particles;
+    std::multimap <std::vector<uint64_t>, std::vector<T>> _modules_particlesKey;
+    std::multimap <std::vector<T>, int> _particlesSPECS_TTp_link;
+    void add_event_triplets (const std::string&, const std::string&, const T&);
+
 
   public:
     module_map_triplet () {} //p = new _Rb_tree_iterator <pair <const vector<long long unsigned int>, module_triplet<float> > >;}
+    module_map_triplet (boost::program_options::variables_map&, const std::string&, const std::string&, const std::string&);
     ~module_map_triplet () {} //delete p;}
 
-    bool operator ! () {return !m_ModMap.size();}
+    bool operator ! () {return !_ModMap.size();}
 //    bool operator += (const module_triplet<T>);
-    template <class Tf> friend bool operator == (const module_map_triplet<Tf>&, const module_map_triplet<Tf>&);
-    template <class Tf> friend bool operator != (const module_map_triplet<Tf>&, const module_map_triplet<Tf>&);
-    inline std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T>>> begin() {return m_ModMap.begin();}
-    inline std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T>>> end() {return m_ModMap.end();}
-    int size () {return m_ModMap.size();}
-//    void begin () {p = m_ModMap.begin();}
+    template <class Tf, class Uf> friend bool operator == (const module_map_triplet<Tf,Uf>&, const module_map_triplet<Tf,Uf>&);
+    template <class Tf, class Uf> friend bool operator != (const module_map_triplet<Tf,Uf>&, const module_map_triplet<Tf,Uf>&);
+    inline std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T,U>>> begin() {return _ModMap.begin();}
+    inline std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T,U>>> end() {return _ModMap.end();}
+    int size () {return _ModMap.size();}
 
-    module_map_triplet<T>& operator ++ (int) {p++; return *this;}
-    const std::vector<uint64_t>* first () {return &p->first;}
-    std::pair <const std::vector <uint64_t>, module_triplet<T>>* get () {return &(*p);}
-    const std::map <std::vector <uint64_t>, module_triplet<T>>* operator () () const {return &m_ModMap;}
-    const std::map <std::vector<uint64_t> , module_triplet<T> >& Map () const {return m_ModMap;}
+    const std::map <std::vector <uint64_t>, module_triplet<T,U>>* operator () () const {return &_ModMap;}
+    const std::map <std::vector<uint64_t> , module_triplet<T,U> >& Map () const {return _ModMap;}
+    bool add_triplet_occurence (const std::vector<uint64_t>&, const TTree_hits<T>&, const TTree_particles<T>&, const geometric_cuts<T>&, const geometric_cuts<T>&, const T&, const T&);
 
     void save_TTree (std::string);
     void read_TTree (std::string);

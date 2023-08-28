@@ -11,7 +11,7 @@
 #define TRACKING_INCLUDE_EDGE_TRUE_HPP_
 
 #ifndef __cplusplus
-#error Must use C++ for the type vector
+#error Must use C++ for the type edge true
 #endif
 
 #ifndef __assert_h

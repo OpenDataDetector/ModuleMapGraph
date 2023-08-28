@@ -12,23 +12,24 @@
 
 #include "graph true.hpp"
 
-//---------------------------------------------
+//----------------------------------------------------
 template <class T>
-void graph_true<T>::add_node (const hit<T>& ht)
-//---------------------------------------------
+void graph_true<T>::add_node (const TTree_hits<T>& ht)
+//----------------------------------------------------
 {
   vertex_type<T> v = boost::add_vertex (G);
-  G[v].r() = R (ht.x(), ht.y());
+  G[v].r() = ht.R();
   G[v].z() = ht.z();
-  G[v].eta() = Eta (ht);
-  G[v].phi() =  Phi (ht.x(), ht.y());
+//  G[v].eta() = Eta (ht);
+  G[v].eta() = ht.Eta ();
+  G[v].phi() =  ht.Phi ();
   G[v].hit_id() = ht.hit_id();
 }
 
 
 //---------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-void graph_true<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2, int& n_edges, const T& minPt, const uint64_t& minNHits, hit<T>& h1, hit<T>& h2, 
+void graph_true<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2, int& n_edges, const T& minPt, const uint64_t& minNHits, const int& hit1, const int& hit2, 
   const std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>>&  v_hits, TTree_hits<T>& TThits, TTree_particles<T>& TTp)
 //---------------------------------------------------------------------------------------------------------------------------------------
 //  inline int long ActsExamples::add_TrueEdge(vertex& v1, vertex& v2, int long n_true_edges, graph_true& G, float minPt, int minNHits, 
@@ -45,13 +46,13 @@ void graph_true<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2
   boost::tie(e, b) = boost::add_edge (v1, v2, G);
   G[e].mask_edge() = 1;
   G[e].is_segment_true() = 0;
-  G[e].region() = define_region (h1, h2);
+  G[e].region() = define_region (TThits, hit1, hit2);
 //  G[e].pT () = 0;
-  TTp.getID (h1.particle_id());
+  TTp.getID (TThits[hit1].particle_ID());
   T pT = 0.001 * TTp.pT();
 
   if (std::distance (v_hits.first, v_hits.second) > 2)
-    if (h1.particle_id() == h2.particle_id() && std::abs(TTp.pdgID()) != 11)
+    if (TThits[hit1].particle_ID() == TThits[hit2].particle_ID() && std::abs(TTp.pdgID()) != 11)
     // check marginal particles
       if (std::abs(TTp.eta()) <= 4  &&  std::sqrt(TTp.vx()*TTp.vx() + TTp.vy()*TTp.vy()) <= 260)
         for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> hit = v_hits.first; hit != v_hits.second; hit++)
@@ -88,7 +89,7 @@ void graph_true<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2
 ///                        }
 ///                    }
 ///                  else
-            if (TThits[it1].hit_id() == h1.hit_id() && TThits[it2].hit_id() == h2.hit_id())
+            if (TThits[it1].hit_id() == TThits[hit1].hit_id() && TThits[it2].hit_id() == TThits[hit2].hit_id())
               { if (pT >= minPt && TTp.barcode () <200000)
                   { G[e].is_segment_true () = 1;
                     n_edges++;
@@ -104,19 +105,19 @@ void graph_true<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2
 
 //---------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-void graph_true<T>::modify_flag (vertex_type<T>& v1, vertex_type<T>& v2, int& n_true_edges, const T& minPt, const uint64_t& minNHits, const hit<T>& h1,  const hit<T>& h2,
+void graph_true<T>::modify_flag (vertex_type<T>& v1, vertex_type<T>& v2, int& n_true_edges, const T& minPt, const uint64_t& minNHits, const int& hit1,  const int& hit2,
   const std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>>&  v_hits, TTree_hits<T>& TThits, TTree_particles<T>& TTp)
 //---------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   /*
   Check if an existing edge is a true one
   */
-  TTp.getID (h1.particle_id());
+  TTp.getID (TThits[hit1].particle_ID());
 //  uint64_t id1 = h1.hit_id();
 //  uint64_t id2 = h2.hit_id();
   T pT = 0.001 * TTp.pT();
   if (std::distance (v_hits.first, v_hits.second) > 2)
-    if (h1.particle_id() == h2.particle_id() && std::abs(TTp.pdgID()) != 11)
+    if (TThits[hit1].particle_ID() == TThits[hit2].particle_ID() && std::abs(TTp.pdgID()) != 11)
       if ((std::abs(TTp.eta()) <= 4) && (std::sqrt(TTp.vx() * TTp.vx() + TTp.vy() * TTp.vy()) <= 260))
         for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> hit = v_hits.first; hit != v_hits.second; hit++)
           { std::_Rb_tree_iterator<std::pair<const uint64_t, int>> next_hit = hit;
@@ -151,7 +152,7 @@ void graph_true<T>::modify_flag (vertex_type<T>& v1, vertex_type<T>& v2, int& n_
 ///                  }
 ///                }
 ///              else
-                if (TThits[it1].hit_id() == h1.hit_id() && TThits[it2].hit_id() == h2.hit_id())
+                if (TThits[it1].hit_id() == TThits[hit1].hit_id() && TThits[it2].hit_id() == TThits[hit2].hit_id())
                   { if (pT >= minPt && TTp.barcode() < 200000)
                       { G[get_edge(v1, v2).first].is_segment_true() = 1;
                         n_true_edges++;

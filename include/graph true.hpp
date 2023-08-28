@@ -8,7 +8,7 @@
  ***************************************************************/
 
 #ifndef __cplusplus
-#error Must use C++ for the type vector
+#error Must use C++ for the type graph true
 #endif
 
 #ifndef __graph_true_hpp
@@ -18,8 +18,17 @@
 #include <boost/graph/adjacency_list.hpp>
 #endif
 
+#ifndef __dynamic_property_map_hpp
 #include <boost/property_map/dynamic_property_map.hpp>
+#endif
+
+#ifndef __grapjmn_hpp
 #include <boost/graph/graphml.hpp>
+#endif
+
+#ifndef __TTree_hits
+#include <TTree hits>
+#endif
 
 #ifndef __vertex
 #include <vertex true>
@@ -54,9 +63,10 @@ template <class T> class graph_true
 
     edge_true<T>& operator [] (const edge_true_type<T>& e) {return G[e];}
     vertex_true<T>& operator [] (const vertex_type<T>& v) {return G[v];}
-    void add_node (const hit<T>&);
-    void add_edge (const vertex_type<T>&, const vertex_type<T>&, int&, const T&, const uint64_t&, hit<T>&, hit<T>&, const std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>>&, TTree_hits<T>&, TTree_particles<T>&);
-    void modify_flag (vertex_type<T>&, vertex_type<T>&, int&, const T&, const uint64_t&, const hit<T>&, const hit<T>&, const std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>>&, TTree_hits<T>& TThits, TTree_particles<T>& TTp);
+//    void add_node (const hit<T>&);
+    void add_node (const TTree_hits<T>&);
+    void add_edge (const vertex_type<T>&, const vertex_type<T>&, int&, const T&, const uint64_t&, const int&, const int&, const std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>>&, TTree_hits<T>&, TTree_particles<T>&);
+    void modify_flag (vertex_type<T>&, vertex_type<T>&, int&, const T&, const uint64_t&, const int&, const int&, const std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>>&, TTree_hits<T>& TThits, TTree_particles<T>& TTp);
     inline int num_edges () {return boost::num_edges(G);}
     inline int num_vertices () { return boost::num_vertices(G);}
     inline std::pair<edge_true_type<T>, bool> get_edge (vertex_type<T>& v1, vertex_type<T>& v2) {return boost::edge (v1, v2, G);}

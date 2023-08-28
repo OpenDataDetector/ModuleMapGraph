@@ -11,7 +11,7 @@
 #define TRACKING_INCLUDE_HITS__INFOS_HPP_
 
 #ifndef __cplusplus
-#error Must use C++ for the type TTree hits
+#error Must use C++ for the type hits infos
 #endif
 
 #ifndef __iostream
@@ -48,19 +48,18 @@ template <class T> class hits_infos : TTree_hits<T>, TTree_particles<T>
   private:
     int _size;
     int _position;
-    std::vector<T> r;
-    std::vector<int> particle;
+//    std::vector<T> r;
+//    std::vector<int> particle;
 //    vector<T> _x_v, _y_v, _z_v;
     std::multimap<uint64_t, int> _particleID_TTreeHits_map;
 
-    TTree_hits<T>* hits;
-    TTree_particles<T>* particles;
     // particles properties for std root files compatibility only
 
   public:
     hits_infos ();
     hits_infos (TTree_hits<T>&, TTree_particles<T>&);
 
+    inline int size () {return _size;}
     inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> particleID_equal_range (const uint64_t& ID) {return _particleID_TTreeHits_map.equal_range(ID);}
 
 };

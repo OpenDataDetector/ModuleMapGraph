@@ -18,15 +18,14 @@ cmake_policy(SET CMP0115 NEW)
 #set(EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR})
 #set(LIBRARY_OUTPUT_PATH ${CMAKE_BINARY_DIR})
 
-#//set (TORCH_DIR python.env/lib64/python3.9/site-packages/torch/include)
-#//set (TORCH_API_DIR python.env/lib64/python3.9/site-packages/torch/include/torch/csrc/api/include)
-
 # minimal dependency versions. they are defined here in a single place so
 # they can be easily upgraded, although they might not be used if the
 # dependency is included via `add_subdirectory(...)`.
 set (boost_version 1.79)
 set (root_version 6.28)
 #set(CMAKE_CUDA_ARCHITECTURES 75)
+add_definitions (-D_GLIBCXX_USE_CXX11_ABI=1)
+set (TORCH_CXX_FLAGS "-D_GLIBCXX_USE_CXX11_ABI=1")
 
 # required packages
 # NOTE we use boost::filesystem instead of std::filesystem since the later
@@ -39,13 +38,20 @@ find_package(ROOT ${root_version} REQUIRED CONFIG COMPONENTS Geom)
 find_package(ROOT ${root_version} REQUIRED CONFIG COMPONENTS Core Geom GenVector Hist Tree TreePlayer)
 include_directories (${ROOT_INCLUDE_DIRS})
 
+find_package(Threads)
 find_package(PythonLibs REQUIRED)
 include_directories(${PYTHON_INCLUDE_DIRS})
 
-#//set(CMAKE_PREFIX_PATH "python.env/lib64/python3.9/site-packages/torch/share/cmake/Torch")
-#//find_package(Torch REQUIRED)
+#set(CMAKE_PREFIX_PATH "python.env/lib64/python3.9/site-packages/torch/share/cmake/Torch") /cvmfs/sft.cern.ch/lcg/views/LCG_103/x86_64-centos7-gcc11-opt/lib/python3.9/site-packages/torch
+set (TORCH_DIR /cvmfs/sft.cern.ch/lcg/views/LCG_103/x86_64-centos7-gcc11-opt/lib/python3.9/site-packages/torch/include)
+set (TORCH_API_DIR /cvmfs/sft.cern.ch/lcg/views/LCG_103/x86_64-centos7-gcc11-opt/lib/python3.9/site-packages/torch/include/torch/csrc/api/include)
+#set (TORCH_DIR /sps/l2it/collard/Tracking/libtorch/lib/python3.9/site-packages/torch/include)
+#set (TORCH_API_DIR /cvmfs/sft.cern.ch/lcg/views/LCG_103/x86_64-centos7-gcc11-opt/lib/python3.9/site-packages/torch/include/torch/csrc/api/include) 
 include_directories(${TORCH_DIR})
 include_directories(${TORCH_API_DIR})
+find_package(Torch REQUIRED)
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${TORCH_CXX_FLAGS}")
+#set (CMAKE_PREFIX_PATH "/cvmfs/sft.cern.ch/lcg/views/LCG_103/x86_64-centos7-gcc11-opt/lib/python3.9/site-packages/torch")
 
 # Set the output folder where your program will be created
 set(CMAKE_BINARY_DIR ${CMAKE_SOURCE_DIR}/build/bin)
@@ -99,11 +105,10 @@ include/edge.hpp
 include/edge_true.hpp
 include/vertex.hpp
 include/vertex_true.hpp
+include/graph.hpp
+include/graph_true.hpp
 include/graph_creator.hpp
 include/geometric_cuts.hpp
-include/module_duet.hpp
-include/module_triplet.hpp
-include/module_map_triplet.hpp
 include/common_options.hpp
 src/TTree_hits.cpp
 #src/array\ hits.cpp
@@ -117,11 +122,10 @@ src/hits_infos.cpp
 src/edge.cpp
 src/edge_true.cpp
 src/vertex.cpp
+src/graph.cpp
+src/graph_true.cpp
 src/graph_creator.cpp
 src/geometric_cuts.cpp
-src/module_duet.cpp
-src/module_triplet.cpp
-src/module_map_triplet.cpp
 src/common_options.cpp
 headers/colors
 headers/TTree_hits
@@ -134,13 +138,25 @@ headers/particles
 headers/hits_infos
 headers/edge
 headers/edge_true
+headers/graph
+headers/graph_true
 headers/graph_creator
 headers/geometric_cuts
+headers/common_options
+headers/parameters
+)
+
+add_library(
+ModuleMap SHARED
+include/module_duet.hpp
+include/module_triplet.hpp
+include/module_map_triplet.hpp
+src/module_duet.cpp
+src/module_triplet.cpp
+src/module_map_triplet.cpp
 headers/module_duet
 headers/module_triplet
 headers/module_map_triplet
-headers/common_options
-headers/parameters
 )
 
 #add_library(
@@ -151,8 +167,10 @@ headers/parameters
 #add_subdirectory(/sps/l2it/collard/python.env/lib64/python3.9/site-packages/torch/include/torch/csrc/ Python)
 
 target_compile_features (GraphCreator INTERFACE cxx_std_17)
+target_compile_features (ModuleMap INTERFACE cxx_std_17)
 #target_compile_options (GraphCreator INTERFACE -O3 -I libtorch/include -I libtorch/include/torch/csrc/api/include -D_GLIBCXX_USE_CXX11_ABI=1 -std=gnu++11 -L./libtorch/lib/ -ltorch -ltorch_cpu -lc10)
-target_compile_options (GraphCreator INTERFACE -O3)#// -D_GLIBCXX_USE_CXX11_ABI=1 -ltorch_cpu -lc10)
+target_compile_options (GraphCreator INTERFACE -O3 -D_GLIBCXX_USE_CXX11_ABI=1)#// -D_GLIBCXX_USE_CXX11_ABI=1 -ltorch_cpu -lc10)
+target_compile_options (ModuleMap INTERFACE -O3)
 #target_compile_features (MOL++ INTERFACE cxx_std_17)
 #set_target_properties(STL++ PROPERTIES LINKER_LANGUAGE CXX)
 #   set_target_properties(MOL++ PROPERTIES LINKER_LANGUAGE CXX)
@@ -162,7 +180,7 @@ target_compile_options (GraphCreator INTERFACE -O3)#// -D_GLIBCXX_USE_CXX11_ABI=
 #target_link_libraries(tracking.exe Boost::program_options)
 #target_link_libraries(tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries(tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
-target_link_libraries(ModuleMapCreator.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries(ModuleMapCreator.exe GraphCreator ModuleMap ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries(GraphBuilder.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries(converter.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 

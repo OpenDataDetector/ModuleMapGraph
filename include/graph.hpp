@@ -18,6 +18,7 @@
 #include <vertex>
 #include <edge>
 #include <Python.h>
+//#include <torch/torch.h>
 
 template <class T> using graph_type = boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, vertex<T>, edge<T>>;
 template <class T> using vertex_type = typename boost::graph_traits<graph_type<T>>::vertex_descriptor;

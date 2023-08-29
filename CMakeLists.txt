@@ -6,7 +6,7 @@ cmake_minimum_required(VERSION 3.20)
 # Project's name
 
 project (GraphCreator
-         VERSION 0.1
+         VERSION 0.2
          LANGUAGES CXX)
 
 
@@ -105,6 +105,7 @@ target_compile_options (GraphCreator INTERFACE -O3 -D_GLIBCXX_USE_CXX11_ABI=1)#/
 #target_compile_features (MOL++ INTERFACE cxx_std_17)
 #set_target_properties(STL++ PROPERTIES LINKER_LANGUAGE CXX)
 #   set_target_properties(MOL++ PROPERTIES LINKER_LANGUAGE CXX)
+
 
 # ============
 # Hits Library

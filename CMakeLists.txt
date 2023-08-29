@@ -82,43 +82,17 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src/)
 #string (STRIP ${SOURCE_FILES} SOURCE_FILES)
 # defines how to build the executable from source files
 #add_executable (tracking.exe main.cpp ${SOURCE_FILES})
-add_executable (tracking.exe main.cpp)
-add_executable (ModuleMapCreator.exe utils/ModuleMapCreator.cpp)
-add_executable (GraphBuilder.exe utils/GraphBuilder.cpp)
-add_executable (converter.exe utils/root_converter.cpp)
+#add_executable (tracking.exe main.cpp)
+#add_executable (ModuleMapCreator.exe utils/ModuleMapCreator.cpp)
+#add_executable (GraphBuilder.exe utils/GraphBuilder.cpp)
+#dd_executable (converter.exe utils/root_converter.cpp)
 
 add_library(
 GraphCreator SHARED
 include/colors.hpp
-include/TTree_hits.hpp
-#include/array\ hits.hpp
-#include/event.hpp
-include/hit.hpp
-include/hits.hpp
-include/TTree_particles.hpp
-include/particle.hpp
-include/particles.hpp
-include/hits_infos.hpp
 include/common_options.hpp
-src/TTree_hits.cpp
-#src/array\ hits.cpp
-#src/event.hpp
-src/hit.cpp
-src/hits.cpp
-src/TTree_particles.cpp
-src/particle.cpp
-src/particles.cpp
-src/hits_infos.cpp
 src/common_options.cpp
 headers/colors
-headers/TTree_hits
-#headers/array\ hits
-headers/hit
-headers/hits
-headers/TTree_particles
-headers/particle
-headers/particles
-headers/hits_infos
 headers/common_options
 headers/parameters
 )
@@ -131,6 +105,46 @@ target_compile_options (GraphCreator INTERFACE -O3 -D_GLIBCXX_USE_CXX11_ABI=1)#/
 #target_compile_features (MOL++ INTERFACE cxx_std_17)
 #set_target_properties(STL++ PROPERTIES LINKER_LANGUAGE CXX)
 #   set_target_properties(MOL++ PROPERTIES LINKER_LANGUAGE CXX)
+
+# ============
+# Hits Library
+# ============
+
+add_library(
+Hits SHARED
+include/TTree_hits.hpp
+include/hit.hpp
+include/hits.hpp
+include/hits_infos.hpp
+src/TTree_hits.cpp
+src/hit.cpp
+src/hits.cpp
+src/hits_infos.cpp
+headers/TTree_hits
+headers/hit
+headers/hits
+headers/hits_infos
+)
+
+target_compile_options (Hits INTERFACE -O3)
+target_compile_features (Hits INTERFACE cxx_std_17)
+
+
+# =================
+# Particles Library
+# =================
+add_library(
+Particles SHARED
+include/TTree_particles.hpp
+include/particle.hpp
+include/particles.hpp
+src/TTree_particles.cpp
+src/particle.cpp
+src/particles.cpp
+headers/TTree_particles
+headers/particle
+headers/particles
+)
 
 
 # ==================
@@ -193,10 +207,15 @@ target_compile_features (Graph INTERFACE cxx_std_17)
 # Executables
 # ===========
 
-target_link_libraries (tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
-target_link_libraries (ModuleMapCreator.exe GraphCreator ModuleMap ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
-target_link_libraries (GraphBuilder.exe GraphCreator Graph ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
-target_link_libraries (converter.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+add_executable (tracking.exe main.cpp)
+add_executable (ModuleMapCreator.exe utils/ModuleMapCreator.cpp)
+add_executable (GraphBuilder.exe utils/GraphBuilder.cpp)
+add_executable (converter.exe utils/root_converter.cpp)
+
+target_link_libraries (tracking.exe Hits Particles GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries (ModuleMapCreator.exe Hits Particles GraphCreator ModuleMap ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries (GraphBuilder.exe Hits Particles GraphCreator Graph ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries (converter.exe Hits Particles GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 
 #execute_process(COMMAND bash root-config --cflags OUTPUT_VARIABLE ROOT_CFLAGS)
 #string(STRIP ${ROOT_CFLAGS} ROOT_CFLAGS)

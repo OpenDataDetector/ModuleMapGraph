@@ -24,8 +24,6 @@ cmake_policy(SET CMP0115 NEW)
 set (boost_version 1.79)
 set (root_version 6.28)
 #set(CMAKE_CUDA_ARCHITECTURES 75)
-add_definitions (-D_GLIBCXX_USE_CXX11_ABI=1)
-set (TORCH_CXX_FLAGS "-D_GLIBCXX_USE_CXX11_ABI=1")
 
 # required packages
 # NOTE we use boost::filesystem instead of std::filesystem since the later
@@ -101,14 +99,6 @@ include/TTree_particles.hpp
 include/particle.hpp
 include/particles.hpp
 include/hits_infos.hpp
-include/edge.hpp
-include/edge_true.hpp
-include/vertex.hpp
-include/vertex_true.hpp
-include/graph.hpp
-include/graph_true.hpp
-include/graph_creator.hpp
-include/geometric_cuts.hpp
 include/common_options.hpp
 src/TTree_hits.cpp
 #src/array\ hits.cpp
@@ -119,13 +109,6 @@ src/TTree_particles.cpp
 src/particle.cpp
 src/particles.cpp
 src/hits_infos.cpp
-src/edge.cpp
-src/edge_true.cpp
-src/vertex.cpp
-src/graph.cpp
-src/graph_true.cpp
-src/graph_creator.cpp
-src/geometric_cuts.cpp
 src/common_options.cpp
 headers/colors
 headers/TTree_hits
@@ -136,15 +119,23 @@ headers/TTree_particles
 headers/particle
 headers/particles
 headers/hits_infos
-headers/edge
-headers/edge_true
-headers/graph
-headers/graph_true
-headers/graph_creator
-headers/geometric_cuts
 headers/common_options
 headers/parameters
 )
+
+# add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../simula+ Simula+)
+#add_subdirectory(/sps/l2it/collard/python.env/lib64/python3.9/site-packages/torch/include/torch/csrc/ Python)
+
+target_compile_features (GraphCreator INTERFACE cxx_std_17)
+target_compile_options (GraphCreator INTERFACE -O3 -D_GLIBCXX_USE_CXX11_ABI=1)#// -D_GLIBCXX_USE_CXX11_ABI=1 -ltorch_cpu -lc10)
+#target_compile_features (MOL++ INTERFACE cxx_std_17)
+#set_target_properties(STL++ PROPERTIES LINKER_LANGUAGE CXX)
+#   set_target_properties(MOL++ PROPERTIES LINKER_LANGUAGE CXX)
+
+
+# ==================
+# Module Map Library 
+# ==================
 
 add_library(
 ModuleMap SHARED
@@ -159,36 +150,53 @@ headers/module_triplet
 headers/module_map_triplet
 )
 
-#add_library(
-#    Python39 SHARED
-#)
-
-# add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../simula+ Simula+)
-#add_subdirectory(/sps/l2it/collard/python.env/lib64/python3.9/site-packages/torch/include/torch/csrc/ Python)
-
-target_compile_features (GraphCreator INTERFACE cxx_std_17)
-target_compile_features (ModuleMap INTERFACE cxx_std_17)
-#target_compile_options (GraphCreator INTERFACE -O3 -I libtorch/include -I libtorch/include/torch/csrc/api/include -D_GLIBCXX_USE_CXX11_ABI=1 -std=gnu++11 -L./libtorch/lib/ -ltorch -ltorch_cpu -lc10)
-target_compile_options (GraphCreator INTERFACE -O3 -D_GLIBCXX_USE_CXX11_ABI=1)#// -D_GLIBCXX_USE_CXX11_ABI=1 -ltorch_cpu -lc10)
 target_compile_options (ModuleMap INTERFACE -O3)
-#target_compile_features (MOL++ INTERFACE cxx_std_17)
-#set_target_properties(STL++ PROPERTIES LINKER_LANGUAGE CXX)
-#   set_target_properties(MOL++ PROPERTIES LINKER_LANGUAGE CXX)
-#target_link_libraries(tracking.exe GraphCreator STL++ MOL++ ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
-#target_link_libraries(converter.exe GraphCreator STL++ MOL++ ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
-#//target_link_libraries(tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
-#target_link_libraries(tracking.exe Boost::program_options)
-#target_link_libraries(tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_compile_features (ModuleMap INTERFACE cxx_std_17)
+
+
+# =============
+# Graph Library
+# =============
+
+add_library(
+Graph SHARED
+include/edge.hpp
+include/edge_true.hpp
+include/vertex.hpp
+include/vertex_true.hpp
+include/graph.hpp
+include/graph_true.hpp
+include/graph_creator.hpp
+include/geometric_cuts.hpp
+src/edge.cpp
+src/edge_true.cpp
+src/vertex.cpp
+src/graph.cpp
+src/graph_true.cpp
+src/graph_creator.cpp
+src/geometric_cuts.cpp
+headers/edge
+headers/edge_true
+headers/vertex
+headers/vertex_true
+headers/graph
+headers/graph_true
+headers/graph_creator
+headers/geometric_cuts
+)
+
+target_compile_options (Graph INTERFACE -O3)
+target_compile_features (Graph INTERFACE cxx_std_17)
+
+
+# ===========
+# Executables
+# ===========
+
 target_link_libraries (tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries (ModuleMapCreator.exe GraphCreator ModuleMap ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
-target_link_libraries (GraphBuilder.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries (GraphBuilder.exe GraphCreator Graph ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries (converter.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
-
-#add_subdirectory (examples/ModuleMap TrackingExamples)
-
-# ==================
-# Module Map Library 
-# ==================
 
 #execute_process(COMMAND bash root-config --cflags OUTPUT_VARIABLE ROOT_CFLAGS)
 #string(STRIP ${ROOT_CFLAGS} ROOT_CFLAGS)

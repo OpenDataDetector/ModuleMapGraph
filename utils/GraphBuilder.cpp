@@ -62,7 +62,7 @@ int main (int argc, char* argv[])
   int sec = time - 60 * min;
   std::cout << green << "graph build cpu time : " << min << "'" << sec << "\"" << reset;
 
-  return argc;
+  return 0;
 };
 
 

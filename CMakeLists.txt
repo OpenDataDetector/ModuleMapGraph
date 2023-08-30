@@ -83,9 +83,15 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src/)
 # defines how to build the executable from source files
 #add_executable (tracking.exe main.cpp ${SOURCE_FILES})
 #add_executable (tracking.exe main.cpp)
+<<<<<<< HEAD
 #add_executable (ModuleMapCreator.exe utils/ModuleMapCreator.cpp)
 #add_executable (GraphBuilder.exe utils/GraphBuilder.cpp)
 #dd_executable (converter.exe utils/root_converter.cpp)
+=======
+add_executable (ModuleMapCreator.exe utils/ModuleMapCreator.cpp)
+add_executable (GraphBuilder.exe utils/GraphBuilder.cpp)
+add_executable (converter.exe utils/root_converter.cpp)
+>>>>>>> master
 
 add_library(
 GraphCreator SHARED
@@ -204,9 +210,29 @@ target_compile_options (Graph INTERFACE -O3)
 target_compile_features (Graph INTERFACE cxx_std_17)
 
 
+<<<<<<< HEAD
 # ===========
 # Executables
 # ===========
+=======
+target_compile_features (GraphCreator INTERFACE cxx_std_17)
+#target_compile_options (GraphCreator INTERFACE -O3 -I libtorch/include -I libtorch/include/torch/csrc/api/include -D_GLIBCXX_USE_CXX11_ABI=1 -std=gnu++11 -L./libtorch/lib/ -ltorch -ltorch_cpu -lc10)
+target_compile_options (GraphCreator INTERFACE -O3)#// -D_GLIBCXX_USE_CXX11_ABI=1 -ltorch_cpu -lc10)
+#target_compile_features (MOL++ INTERFACE cxx_std_17)
+#set_target_properties(STL++ PROPERTIES LINKER_LANGUAGE CXX)
+#   set_target_properties(MOL++ PROPERTIES LINKER_LANGUAGE CXX)
+#target_link_libraries(tracking.exe GraphCreator STL++ MOL++ ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+#target_link_libraries(converter.exe GraphCreator STL++ MOL++ ${Boost_LIBRARIES} ${ROOT_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+#//target_link_libraries(tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+#target_link_libraries(tracking.exe Boost::program_options)
+#target_link_libraries(tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+#target_link_libraries(tracking.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries(ModuleMapCreator.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries(GraphBuilder.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries(converter.exe GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+
+#add_subdirectory (examples/ModuleMap TrackingExamples)
+>>>>>>> master
 
 add_executable (tracking.exe main.cpp)
 add_executable (ModuleMapCreator.exe utils/ModuleMapCreator.cpp)

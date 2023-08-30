@@ -431,8 +431,8 @@ int nloops = 0;
     std::cout << event_id << " " << std::setprecision(20) << edges << std::endl;
 
     if (_save_graph_graphml) {
-      std::cout << "writing output to file " << _output_dir << std::endl;
-      std::cout << "filename = " << event_id << std::endl;
+      std::cout << "writing output in directory " << _output_dir << std::endl;
+      std::cout << "event id = " << event_id << std::endl;
       G.save (event_id, _output_dir);
       if (_true_graph) G_true.save (event_id, _output_dir);
     }

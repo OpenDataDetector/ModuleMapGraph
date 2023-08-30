@@ -7,12 +7,7 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef TRACKING_SRC_HITS_CPP_
-#define TRACKING_SRC_HITS_CPP_
-
-#ifndef __hits_hpp
 #include "hits.hpp"
-#endif
 
 
 //----------------
@@ -32,17 +27,19 @@ hits<T>::hits (TTree_hits<T>& TTh)
 {
   assert (TTh.size());
   hit<T> ht;
-  
+
   for (int i=0; i<TTh.size(); i++)
     { TTh.get(i);
       uint64_t module = TTh.module_ID();
       ht = hit<T> (TTh.hit_id(), TTh.x(), TTh.y(), TTh.z(), TTh.particle_ID(), TTh.module_ID(), TTh.hardware(), TTh.barrel_endcap(), TTh.particle_ID1(), TTh.particle_ID2());
+///      _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.hit_id(), ht));
       _HitsMap.insert (std::pair<uint64_t, hit<T>> (module, ht));
 //      _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (module, i));
 //      _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (TTh.particle_ID(), i));
     }
   _size = TTh.size();
 }
+
 
 
 //--------------------------------
@@ -52,6 +49,7 @@ hits<T>::operator TTree_hits<T> ()
 {
   TTree_hits<T> TTh;
 
+  std::cout << "cast conversion in hits" << std::endl;
   for (std::_Rb_tree_iterator <std::pair <const uint64_t, hit<T> > > it=_HitsMap.begin(); it!=_HitsMap.end(); ++it)
     TTh.push_back (it->second);
 
@@ -81,6 +79,7 @@ hits<T>& hits<T>::operator += (const hit<T>& ht)
 {
   _size++;
 //  _TTreeHits.push_back (ht);
+///  _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.hit_id(), ht));
   _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.module_ID(), ht));
 //  _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.module_ID(), _size));
 //  _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.particle_ID(), _size));
@@ -242,13 +241,13 @@ void hits<T>::save_csv (const std::string& filename)
 }
 
 
-//--------------------------------------------------
+//---------------------------------------------------------------------------
 template <class T>
-void hits<T>::read_csv (const std::string& filename)
-//--------------------------------------------------
+void hits<T>::read_csv (const std::string& path, const std::string& filename)
+//---------------------------------------------------------------------------
 {
-  std::ifstream file (filename);
-  if (file.fail()) throw std::invalid_argument ("Cannot open file " + filename);
+  std::ifstream file (path + filename);
+  if (file.fail()) throw std::invalid_argument ("Cannot open file " + path + filename);
 
   // delete first line = comments
   std::string content;
@@ -268,6 +267,7 @@ void hits<T>::read_csv (const std::string& filename)
       eof = ht.read_csv (index, file);
       if (!eof)
         { _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.module_ID(), ht));
+///        { _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.hit_id(), ht));
 //          _TTreeHits.push_back (ht);
           _size++;
 //          _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (_TTreeHits.module_ID(), _size));
@@ -285,14 +285,14 @@ void hits<T>::read_csv (const std::string& filename)
   read the whole csv file as text and send each line to \ref particle::particle(string) contructor
 */
 
-//-------------------------------------------------------
+//--------------------------------------------------------------------------------
 template <class T>
-void hits<T>::read_csv_once (const std::string& filename)
-//-------------------------------------------------------
+void hits<T>::read_csv_once (const std::string& path, const std::string& filename)
+//--------------------------------------------------------------------------------
 {
   std::ostringstream ss;
-  std::ifstream file (filename);
-  if (file.fail()) throw std::invalid_argument ("Cannot open file " + filename);
+  std::ifstream file (path + filename);
+  if (file.fail()) throw std::invalid_argument ("Cannot open file " + path + filename);
 
   // block reading
   ss << file.rdbuf();
@@ -315,6 +315,7 @@ void hits<T>::read_csv_once (const std::string& filename)
   for (;getline (sstream, content);)
     { hit<T> ht (index, content);
       _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.module_ID(), ht));
+///      _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.hit_id(), ht));
       _size++;
     }
 }
@@ -366,6 +367,3 @@ int define_region (const hit<Tf>& source, const hit<Tf>& target)
       else {return 0;}
      return 0;
 }
-
-
-#endif

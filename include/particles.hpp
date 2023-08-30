@@ -33,44 +33,20 @@
 */
 
 #ifndef __cplusplus
-#error Must use C++ for the type pareticles
+#error Must use C++ for the type particles
 #endif
 
-#ifndef __particles_hpp
-#define __particles_hpp
-
-
-#ifndef __iostream
 #include <iostream>
-#endif
-
-#ifndef __fstream
 #include <fstream>
-#endif
-
-#ifndef __assert_h
+#include <sstream>
 #include <assert.h>
-#endif
-
-#ifndef __vector
 #include <vector>
-#endif
-
-#ifndef __TFile_h
 #include <TFile.h>
-#endif
-
-#ifndef __TTree_h
 #include <TTree.h>
-#endif
-
-#ifndef __boost_type_index_hpp
 #include <boost/type_index.hpp>
-#endif
-
-#ifndef __particle
+#include <boost/regex.hpp>
 #include <particle>
-#endif
+#include <TTree_particles>
 
 //================================
 template <class T> class particles
@@ -112,8 +88,10 @@ template <class T> class particles
 
   public:
     particles ();
+    particles (TTree_particles<T>&);  // cast conversion TTree_particles -> particles
     ~particles () {}
 
+    operator TTree_particles<T> (); // cast conversion hits -> TTree_particles
 //    particle& operator [] (long int) const;     // returns the address of an element
     particles& operator = (const particles<T>&);
     particles& operator += (const particle<T>&); //////////////////////////////////////////////////// continue here - implement this operator
@@ -132,8 +110,8 @@ template <class T> class particles
     inline int& event_id () {return _event_id;}
 
     void save_csv (const std::string&);
-    void read_csv (const std::string&);
-    void read_csv_once (std::string);
+    void read_csv (const std::string&, const std::string&);
+    void read_csv_once (const std::string&, const std::string&);
 
 
 //    struct_ModuleTriplet_particlesInfo(): event_id{},
@@ -149,5 +127,3 @@ template <class T> class particles
 //    cut_deta{},
 //    cut_diff_dzdr{}, cut_diff_dxdy{} {}
 };
-
-#endif

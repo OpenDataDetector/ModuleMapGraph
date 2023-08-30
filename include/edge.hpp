@@ -7,31 +7,16 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef TRACKING_INCLUDE_EDGE_HPP_
-#define TRACKING_INCLUDE_EDGE_HPP_
-
 #ifndef __cplusplus
 #error Must use C++ for the type edge
 #endif
 
-#ifndef __assert_h
 #include <assert.h>
-#endif
-
 #include <iostream>
 #include <iomanip>
-
-#ifndef __TMath_h
 #include <TMath.h>
-#endif
-
-#ifndef __TTree_hits
-#include <TTree hits>
-#endif
-
-#ifndef __hit
+#include <TTree_hits>
 #include <hit>
-#endif
 
 template <class T> class graph;
 
@@ -54,11 +39,8 @@ template <class T> class edge
 
     edge<T>& operator = (const edge<T>&);
 
-//    T& dEta () {return _dEta;}
-//    T& dPhi () {return _dPhi;}
-//    T& dr () {return _dr;}
-//    T& dz () {return _dz;}
+    T& dEta () {return _dEta;}
+    T& dPhi () {return _dPhi;}
+    T& dr () {return _dr;}
+    T& dz () {return _dz;}
 };
-
-
-#endif

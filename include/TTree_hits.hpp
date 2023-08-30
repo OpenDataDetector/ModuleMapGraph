@@ -1,0 +1,130 @@
+/***************************************************************
+ * Tracking project library - L2IT
+ * Trace reconstruction in LHC
+ * copyright © 2022,2023 ROUGIER Charline
+ * copyright © 2022,2023 COLLARD Christophe
+ * copyright © 2022,2023 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ ***************************************************************/
+
+#ifndef __cplusplus
+#error Must use C++ for the type TTree hits
+#endif
+
+#include <iostream>
+#include <fstream>
+#include <assert.h>
+#include <utility>
+#include <set>
+#include <vector>
+#include <TFile.h>
+#include <TTree.h>
+#include <boost/type_index.hpp>
+#include <hit>
+//#include <hits>
+
+/*
+//---------------------------------------------------------------------
+template <class _A, class _B, class _Compare=std::less<_A>>
+  class sorted_multimap : public std::set <std::pair<_A, _B>, _Compare>
+//---------------------------------------------------------------------
+{
+  public :
+    sorted_multimap () : std::set<std::pair<_A, _B >, _Compare> () {};
+    ~sorted_multimap () {};
+};
+
+template <typename InPair>
+struct MMapComp{
+        bool operator() (InPair a , InPair b){
+                if( a.first == b.first ) return a.second > b.second;
+                else
+                        return a.first < b.first;
+        }
+};
+*/
+
+//=================================
+template <class T> class TTree_hits
+//=================================
+{
+//  friend hits;
+  private:
+    int _size;
+    mutable int _position;
+
+    // particles properties for std root files compatibility only
+    std::vector<uint64_t>* _hit_id;
+    std::vector<T> *_x, *_y, *_z;
+    std::vector<uint64_t>* _particle_ID;
+    std::vector<uint64_t>* _module_ID;
+    std::vector<std::string> *_hardware;
+    std::vector<int> *_barrel_endcap;
+    std::vector<uint64_t> *_particle_ID1;
+    std::vector<uint64_t> *_particle_ID2;
+
+//    std::vector<uint64_t>* athena_moduleId;
+//    vector<int>* index;
+//    vector<int long>* barcode;
+//    vector<int>* subevent;
+
+    std::vector<T> *_R, *_eta, *_phi;
+
+    std::multimap<uint64_t, int> _moduleID_TTreeHits_map;
+    std::multimap<uint64_t, int> _particleID_TTreeHits_map;
+
+    void allocate_memory();
+
+  public:
+    TTree_hits ();
+    TTree_hits (const TTree_hits<T>&); // copy constructor
+//    TTree_hits (hits<T>&);  // cast conversion to hits
+    ~TTree_hits ();
+
+    inline TTree_hits<T>& operator [] (const int& i) {get(i); return *this;}
+    TTree_hits<T>& operator = (const TTree_hits<T>&);
+    template <class Tf> friend bool operator == (const TTree_hits<Tf>&, const TTree_hits<Tf>&);
+    template <class Tf> friend bool operator != (const TTree_hits<Tf>&, const TTree_hits<Tf>&);
+
+    void get (int) const;
+    hit<T> get_hit ();
+    hit<T>* get_hit_addr ();
+    inline int size () const {return _size;}
+    inline int location () const {return _position;}
+    inline const uint64_t& hit_id () const {return (*_hit_id)[_position];}
+    inline const T& x () const {return (*_x)[_position];}
+    inline const T& y () const {return (*_y)[_position];}
+    inline const T& z () const {return (*_z)[_position];}
+    inline const uint64_t& particle_ID () {return (*_particle_ID)[_position];}
+    inline const uint64_t& module_ID () {return (*_module_ID)[_position];}
+    inline const std::string& hardware () const {return (*_hardware)[_position];}
+    inline const int& barrel_endcap () const {return (*_barrel_endcap)[_position];}
+    inline const uint64_t& particle_ID1 () const {return (*_particle_ID1)[_position];}
+    inline const uint64_t& particle_ID2 () const {return (*_particle_ID2)[_position];}
+
+    inline T R () const {return (*_R)[_position];}
+    inline T Eta () const {return (*_eta)[_position];}
+    inline T Phi () const {return (*_phi)[_position];}
+
+    const T& x (int) const;
+    const T& y (int) const;
+    const T& z (int) const;
+
+    inline T R (int) const;
+    T Eta (int) const;
+    T Phi (int) const;
+
+    template <class Tf> friend Tf Diff_dydx (const TTree_hits<Tf>&, const int&, const int&, const int&);
+    template <class Tf> friend Tf Diff_dzdr (const TTree_hits<Tf>&, const int&, const int&, const int&);
+    template <class Tf> friend int define_region (const TTree_hits<Tf>&, const int&, const int&);
+
+    inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> moduleID_equal_range (const uint64_t& ID) {return _moduleID_TTreeHits_map.equal_range(ID);}
+    inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> particleID_equal_range (const uint64_t& ID) {return _particleID_TTreeHits_map.equal_range(ID);}
+
+    void branch (TTree*);
+    void set_branch_address (TTree*);
+    void push_back (hit<T>&);
+    void create_hits_multimap(hit<T>&);
+    void save (const std::string&);
+    void read (const std::string&);
+};

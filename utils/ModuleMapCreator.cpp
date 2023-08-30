@@ -116,6 +116,6 @@ int main (int argc, char* argv[])
 
   std::cout << "end of run"<< std::endl;
 
-  return argc;
+  return 0;
 };
 

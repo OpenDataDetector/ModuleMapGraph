@@ -214,7 +214,7 @@ void graph_true<T>::save_npz (const std::string& event_id, const std::string& ou
 //    node_feat[ind] = boost::tuple <T, T, T, T, int, T> (G[*vi].pT(), G[*vi].r(), G[*vi].phi(), G[*vi].z(), G[*vi].hit_id(), G[*vi].eta());
 
 //  boost::python::numpy::ndarray nd_nodes = boost::python::numpy::from_data (node_feat, dtype, boost::python::make_tuple (nb_nodes, 3), boost::python::make_tuple (sizeof(T) + sizeof(T) + sizeof(T) + sizeof(T) + sizeof(int) + sizeof(T), sizeof(T)), boost::python::object());
-  boost::python::numpy::ndarray nd_nodes = boost::python::numpy::from_data (node_feat, dtype, boost::python::make_tuple (nb_nodes, 3), boost::python::make_tuple (sizeof(T) + sizeof(T) + sizeof(T) + sizeof(T) + sizeof(T) + sizeof(T), sizeof(T)), boost::python::object());
+  boost::python::numpy::ndarray nd_nodes = boost::python::numpy::from_data (node_feat, dtype, boost::python::make_tuple (nb_nodes, 6), boost::python::make_tuple (sizeof(T) + sizeof(T) + sizeof(T) + sizeof(T) + sizeof(T) + sizeof(T), sizeof(T)), boost::python::object());
 
   // -------------------------------------
   // edge features / senders and receivers

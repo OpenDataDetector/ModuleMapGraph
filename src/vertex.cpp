@@ -7,9 +7,6 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef TRACKING_VERTEX_CPP_
-#define TRACKING_VERTEX_CPP_
-
 #include "vertex.hpp"
 
 //-------------------------------------------------------------------
@@ -22,5 +19,3 @@ vertex<T>::vertex (const T& r, const T& phi, const T& z, const T& id)
   _z = z;
   _hit_id = id;
 }
-
-#endif

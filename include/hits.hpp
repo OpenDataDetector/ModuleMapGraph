@@ -36,41 +36,15 @@
 #error Must use C++ for the type hits
 #endif
 
-#ifndef __iostream
 #include <iostream>
-#endif
-
-#ifndef __fstream
 #include <fstream>
-#endif
-
-#ifndef __assert_h
 #include <assert.h>
-#endif
-
-#ifndef __vector
 #include <vector>
-#endif
-
-#ifndef __TFile_h
 #include <TFile.h>
-#endif
-
-#ifndef __TTree_h
 #include <TTree.h>
-#endif
-
-#ifndef __boost_type_index_hpp
 #include <boost/type_index.hpp>
-#endif
-
-#ifndef __hit
 #include <hit>
-#endif
-
-#ifndef __TTree_hits
-#include <TTree hits>
-#endif
+#include <TTree_hits>
 
 
 //===========================
@@ -111,6 +85,6 @@ template <class T> class hits
     inline void read_root (const std::string&);
 //    inline void read_root (const std::string& filename) {_TTreeHits.read(filename);}
     void save_csv (const std::string&);
-    void read_csv (const std::string&);
-    void read_csv_once (const std::string&);
+    void read_csv (const std::string&, const std::string&);
+    void read_csv_once (const std::string&, const std::string&);
 };

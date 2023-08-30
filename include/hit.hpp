@@ -7,52 +7,21 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef TRACKING_INCLUDE_HIT_HPP_
-#define TRACKING_INCLUDE_HIT_HPP_
-
 #ifndef __cplusplus
-#error Must use C++ for the type hits
+#error Must use C++ for the type hit
 #endif
 
-#ifndef __assert_h
 #include <assert.h>
-#endif
-
-#ifndef __string
 #include <string>
-#endif
-
-#ifndef __iostream
 #include <iostream>
-#endif
-
-#ifndef __fstream
 #include <fstream>
-#endif
-
-#ifndef __sstream
 #include <sstream>
-#endif
-
-#ifndef __iterator
 #include <iterator>
-#endif
-
-#ifndef __stdlib_h
 #include <stdlib.h>
-#endif
-
-#ifndef __vector
 #include <vector>
-#endif
-
-#ifndef __TTree_h
 #include <TTree.h>
-#endif
-
-#ifndef __map
 #include <map>
-#endif
+#include <string>
 
 //==========================
 template <class T> class hit {
@@ -157,5 +126,3 @@ template <class T> class hit {
     void save_csv(std::ofstream&);
     bool read_csv(const std::map<std::string,int>&, std::ifstream&);
 };
-
-#endif  // TRACKING_INCLUDE_HIT_HPP_

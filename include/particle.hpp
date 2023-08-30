@@ -37,29 +37,13 @@
 #error Must use C++ for the type particle
 #endif
 
-#ifndef __particle_hpp
-#define __particle_hpp
-
-
-#ifndef __iostream
 #include <iostream>
-#endif
-
-#ifndef __fstream
 #include <fstream>
-#endif
-
-#ifndef __assert_h
+#include <sstream>
 #include <assert.h>
-#endif
-
-#ifndef __vector
 #include <vector>
-#endif
-
-#ifndef __TTree_h
 #include <TTree.h>
-#endif
+#include <string>
 
 //===============================
 template <class T> class particle
@@ -83,8 +67,8 @@ template <class T> class particle
 
   public:
     particle () {}
-    particle (const std::map<std::string,int>&, std::string);
-    particle (const int&, const uint64_t&, const int&, const int&, const int&, const int&, const T&, const T&, const T&, const T&, const T&);
+    particle (const std::map<std::string,int>&, const std::string&, const int&);
+    particle (const int&, const uint64_t&, const int&, const int&, const int&, const T&, const T&, const T&, const T&, const T&);
     ~particle () {}
 
     template <class Tf> friend bool operator == (const particle<Tf>&, const particle<Tf>&);
@@ -100,7 +84,7 @@ template <class T> class particle
 //    inline T& p_x () {return _p_x;}
 //    inline T& p_y () {return _p_y;}
 //    inline T& p_z () {return _p_z;}
-    inline int& N_SP () {return _N_SP;}
+    inline int& n_space_points () {return _N_SP;}
     inline int& pdgID () {return _pdgID;}
     inline T& eta () {return _eta;}
 //    inline T& phi () {return _phi;}
@@ -110,7 +94,5 @@ template <class T> class particle
     inline T& v_z () {return _v_z;}
 
     void save_csv (std::ofstream&);
-    bool read_csv (const std::map<std::string,int>&, std::ifstream&);
+    bool read_csv (const std::map<std::string,int>&, std::ifstream&, const int&);
 };
-
-#endif

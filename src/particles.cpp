@@ -7,10 +7,7 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef __particles_hpp
 #include "particles.hpp"
-#endif
-
 
 //------------------------
 template <class T>
@@ -22,14 +19,39 @@ particles<T>::particles ()
 }
 
 
-/*
-//------------------------------------------------------------
-particle& particles::operator [] (long int paticuleID) const
-//------------------------------------------------------------
+//-----------------------------------------------
+template <class T>
+particles<T>::particles (TTree_particles<T>& TTp)
+//-----------------------------------------------
 {
-  return *this;
+  assert (TTp.size());
+  particle<T> p;
+
+  for (int i=0; i<TTp.size(); i++)
+    { TTp.get(i);
+      uint64_t module = TTp.particle_ID();
+      p = particle<T> (TTp.event_ID(), TTp.particle_ID(), TTp.subevent(), TTp.barcode(), TTp.pdgID(), TTp.eta(), TTp.pT(), TTp.vx(), TTp.vy(), TTp.vz());
+///      _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.hit_id(), ht));
+       _ParticlesMap.insert (std::pair<uint64_t, particle<T>> (p.particle_ID(), p));
+//      _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (module, i));
+//      _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (TTh.particle_ID(), i));
+    }
+  _size = TTp.size();
 }
-*/
+
+
+//------------------------------------------
+template <class T>
+particles<T>::operator TTree_particles<T> ()
+//------------------------------------------
+{
+  TTree_particles<T> TTp;
+
+  for (std::_Rb_tree_iterator <std::pair <const uint64_t, particle<T> > > it=_ParticlesMap.begin(); it!=_ParticlesMap.end(); ++it)
+    TTp.push_back (it->second);
+
+  return TTp;
+}
 
 
 //------------------------------------------------------------
@@ -146,14 +168,19 @@ void particles<T>::save_csv (const std::string& filename)
 }
 
 
-//-------------------------------------------------------
+//--------------------------------------------------------------------------------
 template <class T>
-void particles<T>::read_csv (const std::string& filename)
-//-------------------------------------------------------
+void particles<T>::read_csv (const std::string& path, const std::string& filename)
+//--------------------------------------------------------------------------------
 {
   // get event_id from filename
-  std::ifstream file (filename);
-  if (file.fail()) throw std::invalid_argument ("Cannot open file " + filename);
+  std::string event_id = boost::regex_replace (filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
+  std::stringstream ID;
+  ID << event_id;
+  ID >> _event_id;
+
+  std::ifstream file (path+filename);
+  if (file.fail()) throw std::invalid_argument ("Cannot open file " + path + filename);
 
   // delete first line = comments
   std::string content;
@@ -168,12 +195,11 @@ void particles<T>::read_csv (const std::string& filename)
   for (int i=0; getline (ssi, line, delim); i++)
       index[line] = i;
 
-  std::cout << "get event id from "  << filename << std::endl;
+  std::cout << "get event id from "  << path + filename << std::endl;
   for (bool eof = false; !eof;)
     { particle<T> p;
-      eof = p.read_csv (index, file);
-
-      // p.event_id() = ;
+      eof = p.read_csv (index, file, _event_id);
+//      p.event_id() = ;
       if (!eof)
         { _ParticlesMap.insert (std::pair<int long, particle<T>> (p.particle_ID(), p));
           _size++;
@@ -190,14 +216,32 @@ void particles<T>::read_csv (const std::string& filename)
   read the whole csv file as text and send each line to \ref particle::particle(string) contructor
 */
 
-//-----------------------------------------------------
+//-------------------------------------------------------------------------------------
 template <class T>
-void particles<T>::read_csv_once (std::string filename)
-//-----------------------------------------------------
+void particles<T>::read_csv_once (const std::string& path, const std::string& filename)
+//-------------------------------------------------------------------------------------
 {
+
+//  std::string event_id = boost::regex_replace (hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
+//  if (event_id != boost::regex_replace (particles_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1")))
+//    throw std::invalid_argument ("hits and particules file are not part of the same event");
+//  std::stringstream ID;
+//  ID << event_id;
+//  int eventID = 0;
+//  ID >> eventID;
+
+  // get event_id from filename
+  std::string event_id = boost::regex_replace (filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
+  std::cout << filename << std::endl;
+  std::cout << event_id << std::endl;
+  std::stringstream ID;
+  ID << event_id;
+  ID >> _event_id;
+  std::cout << "EVENTID = " << _event_id << std::endl;
+
   std::ostringstream ss;
-  std::ifstream file (filename);
-  if (file.fail()) throw std::invalid_argument ("Cannot open file " + filename);
+  std::ifstream file (path+filename);
+  if (file.fail()) throw std::invalid_argument ("Cannot open file " + path + filename);
 
   // block reading
   ss << file.rdbuf();
@@ -218,7 +262,7 @@ void particles<T>::read_csv_once (std::string filename)
     index[line] = i;
 
   for (;getline (sstream, content);)
-    { particle<T> p (index, content);
+    { particle<T> p (index, content, _event_id);
       _ParticlesMap.insert (std::pair<int long, particle<T>> (p.particle_ID(), p));
       _size++;
     }

@@ -7,9 +7,6 @@
  * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-#ifndef TRACKING_PARTICLE_CPP_
-#define TRACKING_PARTICLE_CPP_
-
 #include "particle.hpp"
 
 /*!
@@ -19,16 +16,16 @@
   Analyzes csv string, extracts values from the stream and stores them in the object variables
 */
 
-//-------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------
 template <class T>
-particle<T>::particle (const std::map<std::string,int>& index, std::string csv_content)
-//-------------------------------------------------------------------------------------
+particle<T>::particle (const std::map<std::string,int>& index, const std::string& csv_content, const int& ID)
+//-----------------------------------------------------------------------------------------------------------
 {
   std::stringstream ss (csv_content);
   std::vector<std::string> column_id;
   std::string line;
   char delim = ',';
-  for (;getline (ss, line, delim);)
+  for (;std::getline (ss, line, delim);)
       column_id.push_back (line);
 
   std::istringstream (column_id[index.find("particle_id")->second]) >> _particle_ID;
@@ -46,13 +43,14 @@ particle<T>::particle (const std::map<std::string,int>& index, std::string csv_c
   std::istringstream (column_id[index.find("vy")->second]) >> _v_y;
   std::istringstream (column_id[index.find("vz")->second]) >> _v_z;
   std::istringstream (column_id[index.find("pdgId")->second]) >> _pdgID;
+  _event_id = ID;
 }
 
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-particle<T>::particle (const int& event_id_, const uint64_t& particle_ID_, const int& subevent_, const int& barcode_, const int& N_SP_, const int& pdgID_, const T& eta_, const T& pT_, const T& v_x_, const T& v_y_, const T& v_z_)
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+particle<T>::particle (const int& event_id_, const uint64_t& particle_ID_, const int& subevent_, const int& barcode_, const int& pdgID_, const T& eta_, const T& pT_, const T& v_x_, const T& v_y_, const T& v_z_)
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   _event_id = event_id_;
   _particle_ID = particle_ID_;
@@ -61,7 +59,6 @@ particle<T>::particle (const int& event_id_, const uint64_t& particle_ID_, const
 //  _p_x= p_x_;
 //  _p_y = p_y_;
 //  _p_z = p_z_;
-  _N_SP = N_SP_;
   _pdgID = pdgID_;
   _eta = eta_;
 //  _phi = phi_;
@@ -158,18 +155,16 @@ void particle<T>::save_csv (std::ofstream& file)
   Gets line from file and converts csv, extracts and stores data in particle object
 */
 
-//--------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------
 template <class T>
-bool particle<T>::read_csv (const std::map<std::string,int>& index, std::ifstream& file)
-//--------------------------------------------------------------------------------------
+bool particle<T>::read_csv (const std::map<std::string,int>& index, std::ifstream& file, const int& ID)
+//-----------------------------------------------------------------------------------------------------
 {
   std::string content;
   file >> content;
 
   if (file.eof()) return true;
-  (*this) = particle (index, content);
+  (*this) = particle (index, content, ID);
 
   return false; // not the eof
 }
-
-#endif

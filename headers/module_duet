@@ -1,0 +1,5 @@
+#ifndef TRACKING_MODULE_DUET
+#define TRACKING_MODULE_DUET
+#include "module_duet.cpp"
+#endif
+

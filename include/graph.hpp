@@ -45,4 +45,5 @@ template <class T> class graph
     inline std::pair<edge_type<T>, bool> get_edge (vertex_type<T>& v1, vertex_type<T>& v2) {return boost::edge (v1, v2, G);}
     void save (const std::string&, const std::string&);
     void save_npz (const std::string&, const std::string&);
+    void save_pyg (const std::string&, const std::string&);
 };

@@ -5,6 +5,7 @@ build/bin/GraphBuilder.exe \
     --give-true-graph=True \
     --save-graph-on-disk-graphml=True \
     --save-graph-on-disk-npz=True \
+    --save-graph-on-disk-pyg=True \
     --min-pt-cut=1 \
     --min-nhits=3 \
     --phi-slice=False \

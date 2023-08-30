@@ -156,3 +156,12 @@ void graph<T>::save_npz (const std::string& event_id, const std::string& output_
 
   delete [] node_feat;
 }
+
+//----------------------------------------------------------------------------------
+template <class T>
+void graph<T>::save_pyg (const std::string& event_id, const std::string& output_dir)
+//----------------------------------------------------------------------------------
+{
+  torch::Tensor tensor = torch::rand({2, 3});
+  std::cout << tensor << std::endl;
+}

@@ -20,6 +20,7 @@ graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm)
   _module_map_dir = po_vm["input-module-map"].template as<std::string> ();
   _save_graph_graphml = po_vm["save-graph-on-disk-graphml"].as<bool> ();
   _save_graph_npz = po_vm["save-graph-on-disk-npz"].as<bool> ();
+  _save_graph_pyg = po_vm["save-graph-on-disk-pyg"].as<bool> ();
   _min_N_hits = po_vm["min-nhits"].as<long unsigned int> ();
   _min_pt = po_vm["min-pt-cut"].as<T> ();
   _phi_slice = po_vm["phi-slice"].as<bool> ();
@@ -439,6 +440,11 @@ int nloops = 0;
     if (_save_graph_npz) {
       G.save_npz (event_id, _output_dir);
       if (_true_graph) G_true.save_npz (event_id, _output_dir);
+    }
+
+    if (_save_graph_pyg) {
+      G.save_pyg (event_id, _output_dir);
+      //if (_true_graph) G_true.save_pyg (event_id, _output_dir);
     }
 
   end_main = clock();

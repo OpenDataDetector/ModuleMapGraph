@@ -1,0 +1,235 @@
+#include <strip_hit_pair.hpp>
+//#include <tuple>
+
+//#include <TMath.h>
+//#include <TVector3.h>
+
+//using namespace std;
+//using namespace TMath;
+
+
+//-----------------------------------------------------------------------------------
+template <class T>
+strip_hit_pair<T>::strip_hit_pair (TTree_hits<T>* ht, const int& ht1, const int& ht2)
+//-----------------------------------------------------------------------------------
+{
+  hits = ht;
+  if (*hits.R(ht1) < *hits.R(ht2)) {
+    hit_in = ht1;
+    hit_out = ht2;
+  }
+  else {
+    hit_in = ht2;
+    hit_out = ht1;
+  }
+}
+
+//---------------------------------------
+template <class T>
+T strip_hit_pair<T>::cot (const T& angle)
+//---------------------------------------
+{
+  T sin = TMath::Sin (angle);
+  if (sin) return TMath::Cos (angle) / sin;
+  std::cout << "WARNING: StripHitPair::Cot: sin==0. Returning default -9999 value." << std::endl;
+  return -9999.;
+}
+
+//---------------------------------------------------------------
+template <class T>
+T strip_hit_pair<T>::barrel_strip_module_tilt (const char& layer)
+//---------------------------------------------------------------
+{
+  switch (layer) {
+    case 0: return TMath::ASin (-0.226728);
+    case 1: return TMath::ASin (-0.20908);
+    case 2: return TMath::ASin (-0.208772);
+    case 3: return TMath::ASin (-0.191412);
+  }
+}
+
+//---------------------------------------------------------------------------------
+template <class T>
+T strip_hit_pair<T>::get_edge_theta (const TVector3& hitIn, const TVector3& hitOut)
+//---------------------------------------------------------------------------------
+{
+  TVector3 edge = hitOut - hitIn;
+
+  return edge.Theta();
+//  return fX == 0.0 && fY == 0.0 && fZ == 0.0 ? 0.0 : TMath::ATan2(Perp(),fZ);
+}
+
+/*
+tuple<double, double> StripHitPair::GetEdgeAlphas(TVector3 hitIn, TVector3 hitOut)
+{
+  // it returns alpha values on the GLOBAL coordinate system
+  // w.r.t. the r^hat direction
+  
+  double sinDPhi = Sin(hitOut.DeltaPhi(hitIn));
+  TVector3 edge = hitOut-hitIn;
+  double dT = edge.Perp();
+  double ratio = -9999.;
+  if (dT!=0.) ratio = sinDPhi/dT;
+  else {
+    cout << "WARNING: StripHitPair::GetEdgeAlphas: Transverse distance between hits dT==0. Returning default -9999 alpha values."
+	 << endl;
+    return {-9999., -9999.};
+  }
+  
+  double rMax = Max(hitIn.Perp(), hitOut.Perp());
+  if (Abs(ratio*rMax)>1.) {
+    cout << "ERROR: StripHitPair::GetEdgeAlphas: Computing ASin for out of range value: r x sin(dphi)/dT = " << ratio*rMax
+	 << "\t r " << rMax
+	 << "\t sin(dphi)/dT " << ratio
+	 << "\t sin(dphi) " << sinDPhi
+	 << "\t dT " << dT
+	 << endl;
+    exit(1);
+  }
+  
+  return {ASin(ratio*hitIn .Perp()),
+	  ASin(ratio*hitOut.Perp())};
+}
+
+TVector3 StripHitPair::HitPosLocal(TVector3 cl1, TVector3 cl2, double alpha, double theta)
+{
+  // inputs (cl1, cl2, alpha, theta) have to be w.r.t.
+  // the LOCAL coordinate system at the module,
+  // with alpha = alpha_local!
+  
+  double interSensor = 6.42;
+  double m1 = Tan(-0.0259971);
+  double m2 = -1.*m1;
+  double y1_0 = cl1.y() - m1*cl1.z();
+  double y2_0 = cl2.y() - m2*cl2.z();
+
+  if (Cos(alpha)==0.) {
+    cout << "WARNING: StripHitPair::HitPosLocal: alpha_local == 90 degrees. Returning default hit position values."
+	 << endl;
+    TVector3 hit(0., -9999., -9999.);
+    return hit;
+  }
+  double z1 = (interSensor*Tan(alpha) - m2*interSensor*Cot(theta)/Cos(alpha) + y1_0 - y2_0)/(2.*m2);
+  double y1 = m1*z1 + y1_0;
+  
+  TVector3 hit(0., y1, z1);
+  return hit;
+}
+
+TVector3 StripHitPair::HitPosGlobal(TVector3 mod, TVector3 cl1, TVector3 cl2, double tilt, double alpha, double theta)
+{
+  // input alpha = alpha_GLOBAL, w.r.t. the r^hat direction
+  
+  TVector3 modRZ = mod;
+  modRZ.RotateZ(-1.*mod.Phi());
+  cl1  .RotateZ(-1.*mod.Phi());
+  cl2  .RotateZ(-1.*mod.Phi());
+  
+  TVector3 rhat_cl1 = cl1; // rhat_cl1 has to be retrieved here, coord. system at this level
+  TVector3 xhat(1., 0., 0.);
+  xhat.RotateZ(tilt);
+  double tilt_cl1 = xhat.DeltaPhi(rhat_cl1);
+  double alpha_m_cl1 = alpha - tilt_cl1;
+  
+  cl1 -= modRZ;
+  cl2 -= modRZ;
+  cl1.RotateZ(-1.*tilt);
+  cl2.RotateZ(-1.*tilt);
+  // at this point cl1 and cl2 have been transformed to the module local coord. system
+  
+  // 1st iteration, using alpha_m_cl1
+  TVector3 hit = HitPosLocal(cl1, cl2, alpha_m_cl1, theta);
+  hit.RotateZ(tilt);
+  hit += modRZ;
+
+  // 2nd iteration, using alpha_m_hit1, already enough to get the best possible result
+  double tilt_hit1 = xhat.DeltaPhi(hit);
+  double alpha_m_hit1 = alpha - tilt_hit1;
+  hit = HitPosLocal(cl1, cl2, alpha_m_hit1, theta);
+  hit.RotateZ(tilt);
+  hit += modRZ;
+  
+  hit.RotateZ(mod.Phi());
+  return hit;
+}
+
+double StripHitPair::StripZRangeCut(char hardware, char barrel_endcap, char layer_disk)
+{
+  if (hardware==2 && barrel_endcap==0) {
+    if (layer_disk<=1) return 17.05;
+    else return 29.1;
+  }
+  else return 999.;
+}
+
+bool StripHitPair::PassStripZRange(StripHitPair::Hit& hitIn, StripHitPair::Hit& hitOut, TVector3& newSPIn, TVector3& newSPOut)
+{
+  if (hitIn.hardware==2 && hitIn.barrel_endcap==0) {
+    double cut = StripZRangeCut(hitIn.hardware, hitIn.barrel_endcap, hitIn.layer_disk);
+    double zrel = Abs(newSPIn.z()-hitIn.cluster1.z());
+    if (zrel>cut) return false;
+  }
+  if (hitOut.hardware==2 && hitOut.barrel_endcap==0) {
+    double cut = StripZRangeCut(hitOut.hardware, hitOut.barrel_endcap, hitOut.layer_disk);
+    double zrel = Abs(newSPOut.z()-hitOut.cluster1.z());
+    if (zrel>cut) return false;
+  }
+  return true;
+}
+
+StripHitPair::StripHitPair(StripHitPair::Hit hitIn, StripHitPair::Hit hitOut)
+{
+  bool inStripBarrel  = hitIn .hardware==2 && hitIn .barrel_endcap==0;
+  bool outStripBarrel = hitOut.hardware==2 && hitOut.barrel_endcap==0;
+  
+  if (inStripBarrel || outStripBarrel) {
+    
+    double tiltIn  = BarrelStripModuleTilt(hitIn. layer_disk);
+    double tiltOut = BarrelStripModuleTilt(hitOut.layer_disk);
+    
+    // 1st iteration
+    
+    double theta0 = GetEdgeTheta(hitIn.cluster1, hitOut.cluster1);
+    double alphaIn0, alphaOut0;
+    tie(alphaIn0, alphaOut0) = GetEdgeAlphas(hitIn.cluster1, hitOut.cluster1);
+    
+    TVector3 hIn0, hOut0;
+    if (inStripBarrel) hIn0 = HitPosGlobal(hitIn.module, hitIn.cluster1, hitIn.cluster2,
+					   tiltIn,  alphaIn0, theta0);
+    else hIn0 = hitIn.spoint;
+    
+    if (outStripBarrel) hOut0 = HitPosGlobal(hitOut.module, hitOut.cluster1, hitOut.cluster2,
+					     tiltOut, alphaOut0, theta0);
+    else hOut0 = hitOut.spoint;
+
+    
+    // 2nd iteration
+    
+    theta = GetEdgeTheta(hIn0, hOut0);
+    tie(alphaIn, alphaOut) = GetEdgeAlphas(hIn0, hOut0);
+    
+    if (inStripBarrel) newSpointIn = HitPosGlobal(hitIn.module, hitIn.cluster1, hitIn.cluster2,
+						  tiltIn,  alphaIn, theta);
+    else newSpointIn = hitIn.spoint;
+
+    if (outStripBarrel) newSpointOut = HitPosGlobal(hitOut.module, hitOut.cluster1, hitOut.cluster2,
+						    tiltOut, alphaOut, theta);
+    else newSpointOut = hitOut.spoint;
+    
+
+    // check compatibility of the hit pair direction with the strip cluster pairs
+    passStripRange = PassStripZRange(hitIn, hitOut, newSpointIn, newSpointOut);
+  }
+  else {
+    
+    theta    = -9999.;
+    alphaIn  = -9999.;
+    alphaOut = -9999.;
+
+    newSpointIn  = hitIn .spoint;
+    newSpointOut = hitOut.spoint;
+    passStripRange = true;
+  }
+  
+}
+*/

@@ -1,0 +1,60 @@
+/***************************************************************
+ * Tracking project library - L2IT
+ * Trace reconstruction in LHC
+ * copyright © 2023 TORRES Heberth
+ * copyright © 2023 Centre National de la Recherche Scientifique
+ * copyright © 2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ ***************************************************************/
+
+#ifndef __cplusplus
+#error Must use C++ for the type strip hits pair
+#endif
+
+#include <iostream>
+#include <TTree_hits>
+#include <tuple>
+#include <TVector3.h>
+
+//==================
+template <class T>
+class strip_hit_pair
+//==================
+{
+  private:
+    TTree_hits<T>* hits;
+    int hit_in;
+    int hit_out;
+
+    T cot (const T&);
+    T barrel_strip_module_tilt (const char&);
+    T get_edge_theta (const TVector3&, const TVector3&);
+//  std::tuple<double, double> GetEdgeAlphas(TVector3 hitIn, TVector3 hitOut);
+//  TVector3 HitPosLocal(TVector3 cl1, TVector3 cl2, double alpha, double theta);
+//  TVector3 HitPosGlobal(TVector3 mod, TVector3 cl1, TVector3 cl2, double tilt, double alpha, double theta);
+//  double StripZRangeCut(char hardware, char barrel_endcap, char layer_disk);
+//  bool PassStripZRange(Hit& hitIn, Hit& hitOut, TVector3& newSPIn, TVector3& newSPOut);
+
+  public:
+    strip_hit_pair (TTree_hits<T>*, const int&, const int&); // StripHitPair::Hit hitIn, StripHitPair::Hit hitOut);
+
+//  struct Hit {
+//    char hardware, barrel_endcap, layer_disk;
+//    TVector3 spoint, cluster1, cluster2, module;
+
+//    Hit(char _hardware, char _barrel_endcap, char _layer_disk,
+//	TVector3 _spoint, TVector3 _cluster1, TVector3 _cluster2, TVector3 _module) {
+//      hardware = _hardware;
+//      barrel_endcap = _barrel_endcap;
+//      layer_disk = _layer_disk;
+//      spoint = _spoint;
+//      cluster1 = _cluster1;
+//      cluster2 = _cluster2;
+//      module = _module;
+//    };
+//  };
+
+//  double theta, alphaIn, alphaOut;
+//  TVector3 newSpointIn, newSpointOut;
+//  bool passStripRange;
+
+};

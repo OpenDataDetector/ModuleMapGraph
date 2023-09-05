@@ -164,4 +164,31 @@ void graph<T>::save_pyg (const std::string& event_id, const std::string& output_
 {
   torch::Tensor tensor = torch::rand({2, 3});
   std::cout << tensor << std::endl;
+
+//  torch::jit::script::Module tensors = torch::jit::load("x.pth");
+//    c10::IValue iv = tensors.attr("x");
+//    torch::Tensor ts = iv.toTensor();
+//    std::cout << ts;  torch::jit::save("x.pyg");
+
+
+//  torch::jit::script::Module model;
+//  try {
+//    model = torch::jit::load(argv[1]);
+//  } catch (const c10::Error &e) {
+//    std::cerr << "error loading the model\n";
+//    return -1;
+//  }
+//
+//  auto x = torch::randn({5, 32});
+//  auto edge_index = torch::tensor({
+//      {0, 1, 1, 2, 2, 3, 3, 4},
+//      {1, 0, 2, 1, 3, 2, 4, 3},
+//  });
+//
+//  std::vector<torch::jit::IValue> inputs;
+//  inputs.push_back(x);
+//  inputs.push_back(edge_index);
+
+//  auto out = model.forward(inputs).toTensor();
+//  std::cout << "output tensor shape: " << out.sizes() << std::endl;
 }

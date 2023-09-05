@@ -174,6 +174,8 @@ include/graph.hpp
 include/graph_true.hpp
 include/graph_creator.hpp
 include/geometric_cuts.hpp
+include/strip_hit_pair.hpp
+include/strip_module_DB.hpp
 src/edge.cpp
 src/edge_true.cpp
 src/vertex.cpp
@@ -181,6 +183,8 @@ src/graph.cpp
 src/graph_true.cpp
 src/graph_creator.cpp
 src/geometric_cuts.cpp
+src/strip_hit_pair.cpp
+src/strip_module_DB.cpp
 headers/edge
 headers/edge_true
 headers/vertex
@@ -189,6 +193,8 @@ headers/graph
 headers/graph_true
 headers/graph_creator
 headers/geometric_cuts
+headers/strip_hit_pair
+headers/strip_module_DB
 )
 
 target_compile_options (Graph INTERFACE -O3)

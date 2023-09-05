@@ -14,6 +14,7 @@
 #include <iostream>
 #include <TTree_hits>
 #include <edge>
+#include <strip_hit_pair>
 
 
 //=====================================

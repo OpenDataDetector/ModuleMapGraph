@@ -21,7 +21,7 @@ class strip_hit_pair
 //==================
 {
   private:
-    TTree_hits<T>* hits;
+//    const TTree_hits<T>* hits;
     int hit_in;
     int hit_out;
 
@@ -35,7 +35,8 @@ class strip_hit_pair
 //  bool PassStripZRange(Hit& hitIn, Hit& hitOut, TVector3& newSPIn, TVector3& newSPOut);
 
   public:
-    strip_hit_pair (TTree_hits<T>*, const int&, const int&); // StripHitPair::Hit hitIn, StripHitPair::Hit hitOut);
+    strip_hit_pair (const TTree_hits<T>&, const int&, const int&); // StripHitPair::Hit hitIn, StripHitPair::Hit hitOut);
+    void reconstruction ();
 
 //  struct Hit {
 //    char hardware, barrel_endcap, layer_disk;

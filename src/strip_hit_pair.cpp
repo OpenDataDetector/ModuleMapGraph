@@ -8,13 +8,12 @@
 //using namespace TMath;
 
 
-//-----------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------
 template <class T>
-strip_hit_pair<T>::strip_hit_pair (TTree_hits<T>* ht, const int& ht1, const int& ht2)
-//-----------------------------------------------------------------------------------
+strip_hit_pair<T>::strip_hit_pair (const TTree_hits<T>& TThits, const int& ht1, const int& ht2)
+//---------------------------------------------------------------------------------------------
 {
-  hits = ht;
-  if (*hits.R(ht1) < *hits.R(ht2)) {
+  if (TThits.R(ht1) < TThits.R(ht2)) {
     hit_in = ht1;
     hit_out = ht2;
   }
@@ -22,6 +21,9 @@ strip_hit_pair<T>::strip_hit_pair (TTree_hits<T>* ht, const int& ht1, const int&
     hit_in = ht2;
     hit_out = ht1;
   }
+
+  bool inStripBarrel = (TThits.hardware(hit_in) == 2  &&  TThits.barrel_endcap(hit_in) == 0);
+  bool outStripBarrel = (TThits.hardware(hit_out) == 2 && TThits.barrel_endcap(hit_out) == 0);
 }
 
 //---------------------------------------

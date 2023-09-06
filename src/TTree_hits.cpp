@@ -248,6 +248,28 @@ T TTree_hits<T>::Phi (int i) const
 }
 
 
+//------------------------------------------------------
+template <class T>
+const std::string& TTree_hits<T>::hardware (int i) const
+//------------------------------------------------------
+{
+  assert (i>=0 && i<_size);
+
+  return (*_hardware)[i];
+}
+
+
+//---------------------------------------------------
+template <class T>
+const int& TTree_hits<T>::barrel_endcap (int i) const
+//---------------------------------------------------
+{
+  assert (i>=0 && i<_size);
+
+  return (*_barrel_endcap)[i];
+}
+
+
 //-----------------------------------------------------------------------------------------
 template <class Tf>
 Tf Diff_dydx (const TTree_hits<Tf>& TThits, const int& it1, const int& it2, const int& it3)

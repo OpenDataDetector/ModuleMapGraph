@@ -46,7 +46,8 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<T>& TThits, const int& it1, 
   T phi2 = TThits.Phi();
 //  char hardware2 = (TThits.hardware() == "PIXEL") ? 1 : 2;
 
-//  StripHitPair* pair;
+  strip_hit_pair<T> pair (TThits, it1, it2);
+//  pair.reconstruction();
 
 //  if (R1 > R2) -> R2 = in
 //    pair = new StripHitPair (StripHitPair::Hit (in_hardware, in_barrel_endcap, in_layer_disk,

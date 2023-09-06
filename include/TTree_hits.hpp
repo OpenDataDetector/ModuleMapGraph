@@ -110,9 +110,12 @@ template <class T> class TTree_hits
     const T& y (int) const;
     const T& z (int) const;
 
-    inline T R (int) const;
+    T R (int) const;
     T Eta (int) const;
     T Phi (int) const;
+
+    const std::string& hardware (int) const;
+    const int& barrel_endcap (int) const;
 
     template <class Tf> friend Tf Diff_dydx (const TTree_hits<Tf>&, const int&, const int&, const int&);
     template <class Tf> friend Tf Diff_dzdr (const TTree_hits<Tf>&, const int&, const int&, const int&);

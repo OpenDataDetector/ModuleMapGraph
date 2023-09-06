@@ -25,10 +25,18 @@ void TTree_hits<T>::allocate_memory ()
   _barrel_endcap = new std::vector<int>;
   _particle_ID1 = new std::vector<uint64_t>;
   _particle_ID2 = new std::vector<uint64_t>;
-  _layer_disk = new std::vector<int>;
+
   _R = new std::vector<T>;
   _eta = new std::vector<T>;
   _phi = new std::vector<T>;
+
+  _layer_disk = new std::vector<int>;
+  _cluster1_x = new std::vector<T>;
+  _cluster1_y = new std::vector<T>;
+  _cluster1_z = new std::vector<T>;
+  _cluster2_x = new std::vector<T>;
+  _cluster2_y = new std::vector<T>;
+  _cluster2_z = new std::vector<T>;
 
   _size = 0;
   _position = -1;
@@ -89,10 +97,17 @@ TTree_hits<T>::~TTree_hits ()
   delete _barrel_endcap;
   delete _particle_ID1;
   delete _particle_ID2;
-  delete _layer_disk;
   delete _R;
   delete _eta;
   delete _phi;
+
+  delete _layer_disk;
+  delete _cluster1_x;
+  delete _cluster1_y;
+  delete _cluster1_z;
+  delete _cluster2_x;
+  delete _cluster2_y;
+  delete _cluster2_z;
 }
 
 
@@ -118,11 +133,19 @@ TTree_hits<T>& TTree_hits<T>::operator = (const TTree_hits<T>& TTh)
   *_barrel_endcap = *TTh._barrel_endcap;
   *_particle_ID1 = *TTh._particle_ID1;
   *_particle_ID2 = *TTh._particle_ID2;
-  *_layer_disk = *TTh._layer_disk;
+
   *_R = *TTh._R;
   *_eta = *TTh._eta;
   *_phi = *TTh._phi;
 
+  *_layer_disk = *TTh._layer_disk;
+  *_cluster1_x = *TTh._cluster1_x;
+  *_cluster1_y = *TTh._cluster1_y;
+  *_cluster1_z = *TTh._cluster1_z;
+  *_cluster2_x = *TTh._cluster2_x;
+  *_cluster2_y = *TTh._cluster2_y;
+  *_cluster2_z = *TTh._cluster2_z;
+  
   _moduleID_TTreeHits_map = TTh._moduleID_TTreeHits_map;
   _particleID_TTreeHits_map = TTh._particleID_TTreeHits_map;
 
@@ -148,10 +171,17 @@ bool operator == (const TTree_hits<Tf>& TTh1, const TTree_hits<Tf>& TTh2)
   test *= (*TTh1._barrel_endcap == *TTh2._barrel_endcap);
   test *= (*TTh1._particle_ID1 == *TTh2._particle_ID1);
   test *= (*TTh1._particle_ID2 == *TTh2._particle_ID2);
-  test *= (*TTh1._layer_disk == *TTh2._layer_disk);
 
   test *= (TTh1._moduleID_TTreeHits_map == TTh2._moduleID_TTreeHits_map);
   test *= (TTh1._particleID_TTreeHits_map == TTh1._particleID_TTreeHits_map);
+
+  test *= (*TTh1._layer_disk == *TTh2._layer_disk);
+  test *= (*TTh1._cluster1_x == *TTh2._cluster1_x);
+  test *= (*TTh1._cluster1_y == *TTh2._cluster1_y);
+  test *= (*TTh1._cluster1_z == *TTh2._cluster1_z);
+  test *= (*TTh1._cluster1_x == *TTh2._cluster1_x);
+  test *= (*TTh1._cluster1_x == *TTh2._cluster1_x);
+  test *= (*TTh1._cluster1_x == *TTh2._cluster1_x);
 
   return test;
 }

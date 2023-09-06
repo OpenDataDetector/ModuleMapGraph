@@ -22,7 +22,6 @@
 #include <boost/type_index.hpp>
 #include <hit>
 //#include <hits>
-//#include <TVector3.h> // delete this library after changing type of cluster1 and cluster2 // only works with double
 
 /*
 //---------------------------------------------------------------------

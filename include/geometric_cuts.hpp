@@ -15,7 +15,7 @@
 #include <TTree_hits>
 #include <edge>
 #include <strip_hit_pair>
-
+#include <TVector3.h> // delete this library after changing type of cluster1 and cluster2 // only works with double
 
 //=====================================
 template <class T> class geometric_cuts

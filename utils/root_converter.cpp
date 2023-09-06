@@ -33,7 +33,7 @@ void convert_file (const std::string& input_path, const std::string output_path,
   //-------------------------
   // read the whole hits file
   //-------------------------
-  hits<data_type1> hit_pt;
+  hits<data_type1> hit_pt ;
   hit_pt.read_csv_once (input_path, hits_filename);
   TTree_hits<data_type1> ht_root (hit_pt);
   std::string hits_rootfilename = hits_filename;

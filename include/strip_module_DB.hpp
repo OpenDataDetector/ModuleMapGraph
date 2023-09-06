@@ -1,5 +1,5 @@
 #ifndef __cplusplus
-#error Must use C++ for the type geometric cuts
+#error Must use C++ for the type strip module DB
 #endif
 
 #include <vector>
@@ -7,8 +7,7 @@
 #include <TVector3.h>
 
 class StripModuleDB {
-  
- private:
+  private:
 
   int nMods;
   std::vector<double> db_x0;
@@ -19,10 +18,8 @@ class StripModuleDB {
   std::vector<char> db_eta_module;
   std::vector<char> db_phi_module;
 
-  
- public:
-  
-  StripModuleDB(TString dbFilePath);
-  TVector3 GetModPosition(char barrel_endcap, char layer_disk, char eta_module, char phi_module);
-  TVector3 GetModPosition(char hardware, char barrel_endcap, char layer_disk, char eta_module, char phi_module);
+  public:
+    StripModuleDB(TString dbFilePath);
+    TVector3 GetModPosition(char barrel_endcap, char layer_disk, char eta_module, char phi_module);
+    TVector3 GetModPosition(char hardware, char barrel_endcap, char layer_disk, char eta_module, char phi_module);
 };

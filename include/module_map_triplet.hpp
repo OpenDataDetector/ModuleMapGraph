@@ -35,6 +35,7 @@ template <class T, class U> class module_map_triplet : public TObject
 //===================================================================
 {
   private:
+    bool _strip_hit_pair;
     // event nb / modules triplet nb (ex: 1,2,3) / module_triplet
     // std::multimap <std::pair<int, std::vector<uint64_t>, module_triplet<T,U>> _ModMap;
     int temp_eventID; // delete this after debug

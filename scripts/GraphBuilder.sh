@@ -1,6 +1,7 @@
 build/bin/GraphBuilder.exe \
     --input-dir=events \
     --input-module-map=SortedMMtripletMerged_3hits_ptCut1GeV_woutSec_events_0kto90k_woutElectron_woutOverlapSP.root \
+    --strip-hit-pair=True \
     --output-dir=OUTPUT_DIR_GEN \
     --give-true-graph=True \
     --save-graph-on-disk-graphml=True \

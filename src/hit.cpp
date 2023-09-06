@@ -9,6 +9,7 @@
 
 #include "hit.hpp"
 
+
 //---------------------------------------------------------------------------
 template <class T>
 hit<T>::hit (const std::map<std::string,int>& index, std::string csv_content)
@@ -32,13 +33,14 @@ hit<T>::hit (const std::map<std::string,int>& index, std::string csv_content)
   std::istringstream (column_id[index.find("barrel_endcap")->second]) >> _barrel_endcap;
   std::istringstream (column_id[index.find("particle_id_1")->second]) >> _particle_ID1;
   std::istringstream (column_id[index.find("particle_id_2")->second]) >> _particle_ID2;
+  std::istringstream (column_id[index.find("layer_disk")->second]) >> _layer_disk;
 }
 
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-hit<T>::hit(const uint64_t& hit_id_, const T& x_, const T& y_, const T& z_, const uint64_t& particle_id_, const uint64_t& module_ID_, const std::string& hardware_, const int& barrel_endcap_, const uint64_t& particle_ID1_, const uint64_t& particle_ID2_)
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+hit<T>::hit(const uint64_t& hit_id_, const T& x_, const T& y_, const T& z_, const uint64_t& particle_id_, const uint64_t& module_ID_, const std::string& hardware_, const int& barrel_endcap_, const uint64_t& particle_ID1_, const uint64_t& particle_ID2_, const int& layer_disk_)
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   _hit_id = hit_id_;
   _x = x_;
@@ -53,6 +55,7 @@ hit<T>::hit(const uint64_t& hit_id_, const T& x_, const T& y_, const T& z_, cons
   _barrel_endcap = barrel_endcap_;
   _particle_ID1 = particle_ID1_;
   _particle_ID2 = particle_ID2_;
+  _layer_disk = layer_disk_;
 //  _eta_particle = eta_particle_;
 //  _particle_pdgId = particle_pdgId_;
 }
@@ -73,6 +76,7 @@ bool operator == (const hit<Tf>& ht1, const hit<Tf>& ht2)
   if (test) test *= (ht1._barrel_endcap == ht2._barrel_endcap);
   if (test) test *= (ht1._particle_ID1 == ht2._particle_ID1);
   if (test) test *= (ht1._particle_ID2 == ht2._particle_ID2);
+  if (test) test *= (ht1._layer_disk == ht2._layer_disk);
 
 //  if (test) test *= (ht1._eta_particle == ht2._eta_particle);
 //  if (test) test *= (ht1._particle_pdgId == ht2._particle_pdgId);
@@ -105,6 +109,7 @@ void hit<T>::branch ()
   _HitTTree -> Branch ("barrel_endcap", &_barrel_endcap);
   _HitTTree -> Branch ("particle_ID1", &_particle_ID1);
   _HitTTree -> Branch ("particleID2", &_particle_ID2);
+  _HitTTree -> Branch ("layer_disk)", &_layer_disk);
 //  _HitTTree -> Branch ("eta_particle", &_eta_particle);
 //  _HitTTree -> Branch ("particle_pdgId", &_particle_pdgId);
 }
@@ -125,6 +130,7 @@ void hit<T>::set_branch_address ()
   _HitTTree -> SetBranchAddress ("barrel_endcap", &_barrel_endcap);
   _HitTTree -> SetBranchAddress ("particle)ID1", &_particle_ID1);
   _HitTTree -> SetBranchAddress ("particle_ID2", &_particle_ID2);
+  _HitTTree -> SetBranchAddress ("layer_disk", &_layer_disk);
 
 //  _HitTTree -> SetBranchAddress ("eta_particle", &_eta_particle);
 //  _HitTTree -> SetBranchAddress ("particle_pdgID", &_particle_pdgId);
@@ -138,7 +144,7 @@ void hit<T>::save_csv (std::ofstream& file)
 {
   std::string delim = ",";
 //  file << _hit_id << delim << _x << delim << _y << delim << _z << delim << _vx << delim << _vy << delim << _vz << delim << _particle_id << delim << _ID << delim << _eta_particle << delim << _particle_pdgId << std::endl;
-  file << _hit_id << delim << _x << delim << _y << delim << _z << delim << _particle_id << delim << _ID << delim << _hardware << delim << _barrel_endcap << delim << _particle_ID1 << delim << _particle_ID2 << std::endl;
+  file << _hit_id << delim << _x << delim << _y << delim << _z << delim << _particle_id << delim << _ID << delim << _hardware << delim << _barrel_endcap << delim << _particle_ID1 << delim << _particle_ID2 << delim << _layer_disk << std::endl;
 }
 
 

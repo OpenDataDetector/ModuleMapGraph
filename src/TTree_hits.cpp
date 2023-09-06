@@ -24,7 +24,8 @@ void TTree_hits<T>::allocate_memory ()
   _hardware = new std::vector<std::string>;
   _barrel_endcap = new std::vector<int>;
   _particle_ID1 = new std::vector<uint64_t>;
-  _particle_ID2 = new std:: vector<uint64_t>;
+  _particle_ID2 = new std::vector<uint64_t>;
+  _layer_disk = new std::vector<int>;
   _R = new std::vector<T>;
   _eta = new std::vector<T>;
   _phi = new std::vector<T>;
@@ -88,6 +89,7 @@ TTree_hits<T>::~TTree_hits ()
   delete _barrel_endcap;
   delete _particle_ID1;
   delete _particle_ID2;
+  delete _layer_disk;
   delete _R;
   delete _eta;
   delete _phi;
@@ -116,8 +118,8 @@ TTree_hits<T>& TTree_hits<T>::operator = (const TTree_hits<T>& TTh)
   *_barrel_endcap = *TTh._barrel_endcap;
   *_particle_ID1 = *TTh._particle_ID1;
   *_particle_ID2 = *TTh._particle_ID2;
+  *_layer_disk = *TTh._layer_disk;
   *_R = *TTh._R;
-  std::cout << (*_x)[54] << " / " << (*_y)[54] << " / " << (*_R)[54] << std::endl;
   *_eta = *TTh._eta;
   *_phi = *TTh._phi;
 
@@ -146,6 +148,7 @@ bool operator == (const TTree_hits<Tf>& TTh1, const TTree_hits<Tf>& TTh2)
   test *= (*TTh1._barrel_endcap == *TTh2._barrel_endcap);
   test *= (*TTh1._particle_ID1 == *TTh2._particle_ID1);
   test *= (*TTh1._particle_ID2 == *TTh2._particle_ID2);
+  test *= (*TTh1._layer_disk == *TTh2._layer_disk);
 
   test *= (TTh1._moduleID_TTreeHits_map == TTh2._moduleID_TTreeHits_map);
   test *= (TTh1._particleID_TTreeHits_map == TTh1._particleID_TTreeHits_map);
@@ -178,7 +181,7 @@ template <class T>
 hit<T> TTree_hits<T>::get_hit ()
 //------------------------------
 {
-  return hit<T> ((*_hit_id)[_position], (*_x)[_position], (*_y)[_position], (*_z)[_position], (*_particle_ID)[_position], (*_module_ID)[_position], (*_hardware)[_position], (*_barrel_endcap)[_position], (*_particle_ID1)[_position], (*_particle_ID2)[_position]);
+  return hit<T> ((*_hit_id)[_position], (*_x)[_position], (*_y)[_position], (*_z)[_position], (*_particle_ID)[_position], (*_module_ID)[_position], (*_hardware)[_position], (*_barrel_endcap)[_position], (*_particle_ID1)[_position], (*_particle_ID2)[_position], (*_layer_disk)[_position]);
 }
 
 
@@ -267,6 +270,17 @@ const int& TTree_hits<T>::barrel_endcap (int i) const
   assert (i>=0 && i<_size);
 
   return (*_barrel_endcap)[i];
+}
+
+
+//------------------------------------------------
+template <class T>
+const int& TTree_hits<T>::layer_disk (int i) const
+//------------------------------------------------
+{
+  assert (i>=0 && i<_size);
+
+  return (*_layer_disk)[i];
 }
 
 

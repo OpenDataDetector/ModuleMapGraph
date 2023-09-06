@@ -77,6 +77,7 @@ template <class T> class hit {
     int _barrel_endcap;
     uint64_t _particle_ID1;
     uint64_t _particle_ID2;
+    int _layer_disk;
 
 //    T pt_particle;
 //    T _eta_particle;
@@ -93,7 +94,7 @@ template <class T> class hit {
     hit() {}
     explicit hit(const std::map<std::string,int>&, std::string);
 //    hit(const uint64_t&, const T&, const T&, const T&, const T&, const T&, const T&, const uint64_t&, const uint64_t&, const T&, const int&);
-    hit(const uint64_t&, const T&, const T&, const T&, const uint64_t&, const uint64_t&, const std::string&, const int&, const uint64_t&, const uint64_t&);
+    hit(const uint64_t&, const T&, const T&, const T&, const uint64_t&, const uint64_t&, const std::string&, const int&, const uint64_t&, const uint64_t&, const int&);
     ~hit() {}
 
     template <class Tf> friend bool operator == (const hit<Tf>&, const hit<Tf>&);

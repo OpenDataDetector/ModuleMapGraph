@@ -22,8 +22,29 @@ strip_hit_pair<T>::strip_hit_pair (const TTree_hits<T>& TThits, const int& ht1, 
     hit_out = ht1;
   }
 
-  bool inStripBarrel = (TThits.hardware(hit_in) == 2  &&  TThits.barrel_endcap(hit_in) == 0);
-  bool outStripBarrel = (TThits.hardware(hit_out) == 2 && TThits.barrel_endcap(hit_out) == 0);
+  bool in_strip_barrel = (TThits.hardware(hit_in) == 2  &&  TThits.barrel_endcap(hit_in) == 0);
+  bool out_strip_barrel = (TThits.hardware(hit_out) == 2 && TThits.barrel_endcap(hit_out) == 0);
+
+  if (in_strip_barrel || out_strip_barrel) {
+    T tilt_in  = barrel_strip_module_tilt (TThits.layer_disk(hit_in));
+    T tilt_out = barrel_strip_module_tilt (TThits.layer_disk(hit_out));
+  }
+
+  // 1st iteration
+
+//  T theta0 = get_edge_theta (TThits.cluster1(hit_in), TThits.cluster1(hit_out));
+//  double alphaIn0, alphaOut0;
+//  tie (alphaIn0, alphaOut0) = GetEdgeAlphas(hitIn.cluster1, hitOut.cluster1);
+
+//    TVector3 hIn0, hOut0;
+//    if (inStripBarrel) hIn0 = HitPosGlobal(hitIn.module, hitIn.cluster1, hitIn.cluster2,
+//					   tiltIn,  alphaIn0, theta0);
+//    else hIn0 = hitIn.spoint;
+
+//    if (outStripBarrel) hOut0 = HitPosGlobal(hitOut.module, hitOut.cluster1, hitOut.cluster2,
+//					     tiltOut, alphaOut0, theta0);
+//    else hOut0 = hitOut.spoint;
+
 }
 
 //---------------------------------------
@@ -42,12 +63,17 @@ template <class T>
 T strip_hit_pair<T>::barrel_strip_module_tilt (const char& layer)
 //---------------------------------------------------------------
 {
+  T asin = 0;
+
   switch (layer) {
-    case 0: return TMath::ASin (-0.226728);
-    case 1: return TMath::ASin (-0.20908);
-    case 2: return TMath::ASin (-0.208772);
-    case 3: return TMath::ASin (-0.191412);
+    case 0: asin = TMath::ASin (-0.226728); break;
+    case 1: asin = TMath::ASin (-0.20908); break;
+    case 2: asin = TMath::ASin (-0.208772); break;
+    case 3: asin = TMath::ASin (-0.191412); break;
   }
+
+  assert (asin); // error in layer number
+  return asin;
 }
 
 //---------------------------------------------------------------------------------
@@ -206,10 +232,10 @@ StripHitPair::StripHitPair(StripHitPair::Hit hitIn, StripHitPair::Hit hitOut)
 
     
     // 2nd iteration
-    
+
     theta = GetEdgeTheta(hIn0, hOut0);
     tie(alphaIn, alphaOut) = GetEdgeAlphas(hIn0, hOut0);
-    
+  
     if (inStripBarrel) newSpointIn = HitPosGlobal(hitIn.module, hitIn.cluster1, hitIn.cluster2,
 						  tiltIn,  alphaIn, theta);
     else newSpointIn = hitIn.spoint;

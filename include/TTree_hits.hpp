@@ -22,6 +22,7 @@
 #include <boost/type_index.hpp>
 #include <hit>
 //#include <hits>
+//#include <TVector3.h> // delete this library after changing type of cluster1 and cluster2 // only works with double
 
 /*
 //---------------------------------------------------------------------
@@ -62,6 +63,9 @@ template <class T> class TTree_hits
     std::vector<int> *_barrel_endcap;
     std::vector<uint64_t> *_particle_ID1;
     std::vector<uint64_t> *_particle_ID2;
+    std::vector<int> *_layer_disk;
+    std::multimap<int, std::vector<T> [3]> _cluster1, _cluster2;
+//    TMath::TVector3 *_cluster1, *_cluster2; // change the type of data to std::vector<T> [3]
 
 //    std::vector<uint64_t>* athena_moduleId;
 //    vector<int>* index;
@@ -101,6 +105,7 @@ template <class T> class TTree_hits
     inline const int& barrel_endcap () const {return (*_barrel_endcap)[_position];}
     inline const uint64_t& particle_ID1 () const {return (*_particle_ID1)[_position];}
     inline const uint64_t& particle_ID2 () const {return (*_particle_ID2)[_position];}
+    inline const int& layer_disk () const {return (*_layer_disk)[_position];}
 
     inline T R () const {return (*_R)[_position];}
     inline T Eta () const {return (*_eta)[_position];}
@@ -116,6 +121,7 @@ template <class T> class TTree_hits
 
     const std::string& hardware (int) const;
     const int& barrel_endcap (int) const;
+    const int& layer_disk (int) const;
 
     template <class Tf> friend Tf Diff_dydx (const TTree_hits<Tf>&, const int&, const int&, const int&);
     template <class Tf> friend Tf Diff_dzdr (const TTree_hits<Tf>&, const int&, const int&, const int&);

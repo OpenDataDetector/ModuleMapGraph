@@ -23,44 +23,40 @@ strip_module_DB<T>::strip_module_DB (TString dbFilePath)
   }
 }
 
-//----------------------------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------
 template <class T>
-TVector3 strip_module_DB<T>::get_module_position (char barrel_endcap, char layer_disk, char eta_module, char phi_module)
-//----------------------------------------------------------------------------------------------------------------------
+std::vector<T> strip_module_DB<T>::get_module_position (char barrel_endcap, char layer_disk, char eta_module, char phi_module)
+//----------------------------------------------------------------------------------------------------------------------------
 {
-  if (barrel_endcap) {
-    TVector3 ret(-9999., -9999., -9999.);
-    return ret;
-  }
-  
-  for (int i=0; i<nMods; i++) {
-    if (db_barrel_endcap[i]==barrel_endcap &&
-	db_layer_disk   [i]==layer_disk    &&
-	db_eta_module   [i]==eta_module    &&
-	db_phi_module   [i]==phi_module   ) {
-      
-      TVector3 ret(db_x0[i], db_y0[i], db_z0[i]);
-      return ret;
+  std::vector<T> position;
+  if (barrel_endcap) position.assign (3, -9999);
+
+  for (int i=0; i<nMods; i++)
+    if (db_barrel_endcap[i] == barrel_endcap  &&  db_layer_disk[i] == layer_disk  &&  db_eta_module[i] == eta_module  &&  db_phi_module[i] == phi_module) {
+      position.assign ({ db_x0[i], db_y0[i], db_z0[i]});
+      i=nMods;
     }
+
+  if (!position.size()) {
+    std::cout << "ERROR: StripModuleDB::get_module_position: Module not found: "
+              << "\tSelection was: barrel_endcap = " << int (barrel_endcap) << " && layer_disk = " << int(layer_disk)
+              << " && eta_module = " << int(eta_module)
+              << " && phi_module = " << int(phi_module) << std::endl;
+    exit(1);
   }
-  
-  std::cout << "ERROR: StripModuleDB::GetModPosition: Module not found: "
-       << "\tSelection was: barrel_endcap==" << int(barrel_endcap)
-       << " && layer_disk==" << int(layer_disk)
-       << " && eta_module==" << int(eta_module)
-       << " && phi_module==" << int(phi_module)
-       << std::endl;
-  exit(1);
+
+  return position;
 }
 
-//-------------------------------------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-TVector3 strip_module_DB<T>::get_module_position (char hardware, char barrel_endcap, char layer_disk, char eta_module, char phi_module)
-//-------------------------------------------------------------------------------------------------------------------------------------
+std::vector<T> strip_module_DB<T>::get_module_position (char hardware, char barrel_endcap, char layer_disk, char eta_module, char phi_module)
+//-------------------------------------------------------------------------------------------------------------------------------------------
 {
-  if (hardware!=2) {
-    TVector3 ret(-9999., -9999., -9999.);
-    return ret;
-  }
-  else return get_module_position (barrel_endcap, layer_disk, eta_module, phi_module);
+  std::vector<T> ret;
+  ret.assign (3, -9999);
+
+  if (hardware == 2) ret = get_module_position (barrel_endcap, layer_disk, eta_module, phi_module);
+
+  return ret;
 }

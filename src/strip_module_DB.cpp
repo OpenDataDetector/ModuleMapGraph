@@ -23,17 +23,19 @@ strip_module_DB<T>::strip_module_DB (TString dbFilePath)
   }
 }
 
-//----------------------------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-std::vector<T> strip_module_DB<T>::get_module_position (char barrel_endcap, char layer_disk, char eta_module, char phi_module)
-//----------------------------------------------------------------------------------------------------------------------------
+std::vector<T> strip_module_DB<T>::get_module_position (const int& it, char barrel_endcap, char layer_disk, char eta_module, char phi_module)
+//-------------------------------------------------------------------------------------------------------------------------------------------
 {
   std::vector<T> position;
+  if (_positions.contains (it)) return _positions[it];
+
   if (barrel_endcap) position.assign (3, -9999);
 
   for (int i=0; i<nMods; i++)
     if (db_barrel_endcap[i] == barrel_endcap  &&  db_layer_disk[i] == layer_disk  &&  db_eta_module[i] == eta_module  &&  db_phi_module[i] == phi_module) {
-      position.assign ({ db_x0[i], db_y0[i], db_z0[i]});
+      _positions[it].assign ({ db_x0[i], db_y0[i], db_z0[i]});
       i=nMods;
     }
 
@@ -45,18 +47,19 @@ std::vector<T> strip_module_DB<T>::get_module_position (char barrel_endcap, char
     exit(1);
   }
 
+//  _postions[it] = position;
   return position;
 }
 
-//-------------------------------------------------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-std::vector<T> strip_module_DB<T>::get_module_position (char hardware, char barrel_endcap, char layer_disk, char eta_module, char phi_module)
-//-------------------------------------------------------------------------------------------------------------------------------------------
+std::vector<T> strip_module_DB<T>::get_module_position (const int& it, char hardware, char barrel_endcap, char layer_disk, char eta_module, char phi_module)
+//----------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   std::vector<T> ret;
   ret.assign (3, -9999);
 
-  if (hardware == 2) ret = get_module_position (barrel_endcap, layer_disk, eta_module, phi_module);
+  if (hardware == 2) ret = get_module_position (it, barrel_endcap, layer_disk, eta_module, phi_module);
 
   return ret;
 }

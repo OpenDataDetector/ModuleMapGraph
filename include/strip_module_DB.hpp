@@ -20,9 +20,10 @@ template <class T> class strip_module_DB
     std::vector<char> db_layer_disk;
     std::vector<char> db_eta_module;
     std::vector<char> db_phi_module;
+    std::multimap <int, std::vector<T>> _positions;
 
   public:
     strip_module_DB (TString dbFilePath);
-    std::vector<T> get_module_position (char barrel_endcap, char layer_disk, char eta_module, char phi_module);
-    std::vector<T> get_module_position (char hardware, char barrel_endcap, char layer_disk, char eta_module, char phi_module);
+    std::vector<T> get_module_position (const int&, char barrel_endcap, char layer_disk, char eta_module, char phi_module);
+    std::vector<T> get_module_position (const int&, char hardware, char barrel_endcap, char layer_disk, char eta_module, char phi_module);
 };

@@ -2,11 +2,10 @@
 #error Must use C++ for the type strip module DB
 #endif
 
-#include <vector>
+#include <iostream>
 #include <TString.h>
 #include <TChain.h>
-#include <TVector3.h>
-#include <iostream>
+#include <vector>
 
 //======================================
 template <class T> class strip_module_DB

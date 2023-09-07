@@ -34,12 +34,19 @@ hit<T>::hit (const std::map<std::string,int>& index, std::string csv_content)
   std::istringstream (column_id[index.find("particle_id_1")->second]) >> _particle_ID1;
   std::istringstream (column_id[index.find("particle_id_2")->second]) >> _particle_ID2;
   std::istringstream (column_id[index.find("layer_disk")->second]) >> _layer_disk;
+  std::istringstream (column_id[index.find("cluster1_x")->second]) >> _cluster1_x;
+  std::istringstream (column_id[index.find("cluster1_y")->second]) >> _cluster1_y;
+  std::istringstream (column_id[index.find("cluster1_z")->second]) >> _cluster1_z;
+  std::istringstream (column_id[index.find("cluster2_x")->second]) >> _cluster2_x;
+  std::istringstream (column_id[index.find("cluster2_y")->second]) >> _cluster2_y;
+  std::istringstream (column_id[index.find("cluster2_z")->second]) >> _cluster2_z;
 }
 
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-hit<T>::hit(const uint64_t& hit_id_, const T& x_, const T& y_, const T& z_, const uint64_t& particle_id_, const uint64_t& module_ID_, const std::string& hardware_, const int& barrel_endcap_, const uint64_t& particle_ID1_, const uint64_t& particle_ID2_, const int& layer_disk_)
+hit<T>::hit(const uint64_t& hit_id_, const T& x_, const T& y_, const T& z_, const uint64_t& particle_id_, const uint64_t& module_ID_, const std::string& hardware_, const int& barrel_endcap_, const uint64_t& particle_ID1_, const uint64_t& particle_ID2_,
+  const int& layer_disk_, const T& cluster1_x_, const T& cluster1_y_, const T& cluster1_z_, const T& cluster2_x_, const T& cluster2_y_, const T& cluster2_z_)
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   _hit_id = hit_id_;
@@ -56,6 +63,12 @@ hit<T>::hit(const uint64_t& hit_id_, const T& x_, const T& y_, const T& z_, cons
   _particle_ID1 = particle_ID1_;
   _particle_ID2 = particle_ID2_;
   _layer_disk = layer_disk_;
+  _cluster1_x = cluster1_x_;
+  _cluster1_y = cluster1_y_;
+  _cluster1_z = cluster1_z_;
+  _cluster2_x = cluster2_x_;
+  _cluster2_y = cluster2_y_;
+  _cluster2_z = cluster2_z_;
 //  _eta_particle = eta_particle_;
 //  _particle_pdgId = particle_pdgId_;
 }
@@ -77,6 +90,12 @@ bool operator == (const hit<Tf>& ht1, const hit<Tf>& ht2)
   if (test) test *= (ht1._particle_ID1 == ht2._particle_ID1);
   if (test) test *= (ht1._particle_ID2 == ht2._particle_ID2);
   if (test) test *= (ht1._layer_disk == ht2._layer_disk);
+  if (test) test *= (ht1._cluster1_x == ht2._cluster1_x);
+  if (test) test *= (ht1._cluster1_y == ht2._cluster1_y);
+  if (test) test *= (ht1._cluster1_z == ht2._cluster1_z);
+  if (test) test *= (ht1._cluster2_x == ht2._cluster2_x);
+  if (test) test *= (ht1._cluster2_y == ht2._cluster2_y);
+  if (test) test *= (ht1._cluster2_z == ht2._cluster2_z);
 
 //  if (test) test *= (ht1._eta_particle == ht2._eta_particle);
 //  if (test) test *= (ht1._particle_pdgId == ht2._particle_pdgId);
@@ -110,6 +129,12 @@ void hit<T>::branch ()
   _HitTTree -> Branch ("particle_ID1", &_particle_ID1);
   _HitTTree -> Branch ("particleID2", &_particle_ID2);
   _HitTTree -> Branch ("layer_disk)", &_layer_disk);
+  _HitTTree -> Branch ("cluster1_x", &_cluster1_x);
+  _HitTTree -> Branch ("cluster1_y", &_cluster1_y);
+  _HitTTree -> Branch ("cluster1_z", &_cluster1_z);
+  _HitTTree -> Branch ("cluster2_x", &_cluster2_x);
+  _HitTTree -> Branch ("cluster2_y", &_cluster2_y);
+  _HitTTree -> Branch ("cluster2_z", &_cluster2_z);
 //  _HitTTree -> Branch ("eta_particle", &_eta_particle);
 //  _HitTTree -> Branch ("particle_pdgId", &_particle_pdgId);
 }
@@ -131,6 +156,12 @@ void hit<T>::set_branch_address ()
   _HitTTree -> SetBranchAddress ("particle)ID1", &_particle_ID1);
   _HitTTree -> SetBranchAddress ("particle_ID2", &_particle_ID2);
   _HitTTree -> SetBranchAddress ("layer_disk", &_layer_disk);
+  _HitTTree -> SetBranchAddress ("cluster1_x", &_cluster1_x);
+  _HitTTree -> SetBranchAddress ("cluster1_y", &_cluster1_y);
+  _HitTTree -> SetBranchAddress ("cluster1_z", &_cluster1_z);
+  _HitTTree -> SetBranchAddress ("cluster2_x", &_cluster2_x);
+  _HitTTree -> SetBranchAddress ("cluster2_y", &_cluster2_y);
+  _HitTTree -> SetBranchAddress ("cluster2_z", &_cluster2_z);
 
 //  _HitTTree -> SetBranchAddress ("eta_particle", &_eta_particle);
 //  _HitTTree -> SetBranchAddress ("particle_pdgID", &_particle_pdgId);
@@ -144,7 +175,7 @@ void hit<T>::save_csv (std::ofstream& file)
 {
   std::string delim = ",";
 //  file << _hit_id << delim << _x << delim << _y << delim << _z << delim << _vx << delim << _vy << delim << _vz << delim << _particle_id << delim << _ID << delim << _eta_particle << delim << _particle_pdgId << std::endl;
-  file << _hit_id << delim << _x << delim << _y << delim << _z << delim << _particle_id << delim << _ID << delim << _hardware << delim << _barrel_endcap << delim << _particle_ID1 << delim << _particle_ID2 << delim << _layer_disk << std::endl;
+  file << _hit_id << delim << _x << delim << _y << delim << _z << delim << _particle_id << delim << _ID << delim << _hardware << delim << _barrel_endcap << delim << _particle_ID1 << delim << _particle_ID2 << delim << _layer_disk << delim << _cluster1_x << delim << _cluster1_y << delim << _cluster1_z << delim << _cluster2_x << delim << _cluster2_y << delim << _cluster2_z << std::endl;
 }
 
 

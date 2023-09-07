@@ -31,7 +31,7 @@ hits<T>::hits (TTree_hits<T>& TTh)
   for (int i=0; i<TTh.size(); i++)
     { TTh.get(i);
       uint64_t module = TTh.module_ID();
-      ht = hit<T> (TTh.hit_id(), TTh.x(), TTh.y(), TTh.z(), TTh.particle_ID(), TTh.module_ID(), TTh.hardware(), TTh.barrel_endcap(), TTh.particle_ID1(), TTh.particle_ID2(), TTh.layer_disk());
+      ht = hit<T> (TTh.hit_id(), TTh.x(), TTh.y(), TTh.z(), TTh.particle_ID(), TTh.module_ID(), TTh.hardware(), TTh.barrel_endcap(), TTh.particle_ID1(), TTh.particle_ID2(), TTh.layer_disk(), TTh.cluster1_x(), TTh.cluster1_y(), TTh.cluster1_z(), TTh.cluster2_x(), TTh.cluster2_y(), TTh.cluster2_z());
 ///      _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.hit_id(), ht));
       _HitsMap.insert (std::pair<uint64_t, hit<T>> (module, ht));
 //      _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (module, i));

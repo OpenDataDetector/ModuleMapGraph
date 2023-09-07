@@ -179,9 +179,9 @@ bool operator == (const TTree_hits<Tf>& TTh1, const TTree_hits<Tf>& TTh2)
   test *= (*TTh1._cluster1_x == *TTh2._cluster1_x);
   test *= (*TTh1._cluster1_y == *TTh2._cluster1_y);
   test *= (*TTh1._cluster1_z == *TTh2._cluster1_z);
-  test *= (*TTh1._cluster1_x == *TTh2._cluster1_x);
-  test *= (*TTh1._cluster1_x == *TTh2._cluster1_x);
-  test *= (*TTh1._cluster1_x == *TTh2._cluster1_x);
+  test *= (*TTh1._cluster2_x == *TTh2._cluster2_x);
+  test *= (*TTh1._cluster2_y == *TTh2._cluster2_y);
+  test *= (*TTh1._cluster2_z == *TTh2._cluster2_z);
 
   return test;
 }
@@ -314,6 +314,78 @@ const int& TTree_hits<T>::layer_disk (int i) const
 }
 
 
+//----------------------------------------------
+template <class T>
+const T& TTree_hits<T>::cluster1_x (int i) const
+//----------------------------------------------
+{
+  assert (i>=0 && i<_size);
+  assert (_strip_hit_pair);
+
+  return (*_cluster1_x)[i];
+}
+
+
+//----------------------------------------------
+template <class T>
+const T& TTree_hits<T>::cluster1_y (int i) const
+//----------------------------------------------
+{
+  assert (i>=0 && i<_size);
+  assert (_strip_hit_pair);
+
+  return (*_cluster1_y)[i];
+}
+
+
+//----------------------------------------------
+template <class T>
+const T& TTree_hits<T>::cluster1_z (int i) const
+//----------------------------------------------
+{
+  assert (i>=0 && i<_size);
+  assert (_strip_hit_pair);
+
+  return (*_cluster1_z)[i];
+}
+
+
+//----------------------------------------------
+template <class T>
+const T& TTree_hits<T>::cluster2_x (int i) const
+//----------------------------------------------
+{
+  assert (i>=0 && i<_size);
+  assert (_strip_hit_pair);
+
+  return (*_cluster2_x)[i];
+}
+
+
+//----------------------------------------------
+template <class T>
+const T& TTree_hits<T>::cluster2_y (int i) const
+//----------------------------------------------
+{
+  assert (i>=0 && i<_size);
+  assert (_strip_hit_pair);
+
+  return (*_cluster2_y)[i];
+}
+
+
+//----------------------------------------------
+template <class T>
+const T& TTree_hits<T>::cluster2_z (int i) const
+//----------------------------------------------
+{
+  assert (i>=0 && i<_size);
+  assert (_strip_hit_pair);
+
+  return (*_cluster2_z)[i];
+}
+
+
 //-----------------------------------------------------------------------------------------
 template <class Tf>
 Tf Diff_dydx (const TTree_hits<Tf>& TThits, const int& it1, const int& it2, const int& it3)
@@ -443,6 +515,14 @@ void TTree_hits<T>::branch (TTree* treeHits)
   treeHits -> Branch ("barrel_endcap", &_barrel_endcap);
   treeHits -> Branch ("particle_ID1", &_particle_ID1);
   treeHits -> Branch ("particle_ID2", &_particle_ID2);
+
+  treeHits -> Branch ("layer_disk", &_layer_disk);
+  treeHits -> Branch ("cluster1_x", &_cluster1_x);
+  treeHits -> Branch ("cluster1_y", &_cluster1_y);
+  treeHits -> Branch ("cluster1_z", &_cluster1_z);
+  treeHits -> Branch ("cluster2_x", &_cluster2_x);
+  treeHits -> Branch ("cluster2_y", &_cluster2_y);
+  treeHits -> Branch ("cluster2_z", &_cluster2_z);
 }
 
 
@@ -461,6 +541,14 @@ void TTree_hits<T>::set_branch_address (TTree* treeHits)
   treeHits -> SetBranchAddress ("barrel_endcap", &_barrel_endcap);
   treeHits -> SetBranchAddress ("particle_ID1", &_particle_ID1);
   treeHits -> SetBranchAddress ("particle_ID2", &_particle_ID2);
+
+  treeHits -> SetBranchAddress ("layer_disk", &_layer_disk);
+  treeHits -> SetBranchAddress ("cluster1_x", &_cluster1_x);
+  treeHits -> SetBranchAddress ("cluster1_y", &_cluster1_y);
+  treeHits -> SetBranchAddress ("cluster1_z", &_cluster1_z);
+  treeHits -> SetBranchAddress ("cluster2_x", &_cluster2_x);
+  treeHits -> SetBranchAddress ("cluster2_y", &_cluster2_y);
+  treeHits -> SetBranchAddress ("cluster2_z", &_cluster2_z);
 
 //_size = _hit_id.size();
 //_position = 0;
@@ -490,6 +578,14 @@ void TTree_hits<T>::push_back (hit<T>& ht)
   (*_eta).push_back (eta);
 
   (*_phi).push_back (atan2 (ht.y(), ht.x()));
+
+  (*_layer_disk).push_back (ht.layer_disk());
+  (*_cluster1_x).push_back (ht.cluster1_x());
+  (*_cluster1_y).push_back (ht.cluster1_y());
+  (*_cluster1_z).push_back (ht.cluster1_z());
+  (*_cluster2_x).push_back (ht.cluster2_x());
+  (*_cluster2_y).push_back (ht.cluster2_y());
+  (*_cluster2_z).push_back (ht.cluster2_z());
 
   _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.module_ID(), _size));
   _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.particle_id(), _size));

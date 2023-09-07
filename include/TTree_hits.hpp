@@ -52,6 +52,7 @@ template <class T> class TTree_hits
   private:
     int _size;
     mutable int _position;
+    bool _strip_hit_pair;
 
     // particles properties for std root files compatibility only
     std::vector<uint64_t>* _hit_id;
@@ -104,7 +105,16 @@ template <class T> class TTree_hits
     inline const int& barrel_endcap () const {return (*_barrel_endcap)[_position];}
     inline const uint64_t& particle_ID1 () const {return (*_particle_ID1)[_position];}
     inline const uint64_t& particle_ID2 () const {return (*_particle_ID2)[_position];}
+
+    // part for Heberth's code
+    inline const T& cluster1_x () const {assert (_strip_hit_pair); return (*_cluster1_x)[_position];}
+    inline const T& cluster1_y () const {assert (_strip_hit_pair); return (*_cluster1_y)[_position];}
+    inline const T& cluster1_z () const {assert (_strip_hit_pair); return (*_cluster1_z)[_position];}
+    inline const T& cluster2_x () const {assert (_strip_hit_pair); return (*_cluster2_x)[_position];}
+    inline const T& cluster2_y () const {assert (_strip_hit_pair); return (*_cluster2_y)[_position];}
+    inline const T& cluster2_z () const {assert (_strip_hit_pair); return (*_cluster2_z)[_position];}
     inline const int& layer_disk () const {return (*_layer_disk)[_position];}
+    // end of part for Heberth's code
 
     inline T R () const {return (*_R)[_position];}
     inline T Eta () const {return (*_eta)[_position];}
@@ -120,7 +130,16 @@ template <class T> class TTree_hits
 
     const std::string& hardware (int) const;
     const int& barrel_endcap (int) const;
+
+    // part for Heberth's code
+    const T& cluster1_x (int) const;
+    const T& cluster1_y (int) const;
+    const T& cluster1_z (int) const;
+    const T& cluster2_x (int) const;
+    const T& cluster2_y (int) const;
+    const T& cluster2_z (int) const;
     const int& layer_disk (int) const;
+    // end of part for Heberth's code
 
     template <class Tf> friend Tf Diff_dydx (const TTree_hits<Tf>&, const int&, const int&, const int&);
     template <class Tf> friend Tf Diff_dzdr (const TTree_hits<Tf>&, const int&, const int&, const int&);

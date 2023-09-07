@@ -23,15 +23,15 @@ strip_module_DB<T>::strip_module_DB (TString dbFilePath)
   }
 }
 
-//-------------------------------------------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-std::vector<T> strip_module_DB<T>::get_module_position (const int& it, char barrel_endcap, char layer_disk, char eta_module, char phi_module)
-//-------------------------------------------------------------------------------------------------------------------------------------------
+const std::vector<T>& strip_module_DB<T>::get_module_position (const int& it, char barrel_endcap, char layer_disk, char eta_module, char phi_module)
+//--------------------------------------------------------------------------------------------------------------------------------------------------
 {
   std::vector<T> position;
   if (_positions.contains (it)) return _positions[it];
 
-  if (barrel_endcap) position.assign (3, -9999);
+  if (barrel_endcap) _positions[it].assign (3, -9999);
 
   for (int i=0; i<nMods; i++)
     if (db_barrel_endcap[i] == barrel_endcap  &&  db_layer_disk[i] == layer_disk  &&  db_eta_module[i] == eta_module  &&  db_phi_module[i] == phi_module) {
@@ -47,13 +47,12 @@ std::vector<T> strip_module_DB<T>::get_module_position (const int& it, char barr
     exit(1);
   }
 
-//  _postions[it] = position;
-  return position;
+  return _positions[it];
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-std::vector<T> strip_module_DB<T>::get_module_position (const int& it, char hardware, char barrel_endcap, char layer_disk, char eta_module, char phi_module)
+const std::vector<T>& strip_module_DB<T>::get_module_position (const int& it, char hardware, char barrel_endcap, char layer_disk, char eta_module, char phi_module)
 //----------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   std::vector<T> ret;

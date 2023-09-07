@@ -1,20 +1,17 @@
-
 #include <strip_module_DB.hpp>
-#include <iostream>
-#include <TString.h>
-#include <TChain.h>
-#include <TVector3.h>
 
-using namespace std;
 
-StripModuleDB::StripModuleDB(TString dbFilePath)
+//------------------------------------------------------
+template <class T>
+strip_module_DB<T>::strip_module_DB (TString dbFilePath)
+//------------------------------------------------------
 {
-  TChain tree("stripModules");
-  tree.Add(dbFilePath);
-  tree.SetEstimate(tree.GetEntries()+1);
-  
-  nMods = tree.Draw("x0:y0:z0:barrel_endcap:layer_disk:eta_module:phi_module", "", "goff");
-  
+  TChain tree ("stripModules");
+  tree.Add (dbFilePath);
+  tree.SetEstimate (tree.GetEntries()+1);
+
+  nMods = tree.Draw ("x0:y0:z0:barrel_endcap:layer_disk:eta_module:phi_module", "", "goff");
+
   for (int i=0; i<nMods; i++) {
     db_x0           .push_back(tree.GetVal(0)[i]);
     db_y0           .push_back(tree.GetVal(1)[i]);
@@ -26,9 +23,12 @@ StripModuleDB::StripModuleDB(TString dbFilePath)
   }
 }
 
-TVector3 StripModuleDB::GetModPosition(char barrel_endcap, char layer_disk, char eta_module, char phi_module)
+//----------------------------------------------------------------------------------------------------------------------
+template <class T>
+TVector3 strip_module_DB<T>::get_module_position (char barrel_endcap, char layer_disk, char eta_module, char phi_module)
+//----------------------------------------------------------------------------------------------------------------------
 {
-  if (barrel_endcap!=0) {
+  if (barrel_endcap) {
     TVector3 ret(-9999., -9999., -9999.);
     return ret;
   }
@@ -44,20 +44,23 @@ TVector3 StripModuleDB::GetModPosition(char barrel_endcap, char layer_disk, char
     }
   }
   
-  cout << "ERROR: StripModuleDB::GetModPosition: Module not found: "
+  std::cout << "ERROR: StripModuleDB::GetModPosition: Module not found: "
        << "\tSelection was: barrel_endcap==" << int(barrel_endcap)
        << " && layer_disk==" << int(layer_disk)
        << " && eta_module==" << int(eta_module)
        << " && phi_module==" << int(phi_module)
-       << endl;
+       << std::endl;
   exit(1);
 }
 
-TVector3 StripModuleDB::GetModPosition(char hardware, char barrel_endcap, char layer_disk, char eta_module, char phi_module)
+//-------------------------------------------------------------------------------------------------------------------------------------
+template <class T>
+TVector3 strip_module_DB<T>::get_module_position (char hardware, char barrel_endcap, char layer_disk, char eta_module, char phi_module)
+//-------------------------------------------------------------------------------------------------------------------------------------
 {
   if (hardware!=2) {
     TVector3 ret(-9999., -9999., -9999.);
     return ret;
   }
-  else return GetModPosition(barrel_endcap, layer_disk, eta_module, phi_module);
+  else return get_module_position (barrel_endcap, layer_disk, eta_module, phi_module);
 }

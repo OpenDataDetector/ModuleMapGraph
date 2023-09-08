@@ -54,8 +54,8 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<T>& TThits, const int& it1, 
   strip_hit_pair<T> pair (TThits, it1, it2);
   strip_module_DB<T> StripModuleDB ("stripModules_v00_2023-06-07.root");
   std::vector<T> in_module  = StripModuleDB.get_module_position (in, TThits.hardware(in), TThits.barrel_endcap(in), TThits.layer_disk(in), TThits.eta_module(in), TThits.phi_module(in));
-//  TVector3 out_module = stripModuleDB.GetModPosition(out_hardware, out_barrel_endcap, out_layer_disk, out_eta_module, out_phi_module);
- 
+  std::vector<T> out_module = StripModuleDB.get_module_position (out, TThits.hardware(out), TThits.barrel_endcap(out), TThits.layer_disk(out), TThits.eta_module(out), TThits.phi_module(out));
+
 //  strip_hit_pair (in_hardware, const char& in_barrel_endcap, const char& in_layer_disk,
 //			   const double& in_spoint_x, const double& in_spoint_y, const double& in_spoint_z,
 //			   const double& in_cluster1_x, const double& in_cluster1_y, const double& in_cluster1_z,

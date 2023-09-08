@@ -200,6 +200,15 @@ headers/strip_module_DB
 target_compile_options (Graph INTERFACE -O3)
 target_compile_features (Graph INTERFACE cxx_std_17)
 
+# ============
+# dependencies
+# ============
+
+add_library(
+dep SHARED
+dependencies/StripHitPair.cxx
+dependencies/StripHitPair.h
+)
 
 # ===========
 # Executables
@@ -221,10 +230,10 @@ add_executable (ModuleMapCreator.exe utils/ModuleMapCreator.cpp)
 add_executable (GraphBuilder.exe utils/GraphBuilder.cpp)
 add_executable (converter.exe utils/root_converter.cpp)
 
-target_link_libraries (tracking.exe Hits Particles GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
-target_link_libraries (ModuleMapCreator.exe Hits Particles GraphCreator ModuleMap ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
-target_link_libraries (GraphBuilder.exe Hits Particles GraphCreator Graph ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
-target_link_libraries (converter.exe Hits Particles GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries (tracking.exe Hits Particles GraphCreator dep ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries (ModuleMapCreator.exe Hits Particles GraphCreator ModuleMap dep ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries (GraphBuilder.exe Hits Particles GraphCreator Graph dep ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries (converter.exe Hits Particles GraphCreator dep ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 
 #execute_process(COMMAND bash root-config --cflags OUTPUT_VARIABLE ROOT_CFLAGS)
 #string(STRIP ${ROOT_CFLAGS} ROOT_CFLAGS)

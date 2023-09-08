@@ -56,16 +56,16 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<T>& TThits, const int& it1, 
   std::vector<T> in_module  = StripModuleDB.get_module_position (in, TThits.hardware(in), TThits.barrel_endcap(in), TThits.layer_disk(in), TThits.eta_module(in), TThits.phi_module(in));
   std::vector<T> out_module = StripModuleDB.get_module_position (out, TThits.hardware(out), TThits.barrel_endcap(out), TThits.layer_disk(out), TThits.eta_module(out), TThits.phi_module(out));
 
-//  strip_hit_pair (in_hardware, const char& in_barrel_endcap, const char& in_layer_disk,
-//			   const double& in_spoint_x, const double& in_spoint_y, const double& in_spoint_z,
-//			   const double& in_cluster1_x, const double& in_cluster1_y, const double& in_cluster1_z,
-//			   const double& in_cluster2_x, const double& in_cluster2_y, const double& in_cluster2_z,
-//			   const double& in_module_x, const double& in_module_y, const double& in_module_z,
-//			   const char& out_hardware, const char& out_barrel_endcap, const char& out_layer_disk,
-//			   const double& out_spoint_x, const double& out_spoint_y, const double& out_spoint_z,
-//			   const double& out_cluster1_x, const double& out_cluster1_y, const double& out_cluster1_z,
-//			   const double& out_cluster2_x, const double& out_cluster2_y, const double& out_cluster2_z,
-//			   const double& out_module_x, const double& out_module_y, const double& out_module_z)
+  StripHitPair (TThits.hardware(in), TThits.barrel_endcap(in), TThits.layer_disk(in),
+         TThits.x(in), TThits.y(in), TThits.z(in),
+			   TThits.cluster1_x(in), TThits.cluster1_y(in), TThits.cluster1_z(in),
+			   TThits.cluster2_x(in), TThits.cluster2_y(in), TThits.cluster2_z(in),
+			   in_module_x.at(0), in_module.at(1), in_module.at(2),
+			   TThits.hardware(out), TThits.barrel_endcap(out), TThits.layer_disk(out),
+			   TThits.x(out), TThits.y)out), TThit.z(out),
+			   TThits.cluster1_x(out), TThits.cluster1_y(out), TThits.cluster1_z(out),
+			   TThgits.cluster2_x(out), TThits.cluster2_y(out), TThits.cluster2_z(out),
+			   out_module.at(0), out_module.at(1), out_module.at(2));
 
 //  strip_hit_pair pair ();
 //  pair.reconstruction();

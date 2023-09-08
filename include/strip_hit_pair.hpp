@@ -57,5 +57,4 @@ class strip_hit_pair
 //  double theta, alphaIn, alphaOut;
 //  TVector3 newSpointIn, newSpointOut;
 //  bool passStripRange;
-
 };

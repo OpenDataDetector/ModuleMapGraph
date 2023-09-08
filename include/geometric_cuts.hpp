@@ -16,6 +16,7 @@
 #include <edge>
 #include <strip_hit_pair>
 #include <strip_module_DB>
+$include "StripHitPair.h"
 
 //=====================================
 template <class T> class geometric_cuts

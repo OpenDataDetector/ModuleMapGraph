@@ -63,7 +63,7 @@ template <class T> class TTree_hits
     std::vector<int> *_barrel_endcap;
     std::vector<uint64_t> *_particle_ID1;
     std::vector<uint64_t> *_particle_ID2;
-    std::vector<int> *_layer_disk;
+    std::vector<int> *_layer_disk, *_eta_module, *_phi_module;
     std::vector<T> *_cluster1_x, *_cluster1_y, *_cluster1_z, *_cluster2_x, *_cluster2_y, *_cluster2_z;
 //    TMath::TVector3 *_cluster1, *_cluster2; // change the type of data to std::vector<T> [3]
 
@@ -107,13 +107,15 @@ template <class T> class TTree_hits
     inline const uint64_t& particle_ID2 () const {return (*_particle_ID2)[_position];}
 
     // part for Heberth's code
+    inline const int& layer_disk () const {return (*_layer_disk)[_position];}
+    inline const int& eta_module () const {return (*_eta_module)[_position];}
+    inline const int& phi_module () const {return (*_phi_module)[_position];}
     inline const T& cluster1_x () const {assert (_strip_hit_pair); return (*_cluster1_x)[_position];}
     inline const T& cluster1_y () const {assert (_strip_hit_pair); return (*_cluster1_y)[_position];}
     inline const T& cluster1_z () const {assert (_strip_hit_pair); return (*_cluster1_z)[_position];}
     inline const T& cluster2_x () const {assert (_strip_hit_pair); return (*_cluster2_x)[_position];}
     inline const T& cluster2_y () const {assert (_strip_hit_pair); return (*_cluster2_y)[_position];}
     inline const T& cluster2_z () const {assert (_strip_hit_pair); return (*_cluster2_z)[_position];}
-    inline const int& layer_disk () const {return (*_layer_disk)[_position];}
     // end of part for Heberth's code
 
     inline T R () const {return (*_R)[_position];}
@@ -132,13 +134,15 @@ template <class T> class TTree_hits
     const int& barrel_endcap (int) const;
 
     // part for Heberth's code
+    const int& layer_disk (int) const;
+    const int& eta_module (int) const;
+    const int& phi_module (int) const;
     const T& cluster1_x (int) const;
     const T& cluster1_y (int) const;
     const T& cluster1_z (int) const;
     const T& cluster2_x (int) const;
     const T& cluster2_y (int) const;
     const T& cluster2_z (int) const;
-    const int& layer_disk (int) const;
     // end of part for Heberth's code
 
     template <class Tf> friend Tf Diff_dydx (const TTree_hits<Tf>&, const int&, const int&, const int&);

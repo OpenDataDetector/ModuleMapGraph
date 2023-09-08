@@ -31,6 +31,8 @@ void TTree_hits<T>::allocate_memory ()
   _phi = new std::vector<T>;
 
   _layer_disk = new std::vector<int>;
+  _eta_module = new std::vector<int>;
+  _phi_module = new std::vector<int>;
   _cluster1_x = new std::vector<T>;
   _cluster1_y = new std::vector<T>;
   _cluster1_z = new std::vector<T>;
@@ -102,6 +104,8 @@ TTree_hits<T>::~TTree_hits ()
   delete _phi;
 
   delete _layer_disk;
+  delete _eta_module;
+  delete _phi_module;
   delete _cluster1_x;
   delete _cluster1_y;
   delete _cluster1_z;
@@ -139,6 +143,8 @@ TTree_hits<T>& TTree_hits<T>::operator = (const TTree_hits<T>& TTh)
   *_phi = *TTh._phi;
 
   *_layer_disk = *TTh._layer_disk;
+  *_eta_module = *TTh._eta_module;
+  *_phi_module = *TTh._phi_module;
   *_cluster1_x = *TTh._cluster1_x;
   *_cluster1_y = *TTh._cluster1_y;
   *_cluster1_z = *TTh._cluster1_z;
@@ -176,6 +182,8 @@ bool operator == (const TTree_hits<Tf>& TTh1, const TTree_hits<Tf>& TTh2)
   test *= (TTh1._particleID_TTreeHits_map == TTh1._particleID_TTreeHits_map);
 
   test *= (*TTh1._layer_disk == *TTh2._layer_disk);
+  test *= (*TTh1._eta_module == *TTh2._eta_module);
+  test *= (*TTh1._phi_module == *TTh2._phi_module);
   test *= (*TTh1._cluster1_x == *TTh2._cluster1_x);
   test *= (*TTh1._cluster1_y == *TTh2._cluster1_y);
   test *= (*TTh1._cluster1_z == *TTh2._cluster1_z);
@@ -211,7 +219,8 @@ template <class T>
 hit<T> TTree_hits<T>::get_hit ()
 //------------------------------
 {
-  return hit<T> ((*_hit_id)[_position], (*_x)[_position], (*_y)[_position], (*_z)[_position], (*_particle_ID)[_position], (*_module_ID)[_position], (*_hardware)[_position], (*_barrel_endcap)[_position], (*_particle_ID1)[_position], (*_particle_ID2)[_position], (*_layer_disk)[_position]);
+  return hit<T> ((*_hit_id)[_position], (*_x)[_position], (*_y)[_position], (*_z)[_position], (*_particle_ID)[_position], (*_module_ID)[_position], (*_hardware)[_position], (*_barrel_endcap)[_position], (*_particle_ID1)[_position], (*_particle_ID2)[_position],
+     (*_layer_disk)[_position], (*_eta_module)[_position], (*_phi_module)[_position], (*_cluster1_x)[_position], (*_cluster1_y)[_position], (*_cluster1_z)[_position], (*_cluster2_x)[_position], (*_cluster2_y)[_position], (*_cluster2_z)[_position]);
 }
 
 
@@ -311,6 +320,28 @@ const int& TTree_hits<T>::layer_disk (int i) const
   assert (i>=0 && i<_size);
 
   return (*_layer_disk)[i];
+}
+
+
+//------------------------------------------------
+template <class T>
+const int& TTree_hits<T>::eta_module (int i) const
+//------------------------------------------------
+{
+  assert (i>=0 && i<_size);
+
+  return (*_eta_module)[i];
+}
+
+
+//------------------------------------------------
+template <class T>
+const int& TTree_hits<T>::phi_module (int i) const
+//------------------------------------------------
+{
+  assert (i>=0 && i<_size);
+
+  return (*_phi_module)[i];
 }
 
 
@@ -517,6 +548,8 @@ void TTree_hits<T>::branch (TTree* treeHits)
   treeHits -> Branch ("particle_ID2", &_particle_ID2);
 
   treeHits -> Branch ("layer_disk", &_layer_disk);
+  treeHits -> Branch ("eta_module", &_eta_module);
+  treeHits -> Branch ("phi_module", &_phi_module);
   treeHits -> Branch ("cluster1_x", &_cluster1_x);
   treeHits -> Branch ("cluster1_y", &_cluster1_y);
   treeHits -> Branch ("cluster1_z", &_cluster1_z);
@@ -543,6 +576,8 @@ void TTree_hits<T>::set_branch_address (TTree* treeHits)
   treeHits -> SetBranchAddress ("particle_ID2", &_particle_ID2);
 
   treeHits -> SetBranchAddress ("layer_disk", &_layer_disk);
+  treeHits -> SetBranchAddress ("eta_module", &_eta_module);
+  treeHits -> SetBranchAddress ("phi_module", &_phi_module);
   treeHits -> SetBranchAddress ("cluster1_x", &_cluster1_x);
   treeHits -> SetBranchAddress ("cluster1_y", &_cluster1_y);
   treeHits -> SetBranchAddress ("cluster1_z", &_cluster1_z);
@@ -580,6 +615,8 @@ void TTree_hits<T>::push_back (hit<T>& ht)
   (*_phi).push_back (atan2 (ht.y(), ht.x()));
 
   (*_layer_disk).push_back (ht.layer_disk());
+  (*_eta_module).push_back (ht.eta_module());
+  (*_phi_module).push_back (ht.phi_module());
   (*_cluster1_x).push_back (ht.cluster1_x());
   (*_cluster1_y).push_back (ht.cluster1_y());
   (*_cluster1_z).push_back (ht.cluster1_z());

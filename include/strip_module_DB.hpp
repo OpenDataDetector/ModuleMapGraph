@@ -24,6 +24,6 @@ template <class T> class strip_module_DB
 
   public:
     strip_module_DB (TString dbFilePath);
-    const std::vector<T>& get_module_position (const int&, char barrel_endcap, char layer_disk, char eta_module, char phi_module);
-    const std::vector<T>& get_module_position (const int&, char hardware, char barrel_endcap, char layer_disk, char eta_module, char phi_module);
+    const std::vector<T>& get_module_position (const int&, const int&, const int&, const int&, const int&);
+    std::vector<T> get_module_position (const int&, const std::string&, const int&, const int&, const int&, const int&);
 };

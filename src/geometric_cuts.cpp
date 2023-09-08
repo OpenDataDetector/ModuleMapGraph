@@ -46,7 +46,28 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<T>& TThits, const int& it1, 
   T phi2 = TThits.Phi();
 //  char hardware2 = (TThits.hardware() == "PIXEL") ? 1 : 2;
 
+  T dr   = R2 - R1;
+  int in, out = in = it1;
+  if (dr > 0) out = it2;
+  else in = it2;
+
   strip_hit_pair<T> pair (TThits, it1, it2);
+  strip_module_DB<T> StripModuleDB ("stripModules_v00_2023-06-07.root");
+  std::vector<T> in_module  = StripModuleDB.get_module_position (in, TThits.hardware(in), TThits.barrel_endcap(in), TThits.layer_disk(in), TThits.eta_module(in), TThits.phi_module(in));
+//  TVector3 out_module = stripModuleDB.GetModPosition(out_hardware, out_barrel_endcap, out_layer_disk, out_eta_module, out_phi_module);
+ 
+//  strip_hit_pair (in_hardware, const char& in_barrel_endcap, const char& in_layer_disk,
+//			   const double& in_spoint_x, const double& in_spoint_y, const double& in_spoint_z,
+//			   const double& in_cluster1_x, const double& in_cluster1_y, const double& in_cluster1_z,
+//			   const double& in_cluster2_x, const double& in_cluster2_y, const double& in_cluster2_z,
+//			   const double& in_module_x, const double& in_module_y, const double& in_module_z,
+//			   const char& out_hardware, const char& out_barrel_endcap, const char& out_layer_disk,
+//			   const double& out_spoint_x, const double& out_spoint_y, const double& out_spoint_z,
+//			   const double& out_cluster1_x, const double& out_cluster1_y, const double& out_cluster1_z,
+//			   const double& out_cluster2_x, const double& out_cluster2_y, const double& out_cluster2_z,
+//			   const double& out_module_x, const double& out_module_y, const double& out_module_z)
+
+//  strip_hit_pair pair ();
 //  pair.reconstruction();
 
 //  if (R1 > R2) -> R2 = in
@@ -55,8 +76,6 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<T>& TThits, const int& it1, 
 //		    StripHitPair::Hit(out_hardware, out_barrel_endcap, out_layer_disk,
 //				      out_spoint, out_cluster1, out_cluster2, out_module));
 
-
-  T dr   = R2 - R1;
   T dz = z2 - z1;
   _deta = eta1 - eta2;
   _dphi = phi2 - phi1;

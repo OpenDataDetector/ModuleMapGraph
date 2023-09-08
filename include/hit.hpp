@@ -77,7 +77,9 @@ template <class T> class hit {
     int _barrel_endcap;
     uint64_t _particle_ID1;
     uint64_t _particle_ID2;
+
     int _layer_disk;
+    int _eta_module, _phi_module;
     T _cluster1_x, _cluster1_y, _cluster1_z, _cluster2_x, _cluster2_y, _cluster2_z;
 
 //    T pt_particle;
@@ -95,7 +97,7 @@ template <class T> class hit {
     hit() {}
     explicit hit(const std::map<std::string,int>&, std::string);
 //    hit(const uint64_t&, const T&, const T&, const T&, const T&, const T&, const T&, const uint64_t&, const uint64_t&, const T&, const int&);
-    hit(const uint64_t&, const T&, const T&, const T&, const uint64_t&, const uint64_t&, const std::string&, const int&, const uint64_t&, const uint64_t&, const int&, const T&, const T&, const T&, const T&, const T&, const T&);
+    hit(const uint64_t&, const T&, const T&, const T&, const uint64_t&, const uint64_t&, const std::string&, const int&, const uint64_t&, const uint64_t&, const int&, const int&, const int&, const T&, const T&, const T&, const T&, const T&, const T&);
     ~hit() {}
 
     template <class Tf> friend bool operator == (const hit<Tf>&, const hit<Tf>&);
@@ -116,6 +118,8 @@ template <class T> class hit {
     inline const uint64_t& particle_ID2 () const {return _particle_ID2;}
 
     inline const int& layer_disk () const {return _layer_disk;}
+    inline const int& eta_module () const {return _eta_module;}
+    inline const int& phi_module () const {return _phi_module;}
     inline const T& cluster1_x () const {return _cluster1_x;}
     inline const T& cluster1_y () const {return _cluster1_y;}
     inline const T& cluster1_z () const {return _cluster1_z;}

@@ -23,36 +23,37 @@ strip_module_DB<T>::strip_module_DB (TString dbFilePath)
   }
 }
 
-//--------------------------------------------------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-const std::vector<T>& strip_module_DB<T>::get_module_position (const int& it, char barrel_endcap, char layer_disk, char eta_module, char phi_module)
-//--------------------------------------------------------------------------------------------------------------------------------------------------
+const std::vector<T>& strip_module_DB<T>::get_module_position (const int& it, const int& barrel_endcap, const int& layer_disk, const int& eta_module, const int& phi_module)
+//--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   std::vector<T> position;
-  if (_positions.contains (it)) return _positions[it];
 
-  if (barrel_endcap) _positions[it].assign (3, -9999);
+  if (_positions.find (it) == _positions.end()) {
+    if (barrel_endcap) _positions.insert (std::pair<int, std::vector<T>> (it, std::vector<T> (3, -9999)));
 
-  for (int i=0; i<nMods; i++)
-    if (db_barrel_endcap[i] == barrel_endcap  &&  db_layer_disk[i] == layer_disk  &&  db_eta_module[i] == eta_module  &&  db_phi_module[i] == phi_module) {
-      _positions[it].assign ({ db_x0[i], db_y0[i], db_z0[i]});
-      i=nMods;
+    for (int i=0; i<nMods; i++)
+      if (db_barrel_endcap[i] == barrel_endcap  &&  db_layer_disk[i] == layer_disk  &&  db_eta_module[i] == eta_module  &&  db_phi_module[i] == phi_module) {
+        _positions.insert (std::pair <int, std::vector<T>> (it, std::vector<T> {db_x0[i], db_y0[i], db_z0[i]}));
+        i = nMods;
+      }
+
+    if (!position.size()) {
+      std::cout << "ERROR: StripModuleDB::get_module_position: Module not found: "
+                << "\tSelection was: barrel_endcap = " << int (barrel_endcap) << " && layer_disk = " << int(layer_disk)
+                << " && eta_module = " << int(eta_module)
+                << " && phi_module = " << int(phi_module) << std::endl;
+      exit(1);
     }
-
-  if (!position.size()) {
-    std::cout << "ERROR: StripModuleDB::get_module_position: Module not found: "
-              << "\tSelection was: barrel_endcap = " << int (barrel_endcap) << " && layer_disk = " << int(layer_disk)
-              << " && eta_module = " << int(eta_module)
-              << " && phi_module = " << int(phi_module) << std::endl;
-    exit(1);
   }
 
-  return _positions[it];
+  return (_positions.equal_range(it).first)->second;
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-const std::vector<T>& strip_module_DB<T>::get_module_position (const int& it, char hardware, char barrel_endcap, char layer_disk, char eta_module, char phi_module)
+std::vector<T> strip_module_DB<T>::get_module_position (const int& it, const std::string & hardware, const int& barrel_endcap, const int& layer_disk, const int& eta_module, const int& phi_module)
 //----------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   std::vector<T> ret;

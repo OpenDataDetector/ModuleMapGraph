@@ -22,13 +22,16 @@ class strip_hit_pair
 {
   private:
 //    const TTree_hits<T>* hits;
+    const TTree_hits<T>* _TThits;
     int hit_in;
     int hit_out;
+    T _Perp;
 
+    T Phi (const int&);
     T cot (const T&);
     T barrel_strip_module_tilt (const char&);
-    T get_edge_theta (const TVector3&, const TVector3&);
-//  std::tuple<double, double> GetEdgeAlphas(TVector3 hitIn, TVector3 hitOut);
+    T get_edge_theta (const std::vector<T>&);
+//    std::tuple<T, T> get_edge_alphas (const std::vector<T>&, const int&, const int&); //TVector3 hitIn, TVector3 hitOut);
 //  TVector3 HitPosLocal(TVector3 cl1, TVector3 cl2, double alpha, double theta);
 //  TVector3 HitPosGlobal(TVector3 mod, TVector3 cl1, TVector3 cl2, double tilt, double alpha, double theta);
 //  double StripZRangeCut(char hardware, char barrel_endcap, char layer_disk);

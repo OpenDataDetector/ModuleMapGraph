@@ -13,6 +13,7 @@ template <class T>
 strip_hit_pair<T>::strip_hit_pair (const TTree_hits<T>& TThits, const int& ht1, const int& ht2)
 //---------------------------------------------------------------------------------------------
 {
+  _TThits = &TThits;
   if (TThits.R(ht1) < TThits.R(ht2)) {
     hit_in = ht1;
     hit_out = ht2;
@@ -32,7 +33,13 @@ strip_hit_pair<T>::strip_hit_pair (const TTree_hits<T>& TThits, const int& ht1, 
 
   // 1st iteration
 
-//  T theta0 = get_edge_theta (TThits.cluster1(hit_in), TThits.cluster1(hit_out));
+  std::vector<T> edge;
+  edge.push_back (_TThits->cluster1_x(hit_out) - _TThits->cluster1_x(hit_in));
+  edge.push_back (_TThits->cluster1_y(hit_out) - _TThits->cluster1_y(hit_in));
+  edge.push_back (_TThits->cluster1_z(hit_out) - _TThits->cluster1_z(hit_in));
+  _Perp = TMath::Sqrt (pow(edge.at(0),2) + pow(edge.at(1),2));
+
+  T theta0 = get_edge_theta (edge);
 //  double alphaIn0, alphaOut0;
 //  tie (alphaIn0, alphaOut0) = GetEdgeAlphas(hitIn.cluster1, hitOut.cluster1);
 
@@ -45,6 +52,12 @@ strip_hit_pair<T>::strip_hit_pair (const TTree_hits<T>& TThits, const int& ht1, 
 //					     tiltOut, alphaOut0, theta0);
 //    else hOut0 = hitOut.spoint;
 
+}
+
+template <class T>
+T strip_hit_pair<T>::Phi (const int& hit)
+{
+  return _TThits -> cluster1_x(hit) == 0 && _TThits -> cluster1_y(hit) == 0 ? 0 : TMath::ATan2(_TThits -> cluster1_y (hit), _TThits -> cluster1_x(hit));
 }
 
 //---------------------------------------
@@ -76,49 +89,54 @@ T strip_hit_pair<T>::barrel_strip_module_tilt (const char& layer)
   return asin;
 }
 
-//---------------------------------------------------------------------------------
+//--------------------------------------------------------------
 template <class T>
-T strip_hit_pair<T>::get_edge_theta (const TVector3& hitIn, const TVector3& hitOut)
-//---------------------------------------------------------------------------------
+T strip_hit_pair<T>::get_edge_theta (const std::vector<T>& edge)
+//--------------------------------------------------------------
 {
-  TVector3 edge = hitOut - hitIn;
 
-  return edge.Theta();
-//  return fX == 0.0 && fY == 0.0 && fZ == 0.0 ? 0.0 : TMath::ATan2(Perp(),fZ);
+  return edge.at(0) == 0 && edge.at(1) == 0 && edge.at(2) == 0 ? 0 : TMath::ATan2 (_Perp, edge.at(2));
 }
 
 /*
-tuple<double, double> StripHitPair::GetEdgeAlphas(TVector3 hitIn, TVector3 hitOut)
+//---------------------------------------------
+template <class T>
+std::tuple<T, T> strip_hit_pair<T>::get_edge_alphas (const std::vector<T>& edge, const int& hitIn, const int& hitOut)
+//--------------------------------------------
 {
   // it returns alpha values on the GLOBAL coordinate system
   // w.r.t. the r^hat direction
-  
-  double sinDPhi = Sin(hitOut.DeltaPhi(hitIn));
-  TVector3 edge = hitOut-hitIn;
-  double dT = edge.Perp();
-  double ratio = -9999.;
-  if (dT!=0.) ratio = sinDPhi/dT;
+
+
+T DPhi = Phi (hitIn) - Phit(hitOut);
+  T sinDPhi = TMath::Sin (hitOut.DeltaPhi(hitIn));
+  T dT = _Perp;
+  T ratio = -9999;
+  if (dT) ratio = sinDPhi/dT;
   else {
-    cout << "WARNING: StripHitPair::GetEdgeAlphas: Transverse distance between hits dT==0. Returning default -9999 alpha values."
-	 << endl;
-    return {-9999., -9999.};
+    std::cout << "WARNING: StripHitPair::GetEdgeAlphas: Transverse distance between hits dT==0. Returning default -9999 alpha values." << std::endl;
+    return {-9999, -9999};
   }
-  
-  double rMax = Max(hitIn.Perp(), hitOut.Perp());
-  if (Abs(ratio*rMax)>1.) {
-    cout << "ERROR: StripHitPair::GetEdgeAlphas: Computing ASin for out of range value: r x sin(dphi)/dT = " << ratio*rMax
-	 << "\t r " << rMax
-	 << "\t sin(dphi)/dT " << ratio
-	 << "\t sin(dphi) " << sinDPhi
-	 << "\t dT " << dT
-	 << endl;
+
+  T Perp_hitIn = TMath::Sqrt (pow (_TThits->cluster1_x (hit_in), 2) + pow(_TThits->cluster1_y (hit_in), 2));
+  T Perp_hitOut = TMath::Sqrt (pow (_TThits->cluster1_x (hit_out), 2) + pow(_TThits->cluster1_y (hit_out), 2));
+
+  T rMax = Max (Perp_hitIn, Perp_hitOut);
+  if (Abs(ratio*rMax) > 1.) {
+    std::cout << "ERROR: StripHitPair::GetEdgeAlphas: Computing ASin for out of range value: r x sin(dphi)/dT = " << ratio*rMax
+	            << "\t r " << rMax
+              << "\t sin(dphi)/dT " << ratio
+	            << "\t sin(dphi) " << sinDPhi
+	            << "\t dT " << dT
+	            << std::endl;
     exit(1);
   }
-  
-  return {ASin(ratio*hitIn .Perp()),
-	  ASin(ratio*hitOut.Perp())};
+
+  return {ASin (ratio * Perp_hitIn), ASin (ratio * Perp_hitOut)};
 }
 
+
+/*
 TVector3 StripHitPair::HitPosLocal(TVector3 cl1, TVector3 cl2, double alpha, double theta)
 {
   // inputs (cl1, cl2, alpha, theta) have to be w.r.t.

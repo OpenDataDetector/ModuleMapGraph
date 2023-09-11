@@ -36,12 +36,12 @@ hit<T>::hit (const std::map<std::string,int>& index, std::string csv_content)
   std::istringstream (column_id[index.find("layer_disk")->second]) >> _layer_disk;
   std::istringstream (column_id[index.find("eta_module")->second]) >> _eta_module;
   std::istringstream (column_id[index.find("phi_module")->second]) >> _phi_module;
-  std::istringstream (column_id[index.find("cluster1_x")->second]) >> _cluster1_x;
-  std::istringstream (column_id[index.find("cluster1_y")->second]) >> _cluster1_y;
-  std::istringstream (column_id[index.find("cluster1_z")->second]) >> _cluster1_z;
-  std::istringstream (column_id[index.find("cluster2_x")->second]) >> _cluster2_x;
-  std::istringstream (column_id[index.find("cluster2_y")->second]) >> _cluster2_y;
-  std::istringstream (column_id[index.find("cluster2_z")->second]) >> _cluster2_z;
+  std::istringstream (column_id[index.find("cluster_x_1")->second]) >> _cluster1_x;
+  std::istringstream (column_id[index.find("cluster_y_1")->second]) >> _cluster1_y;
+  std::istringstream (column_id[index.find("cluster_z_1")->second]) >> _cluster1_z;
+  std::istringstream (column_id[index.find("cluster_x_2")->second]) >> _cluster2_x;
+  std::istringstream (column_id[index.find("cluster_y_2")->second]) >> _cluster2_y;
+  std::istringstream (column_id[index.find("cluster_z_2")->second]) >> _cluster2_z;
 }
 
 

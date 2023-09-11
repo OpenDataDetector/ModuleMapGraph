@@ -351,7 +351,7 @@ const T& TTree_hits<T>::cluster1_x (int i) const
 //----------------------------------------------
 {
   assert (i>=0 && i<_size);
-  assert (_strip_hit_pair);
+//  assert (_strip_hit_pair);
 
   return (*_cluster1_x)[i];
 }
@@ -363,7 +363,7 @@ const T& TTree_hits<T>::cluster1_y (int i) const
 //----------------------------------------------
 {
   assert (i>=0 && i<_size);
-  assert (_strip_hit_pair);
+//  assert (_strip_hit_pair);
 
   return (*_cluster1_y)[i];
 }
@@ -375,7 +375,7 @@ const T& TTree_hits<T>::cluster1_z (int i) const
 //----------------------------------------------
 {
   assert (i>=0 && i<_size);
-  assert (_strip_hit_pair);
+//  assert (_strip_hit_pair);
 
   return (*_cluster1_z)[i];
 }
@@ -387,7 +387,7 @@ const T& TTree_hits<T>::cluster2_x (int i) const
 //----------------------------------------------
 {
   assert (i>=0 && i<_size);
-  assert (_strip_hit_pair);
+//  assert (_strip_hit_pair);
 
   return (*_cluster2_x)[i];
 }
@@ -399,7 +399,7 @@ const T& TTree_hits<T>::cluster2_y (int i) const
 //----------------------------------------------
 {
   assert (i>=0 && i<_size);
-  assert (_strip_hit_pair);
+//  assert (_strip_hit_pair);
 
   return (*_cluster2_y)[i];
 }
@@ -411,7 +411,7 @@ const T& TTree_hits<T>::cluster2_z (int i) const
 //----------------------------------------------
 {
   assert (i>=0 && i<_size);
-  assert (_strip_hit_pair);
+//  assert (_strip_hit_pair);
 
   return (*_cluster2_z)[i];
 }

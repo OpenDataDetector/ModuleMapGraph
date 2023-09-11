@@ -60,11 +60,11 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<T>& TThits, const int& it1, 
          TThits.x(in), TThits.y(in), TThits.z(in),
 			   TThits.cluster1_x(in), TThits.cluster1_y(in), TThits.cluster1_z(in),
 			   TThits.cluster2_x(in), TThits.cluster2_y(in), TThits.cluster2_z(in),
-			   in_module_x.at(0), in_module.at(1), in_module.at(2),
+			   in_module.at(0), in_module.at(1), in_module.at(2),
 			   TThits.hardware(out), TThits.barrel_endcap(out), TThits.layer_disk(out),
-			   TThits.x(out), TThits.y)out), TThit.z(out),
+			   TThits.x(out), TThits.y(out), TThits.z(out),
 			   TThits.cluster1_x(out), TThits.cluster1_y(out), TThits.cluster1_z(out),
-			   TThgits.cluster2_x(out), TThits.cluster2_y(out), TThits.cluster2_z(out),
+			   TThits.cluster2_x(out), TThits.cluster2_y(out), TThits.cluster2_z(out),
 			   out_module.at(0), out_module.at(1), out_module.at(2));
 
 //  strip_hit_pair pair ();

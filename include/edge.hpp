@@ -17,7 +17,9 @@
 #include <TMath.h>
 #include <TTree_hits>
 #include <hit>
+#include <strip_hit_pair>
 #include <strip_module_DB>
+#include "../dependencies/StripHitPair.h"
 
 template <class T> class graph;
 

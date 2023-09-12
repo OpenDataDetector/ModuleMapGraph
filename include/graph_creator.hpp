@@ -24,9 +24,7 @@
 #include <hits_infos>
 #include <graph>
 #include <graph_true>
-#include <strip_hit_pair>
 #include <strip_module_DB>
-#include "../dependencies/StripHitPair.h"
 
 //#include "Acts/Utilities/Logger.hpp"
 // #include "ModuleMapCreatorWriter.hpp"

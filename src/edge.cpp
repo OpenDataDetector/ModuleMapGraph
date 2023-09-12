@@ -46,5 +46,20 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
     out = it2;
 
   std::vector<T> in_module  = StripModuleDB.get_module_position (in, TThits); //StripModuleDB.get_module_position (in, TThits.hardware(in), TThits.barrel_endcap(in), TThits.layer_disk(in), TThits.eta_module(in), TThits.phi_module(in));
-  //std::vector<T> out_module = StripModuleDB.get_module_position (out, TThits.hardware(out), TThits.barrel_endcap(out), TThits.layer_disk(out), TThits.eta_module(out), TThits.phi_module(out));
+  std::vector<T> out_module = StripModuleDB.get_module_position (out, TThits); //.hardware(out), TThits.barrel_endcap(out), TThits.layer_disk(out), TThits.eta_module(out), TThits.phi_module(out));0
+  //char hdw_in = (TThits.hardware(in)=="PIXEL") ? 0: 1;
+  //char hdw_out = (TThits.hardware(out)=="PIXEL") ? 0: 1;
+
+/*
+  StripHitPair (hdw_in, TThits.barrel_endcap(in), TThits.layer_disk(in),
+         TThits.x(in), TThits.y(in), TThits.z(in),
+			   TThits.cluster1_x(in), TThits.cluster1_y(in), TThits.cluster1_z(in),
+			   TThits.cluster2_x(in), TThits.cluster2_y(in), TThits.cluster2_z(in),
+			   in_module.at(0), in_module.at(1), in_module.at(2),
+			   hdw_out, TThits.barrel_endcap(out), TThits.layer_disk(out),
+			   TThits.x(out), TThits.y(out), TThits.z(out),
+			   TThits.cluster1_x(out), TThits.cluster1_y(out), TThits.cluster1_z(out),
+			   TThits.cluster2_x(out), TThits.cluster2_y(out), TThits.cluster2_z(out),
+			   out_module.at(0), out_module.at(1), out_module.at(2));
+         */
 }

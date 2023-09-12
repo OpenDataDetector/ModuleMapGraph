@@ -33,3 +33,18 @@ edge<T>& edge<T>::operator = (const edge<T>& e)
 
   return (*this);
 }
+
+//-----------------------------------------------------------------------------------------------------------------------------------
+template <class T>
+void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, const int& it2, strip_module_DB<T>& StripModuleDB)
+//-----------------------------------------------------------------------------------------------------------------------------------
+{
+  int in, out = in = it1;
+  if (TThits.R(it1) > TThits.R(it2))
+    in = it2;
+  else
+    out = it2;
+
+  std::vector<T> in_module  = StripModuleDB.get_module_position (in, TThits); //StripModuleDB.get_module_position (in, TThits.hardware(in), TThits.barrel_endcap(in), TThits.layer_disk(in), TThits.eta_module(in), TThits.phi_module(in));
+  //std::vector<T> out_module = StripModuleDB.get_module_position (out, TThits.hardware(out), TThits.barrel_endcap(out), TThits.layer_disk(out), TThits.eta_module(out), TThits.phi_module(out));
+}

@@ -51,10 +51,10 @@ const std::vector<T>& strip_module_DB<T>::get_module_position (const int& it, co
   return (_positions.equal_range(it).first)->second;
 }
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
 std::vector<T> strip_module_DB<T>::get_module_position (const int& it, const std::string & hardware, const int& barrel_endcap, const int& layer_disk, const int& eta_module, const int& phi_module)
-//----------------------------------------------------------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   std::vector<T> ret;
   ret.assign (3, -9999);
@@ -63,3 +63,19 @@ std::vector<T> strip_module_DB<T>::get_module_position (const int& it, const std
 
   return ret;
 }
+
+//-------------------------------------------------------------------------------------------------
+template <class T>
+std::vector<T> strip_module_DB<T>::get_module_position (const int& it, const TTree_hits<T>& TThits)
+//-------------------------------------------------------------------------------------------------
+{
+  std::vector<T> ret;
+  ret.assign (3, -9999);
+
+  TThits.get (it);
+  if (TThits.hardware() == 2)
+   ret = get_module_position (it, TThits.barrel_endcap(), TThits.layer_disk(), TThits.eta_module(), TThits.phi_module());
+
+  return ret;
+}
+

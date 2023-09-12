@@ -47,14 +47,12 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<T>& TThits, const int& it1, 
 //  char hardware2 = (TThits.hardware() == "PIXEL") ? 1 : 2;
 
   T dr   = R2 - R1;
-  int in, out = in = it1;
-  if (dr > 0) out = it2;
-  else in = it2;
 
-  strip_hit_pair<T> pair (TThits, it1, it2);
-  strip_module_DB<T> StripModuleDB ("stripModules_v00_2023-06-07.root");
-  std::vector<T> in_module  = StripModuleDB.get_module_position (in, TThits.hardware(in), TThits.barrel_endcap(in), TThits.layer_disk(in), TThits.eta_module(in), TThits.phi_module(in));
-  std::vector<T> out_module = StripModuleDB.get_module_position (out, TThits.hardware(out), TThits.barrel_endcap(out), TThits.layer_disk(out), TThits.eta_module(out), TThits.phi_module(out));
+  /*
+
+
+//  strip_hit_pair<T> pair (TThits, it1, it2);
+/*
 
 
   char hdw_in = (TThits.hardware(in)=="PIXEL") ? 0: 1;
@@ -70,7 +68,7 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<T>& TThits, const int& it1, 
 			   TThits.cluster1_x(out), TThits.cluster1_y(out), TThits.cluster1_z(out),
 			   TThits.cluster2_x(out), TThits.cluster2_y(out), TThits.cluster2_z(out),
 			   out_module.at(0), out_module.at(1), out_module.at(2));
-
+*/
 
 //  strip_hit_pair pair ();
 //  pair.reconstruction();

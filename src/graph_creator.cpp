@@ -76,6 +76,7 @@ graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm)
 */
 
   if (!_module_map_triplet) throw std::runtime_error ("Cannot retrieve ModuleMap from " + _module_map_dir);
+  _strip_module_DB = strip_module_DB<T> ("stripModules_v00_2023-06-07.root"); // passer le nom du fichier en argument dans le script d'execution du programme
 }
 
 
@@ -297,6 +298,7 @@ int nloops = 0;
                       //HERE MODIF
                       if (!G.get_edge(v2,v3).second)
                         { edge<T> edg (t_hits.deta, t_hits.dphi, dr_ct, dz_ct);
+                          edg.barrel_strip_hit (TThits, central_SP, t_hits.location, _strip_module_DB);
                           G.add_edge (v2, v3, edg);
                         }
 

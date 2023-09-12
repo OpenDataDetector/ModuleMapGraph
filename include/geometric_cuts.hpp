@@ -13,10 +13,7 @@
 
 #include <iostream>
 #include <TTree_hits>
-#include <edge>
-#include <strip_hit_pair>
-#include <strip_module_DB>
-#include "../dependencies/StripHitPair.h"
+#include <TMath.h>
 
 //=====================================
 template <class T> class geometric_cuts

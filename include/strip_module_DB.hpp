@@ -6,6 +6,7 @@
 #include <TString.h>
 #include <TChain.h>
 #include <vector>
+#include <TTree_hits>
 
 //======================================
 template <class T> class strip_module_DB
@@ -23,7 +24,9 @@ template <class T> class strip_module_DB
     std::multimap <int, std::vector<T>> _positions;
 
   public:
+    strip_module_DB () {}
     strip_module_DB (TString dbFilePath);
     const std::vector<T>& get_module_position (const int&, const int&, const int&, const int&, const int&);
     std::vector<T> get_module_position (const int&, const std::string&, const int&, const int&, const int&, const int&);
+    std::vector<T> get_module_position (const int&, const TTree_hits<T>&);
 };

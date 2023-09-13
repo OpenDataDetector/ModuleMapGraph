@@ -44,7 +44,7 @@ const std::vector<T>& strip_module_DB<T>::get_module_position (const int& it, co
                 << "\tSelection was: barrel_endcap = " << int (barrel_endcap) << " && layer_disk = " << int(layer_disk)
                 << " && eta_module = " << int(eta_module)
                 << " && phi_module = " << int(phi_module) << std::endl;
-      exit(1);
+      exit (1);
     }
   }
 

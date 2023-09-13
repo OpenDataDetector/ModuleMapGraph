@@ -40,8 +40,8 @@ strip_hit_pair<T>::strip_hit_pair (const TTree_hits<T>& TThits, const int& ht1, 
   _Perp = TMath::Sqrt (pow(edge.at(0),2) + pow(edge.at(1),2));
 
   T theta0 = get_edge_theta (edge);
-//  double alphaIn0, alphaOut0;
-//  tie (alphaIn0, alphaOut0) = GetEdgeAlphas(hitIn.cluster1, hitOut.cluster1);
+  double alphaIn0, alphaOut0;
+  std::tie (alphaIn0, alphaOut0) = get_edge_alphas (hit_in, hit_out);
 
 //    TVector3 hIn0, hOut0;
 //    if (inStripBarrel) hIn0 = HitPosGlobal(hitIn.module, hitIn.cluster1, hitIn.cluster2,
@@ -54,10 +54,12 @@ strip_hit_pair<T>::strip_hit_pair (const TTree_hits<T>& TThits, const int& ht1, 
 
 }
 
+//---------------------------------------
 template <class T>
 T strip_hit_pair<T>::Phi (const int& hit)
+//---------------------------------------
 {
-  return _TThits -> cluster1_x(hit) == 0 && _TThits -> cluster1_y(hit) == 0 ? 0 : TMath::ATan2(_TThits -> cluster1_y (hit), _TThits -> cluster1_x(hit));
+  return _TThits -> cluster1_x(hit) == 0 && _TThits -> cluster1_y(hit) == 0 ? 0 : TMath::ATan2(_TThits -> cluster1_y(hit), _TThits -> cluster1_x(hit));
 }
 
 //---------------------------------------
@@ -98,18 +100,24 @@ T strip_hit_pair<T>::get_edge_theta (const std::vector<T>& edge)
   return edge.at(0) == 0 && edge.at(1) == 0 && edge.at(2) == 0 ? 0 : TMath::ATan2 (_Perp, edge.at(2));
 }
 
-/*
-//---------------------------------------------
+//---------------------------------------------------------------------------------------
 template <class T>
-std::tuple<T, T> strip_hit_pair<T>::get_edge_alphas (const std::vector<T>& edge, const int& hitIn, const int& hitOut)
-//--------------------------------------------
+std::tuple<T, T> strip_hit_pair<T>::get_edge_alphas (const int& hitIn, const int& hitOut)
+//---------------------------------------------------------------------------------------
 {
   // it returns alpha values on the GLOBAL coordinate system
   // w.r.t. the r^hat direction
+  T kPI = TMath::Pi();
+  T kTWOPI = 2 * kPI;
 
+  T Delta_Phi = Phi (hitOut) - Phi(hitIn);
+  if(TMath::IsNaN (Delta_Phi))
+    gROOT -> Error ("TVector2::Phi_mpi_pi","function called with NaN");
 
-T DPhi = Phi (hitIn) - Phit(hitOut);
-  T sinDPhi = TMath::Sin (hitOut.DeltaPhi(hitIn));
+  while (Delta_Phi >= kPI) Delta_Phi -= kTWOPI;
+  while (Delta_Phi < -kPI) Delta_Phi += kTWOPI;
+
+  T sinDPhi = TMath::Sin (Delta_Phi); // TMath::Sin (hitOut.DeltaPhi(hitIn));
   T dT = _Perp;
   T ratio = -9999;
   if (dT) ratio = sinDPhi/dT;
@@ -129,7 +137,7 @@ T DPhi = Phi (hitIn) - Phit(hitOut);
 	            << "\t sin(dphi) " << sinDPhi
 	            << "\t dT " << dT
 	            << std::endl;
-    exit(1);
+    exit (1);
   }
 
   return {ASin (ratio * Perp_hitIn), ASin (ratio * Perp_hitOut)};

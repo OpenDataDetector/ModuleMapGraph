@@ -345,6 +345,7 @@ int nloops = 0;
                       // HERE MODIF
                       if (!G.get_edge (v1, v2).second)
                         { edge<T> edg (b_hits.deta, b_hits.dphi, dr_bc, dz_bc);
+                          edg.barrel_strip_hit (TThits, central_SP, b_hits.location, _strip_module_DB);
                           G.add_edge (v1, v2, edg);
                         }
 

@@ -143,39 +143,44 @@ std::tuple<T, T> strip_hit_pair<T>::get_edge_alphas (const int& hitIn, const int
   return {ASin (ratio * Perp_hitIn), ASin (ratio * Perp_hitOut)};
 }
 
-
+//
 /*
-TVector3 StripHitPair::HitPosLocal(TVector3 cl1, TVector3 cl2, double alpha, double theta)
+template <class T>
+std::vector<T> strip_hit_pair<T>::hit_local_position (T alpha, T theta)
+//---------------------------------------------------------------------
 {
   // inputs (cl1, cl2, alpha, theta) have to be w.r.t.
   // the LOCAL coordinate system at the module,
   // with alpha = alpha_local!
-  
-  double interSensor = 6.42;
-  double m1 = Tan(-0.0259971);
-  double m2 = -1.*m1;
-  double y1_0 = cl1.y() - m1*cl1.z();
-  double y2_0 = cl2.y() - m2*cl2.z();
+  vector<T> hit;
 
-  if (Cos(alpha)==0.) {
-    cout << "WARNING: StripHitPair::HitPosLocal: alpha_local == 90 degrees. Returning default hit position values."
-	 << endl;
-    TVector3 hit(0., -9999., -9999.);
-    return hit;
+  T interSensor = 6.42;
+  T m1 = TMATH::Tan (-0.0259971);
+  T m2 = -m1;
+  T y1_0 = TThits -> cluster1_y() - m1 * TThits -> cluste1_z();
+  T y2_0 = TThits -> cluster2_y() - m2 * TThits -> cluster_z();
+
+  if (!TMath::Cos (alpha)) {
+    std::cout << "WARNING: StripHitPair::HitPosLocal: alpha_local == 90 degrees. Returning default hit position values." << std::endl;
+    hit.assign (0., -9999., -9999.);
   }
-  double z1 = (interSensor*Tan(alpha) - m2*interSensor*Cot(theta)/Cos(alpha) + y1_0 - y2_0)/(2.*m2);
-  double y1 = m1*z1 + y1_0;
-  
-  TVector3 hit(0., y1, z1);
+  else {
+    T z1 = (interSensor * TMath::Tan(alpha) - m2 * interSensor * TMath::Cot (theta) / TMath::Cos(alpha) + y1_0 - y2_0) / (2.*m2);
+    T double y1 = m1*z1 + y1_0;
+    hit.assign (0, y1, z1);
+  }
+
   return hit;
 }
 
-TVector3 StripHitPair::HitPosGlobal(TVector3 mod, TVector3 cl1, TVector3 cl2, double tilt, double alpha, double theta)
+template <class T>
+std::vector<T> strip_hit_pair::hit_global_position (TVector3 mod, cont int& it, , T tilt, T alpha, T theta)
 {
   // input alpha = alpha_GLOBAL, w.r.t. the r^hat direction
-  
+  TThits -> get (it);
+
   TVector3 modRZ = mod;
-  modRZ.RotateZ(-1.*mod.Phi());
+  modRZ.RotateZ (-1.*mod.Phi());
   cl1  .RotateZ(-1.*mod.Phi());
   cl2  .RotateZ(-1.*mod.Phi());
   

@@ -21,6 +21,7 @@ vertex_type<T> graph<T>::add_node (const TTree_hits<T>& TThits)
   return v;
 }
 
+
 /*
 //---------------------------------------------------------------------
 template <class T>
@@ -70,6 +71,13 @@ void graph<T>::save (const std::string& event_id, const std::string& output_dir)
   dp.property ("dPhi", boost::get (&edge<T>::_dPhi, G));
   dp.property ("dr", boost::get (&edge<T>::_dr, G));
   dp.property ("dz", boost::get (&edge<T>::_dz, G));
+  dp.property ("new_hit_in_position_x", boost::get (&edge<T>::_new_hit_in_x, G));
+  dp.property ("new_hit_in_position_y", boost::get (&edge<T>::_new_hit_in_y, G));
+  dp.property ("new_hit_in_position_z", boost::get (&edge<T>::_new_hit_in_z, G));
+  dp.property ("new_hit_out_position_x", boost::get (&edge<T>::_new_hit_out_x, G));
+  dp.property ("new_hit_out_position_y", boost::get (&edge<T>::_new_hit_out_y, G));
+  dp.property ("new_hit_out_position_z", boost::get (&edge<T>::_new_hit_out_z, G));
+  dp.property ("pass_strip_range", boost::get (&edge<T>::_pass_strip_range, G));
 
   //node
   dp.property ("r", boost::get (&vertex<T>::_r, G));

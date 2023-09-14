@@ -34,7 +34,10 @@ template <class T> class edge
     T _dPhi;
     T _dr;
     T _dz;
-    std::vector<T> _new_hit_in, _new_hit_out;
+    T _new_hit_in_x, _new_hit_in_y, _new_hit_in_z;
+    T _new_hit_out_x, _new_hit_out_y, _new_hit_out_z;
+    bool _pass_strip_range;
+//    std::vector<T> _new_hit_in, _new_hit_out;
 
   public:
     edge () {_dEta = _dPhi = _dr = _dz = 0;}
@@ -48,6 +51,4 @@ template <class T> class edge
     T& dPhi () {return _dPhi;}
     T& dr () {return _dr;}
     T& dz () {return _dz;}
-    const std::vector<T>& new_hit_in_position () {return _new_hit_in;}
-    const std::vector<T>& new_hit_out_position () {return _new_hit_out;}
 };

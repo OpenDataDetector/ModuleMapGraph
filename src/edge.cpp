@@ -30,6 +30,13 @@ edge<T>& edge<T>::operator = (const edge<T>& e)
   _dPhi = e._dPhi;
   _dr = e._dr;
   _dz = e._dz;
+  _new_hit_in_x = e._new_hit_in_x;
+  _new_hit_in_y = e._new_hit_in_y;
+  _new_hit_in_z = e._new_hit_in_z;
+  _new_hit_out_x = e._new_hit_out_x;
+  _new_hit_out_y = e._new_hit_out_y;
+  _new_hit_out_z = e._new_hit_out_z;
+  _pass_strip_range = e._pass_strip_range;
 
   return (*this);
 }
@@ -61,6 +68,11 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
 			   TThits.cluster2_x(out), TThits.cluster2_y(out), TThits.cluster2_z(out),
 			   out_module.at(0), out_module.at(1), out_module.at(2));
 
-  _new_hit_in = {(T) strip_pair.NewSpointInX(), (T) strip_pair.NewSpointInY(), (T) strip_pair.NewSpointInZ()};
-  _new_hit_in = {(T) strip_pair.NewSpointOutX(), (T) strip_pair.NewSpointOutY(), (T) strip_pair.NewSpointOutZ()};
+  _new_hit_in_x = strip_pair.NewSpointInX();
+  _new_hit_in_y = strip_pair.NewSpointInY();
+  _new_hit_in_z = strip_pair.NewSpointInZ();
+  _new_hit_out_x = strip_pair.NewSpointOutX();
+  _new_hit_out_y = strip_pair.NewSpointOutY();
+  _new_hit_out_z = strip_pair.NewSpointOutZ();
+  _pass_strip_range = strip_pair.PassStripRange();
 }

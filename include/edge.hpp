@@ -51,4 +51,11 @@ template <class T> class edge
     T& dPhi () {return _dPhi;}
     T& dr () {return _dr;}
     T& dz () {return _dz;}
+    T& new_hit_in_x () {return _new_hit_in_x;}
+    T& new_hit_in_y () {return _new_hit_in_y;}
+    T& new_hit_in_z () {return _new_hit_in_z;}
+    T& new_hit_out_x () {return _new_hit_out_x;}
+    T& new_hit_out_y () {return _new_hit_out_y;}
+    T& new_hit_out_z () {return _new_hit_out_z;}
+    bool& pass_strip_range () {return _pass_strip_range;}
 };

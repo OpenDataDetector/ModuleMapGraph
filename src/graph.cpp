@@ -141,6 +141,20 @@ void graph<T>::save_npz (const std::string& event_id, const std::string& output_
   float glob=0;
   boost::python::numpy::ndarray ndT = boost::python::numpy::from_data (&glob, dtype, boost::python::make_tuple (1), boost::python::make_tuple (sizeof(T)), boost::python::object());
 
+  // -------------------------------------
+  // edge features / senders and receivers
+  //--------------------------------------
+  boost::tuple <T, T, T, T, T, T, bool> *cluster_feat = new boost::tuple <T, T, T, T, T, T, bool> [nb_edges];
+  ind = 0;
+/*
+  for (boost::tie(ei, ei_end) = boost::edges(G); ei != ei_end; ++ei, ind++)
+    cluster_feat[ind] = boost::tuple <T, T, T, T, T, T, bool> (G[*ei].new_hit_in_x(), G[*ei].new_hit_in_y(), G[*ei].new_hit_in_z(), G[*ei].new_hit_out_x(), G[*ei].new_hit_out_y(), G[*ei].new_hit_out_z(), G[*ei].pass_strip_range());
+
+  boost::python::numpy::ndarray nd_clusters = boost::python::numpy::from_data (edge_feat, dtype, boost::python::make_tuple (nb_edges, 4), boost::python::make_tuple (sizeof(T) + sizeof(T) + sizeof(T) + sizeof(T) + sizeof(T) + sizeof(T), sizeof(T)), boost::python::object());
+  boost::python::numpy::ndarray nd_receivers_cl = boost::python::numpy::from_data (receivers_cl, dtype2, boost::python::make_tuple (nb_edges), boost::python::make_tuple (sizeof(int)), boost::python::object());
+  boost::python::numpy::ndarray nd_senders_cl = boost::python::numpy::from_data (senders_cl, dtype2, boost::python::make_tuple (nb_edges), boost::python::make_tuple (sizeof(int)), boost::python::object());
+*/
+
   //----------------------------
   // Write out graph to NPZ file
   //----------------------------

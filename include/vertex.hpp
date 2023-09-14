@@ -25,14 +25,16 @@ template <class T> class vertex
     T _r;
     T _phi;
     T _z;
+    T _eta; 
     int _hit_id;
 
   public:
-    vertex () {_r = _phi = _z = _hit_id = 0;}
-    vertex (const T&, const T&, const T&, const T&);
+    vertex () {_r = _phi = _z = _eta = _hit_id = 0;}
+    vertex (const T&, const T&, const T&, const T&, const T&);
 
     T& r () {return _r;}
     T& phi () {return _phi;}
     T& z () {return _z;}
+    T& eta () {return _eta;}
     int& hit_id () {return _hit_id;}
 };

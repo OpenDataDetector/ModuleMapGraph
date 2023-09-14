@@ -15,7 +15,7 @@ vertex_type<T> graph<T>::add_node (const TTree_hits<T>& TThits)
 //-------------------------------------------------------------
 {
   vertex_type<T> v = boost::add_vertex (G);
-  vertex<T> vt (TThits.R() * 0.001, TThits.Phi () / TMath::Pi(), TThits.z() * 0.001, TThits.hit_id());
+  vertex<T> vt (TThits.R() * 0.001, TThits.Phi () / TMath::Pi(), TThits.z() * 0.001, TThits.Eta(), TThits.hit_id());
   G[v] = vt;
 
   return v;
@@ -83,6 +83,7 @@ void graph<T>::save (const std::string& event_id, const std::string& output_dir)
   dp.property ("r", boost::get (&vertex<T>::_r, G));
   dp.property ("phi", boost::get (&vertex<T>::_phi, G));
   dp.property ("z", boost::get (&vertex<T>::_z, G));
+  dp.property ("eta", boost::get (&vertex<T>::_eta, G));
   dp.property ("hit_id", boost::get (&vertex<T>::_hit_id, G));
 
   std::string filename="/event" + event_id + "_INPUT.txt";
@@ -106,14 +107,14 @@ void graph<T>::save_npz (const std::string& event_id, const std::string& output_
   //--------------
   int nb_nodes = boost::num_vertices (G);
   boost::python::numpy::dtype dtype = boost::python::numpy::dtype::get_builtin<T>();
-  boost::tuple <T, T, T> *node_feat = new boost::tuple <T, T, T> [nb_nodes];
+  boost::tuple <T, T, T, T> *node_feat = new boost::tuple <T, T, T, T> [nb_nodes];
   int ind = 0;
   vertex_iterator<T> vi, vi_end;
 
   for (boost::tie (vi, vi_end) = boost::vertices(G); vi != vi_end; ++vi, ind++)
-    node_feat[ind] = boost::tuple <T, T, T> (G[*vi].r(), G[*vi].phi(), G[*vi].z());
+    node_feat[ind] = boost::tuple <T, T, T, T> (G[*vi].r(), G[*vi].phi(), G[*vi].z(), G[*vi].eta());
 
-  boost::python::numpy::ndarray nd_nodes = boost::python::numpy::from_data (node_feat, dtype, boost::python::make_tuple (nb_nodes, 3), boost::python::make_tuple (sizeof(T) + sizeof(T) + sizeof(T), sizeof(T)), boost::python::object());
+  boost::python::numpy::ndarray nd_nodes = boost::python::numpy::from_data (node_feat, dtype, boost::python::make_tuple (nb_nodes, 4), boost::python::make_tuple (sizeof(T) + sizeof(T) + sizeof(T) +sizeof(T), sizeof(T)), boost::python::object());
 
   // -------------------------------------
   // edge features / senders and receivers

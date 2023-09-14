@@ -73,6 +73,8 @@ template <class T> class TTree_hits
 //    vector<int>* subevent;
 
     std::vector<T> *_R, *_eta, *_phi;
+    std::vector<T> *_R_cluster1, *_eta_cluster1, *_phi_cluster1;
+    std::vector<T> *_R_cluster2, *_eta_cluster2, *_phi_cluster2;
 
     std::multimap<uint64_t, int> _moduleID_TTreeHits_map;
     std::multimap<uint64_t, int> _particleID_TTreeHits_map;
@@ -122,6 +124,13 @@ template <class T> class TTree_hits
     inline T Eta () const {return (*_eta)[_position];}
     inline T Phi () const {return (*_phi)[_position];}
 
+    inline T R_cluster1 () const {return (*_R_cluster1)[_position];}
+    inline T Eta_cluster1 () const {return (*_eta_cluster1)[_position];}
+    inline T Phi_cluster1 () const {return (*_phi_cluster1)[_position];}
+    inline T R_cluster2 () const {return (*_R_cluster2)[_position];}
+    inline T Eta_cluster2 () const {return (*_eta_cluster2)[_position];}
+    inline T Phi_cluster2 () const {return (*_phi_cluster2)[_position];}
+
     const T& x (int) const;
     const T& y (int) const;
     const T& z (int) const;
@@ -143,6 +152,13 @@ template <class T> class TTree_hits
     const T& cluster2_x (int) const;
     const T& cluster2_y (int) const;
     const T& cluster2_z (int) const;
+
+    T R_cluster1 (int) const;
+    T Eta_cluster1 (int) const;
+    T Phi_cluster1 (int) const;
+    T R_cluster2 (int) const;
+    T Eta_cluster2 (int) const;
+    T Phi_cluster2 (int) const;
     // end of part for Heberth's code
 
     template <class Tf> friend Tf Diff_dydx (const TTree_hits<Tf>&, const int&, const int&, const int&);

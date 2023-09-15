@@ -76,7 +76,8 @@ graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm)
 */
 
   if (!_module_map_triplet) throw std::runtime_error ("Cannot retrieve ModuleMap from " + _module_map_dir);
-  _strip_module_DB = strip_module_DB<T> ("stripModules_v00_2023-06-07.root"); // passer le nom du fichier en argument dans le script d'execution du programme
+  if (_strip_hit_pair)
+    _strip_module_DB = strip_module_DB<T> (po_vm["input-strip-modules"].as<std::string> ()); // passer le nom du fichier en argument dans le script d'execution du programme
 }
 
 

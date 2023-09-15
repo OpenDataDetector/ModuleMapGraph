@@ -1,13 +1,14 @@
 #include <strip_module_DB.hpp>
 
 
-//------------------------------------------------------
+//-----------------------------------------------------------------
 template <class T>
-strip_module_DB<T>::strip_module_DB (TString dbFilePath)
-//------------------------------------------------------
+strip_module_DB<T>::strip_module_DB (const std::string& dbFilePath)
+//-----------------------------------------------------------------
 {
   TChain tree ("stripModules");
-  tree.Add (dbFilePath);
+  TString TdbFilePath (dbFilePath);
+  tree.Add (TdbFilePath);
   tree.SetEstimate (tree.GetEntries()+1);
 
   nMods = tree.Draw ("x0:y0:z0:barrel_endcap:layer_disk:eta_module:phi_module", "", "goff");

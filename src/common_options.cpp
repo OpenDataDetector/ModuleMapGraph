@@ -145,6 +145,7 @@ void common_options::add_graph_options (boost::program_options::options_descript
   opt.add_options () ("min-pt-cut", boost::program_options::value<T>()->default_value(0.), "Min cut on the generated particles");
   opt.add_options () ("min-nhits", boost::program_options::value<long unsigned int>()->default_value(2), "Min cut of number of hits of generated particles");
   opt.add_options () ("strip-hit-pair", boost::program_options::value<bool>()->default_value("True"), "Recompute position of barrel-strip hits at edge level, for edge features");
+  opt.add_options () ("input-strip-modules", boost::program_options::value<std::string>(), " File containing strip modules DB");
   opt.add_options () ("root-filename", boost::program_options::value<std::string>(), "Name of the root file");
   opt.add_options () ("give-cut-values", boost::program_options::value<bool>()->default_value("False"), "Give cuts values");
   opt.add_options () ("input-module-map", boost::program_options::value<std::string>()->default_value(""), "Name of the input module map root file");

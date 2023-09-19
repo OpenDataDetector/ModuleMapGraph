@@ -41,10 +41,10 @@ edge<T>& edge<T>::operator = (const edge<T>& e)
   return (*this);
 }
 
-//-----------------------------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------------------
 template <class T>
 void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, const int& it2, strip_module_DB<T>& StripModuleDB)
-//-----------------------------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------------------
 {
   int in, out = in = it1;
   if (TThits.R(it1) > TThits.R(it2))
@@ -57,15 +57,18 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
   char hdw_in = (TThits.hardware(in)=="PIXEL") ? 0: 1;
   char hdw_out = (TThits.hardware(out)=="PIXEL") ? 0: 1;
 
+//  strip_hit_pair<T> strip_pair_test (TThits, it1, it2);
+//  exit(0);
+
   StripHitPair strip_pair (hdw_in, TThits.barrel_endcap(in), TThits.layer_disk(in),
          TThits.x(in), TThits.y(in), TThits.z(in),
-			   TThits.cluster1_x(in), TThits.cluster1_y(in), TThits.cluster1_z(in),
-			   TThits.cluster2_x(in), TThits.cluster2_y(in), TThits.cluster2_z(in),
+			   TThits.x_cluster1(in), TThits.y_cluster1(in), TThits.z_cluster1(in),
+			   TThits.x_cluster2(in), TThits.y_cluster2(in), TThits.z_cluster2(in),
 			   in_module.at(0), in_module.at(1), in_module.at(2),
 			   hdw_out, TThits.barrel_endcap(out), TThits.layer_disk(out),
 			   TThits.x(out), TThits.y(out), TThits.z(out),
-			   TThits.cluster1_x(out), TThits.cluster1_y(out), TThits.cluster1_z(out),
-			   TThits.cluster2_x(out), TThits.cluster2_y(out), TThits.cluster2_z(out),
+			   TThits.x_cluster1(out), TThits.y_cluster1(out), TThits.z_cluster1(out),
+			   TThits.x_cluster2(out), TThits.y_cluster2(out), TThits.z_cluster2(out),
 			   out_module.at(0), out_module.at(1), out_module.at(2));
 
   _new_hit_in_x = strip_pair.NewSpointInX();

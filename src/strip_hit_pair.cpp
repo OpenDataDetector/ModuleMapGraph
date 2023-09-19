@@ -34,19 +34,18 @@ strip_hit_pair<T>::strip_hit_pair (const TTree_hits<T>& TThits, const int& ht1, 
   // 1st iteration
 
   std::vector<T> edge;
-  edge.push_back (_TThits->cluster1_x(hit_out) - _TThits->cluster1_x(hit_in));
-  edge.push_back (_TThits->cluster1_y(hit_out) - _TThits->cluster1_y(hit_in));
-  edge.push_back (_TThits->cluster1_z(hit_out) - _TThits->cluster1_z(hit_in));
+  edge.push_back (_TThits->x_cluster1(hit_out) - _TThits->x_cluster1(hit_in));
+  edge.push_back (_TThits->y_cluster1(hit_out) - _TThits->y_cluster1(hit_in));
+  edge.push_back (_TThits->z_cluster1(hit_out) - _TThits->z_cluster1(hit_in));
   _Perp = TMath::Sqrt (pow(edge.at(0),2) + pow(edge.at(1),2));
 
   T theta0 = get_edge_theta (edge);
   double alphaIn0, alphaOut0;
   std::tie (alphaIn0, alphaOut0) = get_edge_alphas (hit_in, hit_out);
 
-//    TVector3 hIn0, hOut0;
-//    if (inStripBarrel) hIn0 = HitPosGlobal(hitIn.module, hitIn.cluster1, hitIn.cluster2,
-//					   tiltIn,  alphaIn0, theta0);
-//    else hIn0 = hitIn.spoint;
+  std::vector<T> hIn0, hOut0;
+//  if (in_strip_barrel) hIn0 = hit_global_position(hitIn.module, hitIn.cluster1, hitIn.cluster2, tiltIn, alphaIn0, theta0);
+//  else hIn0 = hitIn.spoint;
 
 //    if (outStripBarrel) hOut0 = HitPosGlobal(hitOut.module, hitOut.cluster1, hitOut.cluster2,
 //					     tiltOut, alphaOut0, theta0);
@@ -59,7 +58,7 @@ template <class T>
 T strip_hit_pair<T>::Phi (const int& hit)
 //---------------------------------------
 {
-  return _TThits -> cluster1_x(hit) == 0 && _TThits -> cluster1_y(hit) == 0 ? 0 : TMath::ATan2(_TThits -> cluster1_y(hit), _TThits -> cluster1_x(hit));
+  return _TThits -> x_cluster1(hit) == 0 && _TThits -> y_cluster1(hit) == 0 ? 0 : TMath::ATan2(_TThits -> y_cluster1(hit), _TThits -> x_cluster1(hit));
 }
 
 //---------------------------------------
@@ -126,11 +125,11 @@ std::tuple<T, T> strip_hit_pair<T>::get_edge_alphas (const int& hitIn, const int
     return {-9999, -9999};
   }
 
-  T Perp_hitIn = TMath::Sqrt (pow (_TThits->cluster1_x (hit_in), 2) + pow(_TThits->cluster1_y (hit_in), 2));
-  T Perp_hitOut = TMath::Sqrt (pow (_TThits->cluster1_x (hit_out), 2) + pow(_TThits->cluster1_y (hit_out), 2));
+  T Perp_hitIn = TMath::Sqrt (pow (_TThits->x_cluster1 (hit_in), 2) + pow(_TThits->y_cluster1 (hit_in), 2));
+  T Perp_hitOut = TMath::Sqrt (pow (_TThits->x_cluster1 (hit_out), 2) + pow(_TThits->y_cluster1 (hit_out), 2));
 
-  T rMax = Max (Perp_hitIn, Perp_hitOut);
-  if (Abs(ratio*rMax) > 1.) {
+  T rMax = TMath::Max (Perp_hitIn, Perp_hitOut);
+  if (TMath::Abs(ratio*rMax) > 1.) {
     std::cout << "ERROR: StripHitPair::GetEdgeAlphas: Computing ASin for out of range value: r x sin(dphi)/dT = " << ratio*rMax
 	            << "\t r " << rMax
               << "\t sin(dphi)/dT " << ratio
@@ -140,7 +139,7 @@ std::tuple<T, T> strip_hit_pair<T>::get_edge_alphas (const int& hitIn, const int
     exit (1);
   }
 
-  return {ASin (ratio * Perp_hitIn), ASin (ratio * Perp_hitOut)};
+  return {TMath::ASin (ratio * Perp_hitIn), TMath::ASin (ratio * Perp_hitOut)};
 }
 
 //
@@ -172,9 +171,12 @@ std::vector<T> strip_hit_pair<T>::hit_local_position (T alpha, T theta)
 
   return hit;
 }
+*/
 
+/*
 template <class T>
-std::vector<T> strip_hit_pair::hit_global_position (TVector3 mod, cont int& it, , T tilt, T alpha, T theta)
+std::vector<T> strip_hit_pair::hit_global_position (const std::vector<T>& mod, const int& it1, const int& it2, T tilt, T alpha, T theta)
+//--------------------------------------------------------------------------------------------------------------------------------------
 {
   // input alpha = alpha_GLOBAL, w.r.t. the r^hat direction
   TThits -> get (it);
@@ -212,6 +214,7 @@ std::vector<T> strip_hit_pair::hit_global_position (TVector3 mod, cont int& it, 
   return hit;
 }
 
+/*
 double StripHitPair::StripZRangeCut(char hardware, char barrel_endcap, char layer_disk)
 {
   if (hardware==2 && barrel_endcap==0) {

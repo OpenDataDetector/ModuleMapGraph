@@ -74,10 +74,11 @@ graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm)
   m_modMap2.read_TTree (_module_map_dir_output);
   if (_module_map_triplet == m_modMap2) std::cout << "OK !!!!! YUPI" << std::endl;
 */
+  assert (_strip_hit_pair);
 
   if (!_module_map_triplet) throw std::runtime_error ("Cannot retrieve ModuleMap from " + _module_map_dir);
   if (_strip_hit_pair)
-    _strip_module_DB = strip_module_DB<T> (po_vm["input-strip-modules"].as<std::string> ()); // passer le nom du fichier en argument dans le script d'execution du programme
+    _strip_module_DB = strip_module_DB<T> (po_vm["input-strip-modules"].as<std::string> ());
 }
 
 
@@ -299,7 +300,8 @@ int nloops = 0;
                       //HERE MODIF
                       if (!G.get_edge(v2,v3).second)
                         { edge<T> edg (t_hits.deta, t_hits.dphi, dr_ct, dz_ct);
-                          edg.barrel_strip_hit (TThits, central_SP, t_hits.location, _strip_module_DB);
+                          if (_strip_hit_pair)
+                            edg.barrel_strip_hit (TThits, central_SP, t_hits.location, _strip_module_DB);
                           G.add_edge (v2, v3, edg);
                         }
 
@@ -346,7 +348,8 @@ int nloops = 0;
                       // HERE MODIF
                       if (!G.get_edge (v1, v2).second)
                         { edge<T> edg (b_hits.deta, b_hits.dphi, dr_bc, dz_bc);
-                          edg.barrel_strip_hit (TThits, central_SP, b_hits.location, _strip_module_DB);
+                          if (_strip_hit_pair)
+                            edg.barrel_strip_hit (TThits, central_SP, b_hits.location, _strip_module_DB);
                           G.add_edge (v1, v2, edg);
                         }
 
@@ -438,17 +441,17 @@ int nloops = 0;
     if (_save_graph_graphml) {
       std::cout << "writing output in directory " << _output_dir << std::endl;
       std::cout << "event id = " << event_id << std::endl;
-      G.save (event_id, _output_dir);
+      G.save (event_id, _output_dir, _strip_hit_pair);
       if (_true_graph) G_true.save (event_id, _output_dir);
     }
 
     if (_save_graph_npz) {
-      G.save_npz (event_id, _output_dir);
+      G.save_npz (event_id, _output_dir, _strip_hit_pair);
       if (_true_graph) G_true.save_npz (event_id, _output_dir);
     }
 
     if (_save_graph_pyg) {
-      G.save_pyg (event_id, _output_dir);
+      G.save_pyg (event_id, _output_dir, _strip_hit_pair);
       //if (_true_graph) G_true.save_pyg (event_id, _output_dir);
     }
 

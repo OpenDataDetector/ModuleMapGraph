@@ -44,7 +44,7 @@ template <class T> class graph
     inline int num_edges () {return boost::num_edges(G);}
     inline int num_vertices () { return boost::num_vertices(G);}
     inline std::pair<edge_type<T>, bool> get_edge (vertex_type<T>& v1, vertex_type<T>& v2) {return boost::edge (v1, v2, G);}
-    void save (const std::string&, const std::string&);
-    void save_npz (const std::string&, const std::string&);
-    void save_pyg (const std::string&, const std::string&);
+    void save (const std::string&, const std::string&, const bool&);
+    void save_npz (const std::string&, const std::string&, const bool&);
+    void save_pyg (const std::string&, const std::string&, const bool&);
 };

@@ -141,17 +141,6 @@ void graph<T>::save_npz (const std::string& event_id, const std::string& output_
   float glob=0;
   boost::python::numpy::ndarray ndT = boost::python::numpy::from_data (&glob, dtype, boost::python::make_tuple (1), boost::python::make_tuple (sizeof(T)), boost::python::object());
 
-  // ----------------
-  // cluster features
-  //-----------------
-  boost::tuple <T, T, T, T, T, T, T> *strip_hit_feat = new boost::tuple <T, T, T, T, T, T, T> [nb_edges];
-  ind = 0;
-
-  for (boost::tie(ei, ei_end) = boost::edges(G); ei != ei_end; ++ei, ind++)
-    strip_hit_feat[ind] = boost::tuple <T, T, T, T, T, T, T> (G[*ei].new_hit_in_x(), G[*ei].new_hit_in_y(), G[*ei].new_hit_in_z(), G[*ei].new_hit_out_x(), G[*ei].new_hit_out_y(), G[*ei].new_hit_out_z(), (T) G[*ei].pass_strip_range());
-
-  boost::python::numpy::ndarray nd_strip_hit = boost::python::numpy::from_data (strip_hit_feat, dtype, boost::python::make_tuple (nb_edges, 7), boost::python::make_tuple (7*sizeof(T), sizeof(T)), boost::python::object());
-
   //----------------------------
   // Write out graph to NPZ file
   //----------------------------
@@ -166,7 +155,22 @@ void graph<T>::save_npz (const std::string& event_id, const std::string& output_
   kw ["edges"] = nd_edges;
   kw["receivers"] = nd_receivers;
   kw["senders"] = nd_senders;
-  kw["clusters"] = nd_strip_hit;
+ 
+  boost::tuple <T, T, T, T, T, T, T> *strip_hit_feat = new boost::tuple <T, T, T, T, T, T, T> [nb_edges];
+
+  if (strip_hit_pair) {
+    // ------------------
+    // strip hit features
+    //-------------------
+    ind = 0;
+
+    for (boost::tie(ei, ei_end) = boost::edges(G); ei != ei_end; ++ei, ind++)
+      strip_hit_feat[ind] = boost::tuple <T, T, T, T, T, T, T> (G[*ei].new_hit_in_x(), G[*ei].new_hit_in_y(), G[*ei].new_hit_in_z(), G[*ei].new_hit_out_x(), G[*ei].new_hit_out_y(), G[*ei].new_hit_out_z(), (T) G[*ei].pass_strip_range());
+
+    boost::python::numpy::ndarray nd_strip_hit = boost::python::numpy::from_data (strip_hit_feat, dtype, boost::python::make_tuple (nb_edges, 7), boost::python::make_tuple (7*sizeof(T), sizeof(T)), boost::python::object());
+    kw["clusters"] = nd_strip_hit;
+   }
+
   kw["globals"] = ndT;
   kw ["n_node"] = nb_nodes;
   kw ["n_edge"] = nb_edges;

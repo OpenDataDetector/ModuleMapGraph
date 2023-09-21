@@ -62,6 +62,12 @@ void graph<T>::save (const std::string& event_id, const std::string& output_dir,
     dp.property ("new_hit_out_position_y", boost::get (&edge<T>::_new_hit_out_y, G));
     dp.property ("new_hit_out_position_z", boost::get (&edge<T>::_new_hit_out_z, G));
     dp.property ("pass_strip_range", boost::get (&edge<T>::_pass_strip_range, G));
+    dp.property ("new_dEta", boost::get (&edge<T>::_new_dEta, G));
+    dp.property ("new_dPhi", boost::get (&edge<T>::_new_dPhi, G));
+    dp.property ("new_dr", boost::get (&edge<T>::_new_dr, G));
+    dp.property ("new_dz", boost::get (&edge<T>::_new_dz, G));
+    dp.property ("new_phi_slope", boost::get (&edge<T>::_new_PhiSlope, G));
+    dp.property ("new_r_phi_slope", boost::get (&edge<T>::_new_rPhiSlope, G));
   }
 
   //node
@@ -157,6 +163,7 @@ void graph<T>::save_npz (const std::string& event_id, const std::string& output_
   kw["senders"] = nd_senders;
  
   boost::tuple <T, T, T, T, T, T, T> *strip_hit_feat = new boost::tuple <T, T, T, T, T, T, T> [nb_edges];
+  boost::tuple <T, T, T, T, T, T> *new_edge_feat = new boost::tuple <T, T, T, T, T, T> [nb_edges];
 
   if (strip_hit_pair) {
     // ------------------
@@ -164,11 +171,15 @@ void graph<T>::save_npz (const std::string& event_id, const std::string& output_
     //-------------------
     ind = 0;
 
-    for (boost::tie(ei, ei_end) = boost::edges(G); ei != ei_end; ++ei, ind++)
+    for (boost::tie(ei, ei_end) = boost::edges(G); ei != ei_end; ++ei, ind++) {
       strip_hit_feat[ind] = boost::tuple <T, T, T, T, T, T, T> (G[*ei].new_hit_in_x(), G[*ei].new_hit_in_y(), G[*ei].new_hit_in_z(), G[*ei].new_hit_out_x(), G[*ei].new_hit_out_y(), G[*ei].new_hit_out_z(), (T) G[*ei].pass_strip_range());
+      new_edge_feat[ind] = boost::tuple <T, T, T, T, T, T> (G[*ei].new_dEta(), G[*ei].new_dPhi(), G[*ei].new_dr(), G[*ei].new_dz(), G[*ei].new_phi_slope(), G[*ei].new_r_phi_slope());
+    }
 
-    boost::python::numpy::ndarray nd_strip_hit = boost::python::numpy::from_data (strip_hit_feat, dtype, boost::python::make_tuple (nb_edges, 7), boost::python::make_tuple (7*sizeof(T), sizeof(T)), boost::python::object());
-    kw["clusters"] = nd_strip_hit;
+    boost::python::numpy::ndarray nd_strip_hits = boost::python::numpy::from_data (strip_hit_feat, dtype, boost::python::make_tuple (nb_edges, 7), boost::python::make_tuple (7*sizeof(T), sizeof(T)), boost::python::object());
+    boost::python::numpy::ndarray nd_new_edges = boost::python::numpy::from_data (new_edge_feat, dtype, boost::python::make_tuple (nb_edges, 6), boost::python::make_tuple (6*sizeof(T), sizeof(T)), boost::python::object());
+    kw["clusters"] = nd_strip_hits;
+    kw["new_edges"] = nd_new_edges;
    }
 
   kw["globals"] = ndT;
@@ -185,6 +196,7 @@ void graph<T>::save_npz (const std::string& event_id, const std::string& output_
   delete[] node_cluster2_feat;
   delete [] edge_feat;
   delete [] strip_hit_feat;
+  delete [] new_edge_feat;
   delete [] senders;
   delete[] receivers;
 }

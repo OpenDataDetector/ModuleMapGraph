@@ -37,6 +37,12 @@ edge<T>& edge<T>::operator = (const edge<T>& e)
   _new_hit_out_y = e._new_hit_out_y;
   _new_hit_out_z = e._new_hit_out_z;
   _pass_strip_range = e._pass_strip_range;
+  _new_dEta = e._new_dEta;
+  _new_dPhi = e._new_dPhi;
+  _new_dr = e._new_dr;
+  _new_dz = e._new_dz;
+  _new_PhiSlope = e._new_PhiSlope;
+  _new_rPhiSlope = e._new_rPhiSlope;
 
   return (*this);
 }
@@ -78,4 +84,17 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
   _new_hit_out_y = strip_pair.NewSpointOutY();
   _new_hit_out_z = strip_pair.NewSpointOutZ();
   _pass_strip_range = strip_pair.PassStripRange();
+
+  TVector3 new_in (_new_hit_in_x, _new_hit_in_y, _new_hit_in_z);
+  TVector3 new_out (_new_hit_out_x, _new_hit_out_y, _new_hit_out_z);
+  _new_dEta = new_out.Eta() - new_in.Eta();
+  _new_dPhi = new_out.DeltaPhi (new_in) / TMath::Pi();
+  _new_dr = (new_out.Perp() - new_in.Perp()) * 0.001;
+  _new_dz = (new_out.z() - new_in.z()) * 0.001;
+  _new_PhiSlope = (_new_dr != 0.) ? _new_dPhi / _new_dr:0.;
+  if (_new_PhiSlope<-1000.) _new_PhiSlope = -1000.;
+  else if (_new_PhiSlope>1000.) _new_PhiSlope = 1000.;
+  _new_rPhiSlope = _new_PhiSlope*(new_in.Perp()+new_out.Perp())/2.;
+  if (_new_rPhiSlope<-1000.) _new_rPhiSlope = -1000.;
+  else if (_new_rPhiSlope>1000.) _new_rPhiSlope = 1000.;
 }

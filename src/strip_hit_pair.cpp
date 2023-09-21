@@ -44,6 +44,7 @@ strip_hit_pair<T>::strip_hit_pair (const TTree_hits<T>& TThits, const int& ht1, 
   std::tie (alphaIn0, alphaOut0) = get_edge_alphas (hit_in, hit_out);
 
   std::vector<T> hIn0, hOut0;
+//  if (in_strip_barrel) hIn0 = hit_global_position (hit_in, hit_out, tiltIn, alphaIn0, theta0);
 //  if (in_strip_barrel) hIn0 = hit_global_position(hitIn.module, hitIn.cluster1, hitIn.cluster2, tiltIn, alphaIn0, theta0);
 //  else hIn0 = hitIn.spoint;
 
@@ -142,7 +143,6 @@ std::tuple<T, T> strip_hit_pair<T>::get_edge_alphas (const int& hitIn, const int
   return {TMath::ASin (ratio * Perp_hitIn), TMath::ASin (ratio * Perp_hitOut)};
 }
 
-//
 /*
 template <class T>
 std::vector<T> strip_hit_pair<T>::hit_local_position (T alpha, T theta)
@@ -175,11 +175,13 @@ std::vector<T> strip_hit_pair<T>::hit_local_position (T alpha, T theta)
 
 /*
 template <class T>
-std::vector<T> strip_hit_pair::hit_global_position (const std::vector<T>& mod, const int& it1, const int& it2, T tilt, T alpha, T theta)
+std::vector<T> strip_hit_pair<T>::hit_global_position (const std::vector<T>& mod, const int& it1, const int& it2, const T& tilt, const T& alpha, const T& theta)
 //--------------------------------------------------------------------------------------------------------------------------------------
 {
   // input alpha = alpha_GLOBAL, w.r.t. the r^hat direction
-  TThits -> get (it);
+  //_TThits -> get (it);
+
+  phi = Phi (mod);
 
   TVector3 modRZ = mod;
   modRZ.RotateZ (-1.*mod.Phi());
@@ -196,6 +198,15 @@ std::vector<T> strip_hit_pair::hit_global_position (const std::vector<T>& mod, c
   cl2 -= modRZ;
   cl1.RotateZ(-1.*tilt);
   cl2.RotateZ(-1.*tilt);
+
+void TVector3::RotateZ(Double_t angle) {
+   Double_t s = TMath::Sin(angle);
+   Double_t c = TMath::Cos(angle);
+   Double_t xx = fX;
+   fX = c*xx - s*fY;
+   fY = s*xx + c*fY;
+}
+
   // at this point cl1 and cl2 have been transformed to the module local coord. system
   
   // 1st iteration, using alpha_m_cl1

@@ -27,38 +27,32 @@ class strip_hit_pair
     int hit_in;
     int hit_out;
     T _Perp;
+//    T _theta, _alpha_in, _alpha_out;
+    std::vector<T> _new_spoint_in;
 
+    T Eta (const int&);
     T Phi (const int&);
+    T Phi (const std::vector<T>&);
+    T delta_phi (const T&, const T&);
+    T delta_phi (const std::vector<T>&, const std::vector<T>&);
+    std::vector<T> rotate_z_axis (const std::vector<T>&, const T&);
+    std::vector<T> rotate_z_axis (const T&, const T&, const T&);
     T cot (const T&);
     T barrel_strip_module_tilt (const char&);
     T get_edge_theta (const std::vector<T>&);
     std::tuple<T, T> get_edge_alphas (const int&, const int&); //TVector3 hitIn, TVector3 hitOut);
-    std::vector<T> hit_local_position (TVector3 cl1, TVector3 cl2, double alpha, double theta);
+    std::vector<T> hit_local_position (const std::vector<T>&, const std::vector<T>&, const T&, const T&);
     std::vector<T> hit_global_position (const std::vector<T>&, const int&, const int&, const T&, const T&, const T&);
 //  double StripZRangeCut(char hardware, char barrel_endcap, char layer_disk);
 //  bool PassStripZRange(Hit& hitIn, Hit& hitOut, TVector3& newSPIn, TVector3& newSPOut);
 
   public:
-    strip_hit_pair (const TTree_hits<T>&, const int&, const int&); // StripHitPair::Hit hitIn, StripHitPair::Hit hitOut);
+    strip_hit_pair (const TTree_hits<T>&, const int&, const int&, const std::vector<T>&, const std::vector<T>&); // StripHitPair::Hit hitIn, StripHitPair::Hit hitOut);
     void reconstruction ();
 
-//  struct Hit {
-//    char hardware, barrel_endcap, layer_disk;
-//    TVector3 spoint, cluster1, cluster2, module;
+//    T theta () {return _theta;}
+//    T alpha_in () {return _alpha_in;}
+//    T alpha_out () {return _alpha_out;}
+    const std::vector<T>& new_hit_in () {return _new_spoint_in;}
 
-//    Hit(char _hardware, char _barrel_endcap, char _layer_disk,
-//	TVector3 _spoint, TVector3 _cluster1, TVector3 _cluster2, TVector3 _module) {
-//      hardware = _hardware;
-//      barrel_endcap = _barrel_endcap;
-//      layer_disk = _layer_disk;
-//      spoint = _spoint;
-//      cluster1 = _cluster1;
-//      cluster2 = _cluster2;
-//      module = _module;
-//    };
-//  };
-
-//  double theta, alphaIn, alphaOut;
-//  TVector3 newSpointIn, newSpointOut;
-//  bool passStripRange;
 };

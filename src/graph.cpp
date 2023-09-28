@@ -62,6 +62,7 @@ void graph<T>::save (const std::string& event_id, const std::string& output_dir,
     dp.property ("new_hit_out_position_y", boost::get (&edge<T>::_new_hit_out_y, G));
     dp.property ("new_hit_out_position_z", boost::get (&edge<T>::_new_hit_out_z, G));
     dp.property ("pass_strip_range", boost::get (&edge<T>::_pass_strip_range, G));
+
     dp.property ("new_dEta", boost::get (&edge<T>::_new_dEta, G));
     dp.property ("new_dPhi", boost::get (&edge<T>::_new_dPhi, G));
     dp.property ("new_dr", boost::get (&edge<T>::_new_dr, G));

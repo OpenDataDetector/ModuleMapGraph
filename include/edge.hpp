@@ -14,7 +14,6 @@
 #include <assert.h>
 #include <iostream>
 #include <iomanip>
-#include <TMath.h>
 #include <TTree_hits>
 #include <hit>
 #include <strip_hit_pair>

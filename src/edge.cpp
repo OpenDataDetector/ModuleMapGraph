@@ -20,7 +20,6 @@ edge<T>::edge (const T& deta, const T& dphi, const T& dr, const T& dz)
   _dz = dz;
 }
 
-
 //---------------------------------------------
 template <class T>
 edge<T>& edge<T>::operator = (const edge<T>& e)
@@ -63,10 +62,10 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
   char hdw_in = (TThits.hardware(in)=="PIXEL") ? 0: 1;
   char hdw_out = (TThits.hardware(out)=="PIXEL") ? 0: 1;
 
-//  strip_hit_pair<T> strip_pair_test (TThits, it1, it2);
+//  strip_hit_pair<T> strip_pair (TThits, in, out, in_module, out_module);
 //  exit(0);
 
-  StripHitPair strip_pair (hdw_in, TThits.barrel_endcap(in), TThits.layer_disk(in),
+  StripHitPair strip_pair_old (hdw_in, TThits.barrel_endcap(in), TThits.layer_disk(in),
          TThits.x(in), TThits.y(in), TThits.z(in),
 			   TThits.x_cluster1(in), TThits.y_cluster1(in), TThits.z_cluster1(in),
 			   TThits.x_cluster2(in), TThits.y_cluster2(in), TThits.z_cluster2(in),
@@ -77,13 +76,19 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
 			   TThits.x_cluster2(out), TThits.y_cluster2(out), TThits.z_cluster2(out),
 			   out_module.at(0), out_module.at(1), out_module.at(2));
 
-  _new_hit_in_x = strip_pair.NewSpointInX();
-  _new_hit_in_y = strip_pair.NewSpointInY();
-  _new_hit_in_z = strip_pair.NewSpointInZ();
-  _new_hit_out_x = strip_pair.NewSpointOutX();
-  _new_hit_out_y = strip_pair.NewSpointOutY();
-  _new_hit_out_z = strip_pair.NewSpointOutZ();
-  _pass_strip_range = strip_pair.PassStripRange();
+//  std::vector<T> new_hit_in = strip_pair.new_hit_in ();
+//  _new_hit_in_x = new_hit_in.at(0);
+//  assert (new_hit_in.at(0) == strip_pair_old.NewSpointInX());
+
+  _new_hit_in_x = strip_pair_old.NewSpointInX();
+  _new_hit_in_y = strip_pair_old.NewSpointInY();
+  _new_hit_in_z = strip_pair_old.NewSpointInZ();
+  _new_hit_out_x = strip_pair_old.NewSpointOutX();
+  _new_hit_out_y = strip_pair_old.NewSpointOutY();
+  _new_hit_out_z = strip_pair_old.NewSpointOutZ();
+  _pass_strip_range = strip_pair_old.PassStripRange();
+  assert (_pass_strip_range == 0  ||  _pass_strip_range == 1);
+  assert (strip_pair_old.PassStripRange() == 0  || strip_pair_old.PassStripRange() == 1);
 
   TVector3 new_in (_new_hit_in_x, _new_hit_in_y, _new_hit_in_z);
   TVector3 new_out (_new_hit_out_x, _new_hit_out_y, _new_hit_out_z);

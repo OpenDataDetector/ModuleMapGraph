@@ -103,9 +103,12 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
   double d_new_dEta = new_out.Eta() - new_in.Eta();
   double d_new_dPhi = new_out.DeltaPhi (new_in) / TMath::Pi();
   double d_new_dr = (new_out.Perp() - new_in.Perp()) * 0.001;
+  double d_new_dz = (new_out.z() - new_in.z()) * 0.001;
 
-  _new_dEta = _strip_hit_pair.d_eta (); // (new_hit_out) - _strip_hit_pair.eta (new_hit_in);
-  _new_dPhi = _strip_hit_pair.d_phi () / TMath::Pi(); //new_hit_out, new_hit_in) / TMath::Pi();
+  _new_dEta = _strip_hit_pair.d_eta ();
+  _new_dPhi = _strip_hit_pair.d_phi () / TMath::Pi();
+  _new_dr = _strip_hit_pair.d_Perp() * 0.001;
+  _new_dz = (new_hit_out.at(2) - new_hit_in.at(2)) * 0.001;
 
 if (abs (_new_dEta - d_new_dEta) > 9E-7) {
 //  if (sqrt (pow (d_new_dEta - _new_dEta,2) / pow (_new_dEta, 2)) > 1E-7) {
@@ -124,11 +127,27 @@ if (abs (_new_dEta - d_new_dEta) > 9E-7) {
     std::cout << abs (d_new_dPhi - _new_dPhi) << std::endl;
     exit(0);
   }
-  _new_dz = (new_out.z() - new_in.z()) * 0.001;
+  if (abs (_new_dr - d_new_dr) > 9E-7) {
+    std::cout << d_new_dr << std::endl;
+    std::cout << _new_dr << std::endl;
+    std::cout << abs (d_new_dr - _new_dr) << std::endl;
+    exit(0);
+  }
+  assert (abs (_new_dr - d_new_dr) < 9E-7);
+
   _new_PhiSlope = (_new_dr != 0.) ? _new_dPhi / _new_dr:0.;
   if (_new_PhiSlope<-1000.) _new_PhiSlope = -1000.;
   else if (_new_PhiSlope>1000.) _new_PhiSlope = 1000.;
-  _new_rPhiSlope = _new_PhiSlope*(new_in.Perp()+new_out.Perp())/2.;
+
+  double d_new_rPhiSlope = _new_PhiSlope*(new_in.Perp()+new_out.Perp())/2.;
+  _new_rPhiSlope = _new_PhiSlope * _strip_hit_pair.sum_Perp() * .5;
+  if (abs (_new_rPhiSlope - d_new_rPhiSlope) > 9E-7 *abs(_new_rPhiSlope)) {
+    std::cout << std::setprecision (8) << d_new_rPhiSlope << std::endl;
+    std::cout << std::setprecision (8) << _new_rPhiSlope << std::endl;
+    std::cout << abs (_new_rPhiSlope - d_new_rPhiSlope) << std::endl;
+    std::cout << std::setprecision (8) << 9E-7 * _new_rPhiSlope << std::endl;
+    exit(0);
+  }
   if (_new_rPhiSlope<-1000.) _new_rPhiSlope = -1000.;
   else if (_new_rPhiSlope>1000.) _new_rPhiSlope = 1000.;
 }

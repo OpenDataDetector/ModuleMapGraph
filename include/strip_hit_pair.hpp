@@ -27,9 +27,8 @@ class strip_hit_pair
   private:
 //    const TTree_hits<T>* hits;
     const TTree_hits<T>* _TThits;
-    int hit_in;
-    int hit_out;
-    T _Perp;
+    int hit_in, hit_out;
+    T _Perp, _Perp_in, _Perp_out;
     T _eta_in, _eta_out;
 //    T _theta, _alpha_in, _alpha_out;
     std::vector<T> _new_spoint_in;
@@ -59,6 +58,8 @@ class strip_hit_pair
     T eta (const TVector3&);
     T d_eta ();
     T d_phi ();
+    inline T d_Perp () {return _Perp_out - _Perp_in;}
+    inline T sum_Perp () {return _Perp_in + _Perp_out;}
 //    T theta () {return _theta;}
 //    T alpha_in () {return _alpha_in;}
 //    T alpha_out () {return _alpha_out;}

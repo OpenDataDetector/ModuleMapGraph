@@ -35,6 +35,7 @@ template <class T> class edge
     T _dPhi;
     T _dr;
     T _dz;
+    // do not store those data here - access via _strip_hit_pair methods ?
     T _new_hit_in_x, _new_hit_in_y, _new_hit_in_z;
     T _new_hit_out_x, _new_hit_out_y, _new_hit_out_z;
     bool _pass_strip_range;

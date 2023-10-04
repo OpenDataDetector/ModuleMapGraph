@@ -71,6 +71,8 @@ strip_hit_pair<T>::strip_hit_pair (const TTree_hits<T>& TThits, const int& ht1, 
 //    newSpointOut = hitOut.spoint;
 //    passStripRange = true;
   }
+  _Perp_in = sqrt (pow(_new_spoint_in.at(0),2) + pow(_new_spoint_in.at(1),2));
+  _Perp_out = sqrt (pow(_new_spoint_out.at(0),2) + pow(_new_spoint_out.at(1),2));
 }
 
 //--------------------------------------

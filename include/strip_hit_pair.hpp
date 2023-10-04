@@ -10,11 +10,14 @@
 #error Must use C++ for the type strip hits pair
 #endif
 
+#include <parameters>
 #include <iostream>
 #include <TTree_hits>
 #include <tuple>
 #include <TVector3.h>
 #include <TROOT.h>
+
+#include <iomanip>
 
 //==================
 template <class T>
@@ -27,8 +30,10 @@ class strip_hit_pair
     int hit_in;
     int hit_out;
     T _Perp;
+    T _eta_in, _eta_out;
 //    T _theta, _alpha_in, _alpha_out;
     std::vector<T> _new_spoint_in;
+    std::vector<T> _new_spoint_out;
 
     T Eta (const int&);
     T Phi (const int&);
@@ -47,12 +52,16 @@ class strip_hit_pair
 //  bool PassStripZRange(Hit& hitIn, Hit& hitOut, TVector3& newSPIn, TVector3& newSPOut);
 
   public:
+    strip_hit_pair ();
     strip_hit_pair (const TTree_hits<T>&, const int&, const int&, const std::vector<T>&, const std::vector<T>&); // StripHitPair::Hit hitIn, StripHitPair::Hit hitOut);
     void reconstruction ();
 
+    T eta (const std::vector<T>&);
+    T eta (const TVector3&);
 //    T theta () {return _theta;}
 //    T alpha_in () {return _alpha_in;}
 //    T alpha_out () {return _alpha_out;}
     const std::vector<T>& new_hit_in () {return _new_spoint_in;}
+    const std::vector<T>& new_hit_out () {return _new_spoint_out;}
 
 };

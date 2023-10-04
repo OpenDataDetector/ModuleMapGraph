@@ -62,8 +62,7 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
   char hdw_in = (TThits.hardware(in)=="PIXEL") ? 0: 1;
   char hdw_out = (TThits.hardware(out)=="PIXEL") ? 0: 1;
 
-//  strip_hit_pair<T> strip_pair (TThits, in, out, in_module, out_module);
-//  exit(0);
+  _strip_hit_pair = strip_hit_pair (TThits, in, out, in_module, out_module);
 
   StripHitPair strip_pair_old (hdw_in, TThits.barrel_endcap(in), TThits.layer_disk(in),
          TThits.x(in), TThits.y(in), TThits.z(in),
@@ -76,10 +75,16 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
 			   TThits.x_cluster2(out), TThits.y_cluster2(out), TThits.z_cluster2(out),
 			   out_module.at(0), out_module.at(1), out_module.at(2));
 
-//  std::vector<T> new_hit_in = strip_pair.new_hit_in ();
-//  _new_hit_in_x = new_hit_in.at(0);
-//  assert (new_hit_in.at(0) == strip_pair_old.NewSpointInX());
+  std::vector<T> new_hit_in = _strip_hit_pair.new_hit_in ();
+  _new_hit_in_x = new_hit_in.at(0);
+  _new_hit_in_y = new_hit_in.at(1);
+  _new_hit_in_z = new_hit_in.at(2);
+  std::vector<T> new_hit_out = _strip_hit_pair.new_hit_out ();
+  _new_hit_out_x = new_hit_out.at(0);
+  _new_hit_out_y = new_hit_out.at(1);
+  _new_hit_out_z = new_hit_out.at(2);
 
+/*
   _new_hit_in_x = strip_pair_old.NewSpointInX();
   _new_hit_in_y = strip_pair_old.NewSpointInY();
   _new_hit_in_z = strip_pair_old.NewSpointInZ();
@@ -87,13 +92,32 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
   _new_hit_out_y = strip_pair_old.NewSpointOutY();
   _new_hit_out_z = strip_pair_old.NewSpointOutZ();
   _pass_strip_range = strip_pair_old.PassStripRange();
+*/
+
   assert (_pass_strip_range == 0  ||  _pass_strip_range == 1);
   assert (strip_pair_old.PassStripRange() == 0  || strip_pair_old.PassStripRange() == 1);
 
   TVector3 new_in (_new_hit_in_x, _new_hit_in_y, _new_hit_in_z);
   TVector3 new_out (_new_hit_out_x, _new_hit_out_y, _new_hit_out_z);
-  _new_dEta = new_out.Eta() - new_in.Eta();
-  _new_dPhi = new_out.DeltaPhi (new_in) / TMath::Pi();
+//  _new_dEta = _strip_hit_pair.eta (new_hit_out) - _strip_hit_pair.eta (new_hit_in);
+  double d_new_dEta = new_out.Eta() - new_in.Eta();
+  double d_new_dPhi = new_out.DeltaPhi (new_in) / TMath::Pi();
+
+  _new_dEta = _strip_hit_pair.eta (new_hit_out) - _strip_hit_pair.eta (new_hit_in);
+  _new_dPhi = 0; // _strip_hit_pair (_new_hit_out, new_hit_in) / TMath::Pi();
+
+if (abs (_new_dEta - d_new_dEta) > 9E-7) {
+//  if (sqrt (pow (d_new_dEta - _new_dEta,2) / pow (_new_dEta, 2)) > 1E-7) {
+    std::cout << (double) (new_hit_in.at(0) - new_in.x()) << std::endl;
+    std::cout << (double) (new_hit_in.at(1) - new_in.y()) << std::endl;
+    std::cout << (double) (new_hit_in.at(2) - new_in.z()) << std::endl;
+    std::cout << d_new_dEta << std::endl;
+    std::cout << _new_dEta << std::endl;
+    std::cout << abs (d_new_dEta - _new_dEta) << std::endl;
+    std::cout << "Deta = " << (_strip_hit_pair.eta (new_out) - _strip_hit_pair.eta (new_in) - d_new_dEta) << std::endl;
+    exit(0);
+  }
+
   _new_dr = (new_out.Perp() - new_in.Perp()) * 0.001;
   _new_dz = (new_out.z() - new_in.z()) * 0.001;
   _new_PhiSlope = (_new_dr != 0.) ? _new_dPhi / _new_dr:0.;

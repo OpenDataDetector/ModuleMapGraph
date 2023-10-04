@@ -1,6 +1,14 @@
 #include <strip_hit_pair.hpp>
 
 
+//----------------------------------
+template <class T>
+strip_hit_pair<T>::strip_hit_pair ()
+//----------------------------------
+{
+  hit_in = hit_out = 0;
+}
+
 //-----------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
 strip_hit_pair<T>::strip_hit_pair (const TTree_hits<T>& TThits, const int& ht1, const int& ht2, const std:: vector<T>& in_module, const std::vector<T>& out_module)
@@ -52,16 +60,17 @@ strip_hit_pair<T>::strip_hit_pair (const TTree_hits<T>& TThits, const int& ht1, 
 //    _theta = -9999;
 //    _alpha_in = -9999;
 //    _alpha_out = -9999;
-//    _new_spoint_in.assign (_TThits -> x(ht1), _TThits -> y(ht1), _TThits -> z(ht1));
     _new_spoint_in.push_back (_TThits -> x(ht1));
     _new_spoint_in.push_back (_TThits -> y(ht1));
     _new_spoint_in.push_back (_TThits -> z(ht1));
+    _new_spoint_out.push_back (_TThits -> x(ht2));
+    _new_spoint_out.push_back (_TThits -> y(ht2));
+    _new_spoint_out.push_back (_TThits -> z(ht2));
      //, _TThits -> y(ht1), _TThits -> z(ht1);
 //    newSpointIn  = hitIn .spoint;
 //    newSpointOut = hitOut.spoint;
 //    passStripRange = true;
   }
-
 }
 
 //--------------------------------------
@@ -76,6 +85,53 @@ T strip_hit_pair<T>::Eta (const int& ht)
    if (! _TThits -> _TThits -> z(ht)) return 0;
    //Warning("PseudoRapidity","transvers momentum = 0! return +/- 10e10");
    if (_TThits -> z(ht) > 0) return 10e10;
+   else return -10e10;
+}
+
+//-------------------------------------------------
+template <class T>
+T strip_hit_pair<T>::eta (const std::vector<T>& ht)
+//-------------------------------------------------
+{
+  data_type2 norm = sqrt (pow (ht.at(0), 2) + pow (ht.at(1), 2) + pow (ht.at(2), 2));
+  data_type2 cos_theta = !norm ? 1 : (data_type2) ht.at(2) / norm;
+
+  if (pow (cos_theta, 2) < 1) return -0.5 * log ((1 - cos_theta) / (1 + cos_theta));
+  if (!ht.at(2)) return 0;
+  //Warning("PseudoRapidity","transverse momentum = 0! return +/- 10e10");
+  if (ht.at(2) > 0) return 10e10;
+  else return -10e10;
+}
+
+//-------------------------------------------
+template <class T>
+T strip_hit_pair<T>::eta (const TVector3& ht)
+//-------------------------------------------
+{
+//  std::cout << "----------------------------------------" << std::endl;
+//  std::cout << std::setprecision(8) << ht.x() << std::endl;
+//  std::cout << std::setprecision(8) << ht.y() << std::endl;
+//  std::cout << std::setprecision(8) << ht.z() << std::endl;
+//  std::cout << "x = " << std::setprecision (8) << ht.x() << std::endl;
+//  std::cout << "y = " << std::setprecision (8) << ht.y() << std::endl;
+//  std::cout << "z = " << std::setprecision (8) << ht.z() << std::endl;
+//  TVector3 v (ht.x(), ht.y(), ht.z());
+//  T norm2 = pow(ht.x(),2) + pow(ht.y(),2) + pow(ht.z(),2);
+  data_type2 norm = sqrt (pow ((data_type2) ht.x(), 2) + pow ((data_type2)  ht.y(), 2) + pow ((data_type2) ht.z(), 2));
+  //data_type2 norm = sqrt ((data_type2) ht.x() * (data_type2) ht.x() + (data_type2)  ht.y() * (data_type2) ht.y() + (data_type2) ht.z() * (data_type2) ht.z());
+//  std::cout << "norm2 = " << std::setprecision (10) << norm2 << std::endl;
+//  std::cout << "Mag2  = " << std::setprecision (10) << v.Mag2() << std::endl;
+//  std::cout << "Test norm2 : " << sqrt (pow(norm2 - v.Mag2(), 2) / pow(norm2,2)) << std::endl;
+//  std::cout << "norm = " << std::setprecision (10) << norm << std::endl;
+//  std::cout << "Mag  = " << std::setprecision (10) << v.Mag() << std::endl;
+//  std::cout << "delta = " << sqrt (pow (norm - v.Mag(),2) / pow (norm, 2)) << std::endl;
+//  T norm2 = (ht.x() * ht.x() + ht.y() * ht.y() + ht.z() * ht.z());
+  data_type2 cos_theta = !norm ? 1 : (data_type2) ht.z() / norm;
+
+   if (pow (cos_theta, 2) < 1) return -0.5 * TMath::Log ((1 - cos_theta) / (1 + cos_theta));
+   if (!ht.z()) return 0;
+   //Warning("PseudoRapidity","transverse momentum = 0! return +/- 10e10");
+   if (ht.z() > 0) return 10e10;
    else return -10e10;
 }
 

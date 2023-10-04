@@ -102,9 +102,10 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
 //  _new_dEta = _strip_hit_pair.eta (new_hit_out) - _strip_hit_pair.eta (new_hit_in);
   double d_new_dEta = new_out.Eta() - new_in.Eta();
   double d_new_dPhi = new_out.DeltaPhi (new_in) / TMath::Pi();
+  double d_new_dr = (new_out.Perp() - new_in.Perp()) * 0.001;
 
-  _new_dEta = _strip_hit_pair.eta (new_hit_out) - _strip_hit_pair.eta (new_hit_in);
-  _new_dPhi = 0; // _strip_hit_pair (_new_hit_out, new_hit_in) / TMath::Pi();
+  _new_dEta = _strip_hit_pair.d_eta (); // (new_hit_out) - _strip_hit_pair.eta (new_hit_in);
+  _new_dPhi = _strip_hit_pair.d_phi () / TMath::Pi(); //new_hit_out, new_hit_in) / TMath::Pi();
 
 if (abs (_new_dEta - d_new_dEta) > 9E-7) {
 //  if (sqrt (pow (d_new_dEta - _new_dEta,2) / pow (_new_dEta, 2)) > 1E-7) {
@@ -117,8 +118,12 @@ if (abs (_new_dEta - d_new_dEta) > 9E-7) {
     std::cout << "Deta = " << (_strip_hit_pair.eta (new_out) - _strip_hit_pair.eta (new_in) - d_new_dEta) << std::endl;
     exit(0);
   }
-
-  _new_dr = (new_out.Perp() - new_in.Perp()) * 0.001;
+  if (abs (_new_dPhi - d_new_dPhi) > 9E-7) {
+    std::cout << d_new_dPhi << std::endl;
+    std::cout << _new_dPhi << std::endl;
+    std::cout << abs (d_new_dPhi - _new_dPhi) << std::endl;
+    exit(0);
+  }
   _new_dz = (new_out.z() - new_in.z()) * 0.001;
   _new_PhiSlope = (_new_dr != 0.) ? _new_dPhi / _new_dr:0.;
   if (_new_PhiSlope<-1000.) _new_PhiSlope = -1000.;

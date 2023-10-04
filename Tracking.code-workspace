@@ -92,7 +92,8 @@
 			"memory_resource": "cpp",
 			"random": "cpp",
 			"utility": "cpp",
-			"stop_token": "cpp"
+			"stop_token": "cpp",
+			"codecvt": "cpp"
 		},
 		"workbench.editor.closeOnFileDelete": false,
 		"debug.saveBeforeStart": "none",

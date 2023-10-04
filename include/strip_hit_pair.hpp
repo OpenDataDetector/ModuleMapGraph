@@ -39,7 +39,6 @@ class strip_hit_pair
     T Phi (const int&);
     T Phi (const std::vector<T>&);
     T delta_phi (const T&, const T&);
-    T delta_phi (const std::vector<T>&, const std::vector<T>&);
     std::vector<T> rotate_z_axis (const std::vector<T>&, const T&);
     std::vector<T> rotate_z_axis (const T&, const T&, const T&);
     T cot (const T&);
@@ -58,6 +57,8 @@ class strip_hit_pair
 
     T eta (const std::vector<T>&);
     T eta (const TVector3&);
+    T d_eta ();
+    T d_phi ();
 //    T theta () {return _theta;}
 //    T alpha_in () {return _alpha_in;}
 //    T alpha_out () {return _alpha_out;}

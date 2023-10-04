@@ -88,19 +88,29 @@ T strip_hit_pair<T>::Eta (const int& ht)
    else return -10e10;
 }
 
-//-------------------------------------------------
+//---------------------------
 template <class T>
-T strip_hit_pair<T>::eta (const std::vector<T>& ht)
-//-------------------------------------------------
+T strip_hit_pair<T>::d_eta ()
+//---------------------------
 {
-  data_type2 norm = sqrt (pow (ht.at(0), 2) + pow (ht.at(1), 2) + pow (ht.at(2), 2));
-  data_type2 cos_theta = !norm ? 1 : (data_type2) ht.at(2) / norm;
+  T deta;
+  data_type2 norm = sqrt (pow (_new_spoint_out.at(0), 2) + pow (_new_spoint_out.at(1), 2) + pow (_new_spoint_out.at(2), 2));
+  data_type2 cos_theta = !norm ? 1 : (data_type2) _new_spoint_out.at(2) / norm;
 
-  if (pow (cos_theta, 2) < 1) return -0.5 * log ((1 - cos_theta) / (1 + cos_theta));
-  if (!ht.at(2)) return 0;
+  if (pow (cos_theta, 2) < 1) deta = -0.5 * log ((1 - cos_theta) / (1 + cos_theta));
+  else if (!_new_spoint_out.at(2)) deta = 0;
   //Warning("PseudoRapidity","transverse momentum = 0! return +/- 10e10");
-  if (ht.at(2) > 0) return 10e10;
-  else return -10e10;
+       else if (_new_spoint_out.at(2) > 0) deta = 10e10;
+            else deta= -10e10;
+
+  norm = sqrt (pow (_new_spoint_in.at(0), 2) + pow (_new_spoint_in.at(1), 2) + pow (_new_spoint_in.at(2), 2));
+  cos_theta = !norm ? 1 : (data_type2) _new_spoint_in.at(2) / norm;
+
+  if (pow (cos_theta, 2) < 1) deta -= -0.5 * log ((1 - cos_theta) / (1 + cos_theta));
+  else if (_new_spoint_in.at(2) > 0) deta -= 10e10;
+  else if (_new_spoint_in.at(2) < 0) deta-= -10e10;
+
+  return deta;
 }
 
 //-------------------------------------------
@@ -171,15 +181,15 @@ T strip_hit_pair<T>::delta_phi (const T& hitOut, const T& hitIn)
   return Delta_Phi;
 }
 
-//----------------------------------------------------------------------------------------
+//---------------------------
 template <class T>
-T strip_hit_pair<T>::delta_phi (const std::vector<T>& hitOut, const std::vector<T>& hitIn)
-//----------------------------------------------------------------------------------------
+T strip_hit_pair<T>::d_phi ()
+//---------------------------
 {
   T kPI = TMath::Pi();
   T kTWOPI = 2 * kPI;
 
-  T Delta_Phi = Phi (hitOut) - Phi(hitIn);
+  T Delta_Phi = Phi (_new_spoint_out) - Phi (_new_spoint_in);
   if(TMath::IsNaN (Delta_Phi))
     gROOT -> Error ("TVector2::Phi_mpi_pi","function called with NaN");
 

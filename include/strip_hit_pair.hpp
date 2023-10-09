@@ -12,6 +12,7 @@
 
 #include <parameters>
 #include <iostream>
+#include <functional>
 #include <TTree_hits>
 #include <tuple>
 #include <TVector3.h>
@@ -27,7 +28,7 @@ class strip_hit_pair
   private:
 //    const TTree_hits<T>* hits;
     const TTree_hits<T>* _TThits;
-    int hit_in, hit_out;
+    int _hit_in, _hit_out;
     T _Perp, _Perp_in, _Perp_out;
     T _eta_in, _eta_out;
 //    T _theta, _alpha_in, _alpha_out;
@@ -38,14 +39,16 @@ class strip_hit_pair
     T Phi (const int&);
     T Phi (const std::vector<T>&);
     T delta_phi (const T&, const T&);
+    T delta_phi (const std::vector<T>&, const std::vector<T>&);
     std::vector<T> rotate_z_axis (const std::vector<T>&, const T&);
-    std::vector<T> rotate_z_axis (const T&, const T&, const T&);
+    std::vector<T> rotate_z_axis (const T&, const T&, const T&, const T&);
     T cot (const T&);
     T barrel_strip_module_tilt (const char&);
     T get_edge_theta (const std::vector<T>&);
-    std::tuple<T, T> get_edge_alphas (const int&, const int&); //TVector3 hitIn, TVector3 hitOut);
+    std::tuple<T, T> get_edge_alphas (); //TVector3 hitIn, TVector3 hitOut);
     std::vector<T> hit_local_position (const std::vector<T>&, const std::vector<T>&, const T&, const T&);
-    std::vector<T> hit_global_position (const std::vector<T>&, const int&, const int&, const T&, const T&, const T&);
+    //std::vector<T>
+    void  hit_global_position (const std::vector<T>&, const int&, const T&, const T&, const T&);
 //  double StripZRangeCut(char hardware, char barrel_endcap, char layer_disk);
 //  bool PassStripZRange(Hit& hitIn, Hit& hitOut, TVector3& newSPIn, TVector3& newSPOut);
 

@@ -381,6 +381,7 @@ std::vector<T> strip_hit_pair<T>::hit_global_position (const std::vector<T>& mod
 {
   // input alpha = alpha_GLOBAL, w.r.t. the r^hat direction
   //_TThits -> get (it);
+  std::cout << "new global position" << std::endl;
 
   T phi = - Phi (module);
  

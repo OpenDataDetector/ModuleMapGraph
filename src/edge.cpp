@@ -64,7 +64,7 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
   assert(hdw_in == 1 || hdw_in == 2);
   assert(hdw_out == 1 || hdw_out == 2);
 
-//  _strip_hit_pair = strip_hit_pair (TThits, in, out, in_module, out_module);
+  _strip_hit_pair = strip_hit_pair (TThits, in, out, in_module, out_module);
 
   StripHitPair strip_pair_old (hdw_in, TThits.barrel_endcap(in), TThits.layer_disk(in),
          TThits.x(in), TThits.y(in), TThits.z(in),
@@ -77,7 +77,7 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
 			   TThits.x_cluster2(out), TThits.y_cluster2(out), TThits.z_cluster2(out),
 			   out_module.at(0), out_module.at(1), out_module.at(2));
 
-  _strip_hit_pair = strip_hit_pair (TThits, in, out, in_module, out_module);
+//  _strip_hit_pair = strip_hit_pair (TThits, in, out, in_module, out_module);
 
   std::vector<T> new_hit_in = _strip_hit_pair.new_hit_in ();
   _new_hit_in_x = new_hit_in.at(0);
@@ -126,12 +126,14 @@ if (abs (_new_dEta - d_new_dEta) > 9E-7) {
     exit(0);
   }
   if (abs (_new_dPhi - d_new_dPhi) > 9E-7) {
+    std::cout << "dPhi error " << std::endl;
     std::cout << d_new_dPhi << std::endl;
     std::cout << _new_dPhi << std::endl;
     std::cout << abs (d_new_dPhi - _new_dPhi) << std::endl;
     exit(0);
   }
   if (abs (_new_dr - d_new_dr) > 9E-7) {
+    std::cout << "dr error" << std::endl;
     std::cout << d_new_dr << std::endl;
     std::cout << _new_dr << std::endl;
     std::cout << abs (d_new_dr - _new_dr) << std::endl;
@@ -145,6 +147,7 @@ if (abs (_new_dEta - d_new_dEta) > 9E-7) {
 
   double d_new_rPhiSlope = _new_PhiSlope*(new_in.Perp()+new_out.Perp())/2.;
   _new_rPhiSlope = _new_PhiSlope * _strip_hit_pair.sum_Perp() * .5;
+/*
   if (abs (_new_rPhiSlope - d_new_rPhiSlope) > 9E-7 *abs(_new_rPhiSlope)) {
     std::cout << std::setprecision (8) << d_new_rPhiSlope << std::endl;
     std::cout << std::setprecision (8) << _new_rPhiSlope << std::endl;
@@ -152,6 +155,8 @@ if (abs (_new_dEta - d_new_dEta) > 9E-7) {
     std::cout << std::setprecision (8) << 9E-7 * _new_rPhiSlope << std::endl;
     exit(0);
   }
-  if (_new_rPhiSlope<-1000.) _new_rPhiSlope = -1000.;
+  */
+
+    if (_new_rPhiSlope<-1000.) _new_rPhiSlope = -1000.;
   else if (_new_rPhiSlope>1000.) _new_rPhiSlope = 1000.;
 }

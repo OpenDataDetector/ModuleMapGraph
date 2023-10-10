@@ -47,8 +47,7 @@ class strip_hit_pair
     T get_edge_theta (const std::vector<T>&);
     std::tuple<T, T> get_edge_alphas (); //TVector3 hitIn, TVector3 hitOut);
     std::vector<T> hit_local_position (const std::vector<T>&, const std::vector<T>&, const T&, const T&);
-    //std::vector<T>
-    void  hit_global_position (const std::vector<T>&, const int&, const T&, const T&, const T&);
+    std::vector<T> hit_global_position (const std::vector<T>&, const int&, const T&, const T&, const T&);
 //  double StripZRangeCut(char hardware, char barrel_endcap, char layer_disk);
 //  bool PassStripZRange(Hit& hitIn, Hit& hitOut, TVector3& newSPIn, TVector3& newSPOut);
 

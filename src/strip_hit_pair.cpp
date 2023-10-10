@@ -41,25 +41,26 @@ strip_hit_pair<T>::strip_hit_pair (const TTree_hits<T>& TThits, const int& ht1, 
     _Perp = sqrt (pow(edge.at(0),2) + pow(edge.at(1),2));
 
     T theta0 = get_edge_theta (edge);
-    std::cout << theta0 << std::endl;
+    std::cout << "theta0 = " << theta0 << std::endl;
 //    exit(0);
 
     T alphaIn0, alphaOut0;
     std::tie (alphaIn0, alphaOut0) = get_edge_alphas ();
-    std::cout << alphaIn0 << std::endl;
-    std::cout << alphaOut0 << std::endl;
+    std::cout << "alpha IN 0 = " << alphaIn0 << std::endl;
+    std::cout << "alpha OUT 0 = "<< alphaOut0 << std::endl;
 //    exit(0);
 
-    std::cout << in_module << std::endl;
+    std::cout << "module in = " << in_module << std::endl;
     std::vector<T> hIn0, hOut0;
-    if (in_strip_barrel) //hIn0 =
-    hit_global_position (in_module, _hit_in, tilt_in, alphaIn0, theta0);
+    if (in_strip_barrel) hIn0 = hit_global_position (in_module, _hit_in, tilt_in, alphaIn0, theta0);
 //  if (in_strip_barrel) hIn0 = hit_global_position(hitIn.module, hitIn.cluster1, hitIn.cluster2, tiltIn, alphaIn0, theta0);
     else hIn0 = _new_spoint_in;
     std::cout << "htIn0" << std::endl;
     std::cout << hIn0 << std::endl;
     if (in_strip_barrel) exit(0);
 
+    if (out_strip_barrel) hOut0 = hit_global_position (out_module, _hit_out, tilt_in, alphaIn0, theta0);\
+    else hOut0 = _new_spoint_out;
 //    if (outStripBarrel) hOut0 = HitPosGlobal(hitOut.module, hitOut.cluster1, hitOut.cluster2,
 //					     tiltOut, alphaOut0, theta0);
 //    else hOut0 = hitOut.spoint;
@@ -79,8 +80,8 @@ strip_hit_pair<T>::strip_hit_pair (const TTree_hits<T>& TThits, const int& ht1, 
 //    newSpointOut = hitOut.spoint;
 //    passStripRange = true;
   }
-//  _Perp_in = sqrt (pow(_new_spoint_in.at(0),2) + pow(_new_spoint_in.at(1),2));
-//  _Perp_out = sqrt (pow(_new_spoint_out.at(0),2) + pow(_new_spoint_out.at(1),2));
+  _Perp_in = sqrt (pow(_new_spoint_in.at(0),2) + pow(_new_spoint_in.at(1),2));
+  _Perp_out = sqrt (pow(_new_spoint_out.at(0),2) + pow(_new_spoint_out.at(1),2));
 //  std::cout << _new_spoint_in << std::endl;
 //  std::cout << _new_spoint_out << std::endl;
 }
@@ -375,8 +376,7 @@ std::vector<T> strip_hit_pair<T>::hit_local_position (const std::vector<T>& cl1,
 
 //------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-//std::vector<T>
-void strip_hit_pair<T>::hit_global_position (const std::vector<T>& module, const int& it, const T& tilt, const T& alpha, const T& theta)
+std::vector<T> strip_hit_pair<T>::hit_global_position (const std::vector<T>& module, const int& it, const T& tilt, const T& alpha, const T& theta)
 //------------------------------------------------------------------------------------------------------------------------------------------------
 {
   // input alpha = alpha_GLOBAL, w.r.t. the r^hat direction
@@ -433,9 +433,8 @@ void strip_hit_pair<T>::hit_global_position (const std::vector<T>& module, const
     std::cout << x << ", ";
   std::cout << std::endl;
   exit(0);
-/*
+
   return hit;
-  */
 }
 
 /*

@@ -389,7 +389,7 @@ std::vector<T> strip_hit_pair<T>::hit_global_position (const std::vector<T>& mod
 //  modRZ.RotateZ (-1.*mod.Phi());
   std::cout << _TThits -> x_cluster1 (it) << "," << _TThits -> y_cluster1 (it) << "," << _TThits -> z_cluster1 (it) << std::endl;
   std::cout << _TThits -> x_cluster2 (it) << "," << _TThits -> y_cluster2 (it) << "," << _TThits -> z_cluster2 (it) << std::endl;
-  exit(0);
+//  exit(0);
   std::vector<T> cl1 = rotate_z_axis (_TThits -> x_cluster1 (it), _TThits -> y_cluster1 (it), _TThits -> z_cluster1 (it), phi);
   std::vector<T> cl2 = rotate_z_axis (_TThits -> x_cluster2 (it), _TThits -> y_cluster2 (it), _TThits -> z_cluster2 (it), phi);
   std::vector<T> xhat = rotate_z_axis ((T) 1, 0, 0, tilt);
@@ -397,17 +397,26 @@ std::vector<T> strip_hit_pair<T>::hit_global_position (const std::vector<T>& mod
   T tilt_cl1 = delta_phi (xhat, cl1);
   T alpha_m_cl1 = alpha - tilt_cl1;
 
+  std::cout << "cluster1 after rotation" << std::endl;
   for (auto x : cl1)
     std::cout << x << ", ";
   std::cout << std::endl;
+  std::cout << "cluster2 after rotation" << std::endl;
+  for (auto x : cl2)
+    std::cout << x << ", ";
+  std::cout << std::endl;
+  std::cout << "modRZ" << std::endl;
   for (auto x : modRZ)
     std::cout << x << ", ";
   std::cout << std::endl;
-  exit(0);
+//  exit(0);
 
   std::transform (cl1.begin(), cl1.end(), modRZ.begin(), cl1.begin(), std::minus<T>());
   std::transform (cl2.begin(), cl2.end(), modRZ.begin(), cl2.begin(), std::minus<T>());
   for (auto x : cl1)
+    std::cout << x << ", ";
+  std::cout << std::endl;
+  for (auto x : cl2)
     std::cout << x << ", ";
   std::cout << std::endl;
   exit(0);

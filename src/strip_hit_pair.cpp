@@ -54,16 +54,22 @@ strip_hit_pair<T>::strip_hit_pair (const TTree_hits<T>& TThits, const int& ht1, 
     std::vector<T> hIn0, hOut0;
     if (in_strip_barrel) hIn0 = hit_global_position (in_module, _hit_in, tilt_in, alphaIn0, theta0);
 //  if (in_strip_barrel) hIn0 = hit_global_position(hitIn.module, hitIn.cluster1, hitIn.cluster2, tiltIn, alphaIn0, theta0);
-    else hIn0 = _new_spoint_in;
+    else hIn0 = std::vector {TThits.x(_hit_in), TThits.y(_hit_in), TThits.z(_hit_in)};
     std::cout << "htIn0" << std::endl;
     std::cout << hIn0 << std::endl;
-    if (in_strip_barrel) exit(0);
 
-    if (out_strip_barrel) hOut0 = hit_global_position (out_module, _hit_out, tilt_in, alphaIn0, theta0);\
-    else hOut0 = _new_spoint_out;
+    if (out_strip_barrel) hOut0 = hit_global_position (out_module, _hit_out, tilt_out, alphaOut0, theta0);\
+    else hOut0 = std::vector {TThits.x(_hit_out), TThits.y(_hit_out), TThits.z(_hit_out)};
+    std::cout << "htOut0" << std::endl;
+    std::cout << hOut0 << std::endl;
 //    if (outStripBarrel) hOut0 = HitPosGlobal(hitOut.module, hitOut.cluster1, hitOut.cluster2,
 //					     tiltOut, alphaOut0, theta0);
 //    else hOut0 = hitOut.spoint;
+
+    // check compatibility of the hit pair direction with the strip cluster pairs
+//    passStripRange = PassStripZRange(hitIn, hitOut, newSpointIn, newSpointOut);
+
+exit(0);
   }
   else {
 //    _theta = -9999;
@@ -356,16 +362,19 @@ std::vector<T> strip_hit_pair<T>::hit_local_position (const std::vector<T>& cl1,
   T m1 = TMath::Tan (-0.0259971);
   T m2 = -m1;
   T y1_0 = cl1.at(1) - m1 * cl1.at(2);
-  T y2_0 = cl2.at(1) - m2 * cl2.at(3);
+  T y2_0 = cl2.at(1) - m2 * cl2.at(2);
+std::cout << y1_0 << ", " << y2_0 << std::endl;
 
   if (!TMath::Cos (alpha)) {
     std::cout << "WARNING: strip_hit_pair::Hit_local_position: alpha_local == 90 degrees. Returning default hit position values." << std::endl;
-    hit.push_back (-9999);
-    hit.push_back (-9999);
+    hit.push_back ((T) -9999);
+    hit.push_back ((T) -9999);
   }
   else {
     T z1 = (interSensor * TMath::Tan(alpha) - m2 * interSensor * cot (theta) / TMath::Cos(alpha) + y1_0 - y2_0) / (2.*m2);
     T y1 = m1*z1 + y1_0;
+    std::cout << "alpha = " << alpha << std::endl;
+std::cout << z1 << ", " << y1 << std::endl;
     hit.push_back (y1);
     hit.push_back (z1);
   }
@@ -381,45 +390,20 @@ std::vector<T> strip_hit_pair<T>::hit_global_position (const std::vector<T>& mod
 {
   // input alpha = alpha_GLOBAL, w.r.t. the r^hat direction
   //_TThits -> get (it);
-  std::cout << "new global position" << std::endl;
-
+std::cout << "global position" << std::endl;
   T phi = - Phi (module);
  
   std::vector<T> modRZ = rotate_z_axis (module, phi);
-//  modRZ.RotateZ (-1.*mod.Phi());
-  std::cout << _TThits -> x_cluster1 (it) << "," << _TThits -> y_cluster1 (it) << "," << _TThits -> z_cluster1 (it) << std::endl;
-  std::cout << _TThits -> x_cluster2 (it) << "," << _TThits -> y_cluster2 (it) << "," << _TThits -> z_cluster2 (it) << std::endl;
-//  exit(0);
   std::vector<T> cl1 = rotate_z_axis (_TThits -> x_cluster1 (it), _TThits -> y_cluster1 (it), _TThits -> z_cluster1 (it), phi);
   std::vector<T> cl2 = rotate_z_axis (_TThits -> x_cluster2 (it), _TThits -> y_cluster2 (it), _TThits -> z_cluster2 (it), phi);
   std::vector<T> xhat = rotate_z_axis ((T) 1, 0, 0, tilt);
 
   T tilt_cl1 = delta_phi (xhat, cl1);
+  std::cout << "alpha / tilt = " << alpha << " / " << tilt_cl1 << std::endl;
   T alpha_m_cl1 = alpha - tilt_cl1;
-
-  std::cout << "cluster1 after rotation" << std::endl;
-  for (auto x : cl1)
-    std::cout << x << ", ";
-  std::cout << std::endl;
-  std::cout << "cluster2 after rotation" << std::endl;
-  for (auto x : cl2)
-    std::cout << x << ", ";
-  std::cout << std::endl;
-  std::cout << "modRZ" << std::endl;
-  for (auto x : modRZ)
-    std::cout << x << ", ";
-  std::cout << std::endl;
-//  exit(0);
 
   std::transform (cl1.begin(), cl1.end(), modRZ.begin(), cl1.begin(), std::minus<T>());
   std::transform (cl2.begin(), cl2.end(), modRZ.begin(), cl2.begin(), std::minus<T>());
-  for (auto x : cl1)
-    std::cout << x << ", ";
-  std::cout << std::endl;
-  for (auto x : cl2)
-    std::cout << x << ", ";
-  std::cout << std::endl;
-  exit(0);
 
   cl1 = rotate_z_axis (cl1, -tilt);
   cl2 = rotate_z_axis (cl2, -tilt);
@@ -427,22 +411,28 @@ std::vector<T> strip_hit_pair<T>::hit_global_position (const std::vector<T>& mod
   // at this point cl1 and cl2 have been transformed to the module local coord. system
 
   // 1st iteration, using alpha_m_cl1
+  std::cout << "coefs" << std::endl;
+  std::cout << alpha_m_cl1 << std::endl;
+  std::cout << theta << std::endl;
   std::vector<T> hit = hit_local_position (cl1, cl2, alpha_m_cl1, theta);
+  std::cout << "hit0 = " << hit << std::endl;
   hit = rotate_z_axis (hit, tilt);
   std::transform (hit.begin(), hit.end(), modRZ.begin(), hit.begin(), std::plus<T>());
 
   // 2nd iteration, using alpha_m_hit1, already enough to get the best possible result
   T tilt_hit1 = delta_phi (xhat, hit);
   T alpha_m_hit1 = alpha - tilt_hit1;
+  std::cout << "alpha = " << alpha_m_hit1 << std::endl;
   std::vector<T> local = hit_local_position (cl1, cl2, alpha_m_hit1, theta);
   std::transform (hit.begin(), hit.end(), local.begin(), hit.begin(), std::minus<T>());
   hit = rotate_z_axis (hit, tilt);
   std::transform (hit.begin(), hit.end(), modRZ.begin(), hit.begin(), std::plus<T>());
-  hit = rotate_z_axis (hit, Phi(-phi));
+  hit = rotate_z_axis (hit, -phi);
+
+std::cout << "hit = ";
   for (auto x : hit)
     std::cout << x << ", ";
   std::cout << std::endl;
-  exit(0);
 
   return hit;
 }

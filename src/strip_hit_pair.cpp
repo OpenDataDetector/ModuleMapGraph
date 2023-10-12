@@ -26,7 +26,7 @@ strip_hit_pair<T>::strip_hit_pair (const TTree_hits<T>& TThits, const int& ht1, 
 
   bool in_strip_barrel = (TThits.hardware(_hit_in) == "STRIP"  &&  TThits.barrel_endcap(_hit_in) == 0);
   bool out_strip_barrel = (TThits.hardware(_hit_out) == "STRIP" && TThits.barrel_endcap(_hit_out) == 0);
-
+  _pass_strip_range = true;
 
   if (in_strip_barrel || out_strip_barrel) {
     T tilt_in  = barrel_strip_module_tilt (TThits.layer_disk(_hit_in));
@@ -38,14 +38,14 @@ strip_hit_pair<T>::strip_hit_pair (const TTree_hits<T>& TThits, const int& ht1, 
     edge.push_back (_TThits->x_cluster1(_hit_out) - _TThits->x_cluster1(_hit_in));
     edge.push_back (_TThits->y_cluster1(_hit_out) - _TThits->y_cluster1(_hit_in));
     edge.push_back (_TThits->z_cluster1(_hit_out) - _TThits->z_cluster1(_hit_in));
-    _Perp = sqrt (pow(edge.at(0),2) + pow(edge.at(1),2));
+    T perp = sqrt (pow(edge.at(0),2) + pow(edge.at(1),2));
 
-    T theta0 = get_edge_theta (edge);
+    T theta0 = get_edge_theta (edge, perp);
     std::cout << "theta0 = " << theta0 << std::endl;
 //    exit(0);
 
     T alphaIn0, alphaOut0;
-    std::tie (alphaIn0, alphaOut0) = get_edge_alphas ();
+    std::tie (alphaIn0, alphaOut0) = get_edge_alphas (perp);
     std::cout << "alpha IN 0 = " << alphaIn0 << std::endl;
     std::cout << "alpha OUT 0 = "<< alphaOut0 << std::endl;
 //    exit(0);
@@ -54,21 +54,49 @@ strip_hit_pair<T>::strip_hit_pair (const TTree_hits<T>& TThits, const int& ht1, 
     std::vector<T> hIn0, hOut0;
     if (in_strip_barrel) hIn0 = hit_global_position (in_module, _hit_in, tilt_in, alphaIn0, theta0);
 //  if (in_strip_barrel) hIn0 = hit_global_position(hitIn.module, hitIn.cluster1, hitIn.cluster2, tiltIn, alphaIn0, theta0);
-    else hIn0 = std::vector {TThits.x(_hit_in), TThits.y(_hit_in), TThits.z(_hit_in)};
+    else hIn0 = std::vector<T> {TThits.x(_hit_in), TThits.y(_hit_in), TThits.z(_hit_in)};
     std::cout << "htIn0" << std::endl;
     std::cout << hIn0 << std::endl;
 
-    if (out_strip_barrel) hOut0 = hit_global_position (out_module, _hit_out, tilt_out, alphaOut0, theta0);\
-    else hOut0 = std::vector {TThits.x(_hit_out), TThits.y(_hit_out), TThits.z(_hit_out)};
+    if (out_strip_barrel) hOut0 = hit_global_position (out_module, _hit_out, tilt_out, alphaOut0, theta0);
+    else hOut0 = std::vector<T> {TThits.x(_hit_out), TThits.y(_hit_out), TThits.z(_hit_out)};
+    std::cout << "htIn0" << std::endl;
+    std::cout << hIn0 << std::endl;
     std::cout << "htOut0" << std::endl;
     std::cout << hOut0 << std::endl;
 //    if (outStripBarrel) hOut0 = HitPosGlobal(hitOut.module, hitOut.cluster1, hitOut.cluster2,
 //					     tiltOut, alphaOut0, theta0);
 //    else hOut0 = hitOut.spoint;
 
-    // check compatibility of the hit pair direction with the strip cluster pairs
-//    passStripRange = PassStripZRange(hitIn, hitOut, newSpointIn, newSpointOut);
+    // 2nd iteration
 
+    edge = hOut0;
+    std::transform (edge.begin(), edge.end(), hIn0.begin(), edge.begin(), std::minus<T>());
+    std::cout << "edge = " << edge <<std::endl;
+    perp = sqrt (pow(edge.at(0),2) + pow(edge.at(1),2));
+    _theta = get_edge_theta (edge, perp);
+    std::cout << "theta = " << _theta << std::endl;
+    std::tie (_alpha_in, _alpha_out) = get_edge_alphas (hIn0, hOut0, perp);
+    std::cout << _theta << " // " << _alpha_in << " // " << _alpha_out << std::endl;
+    exit(0);
+
+/*
+    if (in_strip_barrel) {
+      _new_spoint_in = hit_global_position (in_module, _hit_in, tilt_in, alphaIn, theta);
+      T cut = TThits.layer_disk () <= 1 ? 17.05 : 29.1;
+      T zrel = std::abs (newSPIn.z() - hitIn.cluster1.z());
+      if (zrel > cut) return _pass_strip_range = false;
+    }
+    else _new_spoint_in = std::vector<T> {TThits.x(_hit_in), TThits.y(_hit_in), TThits.z(_hit_in)};
+
+    if (out_strip_barrel) newSpointOut = HitPosGlobal(hitOut.module, hitOut.cluster1, hitOut.cluster2,
+						    tiltOut, alphaOut, theta);
+    else newSpointOut = hitOut.spoint;
+
+
+    // check compatibility of the hit pair direction with the strip cluster pairs
+    _pass_strip_range = pass_strip_z_range (in_strip_barrel, out_strip_barrel);
+*/
 exit(0);
   }
   else {
@@ -81,11 +109,9 @@ exit(0);
     _new_spoint_out.push_back (_TThits -> x(_hit_out));
     _new_spoint_out.push_back (_TThits -> y(_hit_out));
     _new_spoint_out.push_back (_TThits -> z(_hit_out));
-     //, _TThits -> y(ht1), _TThits -> z(ht1);
-//    newSpointIn  = hitIn .spoint;
-//    newSpointOut = hitOut.spoint;
-//    passStripRange = true;
+    _pass_strip_range = true;
   }
+
   _Perp_in = sqrt (pow(_new_spoint_in.at(0),2) + pow(_new_spoint_in.at(1),2));
   _Perp_out = sqrt (pow(_new_spoint_out.at(0),2) + pow(_new_spoint_out.at(1),2));
 //  std::cout << _new_spoint_in << std::endl;
@@ -277,8 +303,8 @@ template <class T>
 T strip_hit_pair<T>::cot (const T& angle)
 //---------------------------------------
 {
-  T sin = TMath::Sin (angle);
-  if (sin) return TMath::Cos (angle) / sin;
+  T sin = std::sin (angle);
+  if (sin) return std::cos (angle) / sin;
   std::cout << "WARNING: StripHitPair::Cot: sin==0. Returning default -9999 value." << std::endl;
   return -9999.;
 }
@@ -291,29 +317,28 @@ T strip_hit_pair<T>::barrel_strip_module_tilt (const char& layer)
   T asin = 0;
 
   switch (layer) {
-    case 0: asin = TMath::ASin (-0.226728); break;
-    case 1: asin = TMath::ASin (-0.20908); break;
-    case 2: asin = TMath::ASin (-0.208772); break;
-    case 3: asin = TMath::ASin (-0.191412); break;
+    case 0: asin = std::asin (-0.226728); break;
+    case 1: asin = std::asin (-0.20908); break;
+    case 2: asin = std::asin (-0.208772); break;
+    case 3: asin = std::asin (-0.191412); break;
   }
 
   assert (asin); // error in layer number
   return asin;
 }
 
-//--------------------------------------------------------------
+//-----------------------------------------------------------------------------
 template <class T>
-T strip_hit_pair<T>::get_edge_theta (const std::vector<T>& edge)
-//--------------------------------------------------------------
+T strip_hit_pair<T>::get_edge_theta (const std::vector<T>& edge, const T& perp)
+//-----------------------------------------------------------------------------
 {
-
-  return edge.at(0) == 0 && edge.at(1) == 0 && edge.at(2) == 0 ? 0 : TMath::ATan2 (_Perp, edge.at(2));
+  return edge.at(0) == 0 && edge.at(1) == 0 && edge.at(2) == 0 ? 0 : std::atan2 (perp, edge.at(2));
 }
 
-//----------------------------------------------------
+//-----------------------------------------------------------------
 template <class T>
-std::tuple<T, T> strip_hit_pair<T>::get_edge_alphas ()
-//----------------------------------------------------
+std::tuple<T, T> strip_hit_pair<T>::get_edge_alphas (const T& perp)
+//-----------------------------------------------------------------
 {
   // it returns alpha values on the GLOBAL coordinate system
   // w.r.t. the r^hat direction
@@ -321,8 +346,8 @@ std::tuple<T, T> strip_hit_pair<T>::get_edge_alphas ()
   std::cout << "Delta Phi = " << Delta_Phi << std::endl;
 //  exit(0);
 
-  T sinDPhi = TMath::Sin (Delta_Phi); // TMath::Sin (hitOut.DeltaPhi(hitIn));
-  T dT = _Perp;
+  T sinDPhi = std::sin (Delta_Phi);
+  T dT = perp;
   T ratio = -9999;
   if (dT) ratio = sinDPhi/dT;
   else {
@@ -331,12 +356,50 @@ std::tuple<T, T> strip_hit_pair<T>::get_edge_alphas ()
     return {-9999, -9999};
   }
 
-  T Perp_hitIn = TMath::Sqrt (pow (_TThits->x_cluster1 (_hit_in), 2) + pow(_TThits->y_cluster1 (_hit_in), 2));
-  T Perp_hitOut = TMath::Sqrt (pow (_TThits->x_cluster1 (_hit_out), 2) + pow(_TThits->y_cluster1 (_hit_out), 2));
+  T Perp_hitIn = std::sqrt (pow (_TThits->x_cluster1 (_hit_in), 2) + pow(_TThits->y_cluster1 (_hit_in), 2));
+  T Perp_hitOut = std::sqrt (pow (_TThits->x_cluster1 (_hit_out), 2) + pow(_TThits->y_cluster1 (_hit_out), 2));
 
-  T rMax = TMath::Max (Perp_hitIn, Perp_hitOut);
-  if (TMath::Abs(ratio*rMax) > 1.) {
+  T rMax = std::max (Perp_hitIn, Perp_hitOut);
+  if (std::abs (ratio*rMax) > 1.) {
     std::cout << "ERROR: StripHitPair::GetEdgeAlphas: Computing ASin for out of range value: r x sin(dphi)/dT = " << ratio*rMax
+	            << "\t r " << rMax
+              << "\t sin(dphi)/dT " << ratio
+	            << "\t sin(dphi) " << sinDPhi
+	            << "\t dT " << dT
+	            << std::endl;
+    exit (1);
+  }
+
+  return {std::asin (ratio * Perp_hitIn), std::asin (ratio * Perp_hitOut)};
+}
+
+//------------------------------------------------------------------------------------------------------------------------------
+template <class T>
+std::tuple<T, T> strip_hit_pair<T>::get_edge_alphas (const std::vector<T>& hit_in, const std::vector<T>& hit_out, const T& perp)
+//------------------------------------------------------------------------------------------------------------------------------
+{
+  // it returns alpha values on the GLOBAL coordinate system
+  // w.r.t. the r^hat direction
+  T Delta_Phi = delta_phi (hit_out, hit_in);
+  std::cout << "Delta Phi = " << Delta_Phi << std::endl;
+//  exit(0);
+
+  T sinDPhi = TMath::Sin (Delta_Phi); // TMath::Sin (hitOut.DeltaPhi(hitIn));
+  T dT = perp;
+  T ratio = -9999;
+  if (dT) ratio = sinDPhi/dT;
+  else {
+    std::cout << "WARNING: strip_hit_pair::get_edge_alphas: Transverse distance between hits dT==0. Returning default -9999 alpha values." << std::endl;
+    exit(0);
+    return {-9999, -9999};
+  }
+
+  T Perp_hitIn = TMath::Sqrt (pow (hit_in.at(0), 2) + pow(hit_in.at(1), 2));
+  T Perp_hitOut = TMath::Sqrt (pow (hit_out.at(0), 2) + pow(hit_out.at(1), 2));
+  T rMax = TMath::Max (Perp_hitIn, Perp_hitOut);
+  std::cout << ratio << " | " << rMax << std::endl;
+  if (TMath::Abs (ratio * rMax) > 1.) {
+    std::cout << "ERROR: strip_hit_pair::get_edge_alphas: Computing ASin for out of range value: r x sin(dphi)/dT = " << ratio * rMax
 	            << "\t r " << rMax
               << "\t sin(dphi)/dT " << ratio
 	            << "\t sin(dphi) " << sinDPhi
@@ -404,6 +467,9 @@ std::cout << "global position" << std::endl;
 
   std::transform (cl1.begin(), cl1.end(), modRZ.begin(), cl1.begin(), std::minus<T>());
   std::transform (cl2.begin(), cl2.end(), modRZ.begin(), cl2.begin(), std::minus<T>());
+  std::cout << "clusters" << std::endl;
+  std::cout << cl1 << std::endl;
+  std::cout << cl2 << std::endl;
 
   cl1 = rotate_z_axis (cl1, -tilt);
   cl2 = rotate_z_axis (cl2, -tilt);
@@ -418,14 +484,20 @@ std::cout << "global position" << std::endl;
   std::cout << "hit0 = " << hit << std::endl;
   hit = rotate_z_axis (hit, tilt);
   std::transform (hit.begin(), hit.end(), modRZ.begin(), hit.begin(), std::plus<T>());
+  std::cout << "hit 1st = " << hit << std::endl;
 
   // 2nd iteration, using alpha_m_hit1, already enough to get the best possible result
+
   T tilt_hit1 = delta_phi (xhat, hit);
   T alpha_m_hit1 = alpha - tilt_hit1;
+  std::cout << "tilt hit1 = " << tilt_hit1 << std::endl;
   std::cout << "alpha = " << alpha_m_hit1 << std::endl;
-  std::vector<T> local = hit_local_position (cl1, cl2, alpha_m_hit1, theta);
-  std::transform (hit.begin(), hit.end(), local.begin(), hit.begin(), std::minus<T>());
+  hit = hit_local_position (cl1, cl2, alpha_m_hit1, theta);
+  std::cout << "-----------------------------" << std::endl;
+  std::cout << "local = " << hit << std::endl;
+  std::cout << "tilt = " << tilt << std::endl;
   hit = rotate_z_axis (hit, tilt);
+  std::cout << "new hit = " << hit << std::endl;
   std::transform (hit.begin(), hit.end(), modRZ.begin(), hit.begin(), std::plus<T>());
   hit = rotate_z_axis (hit, -phi);
 
@@ -447,14 +519,14 @@ double StripHitPair::StripZRangeCut(char hardware, char barrel_endcap, char laye
   else return 999.;
 }
 
-bool StripHitPair::PassStripZRange(StripHitPair::Hit& hitIn, StripHitPair::Hit& hitOut, TVector3& newSPIn, TVector3& newSPOut)
+template <class T>
+bool strip_hit_pair<T>::pass_strip_z_range (bool in_barrel, bool out_barrel)
+//StripHitPair::Hit& hitIn, StripHitPair::Hit& hitOut, TVector3& newSPIn, TVector3& newSPOut)
 {
-  if (hitIn.hardware==2 && hitIn.barrel_endcap==0) {
-    double cut = StripZRangeCut(hitIn.hardware, hitIn.barrel_endcap, hitIn.layer_disk);
-    double zrel = Abs(newSPIn.z()-hitIn.cluster1.z());
-    if (zrel>cut) return false;
+  _pass_strip_range = true;
+  if (in_barrel) {
   }
-  if (hitOut.hardware==2 && hitOut.barrel_endcap==0) {
+  if (out_barrel) {
     double cut = StripZRangeCut(hitOut.hardware, hitOut.barrel_endcap, hitOut.layer_disk);
     double zrel = Abs(newSPOut.z()-hitOut.cluster1.z());
     if (zrel>cut) return false;
@@ -462,6 +534,7 @@ bool StripHitPair::PassStripZRange(StripHitPair::Hit& hitIn, StripHitPair::Hit& 
   return true;
 }
 
+/*
 StripHitPair::StripHitPair(StripHitPair::Hit hitIn, StripHitPair::Hit hitOut)
 {
   bool inStripBarrel  = hitIn .hardware==2 && hitIn .barrel_endcap==0;

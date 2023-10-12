@@ -64,7 +64,7 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
   assert(hdw_in == 1 || hdw_in == 2);
   assert(hdw_out == 1 || hdw_out == 2);
 
-//  _strip_hit_pair = strip_hit_pair (TThits, in, out, in_module, out_module);
+  _strip_hit_pair = strip_hit_pair (TThits, in, out, in_module, out_module);
 
   StripHitPair strip_pair_old (hdw_in, TThits.barrel_endcap(in), TThits.layer_disk(in),
          TThits.x(in), TThits.y(in), TThits.z(in),
@@ -77,7 +77,7 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
 			   TThits.x_cluster2(out), TThits.y_cluster2(out), TThits.z_cluster2(out),
 			   out_module.at(0), out_module.at(1), out_module.at(2));
 
-  _strip_hit_pair = strip_hit_pair (TThits, in, out, in_module, out_module);
+//  _strip_hit_pair = strip_hit_pair (TThits, in, out, in_module, out_module);
 
   std::vector<T> new_hit_in = _strip_hit_pair.new_hit_in ();
   _new_hit_in_x = new_hit_in.at(0);

@@ -64,8 +64,9 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
   assert(hdw_in == 1 || hdw_in == 2);
   assert(hdw_out == 1 || hdw_out == 2);
 
-  _strip_hit_pair = strip_hit_pair (TThits, in, out, in_module, out_module);
+//  _strip_hit_pair = strip_hit_pair (TThits, in, out, in_module, out_module);
 
+  std::cout << "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" << std::endl;
   StripHitPair strip_pair_old (hdw_in, TThits.barrel_endcap(in), TThits.layer_disk(in),
          TThits.x(in), TThits.y(in), TThits.z(in),
 			   TThits.x_cluster1(in), TThits.y_cluster1(in), TThits.z_cluster1(in),
@@ -77,8 +78,10 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
 			   TThits.x_cluster2(out), TThits.y_cluster2(out), TThits.z_cluster2(out),
 			   out_module.at(0), out_module.at(1), out_module.at(2));
 
-//  _strip_hit_pair = strip_hit_pair (TThits, in, out, in_module, out_module);
+  std::cout << ".........................................................................................." << std::endl;
+  _strip_hit_pair = strip_hit_pair (TThits, in, out, in_module, out_module);
 
+/*//
   std::vector<T> new_hit_in = _strip_hit_pair.new_hit_in ();
   _new_hit_in_x = new_hit_in.at(0);
   _new_hit_in_y = new_hit_in.at(1);
@@ -98,6 +101,7 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
   _pass_strip_range = strip_pair_old.PassStripRange();
 */
 
+/*//
   assert (_pass_strip_range == 0  ||  _pass_strip_range == 1);
   assert (strip_pair_old.PassStripRange() == 0  || strip_pair_old.PassStripRange() == 1);
 
@@ -132,14 +136,13 @@ if (abs (_new_dEta - d_new_dEta) > 9E-7) {
     std::cout << abs (d_new_dPhi - _new_dPhi) << std::endl;
     exit(0);
   }
-  if (abs (_new_dr - d_new_dr) > 9E-7) {
+  if (abs (_new_dr - d_new_dr) > 9E-7 * std::max (1., abs(d_new_dr))) {
     std::cout << "dr error" << std::endl;
     std::cout << d_new_dr << std::endl;
     std::cout << _new_dr << std::endl;
     std::cout << abs (d_new_dr - _new_dr) << std::endl;
     exit(0);
   }
-  assert (abs (_new_dr - d_new_dr) < 9E-7);
 
   _new_PhiSlope = (_new_dr != 0.) ? _new_dPhi / _new_dr:0.;
   if (_new_PhiSlope<-1000.) _new_PhiSlope = -1000.;

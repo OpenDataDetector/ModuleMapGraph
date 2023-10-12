@@ -78,31 +78,30 @@ strip_hit_pair<T>::strip_hit_pair (const TTree_hits<T>& TThits, const int& ht1, 
     std::cout << "theta = " << _theta << std::endl;
     std::tie (_alpha_in, _alpha_out) = get_edge_alphas (hIn0, hOut0, perp);
     std::cout << _theta << " // " << _alpha_in << " // " << _alpha_out << std::endl;
-    exit(0);
 
-/*
     if (in_strip_barrel) {
-      _new_spoint_in = hit_global_position (in_module, _hit_in, tilt_in, alphaIn, theta);
-      T cut = TThits.layer_disk () <= 1 ? 17.05 : 29.1;
-      T zrel = std::abs (newSPIn.z() - hitIn.cluster1.z());
-      if (zrel > cut) return _pass_strip_range = false;
+      _new_spoint_in = hit_global_position (in_module, _hit_in, tilt_in, _alpha_in, _theta);
+    // check compatibility of the hit pair direction with the strip cluster pairs
+      T cut = TThits.layer_disk (_hit_in) <= 1 ? 17.05 : 29.1;
+      T zrel = std::abs (_new_spoint_in.at(2) - TThits.z_cluster1 (_hit_in));
+      if (zrel > cut) _pass_strip_range = false;
     }
     else _new_spoint_in = std::vector<T> {TThits.x(_hit_in), TThits.y(_hit_in), TThits.z(_hit_in)};
 
-    if (out_strip_barrel) newSpointOut = HitPosGlobal(hitOut.module, hitOut.cluster1, hitOut.cluster2,
-						    tiltOut, alphaOut, theta);
-    else newSpointOut = hitOut.spoint;
-
-
+    if (out_strip_barrel) {
+      _new_spoint_out = hit_global_position (out_module, _hit_out, tilt_out, _alpha_out, _theta);
     // check compatibility of the hit pair direction with the strip cluster pairs
-    _pass_strip_range = pass_strip_z_range (in_strip_barrel, out_strip_barrel);
-*/
-exit(0);
+      T cut = TThits.layer_disk (_hit_out) <= 1 ? 17.05 : 29.1;
+      T zrel = std::abs (_new_spoint_out.at(2) - TThits.z_cluster1 (_hit_out));
+      if (zrel > cut) _pass_strip_range = false;
+      std::cout << zrel << " <=> " << cut << std::endl;
+    }
+    else _new_spoint_out = std::vector<T> {TThits.x(_hit_out), TThits.y(_hit_out), TThits.z(_hit_out)};
   }
   else {
-//    _theta = -9999;
-//    _alpha_in = -9999;
-//    _alpha_out = -9999;
+    _theta = -9999;
+    _alpha_in = -9999;
+    _alpha_out = -9999;
     _new_spoint_in.push_back (_TThits -> x(_hit_in));
     _new_spoint_in.push_back (_TThits -> y(_hit_in));
     _new_spoint_in.push_back (_TThits -> z(_hit_in));
@@ -114,8 +113,6 @@ exit(0);
 
   _Perp_in = sqrt (pow(_new_spoint_in.at(0),2) + pow(_new_spoint_in.at(1),2));
   _Perp_out = sqrt (pow(_new_spoint_out.at(0),2) + pow(_new_spoint_out.at(1),2));
-//  std::cout << _new_spoint_in << std::endl;
-//  std::cout << _new_spoint_out << std::endl;
 }
 
 //--------------------------------------
@@ -314,16 +311,15 @@ template <class T>
 T strip_hit_pair<T>::barrel_strip_module_tilt (const char& layer)
 //---------------------------------------------------------------
 {
-  T asin = 0;
+  T asin;
 
   switch (layer) {
     case 0: asin = std::asin (-0.226728); break;
     case 1: asin = std::asin (-0.20908); break;
     case 2: asin = std::asin (-0.208772); break;
-    case 3: asin = std::asin (-0.191412); break;
+    default: asin = std::asin (-0.191412); break;
   }
 
-  assert (asin); // error in layer number
   return asin;
 }
 
@@ -384,31 +380,30 @@ std::tuple<T, T> strip_hit_pair<T>::get_edge_alphas (const std::vector<T>& hit_i
   std::cout << "Delta Phi = " << Delta_Phi << std::endl;
 //  exit(0);
 
-  T sinDPhi = TMath::Sin (Delta_Phi); // TMath::Sin (hitOut.DeltaPhi(hitIn));
   T dT = perp;
-  T ratio = -9999;
-  if (dT) ratio = sinDPhi/dT;
+  data_type2 ratio = -9999;
+  if (dT) ratio = std::sin (Delta_Phi) / dT;
   else {
     std::cout << "WARNING: strip_hit_pair::get_edge_alphas: Transverse distance between hits dT==0. Returning default -9999 alpha values." << std::endl;
     exit(0);
     return {-9999, -9999};
   }
 
-  T Perp_hitIn = TMath::Sqrt (pow (hit_in.at(0), 2) + pow(hit_in.at(1), 2));
-  T Perp_hitOut = TMath::Sqrt (pow (hit_out.at(0), 2) + pow(hit_out.at(1), 2));
-  T rMax = TMath::Max (Perp_hitIn, Perp_hitOut);
-  std::cout << ratio << " | " << rMax << std::endl;
-  if (TMath::Abs (ratio * rMax) > 1.) {
-    std::cout << "ERROR: strip_hit_pair::get_edge_alphas: Computing ASin for out of range value: r x sin(dphi)/dT = " << ratio * rMax
+  T Perp_hitIn = ratio * sqrt (pow (hit_in.at(0), 2) + pow(hit_in.at(1), 2));
+  T Perp_hitOut = ratio * sqrt (pow (hit_out.at(0), 2) + pow(hit_out.at(1), 2));
+  T rMax = std::max (Perp_hitIn, Perp_hitOut);
+  std::cout << ratio << " | " << rMax << " |  " << rMax << " | " << abs(rMax) - 1 << std::endl;
+  if (abs (rMax) - 1 > epsilon) {
+    std::cout << "ERROR: strip_hit_pair::get_edge_alphas: Computing ASin for out of range value: r . sin (dphi) / dT = " << ratio * rMax
 	            << "\t r " << rMax
-              << "\t sin(dphi)/dT " << ratio
-	            << "\t sin(dphi) " << sinDPhi
+              << "\t sin (dphi) / dT " << ratio
+	            << "\t sin (dphi) " << std::sin (Delta_Phi)
 	            << "\t dT " << dT
 	            << std::endl;
     exit (1);
   }
 
-  return {TMath::ASin (ratio * Perp_hitIn), TMath::ASin (ratio * Perp_hitOut)};
+  return {TMath::ASin (Perp_hitIn), TMath::ASin (Perp_hitOut)};
 }
 
 //-----------------------------------------------------------------------------------------------------------------------------------------

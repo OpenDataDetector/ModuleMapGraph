@@ -38,7 +38,9 @@ strip_hit_pair<T>::strip_hit_pair (const TTree_hits<T>& TThits, const int& ht1, 
     edge.push_back (_TThits->x_cluster1(_hit_out) - _TThits->x_cluster1(_hit_in));
     edge.push_back (_TThits->y_cluster1(_hit_out) - _TThits->y_cluster1(_hit_in));
     edge.push_back (_TThits->z_cluster1(_hit_out) - _TThits->z_cluster1(_hit_in));
-    T perp = sqrt (pow(edge.at(0),2) + pow(edge.at(1),2));
+    data_type2 norm2 = edge.at(0) * edge.at(0) + edge.at(1) * edge.at(1);
+    T perp = sqrt (norm2);
+//    T perp = sqrt (pow(edge.at(0),2) + pow(edge.at(1),2));
 
     T theta0 = get_edge_theta (edge, perp);
     std::cout << "theta0 = " << theta0 << std::endl;
@@ -73,7 +75,9 @@ strip_hit_pair<T>::strip_hit_pair (const TTree_hits<T>& TThits, const int& ht1, 
     edge = hOut0;
     std::transform (edge.begin(), edge.end(), hIn0.begin(), edge.begin(), std::minus<T>());
     std::cout << "edge = " << edge <<std::endl;
-    perp = sqrt (pow(edge.at(0),2) + pow(edge.at(1),2));
+    norm2 = edge.at(0) * edge.at(0) + edge.at(1) * edge.at(1);
+    perp = sqrt (norm2);
+//    perp = sqrt (pow(edge.at(0),2) + pow(edge.at(1),2));
     _theta = get_edge_theta (edge, perp);
     std::cout << "theta = " << _theta << std::endl;
     std::tie (_alpha_in, _alpha_out) = get_edge_alphas (hIn0, hOut0, perp);
@@ -345,18 +349,19 @@ std::tuple<T, T> strip_hit_pair<T>::get_edge_alphas (const T& perp)
   T sinDPhi = std::sin (Delta_Phi);
   T dT = perp;
   T ratio = -9999;
-  if (dT) ratio = sinDPhi/dT;
+  if (perp) ratio = std::sin (Delta_Phi) / perp;
   else {
     std::cout << "WARNING: strip_hit_pair::get_edge_alphas: Transverse distance between hits dT==0. Returning default -9999 alpha values." << std::endl;
     exit(0);
     return {-9999, -9999};
   }
 
-  T Perp_hitIn = std::sqrt (pow (_TThits->x_cluster1 (_hit_in), 2) + pow(_TThits->y_cluster1 (_hit_in), 2));
-  T Perp_hitOut = std::sqrt (pow (_TThits->x_cluster1 (_hit_out), 2) + pow(_TThits->y_cluster1 (_hit_out), 2));
+  T Perp_hitIn = ratio * std::sqrt (pow (_TThits->x_cluster1 (_hit_in), 2) + pow(_TThits->y_cluster1 (_hit_in), 2));
+  T Perp_hitOut = ratio * std::sqrt (pow (_TThits->x_cluster1 (_hit_out), 2) + pow(_TThits->y_cluster1 (_hit_out), 2));
 
   T rMax = std::max (Perp_hitIn, Perp_hitOut);
-  if (std::abs (ratio*rMax) > 1.) {
+
+  if (std::abs (rMax) > 1.) {
     std::cout << "ERROR: StripHitPair::GetEdgeAlphas: Computing ASin for out of range value: r x sin(dphi)/dT = " << ratio*rMax
 	            << "\t r " << rMax
               << "\t sin(dphi)/dT " << ratio
@@ -366,38 +371,41 @@ std::tuple<T, T> strip_hit_pair<T>::get_edge_alphas (const T& perp)
     exit (1);
   }
 
-  return {std::asin (ratio * Perp_hitIn), std::asin (ratio * Perp_hitOut)};
+  return {std::asin (Perp_hitIn), std::asin (Perp_hitOut)};
 }
 
-//------------------------------------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------
 template <class T>
-std::tuple<T, T> strip_hit_pair<T>::get_edge_alphas (const std::vector<T>& hit_in, const std::vector<T>& hit_out, const T& perp)
-//------------------------------------------------------------------------------------------------------------------------------
+std::tuple<T, T> strip_hit_pair<T>::get_edge_alphas (const std::vector<T>& hit_in, const std::vector<T>& hit_out, const T& dT)
+//----------------------------------------------------------------------------------------------------------------------------
 {
   // it returns alpha values on the GLOBAL coordinate system
   // w.r.t. the r^hat direction
-  T Delta_Phi = delta_phi (hit_out, hit_in);
-  std::cout << "Delta Phi = " << Delta_Phi << std::endl;
+  T sin_Delta_Phi = std::sin (delta_phi (hit_out, hit_in));
+  std::cout << "Delta Phi = " << sin_Delta_Phi << std::endl;
 //  exit(0);
 
-  T dT = perp;
-  data_type2 ratio = -9999;
-  if (dT) ratio = std::sin (Delta_Phi) / dT;
-  else {
+  if (!dT) {
     std::cout << "WARNING: strip_hit_pair::get_edge_alphas: Transverse distance between hits dT==0. Returning default -9999 alpha values." << std::endl;
     exit(0);
     return {-9999, -9999};
   }
 
-  T Perp_hitIn = ratio * sqrt (pow (hit_in.at(0), 2) + pow(hit_in.at(1), 2));
-  T Perp_hitOut = ratio * sqrt (pow (hit_out.at(0), 2) + pow(hit_out.at(1), 2));
+  T Perp_hitIn = (sin_Delta_Phi * sqrt (pow (hit_in.at(0), 2) + pow(hit_in.at(1), 2))) / dT;
+  T Perp_hitOut = (sin_Delta_Phi * sqrt (pow (hit_out.at(0), 2) + pow(hit_out.at(1), 2))) / dT;
+  if (Perp_hitIn - 1 < 10000 * epsilon) Perp_hitIn = 1;
+  if (Perp_hitOut - 1 < 10000 * epsilon) Perp_hitOut = 1;
+  if (Perp_hitIn + 1 > -10000 * epsilon) Perp_hitIn = -1;
+  if (Perp_hitOut + 1 > - 10000 * epsilon) Perp_hitOut = -1;
+
   T rMax = std::max (Perp_hitIn, Perp_hitOut);
-  std::cout << ratio << " | " << rMax << " |  " << rMax << " | " << abs(rMax) - 1 << std::endl;
+  std::cout << "perp = " << sqrt (pow (hit_in.at(0), 2) + pow(hit_in.at(1), 2)) << " <> " << (sqrt (pow (hit_out.at(0), 2) + pow(hit_out.at(1), 2))) << std::endl;
+  std::cout << dT << " | " << sin_Delta_Phi / dT << " | " << rMax << " |  " << rMax << " | " << rMax - 1 << std::endl;
   if (abs (rMax) - 1 > epsilon) {
-    std::cout << "ERROR: strip_hit_pair::get_edge_alphas: Computing ASin for out of range value: r . sin (dphi) / dT = " << ratio * rMax
+    std::cout << "ERROR: strip_hit_pair::get_edge_alphas: Computing ASin for out of range value: r . sin (dphi) / dT = " << sin_Delta_Phi
 	            << "\t r " << rMax
-              << "\t sin (dphi) / dT " << ratio
-	            << "\t sin (dphi) " << std::sin (Delta_Phi)
+              << "\t sin (dphi) / dT " <<sin_Delta_Phi / dT
+	            << "\t sin (dphi) " << sin_Delta_Phi
 	            << "\t dT " << dT
 	            << std::endl;
     exit (1);
@@ -448,7 +456,7 @@ std::vector<T> strip_hit_pair<T>::hit_global_position (const std::vector<T>& mod
 {
   // input alpha = alpha_GLOBAL, w.r.t. the r^hat direction
   //_TThits -> get (it);
-std::cout << "global position" << std::endl;
+  std::cout << "global position" << std::endl;
   T phi = - Phi (module);
  
   std::vector<T> modRZ = rotate_z_axis (module, phi);

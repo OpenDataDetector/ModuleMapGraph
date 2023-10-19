@@ -17,8 +17,10 @@
 #include <tuple>
 #include <TVector3.h>
 #include <TROOT.h>
+#include <strip_module_DB>
 
 #include <iomanip>
+#include "colors.hpp"
 
 //==================
 template <class T>
@@ -43,7 +45,6 @@ class strip_hit_pair
     T delta_phi (const std::vector<T>&, const std::vector<T>&);
     std::vector<T> rotate_z_axis (const std::vector<T>&, const T&);
     std::vector<T> rotate_z_axis (const T&, const T&, const T&, const T&);
-    T cot (const T&);
     T barrel_strip_module_tilt (const char&);
     T get_edge_theta (const std::vector<T>&, const T&);
     std::tuple<T, T> get_edge_alphas (const T&); //TVector3 hitIn, TVector3 hitOut);
@@ -55,7 +56,7 @@ class strip_hit_pair
 
   public:
     strip_hit_pair ();
-    strip_hit_pair (const TTree_hits<T>&, const int&, const int&, const std::vector<T>&, const std::vector<T>&); // StripHitPair::Hit hitIn, StripHitPair::Hit hitOut);
+    strip_hit_pair (const TTree_hits<T>&, const int&, const int&, strip_module_DB<T>&);
     void reconstruction ();
 
     T eta (const std::vector<T>&);
@@ -64,10 +65,9 @@ class strip_hit_pair
     T d_phi ();
     inline T d_Perp () {return _Perp_out - _Perp_in;}
     inline T sum_Perp () {return _Perp_in + _Perp_out;}
-//    T theta () {return _theta;}
-//    T alpha_in () {return _alpha_in;}
-//    T alpha_out () {return _alpha_out;}
+    T theta () {return _theta;}
+    T alpha_in () {return _alpha_in;}
+    T alpha_out () {return _alpha_out;}
     const std::vector<T>& new_hit_in () {return _new_spoint_in;}
     const std::vector<T>& new_hit_out () {return _new_spoint_out;}
-
 };

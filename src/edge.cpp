@@ -108,10 +108,11 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
   double d_new_dPhi = new_out.DeltaPhi (new_in) / TMath::Pi();
   double d_new_dr = (new_out.Perp() - new_in.Perp()) * 0.001;
   double d_new_dz = (new_out.z() - new_in.z()) * 0.001;
+  double d_old_dr = (old_out.Perp() - old_in.Perp()) * 0.001;
 
   _new_dEta = _strip_hit_pair.d_eta ();
   _new_dPhi = _strip_hit_pair.d_phi () / TMath::Pi();
-  _new_dr = _strip_hit_pair.d_Perp() * 0.001;
+  _new_dr = _strip_hit_pair.d_r() * 0.001;
   _new_dz = (new_hit_out.at(2) - new_hit_in.at(2)) * 0.001;
 
 if (abs (_new_dEta - d_new_dEta) > 9E-7) {
@@ -127,7 +128,7 @@ if (abs (_new_dEta - d_new_dEta) > 9E-7) {
     exit(0);
   }
 
-  if (abs (_new_dPhi - d_new_dPhi) > 9E-7) {
+  if (abs (_new_dPhi - d_new_dPhi) > 1E-7) {
     std::cout << "dPhi error " << std::endl;
     std::cout << d_new_dPhi << std::endl;
     std::cout << _new_dPhi << std::endl;
@@ -135,7 +136,7 @@ if (abs (_new_dEta - d_new_dEta) > 9E-7) {
     exit(0);
   }
 
-  if (abs (_new_dr - d_new_dr) > 9.99E-7 * std::max (1., abs(d_new_dr))) {
+  if (abs (_new_dr - d_new_dr) > 9.9E-7 * std::max (1., abs(d_new_dr))) {
     std::cout << "dr error" << std::endl;
     std::cout << d_new_dr << std::endl;
     std::cout << _new_dr << std::endl;
@@ -144,26 +145,28 @@ if (abs (_new_dEta - d_new_dEta) > 9E-7) {
     exit(0);
   }
 
-  double d_new_PhiSlope = (d_new_dr != 0.) ? d_new_dPhi / d_new_dr:0.;
+  double d_new_PhiSlope = (d_new_dr != 0.) ? d_new_dPhi / d_new_dr : 0.;
   if (d_new_PhiSlope<-1000.) d_new_PhiSlope = -1000.;
   else if (d_new_PhiSlope>1000.) d_new_PhiSlope = 1000.;
 
-  _new_PhiSlope = (_new_dr != 0.) ? _new_dPhi / _new_dr:0.;
-  if (_new_PhiSlope<-1000.) _new_PhiSlope = -1000.;
-  else if (_new_PhiSlope>1000.) _new_PhiSlope = 1000.;
+  _new_PhiSlope = (_new_dr != 0.) ? _new_dPhi / _new_dr : 0;
+  if (_new_PhiSlope < -1000.) _new_PhiSlope = -1000.;
+  else if (_new_PhiSlope > 1000.) _new_PhiSlope = 1000.;
 
-/*
-  if (abs (_new_PhiSlope - d_new_PhiSlope) > 9E-7) {
+  if (abs (_new_PhiSlope - d_new_PhiSlope) > 9E-5 * std::max(1., abs(d_new_PhiSlope))) {
     std::cout << "PhiSlope error " << std::endl;
     std::cout << d_new_PhiSlope << std::endl;
     std::cout << _new_PhiSlope << std::endl;
     std::cout << abs (d_new_PhiSlope - _new_PhiSlope) << std::endl;
     std::cout << d_new_dPhi << " " << _new_dPhi << std::endl;
-    std::cout << d_new_dr << " " << _new_dr << std::endl;
+    std::cout << d_old_dr << " / " << d_new_dr << " / " << _new_dr << std::endl;
+    std::cout << (new_out.Perp() - new_in.Perp()) << std::endl;
+    std::cout << (old_out.Perp() - old_in.Perp()) << std::endl;
+    std::cout << std::setprecision(8) << old_out.Perp()  << " / " << old_in.Perp() << std::endl;
     exit(0);
   }
-*/
-  double d_new_rPhiSlope = _new_PhiSlope*(new_in.Perp()+new_out.Perp())/2.;
+
+  double d_new_rPhiSlope = _new_PhiSlope*(new_in.Perp() + new_out.Perp()) / 2.;
   _new_rPhiSlope = _new_PhiSlope * _strip_hit_pair.sum_Perp() * .5;
 
   if (abs (_new_rPhiSlope - d_new_rPhiSlope) > 9E-7 *abs(_new_rPhiSlope)) {

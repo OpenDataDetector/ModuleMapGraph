@@ -38,9 +38,13 @@ class strip_hit_pair
     std::vector<T> _new_spoint_out;
     bool _pass_strip_range;
 
+    data_type2 perp (const int&);
+    data_type2 perp (const std::vector<T>&);
+    data_type2 norm2_cluster1 (const int&);
+    data_type2 norm2 (const std::vector<T>&);
     T Eta (const int&);
-    T Phi (const int&);
-    T Phi (const std::vector<T>&);
+    data_type2 Phi (const int&);
+    data_type2 Phi (const std::vector<T>&);
     T delta_phi (const T&, const T&);
     T delta_phi (const std::vector<T>&, const std::vector<T>&);
     std::vector<T> rotate_z_axis (const std::vector<T>&, const T&);
@@ -62,8 +66,8 @@ class strip_hit_pair
     T eta (const std::vector<T>&);
     T eta (const TVector3&);
     T d_eta ();
-    T d_phi ();
-    inline T d_Perp () {return _Perp_out - _Perp_in;}
+    data_type2 d_phi ();
+    inline T d_r () {return _Perp_out - _Perp_in;}
     inline T sum_Perp () {return _Perp_in + _Perp_out;}
     T theta () {return _theta;}
     T alpha_in () {return _alpha_in;}

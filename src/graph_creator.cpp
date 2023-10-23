@@ -162,6 +162,9 @@ int nloops = 0;
       uint64_t nb_hits3 = std::distance(hits3.first, hits3.second);
       uint64_t loop_edges = nb_hits1 * nb_hits2 + nb_hits2 * nb_hits3;
       nloops++;
+      std::cout << "-------------------------------------" << std::endl;
+      std::cout << "LOOP NB " << nloops << std::endl;
+      std::cout << "-------------------------------------" << std::endl;
 
       if (loop_edges)
         { edges += loop_edges;

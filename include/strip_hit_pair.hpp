@@ -22,14 +22,14 @@
 #include <iomanip>
 #include "colors.hpp"
 
-//==================
-template <class T>
+//==========================
+template <class T, class DT>
 class strip_hit_pair
-//==================
+//==========================
 {
   private:
 //    const TTree_hits<T>* hits;
-    const TTree_hits<T>* _TThits;
+    const TTree_hits<DT>* _TThits;
     int _hit_in, _hit_out;
     T _Perp_in, _Perp_out;
     T _eta_in, _eta_out;
@@ -38,13 +38,13 @@ class strip_hit_pair
     std::vector<T> _new_spoint_out;
     bool _pass_strip_range;
 
-    data_type2 perp (const int&);
-    data_type2 perp (const std::vector<T>&);
-    data_type2 norm2_cluster1 (const int&);
-    data_type2 norm2 (const std::vector<T>&);
+    T perp (const int&);
+    T perp (const std::vector<T>&);
+    T norm2_cluster1 (const int&);
+    T norm2 (const std::vector<T>&);
     T Eta (const int&);
-    data_type2 Phi (const int&);
-    data_type2 Phi (const std::vector<T>&);
+    T Phi (const int&);
+    T Phi (const std::vector<T>&);
     T delta_phi (const T&, const T&);
     T delta_phi (const std::vector<T>&, const std::vector<T>&);
     std::vector<T> rotate_z_axis (const std::vector<T>&, const T&);
@@ -60,13 +60,13 @@ class strip_hit_pair
 
   public:
     strip_hit_pair ();
-    strip_hit_pair (const TTree_hits<T>&, const int&, const int&, strip_module_DB<T>&);
+    strip_hit_pair (const TTree_hits<DT>&, const int&, const int&, strip_module_DB<T>&);
     void reconstruction ();
 
     T eta (const std::vector<T>&);
     T eta (const TVector3&);
     T d_eta ();
-    data_type2 d_phi ();
+    T d_phi ();
     inline T d_r () {return _Perp_out - _Perp_in;}
     inline T sum_Perp () {return _Perp_in + _Perp_out;}
     T theta () {return _theta;}

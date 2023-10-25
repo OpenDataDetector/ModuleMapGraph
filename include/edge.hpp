@@ -40,7 +40,7 @@ template <class T> class edge
     T _new_hit_out_x, _new_hit_out_y, _new_hit_out_z;
     bool _pass_strip_range;
     T _new_dEta, _new_dPhi, _new_dr, _new_dz, _new_PhiSlope, _new_rPhiSlope;
-    strip_hit_pair<T> _strip_hit_pair;
+    strip_hit_pair<data_type2, data_type1> _strip_hit_pair;
 
   public:
     edge () {_dEta = _dPhi = _dr = _dz = 0;}
@@ -48,7 +48,7 @@ template <class T> class edge
     ~edge () {}
 
     edge<T>& operator = (const edge<T>&);
-    void barrel_strip_hit (const TTree_hits<T>&, const int&, const int&, strip_module_DB<T>&);
+    void barrel_strip_hit (const TTree_hits<T>&, const int&, const int&, strip_module_DB<data_type2>&);
 
     T& dEta () {return _dEta;}
     T& dPhi () {return _dPhi;}

@@ -55,10 +55,11 @@ std::vector<T> strip_module_DB<T>::get_module_position (const int& it, const std
   return ret;
 }
 
-//-------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------
 template <class T>
-std::vector<T> strip_module_DB<T>::get_module_position (const int& it, const TTree_hits<T>& TThits)
-//-------------------------------------------------------------------------------------------------
+template <class DT>
+std::vector<T> strip_module_DB<T>::get_module_position (const int& it, const TTree_hits<DT>& TThits)
+//--------------------------------------------------------------------------------------------------
 {
   std::vector<T> ret;
   ret.assign (3, -9999);

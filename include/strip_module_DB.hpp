@@ -28,5 +28,5 @@ template <class T> class strip_module_DB
     strip_module_DB (const std::string&);
     std::vector<T> get_module_position (const int&, const int&, const int&, const int&, const int&);
     std::vector<T> get_module_position (const int&, const std::string&, const int&, const int&, const int&, const int&);
-    std::vector<T> get_module_position (const int&, const TTree_hits<T>&);
+    template <class DT> std::vector<T> get_module_position (const int&, const TTree_hits<DT>&);
 };

@@ -48,7 +48,7 @@ edge<T>& edge<T>::operator = (const edge<T>& e)
 
 //-----------------------------------------------------------------------------------------------------------------------------
 template <class T>
-void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, const int& it2, strip_module_DB<T>& StripModuleDB)
+void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, const int& it2, strip_module_DB<data_type2>& StripModuleDB)
 //-----------------------------------------------------------------------------------------------------------------------------
 {
   int in, out = in = it1;
@@ -57,8 +57,8 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
   else
     out = it2;
 
-  std::vector<T> in_module  = StripModuleDB.get_module_position (in, TThits); //StripModuleDB.get_module_position (in, TThits.hardware(in), TThits.barrel_endcap(in), TThits.layer_disk(in), TThits.eta_module(in), TThits.phi_module(in));
-  std::vector<T> out_module = StripModuleDB.get_module_position (out, TThits); //.hardware(out), TThits.barrel_endcap(out), TThits.layer_disk(out), TThits.eta_module(out), TThits.phi_module(out));0
+  std::vector<data_type2> in_module  = StripModuleDB.get_module_position (in, TThits); //StripModuleDB.get_module_position (in, TThits.hardware(in), TThits.barrel_endcap(in), TThits.layer_disk(in), TThits.eta_module(in), TThits.phi_module(in));
+  std::vector<data_type2> out_module = StripModuleDB.get_module_position (out, TThits); //.hardware(out), TThits.barrel_endcap(out), TThits.layer_disk(out), TThits.eta_module(out), TThits.phi_module(out));0
 
   char hdw_in = (TThits.hardware(in)=="PIXEL") ? 1 : 2;
   char hdw_out = (TThits.hardware(out)=="PIXEL") ? 1 : 2;
@@ -80,11 +80,11 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
 
   _strip_hit_pair = strip_hit_pair (TThits, in, out, StripModuleDB);
 
-  std::vector<T> new_hit_in = _strip_hit_pair.new_hit_in ();
+  std::vector<data_type2> new_hit_in = _strip_hit_pair.new_hit_in ();
   _new_hit_in_x = new_hit_in.at(0);
   _new_hit_in_y = new_hit_in.at(1);
   _new_hit_in_z = new_hit_in.at(2);
-  std::vector<T> new_hit_out = _strip_hit_pair.new_hit_out ();
+  std::vector<data_type2> new_hit_out = _strip_hit_pair.new_hit_out ();
   _new_hit_out_x = new_hit_out.at(0);
   _new_hit_out_y = new_hit_out.at(1);
   _new_hit_out_z = new_hit_out.at(2);
@@ -108,23 +108,29 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
   double d_new_dPhi = new_out.DeltaPhi (new_in) / TMath::Pi();
   double d_new_dr = (new_out.Perp() - new_in.Perp()) * 0.001;
   double d_new_dz = (new_out.z() - new_in.z()) * 0.001;
+  double d_old_dEta = old_out.Eta() - old_in.Eta();
   double d_old_dr = (old_out.Perp() - old_in.Perp()) * 0.001;
+  double d_old_dPhi = old_out.DeltaPhi (old_in) / TMath::Pi();
 
   _new_dEta = _strip_hit_pair.d_eta ();
   _new_dPhi = _strip_hit_pair.d_phi () / TMath::Pi();
   _new_dr = _strip_hit_pair.d_r() * 0.001;
   _new_dz = (new_hit_out.at(2) - new_hit_in.at(2)) * 0.001;
 
-if (abs (_new_dEta - d_new_dEta) > 9E-7) {
+if (abs (_new_dEta - d_old_dEta) > 9E-7) {
 //  if (sqrt (pow (d_new_dEta - _new_dEta,2) / pow (_new_dEta, 2)) > 1E-7) {
+    std::cout << "dEta error " << std::endl;
     std::cout << (double) (new_hit_in.at(0) - new_in.x()) << std::endl;
     std::cout << (double) (new_hit_in.at(1) - new_in.y()) << std::endl;
     std::cout << (double) (new_hit_in.at(2) - new_in.z()) << std::endl;
     std::cout << d_new_dEta << std::endl;
     std::cout << _new_dEta << std::endl;
-    std::cout << abs (d_new_dEta - _new_dEta) << std::endl;
+    std::cout << abs (d_old_dEta - _new_dEta) << std::endl;
     std::cout << "Deta old = " << (_strip_hit_pair.eta (old_out) - _strip_hit_pair.eta (old_in) - d_new_dEta) << std::endl;
     std::cout << "Deta new = " << (_strip_hit_pair.eta (new_out) - _strip_hit_pair.eta (new_in) - d_new_dEta) << std::endl;
+    std::cout << "deta     = " << _new_dEta << std::endl;
+    std::cout << "old_deta = " << d_old_dEta << std::endl;
+    std::cout << "new_deta = " << d_new_dEta << std::endl;
     exit(0);
   }
 
@@ -136,26 +142,34 @@ if (abs (_new_dEta - d_new_dEta) > 9E-7) {
     exit(0);
   }
 
-  if (abs (_new_dr - d_new_dr) > 9.9E-7 * std::max (1., abs(d_new_dr))) {
+  if (abs (_new_dr - d_old_dr) > 9.9E-7 * std::max (1., abs(d_new_dr))) {
     std::cout << "dr error" << std::endl;
     std::cout << d_new_dr << std::endl;
+    std::cout << d_old_dr << std::endl;
     std::cout << _new_dr << std::endl;
     std::cout << abs (d_new_dr - _new_dr) << std::endl;
     std::cout << epsilon * std::max (1., abs(d_new_dr)) << std::endl;
-    exit(0);
+    std::string chain;
+    std::cin >> chain;
+//    exit(0);
   }
 
   double d_new_PhiSlope = (d_new_dr != 0.) ? d_new_dPhi / d_new_dr : 0.;
   if (d_new_PhiSlope<-1000.) d_new_PhiSlope = -1000.;
   else if (d_new_PhiSlope>1000.) d_new_PhiSlope = 1000.;
 
+  double d_old_PhiSlope = (d_old_dr != 0.) ? d_old_dPhi / d_old_dr : 0.;
+  if (d_old_PhiSlope<-1000.) d_old_PhiSlope = -1000.;
+  else if (d_old_PhiSlope>1000.) d_old_PhiSlope = 1000.;
+
   _new_PhiSlope = (_new_dr != 0.) ? _new_dPhi / _new_dr : 0;
   if (_new_PhiSlope < -1000.) _new_PhiSlope = -1000.;
   else if (_new_PhiSlope > 1000.) _new_PhiSlope = 1000.;
 
-  if (abs (_new_PhiSlope - d_new_PhiSlope) > 9E-5 * std::max(1., abs(d_new_PhiSlope))) {
+  if (abs (_new_PhiSlope - d_old_PhiSlope) > 9E-5 * std::max(1., abs(d_new_PhiSlope))) {
     std::cout << "PhiSlope error " << std::endl;
     std::cout << d_new_PhiSlope << std::endl;
+    std::cout << d_old_PhiSlope << std::endl;
     std::cout << _new_PhiSlope << std::endl;
     std::cout << abs (d_new_PhiSlope - _new_PhiSlope) << std::endl;
     std::cout << d_new_dPhi << " " << _new_dPhi << std::endl;

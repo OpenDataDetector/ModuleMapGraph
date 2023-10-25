@@ -60,14 +60,32 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
   std::vector<data_type2> in_module  = StripModuleDB.get_module_position (in, TThits); //StripModuleDB.get_module_position (in, TThits.hardware(in), TThits.barrel_endcap(in), TThits.layer_disk(in), TThits.eta_module(in), TThits.phi_module(in));
   std::vector<data_type2> out_module = StripModuleDB.get_module_position (out, TThits); //.hardware(out), TThits.barrel_endcap(out), TThits.layer_disk(out), TThits.eta_module(out), TThits.phi_module(out));0
 
+  _strip_hit_pair = strip_hit_pair (TThits, in, out, StripModuleDB);
+
+///*
+  _pass_strip_range = _strip_hit_pair.pass_strip_range();
+  assert (_pass_strip_range == 0  ||  _pass_strip_range == 1);
+
+  _new_dEta = _strip_hit_pair.d_eta ();
+  _new_dPhi = _strip_hit_pair.d_phi () / TMath::Pi();
+  _new_dr = _strip_hit_pair.d_r() * 0.001;
+  _new_dz = _strip_hit_pair.d_z() * 0.001;
+
+  _new_PhiSlope = (_new_dr != 0.) ? _new_dPhi / _new_dr : 0;
+  if (_new_PhiSlope < -1000.) _new_PhiSlope = -1000.;
+  else if (_new_PhiSlope > 1000.) _new_PhiSlope = 1000.;
+
+  _new_rPhiSlope = _new_PhiSlope * _strip_hit_pair.sum_Perp() * .5;
+  if (_new_rPhiSlope<-1000.) _new_rPhiSlope = -1000.;
+  else if (_new_rPhiSlope>1000.) _new_rPhiSlope = 1000.;
+
+/*
   char hdw_in = (TThits.hardware(in)=="PIXEL") ? 1 : 2;
   char hdw_out = (TThits.hardware(out)=="PIXEL") ? 1 : 2;
   assert(hdw_in == 1 || hdw_in == 2);
   assert(hdw_out == 1 || hdw_out == 2);
 
-//  _strip_hit_pair = strip_hit_pair (TThits, in, out, in_module, out_module);
-
-  StripHitPair strip_pair_old (hdw_in, TThits.barrel_endcap(in), TThits.layer_disk(in),
+  StripHitPair strip_pair (hdw_in, TThits.barrel_endcap(in), TThits.layer_disk(in),
          TThits.x(in), TThits.y(in), TThits.z(in),
 			   TThits.x_cluster1(in), TThits.y_cluster1(in), TThits.z_cluster1(in),
 			   TThits.x_cluster2(in), TThits.y_cluster2(in), TThits.z_cluster2(in),
@@ -78,119 +96,30 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
 			   TThits.x_cluster2(out), TThits.y_cluster2(out), TThits.z_cluster2(out),
 			   out_module.at(0), out_module.at(1), out_module.at(2));
 
-  _strip_hit_pair = strip_hit_pair (TThits, in, out, StripModuleDB);
-
-  std::vector<data_type2> new_hit_in = _strip_hit_pair.new_hit_in ();
-  _new_hit_in_x = new_hit_in.at(0);
-  _new_hit_in_y = new_hit_in.at(1);
-  _new_hit_in_z = new_hit_in.at(2);
-  std::vector<data_type2> new_hit_out = _strip_hit_pair.new_hit_out ();
-  _new_hit_out_x = new_hit_out.at(0);
-  _new_hit_out_y = new_hit_out.at(1);
-  _new_hit_out_z = new_hit_out.at(2);
-
-  double _old_hit_in_x = strip_pair_old.NewSpointInX();
-  double _old_hit_in_y = strip_pair_old.NewSpointInY();
-  double _old_hit_in_z = strip_pair_old.NewSpointInZ();
-  double _old_hit_out_x = strip_pair_old.NewSpointOutX();
-  double _old_hit_out_y = strip_pair_old.NewSpointOutY();
-  double _old_hit_out_z = strip_pair_old.NewSpointOutZ();
-
+  _pass_strip_range = strip_pair.PassStripRange();
   assert (_pass_strip_range == 0  ||  _pass_strip_range == 1);
-  assert (strip_pair_old.PassStripRange() == 0  || strip_pair_old.PassStripRange() == 1);
+
+  double _old_hit_in_x = strip_pair.NewSpointInX();
+  double _old_hit_in_y = strip_pair.NewSpointInY();
+  double _old_hit_in_z = strip_pair.NewSpointInZ();
+  double _old_hit_out_x = strip_pair.NewSpointOutX();
+  double _old_hit_out_y = strip_pair.NewSpointOutY();
+  double _old_hit_out_z = strip_pair.NewSpointOutZ();
 
   TVector3 old_in (_old_hit_in_x, _old_hit_in_y, _old_hit_in_z);
   TVector3 old_out (_old_hit_out_x, _old_hit_out_y, _old_hit_out_z);
-  TVector3 new_in (_new_hit_in_x, _new_hit_in_y, _new_hit_in_z);
-  TVector3 new_out (_new_hit_out_x, _new_hit_out_y, _new_hit_out_z);
-//  _new_dEta = _strip_hit_pair.eta (new_hit_out) - _strip_hit_pair.eta (new_hit_in);
-  double d_new_dEta = new_out.Eta() - new_in.Eta();
-  double d_new_dPhi = new_out.DeltaPhi (new_in) / TMath::Pi();
-  double d_new_dr = (new_out.Perp() - new_in.Perp()) * 0.001;
-  double d_new_dz = (new_out.z() - new_in.z()) * 0.001;
-  double d_old_dEta = old_out.Eta() - old_in.Eta();
-  double d_old_dr = (old_out.Perp() - old_in.Perp()) * 0.001;
-  double d_old_dPhi = old_out.DeltaPhi (old_in) / TMath::Pi();
 
-  _new_dEta = _strip_hit_pair.d_eta ();
-  _new_dPhi = _strip_hit_pair.d_phi () / TMath::Pi();
-  _new_dr = _strip_hit_pair.d_r() * 0.001;
-  _new_dz = (new_hit_out.at(2) - new_hit_in.at(2)) * 0.001;
+  _new_dEta = old_out.Eta() - old_in.Eta();
+  _new_dr = (old_out.Perp() - old_in.Perp()) * 0.001;
+  _new_dPhi = old_out.DeltaPhi (old_in) / TMath::Pi();
+  _new_dz = (old_out.z() - old_in.z()) * 0.001;
 
-if (abs (_new_dEta - d_old_dEta) > 9E-7) {
-//  if (sqrt (pow (d_new_dEta - _new_dEta,2) / pow (_new_dEta, 2)) > 1E-7) {
-    std::cout << "dEta error " << std::endl;
-    std::cout << (double) (new_hit_in.at(0) - new_in.x()) << std::endl;
-    std::cout << (double) (new_hit_in.at(1) - new_in.y()) << std::endl;
-    std::cout << (double) (new_hit_in.at(2) - new_in.z()) << std::endl;
-    std::cout << d_new_dEta << std::endl;
-    std::cout << _new_dEta << std::endl;
-    std::cout << abs (d_old_dEta - _new_dEta) << std::endl;
-    std::cout << "Deta old = " << (_strip_hit_pair.eta (old_out) - _strip_hit_pair.eta (old_in) - d_new_dEta) << std::endl;
-    std::cout << "Deta new = " << (_strip_hit_pair.eta (new_out) - _strip_hit_pair.eta (new_in) - d_new_dEta) << std::endl;
-    std::cout << "deta     = " << _new_dEta << std::endl;
-    std::cout << "old_deta = " << d_old_dEta << std::endl;
-    std::cout << "new_deta = " << d_new_dEta << std::endl;
-    exit(0);
-  }
+  _new_PhiSlope = (_new_dr != 0.) ? _new_dPhi / _new_dr : 0.;
+  if (_new_PhiSlope<-1000.) _new_PhiSlope = -1000.;
+  else if (_new_PhiSlope>1000.) _new_PhiSlope = 1000.;
 
-  if (abs (_new_dPhi - d_new_dPhi) > 1E-7) {
-    std::cout << "dPhi error " << std::endl;
-    std::cout << d_new_dPhi << std::endl;
-    std::cout << _new_dPhi << std::endl;
-    std::cout << abs (d_new_dPhi - _new_dPhi) << std::endl;
-    exit(0);
-  }
-
-  if (abs (_new_dr - d_old_dr) > 9.9E-7 * std::max (1., abs(d_new_dr))) {
-    std::cout << "dr error" << std::endl;
-    std::cout << d_new_dr << std::endl;
-    std::cout << d_old_dr << std::endl;
-    std::cout << _new_dr << std::endl;
-    std::cout << abs (d_new_dr - _new_dr) << std::endl;
-    std::cout << epsilon * std::max (1., abs(d_new_dr)) << std::endl;
-    std::string chain;
-    std::cin >> chain;
-//    exit(0);
-  }
-
-  double d_new_PhiSlope = (d_new_dr != 0.) ? d_new_dPhi / d_new_dr : 0.;
-  if (d_new_PhiSlope<-1000.) d_new_PhiSlope = -1000.;
-  else if (d_new_PhiSlope>1000.) d_new_PhiSlope = 1000.;
-
-  double d_old_PhiSlope = (d_old_dr != 0.) ? d_old_dPhi / d_old_dr : 0.;
-  if (d_old_PhiSlope<-1000.) d_old_PhiSlope = -1000.;
-  else if (d_old_PhiSlope>1000.) d_old_PhiSlope = 1000.;
-
-  _new_PhiSlope = (_new_dr != 0.) ? _new_dPhi / _new_dr : 0;
-  if (_new_PhiSlope < -1000.) _new_PhiSlope = -1000.;
-  else if (_new_PhiSlope > 1000.) _new_PhiSlope = 1000.;
-
-  if (abs (_new_PhiSlope - d_old_PhiSlope) > 9E-5 * std::max(1., abs(d_new_PhiSlope))) {
-    std::cout << "PhiSlope error " << std::endl;
-    std::cout << d_new_PhiSlope << std::endl;
-    std::cout << d_old_PhiSlope << std::endl;
-    std::cout << _new_PhiSlope << std::endl;
-    std::cout << abs (d_new_PhiSlope - _new_PhiSlope) << std::endl;
-    std::cout << d_new_dPhi << " " << _new_dPhi << std::endl;
-    std::cout << d_old_dr << " / " << d_new_dr << " / " << _new_dr << std::endl;
-    std::cout << (new_out.Perp() - new_in.Perp()) << std::endl;
-    std::cout << (old_out.Perp() - old_in.Perp()) << std::endl;
-    std::cout << std::setprecision(8) << old_out.Perp()  << " / " << old_in.Perp() << std::endl;
-    exit(0);
-  }
-
-  double d_new_rPhiSlope = _new_PhiSlope*(new_in.Perp() + new_out.Perp()) / 2.;
-  _new_rPhiSlope = _new_PhiSlope * _strip_hit_pair.sum_Perp() * .5;
-
-  if (abs (_new_rPhiSlope - d_new_rPhiSlope) > 9E-7 *abs(_new_rPhiSlope)) {
-    std::cout << std::setprecision (8) << d_new_rPhiSlope << std::endl;
-    std::cout << std::setprecision (8) << _new_rPhiSlope << std::endl;
-    std::cout << abs (_new_rPhiSlope - d_new_rPhiSlope) << std::endl;
-    std::cout << std::setprecision (8) << 9E-7 * _new_rPhiSlope << std::endl;
-    exit(0);
-  }
-
-    if (_new_rPhiSlope<-1000.) _new_rPhiSlope = -1000.;
-    else if (_new_rPhiSlope>1000.) _new_rPhiSlope = 1000.;
+  _new_rPhiSlope = _new_PhiSlope * (old_in.Perp() + old_out.Perp()) / 2.;
+  if (_new_rPhiSlope<-1000.) _new_rPhiSlope = -1000.;
+  else if (_new_rPhiSlope>1000.) _new_rPhiSlope = 1000.;
+*/
 }

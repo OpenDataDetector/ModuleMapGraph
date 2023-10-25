@@ -73,7 +73,6 @@ strip_hit_pair<T,DT>::strip_hit_pair (const TTree_hits<DT>& TThits, const int& h
 
     if (out_strip_barrel) {
       _new_spoint_out = hit_global_position (out_module, _hit_out, tilt_out, _alpha_out, _theta);
-      std::cout << red << _new_spoint_out << reset;
     // check compatibility of the hit pair direction with the strip cluster pairs
       T cut = TThits.layer_disk (_hit_out) <= 1 ? 17.05 : 29.1;
       T zrel = std::abs (_new_spoint_out.at(2) - TThits.z_cluster1 (_hit_out));
@@ -91,10 +90,6 @@ strip_hit_pair<T,DT>::strip_hit_pair (const TTree_hits<DT>& TThits, const int& h
 
   _Perp_in = perp (_new_spoint_in);
   _Perp_out = perp (_new_spoint_out);
-  std::cout << "point out = " << std::setprecision (8) << _new_spoint_out << std::endl;
-  std::cout << red << "Dperp = " << std::setprecision (13) << perp (_new_spoint_out) << " / " << perp (_new_spoint_in) << reset;
-  std::cout << perp (_new_spoint_out) - perp (_new_spoint_in) << std::endl;
-  std::cout << _Perp_out - _Perp_in << std::endl;
 }
 
 //----------------------------------------------------
@@ -375,26 +370,11 @@ std::tuple<T, T> strip_hit_pair<T,DT>::get_edge_alphas (const std::vector<T>& hi
     return {-9999, -9999};
   }
 
-//  T norm_in = sqrt (pow (hit_in.at(0), 2) + pow(hit_in.at(1), 2));
-//  T norm_out = sqrt (pow (hit_out.at(0), 2) + pow(hit_out.at(1), 2));
   T Perp_hitIn = sin_Delta_Phi_dT * perp (hit_in);
   T Perp_hitOut = sin_Delta_Phi_dT * perp (hit_out);
-//  if (Perp_hitIn > 1 && Perp_hitIn - 1 <  epsilon * norm_in) Perp_hitIn = 1;
-//  if (Perp_hitOut > 1 && Perp_hitOut - 1 < epsilon * norm_out) Perp_hitOut = 1;
-//  if (Perp_hitIn < -1 && Perp_hitOut + 1 > - epsilon * norm_in) Perp_hitIn = -1;
-//  if (Perp_hitOut < -1 && Perp_hitOut + 1 > - epsilon * norm_out) Perp_hitOut = -1;
-  if (Perp_hitIn > 1) {
-//    if (Perp_hitIn - 1 > epsilon * norm_in) std::cout << "error on caomputation of " << Perp_hitIn - 1 << std::endl << "max error allowed was " << epsilon * norm_in << std::endl;
-    Perp_hitIn = 1;
-  }
-  if (Perp_hitOut > 1) {
-    Perp_hitOut = 1;
-//        if (Perp_hitOut + 1 < epsilon * norm_out) std::cout << "error on caomputation of " << Perp_hitOut - 1 << std::endl << "max error allowed was " << epsilon * norm_out << std::endl;
-  }
-  if (Perp_hitIn < -1) {
-    Perp_hitIn = -1;
-//        if (Perp_hitIn - 1 > epsilon * norm_in) std::cout << "error on caomputation of " << Perp_hitIn - 1 << std::endl << "max error allowed was " << epsilon * norm_in << std::endl;
-  }
+  if (Perp_hitIn > 1) Perp_hitIn = 1;
+  if (Perp_hitOut > 1) Perp_hitOut = 1;
+  if (Perp_hitIn < -1) Perp_hitIn = -1;
   if (Perp_hitOut < -1) Perp_hitOut = -1;
 
   T rMax = std::max (Perp_hitIn, Perp_hitOut);
@@ -436,9 +416,6 @@ std::vector<T> strip_hit_pair<T,DT>::hit_local_position (const std::vector<T>& c
   }
   else {
     T z1 = 0.5 * (y2_0 - y1_0 - interSensor * (std::sin (alpha) + m1 / std::tan (theta)) /  std::cos (alpha));
-    std::cout << std::setprecision (12) << alpha << " / " << std::cos (alpha) << " / " << 1 / std::cos (alpha) << " / " << sqrt(1 + pow(std::tan(alpha),2)) << std::endl;
-    std::cout << "m1 * cos alpha = " << m1 * cos(alpha) << std::endl;
-    std::cout << "z1 1st part = " << std::setprecision (12) << 0.5 * (y2_0 - y1_0 - interSensor * (std::sin (alpha) + m1 / std::tan (theta)))<< std::endl;// / m1 << std::endl;
     T y1 = z1 + y1_0;
     z1 /= m1;
     hit.push_back (y1);
@@ -487,6 +464,5 @@ std::vector<T> strip_hit_pair<T,DT>::hit_global_position (const std::vector<T>& 
   std::transform (hit.begin(), hit.end(), modRZ.begin(), hit.begin(), std::plus<T>());
   hit = rotate_z_axis (hit, -phi);
 
-//  std::cout << yellow << "hit = " << std::setprecision (8) << hit << reset;
   return hit;
 }

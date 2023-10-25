@@ -68,10 +68,12 @@ class strip_hit_pair
     T d_eta ();
     T d_phi ();
     inline T d_r () {return _Perp_out - _Perp_in;}
+    inline T d_z () {return (_new_spoint_out.at(2) - _new_spoint_in.at(2));}
     inline T sum_Perp () {return _Perp_in + _Perp_out;}
     T theta () {return _theta;}
     T alpha_in () {return _alpha_in;}
     T alpha_out () {return _alpha_out;}
+    bool pass_strip_range () {return _pass_strip_range;}
     const std::vector<T>& new_hit_in () {return _new_spoint_in;}
     const std::vector<T>& new_hit_out () {return _new_spoint_out;}
 };

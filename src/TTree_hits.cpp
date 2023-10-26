@@ -364,11 +364,10 @@ const int& TTree_hits<T>::phi_module (int i) const
 
 //----------------------------------------------
 template <class T>
-const T& TTree_hits<T>::cluster1_x (int i) const
+const T& TTree_hits<T>::x_cluster1 (int i) const
 //----------------------------------------------
 {
   assert (i>=0 && i<_size);
-//  assert (_strip_hit_pair);
 
   return (*_cluster1_x)[i];
 }
@@ -376,11 +375,10 @@ const T& TTree_hits<T>::cluster1_x (int i) const
 
 //----------------------------------------------
 template <class T>
-const T& TTree_hits<T>::cluster1_y (int i) const
+const T& TTree_hits<T>::y_cluster1 (int i) const
 //----------------------------------------------
 {
   assert (i>=0 && i<_size);
-//  assert (_strip_hit_pair);
 
   return (*_cluster1_y)[i];
 }
@@ -388,11 +386,10 @@ const T& TTree_hits<T>::cluster1_y (int i) const
 
 //----------------------------------------------
 template <class T>
-const T& TTree_hits<T>::cluster1_z (int i) const
+const T& TTree_hits<T>::z_cluster1 (int i) const
 //----------------------------------------------
 {
   assert (i>=0 && i<_size);
-//  assert (_strip_hit_pair);
 
   return (*_cluster1_z)[i];
 }
@@ -400,11 +397,10 @@ const T& TTree_hits<T>::cluster1_z (int i) const
 
 //----------------------------------------------
 template <class T>
-const T& TTree_hits<T>::cluster2_x (int i) const
+const T& TTree_hits<T>::x_cluster2 (int i) const
 //----------------------------------------------
 {
   assert (i>=0 && i<_size);
-//  assert (_strip_hit_pair);
 
   return (*_cluster2_x)[i];
 }
@@ -412,11 +408,10 @@ const T& TTree_hits<T>::cluster2_x (int i) const
 
 //----------------------------------------------
 template <class T>
-const T& TTree_hits<T>::cluster2_y (int i) const
+const T& TTree_hits<T>::y_cluster2 (int i) const
 //----------------------------------------------
 {
   assert (i>=0 && i<_size);
-//  assert (_strip_hit_pair);
 
   return (*_cluster2_y)[i];
 }
@@ -424,11 +419,10 @@ const T& TTree_hits<T>::cluster2_y (int i) const
 
 //----------------------------------------------
 template <class T>
-const T& TTree_hits<T>::cluster2_z (int i) const
+const T& TTree_hits<T>::z_cluster2 (int i) const
 //----------------------------------------------
 {
   assert (i>=0 && i<_size);
-//  assert (_strip_hit_pair);
 
   return (*_cluster2_z)[i];
 }

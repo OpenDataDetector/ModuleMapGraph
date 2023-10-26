@@ -24,6 +24,7 @@
 #include <hits_infos>
 #include <graph>
 #include <graph_true>
+#include <strip_hit_pair>
 #include <strip_module_DB>
 
 //#include "Acts/Utilities/Logger.hpp"
@@ -65,7 +66,7 @@ template <class T, class U> class graph_creator
     bool _eta_region;
     T _eta_cut1;
     T _eta_cut2;
-    strip_module_DB<T> _strip_module_DB;
+    strip_module_DB<data_type2> _strip_module_DB;
 
     module_map_triplet<T,U> _module_map_triplet; // pointer ??????
 

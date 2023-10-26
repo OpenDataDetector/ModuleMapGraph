@@ -52,7 +52,6 @@ template <class T> class TTree_hits
   private:
     int _size;
     mutable int _position;
-    bool _strip_hit_pair;
 
     // particles properties for std root files compatibility only
     std::vector<uint64_t>* _hit_id;
@@ -108,17 +107,15 @@ template <class T> class TTree_hits
     inline const uint64_t& particle_ID1 () const {return (*_particle_ID1)[_position];}
     inline const uint64_t& particle_ID2 () const {return (*_particle_ID2)[_position];}
 
-    // part for Heberth's code
     inline const int& layer_disk () const {return (*_layer_disk)[_position];}
     inline const int& eta_module () const {return (*_eta_module)[_position];}
     inline const int& phi_module () const {return (*_phi_module)[_position];}
-    inline const T& cluster1_x () const {assert (_strip_hit_pair); return (*_cluster1_x)[_position];}
-    inline const T& cluster1_y () const {assert (_strip_hit_pair); return (*_cluster1_y)[_position];}
-    inline const T& cluster1_z () const {assert (_strip_hit_pair); return (*_cluster1_z)[_position];}
-    inline const T& cluster2_x () const {assert (_strip_hit_pair); return (*_cluster2_x)[_position];}
-    inline const T& cluster2_y () const {assert (_strip_hit_pair); return (*_cluster2_y)[_position];}
-    inline const T& cluster2_z () const {assert (_strip_hit_pair); return (*_cluster2_z)[_position];}
-    // end of part for Heberth's code
+    inline const T& x_cluster1 () const {return (*_cluster1_x)[_position];}
+    inline const T& y_cluster1 () const {return (*_cluster1_y)[_position];}
+    inline const T& z_cluster1 () const {return (*_cluster1_z)[_position];}
+    inline const T& x_cluster2 () const {return (*_cluster2_x)[_position];}
+    inline const T& y_cluster2 () const {return (*_cluster2_y)[_position];}
+    inline const T& z_cluster2 () const {return (*_cluster2_z)[_position];}
 
     inline T R () const {return (*_R)[_position];}
     inline T Eta () const {return (*_eta)[_position];}
@@ -146,12 +143,12 @@ template <class T> class TTree_hits
     const int& layer_disk (int) const;
     const int& eta_module (int) const;
     const int& phi_module (int) const;
-    const T& cluster1_x (int) const;
-    const T& cluster1_y (int) const;
-    const T& cluster1_z (int) const;
-    const T& cluster2_x (int) const;
-    const T& cluster2_y (int) const;
-    const T& cluster2_z (int) const;
+    const T& x_cluster1 (int) const;
+    const T& y_cluster1 (int) const;
+    const T& z_cluster1 (int) const;
+    const T& x_cluster2 (int) const;
+    const T& y_cluster2 (int) const;
+    const T& z_cluster2 (int) const;
 
     T R_cluster1 (int) const;
     T Eta_cluster1 (int) const;

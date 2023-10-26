@@ -14,7 +14,6 @@
 #include <assert.h>
 #include <iostream>
 #include <iomanip>
-#include <TMath.h>
 
 template <class T> class graph_true;
 

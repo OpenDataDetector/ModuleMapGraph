@@ -139,7 +139,7 @@ T strip_hit_pair<T,DT>::Eta (const int& ht)
   T norm = norm (ht);
   T cos_theta = !norm ? 1 : (T) _TThits -> z(ht) / norm;
 
-   if (pow (cos_theta, 2) < 1) return -0.5 * TMath::Log ((1.0-cos_theta) / (1.0+cos_theta));
+   if (abs (cos_theta) < 1) return -0.5 * log ((1. - cos_theta) / (1. + cos_theta));
    if (! _TThits -> _TThits -> z(ht)) return 0;
    //Warning("PseudoRapidity","transvers momentum = 0! return +/- 10e10");
    if (_TThits -> z(ht) > 0) return 10e10;
@@ -171,21 +171,6 @@ T strip_hit_pair<T,DT>::d_eta ()
   return deta;
 }
 
-//----------------------------------------------
-template <class T, class DT>
-T strip_hit_pair<T,DT>::eta (const TVector3& ht)
-//----------------------------------------------
-{
-  T norm = sqrt (pow ((data_type2) ht.x(), 2) + pow ((data_type2)  ht.y(), 2) + pow ((data_type2) ht.z(), 2));
-  T cos_theta = !norm ? 1 : (data_type2) ht.z() / norm;
-
-   if (pow (cos_theta, 2) < 1) return -0.5 * TMath::Log ((1 - cos_theta) / (1 + cos_theta));
-   if (!ht.z()) return 0;
-   //Warning("PseudoRapidity","transverse momentum = 0! return +/- 10e10");
-   if (ht.z() > 0) return 10e10;
-   else return -10e10;
-}
-
 //------------------------------------------
 template <class T, class DT>
 T strip_hit_pair<T,DT>::Phi (const int& hit)
@@ -211,7 +196,7 @@ T strip_hit_pair<T,DT>::delta_phi (const T& hitOut, const T& hitIn)
   T kTWOPI = 2 * kPI;
 
   T Delta_Phi = Phi (hitOut) - Phi(hitIn);
-  if(TMath::IsNaN (Delta_Phi))
+  if(std::isnan (Delta_Phi))
     gROOT -> Error ("TVector2::Phi_mpi_pi","function called with NaN");
 
   else {
@@ -231,7 +216,7 @@ T strip_hit_pair<T,DT>::delta_phi (const std::vector<T>& hitOut, const std::vect
   T kTWOPI = 2 * kPI;
 
   T Delta_Phi = Phi (hitOut) - Phi(hitIn);
-  if(TMath::IsNaN (Delta_Phi))
+  if(std::isnan (Delta_Phi))
     gROOT -> Error ("TVector2::Phi_mpi_pi","function called with NaN");
 
   else {
@@ -251,7 +236,7 @@ T strip_hit_pair<T,DT>::d_phi ()
   T kTWOPI = 2 * kPI;
 
   T Delta_Phi = Phi (_new_spoint_out) - Phi (_new_spoint_in);
-  if (TMath::IsNaN (Delta_Phi))
+  if (std::isnan (Delta_Phi))
     gROOT -> Error ("TVector2::Phi_mpi_pi","function called with NaN");
   else {
     while (Delta_Phi >= kPI) Delta_Phi -= kTWOPI;
@@ -351,8 +336,7 @@ std::tuple<T, T> strip_hit_pair<T,DT>::get_edge_alphas (const T& dT)
     exit (1);
   }
 
-//  return {std::asin (Perp_hitIn), std::asin (Perp_hitOut)};
-  return {TMath::ASin (Perp_hitIn), TMath::ASin (Perp_hitOut)};
+  return {std::asin (Perp_hitIn), std::asin (Perp_hitOut)};
 }
 
 //-------------------------------------------------------------------------------------------------------------------------------
@@ -390,7 +374,7 @@ std::tuple<T, T> strip_hit_pair<T,DT>::get_edge_alphas (const std::vector<T>& hi
     exit (1);
   }
 
-  return {TMath::ASin (Perp_hitIn), TMath::ASin (Perp_hitOut)};
+  return {std::asin (Perp_hitIn), std::asin (Perp_hitOut)};
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------

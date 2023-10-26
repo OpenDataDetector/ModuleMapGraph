@@ -12,15 +12,13 @@
 
 #include <parameters>
 #include <iostream>
-#include <functional>
-#include <TTree_hits>
-#include <tuple>
-#include <TVector3.h>
-#include <TROOT.h>
-#include <strip_module_DB>
-
 #include <iomanip>
-#include "colors.hpp"
+#include <functional>
+#include <tuple>
+#include <TROOT.h>
+#include <TMath.h>
+#include <TTree_hits>
+#include <strip_module_DB>
 
 //==========================
 template <class T, class DT>
@@ -51,7 +49,7 @@ class strip_hit_pair
     std::vector<T> rotate_z_axis (const T&, const T&, const T&, const T&);
     T barrel_strip_module_tilt (const char&);
     T get_edge_theta (const std::vector<T>&, const T&);
-    std::tuple<T, T> get_edge_alphas (const T&); //TVector3 hitIn, TVector3 hitOut);
+    std::tuple<T, T> get_edge_alphas (const T&);
     std::tuple<T, T> get_edge_alphas (const std::vector<T>&, const std::vector<T>&, const T&);
     std::vector<T> hit_local_position (const std::vector<T>&, const std::vector<T>&, const T&, const T&);
     std::vector<T> hit_global_position (const std::vector<T>&, const int&, const T&, const T&, const T&);
@@ -64,7 +62,6 @@ class strip_hit_pair
     void reconstruction ();
 
     T eta (const std::vector<T>&);
-    T eta (const TVector3&);
     T d_eta ();
     T d_phi ();
     inline T d_r () {return _Perp_out - _Perp_in;}

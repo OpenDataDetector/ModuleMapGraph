@@ -74,7 +74,6 @@ graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm)
   m_modMap2.read_TTree (_module_map_dir_output);
   if (_module_map_triplet == m_modMap2) std::cout << "OK !!!!! YUPI" << std::endl;
 */
-  assert (_strip_hit_pair);
 
   if (!_module_map_triplet) throw std::runtime_error ("Cannot retrieve ModuleMap from " + _module_map_dir);
   if (_strip_hit_pair)

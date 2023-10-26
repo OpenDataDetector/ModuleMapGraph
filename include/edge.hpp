@@ -20,7 +20,6 @@
 #include <strip_module_DB>
 // delete this part after modifying the code
 #include <TVector3.h>
-#include "../dependencies/StripHitPair.h"
 
 template <class T> class graph;
 

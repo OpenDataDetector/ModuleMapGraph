@@ -15,6 +15,7 @@
 #include <boost/property_map/dynamic_property_map.hpp>
 #include <boost/graph/graphml.hpp>
 #include <TTree_hits>
+#include <TTree_particles>
 #include <vertex_true>
 #include <edge_true>
 #include <graph>

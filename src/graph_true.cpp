@@ -49,7 +49,7 @@ void graph_true<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2
   T pT = 0.001 * TTp.pT();
 
   if (std::distance (v_hits.first, v_hits.second) > 2)
-    if (TThits[hit1].particle_ID() == TThits[hit2].particle_ID() && std::abs(TTp.pdgID()) != 11)
+    if (TThits[hit1].particle_ID() == TThits[hit2].particle_ID()) // && std::abs(TTp.pdgID()) != 11) //electrons
     // check marginal particles
       if (std::abs(TTp.eta()) <= 4  &&  std::sqrt(TTp.vx()*TTp.vx() + TTp.vy()*TTp.vy()) <= 260)
         for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> hit = v_hits.first; hit != v_hits.second; hit++)
@@ -87,7 +87,7 @@ void graph_true<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2
 ///                    }
 ///                  else
             if (TThits[it1].hit_id() == TThits[hit1].hit_id() && TThits[it2].hit_id() == TThits[hit2].hit_id())
-              { if (pT >= minPt && TTp.barcode () <200000)
+              { if (pT >= minPt && TTp.barcode () < 200000 && std::abs(TTp.pdgID()) != 11)
                   { G[e].is_segment_true () = 1;
                     n_edges++;
                   }
@@ -114,7 +114,7 @@ void graph_true<T>::modify_flag (vertex_type<T>& v1, vertex_type<T>& v2, int& n_
 //  uint64_t id2 = h2.hit_id();
   T pT = 0.001 * TTp.pT();
   if (std::distance (v_hits.first, v_hits.second) > 2)
-    if (TThits[hit1].particle_ID() == TThits[hit2].particle_ID() && std::abs(TTp.pdgID()) != 11)
+    if (TThits[hit1].particle_ID() == TThits[hit2].particle_ID()) // && std::abs(TTp.pdgID()) != 11) electrons
       if ((std::abs(TTp.eta()) <= 4) && (std::sqrt(TTp.vx() * TTp.vx() + TTp.vy() * TTp.vy()) <= 260))
         for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> hit = v_hits.first; hit != v_hits.second; hit++)
           { std::_Rb_tree_iterator<std::pair<const uint64_t, int>> next_hit = hit;
@@ -150,7 +150,7 @@ void graph_true<T>::modify_flag (vertex_type<T>& v1, vertex_type<T>& v2, int& n_
 ///                }
 ///              else
                 if (TThits[it1].hit_id() == TThits[hit1].hit_id() && TThits[it2].hit_id() == TThits[hit2].hit_id())
-                  { if (pT >= minPt && TTp.barcode() < 200000)
+                  { if (pT >= minPt && TTp.barcode() < 200000 && std::abs(TTp.pdgID()) != 11)
                       { G[get_edge(v1, v2).first].is_segment_true() = 1;
                         n_true_edges++;
                       }  

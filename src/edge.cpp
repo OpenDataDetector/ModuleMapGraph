@@ -9,6 +9,8 @@
 
 #include "edge.hpp"
 
+#include <TVector3.h>
+
 //--------------------------------------------------------------------
 template <class T>
 edge<T>::edge (const T& deta, const T& dphi, const T& dr, const T& dz)
@@ -20,7 +22,6 @@ edge<T>::edge (const T& deta, const T& dphi, const T& dr, const T& dz)
   _dz = dz;
 }
 
-
 //---------------------------------------------
 template <class T>
 edge<T>& edge<T>::operator = (const edge<T>& e)
@@ -30,6 +31,52 @@ edge<T>& edge<T>::operator = (const edge<T>& e)
   _dPhi = e._dPhi;
   _dr = e._dr;
   _dz = e._dz;
+  _new_hit_in_x = e._new_hit_in_x;
+  _new_hit_in_y = e._new_hit_in_y;
+  _new_hit_in_z = e._new_hit_in_z;
+  _new_hit_out_x = e._new_hit_out_x;
+  _new_hit_out_y = e._new_hit_out_y;
+  _new_hit_out_z = e._new_hit_out_z;
+  _pass_strip_range = e._pass_strip_range;
+  _new_dEta = e._new_dEta;
+  _new_dPhi = e._new_dPhi;
+  _new_dr = e._new_dr;
+  _new_dz = e._new_dz;
+  _new_PhiSlope = e._new_PhiSlope;
+  _new_rPhiSlope = e._new_rPhiSlope;
 
   return (*this);
+}
+
+//-----------------------------------------------------------------------------------------------------------------------------
+template <class T>
+void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, const int& it2, strip_module_DB<data_type2>& StripModuleDB)
+//-----------------------------------------------------------------------------------------------------------------------------
+{
+  int in, out = in = it1;
+  if (TThits.R(it1) > TThits.R(it2))
+    in = it2;
+  else
+    out = it2;
+
+  std::vector<data_type2> in_module  = StripModuleDB.get_module_position (in, TThits); //StripModuleDB.get_module_position (in, TThits.hardware(in), TThits.barrel_endcap(in), TThits.layer_disk(in), TThits.eta_module(in), TThits.phi_module(in));
+  std::vector<data_type2> out_module = StripModuleDB.get_module_position (out, TThits); //.hardware(out), TThits.barrel_endcap(out), TThits.layer_disk(out), TThits.eta_module(out), TThits.phi_module(out));0
+
+  _strip_hit_pair = strip_hit_pair (TThits, in, out, StripModuleDB);
+
+  _pass_strip_range = _strip_hit_pair.pass_strip_range();
+  assert (_pass_strip_range == 0  ||  _pass_strip_range == 1);
+
+  _new_dEta = _strip_hit_pair.d_eta ();
+  _new_dPhi = _strip_hit_pair.d_phi () / TMath::Pi();
+  _new_dr = _strip_hit_pair.d_r() * 0.001;
+  _new_dz = _strip_hit_pair.d_z() * 0.001;
+
+  _new_PhiSlope = (_new_dr != 0.) ? _new_dPhi / _new_dr : 0;
+  if (_new_PhiSlope < -1000.) _new_PhiSlope = -1000.;
+  else if (_new_PhiSlope > 1000.) _new_PhiSlope = 1000.;
+
+  _new_rPhiSlope = _new_PhiSlope * _strip_hit_pair.sum_Perp() * .5;
+  if (_new_rPhiSlope<-1000.) _new_rPhiSlope = -1000.;
+  else if (_new_rPhiSlope>1000.) _new_rPhiSlope = 1000.;
 }

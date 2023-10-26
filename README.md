@@ -5,7 +5,7 @@
 * First run environment setup script:  
   `. source.sh`
 * Second run the compilation script:  
-  `sh scripts/compile.sh`
+  `source scripts/compile.sh`
 
 ## To convert csv file to root format  
 

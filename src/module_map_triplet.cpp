@@ -35,6 +35,7 @@ module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_m
 //  _eta_region = po_vm["eta-region"].as<bool> ();
 //  _eta_cut1 = po_vm["cut1-eta"].as<T> ();
 //  _eta_cut2 = po_vm["cut2-eta"].as<T> ();
+  _strip_hit_pair = po_vm["strip-hit-pair"].as<bool> ();
 
 //  if (module_map_dir.empty()) throw std::invalid_argument ("Missing Module Map");
 

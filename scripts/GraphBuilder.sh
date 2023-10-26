@@ -1,10 +1,13 @@
 build/bin/GraphBuilder.exe \
     --input-dir=events \
     --input-module-map=SortedMMtripletMerged_3hits_ptCut1GeV_woutSec_events_0kto90k_woutElectron_woutOverlapSP.root \
+    --input-strip-modules=stripModules_v00_2023-06-07.root \
+    --strip-hit-pair=True \
     --output-dir=OUTPUT_DIR_GEN \
     --give-true-graph=True \
     --save-graph-on-disk-graphml=True \
     --save-graph-on-disk-npz=True \
+    --save-graph-on-disk-pyg=True \
     --min-pt-cut=1 \
     --min-nhits=3 \
     --phi-slice=False \

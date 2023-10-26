@@ -35,6 +35,7 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<T>& TThits, const int& it1, 
   T z1 = TThits.z();
   T eta1 = TThits.Eta();
   T phi1 = TThits.Phi();
+//  char hardware1 = (TThits.hardware() == "PIXEL") ? 1 : 2;
 
   TThits.get(it2);
   T R2 = TThits.R();
@@ -43,8 +44,28 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<T>& TThits, const int& it1, 
   T z2 = TThits.z();
   T eta2 = TThits.Eta();
   T phi2 = TThits.Phi();
+//  char hardware2 = (TThits.hardware() == "PIXEL") ? 1 : 2;
 
   T dr   = R2 - R1;
+
+  /*
+
+
+//  strip_hit_pair<T> pair (TThits, it1, it2);
+/*
+
+
+*/
+
+//  strip_hit_pair pair ();
+//  pair.reconstruction();
+
+//  if (R1 > R2) -> R2 = in
+//    pair = new StripHitPair (StripHitPair::Hit (in_hardware, in_barrel_endcap, in_layer_disk,
+//				      in_spoint, in_cluster1, in_cluster2, in_module),
+//		    StripHitPair::Hit(out_hardware, out_barrel_endcap, out_layer_disk,
+//				      out_spoint, out_cluster1, out_cluster2, out_module));
+
   T dz = z2 - z1;
   _deta = eta1 - eta2;
   _dphi = phi2 - phi1;

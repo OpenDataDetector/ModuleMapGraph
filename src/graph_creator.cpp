@@ -20,6 +20,7 @@ graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm)
   _module_map_dir = po_vm["input-module-map"].template as<std::string> ();
   _save_graph_graphml = po_vm["save-graph-on-disk-graphml"].as<bool> ();
   _save_graph_npz = po_vm["save-graph-on-disk-npz"].as<bool> ();
+  _save_graph_pyg = po_vm["save-graph-on-disk-pyg"].as<bool> ();
   _min_N_hits = po_vm["min-nhits"].as<long unsigned int> ();
   _min_pt = po_vm["min-pt-cut"].as<T> ();
   _phi_slice = po_vm["phi-slice"].as<bool> ();
@@ -28,6 +29,7 @@ graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm)
   _eta_region = po_vm["eta-region"].as<bool> ();
   _eta_cut1 = po_vm["cut1-eta"].as<T> ();
   _eta_cut2 = po_vm["cut2-eta"].as<T> ();
+  _strip_hit_pair = po_vm["strip-hit-pair"].as<bool> ();
 
   if (_module_map_dir.empty()) throw std::invalid_argument ("Missing Module Map");
 
@@ -74,6 +76,8 @@ graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm)
 */
 
   if (!_module_map_triplet) throw std::runtime_error ("Cannot retrieve ModuleMap from " + _module_map_dir);
+  if (_strip_hit_pair)
+    _strip_module_DB = strip_module_DB<data_type2> (po_vm["input-strip-modules"].as<std::string> ());
 }
 
 
@@ -157,6 +161,9 @@ int nloops = 0;
       uint64_t nb_hits3 = std::distance(hits3.first, hits3.second);
       uint64_t loop_edges = nb_hits1 * nb_hits2 + nb_hits2 * nb_hits3;
       nloops++;
+//      std::cout << "-------------------------------------" << std::endl;
+//      std::cout << "LOOP NB " << nloops << std::endl;
+//      std::cout << "-------------------------------------" << std::endl;
 
       if (loop_edges)
         { edges += loop_edges;
@@ -295,6 +302,8 @@ int nloops = 0;
                       //HERE MODIF
                       if (!G.get_edge(v2,v3).second)
                         { edge<T> edg (t_hits.deta, t_hits.dphi, dr_ct, dz_ct);
+                          if (_strip_hit_pair)
+                            edg.barrel_strip_hit (TThits, central_SP, t_hits.location, _strip_module_DB);
                           G.add_edge (v2, v3, edg);
                         }
 
@@ -341,6 +350,8 @@ int nloops = 0;
                       // HERE MODIF
                       if (!G.get_edge (v1, v2).second)
                         { edge<T> edg (b_hits.deta, b_hits.dphi, dr_bc, dz_bc);
+                          if (_strip_hit_pair)
+                            edg.barrel_strip_hit (TThits, central_SP, b_hits.location, _strip_module_DB);
                           G.add_edge (v1, v2, edg);
                         }
 
@@ -432,13 +443,18 @@ int nloops = 0;
     if (_save_graph_graphml) {
       std::cout << "writing output in directory " << _output_dir << std::endl;
       std::cout << "event id = " << event_id << std::endl;
-      G.save (event_id, _output_dir);
+      G.save (event_id, _output_dir, _strip_hit_pair);
       if (_true_graph) G_true.save (event_id, _output_dir);
     }
 
     if (_save_graph_npz) {
-      G.save_npz (event_id, _output_dir);
+      G.save_npz (event_id, _output_dir, _strip_hit_pair);
       if (_true_graph) G_true.save_npz (event_id, _output_dir);
+    }
+
+    if (_save_graph_pyg) {
+      G.save_pyg (event_id, _output_dir, _strip_hit_pair);
+      //if (_true_graph) G_true.save_pyg (event_id, _output_dir);
     }
 
   end_main = clock();

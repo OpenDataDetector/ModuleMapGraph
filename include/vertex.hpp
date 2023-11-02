@@ -38,6 +38,7 @@ template <class T> class vertex
 
   public:
     vertex () {_r = _phi = _z = _eta = _hit_id = _r_cluster1 = _phi_cluster1 = _z_cluster1 = _eta_cluster1 = _r_cluster2 = _phi_cluster2 = _z_cluster2 = _eta_cluster2 = _hit_id = 0;}
+    vertex (const T&, const T&, const T&, const T&);
     vertex (const T&, const T&, const T&, const T&, const T&, const T&, const T&, const T&, const T&, const T&, const T&, const T&, const T&);
 
     T& r () {return _r;}

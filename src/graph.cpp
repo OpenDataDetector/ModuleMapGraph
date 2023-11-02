@@ -15,8 +15,10 @@ vertex_type<T> graph<T>::add_node (const TTree_hits<T>& TThits)
 //-------------------------------------------------------------
 {
   vertex_type<T> v = boost::add_vertex (G);
-  vertex<T> vt (TThits.R() * 0.001, TThits.Phi () / TMath::Pi(), TThits.z() * 0.001, TThits.Eta(), TThits.hit_id(), TThits.R_cluster1() * 0.001, TThits.Phi_cluster1 () / TMath::Pi(), TThits.z_cluster1() * 0.001, TThits.Eta_cluster1(), TThits.R_cluster2() * 0.001, TThits.Phi_cluster2 () / TMath::Pi(), TThits.z_cluster2() * 0.001, TThits.Eta_cluster2());
-  G[v] = vt;
+  if (TThits.extra_features())
+    G[v] = vertex<T> (TThits.R() * 0.001, TThits.Phi () / TMath::Pi(), TThits.z() * 0.001, TThits.Eta(), TThits.hit_id(), TThits.R_cluster1() * 0.001, TThits.Phi_cluster1 () / TMath::Pi(), TThits.z_cluster1() * 0.001, TThits.Eta_cluster1(), TThits.R_cluster2() * 0.001, TThits.Phi_cluster2 () / TMath::Pi(), TThits.z_cluster2() * 0.001, TThits.Eta_cluster2());
+  else
+    G[v] = vertex<T> (TThits.R() * 0.001, TThits.Phi () / TMath::Pi(), TThits.z() * 0.001, TThits.hit_id());
 
   return v;
 }
@@ -44,7 +46,7 @@ void graph<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2, con
 
 //----------------------------------------------------------------------------------------------------------
 template <class T>
-void graph<T>::save (const std::string& event_id, const std::string& output_dir, const bool& strip_hit_pair)
+void graph<T>::save (const std::string& event_id, const std::string& output_dir, const bool& extra_features)
 //----------------------------------------------------------------------------------------------------------
 {
   boost::dynamic_properties dp (boost::ignore_other_properties);
@@ -54,7 +56,7 @@ void graph<T>::save (const std::string& event_id, const std::string& output_dir,
   dp.property ("dPhi", boost::get (&edge<T>::_dPhi, G));
   dp.property ("dr", boost::get (&edge<T>::_dr, G));
   dp.property ("dz", boost::get (&edge<T>::_dz, G));
-  if (strip_hit_pair) {
+  if (extra_features) {
     dp.property ("new_hit_in_position_x", boost::get (&edge<T>::_new_hit_in_x, G));
     dp.property ("new_hit_in_position_y", boost::get (&edge<T>::_new_hit_in_y, G));
     dp.property ("new_hit_in_position_z", boost::get (&edge<T>::_new_hit_in_z, G));
@@ -75,15 +77,17 @@ void graph<T>::save (const std::string& event_id, const std::string& output_dir,
   dp.property ("r", boost::get (&vertex<T>::_r, G));
   dp.property ("phi", boost::get (&vertex<T>::_phi, G));
   dp.property ("z", boost::get (&vertex<T>::_z, G));
-  dp.property ("eta", boost::get (&vertex<T>::_eta, G));
-  dp.property ("r_cluster1", boost::get (&vertex<T>::_r_cluster1, G));
-  dp.property ("phi_cluster1", boost::get (&vertex<T>::_phi_cluster1, G));
-  dp.property ("z_cluster1", boost::get (&vertex<T>::_z_cluster1, G));
-  dp.property ("eta_cluster1", boost::get (&vertex<T>::_eta_cluster1, G));
-  dp.property ("r_cluster2", boost::get (&vertex<T>::_r_cluster2, G));
-  dp.property ("phi_cluster2", boost::get (&vertex<T>::_phi_cluster2, G));
-  dp.property ("z_cluster2", boost::get (&vertex<T>::_z_cluster2, G));
-  dp.property ("eta_cluster2", boost::get (&vertex<T>::_eta_cluster2, G));
+  if (extra_features) {
+    dp.property ("eta", boost::get (&vertex<T>::_eta, G));
+    dp.property ("r_cluster1", boost::get (&vertex<T>::_r_cluster1, G));
+    dp.property ("phi_cluster1", boost::get (&vertex<T>::_phi_cluster1, G));
+    dp.property ("z_cluster1", boost::get (&vertex<T>::_z_cluster1, G));
+    dp.property ("eta_cluster1", boost::get (&vertex<T>::_eta_cluster1, G));
+    dp.property ("r_cluster2", boost::get (&vertex<T>::_r_cluster2, G));
+    dp.property ("phi_cluster2", boost::get (&vertex<T>::_phi_cluster2, G));
+    dp.property ("z_cluster2", boost::get (&vertex<T>::_z_cluster2, G));
+    dp.property ("eta_cluster2", boost::get (&vertex<T>::_eta_cluster2, G));
+  }
   dp.property ("hit_id", boost::get (&vertex<T>::_hit_id, G));
 
   std::string filename="/event" + event_id + "_INPUT.txt";

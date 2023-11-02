@@ -20,6 +20,7 @@
 #include <strip_module_DB>
 // delete this part after modifying the code
 #include <TVector3.h>
+#include "../dependencies/StripHitPair.h"
 
 template <class T> class graph;
 
@@ -30,6 +31,7 @@ template <class T> class edge
   template<class Tf> friend void graph<Tf>::save (const std::string&, const std::string&, const bool&);
 
   private:
+    bool _extra_features;
     T _dEta;
     T _dPhi;
     T _dr;

@@ -82,7 +82,7 @@ template <class T> class TTree_hits
     void allocate_memory();
 
   public:
-    TTree_hits (bool=false);
+    TTree_hits (bool=true);
     TTree_hits (const TTree_hits<T>&); // copy constructor
 //    TTree_hits (hits<T>&);  // cast conversion to hits
     ~TTree_hits ();

@@ -151,7 +151,7 @@ template <class T, class DT>
 T strip_hit_pair<T,DT>::d_eta ()
 //------------------------------
 {
-  T deta;
+  T deta = 0;
   T norm = norm2 (_new_spoint_out);
   T cos_theta = !norm ? 1 : _new_spoint_out.at(2) / norm;
 

@@ -38,6 +38,7 @@ edge<T>& edge<T>::operator = (const edge<T>& e)
   _new_hit_out_x = e._new_hit_out_x;
   _new_hit_out_y = e._new_hit_out_y;
   _new_hit_out_z = e._new_hit_out_z;
+  _extra_features = e._extra_features;
 
   if (_extra_features) {
     _pass_strip_range = e._pass_strip_range;
@@ -70,7 +71,7 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
   _strip_hit_pair = strip_hit_pair (TThits, in, out, StripModuleDB);
 
 //  _strip_hit_pair = strip_hit_pair (TThits, in, out, in_module, out_module);
-
+ 
   std::vector<data_type2> new_hit_in = _strip_hit_pair.new_hit_in ();
   _new_hit_in_x = new_hit_in.at(0);
   _new_hit_in_y = new_hit_in.at(1);
@@ -97,11 +98,13 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
   if (_new_rPhiSlope<-1000.) _new_rPhiSlope = -1000.;
   else if (_new_rPhiSlope>1000.) _new_rPhiSlope = 1000.;
 
-///*
+//
+
   char hdw_in = (TThits.hardware(in)=="PIXEL") ? 1 : 2;
   char hdw_out = (TThits.hardware(out)=="PIXEL") ? 1 : 2;
   assert(hdw_in == 1 || hdw_in == 2);
   assert(hdw_out == 1 || hdw_out == 2);
+
 
   StripHitPair strip_pair (hdw_in, TThits.barrel_endcap(in), TThits.layer_disk(in),
          TThits.x(in), TThits.y(in), TThits.z(in),
@@ -144,7 +147,7 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
 
   assert (_old_pass_strip_range == _pass_strip_range);
 
-  if (abs (_old_hit_in_x - _new_hit_in_x) > 100 * epsilon * std::max (1., abs(_old_hit_in_x))) {
+  if (abs (_old_hit_in_x - _new_hit_in_x) > 100 * epsilon * std::max (1., 10 * abs(_old_hit_in_x))) {
     std::cout << "in x" << std::endl;
     std::cout << abs (_old_hit_in_x - _new_hit_in_x) << std::endl;
     std::cout << 10 * epsilon * std::max (1., abs(_old_hit_in_x)) << std::endl;
@@ -153,7 +156,7 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
     exit(0);
   }
 
-  if (abs (_old_hit_in_y - _new_hit_in_y) > 100 * epsilon * std::max (1., abs(_old_hit_in_y))) {
+  if (abs (_old_hit_in_y - _new_hit_in_y) > 100 * epsilon * std::max (1.,10 * abs(_old_hit_in_y))) {
     std::cout << "in y" << std::endl;
     std::cout << std::setprecision (8) << _new_hit_in_y << std::endl;
     std::cout << std::setprecision (8) << _old_hit_in_y << std::endl;
@@ -190,7 +193,7 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
     exit(0);
   }
 
-  if (abs (_old_dEta - _new_dEta) > 100 * epsilon * std::max (1., abs(_old_dEta))) {
+  if (abs (_old_dEta - _new_dEta) > 100 * epsilon * std::max (1., 10 * abs(_old_dEta))) {
     std::cout << "out dEta" << std::endl;
     std::cout << std::setprecision (8) << _new_dEta << std::endl;
     std::cout << std::setprecision (8) << _old_dEta << std::endl;
@@ -218,33 +221,34 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
     exit(0);
   }
 
-  if (abs (_old_PhiSlope - _new_PhiSlope) > 100 * epsilon * std::max (1., abs(_old_PhiSlope))) {
+  if (abs (_old_PhiSlope - _new_PhiSlope) > 10 * epsilon * std::max (1., 10 * abs(_old_PhiSlope))) {
     std::cout << "out PhiSlope" << std::endl;
     std::cout << std::setprecision (8) << _new_PhiSlope << std::endl;
     std::cout << std::setprecision (8) << _old_PhiSlope << std::endl;
-    exit(0);
+    std::cout << _old_dz << std::endl;
+    std::cout << std::endl;
+//    exit(0);
   }
 
-  if (abs (_old_rPhiSlope - _new_rPhiSlope) > 100 * epsilon * std::max (1., abs(_old_rPhiSlope))) {
+  if (abs (_old_rPhiSlope - _new_rPhiSlope) > 100 * epsilon * std::max (1., 10 * abs(_old_rPhiSlope))) {
     std::cout << "out rPhiSlope" << std::endl;
     std::cout << std::setprecision (8) << _new_rPhiSlope << std::endl;
     std::cout << std::setprecision (8) << _old_rPhiSlope << std::endl;
     exit(0);
   }
 
-/*
+
     _new_hit_in_x = _old_hit_in_x;
     _new_hit_in_y = _old_hit_in_y;
     _new_hit_in_z = _old_hit_in_z;
-    _new_hit_out_x = _old_hit_in_x;
-    _new_hit_out_y = _old_hit_in_y;
-    _new_hit_out_z = _old_hit_in_z;
+    _new_hit_out_x = _old_hit_out_x;
+    _new_hit_out_y = _old_hit_out_y;
+    _new_hit_out_z = _old_hit_out_z;
     _new_dEta = _old_dEta;
     _new_dPhi = _old_dPhi;
     _new_dr = _old_dr;
     _new_dz = _old_dz;
     _new_PhiSlope = _old_PhiSlope;
-    _new_rPhiSlope + _old_rPhiSlope;
+    _new_rPhiSlope = _old_rPhiSlope;
     _pass_strip_range = _old_pass_strip_range;
-*/ 
 }

@@ -61,7 +61,7 @@ template <class T> class hits
 //    std::multimap<uint64_t, int> _particleID_TTreeHits_map;
 
   public:
-    hits (bool=false);
+    hits (bool=true);
     hits (TTree_hits<T>&);  // cast conversion TTree_hits -> hits
     ~hits () {}
 

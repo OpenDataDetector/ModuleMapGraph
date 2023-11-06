@@ -95,8 +95,8 @@ template <class T> class hit {
 
 
  public:
-    hit (bool extra_feat=false) {_extra_features = extra_feat;}
-    explicit hit(const std::map<std::string,int>&, std::string, bool=false);
+    hit (bool extra_feat=true) {_extra_features = extra_feat;}
+    explicit hit(const std::map<std::string,int>&, std::string, bool=true);
 //    hit(const uint64_t&, const T&, const T&, const T&, const T&, const T&, const T&, const uint64_t&, const uint64_t&, const T&, const int&);
     hit(const uint64_t&, const T&, const T&, const T&, const uint64_t&, const uint64_t&, const std::string&, const int&, const uint64_t&, const uint64_t&);
     hit(const uint64_t&, const T&, const T&, const T&, const uint64_t&, const uint64_t&, const std::string&, const int&, const uint64_t&, const uint64_t&, const int&, const int&, const int&, const T&, const T&, const T&, const T&, const T&, const T&);

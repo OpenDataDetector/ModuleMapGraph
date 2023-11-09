@@ -11,8 +11,7 @@ strip_hit_pair<T,DT>::strip_hit_pair ()
 
 //------------------------------------------------------------------------------------------------------------------------------------
 template <class T, class DT>
-//strip_hit_pair<T,DT>::strip_hit_pair (const TTree_hits<DT>& TThits, const int& ht1, const int& ht2, strip_module_DB<T>& StripModuleDB);;
-strip_hit_pair<T,DT>::strip_hit_pair (const TTree_hits<DT>& TThits, const int& ht1, const int& ht2, strip_module_DB<DT>& StripModuleDB)
+strip_hit_pair<T,DT>::strip_hit_pair (const TTree_hits<DT>& TThits, const int& ht1, const int& ht2, strip_module_DB<T>& StripModuleDB)
 //------------------------------------------------------------------------------------------------------------------------------------
 {
   _TThits = &TThits;
@@ -24,10 +23,8 @@ strip_hit_pair<T,DT>::strip_hit_pair (const TTree_hits<DT>& TThits, const int& h
     _hit_in = ht1;
     _hit_out = ht2;
   }
-//  std::vector<T> in_module  = StripModuleDB.get_module_position (_hit_in, TThits);;
-//  std::vector<T> out_module = StripModuleDB.get_module_position (_hit_out, TThits);;
-  std::vector<DT> in_module  = StripModuleDB.get_module_position (_hit_in, TThits);
-  std::vector<DT> out_module = StripModuleDB.get_module_position (_hit_out, TThits);
+  std::vector<T> in_module  = StripModuleDB.get_module_position (_hit_in, TThits);
+  std::vector<T> out_module = StripModuleDB.get_module_position (_hit_out, TThits);
 
   bool in_strip_barrel = (TThits.hardware(_hit_in) == "STRIP"  &&  TThits.barrel_endcap(_hit_in) == 0);
   bool out_strip_barrel = (TThits.hardware(_hit_out) == "STRIP" && TThits.barrel_endcap(_hit_out) == 0);
@@ -39,8 +36,7 @@ strip_hit_pair<T,DT>::strip_hit_pair (const TTree_hits<DT>& TThits, const int& h
 
     // 1st iteration
 
-//    std::vector<T> edge;
-    std::vector<DT> edge;
+    std::vector<T> edge;
     edge.push_back (_TThits->x_cluster1(_hit_out) - _TThits->x_cluster1(_hit_in));
     edge.push_back (_TThits->y_cluster1(_hit_out) - _TThits->y_cluster1(_hit_in));
     edge.push_back (_TThits->z_cluster1(_hit_out) - _TThits->z_cluster1(_hit_in));
@@ -51,15 +47,12 @@ strip_hit_pair<T,DT>::strip_hit_pair (const TTree_hits<DT>& TThits, const int& h
     T alphaIn0, alphaOut0;
     std::tie (alphaIn0, alphaOut0) = get_edge_alphas (perp_);
 
-//    std::vector<T> hIn0, hOut0;;
-    std::vector<DT> hIn0, hOut0;
+    std::vector<T> hIn0, hOut0;
     if (in_strip_barrel) hIn0 = hit_global_position (in_module, _hit_in, tilt_in, alphaIn0, theta0);
-//    else hIn0 = std::vector<T> {TThits.x(_hit_in), TThits.y(_hit_in), TThits.z(_hit_in)};;
-    else hIn0 = std::vector<DT> {TThits.x(_hit_in), TThits.y(_hit_in), TThits.z(_hit_in)};
+    else hIn0 = std::vector<T> {TThits.x(_hit_in), TThits.y(_hit_in), TThits.z(_hit_in)};
 
     if (out_strip_barrel) hOut0 = hit_global_position (out_module, _hit_out, tilt_out, alphaOut0, theta0);
-//    else hOut0 = std::vector<T> {TThits.x(_hit_out), TThits.y(_hit_out), TThits.z(_hit_out)};;
-    else hOut0 = std::vector<DT> {TThits.x(_hit_out), TThits.y(_hit_out), TThits.z(_hit_out)};
+    else hOut0 = std::vector<T> {TThits.x(_hit_out), TThits.y(_hit_out), TThits.z(_hit_out)};
 
     // 2nd iteration
 
@@ -76,8 +69,7 @@ strip_hit_pair<T,DT>::strip_hit_pair (const TTree_hits<DT>& TThits, const int& h
       T zrel = std::abs (_new_spoint_in.at(2) - TThits.z_cluster1 (_hit_in));
       if (zrel > cut) _pass_strip_range = false;
     }
-//    else _new_spoint_in = std::vector<T> {TThits.x(_hit_in), TThits.y(_hit_in), TThits.z(_hit_in)};;
-    else _new_spoint_in = std::vector<DT> {TThits.x(_hit_in), TThits.y(_hit_in), TThits.z(_hit_in)};
+    else _new_spoint_in = std::vector<T> {TThits.x(_hit_in), TThits.y(_hit_in), TThits.z(_hit_in)};
 
     if (out_strip_barrel) {
       _new_spoint_out = hit_global_position (out_module, _hit_out, tilt_out, _alpha_out, _theta);
@@ -86,17 +78,14 @@ strip_hit_pair<T,DT>::strip_hit_pair (const TTree_hits<DT>& TThits, const int& h
       T zrel = std::abs (_new_spoint_out.at(2) - TThits.z_cluster1 (_hit_out));
       if (zrel > cut) _pass_strip_range = false;
     }
-//    else _new_spoint_out = std::vector<T> {TThits.x(_hit_out), TThits.y(_hit_out), TThits.z(_hit_out)};;
-    else _new_spoint_out = std::vector<DT> {TThits.x(_hit_out), TThits.y(_hit_out), TThits.z(_hit_out)};
+    else _new_spoint_out = std::vector<T> {TThits.x(_hit_out), TThits.y(_hit_out), TThits.z(_hit_out)};
   }
   else {
     _theta = -9999;
     _alpha_in = -9999;
     _alpha_out = -9999;
-//    _new_spoint_in = std::vector<T> {TThits.x(_hit_in), TThits.y(_hit_in), TThits.z(_hit_in)};;
-//    _new_spoint_out = std::vector<T> {TThits.x(_hit_out), TThits.y(_hit_out), TThits.z(_hit_out)};;
-    _new_spoint_in = std::vector<DT> {TThits.x(_hit_in), TThits.y(_hit_in), TThits.z(_hit_in)};
-    _new_spoint_out = std::vector<DT> {TThits.x(_hit_out), TThits.y(_hit_out), TThits.z(_hit_out)};
+    _new_spoint_in = std::vector<T> {TThits.x(_hit_in), TThits.y(_hit_in), TThits.z(_hit_in)};
+    _new_spoint_out = std::vector<T> {TThits.x(_hit_out), TThits.y(_hit_out), TThits.z(_hit_out)};
   }
 
   _Perp_in = perp (_new_spoint_in);
@@ -105,8 +94,7 @@ strip_hit_pair<T,DT>::strip_hit_pair (const TTree_hits<DT>& TThits, const int& h
 
 //----------------------------------------------------
 template <class T, class DT>
-//T strip_hit_pair<T,DT>::perp (const std::vector<T>& v);;
-T strip_hit_pair<T,DT>::perp (const std::vector<DT>& v)
+T strip_hit_pair<T,DT>::perp (const std::vector<T>& v)
 //----------------------------------------------------
 {
   return sqrt (pow (v.at(0), 2) + pow (v.at(1), 2)); //std::sqrt (x*x + y*y);
@@ -125,8 +113,7 @@ T strip_hit_pair<T,DT>::perp (const int& i)
 
 //-----------------------------------------------------
 template <class T, class DT>
-//T strip_hit_pair<T,DT>::norm2 (const std::vector<T>& v);;
-T strip_hit_pair<T,DT>::norm2 (const std::vector<DT>& v)
+T strip_hit_pair<T,DT>::norm2 (const std::vector<T>& v)
 //-----------------------------------------------------
 {
   return std::sqrt (pow (v.at(0), 2) + pow (v.at(1), 2) + pow (v.at(2), 2));
@@ -194,8 +181,7 @@ T strip_hit_pair<T,DT>::Phi (const int& hit)
 
 //-----------------------------------------------------
 template <class T, class DT>
-// T strip_hit_pair<T,DT>::Phi (const std::vector<T>& hit);;
-T strip_hit_pair<T,DT>::Phi (const std::vector<DT>& hit)
+T strip_hit_pair<T,DT>::Phi (const std::vector<T>& hit)
 //-----------------------------------------------------
 {
   return (!hit.at(0) && !hit.at(1)) ? 0 : TMath::ATan2(hit.at(1), hit.at(0));
@@ -223,8 +209,7 @@ T strip_hit_pair<T,DT>::delta_phi (const T& hitOut, const T& hitIn)
 
 //-------------------------------------------------------------------------------------------
 template <class T, class DT>
-//T strip_hit_pair<T,DT>::delta_phi (const std::vector<T>& hitOut, const std::vector<T>& hitIn)
-T strip_hit_pair<T,DT>::delta_phi (const std::vector<DT>& hitOut, const std::vector<DT>& hitIn)
+T strip_hit_pair<T,DT>::delta_phi (const std::vector<T>& hitOut, const std::vector<T>& hitIn)
 //-------------------------------------------------------------------------------------------
 {
   T kPI = TMath::Pi();
@@ -277,36 +262,15 @@ std::vector<T> strip_hit_pair<T,DT>::rotate_z_axis (const std::vector<T>& v, con
   return v_rot;
 }
 
-
-//------------------------------------------------------------------------------------------
-template <class T, class DT>
-//std::vector<T> strip_hit_pair<T,DT>::rotate_z_axis (const std::vector<T>& v, const T& angle);;
-std::vector<DT> strip_hit_pair<T,DT>::rotate_z_axis (const std::vector<DT>& v, const T& angle)
-//------------------------------------------------------------------------------------------
-{
-  T sin = std::sin (angle);
-  T cos = std::cos (angle);
-
-//  std::vector<T> v_rot;;
-  std::vector<DT> v_rot;
-  v_rot.push_back (cos * v.at(0) - sin * v.at(1));
-  v_rot.push_back (sin * v.at(0) + cos * v.at(1));
-  v_rot.push_back (v.at(2));
-
-  return v_rot;
-}
-
 //-----------------------------------------------------------------------------------------------------
 template <class T, class DT>
-//std::vector<T> strip_hit_pair<T,DT>::rotate_z_axis (const T& x, const T& y, const T& z, const T& angle)
-std::vector<DT> strip_hit_pair<T,DT>::rotate_z_axis (const DT& x, const DT& y, const DT& z, const T& angle)
+std::vector<T> strip_hit_pair<T,DT>::rotate_z_axis (const T& x, const T& y, const T& z, const T& angle)
 //-----------------------------------------------------------------------------------------------------
 {
   T sin = std::sin (angle);
   T cos = std::cos (angle);
 
-//  std::vector<T> v_rot;;
-  std::vector<DT> v_rot;
+  std::vector<T> v_rot;
   v_rot.push_back (cos * x - sin * y);
   v_rot.push_back (sin * x + cos * y);
   v_rot.push_back (z);
@@ -333,8 +297,7 @@ T strip_hit_pair<T,DT>::barrel_strip_module_tilt (const char& layer)
 
 //--------------------------------------------------------------------------------
 template <class T, class DT>
-//T strip_hit_pair<T,DT>::get_edge_theta (const std::vector<T>& edge, const T& perp);;
-T strip_hit_pair<T,DT>::get_edge_theta (const std::vector<DT>& edge, const T& perp)
+T strip_hit_pair<T,DT>::get_edge_theta (const std::vector<T>& edge, const T& perp)
 //--------------------------------------------------------------------------------
 {
   return edge.at(0) == 0 && edge.at(1) == 0 && edge.at(2) == 0 ? 0 : std::atan2 (perp, edge.at(2));
@@ -378,8 +341,7 @@ std::tuple<T, T> strip_hit_pair<T,DT>::get_edge_alphas (const T& dT)
 
 //-------------------------------------------------------------------------------------------------------------------------------
 template <class T, class DT>
-//std::tuple<T, T> strip_hit_pair<T,DT>::get_edge_alphas (const std::vector<T>& hit_in, const std::vector<T>& hit_out, const T& dT);;
-std::tuple<T, T> strip_hit_pair<T,DT>::get_edge_alphas (const std::vector<DT>& hit_in, const std::vector<DT>& hit_out, const T& dT)
+std::tuple<T, T> strip_hit_pair<T,DT>::get_edge_alphas (const std::vector<T>& hit_in, const std::vector<T>& hit_out, const T& dT)
 //-------------------------------------------------------------------------------------------------------------------------------
 {
   // it returns alpha values on the GLOBAL coordinate system
@@ -417,8 +379,7 @@ std::tuple<T, T> strip_hit_pair<T,DT>::get_edge_alphas (const std::vector<DT>& h
 
 //--------------------------------------------------------------------------------------------------------------------------------------------
 template <class T, class DT>
-//std::vector<T> strip_hit_pair<T,DT>::hit_local_position (const std::vector<T>& cl1, const std::vector<T>& cl2, const T& alpha, const T& theta);;
-std::vector<T> strip_hit_pair<T,DT>::hit_local_position (const std::vector<DT>& cl1, const std::vector<DT>& cl2, const T& alpha, const T& theta)
+std::vector<T> strip_hit_pair<T,DT>::hit_local_position (const std::vector<T>& cl1, const std::vector<T>& cl2, const T& alpha, const T& theta)
 //--------------------------------------------------------------------------------------------------------------------------------------------
 {
   // inputs (cl1, cl2, alpha, theta) have to be w.r.t.
@@ -450,22 +411,17 @@ std::vector<T> strip_hit_pair<T,DT>::hit_local_position (const std::vector<DT>& 
 
 //---------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T, class DT>
-//std::vector<T> strip_hit_pair<T,DT>::hit_global_position (const std::vector<T>& module, const int& it, const T& tilt, const T& alpha, const T& theta)
-std::vector<DT> strip_hit_pair<T,DT>::hit_global_position (const std::vector<DT>& module, const int& it, const T& tilt, const T& alpha, const T& theta)
+std::vector<T> strip_hit_pair<T,DT>::hit_global_position (const std::vector<T>& module, const int& it, const T& tilt, const T& alpha, const T& theta)
 //---------------------------------------------------------------------------------------------------------------------------------------------------
 {
   // input alpha = alpha_GLOBAL, w.r.t. the r^hat direction
   //_TThits -> get (it);
   T phi = - Phi (module);
  
-//  std::vector<T> modRZ = rotate_z_axis (module, phi);;
-  std::vector<DT> modRZ = rotate_z_axis (module, phi);
-//  std::vector<T> cl1 = rotate_z_axis (_TThits -> x_cluster1 (it), _TThits -> y_cluster1 (it), _TThits -> z_cluster1 (it), phi);;
-//  std::vector<T> cl2 = rotate_z_axis (_TThits -> x_cluster2 (it), _TThits -> y_cluster2 (it), _TThits -> z_cluster2 (it), phi);;
-  std::vector<DT> cl1 = rotate_z_axis (_TThits -> x_cluster1 (it), _TThits -> y_cluster1 (it), _TThits -> z_cluster1 (it), phi);
-  std::vector<DT> cl2 = rotate_z_axis (_TThits -> x_cluster2 (it), _TThits -> y_cluster2 (it), _TThits -> z_cluster2 (it), phi);
-//  std::vector<T> xhat = rotate_z_axis ((T) 1, 0, 0, tilt);
-  std::vector<DT> xhat = rotate_z_axis ((DT) 1, 0, 0, tilt);
+  std::vector<T> modRZ = rotate_z_axis (module, phi);
+  std::vector<T> cl1 = rotate_z_axis (_TThits -> x_cluster1 (it), _TThits -> y_cluster1 (it), _TThits -> z_cluster1 (it), phi);
+  std::vector<T> cl2 = rotate_z_axis (_TThits -> x_cluster2 (it), _TThits -> y_cluster2 (it), _TThits -> z_cluster2 (it), phi);
+  std::vector<T> xhat = rotate_z_axis ((T) 1, 0, 0, tilt);
 
   T tilt_cl1 = delta_phi (xhat, cl1);
   T alpha_m_cl1 = alpha - tilt_cl1;
@@ -479,22 +435,16 @@ std::vector<DT> strip_hit_pair<T,DT>::hit_global_position (const std::vector<DT>
   // at this point cl1 and cl2 have been transformed to the module local coord. system
 
   // 1st iteration, using alpha_m_cl1
-//  std::vector<T> hit = hit_local_position (cl1, cl2, alpha_m_cl1, theta);
-  std::vector<T> hit_hp = hit_local_position (cl1, cl2, alpha_m_cl1, theta);
-//  hit = rotate_z_axis (hit, tilt);;
-  hit_hp = rotate_z_axis (hit_hp, tilt);
-  std::vector<DT> hit = {(DT) hit_hp.at(0), (DT) hit_hp.at(1), (DT) hit_hp.at(2)};
+  std::vector<T> hit = hit_local_position (cl1, cl2, alpha_m_cl1, theta);
+  hit = rotate_z_axis (hit, tilt);
   std::transform (hit.begin(), hit.end(), modRZ.begin(), hit.begin(), std::plus<T>());
 
   // 2nd iteration, using alpha_m_hit1, already enough to get the best possible result
 
   T tilt_hit1 = delta_phi (xhat, hit);
   T alpha_m_hit1 = alpha - tilt_hit1;
-//  hit = hit_local_position (cl1, cl2, alpha_m_hit1, theta);;
-  hit_hp = hit_local_position (cl1, cl2, alpha_m_hit1, theta);
-//  hit = rotate_z_axis (hit, tilt);;
-  hit_hp = rotate_z_axis (hit_hp, tilt);
-  hit = {(DT) hit_hp.at(0), (DT) hit_hp.at(1), (DT) hit_hp.at(2)};
+  hit = hit_local_position (cl1, cl2, alpha_m_hit1, theta);
+  hit = rotate_z_axis (hit, tilt);
   std::transform (hit.begin(), hit.end(), modRZ.begin(), hit.begin(), std::plus<T>());
   hit = rotate_z_axis (hit, -phi);
 

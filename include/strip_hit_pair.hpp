@@ -32,46 +32,33 @@ class strip_hit_pair
     T _Perp_in, _Perp_out;
     T _eta_in, _eta_out;
     T _theta, _alpha_in, _alpha_out;
-//    std::vector<T> _new_spoint_in;;
-//    std::vector<T> _new_spoint_out;;
-    std::vector<DT> _new_spoint_in;
-    std::vector<DT> _new_spoint_out;
+    std::vector<T> _new_spoint_in;
+    std::vector<T> _new_spoint_out;
     bool _pass_strip_range;
 
     T perp (const int&);
-//    T perp (const std::vector<T>&);
-    T perp (const std::vector<DT>&);
+    T perp (const std::vector<T>&);
     T norm2_cluster1 (const int&);
-//    T norm2 (const std::vector<T>&);;
-    T norm2 (const std::vector<DT>&);
+    T norm2 (const std::vector<T>&);
     T Eta (const int&);
     T Phi (const int&);
-//    T Phi (const std::vector<T>&);
-    T Phi (const std::vector<DT>&);
+    T Phi (const std::vector<T>&);
     T delta_phi (const T&, const T&);
-//    T delta_phi (const std::vector<T>&, const std::vector<T>&);;
-    T delta_phi (const std::vector<DT>&, const std::vector<DT>&);
+    T delta_phi (const std::vector<T>&, const std::vector<T>&);
     std::vector<T> rotate_z_axis (const std::vector<T>&, const T&);
-    std::vector<DT> rotate_z_axis (const std::vector<DT>&, const T&);
-//    std::vector<T> rotate_z_axis (const T&, const T&, const T&, const T&);;
-    std::vector<DT> rotate_z_axis (const DT&, const DT&, const DT&, const T&);
+    std::vector<T> rotate_z_axis (const T&, const T&, const T&, const T&);
     T barrel_strip_module_tilt (const char&);
-//    T get_edge_theta (const std::vector<T>&, const T&);;
-    T get_edge_theta (const std::vector<DT>&, const T&);
+    T get_edge_theta (const std::vector<T>&, const T&);
     std::tuple<T, T> get_edge_alphas (const T&);
-//    std::tuple<T, T> get_edge_alphas (const std::vector<T>&, const std::vector<T>&, const T&);;
-    std::tuple<T, T> get_edge_alphas (const std::vector<DT>&, const std::vector<DT>&, const T&);
-//    std::vector<T> hit_local_position (const std::vector<T>&, const std::vector<T>&, const T&, const T&);;
-    std::vector<T> hit_local_position (const std::vector<DT>&, const std::vector<DT>&, const T&, const T&);
-//    std::vector<T> hit_global_position (const std::vector<T>&, const int&, const T&, const T&, const T&);;
-    std::vector<DT> hit_global_position (const std::vector<DT>&, const int&, const T&, const T&, const T&);
+    std::tuple<T, T> get_edge_alphas (const std::vector<T>&, const std::vector<T>&, const T&);
+    std::vector<T> hit_local_position (const std::vector<T>&, const std::vector<T>&, const T&, const T&);
+    std::vector<T> hit_global_position (const std::vector<T>&, const int&, const T&, const T&, const T&);
 //  double StripZRangeCut(char hardware, char barrel_endcap, char layer_disk);
 //    bool PassStripZRange(Hit& hitIn, Hit& hitOut, TVector3& newSPIn, TVector3& newSPOut);
 
   public:
     strip_hit_pair ();
-//    strip_hit_pair (const TTree_hits<DT>&, const int&, const int&, strip_module_DB<T>&);;
-    strip_hit_pair (const TTree_hits<DT>&, const int&, const int&, strip_module_DB<DT>&);
+    strip_hit_pair (const TTree_hits<DT>&, const int&, const int&, strip_module_DB<T>&);
     void reconstruction ();
 
     T eta (const std::vector<T>&);
@@ -84,8 +71,6 @@ class strip_hit_pair
     T alpha_in () {return _alpha_in;}
     T alpha_out () {return _alpha_out;}
     bool pass_strip_range () {return _pass_strip_range;}
-//    const std::vector<T>& new_hit_in () {return _new_spoint_in;};;
-//    const std::vector<T>& new_hit_out () {return _new_spoint_out;};;
-    const std::vector<DT>& new_hit_in () {return _new_spoint_in;}
-    const std::vector<DT>& new_hit_out () {return _new_spoint_out;}
+    const std::vector<T>& new_hit_in () {return _new_spoint_in;}
+    const std::vector<T>& new_hit_out () {return _new_spoint_out;}
 };

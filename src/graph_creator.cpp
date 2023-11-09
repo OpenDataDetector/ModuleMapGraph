@@ -34,7 +34,8 @@ graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm)
   _extra_features = false;
 
   if (_strip_hit_pair) {
-    _strip_module_DB = strip_module_DB<data_type2> (po_vm["input-strip-modules"].as<std::string> ());
+//    _strip_module_DB = strip_module_DB<data_type2> (po_vm["input-strip-modules"].as<std::string> ());;
+    _strip_module_DB = strip_module_DB<T> (po_vm["input-strip-modules"].as<std::string> ());
     _extra_features = true;
   }
 
@@ -166,9 +167,9 @@ int nloops = 0;
       uint64_t nb_hits3 = std::distance(hits3.first, hits3.second);
       uint64_t loop_edges = nb_hits1 * nb_hits2 + nb_hits2 * nb_hits3;
       nloops++;
-//      std::cout << "-------------------------------------" << std::endl;
-//      std::cout << "LOOP NB " << nloops << std::endl;
-//      std::cout << "-------------------------------------" << std::endl;
+      std::cout << "-------------------------------------" << std::endl;
+      std::cout << "LOOP NB " << nloops << std::endl;
+      std::cout << "-------------------------------------" << std::endl;
 
       if (loop_edges)
         { edges += loop_edges;

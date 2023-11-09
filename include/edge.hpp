@@ -49,7 +49,8 @@ template <class T> class edge
     ~edge () {}
 
     edge<T>& operator = (const edge<T>&);
-    void barrel_strip_hit (const TTree_hits<T>&, const int&, const int&, strip_module_DB<data_type2>&);
+//    void barrel_strip_hit (const TTree_hits<T>&, const int&, const int&, strip_module_DB<data_type2>&);;
+    void barrel_strip_hit (const TTree_hits<T>&, const int&, const int&, strip_module_DB<T>&);
 
     T& dEta () {return _dEta;}
     T& dPhi () {return _dPhi;}

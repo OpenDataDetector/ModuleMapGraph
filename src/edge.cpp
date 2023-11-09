@@ -55,7 +55,8 @@ edge<T>& edge<T>::operator = (const edge<T>& e)
 
 //-----------------------------------------------------------------------------------------------------------------------------
 template <class T>
-void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, const int& it2, strip_module_DB<data_type2>& StripModuleDB)
+//void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, const int& it2, strip_module_DB<data_type2>& StripModuleDB);;
+void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, const int& it2, strip_module_DB<T>& StripModuleDB)
 //-----------------------------------------------------------------------------------------------------------------------------
 {
   _extra_features = true;
@@ -65,19 +66,23 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
   else
     out = it2;
 
-  std::vector<data_type2> in_module  = StripModuleDB.get_module_position (in, TThits); //StripModuleDB.get_module_position (in, TThits.hardware(in), TThits.barrel_endcap(in), TThits.layer_disk(in), TThits.eta_module(in), TThits.phi_module(in));
-  std::vector<data_type2> out_module = StripModuleDB.get_module_position (out, TThits); //.hardware(out), TThits.barrel_endcap(out), TThits.layer_disk(out), TThits.eta_module(out), TThits.phi_module(out));0
+//  std::vector<data_type2> in_module  = StripModuleDB.get_module_position (in, TThits); //StripModuleDB.get_module_position (in, TThits.hardware(in), TThits.barrel_endcap(in), TThits.layer_disk(in), TThits.eta_module(in), TThits.phi_module(in));
+//  std::vector<data_type2> out_module = StripModuleDB.get_module_position (out, TThits); //.hardware(out), TThits.barrel_endcap(out), TThits.layer_disk(out), TThits.eta_module(out), TThits.phi_module(out));0
+  std::vector<T> in_module  = StripModuleDB.get_module_position (in, TThits); //StripModuleDB.get_module_position (in, TThits.hardware(in), TThits.barrel_endcap(in), TThits.layer_disk(in), TThits.eta_module(in), TThits.phi_module(in));
+  std::vector<T> out_module = StripModuleDB.get_module_position (out, TThits); //.hardware(out), TThits.barrel_endcap(out), TThits.layer_disk(out), TThits.eta_module(out), TThits.phi_module(out));0
 
-  _strip_hit_pair = strip_hit_pair (TThits, in, out, StripModuleDB);
+  _strip_hit_pair = strip_hit_pair<data_type2,T> (TThits, in, out, StripModuleDB);
 
 //  _strip_hit_pair = strip_hit_pair (TThits, in, out, in_module, out_module);
  
-  std::vector<data_type2> new_hit_in = _strip_hit_pair.new_hit_in ();
+//  std::vector<data_type2> new_hit_in = _strip_hit_pair.new_hit_in ();;
+  std::vector<T> new_hit_in = _strip_hit_pair.new_hit_in ();
   _new_hit_in_x = new_hit_in.at(0);
   _new_hit_in_y = new_hit_in.at(1);
   _new_hit_in_z = new_hit_in.at(2);
 
-  std::vector<data_type2> new_hit_out = _strip_hit_pair.new_hit_out ();
+//  std::vector<data_type2> new_hit_out = _strip_hit_pair.new_hit_out ();;
+  std::vector<T> new_hit_out = _strip_hit_pair.new_hit_out ();
   _new_hit_out_x = new_hit_out.at(0);
   _new_hit_out_y = new_hit_out.at(1);
   _new_hit_out_z = new_hit_out.at(2);

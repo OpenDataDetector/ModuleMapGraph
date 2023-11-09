@@ -65,7 +65,6 @@ template <class T> class TTree_hits
     std::vector<uint64_t> *_particle_ID2;
     std::vector<int> *_layer_disk, *_eta_module, *_phi_module;
     std::vector<T> *_cluster1_x, *_cluster1_y, *_cluster1_z, *_cluster2_x, *_cluster2_y, *_cluster2_z;
-//    TMath::TVector3 *_cluster1, *_cluster2; // change the type of data to std::vector<T> [3]
 
 //    std::vector<uint64_t>* athena_moduleId;
 //    vector<int>* index;

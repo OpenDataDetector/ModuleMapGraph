@@ -9,8 +9,6 @@
 
 #include "edge.hpp"
 
-#include <TVector3.h>
-
 //--------------------------------------------------------------------
 template <class T>
 edge<T>::edge (const T& deta, const T& dphi, const T& dr, const T& dz)

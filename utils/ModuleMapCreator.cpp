@@ -95,7 +95,7 @@ int main (int argc, char* argv[])
   cmd_root_hits = "ls " + events_path + "|grep event |grep truth.csv >> " + root_hits_filenames;
   system (cmd_root_hits.c_str());
   module_map_triplet<data_type1,data_type2> my_module_map (vm, root_hits_filenames, root_particles_filenames);
-  my_module_map.save_TTree ("MM.root");
+  my_module_map.save_TTree (vm["output-module-map"].as<std::string>());
 
   if( vm["input-module-map"].as<std::string>() != "" ){
     module_map_triplet<data_type1,data_type2> charline_module_map;

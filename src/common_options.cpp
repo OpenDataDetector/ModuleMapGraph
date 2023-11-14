@@ -150,6 +150,7 @@ void common_options::add_graph_options (boost::program_options::options_descript
   opt.add_options () ("root-filename", boost::program_options::value<std::string>(), "Name of the root file");
   opt.add_options () ("give-cut-values", boost::program_options::value<bool>()->default_value("False"), "Give cuts values");
   opt.add_options () ("input-module-map", boost::program_options::value<std::string>()->default_value(""), "Name of the input module map root file");
+  opt.add_options () ("output-module-map", boost::program_options::value<std::string>()->default_value(""), "Name of the output module map root file");
   opt.add_options () ("output-df-name", boost::program_options::value<std::string>(), "Name of the dataframe containing a module map");
   opt.add_options () ("dump-MM-in-df", boost::program_options::value<bool>(), "Name of the dataframe containing a module map");
   opt.add_options () ("control-plot-MM", boost::program_options::value<bool>(), "Do control plot on the Module Map");

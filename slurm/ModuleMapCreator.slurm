@@ -14,7 +14,7 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
-#SBATCH --time=60:00
+#SBATCH --time=5:00
 #SBATCH --mem-per-cpu=2000
 
 #Affiche infos
@@ -39,9 +39,11 @@ date
 echo ------------------------------------------------------
 
 cd $PBS_O_WORKDIR
+echo 'Tracking directory: ' $1
+cd $1
 
-#start submission
-sh "script/ModuleMapCreator.sh"
+#execute program
+sh "scripts/ModuleMapCreator.sh"
 
 echo
 echo ------------------------------------------------------

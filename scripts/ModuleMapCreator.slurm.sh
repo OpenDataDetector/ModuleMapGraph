@@ -1,1 +1,1 @@
-sbatch slurm/ModuleMapCreator.slurm
+sbatch slurm/ModuleMapCreator.slurm $(pwd)

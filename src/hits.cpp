@@ -10,12 +10,13 @@
 #include "hits.hpp"
 
 
-//----------------
+//-----------------------------
 template <class T>
-hits<T>::hits ()
-//----------------
+hits<T>::hits (bool extra_feat)
+//-----------------------------
 {
   _size = 0;
+  _extra_features = extra_feat;
 //  _event_id = -1;
 }
 
@@ -31,8 +32,11 @@ hits<T>::hits (TTree_hits<T>& TTh)
   for (int i=0; i<TTh.size(); i++)
     { TTh.get(i);
       uint64_t module = TTh.module_ID();
-      ht = hit<T> (TTh.hit_id(), TTh.x(), TTh.y(), TTh.z(), TTh.particle_ID(), TTh.module_ID(), TTh.hardware(), TTh.barrel_endcap(), TTh.particle_ID1(), TTh.particle_ID2(),
+      if (_extra_features = TTh.extra_features())
+        ht = hit<T> (TTh.hit_id(), TTh.x(), TTh.y(), TTh.z(), TTh.particle_ID(), TTh.module_ID(), TTh.hardware(), TTh.barrel_endcap(), TTh.particle_ID1(), TTh.particle_ID2(),
                    TTh.layer_disk(), TTh.eta_module(), TTh.phi_module(), TTh.cluster1_x(), TTh.cluster1_y(), TTh.cluster1_z(), TTh.cluster2_x(), TTh.cluster2_y(), TTh.cluster2_z());
+      else
+        ht = hit<T> (TTh.hit_id(), TTh.x(), TTh.y(), TTh.z(), TTh.particle_ID(), TTh.module_ID(), TTh.hardware(), TTh.barrel_endcap(), TTh.particle_ID1(), TTh.particle_ID2());
 ///      _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.hit_id(), ht));
       _HitsMap.insert (std::pair<uint64_t, hit<T>> (module, ht));
 //      _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (module, i));
@@ -42,13 +46,12 @@ hits<T>::hits (TTree_hits<T>& TTh)
 }
 
 
-
 //--------------------------------
 template <class T>
 hits<T>::operator TTree_hits<T> ()
 //--------------------------------
 {
-  TTree_hits<T> TTh;
+  TTree_hits<T> TTh (_HitsMap.begin() -> second.extra_features());
 
   std::cout << "cast conversion in hits" << std::endl;
   for (std::_Rb_tree_iterator <std::pair <const uint64_t, hit<T> > > it=_HitsMap.begin(); it!=_HitsMap.end(); ++it)
@@ -134,7 +137,7 @@ std::ostream& operator << (std::ostream& s, const hits<Tf>& ht)
 /*
   s << "particle ID = " << p.particle_id[0] << endl;
   s << "subevent = " << p.subevent[1] << endl;
-  s << "barcode = " << p.barcode[1] << endl;; 
+  s << "barcode = " << p.barcode[1] << endl;
 /*
     vector<int> N_SP; //on different modules, e.g split SPs = 1
     vector<int> pdgID;
@@ -264,7 +267,7 @@ void hits<T>::read_csv (const std::string& path, const std::string& filename)
       index[line] = i;
 
   for (bool eof = false; !eof;)
-    { hit<T> ht;
+    { hit<T> ht (_extra_features);
       eof = ht.read_csv (index, file);
       if (!eof)
         { _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.module_ID(), ht));
@@ -314,7 +317,7 @@ void hits<T>::read_csv_once (const std::string& path, const std::string& filenam
     index[line] = i;
 
   for (;getline (sstream, content);)
-    { hit<T> ht (index, content);
+    { hit<T> ht (index, content, _extra_features);
       _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.module_ID(), ht));
 ///      _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.hit_id(), ht));
       _size++;

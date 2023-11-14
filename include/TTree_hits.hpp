@@ -52,6 +52,7 @@ template <class T> class TTree_hits
   private:
     int _size;
     mutable int _position;
+    bool _extra_features;
 
     // particles properties for std root files compatibility only
     std::vector<uint64_t>* _hit_id;
@@ -64,7 +65,6 @@ template <class T> class TTree_hits
     std::vector<uint64_t> *_particle_ID2;
     std::vector<int> *_layer_disk, *_eta_module, *_phi_module;
     std::vector<T> *_cluster1_x, *_cluster1_y, *_cluster1_z, *_cluster2_x, *_cluster2_y, *_cluster2_z;
-//    TMath::TVector3 *_cluster1, *_cluster2; // change the type of data to std::vector<T> [3]
 
 //    std::vector<uint64_t>* athena_moduleId;
 //    vector<int>* index;
@@ -81,7 +81,7 @@ template <class T> class TTree_hits
     void allocate_memory();
 
   public:
-    TTree_hits ();
+    TTree_hits (bool=true);
     TTree_hits (const TTree_hits<T>&); // copy constructor
 //    TTree_hits (hits<T>&);  // cast conversion to hits
     ~TTree_hits ();
@@ -96,6 +96,7 @@ template <class T> class TTree_hits
     hit<T>* get_hit_addr ();
     inline int size () const {return _size;}
     inline int location () const {return _position;}
+    inline bool extra_features () const {return _extra_features;}
     inline const uint64_t& hit_id () const {return (*_hit_id)[_position];}
     inline const T& x () const {return (*_x)[_position];}
     inline const T& y () const {return (*_y)[_position];}

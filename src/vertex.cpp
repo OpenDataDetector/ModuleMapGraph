@@ -9,6 +9,17 @@
 
 #include "vertex.hpp"
 
+//-------------------------------------------------------------------
+template <class T>
+vertex<T>::vertex (const T& r, const T& phi, const T& z, const T& id)
+//-------------------------------------------------------------------
+{
+  _r = r;
+  _phi = phi;
+  _z = z;
+  _hit_id = id;
+}
+
 //-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
 vertex<T>::vertex (const T& r, const T& phi, const T& z, const T& eta, const T& r_cluster1, const T& phi_cluster1, const T& z_cluster1, const T& eta_cluster1, const T& r_cluster2, const T& phi_cluster2, const T& z_cluster2, const T& eta_cluster2, const T& id)

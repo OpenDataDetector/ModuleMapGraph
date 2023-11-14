@@ -136,7 +136,7 @@ template <class T, class DT>
 T strip_hit_pair<T,DT>::Eta (const int& ht)
 //-----------------------------------------
 {
-  T norm = norm (ht);
+  T norm = norm2_cluster1 (ht);
   T cos_theta = !norm ? 1 : (T) _TThits -> z(ht) / norm;
 
    if (abs (cos_theta) < 1) return -0.5 * log ((1. - cos_theta) / (1. + cos_theta));
@@ -151,7 +151,7 @@ template <class T, class DT>
 T strip_hit_pair<T,DT>::d_eta ()
 //------------------------------
 {
-  T deta;
+  T deta = 0;
   T norm = norm2 (_new_spoint_out);
   T cos_theta = !norm ? 1 : _new_spoint_out.at(2) / norm;
 

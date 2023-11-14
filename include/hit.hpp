@@ -65,6 +65,7 @@ template <class T> class hit {
     ID;
 */
 //////////////////////
+    bool _extra_features;
     TTree* _HitTTree;
     uint64_t _hit_id;
     T _x, _y, _z;
@@ -94,15 +95,17 @@ template <class T> class hit {
 
 
  public:
-    hit() {}
-    explicit hit(const std::map<std::string,int>&, std::string);
+    hit (bool extra_feat=true) {_extra_features = extra_feat;}
+    explicit hit(const std::map<std::string,int>&, std::string, bool=true);
 //    hit(const uint64_t&, const T&, const T&, const T&, const T&, const T&, const T&, const uint64_t&, const uint64_t&, const T&, const int&);
+    hit(const uint64_t&, const T&, const T&, const T&, const uint64_t&, const uint64_t&, const std::string&, const int&, const uint64_t&, const uint64_t&);
     hit(const uint64_t&, const T&, const T&, const T&, const uint64_t&, const uint64_t&, const std::string&, const int&, const uint64_t&, const uint64_t&, const int&, const int&, const int&, const T&, const T&, const T&, const T&, const T&, const T&);
     ~hit() {}
 
     template <class Tf> friend bool operator == (const hit<Tf>&, const hit<Tf>&);
     template <class Tf> friend bool operator != (const hit<Tf>&, const hit<Tf>&);
 
+    inline bool extra_features () {return _extra_features;}
     inline const uint64_t& hit_id () const {return _hit_id;}
     inline const T& x () const {return _x;}
     inline const T& y () const {return _y;}

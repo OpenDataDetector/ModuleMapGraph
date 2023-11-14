@@ -30,10 +30,17 @@ graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm)
   _eta_cut1 = po_vm["cut1-eta"].as<T> ();
   _eta_cut2 = po_vm["cut2-eta"].as<T> ();
   _strip_hit_pair = po_vm["strip-hit-pair"].as<bool> ();
+  _extra_features = po_vm["extra-features"].as<bool> ();
+
+  if (_strip_hit_pair) {
+    _strip_module_DB = strip_module_DB<data_type2> (po_vm["input-strip-modules"].as<std::string> ());
+    _extra_features = true;
+  }
 
   if (_module_map_dir.empty()) throw std::invalid_argument ("Missing Module Map");
 
   _module_map_triplet.read_TTree (_module_map_dir.c_str());
+  if (!_module_map_triplet) throw std::runtime_error ("Cannot retrieve ModuleMap from " + _module_map_dir);
 
   // log all hits events filenames
   std::string log_hits_filenames = "events-hits.txt";
@@ -67,6 +74,7 @@ graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm)
 
   h_file.close();
   p_file.close();
+
 /*
   std::string _module_map_dir_output = "/sps/l2it/collard/MMTriplet_3hits_ptCut300MeV_events_0kto1_woutOverlapSP_particleInfo.out.root";
   _module_map_triplet.save_TTree (_module_map_dir_output);
@@ -74,10 +82,6 @@ graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm)
   m_modMap2.read_TTree (_module_map_dir_output);
   if (_module_map_triplet == m_modMap2) std::cout << "OK !!!!! YUPI" << std::endl;
 */
-
-  if (!_module_map_triplet) throw std::runtime_error ("Cannot retrieve ModuleMap from " + _module_map_dir);
-  if (_strip_hit_pair)
-    _strip_module_DB = strip_module_DB<data_type2> (po_vm["input-strip-modules"].as<std::string> ());
 }
 
 
@@ -101,8 +105,8 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
   ID >> eventID;
 
   // load event hits
-  hits<T> hit_pts;  // define in class data ?
-  TTree_hits<T> TThits;
+  hits<T> hit_pts (_extra_features);  // define in class data ?
+  TTree_hits<T> TThits (_extra_features);
   std::filesystem::path hits_path = hits_filename;
   if (hits_path.extension () == ".csv")
     { hit_pts.read_csv (_events_dir, hits_filename);
@@ -443,17 +447,17 @@ int nloops = 0;
     if (_save_graph_graphml) {
       std::cout << "writing output in directory " << _output_dir << std::endl;
       std::cout << "event id = " << event_id << std::endl;
-      G.save (event_id, _output_dir, _strip_hit_pair);
+      G.save (event_id, _output_dir, _extra_features);
       if (_true_graph) G_true.save (event_id, _output_dir);
     }
 
     if (_save_graph_npz) {
-      G.save_npz (event_id, _output_dir, _strip_hit_pair);
+      G.save_npz (event_id, _output_dir, _extra_features);
       if (_true_graph) G_true.save_npz (event_id, _output_dir);
     }
 
     if (_save_graph_pyg) {
-      G.save_pyg (event_id, _output_dir, _strip_hit_pair);
+      G.save_pyg (event_id, _output_dir, _extra_features);
       //if (_true_graph) G_true.save_pyg (event_id, _output_dir);
     }
 

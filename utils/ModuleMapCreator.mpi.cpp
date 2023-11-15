@@ -30,6 +30,10 @@ int main (int argc, char* argv[])
   int my_rank = MPI::COMM_WORLD.Get_rank();
   std::cout << "Process # " << my_rank << std::endl;
 
+  int nb_elements = 0;
+  std::string log_hits_filenames = "events-hits.txt";
+  std::string log_particles_filenames = "events-particles.txt";
+
   if (!my_rank) {
     clock_t start, end;
     clock_t start_main, end_main;
@@ -58,12 +62,10 @@ int main (int argc, char* argv[])
     std::string events_path = vm["input-dir"].as<std::string>() + "/";
 
     // log all particles events filenames
-    std::string log_particles_filenames = "events-particles.txt";
     std::string cmd_particles = "ls " + events_path + "|grep event |grep particles > " + log_particles_filenames;
     system (cmd_particles.c_str());
 
     // log all hits events filenames
-    std::string log_hits_filenames = "events-hits.txt";
     std::string cmd_hits = "ls " + events_path + "|grep event |grep hits > " + log_hits_filenames;
     system (cmd_hits.c_str());
     cmd_hits = "ls " + events_path + "|grep event |grep truth >> " + log_hits_filenames;
@@ -83,12 +85,7 @@ int main (int argc, char* argv[])
     std::cout << "nb of hits files: " << nb_hits << std::endl;
     info_file.close ();
     assert (nb_hits == nb_particles);
-    int nb_elements = nb_hits / (nb_proc-1);
-    for (int n=1; n<nb_proc; n++) {
-      std::string cmd_parse_files = "sed -n '" + std::to_string ((n-1) * nb_elements + 1) + "," + std::to_string (n * nb_elements) + "p' ";
-      std::cout << cmd_parse_files + log_hits_filenames + " > " + log_hits_filenames + "." + std::to_string (n) << std::endl;
-      system ((cmd_parse_files + log_hits_filenames + " > " + log_hits_filenames + "." + std::to_string (n)).c_str());
-    }
+    nb_elements = nb_hits / (nb_proc-1);
 
     end = clock();
     std::cout << "module map build cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
@@ -96,7 +93,19 @@ int main (int argc, char* argv[])
     int min = time / 60;
     int sec = time - 60 * min;
     std::cout << green << "module map build cpu time : " << min << "'" << sec << "\"" << reset;
-}
+  }
+
+  MPI::COMM_WORLD.Bcast (&nb_elements, 1, MPI::INT, 0);
+
+  if (my_rank) {
+    std::string cmd_parse_files;
+    if (my_rank == nb_proc-1) 
+      cmd_parse_files = "sed -n '" + std::to_string ((my_rank-1) * nb_elements + 1) + ",$ "  + "p' ";
+    else
+      cmd_parse_files = "sed -n '" + std::to_string ((my_rank-1) * nb_elements + 1) + "," + std::to_string (my_rank * nb_elements) + "p' ";
+    std::cout << cmd_parse_files + log_hits_filenames + " > " + log_hits_filenames + "." + std::to_string (my_rank) << std::endl;
+    system ((cmd_parse_files + log_hits_filenames + " > " + log_hits_filenames + "." + std::to_string (my_rank)).c_str());
+  }
 
   MPI::Finalize();
 }

@@ -1,0 +1,102 @@
+/***************************************************************
+ * Tracking project library - L2IT
+ * Trace reconstruction in LHC
+ * copyright © 2022,2023 ROUGIER Charline
+ * copyright © 2022,2023 COLLARD Christophe
+ * copyright © 2022,2023 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ ***************************************************************/
+
+#include <mpi.h>
+#include <time.h>
+#include <iostream>
+#include <string>
+#include <boost/program_options.hpp>
+#include <common_options>
+#include <hits>
+#include <TTree_hits>
+#include <particles>
+#include <TTree_particles>
+#include <module_map_triplet>
+#include <colors>
+#include <parameters>
+
+//-------------------------------
+int main (int argc, char* argv[])
+//-------------------------------
+{
+  MPI::Init(argc, argv);
+  int nb_proc = MPI::COMM_WORLD.Get_size();
+  int my_rank = MPI::COMM_WORLD.Get_rank();
+  std::cout << "Process # " << my_rank << std::endl;
+
+  if (!my_rank) {
+    clock_t start, end;
+    clock_t start_main, end_main;
+    start_main = start = clock();
+    std::cout << "nb proc = " << nb_proc << std::endl;
+
+    boost::program_options::options_description desc;
+
+    common_options my_common_options (desc);
+
+    my_common_options.add_sequencer_options (desc);
+    // Options::addGeometryOptions (desc);
+    //Options::addMaterialOptions (desc);
+    my_common_options.add_input_options (desc);
+    //  Options::addGraphCreationOptions (desc);
+    my_common_options.add_output_options (desc, output_format::Root);
+    my_common_options.add_graph_options<data_type1> (desc);
+
+    //  my_common_options.read_sequencer_config (vm)
+
+    // detector.addOptions(desc);
+
+    boost::program_options::variables_map vm = my_common_options.parse (desc, argc, argv);
+    if (vm.empty()) return EXIT_FAILURE;
+
+    std::string events_path = vm["input-dir"].as<std::string>() + "/";
+
+    // log all particles events filenames
+    std::string log_particles_filenames = "events-particles.txt";
+    std::string cmd_particles = "ls " + events_path + "|grep event |grep particles > " + log_particles_filenames;
+    system (cmd_particles.c_str());
+
+    // log all hits events filenames
+    std::string log_hits_filenames = "events-hits.txt";
+    std::string cmd_hits = "ls " + events_path + "|grep event |grep hits > " + log_hits_filenames;
+    system (cmd_hits.c_str());
+    cmd_hits = "ls " + events_path + "|grep event |grep truth >> " + log_hits_filenames;
+    system (cmd_hits.c_str());
+
+    // get nb of elements
+    std::string cmd_info = "wc -l " + log_particles_filenames + " " + log_hits_filenames + " > log.info";
+    system (cmd_info.c_str());
+    std::ifstream info_file ("log.info");
+    if (info_file.fail()) throw std::invalid_argument ("Cannot open log file log.info");
+    int nb_hits, nb_particles;
+    info_file >> nb_particles;
+    std::cout << "nb of particles files: " << nb_particles << std::endl;
+    std::string filename;
+    info_file >> filename;
+    info_file >> nb_hits;
+    std::cout << "nb of hits files: " << nb_hits << std::endl;
+    info_file.close ();
+    assert (nb_hits == nb_particles);
+    int nb_elements = nb_hits / (nb_proc-1);
+    for (int n=1; n<nb_proc; n++) {
+      std::string cmd_parse_files = "sed -n '" + std::to_string ((n-1) * nb_elements + 1) + "," + std::to_string (n * nb_elements) + "p' ";
+      std::cout << cmd_parse_files + log_hits_filenames + " > " + log_hits_filenames + "." + std::to_string (n) << std::endl;
+      system ((cmd_parse_files + log_hits_filenames + " > " + log_hits_filenames + "." + std::to_string (n)).c_str());
+    }
+
+    end = clock();
+    std::cout << "module map build cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
+    int time = (long double)(end-start)/CLOCKS_PER_SEC;
+    int min = time / 60;
+    int sec = time - 60 * min;
+    std::cout << green << "module map build cpu time : " << min << "'" << sec << "\"" << reset;
+}
+
+  MPI::Finalize();
+}

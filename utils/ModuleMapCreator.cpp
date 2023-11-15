@@ -62,6 +62,8 @@ int main (int argc, char* argv[])
   std::string log_hits_filenames = "events-hits.txt";
   std::string cmd_hits = "ls " + events_path + "|grep event |grep hits.csv > " + log_hits_filenames;
   system (cmd_hits.c_str());
+  cmd_hits = "ls " + events_path + "|grep event |grep truth.csv >> " + log_hits_filenames;
+  system (cmd_hits.c_str());
   // open log file  
   std::ifstream h_file (log_hits_filenames);
   if (h_file.fail()) throw std::invalid_argument ("Cannot open file " + log_hits_filenames);

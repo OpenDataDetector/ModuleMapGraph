@@ -12,7 +12,7 @@
 #SBATCH --job-name=ModuleMapCreator
 #SBATCH --output=log/ModuleMapCreator.log
 #SBATCH --nodes=1
-#SBATCH --ntasks=1
+#SBATCH --ntasks=4
 #SBATCH --cpus-per-task=1
 #SBATCH --time=5:00
 #SBATCH --mem-per-cpu=2000
@@ -43,7 +43,8 @@ echo 'Tracking directory: ' $1
 cd $1
 
 #execute program
-sh "scripts/ModuleMapCreator.sh"
+#sh "scripts/ModuleMapCreator.slurm.sh" // recursive call - do not use
+sh "scripts/ModuleMapCreator.mpi.sh"
 
 echo
 echo ------------------------------------------------------

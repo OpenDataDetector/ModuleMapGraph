@@ -38,7 +38,6 @@ template <class T, class U> class module_map_triplet : public TObject
     bool _strip_hit_pair;
     // event nb / modules triplet nb (ex: 1,2,3) / module_triplet
     // std::multimap <std::pair<int, std::vector<uint64_t>, module_triplet<T,U>> _ModMap;
-    int temp_eventID; // delete this after debug
     TTree_particles<T> _ModMap_particles;
     std::vector<geometric_cuts<T>> _cuts12, _cuts23;
     std::vector<T> _diff_dzdr, _diff_dydx;
@@ -47,6 +46,7 @@ template <class T, class U> class module_map_triplet : public TObject
 ///    std::multimap <std::vector<uint64_t>, std::vector<int>> _moduleID_particles;
     std::multimap <std::vector<uint64_t>, std::vector<T>> _modules_particlesKey;
     std::multimap <std::vector<T>, int> _particlesSPECS_TTp_link;
+
     void add_event_triplets (const std::string&, const std::string&, const std::string&, const T&);
 
 
@@ -69,4 +69,6 @@ template <class T, class U> class module_map_triplet : public TObject
 
     void save_TTree (std::string);
     void read_TTree (std::string);
+
+    void send (int);
 };

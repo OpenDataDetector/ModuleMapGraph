@@ -44,7 +44,7 @@ cd $1
 
 #execute program
 #sh "scripts/ModuleMapCreator.slurm.sh" // recursive call - do not use
-sh "scripts/ModuleMapCreator.mpi.sh"
+sh "MPI/scripts/ModuleMapCreator.mpi.sh"
 
 echo
 echo ------------------------------------------------------

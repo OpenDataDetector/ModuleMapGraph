@@ -371,6 +371,14 @@ bool module_map_triplet<T,U>::add_triplet_occurence (const std::vector<uint64_t>
 }
 
 
+//-----------------------------------------------------------------------------------
+template <class T, class U>
+void module_map_triplet<T,U>::merge (const module_map_triplet<T,U>& ModuleMapTriplet)
+//-----------------------------------------------------------------------------------
+{
+}
+
+
 //--------------------------------------------------------------
 template <class T, class U>
 void module_map_triplet<T,U>::save_TTree (std::string MM_output)

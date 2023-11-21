@@ -1,6 +1,6 @@
 rm OUTPUT_DIR_GEN/*
-mpirun -np 4 build/bin/ModuleMapCreator.mpi.exe \
-    --input-dir=0kto1k \
+mpirun -np 3 build/bin/ModuleMapCreator.mpi.exe \
+    --input-dir=events.Jan \
     --input-module-map=SortedMMtripletMerged_3hits_ptCut1GeV_woutSec_events_0kto90k_woutElectron_woutOverlapSP.root \
     --output-module-map=ModuleMap.root \
     --output-dir=OUTPUT_DIR_GEN \

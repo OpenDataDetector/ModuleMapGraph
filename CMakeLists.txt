@@ -3,6 +3,9 @@
 
 cmake_minimum_required(VERSION 3.20)
 
+set (compiler ${CMAKE_CXX_COMPILER})
+message ("Using compiler: " ${compiler})
+
 # Project's name
 
 project (GraphCreator
@@ -27,8 +30,8 @@ set (root_version 6.28)
 
 # define if compiler is mpic++ to build parallel libraries
 set(MPI OFF)
-message ("Using compiler: " ${CMAKE_CXX_COMPILER})
-if ("${CMAKE_CXX_COMPILER}" STREQUAL "mpic++")
+message ("Using compiler: " ${compiler})
+if ("${compiler}" STREQUAL "mpic++")
     message("compiling parallel libraries")
     SET(MPI ON)
 endif()
@@ -52,7 +55,7 @@ include_directories(${PYTHON_INCLUDE_DIRS})
 set (TORCH_DIR /cvmfs/sft.cern.ch/lcg/views/LCG_103/x86_64-centos7-gcc11-opt/lib/python3.9/site-packages/torch/include)
 set (TORCH_API_DIR /cvmfs/sft.cern.ch/lcg/views/LCG_103/x86_64-centos7-gcc11-opt/lib/python3.9/site-packages/torch/include/torch/csrc/api/include)
 #set (TORCH_DIR /sps/l2it/collard/Tracking/libtorch/lib/python3.9/site-packages/torch/include)
-#set (TORCH_API_DIR /cvmfs/sft.cern.ch/lcg/views/LCG_103/x86_64-centos7-gcc11-opt/lib/python3.9/site-packages/torch/include/torch/csrc/api/include) 
+#set (TORCH_API_DIR /cvmfs/sft.cern.ch/lcg/views/LCG_103/x86_64-centos7-gcc11-opt/lib/python3.9/site-packages/torch/include/torch/csrc/api/include)
 include_directories(${TORCH_DIR})
 include_directories(${TORCH_API_DIR})
 find_package(Torch REQUIRED)
@@ -209,6 +212,9 @@ headers/strip_module_DB
 # MPI libraries
 # =============
 
+if (${MPI})
+endif()
+
 target_compile_options (Graph INTERFACE -O3)
 target_compile_features (Graph INTERFACE cxx_std_17)
 
@@ -237,12 +243,19 @@ target_link_libraries (ModuleMapCreator.exe Hits Particles GraphCreator ModuleMa
 target_link_libraries (GraphBuilder.exe Hits Particles GraphCreator Graph ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries (converter.exe Hits Particles GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 
+# target source files are added separately
+
 # =============
 # MPI libraries
 # =============
 if (${MPI})
+    message ("Compiling MPI libraries")
+    add_library (
+        MPI SHARED
+        MPI/src/send.cpp
+    )
     add_executable (ModuleMapCreator.mpi.exe utils/ModuleMapCreator.mpi.cpp)
-    target_link_libraries (ModuleMapCreator.mpi.exe Hits Particles GraphCreator ModuleMap ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+    target_link_libraries (ModuleMapCreator.mpi.exe Hits Particles GraphCreator ModuleMap MPI ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 endif()
 
 #execute_process(COMMAND bash root-config --cflags OUTPUT_VARIABLE ROOT_CFLAGS)

@@ -12,10 +12,11 @@
 #SBATCH --job-name=ModuleMapCreator
 #SBATCH --output=log/ModuleMapCreator.log
 #SBATCH --nodes=1
-#SBATCH --ntasks=4
+#SBATCH --ntasks=3
 #SBATCH --cpus-per-task=1
 #SBATCH --time=5:00
 #SBATCH --mem-per-cpu=2000
+#SBATCH --account=l2it
 
 #Affiche infos
 NCPU=$SLURM_NTASKS

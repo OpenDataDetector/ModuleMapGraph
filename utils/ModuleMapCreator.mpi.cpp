@@ -106,7 +106,10 @@ int main (int argc, char* argv[])
     system ((cmd_parse_files + hits_filenames + " > " + hits_filenames + "." + std::to_string (my_rank)).c_str());
     system ((cmd_parse_files + particles_filenames + " > " + particles_filenames + "." + std::to_string (my_rank)).c_str());
     module_map_triplet<data_type1,data_type2> my_module_map (vm, hits_filenames + "." + std::to_string (my_rank), particles_filenames + "." + std::to_string (my_rank));
-//    my_module_map.save_TTree (vm["output-module-map"].as<std::string>() + std::to_string (my_rank));
+    // temporary save partial Module Map
+    std::cout << "saving MM for process # " << my_rank << std::endl;
+    std::string MM_name = vm["output-module-map"].as<std::string>() + std::to_string(my_rank);
+    my_module_map.save_TTree (MM_name);
   }
 
   MPI::Finalize();

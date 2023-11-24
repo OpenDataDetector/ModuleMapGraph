@@ -27,8 +27,13 @@ template <class T, class U>
 module_triplet<T,U>::module_triplet (const geometric_cuts<T>& cuts12, const geometric_cuts<T>& cuts23, const U& diff_dzdr, const U& diff_dydx)
 //--------------------------------------------------------------------------------------------------------------------------------------------
 {
-  _MD12 = module_duet<double> (cuts12);
-  _MD23 = module_duet<double> (cuts23);
+  geometric_cuts<double> cuts12d (cuts12.z0(), cuts12.d_phi(), cuts12.phi_slope(), cuts12.d_eta());
+  geometric_cuts<double> cuts23d (cuts23.z0(), cuts23.d_phi(), cuts23.phi_slope(), cuts23.d_eta());
+  _MD12 = module_duet<double> (cuts12d);
+  _MD23 = module_duet<double> (cuts23d);
+//  _MD12 = module_duet<double> (cuts12);
+
+//  _MD23 = module_duet<double> (cuts23);
   _diff_dzdr_min = _diff_dzdr_max = diff_dzdr;
   _diff_dydx_min = _diff_dydx_max = diff_dydx;
   occurence = 1;
@@ -43,8 +48,7 @@ bool operator == (const module_triplet<Tf,Uf>& mt1, const module_triplet<Tf,Uf>&
   bool test = (mt1.occurence == mt2.occurence);
   test *= (mt1._MD12 == mt2._MD12);
   test *= (mt1._MD23 == mt2._MD23);
-  // add this after debug
-//  test *= (mt1._diff_dzdr_max == mt2._diff_dzdr_max)  &&  (mt1._diff_dzdr_min == mt2._diff_dzdr_min)  &&  (mt1._diff_dydx_max == mt2._diff_dydx_max)  &&  (mt1._diff_dydx_min == mt2._diff_dydx_min);
+  test *= (mt1._diff_dzdr_max == mt2._diff_dzdr_max)  &&  (mt1._diff_dzdr_min == mt2._diff_dzdr_min)  &&  (mt1._diff_dydx_max == mt2._diff_dydx_max)  &&  (mt1._diff_dydx_min == mt2._diff_dydx_min);
 
   return test;
 }
@@ -143,4 +147,22 @@ bool module_triplet<T,U>::add_occurence (const geometric_cuts<U>& cuts12, const 
   occurence++;
 
   return true;
+}
+
+
+//--------------------------------------------------------------------------------
+template <class T, class U>
+void module_triplet<T,U>::add_occurence (const module_triplet<T,U>& ModuleTriplet)
+//--------------------------------------------------------------------------------
+{
+  if (_diff_dzdr_max < ModuleTriplet._diff_dzdr_max) _diff_dzdr_max = ModuleTriplet._diff_dzdr_max;
+  if (_diff_dzdr_min > ModuleTriplet._diff_dzdr_min) _diff_dzdr_min = ModuleTriplet._diff_dzdr_min;
+
+  if (_diff_dydx_max < ModuleTriplet._diff_dydx_max) _diff_dydx_max = ModuleTriplet._diff_dydx_max;
+  if (_diff_dydx_min > ModuleTriplet._diff_dydx_min) _diff_dydx_min = ModuleTriplet._diff_dydx_min;
+
+  _MD12.add_occurence (ModuleTriplet.modules12().cuts_min(), ModuleTriplet.modules12().cuts_max());
+  _MD23.add_occurence (ModuleTriplet.modules23().cuts_min(), ModuleTriplet.modules23().cuts_max());
+
+  occurence += ModuleTriplet.occurence;
 }

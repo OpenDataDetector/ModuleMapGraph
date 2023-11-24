@@ -45,8 +45,10 @@ template <class T, class U> class module_triplet
     void branch (TTree*);
     void set_branch_address (TTree*);
 
-    module_duet<double>& modules12 () {return _MD12;}
-    module_duet<double>& modules23 () {return _MD23;}
+    inline module_duet<double>& modules12 () {return _MD12;}
+    inline module_duet<double>& modules23 () {return _MD23;}
+    inline const module_duet<double>& modules12 () const {return _MD12;}
+    inline const module_duet<double>& modules23 () const {return _MD23;}
 
     double& diff_dydx_min () {return _diff_dydx_min;}
     double& diff_dydx_max () {return _diff_dydx_max;}
@@ -54,5 +56,5 @@ template <class T, class U> class module_triplet
     double& diff_dzdr_max () {return _diff_dzdr_max;}
 
     bool add_occurence (const geometric_cuts<U>&, const geometric_cuts<U>&, const U&, const U&);
-//    inline double
+    void add_occurence (const module_triplet<T,U>&);
 };

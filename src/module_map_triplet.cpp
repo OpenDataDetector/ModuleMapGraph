@@ -83,6 +83,7 @@ int i=0;
       throw std::invalid_argument ("hits and particules file are not part of the same event");
 
     std::cout << "event ID = " << event_id << std::endl;
+    temp_eventID = i+1;
     add_event_triplets (events_path, hits_filename, particles_filename, min_pt);
     std::cout << hits_filename << " / " << particles_filename << std::endl;
     h_file >> hits_filename;
@@ -291,6 +292,7 @@ template <class Tf, class Uf>
 bool operator == (const module_map_triplet<Tf,Uf>& mmt1, const module_map_triplet<Tf,Uf>& mmt2)
 //---------------------------------------------------------------------------------------------
 {
+  std::cout << "size: " << mmt1._ModMap.size() << " / " << mmt2._ModMap.size() << std::endl;
   return (mmt1._ModMap == mmt2._ModMap);
 }
 
@@ -367,6 +369,25 @@ bool module_map_triplet<T,U>::add_triplet_occurence (const std::vector<uint64_t>
 //    _module_particles.insert (std::pair <std::vector<uint64_t>, std::vector<int>> (triplet, particles_indices));
 //  }
 
+//       std::cout << "Modules : (" << triplet[0] << ", " << triplet[1] << ", " << triplet[2] << ") \n";
+//       std::cout << (_ModMap.find (triplet) -> second).modules23().z0_min() << " / " << (_ModMap.find (triplet) -> second).modules23().z0_max() << std::endl;
+
+//  std::cout << "PID = " << TTp.particle_ID() << std::endl;
+//x    if (abs (cuts12.d_phi() + 0.00243449) < 1E-8 || abs (cuts23.d_phi() + 0.00243449) < 1E-8) {
+//x      std::cout << "Module : (" << triplet[0] << ", " << triplet[1] << ", " << triplet[2] << ") \n";
+//x      exit(0);
+//x    }
+//if (triplet[0] == 414612640694796288 && triplet[1] == 455162629527175168 && triplet[2] == 1446728603734638592 && temp_eventID == 5) exit(0);
+//  if (triplet[0] == 114463558497992704 && triplet[1] == 151644643702865920 && triplet[2] == 1341914359282008064) {
+//x  if (triplet[0] == 293367294476681216 && triplet[1] == 158329674399744 && triplet[2] == 167125767421952) {
+//x    std::cout << cuts12.d_phi() << " / " << cuts23.d_phi() << std::endl;
+//x    exit(0);
+//x  }
+//    if (abs ((_ModMap.find (triplet) -> second).modules12().z0_min() + 39.7335) < 1E-4) exit(0);
+//  if (triplet[0] == 296278801267032064 && triplet[1] == 295724647406632960 && triplet[2] == 334014040332304384) exit(0);
+//  if (triplet[0] == 8162774324609024 && triplet[1] == 7608620464209920 && triplet[2] == 8171570417631232) exit(0);
+//  if (triplet[0] == 290675690011885568 && triplet[1] == 327276233077293056 && triplet[2] == 365020268235587584) exit(0);
+
   return new_particle;
 }
 
@@ -376,6 +397,21 @@ template <class T, class U>
 void module_map_triplet<T,U>::merge (const module_map_triplet<T,U>& ModuleMapTriplet)
 //-----------------------------------------------------------------------------------
 {
+  // Loop on all entries of the module map in input
+  for (const std::pair<std::vector<uint64_t>, module_triplet<T,U>> MM_entry : ModuleMapTriplet._ModMap) {
+    if (_ModMap.find (MM_entry.first) == _ModMap.end())
+      _ModMap.insert (std::pair <std::vector<uint64_t>, module_triplet<T,U>> (MM_entry.first, MM_entry.second));
+    else
+      (_ModMap.find (MM_entry.first) -> second).add_occurence (MM_entry.second);
+  }
+//    add_triplet_occurence (MM_entry.first, MM_entry.second->modules12().)
+
+//    std::vector<uint64_t> triplet = MM_entry.first;
+//    if (_ModMap.find (triplet) == _ModMap.end()) {
+//    }
+//  }
+//  for (const std::pair<std::vector<uint64_t>, module_triplet<T,U>> MM_entry : ModuleMapTriplet._ModMap)
+//    add_triplet_occurence (MM_entry.second, MM_entry._cuts12, MM_entry._cuts23, const T& diff_dzdr, const T& diff_dydx);
 }
 
 

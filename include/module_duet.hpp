@@ -22,18 +22,14 @@ template <class T> class module_duet
 //==================================
 {
   private:
-    T _z0_min;
-    T _z0_max;
-    T _dphi_min;
-    T _dphi_max;
-    T _phi_slope_min;
-    T _phi_slope_max;
-    T _deta_min;
-    T _deta_max;
+    geometric_cuts<T> _cuts_min;
+    geometric_cuts<T> _cuts_max;
+
 
   public:
     module_duet ();
-    module_duet (const geometric_cuts<float>&);
+//    module_duet (const geometric_cuts<float>&);
+    module_duet (const geometric_cuts<T>&);
     ~module_duet () {}
 
     template <class Tf> friend bool operator == (const module_duet<Tf>&, const module_duet<Tf>&);
@@ -48,14 +44,17 @@ template <class T> class module_duet
     void branch (TTree*, const std::string&);
     void set_branch_address (TTree*, const std::string&);
 
-    T& z0_min () {return _z0_min;}
-    T& z0_max () {return _z0_max;}
-    T& dphi_min () {return _dphi_min;}
-    T& dphi_max () {return _dphi_max;}
-    T& phi_slope_min () {return _phi_slope_min;}
-    T& phi_slope_max () {return _phi_slope_max;}
-    T& deta_min () {return _deta_min;}
-    T& deta_max () {return _deta_max;}
+    inline const T& z0_min () const {return _cuts_min.z0();}
+    inline const T& z0_max () const {return _cuts_max.z0();}
+    inline const T& dphi_min () const {return _cuts_min.d_phi();}
+    inline const T& dphi_max () const {return _cuts_max.d_phi();}
+    inline const T& phi_slope_min () const {return _cuts_min.phi_slope();}
+    inline const T& phi_slope_max () const {return _cuts_max.phi_slope();}
+    inline const T& deta_min () const {return _cuts_min.d_eta();}
+    inline const T& deta_max () const {return _cuts_max.d_eta();}
+    inline geometric_cuts<T> cuts_min () const {return _cuts_min;}
+    inline geometric_cuts<T> cuts_max () const {return _cuts_max;}
 
     bool add_occurence (const geometric_cuts<T>&);
+    void add_occurence (const geometric_cuts<T>&, const geometric_cuts<T>&);
 };

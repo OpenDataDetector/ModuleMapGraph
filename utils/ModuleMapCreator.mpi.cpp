@@ -25,7 +25,7 @@
 int main (int argc, char* argv[])
 //-------------------------------
 {
-  MPI::Init(argc, argv);
+  MPI::Init (argc, argv);
   int nb_proc = MPI::COMM_WORLD.Get_size();
   int my_rank = MPI::COMM_WORLD.Get_rank();
   std::cout << "Process # " << my_rank << std::endl;
@@ -112,5 +112,31 @@ int main (int argc, char* argv[])
     my_module_map.save_TTree (MM_name);
   }
 
-  MPI::Finalize();
+  MPI::COMM_WORLD.Barrier();
+
+  // delete the following lines
+  if (!my_rank) {
+    module_map_triplet<data_type1, data_type2> MM1;
+    MM1.read_TTree ("ref/ModuleMap.root1");
+    module_map_triplet<data_type1, data_type2> MM;
+    MM.read_TTree ("ModuleMap.root1");
+    assert (MM==MM1);
+    module_map_triplet<data_type1, data_type2> MM2;
+    MM2.read_TTree ("ref/ModuleMap.root2");
+    module_map_triplet<data_type1, data_type2> MM_;
+    MM_.read_TTree ("ModuleMap.root2");
+//    MM_.merge (MM1);
+    assert (MM_==MM2);
+    module_map_triplet<data_type1, data_type2> ModuleMap;
+    ModuleMap.merge(MM1);
+    assert (ModuleMap == MM1);
+    ModuleMap.merge(MM2);
+    module_map_triplet<data_type1, data_type2> MMap;
+    ModuleMap.save_TTree ("ModuleMap.root");
+    MMap.read_TTree ("ref/ModuleMap.root");
+    assert (ModuleMap == MMap);
+  }
+  //------------------- until here
+
+  MPI::Finalize ();
 }

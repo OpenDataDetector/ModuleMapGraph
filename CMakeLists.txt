@@ -30,7 +30,6 @@ set (root_version 6.28)
 
 # define if compiler is mpic++ to build parallel libraries
 set(MPI OFF)
-message ("Using compiler: " ${compiler})
 if ("${compiler}" STREQUAL "mpic++")
     message("compiling parallel libraries")
     SET(MPI ON)

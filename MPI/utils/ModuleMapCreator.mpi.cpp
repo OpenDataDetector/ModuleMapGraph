@@ -120,15 +120,18 @@ int main (int argc, char* argv[])
 
   // delete the following lines
   if (!my_rank) {
-    module_map_triplet<data_type1, data_type2> RebuiltModuleMap;
-    receive (RebuiltModuleMap, 1, 1);
-    receive (RebuiltModuleMap, 2, 2);
+    module_map_triplet<data_type1, data_type2> RebuiltModuleMap1, RebuiltModuleMap2;
+    receive (RebuiltModuleMap1, 1, 1);
+    receive (RebuiltModuleMap2, 2, 2);
 
     module_map_triplet<data_type1, data_type2> MM1;
     MM1.read_TTree ("ref/ModuleMap.root1");
     module_map_triplet<data_type1, data_type2> MM;
     MM.read_TTree ("ModuleMap.root1");
-    assert (MM==MM1);
+    assert (MM == MM1);
+    std::cout << "size = " << RebuiltModuleMap1.size() << " " << MM1.size() << std::endl;
+    assert (RebuiltModuleMap1 == MM1);
+
     module_map_triplet<data_type1, data_type2> MM2;
     MM2.read_TTree ("ref/ModuleMap.root2");
     module_map_triplet<data_type1, data_type2> MM_;

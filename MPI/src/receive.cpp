@@ -27,7 +27,6 @@ void receive (module_duet<T>& ModuleDuet, int from_thread, int tag, MPI::Datatyp
   MPI::COMM_WORLD.Recv (&ModuleDuet.phi_slope_max(), 1, MPI_data_type, from_thread, tag);
   MPI::COMM_WORLD.Recv (&ModuleDuet.deta_min(), 1, MPI_data_type, from_thread, tag);
   MPI::COMM_WORLD.Recv (&ModuleDuet.deta_max(), 1, MPI_data_type, from_thread, tag);
-  std::cout << "RECEIVe" << ModuleDuet.z0_max() << std::endl;
 }
 
 //-------------------------------------------------------------------------
@@ -78,17 +77,13 @@ void receive (module_map_triplet<T,U>& ModuleMapTriplet, int from_thread, int ta
 
   MPI::Datatype MPI_data_type = MPI::BYTE.Create_hvector (1, sizeof(U), 1);
   MPI_data_type.Commit();
-size = 1;
 
-  std::vector<uint64_t> triplet(3);
   for (int i=0; i< size; i++) {
-//    triplet = MMentry.first;
+    std::vector<uint64_t> triplet(3);
     MPI::COMM_WORLD.Recv (&triplet[0], 3, MPI_UNSIGNED_LONG, from_thread, tag);
     module_triplet<T,U> ModuleTriplet;
     receive (ModuleTriplet, from_thread, tag, MPI_data_type);
-        std::cout << "proc # " << my_rank << " (master) received triplet: " << triplet[0] << "," << triplet[1] << "," << triplet[2] << " / " << ModuleTriplet.occurence() << " / " << ModuleTriplet.diff_dydx_min() << "  // " << ModuleTriplet.modules12().z0_max() << std::endl;   
-//    MPI::COMM_WORLD.Send (&MMentry.first, 3, MPI::UNSIGNED_LONG, to_thread, tag);
-//    MPI::COMM_WORLD.Send (&MMentry.first, 3, MPI::UNSIGNED_LONG, to_thread, tag);
+    ModuleMapTriplet.Map().insert (std::pair<std::vector<uint64_t>, module_triplet<T,U>> (triplet, ModuleTriplet));
   }
 
   MPI_data_type.Free();

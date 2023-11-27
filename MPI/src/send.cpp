@@ -81,12 +81,8 @@ void send (const module_map_triplet<T,U>& ModuleMapTriplet, int to_thread, int t
   MPI_data_type.Commit();
 
   for (const std::pair <const std::vector<uint64_t>, module_triplet<T,U> > MMentry : ModuleMapTriplet.Map()) {
-//    triplet = MMentry.first;
-//    MPI::COMM_WORLD.Send (MMentry.first, 1, triplet, to_thread, tag);
-    std::cout << "proc # " << my_rank << " sending triplet: " << MMentry.first[0] << "," << MMentry.first[1] << "," << MMentry.first[2] << " / " << MMentry.second.occurence() << " / " << MMentry.second.diff_dydx_min() << "  // " << MMentry.second.modules12().z0_max() << std::endl;
     MPI::COMM_WORLD.Send (&MMentry.first[0], 3, MPI::UNSIGNED_LONG, to_thread, tag);
     send (MMentry.second, to_thread, tag, MPI_data_type);
-    break;
   }
 
   MPI_data_type.Free();

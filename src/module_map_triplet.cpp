@@ -292,7 +292,6 @@ template <class Tf, class Uf>
 bool operator == (const module_map_triplet<Tf,Uf>& mmt1, const module_map_triplet<Tf,Uf>& mmt2)
 //---------------------------------------------------------------------------------------------
 {
-  std::cout << "size: " << mmt1._ModMap.size() << " / " << mmt2._ModMap.size() << std::endl;
   return (mmt1._ModMap == mmt2._ModMap);
 }
 

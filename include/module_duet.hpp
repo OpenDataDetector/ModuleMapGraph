@@ -55,6 +55,15 @@ template <class T> class module_duet
     inline geometric_cuts<T> cuts_min () const {return _cuts_min;}
     inline geometric_cuts<T> cuts_max () const {return _cuts_max;}
 
+    inline T& z0_min () {return _cuts_min.z0();}
+    inline T& z0_max () {return _cuts_max.z0();}
+    inline T& dphi_min () {return _cuts_min.d_phi();}
+    inline T& dphi_max () {return _cuts_max.d_phi();}
+    inline T& phi_slope_min () {return _cuts_min.phi_slope();}
+    inline T& phi_slope_max () {return _cuts_max.phi_slope();}
+    inline T& deta_min () {return _cuts_min.d_eta();}
+    inline T& deta_max () {return _cuts_max.d_eta();}
+
     bool add_occurence (const geometric_cuts<T>&);
     void add_occurence (const geometric_cuts<T>&, const geometric_cuts<T>&);
 };

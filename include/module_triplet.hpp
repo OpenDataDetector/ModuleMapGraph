@@ -21,7 +21,7 @@ template <class T, class U> class module_triplet
 //==============================================
 {
   private:
-    unsigned int occurence;
+    unsigned int _occurence;
 
     module_duet<double> _MD12, _MD23;
 
@@ -45,10 +45,17 @@ template <class T, class U> class module_triplet
     void branch (TTree*);
     void set_branch_address (TTree*);
 
+    const inline unsigned int& occurence () const {return _occurence;}
     inline module_duet<double>& modules12 () {return _MD12;}
     inline module_duet<double>& modules23 () {return _MD23;}
     inline const module_duet<double>& modules12 () const {return _MD12;}
     inline const module_duet<double>& modules23 () const {return _MD23;}
+
+    inline unsigned int& occurence () {return _occurence;}
+    const double& diff_dydx_min () const {return _diff_dydx_min;}
+    const double& diff_dydx_max () const {return _diff_dydx_max;}
+    const double& diff_dzdr_min () const {return _diff_dzdr_min;}
+    const double& diff_dzdr_max () const {return _diff_dzdr_max;}
 
     double& diff_dydx_min () {return _diff_dydx_min;}
     double& diff_dydx_max () {return _diff_dydx_max;}

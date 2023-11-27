@@ -207,15 +207,6 @@ headers/strip_hit_pair
 headers/strip_module_DB
 )
 
-# =============
-# MPI libraries
-# =============
-
-if (${MPI})
-endif()
-
-target_compile_options (Graph INTERFACE -O3)
-target_compile_features (Graph INTERFACE cxx_std_17)
 
 # ===========
 # Executables
@@ -244,16 +235,25 @@ target_link_libraries (converter.exe Hits Particles GraphCreator ${Boost_LIBRARI
 
 # target source files are added separately
 
+
 # =============
 # MPI libraries
 # =============
+
 if (${MPI})
     message ("Compiling MPI libraries")
+    include_directories(${CMAKE_CURRENT_SOURCE_DIR}/MPI/headers/)
+    include_directories(${CMAKE_CURRENT_SOURCE_DIR}/MPI/include/)
+    include_directories(${CMAKE_CURRENT_SOURCE_DIR}/MPI/src/)
+
     add_library (
         MPI SHARED
         MPI/src/send.cpp
+        MPI/src/receive.cpp
+        MPI/headers/send
+        MPI/headers/receive
     )
-    add_executable (ModuleMapCreator.mpi.exe utils/ModuleMapCreator.mpi.cpp)
+    add_executable (ModuleMapCreator.mpi.exe MPI/utils/ModuleMapCreator.mpi.cpp)
     target_link_libraries (ModuleMapCreator.mpi.exe Hits Particles GraphCreator ModuleMap MPI ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 endif()
 

@@ -43,6 +43,11 @@ template <class T> class geometric_cuts
     inline const T& phi_slope () const {return _phi_slope;}
     inline const T& d_eta () const {return _deta;}
 
+    inline T& z0 () {return _z0;}
+    inline T& d_phi () {return _dphi;}
+    inline T& phi_slope () {return _phi_slope;}
+    inline T& d_eta () {return _deta;}
+
     bool check_cut_values () const;
     void min (const geometric_cuts<T>&);
     void max (const geometric_cuts<T>&);

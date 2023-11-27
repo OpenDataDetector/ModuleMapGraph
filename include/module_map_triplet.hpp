@@ -61,10 +61,10 @@ template <class T, class U> class module_map_triplet : public TObject
     template <class Tf, class Uf> friend bool operator != (const module_map_triplet<Tf,Uf>&, const module_map_triplet<Tf,Uf>&);
     inline std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T,U>>> begin() {return _ModMap.begin();}
     inline std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T,U>>> end() {return _ModMap.end();}
-    int size () {return _ModMap.size();}
+    inline int size () const {return _ModMap.size();}
 
-    const std::map <std::vector <uint64_t>, module_triplet<T,U>>* operator () () const {return &_ModMap;}
-    const std::map <std::vector<uint64_t> , module_triplet<T,U> >& Map () const {return _ModMap;}
+    const std::multimap <std::vector <uint64_t>, module_triplet<T,U>>* operator () () const {return &_ModMap;}
+    const std::multimap <std::vector<uint64_t> , module_triplet<T,U> >& Map () const {return _ModMap;}
     bool add_triplet_occurence (const std::vector<uint64_t>&, const TTree_hits<T>&, const TTree_particles<T>&, const geometric_cuts<T>&, const geometric_cuts<T>&, const T&, const T&);
     void merge (const module_map_triplet<T,U>&);
 

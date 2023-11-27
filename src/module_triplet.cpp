@@ -14,7 +14,7 @@ template <class T, class U>
 module_triplet<T,U>::module_triplet ()
 //------------------------------------
 {
-  occurence = 0;
+  _occurence = 0;
   _diff_dzdr_min = 999;
   _diff_dzdr_max = -999;
   _diff_dydx_min = 999;
@@ -36,7 +36,7 @@ module_triplet<T,U>::module_triplet (const geometric_cuts<T>& cuts12, const geom
 //  _MD23 = module_duet<double> (cuts23);
   _diff_dzdr_min = _diff_dzdr_max = diff_dzdr;
   _diff_dydx_min = _diff_dydx_max = diff_dydx;
-  occurence = 1;
+  _occurence = 1;
 }
 
 
@@ -45,7 +45,7 @@ template <class Tf, class Uf>
 bool operator == (const module_triplet<Tf,Uf>& mt1, const module_triplet<Tf,Uf>& mt2)
 //-----------------------------------------------------------------------------------
 {
-  bool test = (mt1.occurence == mt2.occurence);
+  bool test = (mt1._occurence == mt2._occurence);
   test *= (mt1._MD12 == mt2._MD12);
   test *= (mt1._MD23 == mt2._MD23);
   test *= (mt1._diff_dzdr_max == mt2._diff_dzdr_max)  &&  (mt1._diff_dzdr_min == mt2._diff_dzdr_min)  &&  (mt1._diff_dydx_max == mt2._diff_dydx_max)  &&  (mt1._diff_dydx_min == mt2._diff_dydx_min);
@@ -68,7 +68,7 @@ template <class Tf, class Uf>
 std::ostream& operator << (std::ostream& s, const module_triplet<Tf,Uf>& mt)
 //--------------------------------------------------------------------------
 {
-  s << "occurence # " << mt.occurence << std::endl;
+  s << "occurence # " << mt._occurence << std::endl;
   s << mt._MD12;
   s << mt._MD23;
   s << "diff dy dx max = " << mt._diff_dydx_min << std::endl;
@@ -85,7 +85,7 @@ template <class T, class U>
 void module_triplet<T,U>::branch (TTree* treeModuleTriplets)
 //----------------------------------------------------------
 {
-  treeModuleTriplets -> Branch ("Occurence", &occurence, "Occurence/i");
+  treeModuleTriplets -> Branch ("Occurence", &_occurence, "Occurence/i");
   _MD12.branch (treeModuleTriplets, "12");
   _MD23.branch (treeModuleTriplets, "23");
   treeModuleTriplets -> Branch ("diff_dzdr_max", &_diff_dzdr_max);
@@ -100,7 +100,7 @@ template <class T, class U>
 void module_triplet<T,U>::set_branch_address (TTree* treeModuleTriplets)
 //----------------------------------------------------------------------
 {
-  treeModuleTriplets -> SetBranchAddress ("Occurence", &occurence);
+  treeModuleTriplets -> SetBranchAddress ("Occurence", &_occurence);
   _MD12.set_branch_address (treeModuleTriplets, "12");
   _MD23.set_branch_address (treeModuleTriplets, "23");
   treeModuleTriplets -> SetBranchAddress ("diff_dzdr_max", &_diff_dzdr_max);
@@ -144,7 +144,7 @@ bool module_triplet<T,U>::add_occurence (const geometric_cuts<U>& cuts12, const 
   _MD12.add_occurence (cuts12);
   _MD23.add_occurence (cuts23);
 
-  occurence++;
+  _occurence++;
 
   return true;
 }
@@ -164,5 +164,5 @@ void module_triplet<T,U>::add_occurence (const module_triplet<T,U>& ModuleTriple
   _MD12.add_occurence (ModuleTriplet.modules12().cuts_min(), ModuleTriplet.modules12().cuts_max());
   _MD23.add_occurence (ModuleTriplet.modules23().cuts_min(), ModuleTriplet.modules23().cuts_max());
 
-  occurence += ModuleTriplet.occurence;
+  _occurence += ModuleTriplet._occurence;
 }

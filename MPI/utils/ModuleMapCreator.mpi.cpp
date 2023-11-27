@@ -8,6 +8,9 @@
  ***************************************************************/
 
 #include <mpi.h>
+#include <send>
+#include <receive>
+
 #include <time.h>
 #include <iostream>
 #include <string>
@@ -110,12 +113,17 @@ int main (int argc, char* argv[])
     std::cout << "saving MM for process # " << my_rank << std::endl;
     std::string MM_name = vm["output-module-map"].as<std::string>() + std::to_string(my_rank);
     my_module_map.save_TTree (MM_name);
+    send (my_module_map, 0, my_rank);
   }
 
-  MPI::COMM_WORLD.Barrier();
+//  MPI::COMM_WORLD.Barrier();
 
   // delete the following lines
   if (!my_rank) {
+    module_map_triplet<data_type1, data_type2> RebuiltModuleMap;
+    receive (RebuiltModuleMap, 1, 1);
+    receive (RebuiltModuleMap, 2, 2);
+
     module_map_triplet<data_type1, data_type2> MM1;
     MM1.read_TTree ("ref/ModuleMap.root1");
     module_map_triplet<data_type1, data_type2> MM;

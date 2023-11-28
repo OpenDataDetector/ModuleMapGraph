@@ -414,6 +414,35 @@ void module_map_triplet<T,U>::merge (const module_map_triplet<T,U>& ModuleMapTri
 }
 
 
+//------------------------------------------------------------
+template <class T, class U>
+void module_map_triplet<T,U>::save_txt (std::string MM_output)
+//------------------------------------------------------------
+{
+  std::ofstream file ((MM_output+".txt").c_str(), std::ios::out);
+  assert (!file.fail());
+
+  for (std::pair <const std::vector<uint64_t>, module_triplet<T,U> >& MMentry : _ModMap) {
+    file << MMentry.first[0] << " " << MMentry.first[1] << " " << MMentry.first[2] << " ";
+    file << MMentry.second.occurence() << " ";
+    file << MMentry.second.modules12().z0_max() << " " << MMentry.second.modules12().z0_min() << " ";
+    file << MMentry.second.modules12().dphi_max() << " " << MMentry.second.modules12().dphi_min() << " ";
+    file << MMentry.second.modules12().phi_slope_max() << " " << MMentry.second.modules12().phi_slope_min() << " ";
+    file << MMentry.second.modules12().deta_max() << " " << MMentry.second.modules12().deta_min() << " ";
+    file << MMentry.second.modules23().z0_max() << " " << MMentry.second.modules23().z0_min() << " ";
+    file << MMentry.second.modules23().dphi_max() << " " << MMentry.second.modules23().dphi_min() << " ";
+    file << MMentry.second.modules23().phi_slope_max() << " " << MMentry.second.modules23().phi_slope_min() << " ";
+    file << MMentry.second.modules23().deta_max() << " " << MMentry.second.modules23().deta_min() << " ";
+    file << MMentry.second.diff_dzdr_max() << " " << MMentry.second.diff_dzdr_min () << " ";
+    file << MMentry.second.diff_dydx_max() << " " << MMentry.second.diff_dydx_min ();
+
+    file << std::endl;
+  }
+
+  file.close();
+}
+
+
 //--------------------------------------------------------------
 template <class T, class U>
 void module_map_triplet<T,U>::save_TTree (std::string MM_output)

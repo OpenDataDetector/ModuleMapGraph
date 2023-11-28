@@ -7,7 +7,7 @@ mpirun -np 3 build/bin/ModuleMapCreator.mpi.exe \
     --give-true-graph=True \
     --save-graph-on-disk-graphml=True \
     --save-graph-on-disk-npz=True \
-    --min-pt-cut=0. \
+    --min-pt-cut=1. \
     --min-nhits=3 \
     --phi-slice=False \
     --cut1-phi-slice=0. \

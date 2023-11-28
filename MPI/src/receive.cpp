@@ -73,7 +73,6 @@ void receive (module_map_triplet<T,U>& ModuleMapTriplet, int from_thread, int ta
   // send module map size
   int size;
   MPI::COMM_WORLD.Recv (&size, 1, MPI::INT, from_thread, tag);
-  std::cout << "received size of MM = " << size << std::endl;
 
   MPI::Datatype MPI_data_type = MPI::BYTE.Create_hvector (1, sizeof(U), 1);
   MPI_data_type.Commit();

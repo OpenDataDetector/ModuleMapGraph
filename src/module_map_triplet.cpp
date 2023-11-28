@@ -41,13 +41,6 @@ module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_m
 
 //  m_modMapTriplet.read_TTree (module_map_dir.c_str());
 
-  std::cout << "#############" << "\n"
-    << "Input options: "<< "\n"
-    << "  #cut on pt = " << min_pt << "\n"
-    << "  #cut on nhits = " << min_N_hits << "\n"
-//    << " with cuts ? " << m_cfg.giveCutsValues << "\n"
-    << std::endl;
-
 
 /*
   std::string module_map_dir_output = "/sps/l2it/collard/MMTriplet_3hits_ptCut300MeV_events_0kto1_woutOverlapSP_particleInfo.out.root";
@@ -75,17 +68,12 @@ module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_m
   h_file >> hits_filename;
   p_file >> particles_filename;
 
-int i=0;
-    std::cout << "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX i = " << i << std::endl;
-  for (; !h_file.eof() && !p_file.eof(); i++) {
+  for (; !h_file.eof() && !p_file.eof();) {
     std::string event_id = boost::regex_replace (hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
     if (event_id != boost::regex_replace (particles_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1")))
       throw std::invalid_argument ("hits and particules file are not part of the same event");
 
-    std::cout << "event ID = " << event_id << std::endl;
-    temp_eventID = i+1;
     add_event_triplets (events_path, hits_filename, particles_filename, min_pt);
-    std::cout << hits_filename << " / " << particles_filename << std::endl;
     h_file >> hits_filename;
     p_file >> particles_filename;
   }

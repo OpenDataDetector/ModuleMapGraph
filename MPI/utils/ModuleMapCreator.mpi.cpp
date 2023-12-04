@@ -106,8 +106,6 @@ int main (int argc, char* argv[])
 
   clock_t start_main, start, end;
   int nb_events = 0;
-  std::string hits_filenames = "events-hits.txt";
-  std::string particles_filenames = "events-particles.txt";
 
   boost::program_options::options_description desc;
 
@@ -127,6 +125,14 @@ int main (int argc, char* argv[])
 
   boost::program_options::variables_map vm = my_common_options.parse (desc, argc, argv);
   if (vm.empty()) return EXIT_FAILURE;
+
+  std::string log_path = vm["log"].as<std::string>();
+  if (log_path != "") {
+    if (!my_rank) system (("mkdir " + log_path).c_str());
+    log_path += "/";
+  }
+  std::string hits_filenames = log_path + "events-hits.txt";
+  std::string particles_filenames = log_path + "events-particles.txt";
 
   if (!my_rank) {
     start_main = start = clock();

@@ -12,7 +12,7 @@
 #SBATCH --job-name=ModuleMapCreator
 #SBATCH --output=log/ModuleMapCreator.log
 #SBATCH --nodes=1
-#SBATCH --ntasks=6
+#SBATCH --ntasks=3
 #SBATCH --cpus-per-task=1
 #SBATCH --time=5:00
 #SBATCH --mem-per-cpu=2000

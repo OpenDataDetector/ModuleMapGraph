@@ -9,6 +9,7 @@
 #include <time.h>
 #include <iostream>
 #include <string>
+#include <sys/stat.h>
 #include <boost/program_options.hpp>
 #include <common_options>
 
@@ -34,7 +35,7 @@ int main (int argc, char* argv[])
 
   int restart_step = vm["restart-from"].as<int>();
   int end_step = vm["end-at"].as<int>();
-  assert (restart_step >= 0  &&  end_step >= restart_step);
+  assert (restart_step >= 0  &&  (!end_step || end_step >= restart_step));
 
   if (! restart_step) {
     std::string cmd_grid_dir = "rfdir " + vm["grid-input-dir"].as<std::string>() + "/ > grid.files.txt";
@@ -57,13 +58,15 @@ int main (int argc, char* argv[])
     system (("mkdir " + log_dir).c_str());
 
     std::cout << "processing file " << name << std::endl;
-    std::string cmd_grid_cp = "rfcp " + vm["grid-input-dir"].as<std::string>() + "/" + name + ".tar " + log_dir;
-    system (cmd_grid_cp.c_str());
-    std::string cmd_untar = "tar xvf " + log_dir + "/" + name + ".tar" + " -C " + log_dir;
-    system (cmd_untar.c_str());
-    std::string cmd_rm = "rm " + log_dir + "/" + name + ".tar";
-    system (cmd_rm.c_str());
-//    system (("ln -s $(pwd)/MPI " + log_dir + "/MPI").c_str());
+    struct stat info;
+    if (stat (log_dir.c_str(), &info) != 0) {
+      std::string cmd_grid_cp = "rfcp " + vm["grid-input-dir"].as<std::string>() + "/" + name + ".tar " + log_dir;
+      system (cmd_grid_cp.c_str());
+      std::string cmd_untar = "tar xvf --skip-old-files " + log_dir + "/" + name + ".tar" + " -C " + log_dir;
+      system (cmd_untar.c_str());
+      std::string cmd_rm = "rm " + log_dir + "/" + name + ".tar";
+      system (cmd_rm.c_str());
+    }
 
     std::string cmd_sbatch = "sbatch -o " + log_dir + "/ModuleMapCreator.mpi.log " + "slurm/ModuleMapCreator.scheduler.slurm " + log_dir + " " + log_dir + "/" + name + "_geo " + log_dir + " " + name;
     system (cmd_sbatch.c_str());

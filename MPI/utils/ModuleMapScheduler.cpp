@@ -37,7 +37,7 @@ int main (int argc, char* argv[])
   int end_step = vm["end-at"].as<int>();
   assert (restart_step >= 0  &&  (!end_step || end_step >= restart_step));
 
-  if (! restart_step) {
+  if (!restart_step) {
     std::string cmd_grid_dir = "rfdir " + vm["grid-input-dir"].as<std::string>() + "/ > grid.files.txt";
     system (cmd_grid_dir.c_str());
     system ("awk 'NF>1{print $NF}' grid.files.txt > grid.filenames.txt");
@@ -55,14 +55,14 @@ int main (int argc, char* argv[])
     std::string log_dir = events_path + "log." + name;
 
     if (++step < restart_step) continue;
-    system (("mkdir " + log_dir).c_str());
 
     std::cout << "processing file " << name << std::endl;
     struct stat info;
     if (stat (log_dir.c_str(), &info) != 0) {
+      system (("mkdir " + log_dir).c_str());
       std::string cmd_grid_cp = "rfcp " + vm["grid-input-dir"].as<std::string>() + "/" + name + ".tar " + log_dir;
       system (cmd_grid_cp.c_str());
-      std::string cmd_untar = "tar xvf --skip-old-files " + log_dir + "/" + name + ".tar" + " -C " + log_dir;
+      std::string cmd_untar = "tar xvf " + log_dir + "/" + name + ".tar" + " -C " + log_dir;
       system (cmd_untar.c_str());
       std::string cmd_rm = "rm " + log_dir + "/" + name + ".tar";
       system (cmd_rm.c_str());

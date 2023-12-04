@@ -135,6 +135,7 @@ int main (int argc, char* argv[])
 
   if (!my_rank) {
     start_main = start = clock();
+    std::cout << "log = " << log_path << std::endl;
     nb_events = master_jobs_distribution (vm, nb_threads, hits_filenames, particles_filenames);
     end = clock();
     std::cout << red << "cpu time: job scattering = " << (long double)(end-start)/CLOCKS_PER_SEC << reset;

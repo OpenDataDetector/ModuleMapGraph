@@ -22,6 +22,7 @@
 #include <boost/program_options.hpp>
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/regex.hpp>
+#include <colors>
 #include <hits>
 #include <TTree_hits>
 #include <TTree_particles>

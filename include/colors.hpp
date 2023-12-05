@@ -11,9 +11,6 @@
 #error Must use C++ for colors
 #endif
 
-#ifndef __colors_hpp
-#define __colors_hpp
-
 #ifndef __iostream
 #include <iostream>
 #endif
@@ -181,4 +178,3 @@ inline std::ostream& clear (std::ostream& s)
 }
 
 
-#endif

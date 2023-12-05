@@ -1,2 +1,5 @@
+#ifndef TRACKING_COLORS
+#define TRACKING_COLORS
 #include "colors.hpp"
+#endif
 

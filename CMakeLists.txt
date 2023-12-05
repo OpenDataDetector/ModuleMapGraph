@@ -155,13 +155,16 @@ headers/particles
 
 add_library(
 ModuleMap SHARED
-include/module_duet.hpp
+include/module_doublet.hpp
+include/module_map_doublet.hpp
 include/module_triplet.hpp
 include/module_map_triplet.hpp
-src/module_duet.cpp
+src/module_doublet.cpp
+src/module_map_doublet.cpp
 src/module_triplet.cpp
 src/module_map_triplet.cpp
-headers/module_duet
+headers/module_doublet
+headers/module_map_doublet
 headers/module_triplet
 headers/module_map_triplet
 )

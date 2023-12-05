@@ -14,7 +14,7 @@
 #include <iostream>
 #include <TTree.h>
 #include <geometric_cuts>
-#include <module_duet>
+#include <module_doublet>
 
 //==============================================
 template <class T, class U> class module_triplet
@@ -23,7 +23,7 @@ template <class T, class U> class module_triplet
   private:
     unsigned int _occurence;
 
-    module_duet<double> _MD12, _MD23;
+    module_doublet<double> _MD12, _MD23;
 
     U _diff_dydx_min;
     U _diff_dydx_max;
@@ -46,10 +46,10 @@ template <class T, class U> class module_triplet
     void set_branch_address (TTree*);
 
     const inline unsigned int& occurence () const {return _occurence;}
-    inline module_duet<double>& modules12 () {return _MD12;}
-    inline module_duet<double>& modules23 () {return _MD23;}
-    inline const module_duet<double>& modules12 () const {return _MD12;}
-    inline const module_duet<double>& modules23 () const {return _MD23;}
+    inline module_doublet<double>& modules12 () {return _MD12;}
+    inline module_doublet<double>& modules23 () {return _MD23;}
+    inline const module_doublet<double>& modules12 () const {return _MD12;}
+    inline const module_doublet<double>& modules23 () const {return _MD23;}
 
     inline unsigned int& occurence () {return _occurence;}
     const double& diff_dydx_min () const {return _diff_dydx_min;}

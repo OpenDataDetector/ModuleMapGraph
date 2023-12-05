@@ -15,19 +15,19 @@
 #include <module_map_triplet>
 
 
-//------------------------------------------------------------------------------------------------
+//------------------------------------------------------------------------------------------------------
 template <class T>
-void send (const module_duet<T>& ModuleDuet, int to_thread, int tag, MPI::Datatype& MPI_data_type)
-//------------------------------------------------------------------------------------------------
+void send (const module_doublet<T>& ModuleDoublet, int to_thread, int tag, MPI::Datatype& MPI_data_type)
+//------------------------------------------------------------------------------------------------------
 {
-  MPI::COMM_WORLD.Send (&ModuleDuet.z0_min(), 1, MPI_data_type, to_thread, tag);
-  MPI::COMM_WORLD.Send (&ModuleDuet.z0_max(), 1, MPI_data_type, to_thread, tag);
-  MPI::COMM_WORLD.Send (&ModuleDuet.dphi_min(), 1, MPI_data_type, to_thread, tag);
-  MPI::COMM_WORLD.Send (&ModuleDuet.dphi_max(), 1, MPI_data_type, to_thread, tag);
-  MPI::COMM_WORLD.Send (&ModuleDuet.phi_slope_min(), 1, MPI_data_type, to_thread, tag);
-  MPI::COMM_WORLD.Send (&ModuleDuet.phi_slope_max(), 1, MPI_data_type, to_thread, tag);
-  MPI::COMM_WORLD.Send (&ModuleDuet.deta_min(), 1, MPI_data_type, to_thread, tag);
-  MPI::COMM_WORLD.Send (&ModuleDuet.deta_max(), 1, MPI_data_type, to_thread, tag);
+  MPI::COMM_WORLD.Send (&ModuleDoublet.z0_min(), 1, MPI_data_type, to_thread, tag);
+  MPI::COMM_WORLD.Send (&ModuleDoublet.z0_max(), 1, MPI_data_type, to_thread, tag);
+  MPI::COMM_WORLD.Send (&ModuleDoublet.dphi_min(), 1, MPI_data_type, to_thread, tag);
+  MPI::COMM_WORLD.Send (&ModuleDoublet.dphi_max(), 1, MPI_data_type, to_thread, tag);
+  MPI::COMM_WORLD.Send (&ModuleDoublet.phi_slope_min(), 1, MPI_data_type, to_thread, tag);
+  MPI::COMM_WORLD.Send (&ModuleDoublet.phi_slope_max(), 1, MPI_data_type, to_thread, tag);
+  MPI::COMM_WORLD.Send (&ModuleDoublet.deta_min(), 1, MPI_data_type, to_thread, tag);
+  MPI::COMM_WORLD.Send (&ModuleDoublet.deta_max(), 1, MPI_data_type, to_thread, tag);
 }
 
 //--------------------------------------------------------------------------

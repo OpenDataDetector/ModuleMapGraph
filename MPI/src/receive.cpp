@@ -14,19 +14,19 @@
 #include <module_map_triplet>
 
 
-//-----------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------
 template <class T>
-void receive (module_duet<T>& ModuleDuet, int from_thread, int tag, MPI::Datatype& MPI_data_type)
-//-----------------------------------------------------------------------------------------------
+void receive (module_doublet<T>& ModuleDoublet, int from_thread, int tag, MPI::Datatype& MPI_data_type)
+//-----------------------------------------------------------------------------------------------------
 {
-  MPI::COMM_WORLD.Recv (&ModuleDuet.z0_min(), 1, MPI_data_type, from_thread, tag);
-  MPI::COMM_WORLD.Recv (&ModuleDuet.z0_max(), 1, MPI_data_type, from_thread, tag);
-  MPI::COMM_WORLD.Recv (&ModuleDuet.dphi_min(), 1, MPI_data_type, from_thread, tag);
-  MPI::COMM_WORLD.Recv (&ModuleDuet.dphi_max(), 1, MPI_data_type, from_thread, tag);
-  MPI::COMM_WORLD.Recv (&ModuleDuet.phi_slope_min(), 1, MPI_data_type, from_thread, tag);
-  MPI::COMM_WORLD.Recv (&ModuleDuet.phi_slope_max(), 1, MPI_data_type, from_thread, tag);
-  MPI::COMM_WORLD.Recv (&ModuleDuet.deta_min(), 1, MPI_data_type, from_thread, tag);
-  MPI::COMM_WORLD.Recv (&ModuleDuet.deta_max(), 1, MPI_data_type, from_thread, tag);
+  MPI::COMM_WORLD.Recv (&ModuleDoublet.z0_min(), 1, MPI_data_type, from_thread, tag);
+  MPI::COMM_WORLD.Recv (&ModuleDoublet.z0_max(), 1, MPI_data_type, from_thread, tag);
+  MPI::COMM_WORLD.Recv (&ModuleDoublet.dphi_min(), 1, MPI_data_type, from_thread, tag);
+  MPI::COMM_WORLD.Recv (&ModuleDoublet.dphi_max(), 1, MPI_data_type, from_thread, tag);
+  MPI::COMM_WORLD.Recv (&ModuleDoublet.phi_slope_min(), 1, MPI_data_type, from_thread, tag);
+  MPI::COMM_WORLD.Recv (&ModuleDoublet.phi_slope_max(), 1, MPI_data_type, from_thread, tag);
+  MPI::COMM_WORLD.Recv (&ModuleDoublet.deta_min(), 1, MPI_data_type, from_thread, tag);
+  MPI::COMM_WORLD.Recv (&ModuleDoublet.deta_max(), 1, MPI_data_type, from_thread, tag);
 }
 
 //-------------------------------------------------------------------------

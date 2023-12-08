@@ -70,7 +70,6 @@ template <class T, class U> class graph_creator
 
     module_map_triplet<T,U> _module_map_triplet; // pointer ??????
 
-
   public:
     graph_creator (boost::program_options::variables_map&);
     ~graph_creator () {}

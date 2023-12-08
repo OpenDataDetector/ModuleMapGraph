@@ -37,7 +37,7 @@ template <class T> class module_map_doublet : public TObject
 {
   private:
     bool _strip_hit_pair;
-    std::multimap <std::vector<uint64_t>, module_doublet<T>> _ModMap;
+    std::multimap <std::vector<uint64_t>, module_doublet<T>> _ModMapDoublet;
 
     void add_event_doublets (const std::string&, const std::string&, const std::string&, const T&);
 
@@ -46,6 +46,11 @@ template <class T> class module_map_doublet : public TObject
     module_map_doublet () {} //p = new _Rb_tree_iterator <pair <const vector<long long unsigned int>, module_triplet<float> > >;}
     module_map_doublet (boost::program_options::variables_map&, const std::string&, const std::string&);
     ~module_map_doublet () {} //delete p;}
+
+    inline bool operator ! () {return !_ModMapDoublet.size();}
+    template <class Tf> friend bool operator == (const module_map_doublet<Tf>&, const module_map_doublet<Tf>&);
+    template <class Tf> friend bool operator != (const module_map_doublet<Tf>&, const module_map_doublet<Tf>&);
+    inline int size () const {return _ModMapDoublet.size();}
 
     void add_doublet_occurence (const std::vector<uint64_t>&, const TTree_hits<T>&, const TTree_particles<T>&, const geometric_cuts<T>&);
 };

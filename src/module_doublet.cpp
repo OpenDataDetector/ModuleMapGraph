@@ -102,8 +102,6 @@ bool module_doublet<T>::add_occurence (const geometric_cuts<T>& cuts)
 //----------------------------------------------------------------------------------------------------------
 template <class T>
 void module_doublet<T>::add_occurence (const geometric_cuts<T>& cuts_min, const geometric_cuts<T>& cuts_max)
-
-
 //----------------------------------------------------------------------------------------------------------
 {
   _cuts_min.min (cuts_min);

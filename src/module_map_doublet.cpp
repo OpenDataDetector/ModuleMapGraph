@@ -156,6 +156,24 @@ void module_map_doublet<T>::add_event_doublets (const std::string& path, const s
 }
 
 
+//---------------------------------------------------------------------------------------
+template <class Tf>
+bool operator == (const module_map_doublet<Tf>& mmd1, const module_map_doublet<Tf>& mmd2)
+//---------------------------------------------------------------------------------------
+{
+  return (mmd1._ModMapDoublet == mmd2._ModMapDoublet);
+}
+
+
+//---------------------------------------------------------------------------------------
+template <class Tf>
+bool operator != (const module_map_doublet<Tf>& mmd1, const module_map_doublet<Tf>& mmd2)
+//---------------------------------------------------------------------------------------
+{
+  return !(mmd1._ModMapDoublet == mmd2._ModMapDoublet);
+}
+
+
 //---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
 void module_map_doublet<T>::add_doublet_occurence (const std::vector<uint64_t>& doublet, const TTree_hits<T>& TThits, const TTree_particles<T>& TTp, const geometric_cuts<T>& cuts)
@@ -163,6 +181,6 @@ void module_map_doublet<T>::add_doublet_occurence (const std::vector<uint64_t>& 
 {
   geometric_cuts<double> cuts12d (cuts.z0(), cuts.d_phi(), cuts.phi_slope(), cuts.d_eta());
 
-  if (!_ModMap.find(doublet)) _ModMap.insert (std::pair <std::vector<uint64_t>, module_doublet<T>> (doublet, module_doublet<T> (cuts)));
-  else (_ModMap.find (doublet) -> second).add_occurence (cuts);
+  if (!_ModMapDoublet.find(doublet)) _ModMapDoublet.insert (std::pair <std::vector<uint64_t>, module_doublet<T>> (doublet, module_doublet<T> (cuts)));
+  else (_ModMapDoublet.find (doublet) -> second).add_occurence (cuts);
 }

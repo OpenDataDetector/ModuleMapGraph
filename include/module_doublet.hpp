@@ -17,9 +17,9 @@
 #include <particles> // "particles.hpp"
 #include <geometric_cuts>
 
-//==================================
-template <class T> class module_duet
-//==================================
+//=====================================
+template <class T> class module_doublet
+//=====================================
 {
   private:
     geometric_cuts<T> _cuts_min;
@@ -27,19 +27,19 @@ template <class T> class module_duet
 
 
   public:
-    module_duet ();
-//    module_duet (const geometric_cuts<float>&);
-    module_duet (const geometric_cuts<T>&);
-    ~module_duet () {}
+    module_doublet ();
+//    module_doublet (const geometric_cuts<float>&);
+    module_doublet (const geometric_cuts<T>&);
+    ~module_doublet () {}
 
-    template <class Tf> friend bool operator == (const module_duet<Tf>&, const module_duet<Tf>&);
-    template <class Tf> friend bool operator != (const module_duet<Tf>&, const module_duet<Tf>&);
+    template <class Tf> friend bool operator == (const module_doublet<Tf>&, const module_doublet<Tf>&);
+    template <class Tf> friend bool operator != (const module_doublet<Tf>&, const module_doublet<Tf>&);
     // overload for iostream
-    template <class Tf> friend std::ostream& operator << (std::ostream&, const module_duet<Tf>&);
+    template <class Tf> friend std::ostream& operator << (std::ostream&, const module_doublet<Tf>&);
 //    friend istream& operator >> (istream&, const module_triplet&);
 
     // overload for iostream
-    template <class Tf> friend std::ostream& operator << (std::ostream&, const module_duet<Tf>&);
+    template <class Tf> friend std::ostream& operator << (std::ostream&, const module_doublet<Tf>&);
 
     void branch (TTree*, const std::string&);
     void set_branch_address (TTree*, const std::string&);

@@ -29,11 +29,11 @@ module_triplet<T,U>::module_triplet (const geometric_cuts<T>& cuts12, const geom
 {
   geometric_cuts<double> cuts12d (cuts12.z0(), cuts12.d_phi(), cuts12.phi_slope(), cuts12.d_eta());
   geometric_cuts<double> cuts23d (cuts23.z0(), cuts23.d_phi(), cuts23.phi_slope(), cuts23.d_eta());
-  _MD12 = module_duet<double> (cuts12d);
-  _MD23 = module_duet<double> (cuts23d);
-//  _MD12 = module_duet<double> (cuts12);
+  _MD12 = module_doublet<double> (cuts12d);
+  _MD23 = module_doublet<double> (cuts23d);
+//  _MD12 = module_doublet<double> (cuts12);
 
-//  _MD23 = module_duet<double> (cuts23);
+//  _MD23 = module_doublet<double> (cuts23);
   _diff_dzdr_min = _diff_dzdr_max = diff_dzdr;
   _diff_dydx_min = _diff_dydx_max = diff_dydx;
   _occurence = 1;

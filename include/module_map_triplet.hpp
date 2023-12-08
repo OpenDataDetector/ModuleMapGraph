@@ -27,6 +27,7 @@
 #include <TTree_particles>
 #include <hits_infos>
 #include <geometric_cuts>
+#include <module_doublet>
 #include <module_triplet>
 #include <edge>
 #include <iterator>
@@ -44,11 +45,11 @@ template <class T, class U> class module_map_triplet : public TObject
     std::vector<T> _diff_dzdr, _diff_dydx;
 
     std::multimap <std::vector<uint64_t>, module_triplet<T,U>> _ModMap;
-///    std::multimap <std::vector<uint64_t>, std::vector<int>> _moduleID_particles;
+    std::multimap <std::vector<uint64_t>, module_doublet<T>> _module_map_doublet;
+    ///    std::multimap <std::vector<uint64_t>, std::vector<int>> _moduleID_particles;
     std::multimap <std::vector<uint64_t>, std::vector<T>> _modules_particlesKey;
     std::multimap <std::vector<T>, int> _particlesSPECS_TTp_link;
     void add_event_triplets (const std::string&, const std::string&, const std::string&, const T&);
-
 
   public:
     module_map_triplet () {} //p = new _Rb_tree_iterator <pair <const vector<long long unsigned int>, module_triplet<float> > >;}

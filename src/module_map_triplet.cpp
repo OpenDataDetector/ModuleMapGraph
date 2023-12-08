@@ -346,8 +346,26 @@ bool module_map_triplet<T,U>::add_triplet_occurence (const std::vector<uint64_t>
   geometric_cuts<double> cuts12d (cuts12.z0(), cuts12.d_phi(), cuts12.phi_slope(), cuts12.d_eta());
   geometric_cuts<double> cuts23d (cuts23.z0(), cuts23.d_phi(), cuts23.phi_slope(), cuts23.d_eta());
   //--------------------------------------------------------------------------------------
-    if (!size) _ModMap.insert (std::pair <std::vector<uint64_t>, module_triplet<T,U>> (triplet, module_triplet<T,U> (cuts12, cuts23, diff_dzdr, diff_dydx)));
-    else (_ModMap.find (triplet) -> second).add_occurence (cuts12d, cuts23d, diff_dzdr, diff_dydx);
+  std::vector<uint64_t> doublet12 {triplet.at(0), triplet.at(1)};
+  std::vector<uint64_t> doublet23 {triplet.at(1), triplet.at(2)};
+
+  if (!size) {
+      if (_module_map_doublet.find (doublet12) == _module_map_doublet.end())
+        _module_map_doublet.insert (std::pair <std::vector<uint64_t>, module_doublet<T>> (doublet12, module_doublet<T> (cuts12)));
+      else
+        (_module_map_doublet.find (doublet12) -> second).add_occurence (cuts12);
+      if (_module_map_doublet.find (doublet23) == _module_map_doublet.end())
+        _module_map_doublet.insert (std::pair <std::vector<uint64_t>, module_doublet<T>> (doublet23, module_doublet<T> (cuts23)));
+      else
+        (_module_map_doublet.find (doublet23) -> second).add_occurence (cuts23);
+      _ModMap.insert (std::pair <std::vector<uint64_t>, module_triplet<T,U>> (triplet, module_triplet<T,U> (cuts12, cuts23, diff_dzdr, diff_dydx)));
+  }
+  else {
+    (_module_map_doublet.find (doublet12) -> second).add_occurence (cuts12);
+    (_module_map_doublet.find (doublet23) -> second).add_occurence (cuts23);
+    (_ModMap.find (triplet) -> second).add_occurence (cuts12d, cuts23d, diff_dzdr, diff_dydx);
+  }
+
 
 //    particles_indices.push_back(_ModMap_particles.size()); // is not gonna work -> add vector apart
     // too slow - replace by a table of std::multimap <std::vector<uint64_t>, int> _module_particles;

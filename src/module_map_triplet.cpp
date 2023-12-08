@@ -427,7 +427,6 @@ void module_map_triplet<T,U>::save_txt (std::string MM_output)
 {
   std::ofstream file ((MM_output+".txt").c_str(), std::ios::out);
   assert (!file.fail());
-
   for (std::pair <const std::vector<uint64_t>, module_triplet<T,U> >& MMentry : _ModMap) {
     file << MMentry.first[0] << " " << MMentry.first[1] << " " << MMentry.first[2] << " ";
     file << MMentry.second.occurence() << " ";
@@ -441,10 +440,20 @@ void module_map_triplet<T,U>::save_txt (std::string MM_output)
     file << MMentry.second.modules23().deta_max() << " " << MMentry.second.modules23().deta_min() << " ";
     file << MMentry.second.diff_dzdr_max() << " " << MMentry.second.diff_dzdr_min () << " ";
     file << MMentry.second.diff_dydx_max() << " " << MMentry.second.diff_dydx_min ();
-
     file << std::endl;
   }
+  file.close();
 
+  file = std::ofstream ((MM_output+".doublets.txt").c_str(), std::ios::out);
+  assert (!file.fail());
+  for (std::pair <const std::vector<uint64_t>, module_doublet<T> >& MMentry : _module_map_doublet) {
+    file << MMentry.first[0] << " " << MMentry.first[1] << " ";
+    file << MMentry.second.z0_max() << " " << MMentry.second.z0_min() << " ";
+    file << MMentry.second.dphi_max() << " " << MMentry.second.dphi_min() << " ";
+    file << MMentry.second.phi_slope_max() << " " << MMentry.second.phi_slope_min() << " ";
+    file << MMentry.second.deta_max() << " " << MMentry.second.deta_min() << " ";
+    file << std::endl;
+  }
   file.close();
 }
 

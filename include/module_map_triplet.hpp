@@ -67,6 +67,8 @@ template <class T, class U> class module_map_triplet : public TObject
     const std::multimap <std::vector <uint64_t>, module_triplet<T,U>>* operator () () const {return &_module_map_triplet;}
     const std::multimap <std::vector<uint64_t> , module_triplet<T,U> >& Map () const {return _module_map_triplet;}
     std::multimap <std::vector<uint64_t> , module_triplet<T,U> >& Map () {return _module_map_triplet;}
+    const std::multimap <std::vector<uint64_t> , module_doublet<T> >& map_doublet () const {return _module_map_doublet;}
+    std::multimap <std::vector<uint64_t> , module_doublet<T> >& map_doublet () {return _module_map_doublet;}
     bool add_triplet_occurence (const std::vector<uint64_t>&, const TTree_hits<T>&, const TTree_particles<T>&, const geometric_cuts<T>&, const geometric_cuts<T>&, const T&, const T&);
     void merge (const module_map_triplet<T,U>&);
 

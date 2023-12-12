@@ -409,6 +409,14 @@ void module_map_triplet<T,U>::merge (const module_map_triplet<T,U>& ModuleMapTri
     else
       (_module_map_triplet.find (MM_entry.first) -> second).add_occurence (MM_entry.second);
   }
+
+  for (const std::pair<std::vector<uint64_t>, module_doublet<T>> MM_entry : ModuleMapTriplet._module_map_doublet) {
+    if (_module_map_doublet.find (MM_entry.first) == _module_map_doublet.end())
+      _module_map_doublet.insert (std::pair <std::vector<uint64_t>, module_doublet<T>> (MM_entry.first, MM_entry.second));
+    else
+      (_module_map_doublet.find (MM_entry.first) -> second).add_occurence (MM_entry.second);
+  }
+
 //    add_triplet_occurence (MM_entry.first, MM_entry.second->modules12().)
 
 //    std::vector<uint64_t> triplet = MM_entry.first;

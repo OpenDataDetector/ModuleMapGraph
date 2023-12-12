@@ -11,6 +11,7 @@
 #error Must use C++ for the type graph creator
 #endif
 
+#include <colors>
 #include <string>
 #include <iostream>
 #include <filesystem>
@@ -68,7 +69,7 @@ template <class T, class U> class graph_creator
     T _eta_cut2;
     strip_module_DB<data_type2> _strip_module_DB;
 
-    module_map_triplet<T,U> _module_map_triplet; // pointer ??????
+    module_map_triplet<T,U> _module_map_triplet;
 
 
   public:

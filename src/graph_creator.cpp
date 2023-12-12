@@ -147,10 +147,85 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
 
   // loop over module triplets
 
-  start_loop = clock();
 
 int nloops = 0;
+int nb_connexions = 0;
+int nb_kills = 0;
+int nb_pass = 0;
+  start_loop = clock();
+  for (std::pair<std::vector<uint64_t>, module_doublet<T>> ModuleDoublet : _module_map_triplet.map_doublet()) {
+    uint64_t module1 = ModuleDoublet.first[0];
+    uint64_t module2 = ModuleDoublet.first[1];
+    std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> hits1 = TThits.moduleID_equal_range (module1);
+    std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> hits2 = TThits.moduleID_equal_range (module2);
+    uint64_t nb_hits1 = std::distance(hits1.first, hits1.second);
+    uint64_t nb_hits2 = std::distance(hits2.first, hits2.second);
 
+    //loop over module1 SP
+    for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> SPi_mod1 = hits1.first; SPi_mod1 != hits1.second; SPi_mod1++) {
+      int SP1 = SPi_mod1->second;
+      TThits.get (SP1);
+      T x1 = TThits.x();
+      T y1 = TThits.y();
+      T z1 = TThits.z();
+      uint64_t SP1_hitID = TThits.hit_id();
+//              if (_true_graph) v_hits = HitsInfos.particleID_equal_range (TThits.particle_ID());
+
+      std::vector<struct m_Links> vector_top_links;
+      std::vector<struct m_Links> vector_bottom_links;
+
+      T phi_SP1 = TThits.Phi();
+      T eta_SP1 = TThits.Eta();
+
+      if (_phi_slice && (phi_SP1 > _phi_slice_cut2 || phi_SP1 < _phi_slice_cut1)) continue;
+     	if (_eta_region && (eta_SP1 > _eta_cut2 || eta_SP1 < _eta_cut1)) continue;
+
+      // loop over module2 SP
+      for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> SPi_mod2 = hits2.first; SPi_mod2 != hits2.second; SPi_mod2++) {
+        nb_connexions++;
+        int SP2 = SPi_mod2->second;
+        TThits.get (SP2);
+        T x2 = TThits.x();
+        T y2 = TThits.y();
+        T z2 = TThits.z();
+        T phi_SP2 = TThits.Phi();
+		    T eta_SP2 = TThits.Eta();
+
+        if (_phi_slice && (phi_SP2 > _phi_slice_cut2 || phi_SP2 < _phi_slice_cut1)) continue;
+        if (_eta_region && (eta_SP2 > _eta_cut2 || eta_SP2 < _eta_cut1)) continue;
+
+        //applied cuts
+        geometric_cuts<T> cuts_bc (TThits, SP1, SP2);
+        if (cuts_bc.d_phi() < ModuleDoublet.second.dphi_min() || cuts_bc.d_phi() > ModuleDoublet.second.dphi_max()) continue;
+        if (cuts_bc.z0() < ModuleDoublet.second.z0_min() || cuts_bc.z0() > ModuleDoublet.second.z0_max()) continue;
+   		  if (cuts_bc.d_eta() < ModuleDoublet.second.deta_min() || cuts_bc.d_eta() > ModuleDoublet.second.deta_max()) continue;
+   		  if (cuts_bc.phi_slope() < ModuleDoublet.second.phi_slope_min() || cuts_bc.phi_slope() > ModuleDoublet.second.phi_slope_max()) continue;
+        nb_pass++;
+
+        // a reecrire avec des objets
+//   		  m_Links bottom_link;
+//        bottom_link.location = TThits.location();
+//        bottom_link.dphi = cuts_bc.d_phi();
+//        bottom_link.deta = cuts_bc.d_eta();
+//   		  vector_bottom_links.push_back (bottom_link);
+      }
+      //
+    }
+//    for (std::pair<const uint64_t, int> SP1 : hits1);
+
+  }
+  end_loop = clock();
+  std::cout << "cpu time for doublets loop: " << (long double)(end_loop-start_loop)/CLOCKS_PER_SEC << std::endl;
+  std::cout << green << "nb connexions = " << nb_connexions << reset;
+  nb_kills = nb_connexions - nb_pass;
+  std::cout << "nb pass = " << nb_pass << std::endl;
+  std::cout << red << "nb kills = " << nb_kills << reset;
+  std::cout << blue << "% kills = " << 100. * (T) nb_kills / (T) nb_connexions << reset;
+  std::cout << blue << "% pass = " << 100. * (T) nb_pass / (T) nb_connexions << reset;
+
+  nb_connexions = nb_pass = nb_kills = 0;
+
+  start_loop = clock();
   for (auto ModuleTriplet = _module_map_triplet.begin(); ModuleTriplet != _module_map_triplet.end(); ModuleTriplet++)
     { uint64_t module1 = ModuleTriplet->first[0];
       uint64_t module2 = ModuleTriplet->first[1];
@@ -228,6 +303,7 @@ int nloops = 0;
 		              T z_topSP = TThits.z();
                   T phi_topSP = TThits.Phi();
                   T eta_topSP = TThits.Eta();
+                  nb_connexions++;
 
 		              if (_phi_slice && (phi_topSP > _phi_slice_cut2 || phi_topSP < _phi_slice_cut1)) continue;
 		              if (_eta_region && (eta_topSP > _eta_cut2 || eta_topSP < _eta_cut1)) continue;
@@ -241,6 +317,7 @@ int nloops = 0;
             		  if (cuts_ct.phi_slope() < ModuleTriplet->second.modules23().phi_slope_min() || cuts_ct.phi_slope() > ModuleTriplet->second.modules23().phi_slope_max()) continue;
 
                   // a modifier avec des objets
+                  nb_pass++;
             		  m_Links top_link;
                   top_link.location = TThits.location();
             		  top_link.dphi = cuts_ct.d_phi();
@@ -432,6 +509,13 @@ int nloops = 0;
     std::cout << event_id << " " << "There are " << true_edges_number << " true edges" << std::endl;
     std::cout << event_id << " " << "There are " << G.num_vertices() << " nodes" << std::endl;
     std::cout << "nb loops = " << nloops << std::endl;
+
+  std::cout << green << "nb connexions = " << nb_connexions << reset;
+  nb_kills = nb_connexions - nb_pass;
+  std::cout << "nb pass = " << nb_pass << std::endl;
+  std::cout << red << "nb kills = " << nb_kills << reset;
+  std::cout << blue << "% kills = " << 100. * (T) nb_kills / (T) nb_connexions << reset;
+  std::cout << blue << "% pass = " << 100. * (T) nb_pass / (T) nb_connexions << reset;
 
     /*
     string out = "/sps/l2it/crougier/GitLab/GNN4ITkTeam/l2it_acts/ACTS/out/test_seederScoring.root";

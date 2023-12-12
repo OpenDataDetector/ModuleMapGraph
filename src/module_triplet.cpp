@@ -161,8 +161,8 @@ void module_triplet<T,U>::add_occurence (const module_triplet<T,U>& ModuleTriple
   if (_diff_dydx_max < ModuleTriplet._diff_dydx_max) _diff_dydx_max = ModuleTriplet._diff_dydx_max;
   if (_diff_dydx_min > ModuleTriplet._diff_dydx_min) _diff_dydx_min = ModuleTriplet._diff_dydx_min;
 
-  _MD12.add_occurence (ModuleTriplet.modules12().cuts_min(), ModuleTriplet.modules12().cuts_max());
-  _MD23.add_occurence (ModuleTriplet.modules23().cuts_min(), ModuleTriplet.modules23().cuts_max());
+  _MD12.add_occurence (ModuleTriplet.modules12());
+  _MD23.add_occurence (ModuleTriplet.modules23());
 
   _occurence += ModuleTriplet._occurence;
 }

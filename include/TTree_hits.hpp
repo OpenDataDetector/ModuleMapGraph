@@ -129,9 +129,12 @@ template <class T> class TTree_hits
     inline T Eta_cluster2 () const {return (*_eta_cluster2)[_position];}
     inline T Phi_cluster2 () const {return (*_phi_cluster2)[_position];}
 
+    const uint64_t& hit_id (int) const;
     const T& x (int) const;
     const T& y (int) const;
     const T& z (int) const;
+    const uint64_t& particle_ID (int) const;
+    const uint64_t& module_ID (int) const;
 
     T R (int) const;
     T Eta (int) const;

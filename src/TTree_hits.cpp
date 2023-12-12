@@ -260,6 +260,17 @@ hit<T> TTree_hits<T>::get_hit ()
 }
 
 
+//-------------------------------------------------
+template <class T>
+const uint64_t& TTree_hits<T>::hit_id (int i) const
+//-------------------------------------------------
+{
+  assert (i>=0 && i<_size);
+
+  return (*_hit_id)[i];
+}
+
+
 //-------------------------------------
 template <class T>
 const T& TTree_hits<T>::x (int i) const
@@ -290,6 +301,28 @@ const T& TTree_hits<T>::z (int i) const
   assert (i>=0 && i<_size);
 
   return (*_z)[i];
+}
+
+
+//------------------------------------------------------
+template <class T>
+const uint64_t& TTree_hits<T>::particle_ID (int i) const
+//------------------------------------------------------
+{
+  assert (i>=0 && i<_size);
+
+  return (*_particle_ID)[i];
+}
+
+
+//----------------------------------------------------
+template <class T>
+const uint64_t& TTree_hits<T>::module_ID (int i) const
+//----------------------------------------------------
+{
+  assert (i>=0 && i<_size);
+
+  return (*_module_ID)[i];
 }
 
 

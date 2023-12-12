@@ -145,13 +145,17 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
   mapB hit_to_node;
   uint32_t edges = 0;
 
-  // loop over module triplets
-
 
 int nloops = 0;
 int nb_connexions = 0;
 int nb_kills = 0;
 int nb_pass = 0;
+
+  // ---------------------------------------------
+  // loop over module doublets to kill connections
+  // ---------------------------------------------
+
+  std::multimap<std::vector<uint64_t>, std::vector<int>> hits_survivors;
   start_loop = clock();
   for (std::pair<std::vector<uint64_t>, module_doublet<T>> ModuleDoublet : _module_map_triplet.map_doublet()) {
     uint64_t module1 = ModuleDoublet.first[0];
@@ -171,8 +175,7 @@ int nb_pass = 0;
       uint64_t SP1_hitID = TThits.hit_id();
 //              if (_true_graph) v_hits = HitsInfos.particleID_equal_range (TThits.particle_ID());
 
-      std::vector<struct m_Links> vector_top_links;
-      std::vector<struct m_Links> vector_bottom_links;
+      std::vector<struct m_Links> vector_links;
 
       T phi_SP1 = TThits.Phi();
       T eta_SP1 = TThits.Eta();
@@ -202,18 +205,11 @@ int nb_pass = 0;
    		  if (cuts_bc.phi_slope() < ModuleDoublet.second.phi_slope_min() || cuts_bc.phi_slope() > ModuleDoublet.second.phi_slope_max()) continue;
         nb_pass++;
 
-        // a reecrire avec des objets
-//   		  m_Links bottom_link;
-//        bottom_link.location = TThits.location();
-//        bottom_link.dphi = cuts_bc.d_phi();
-//        bottom_link.deta = cuts_bc.d_eta();
-//   		  vector_bottom_links.push_back (bottom_link);
+        hits_survivors.insert (std::pair<std::vector<uint64_t>, std::vector<int>> (std::vector<uint64_t> {module1, module2}, std::vector<int> {SP1, SP2}));
       }
-      //
     }
-//    for (std::pair<const uint64_t, int> SP1 : hits1);
-
   }
+
   end_loop = clock();
   std::cout << "cpu time for doublets loop: " << (long double)(end_loop-start_loop)/CLOCKS_PER_SEC << std::endl;
   std::cout << green << "nb connexions = " << nb_connexions << reset;
@@ -225,15 +221,204 @@ int nb_pass = 0;
 
   nb_connexions = nb_pass = nb_kills = 0;
 
-  start_loop = clock();
-  for (auto ModuleTriplet = _module_map_triplet.begin(); ModuleTriplet != _module_map_triplet.end(); ModuleTriplet++)
-    { uint64_t module1 = ModuleTriplet->first[0];
-      uint64_t module2 = ModuleTriplet->first[1];
-      uint64_t module3 = ModuleTriplet->first[2];
+  // -------------------------
+  // loop over module triplets
+  // -------------------------
 
-      auto hits1 = TThits.moduleID_equal_range (module1);
-      auto hits2 = TThits.moduleID_equal_range (module2);
-      auto hits3 = TThits.moduleID_equal_range (module3);
+  start_loop = clock();
+  for (std::pair<std::vector<uint64_t>, module_triplet<T,U>> ModuleTriplet : _module_map_triplet.map_triplet()) {
+    uint64_t module1 = ModuleTriplet.first[0];
+    uint64_t module2 = ModuleTriplet.first[1];
+    uint64_t module3 = ModuleTriplet.first[2];
+
+    std::vector<uint64_t> modules12 {ModuleTriplet.first[0], ModuleTriplet.first[1]};
+    std::vector<uint64_t> modules23 {ModuleTriplet.first[1], ModuleTriplet.first[2]};
+    std::pair<std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, std::vector<int>>>, std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, std::vector<int>>>> hits_M1_M2 = hits_survivors.equal_range (modules12);
+    std::pair<std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, std::vector<int>>>, std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, std::vector<int>>>> hits_M2_M3 = hits_survivors.equal_range (modules23);
+
+    int nb_hits_M1_M2 = std::distance (hits_M1_M2.first, hits_M1_M2.second);
+    int nb_hits_M2_M3 = std::distance (hits_M2_M3.first, hits_M2_M3.second);
+    int loops_on_edges = nb_hits_M1_M2 * nb_hits_M2_M3;
+
+    if (loops_on_edges) {
+      // loop on modules 1 and 2
+    	std::multimap<int, std::vector<struct m_Links>> top_links;
+      std::multimap<int, std::vector<struct m_Links>> bottom_links;
+      std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> v_hits;
+      for (std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, std::vector<int>>> SP = hits_M1_M2.first; SP != hits_M1_M2.second; SP++) {
+        int SP1 = SP->second.at(0);
+        int SP2 = SP->second.at(1);
+        if (_true_graph) v_hits = HitsInfos.particleID_equal_range (TThits.particle_ID (SP2));
+
+        geometric_cuts<T> cuts_bc (TThits, SP1, SP2);
+        if (cuts_bc.d_phi() < ModuleTriplet.second.modules12().dphi_min() || cuts_bc.d_phi() > ModuleTriplet.second.modules12().dphi_max()) continue;
+        if (cuts_bc.z0() < ModuleTriplet.second.modules12().z0_min() || cuts_bc.z0() > ModuleTriplet.second.modules12().z0_max()) continue;
+   		  if (cuts_bc.d_eta() < ModuleTriplet.second.modules12().deta_min() || cuts_bc.d_eta() > ModuleTriplet.second.modules12().deta_max()) continue;
+   		  if (cuts_bc.phi_slope() < ModuleTriplet.second.modules12().phi_slope_min() || cuts_bc.phi_slope() > ModuleTriplet.second.modules12().phi_slope_max()) continue;
+
+        m_Links bottom_link;
+        bottom_link.location = SP1;
+        bottom_link.dphi = cuts_bc.d_phi();
+        bottom_link.deta = cuts_bc.d_eta();
+        if (bottom_links.find(SP2) == bottom_links.end()) bottom_links.insert (std::pair<int, std::vector<struct m_Links>> (SP2, std::vector<m_Links> {bottom_link}));
+   		  else bottom_links.find(SP2)->second.push_back (bottom_link);
+      }
+
+      // loop on modules 2 and 3
+      for (std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, std::vector<int>>> SP = hits_M2_M3.first; SP != hits_M2_M3.second; SP++) {
+        int SP2 = SP->second.at(0);
+        int SP3 = SP->second.at(1);
+
+        geometric_cuts<T> cuts_ct (TThits, SP2, SP3);
+   		  if (cuts_ct.d_phi() < ModuleTriplet.second.modules23().dphi_min() || cuts_ct.d_phi() > ModuleTriplet.second.modules23().dphi_max()) continue;
+        if (cuts_ct.z0() < ModuleTriplet.second.modules23().z0_min() || cuts_ct.z0() > ModuleTriplet.second.modules23().z0_max()) continue;
+        if (cuts_ct.d_eta() < ModuleTriplet.second.modules23().deta_min() || cuts_ct.d_eta() > ModuleTriplet.second.modules23().deta_max()) continue;
+   		  if (cuts_ct.phi_slope() < ModuleTriplet.second.modules23().phi_slope_min() || cuts_ct.phi_slope() > ModuleTriplet.second.modules23().phi_slope_max()) continue;
+
+        // a modifier avec des objets
+   		  m_Links top_link;
+        top_link.location = SP3;
+   		  top_link.dphi = cuts_ct.d_phi();
+        top_link.deta = cuts_ct.d_eta();
+        if (top_links.find(SP2) == top_links.end()) top_links.insert (std::pair<int, std::vector<struct m_Links>> (SP2, std::vector<m_Links> {top_link}));
+   		  else top_links.find(SP2)->second.push_back (top_link);
+      }
+
+      // loop over hits in central module
+      for (std::pair<int, std::vector<m_Links>> hit : bottom_links) {
+        int central_SP = hit.first;
+        uint64_t central_hitID = TThits.hit_id (central_SP);
+        std::vector<m_Links> vector_bottom_links = hit.second;
+        if (top_links.find (central_SP) == top_links.end()) continue;
+        std::vector<m_Links> vector_top_links = top_links.find (central_SP)->second;
+
+        //loop over list of bottom hits
+        for (m_Links b_hits: vector_bottom_links) {
+		      //loop over list of top hits
+		      for (m_Links t_hits: vector_top_links) {
+		        T diff_dydx = Diff_dydx (TThits, b_hits.location, central_SP, t_hits.location);
+            if (diff_dydx < ModuleTriplet.second.diff_dydx_min()  ||  diff_dydx > ModuleTriplet.second.diff_dydx_max()) continue;
+            T diff_dzdr = Diff_dzdr (TThits, b_hits.location, central_SP, t_hits.location);
+  		      if ((diff_dzdr < ModuleTriplet.second.diff_dzdr_min()) || (diff_dzdr > ModuleTriplet.second.diff_dzdr_max())) continue;
+
+   		      /////Graph creation
+ 	  	      /// 2 edges to add: bottom -> central and central -> top  
+            /// 3 nodes to add: v1 -> v2 -> v3
+   		      ///////////////////////////////////////////////////////
+            ///////////////////CENTRAL TO TOP//////////////////////
+            ///////////////////////////////////////////////////////
+
+   		      //----------------------
+            // Graph creation: nodes
+            //----------------------
+            // So far, I did not find a way to check if a node already exist based on the hit_id feature
+   		      // So I had to map the node vertex id to the hit id
+
+   		      vertex_type<T> v2;
+            HitGraphContainer hit2_in_graph = hit_to_node.find (central_hitID);
+
+            if (hit2_in_graph == hit_to_node.end()) {
+            	v2 = G.add_node (TThits[central_SP]);
+			        G_true.add_node (TThits);
+              hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (central_hitID, v2));
+            }
+   		      else
+              v2 = hit2_in_graph->second;
+
+            TThits.get (t_hits.location);
+            vertex_type<T> v3;
+            HitGraphContainer hit3_in_graph = hit_to_node.find (TThits.hit_id());
+            if (hit3_in_graph == hit_to_node.end()) {
+              v3 = G.add_node (TThits);
+              G_true.add_node (TThits);
+              hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (TThits.hit_id(), v3));
+            }
+            else
+              v3 = hit3_in_graph->second;
+
+            //---------------------
+            // Graph creation: edge
+            //---------------------
+            // create an edge if it does not already exist
+            TThits.get (t_hits.location);
+            T dr_ct = TThits.R() - TThits.R (central_SP);
+            T dz_ct = TThits.z() - TThits.z(central_SP);
+
+            //HERE MODIF
+            if (!G.get_edge(v2,v3).second) {
+              edge<T> edg (t_hits.deta, t_hits.dphi, dr_ct, dz_ct);
+              if (_strip_hit_pair)
+                edg.barrel_strip_hit (TThits, central_SP, t_hits.location, _strip_module_DB);
+              G.add_edge (v2, v3, edg);
+            }
+
+            if (_true_graph) {
+              if (!G_true.get_edge (v2, v3).second)
+                G_true.add_edge (v2, v3, true_edges_number, _min_pt, _min_N_hits, central_SP, t_hits.location, v_hits, TThits, TTp);
+              else {
+                if (G_true[G_true.get_edge (v2, v3).first].is_segment_true() == 0)
+                    //the edge exist already. As there are shared hits, let's check if the edge is a true one
+                    G_true.modify_flag (v2, v3, true_edges_number, _min_pt, _min_N_hits, central_SP, t_hits.location, v_hits, TThits, TTp);
+                }
+            }
+
+            ///////////////////////////////////////////////////////
+            ///////////////////BOTTOM TO CENTRAL///////////////////
+            ///////////////////////////////////////////////////////
+
+            //----------------------
+            // Graph creation: nodes
+            //----------------------
+            // So far, I did not find a way to check if a node already exist based on the hit_id feature
+            // So I had to map the node vertex id to the hit id
+
+            vertex_type<T> v1;
+            TThits.get (b_hits.location);
+            HitGraphContainer hit1_in_graph = hit_to_node.find (TThits.hit_id());
+            if (hit1_in_graph == hit_to_node.end()) {
+              v1 = G.add_node (TThits);
+              G_true.add_node (TThits);
+              hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (TThits.hit_id(), v1));
+            }
+            else
+              v1 = hit1_in_graph->second;
+
+            //v2 is already known
+
+            //---------------------
+            // Graph creation: edge
+            //---------------------
+            // create an edge if it does not already exist
+            T dr_bc = TThits.R(central_SP) - TThits.R();
+            T dz_bc = TThits.z(central_SP) - TThits.z();
+
+            // HERE MODIF
+            if (!G.get_edge (v1, v2).second) {
+              edge<T> edg (b_hits.deta, b_hits.dphi, dr_bc, dz_bc);
+              if (_strip_hit_pair)
+                edg.barrel_strip_hit (TThits, central_SP, b_hits.location, _strip_module_DB);
+              G.add_edge (v1, v2, edg);
+            }
+
+            if (_true_graph)
+              if (!G_true.get_edge(v1, v2).second)
+                G_true.add_edge (v1, v2, true_edges_number, _min_pt, _min_N_hits, b_hits.location, central_SP, v_hits, TThits, TTp);
+              else
+                if (!G_true[G_true.get_edge (v1, v2).first].is_segment_true())
+                  // the edge exist already. As there are shared hits, let's check if the edge is a true one
+              G_true.modify_flag (v1, v2, true_edges_number, _min_pt, _min_N_hits, b_hits.location, central_SP, v_hits, TThits, TTp);
+          }
+        }
+      }
+    }
+
+    // --------
+    // old loop
+    // --------
+
+    std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> hits1 = TThits.moduleID_equal_range (module1);
+    std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> hits2 = TThits.moduleID_equal_range (module2);
+    std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> hits3 = TThits.moduleID_equal_range (module3);
 
       uint64_t nb_hits1 = std::distance(hits1.first, hits1.second);
       uint64_t nb_hits2 = std::distance(hits2.first, hits2.second);
@@ -244,10 +429,11 @@ int nb_pass = 0;
 //      std::cout << "LOOP NB " << nloops << std::endl;
 //      std::cout << "-------------------------------------" << std::endl;
 
-      if (loop_edges)
-        { edges += loop_edges;
-          //loop over central SP
-          for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> centralSP = hits2.first; centralSP != hits2.second; centralSP++)
+    if (loop_edges) {
+///        { edges += loop_edges;
+    // loop over central SP and bottom SP
+
+    for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> centralSP = hits2.first; centralSP != hits2.second; centralSP++)
             { std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> v_hits;
               int central_SP = centralSP->second;
               TThits.get (central_SP);
@@ -260,11 +446,11 @@ int nb_pass = 0;
       	      std::vector<struct m_Links> vector_top_links;
               std::vector<struct m_Links> vector_bottom_links;
 
-              T phi_centralSP = TThits.Phi();
-              T eta_centralSP = TThits.Eta();
+///              T phi_centralSP = TThits.Phi();
+///              T eta_centralSP = TThits.Eta();
 
-              if (_phi_slice && (phi_centralSP > _phi_slice_cut2 || phi_centralSP < _phi_slice_cut1)) continue;
-     	        if (_eta_region && (eta_centralSP > _eta_cut2 || eta_centralSP < _eta_cut1)) continue;
+///              if (_phi_slice && (phi_centralSP > _phi_slice_cut2 || phi_centralSP < _phi_slice_cut1)) continue;
+///     	        if (_eta_region && (eta_centralSP > _eta_cut2 || eta_centralSP < _eta_cut1)) continue;
 
               // loop over bottom module
               for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> bottomSP = hits1.first; bottomSP != hits1.second; bottomSP++)
@@ -273,18 +459,18 @@ int nb_pass = 0;
                   T x_bottomSP = TThits.x();
                   T y_bottomSP = TThits.y();
                   T z_bottomSP = TThits.z();
-		              T phi_bottomSP = TThits.Phi();
-		              T eta_bottomSP = TThits.Eta();
+///		              T phi_bottomSP = TThits.Phi();
+///		              T eta_bottomSP = TThits.Eta();
 
-                  if (_phi_slice && (phi_bottomSP > _phi_slice_cut2 || phi_bottomSP < _phi_slice_cut1)) continue;
-		              if (_eta_region && (eta_bottomSP > _eta_cut2 || eta_bottomSP < _eta_cut1)) continue;
+///                  if (_phi_slice && (phi_bottomSP > _phi_slice_cut2 || phi_bottomSP < _phi_slice_cut1)) continue;
+///		              if (_eta_region && (eta_bottomSP > _eta_cut2 || eta_bottomSP < _eta_cut1)) continue;
 
                   //applied cuts
                   geometric_cuts<T> cuts_bc (TThits, bottom_SP, central_SP);
-		              if (cuts_bc.d_phi() < ModuleTriplet->second.modules12().dphi_min() || cuts_bc.d_phi() > ModuleTriplet->second.modules12().dphi_max()) continue;
-		              if (cuts_bc.z0() < ModuleTriplet->second.modules12().z0_min() || cuts_bc.z0() > ModuleTriplet->second.modules12().z0_max()) continue;
-            		  if (cuts_bc.d_eta() < ModuleTriplet->second.modules12().deta_min() || cuts_bc.d_eta() > ModuleTriplet->second.modules12().deta_max()) continue;
-            		  if (cuts_bc.phi_slope() < ModuleTriplet->second.modules12().phi_slope_min() || cuts_bc.phi_slope() > ModuleTriplet->second.modules12().phi_slope_max()) continue;
+		              if (cuts_bc.d_phi() < ModuleTriplet.second.modules12().dphi_min() || cuts_bc.d_phi() > ModuleTriplet.second.modules12().dphi_max()) continue;
+		              if (cuts_bc.z0() < ModuleTriplet.second.modules12().z0_min() || cuts_bc.z0() > ModuleTriplet.second.modules12().z0_max()) continue;
+            		  if (cuts_bc.d_eta() < ModuleTriplet.second.modules12().deta_min() || cuts_bc.d_eta() > ModuleTriplet.second.modules12().deta_max()) continue;
+            		  if (cuts_bc.phi_slope() < ModuleTriplet.second.modules12().phi_slope_min() || cuts_bc.phi_slope() > ModuleTriplet.second.modules12().phi_slope_max()) continue;
 
                   // a reecrire avec des objets
             		  m_Links bottom_link;
@@ -301,20 +487,20 @@ int nb_pass = 0;
                   T x_topSP = TThits.x();
         		      T y_topSP = TThits.y();
 		              T z_topSP = TThits.z();
-                  T phi_topSP = TThits.Phi();
-                  T eta_topSP = TThits.Eta();
+//                  T phi_topSP = TThits.Phi();
+//                  T eta_topSP = TThits.Eta();
                   nb_connexions++;
 
-		              if (_phi_slice && (phi_topSP > _phi_slice_cut2 || phi_topSP < _phi_slice_cut1)) continue;
-		              if (_eta_region && (eta_topSP > _eta_cut2 || eta_topSP < _eta_cut1)) continue;
+//		              if (_phi_slice && (phi_topSP > _phi_slice_cut2 || phi_topSP < _phi_slice_cut1)) continue;
+//		              if (_eta_region && (eta_topSP > _eta_cut2 || eta_topSP < _eta_cut1)) continue;
 
             		  //applied cuts
                   geometric_cuts<T> cuts_ct (TThits, central_SP, top_SP);
 
-            		  if (cuts_ct.d_phi() < ModuleTriplet->second.modules23().dphi_min() || cuts_ct.d_phi() > ModuleTriplet->second.modules23().dphi_max()) continue;
-		              if (cuts_ct.z0() < ModuleTriplet->second.modules23().z0_min() || cuts_ct.z0() > ModuleTriplet->second.modules23().z0_max()) continue;
-		              if (cuts_ct.d_eta() < ModuleTriplet->second.modules23().deta_min() || cuts_ct.d_eta() > ModuleTriplet->second.modules23().deta_max()) continue;
-            		  if (cuts_ct.phi_slope() < ModuleTriplet->second.modules23().phi_slope_min() || cuts_ct.phi_slope() > ModuleTriplet->second.modules23().phi_slope_max()) continue;
+            		  if (cuts_ct.d_phi() < ModuleTriplet.second.modules23().dphi_min() || cuts_ct.d_phi() > ModuleTriplet.second.modules23().dphi_max()) continue;
+		              if (cuts_ct.z0() < ModuleTriplet.second.modules23().z0_min() || cuts_ct.z0() > ModuleTriplet.second.modules23().z0_max()) continue;
+		              if (cuts_ct.d_eta() < ModuleTriplet.second.modules23().deta_min() || cuts_ct.d_eta() > ModuleTriplet.second.modules23().deta_max()) continue;
+            		  if (cuts_ct.phi_slope() < ModuleTriplet.second.modules23().phi_slope_min() || cuts_ct.phi_slope() > ModuleTriplet.second.modules23().phi_slope_max()) continue;
 
                   // a modifier avec des objets
                   nb_pass++;
@@ -327,15 +513,14 @@ int nb_pass = 0;
                 }
 
 	            //loop over list of bottom hits
-
 	            for (m_Links b_hits: vector_bottom_links)
 		            { //loop over list of top hits
 		              for (m_Links t_hits: vector_top_links)
 		                { T diff_dydx = Diff_dydx (TThits, b_hits.location, central_SP, t_hits.location);
-            		      if (diff_dydx < ModuleTriplet->second.diff_dydx_min()  ||  diff_dydx > ModuleTriplet->second.diff_dydx_max()) continue;
+            		      if (diff_dydx < ModuleTriplet.second.diff_dydx_min()  ||  diff_dydx > ModuleTriplet.second.diff_dydx_max()) continue;
 
   		                T diff_dzdr = Diff_dzdr (TThits, b_hits.location, central_SP, t_hits.location);
-            		      if ((diff_dzdr < ModuleTriplet->second.diff_dzdr_min()) || (diff_dzdr > ModuleTriplet->second.diff_dzdr_max())) continue;
+            		      if ((diff_dzdr < ModuleTriplet.second.diff_dzdr_min()) || (diff_dzdr > ModuleTriplet.second.diff_dzdr_max())) continue;
 
             		      /////Graph creation
           	  	      /// 2 edges to add: bottom -> central and central -> top  

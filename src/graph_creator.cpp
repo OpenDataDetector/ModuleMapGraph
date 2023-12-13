@@ -318,7 +318,8 @@ int nb_pass = 0;
             HitGraphContainer hit2_in_graph = hit_to_node.find (central_hitID);
 
             if (hit2_in_graph == hit_to_node.end()) {
-            	v2 = G.add_node (TThits[central_SP]);
+              TThits.get (central_SP);
+            	v2 = G.add_node (TThits);
 			        G_true.add_node (TThits);
               hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (central_hitID, v2));
             }
@@ -352,15 +353,11 @@ int nb_pass = 0;
               G.add_edge (v2, v3, edg);
             }
 
-            if (_true_graph) {
-              if (!G_true.get_edge (v2, v3).second)
-                G_true.add_edge (v2, v3, true_edges_number, _min_pt, _min_N_hits, central_SP, t_hits.location, v_hits, TThits, TTp);
-              else {
-                if (G_true[G_true.get_edge (v2, v3).first].is_segment_true() == 0)
-                    //the edge exist already. As there are shared hits, let's check if the edge is a true one
-                    G_true.modify_flag (v2, v3, true_edges_number, _min_pt, _min_N_hits, central_SP, t_hits.location, v_hits, TThits, TTp);
-                }
-            }
+//            if (_true_graph)
+//              if (!G_true.get_edge (v2, v3).second)
+//                G_true.add_edge (v2, v3, true_edges_number, _min_pt, _min_N_hits, central_SP, t_hits.location, v_hits, TThits, TTp);
+//              else if (G_true[G_true.get_edge (v2, v3).first].is_segment_true() == 0) // the edge exist already. As there are shared hits, let's check if the edge is a true one
+//                G_true.modify_flag (v2, v3, true_edges_number, _min_pt, _min_N_hits, central_SP, t_hits.location, v_hits, TThits, TTp);
 
             ///////////////////////////////////////////////////////
             ///////////////////BOTTOM TO CENTRAL///////////////////
@@ -400,13 +397,11 @@ int nb_pass = 0;
               G.add_edge (v1, v2, edg);
             }
 
-            if (_true_graph)
-              if (!G_true.get_edge(v1, v2).second)
-                G_true.add_edge (v1, v2, true_edges_number, _min_pt, _min_N_hits, b_hits.location, central_SP, v_hits, TThits, TTp);
-              else
-                if (!G_true[G_true.get_edge (v1, v2).first].is_segment_true())
-                  // the edge exist already. As there are shared hits, let's check if the edge is a true one
-              G_true.modify_flag (v1, v2, true_edges_number, _min_pt, _min_N_hits, b_hits.location, central_SP, v_hits, TThits, TTp);
+//            if (_true_graph)
+//              if (!G_true.get_edge(v1, v2).second)
+//                G_true.add_edge (v1, v2, true_edges_number, _min_pt, _min_N_hits, b_hits.location, central_SP, v_hits, TThits, TTp);
+//              else if (!G_true[G_true.get_edge (v1, v2).first].is_segment_true()) // the edge exist already. As there are shared hits, let's check if the edge is a true one
+//                G_true.modify_flag (v1, v2, true_edges_number, _min_pt, _min_N_hits, b_hits.location, central_SP, v_hits, TThits, TTp);
           }
         }
       }
@@ -415,7 +410,7 @@ int nb_pass = 0;
     // --------
     // old loop
     // --------
-
+///*
     std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> hits1 = TThits.moduleID_equal_range (module1);
     std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> hits2 = TThits.moduleID_equal_range (module2);
     std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> hits3 = TThits.moduleID_equal_range (module3);
@@ -539,7 +534,8 @@ int nb_pass = 0;
                       HitGraphContainer hit2_in_graph = hit_to_node.find (central_hitID);
 
 		                  if (hit2_in_graph == hit_to_node.end())
-                  			{ v2 = G.add_node (TThits[central_SP]);
+                  			{ TThits.get (central_SP);
+                          v2 = G.add_node (TThits);
 			                    G_true.add_node (TThits);
                   			  hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (central_hitID, v2));
       			            }
@@ -674,9 +670,9 @@ int nb_pass = 0;
                         triplets_score_fakeEdges.push_back(Q);
                     }
 		    */
-
                 } //end top vector SP loop
             } // end bottom vector SP loop
+
         } //end central SP loop
         //std::cout<<"\n true edges scores"<<std::endl;
         //for(auto& score : triplets_score_trueEdges) std::cout<<score<<std::endl;

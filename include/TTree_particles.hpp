@@ -60,6 +60,7 @@ template <class T> class TTree_particles
     void getID (const uint64_t&) const;
     particle<T> get_particle ();
     inline int size () const {return _size;}
+    inline int location () const {return _position;}
     inline int event_ID () const {return (*_event_id)[_position];}
     inline const uint64_t& particle_ID () const {return (*_particle_ID)[_position];}
     inline const T& vx () const {return (*_vx)[_position];}

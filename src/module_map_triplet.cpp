@@ -172,9 +172,9 @@ void module_map_triplet<T,U>::add_event_triplets (const std::string& path, const
       int it3 = (++(++next_next_hit))->second;
       if (next_next_hit == HitRange.second) break;
 
-      uint64_t module1 = TThits[it1].module_ID();
-      uint64_t module2 = TThits[it2].module_ID();
-      uint64_t module3 = TThits[it3].module_ID();
+      uint64_t module1 = TThits.module_ID(it1);
+      uint64_t module2 = TThits.module_ID(it2);
+      uint64_t module3 = TThits.module_ID(it3);
       const std::vector<uint64_t> module = {module1, module2, module3};
 
       geometric_cuts<T> cuts12 (TThits, it1, it2);

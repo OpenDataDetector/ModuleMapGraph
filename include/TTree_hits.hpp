@@ -86,7 +86,7 @@ template <class T> class TTree_hits
 //    TTree_hits (hits<T>&);  // cast conversion to hits
     ~TTree_hits ();
 
-    inline TTree_hits<T>& operator [] (const int& i) {get(i); return *this;}
+//    inline TTree_hits<T>& operator [] (const int& i) {get(i); return *this;}
     TTree_hits<T>& operator = (const TTree_hits<T>&);
     template <class Tf> friend bool operator == (const TTree_hits<Tf>&, const TTree_hits<Tf>&);
     template <class Tf> friend bool operator != (const TTree_hits<Tf>&, const TTree_hits<Tf>&);

@@ -14,19 +14,19 @@
 #include <module_map_triplet>
 
 
-//-----------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------
 template <class T>
-void receive (module_duet<T>& ModuleDuet, int from_thread, int tag, MPI::Datatype& MPI_data_type)
-//-----------------------------------------------------------------------------------------------
+void receive (module_doublet<T>& ModuleDoublet, int from_thread, int tag, MPI::Datatype& MPI_data_type)
+//-----------------------------------------------------------------------------------------------------
 {
-  MPI::COMM_WORLD.Recv (&ModuleDuet.z0_min(), 1, MPI_data_type, from_thread, tag);
-  MPI::COMM_WORLD.Recv (&ModuleDuet.z0_max(), 1, MPI_data_type, from_thread, tag);
-  MPI::COMM_WORLD.Recv (&ModuleDuet.dphi_min(), 1, MPI_data_type, from_thread, tag);
-  MPI::COMM_WORLD.Recv (&ModuleDuet.dphi_max(), 1, MPI_data_type, from_thread, tag);
-  MPI::COMM_WORLD.Recv (&ModuleDuet.phi_slope_min(), 1, MPI_data_type, from_thread, tag);
-  MPI::COMM_WORLD.Recv (&ModuleDuet.phi_slope_max(), 1, MPI_data_type, from_thread, tag);
-  MPI::COMM_WORLD.Recv (&ModuleDuet.deta_min(), 1, MPI_data_type, from_thread, tag);
-  MPI::COMM_WORLD.Recv (&ModuleDuet.deta_max(), 1, MPI_data_type, from_thread, tag);
+  MPI::COMM_WORLD.Recv (&ModuleDoublet.z0_min(), 1, MPI_data_type, from_thread, tag);
+  MPI::COMM_WORLD.Recv (&ModuleDoublet.z0_max(), 1, MPI_data_type, from_thread, tag);
+  MPI::COMM_WORLD.Recv (&ModuleDoublet.dphi_min(), 1, MPI_data_type, from_thread, tag);
+  MPI::COMM_WORLD.Recv (&ModuleDoublet.dphi_max(), 1, MPI_data_type, from_thread, tag);
+  MPI::COMM_WORLD.Recv (&ModuleDoublet.phi_slope_min(), 1, MPI_data_type, from_thread, tag);
+  MPI::COMM_WORLD.Recv (&ModuleDoublet.phi_slope_max(), 1, MPI_data_type, from_thread, tag);
+  MPI::COMM_WORLD.Recv (&ModuleDoublet.deta_min(), 1, MPI_data_type, from_thread, tag);
+  MPI::COMM_WORLD.Recv (&ModuleDoublet.deta_max(), 1, MPI_data_type, from_thread, tag);
 }
 
 //-------------------------------------------------------------------------
@@ -70,10 +70,9 @@ void receive (module_map_triplet<T,U>& ModuleMapTriplet, int from_thread, int ta
   int my_rank = MPI::COMM_WORLD.Get_rank();
   assert (from_thread>=0 && from_thread<nb_threads);
 
-  // send module map size
+  // receivesend module triplets
   int size;
   MPI::COMM_WORLD.Recv (&size, 1, MPI::INT, from_thread, tag);
-
   MPI::Datatype MPI_data_type = MPI::BYTE.Create_hvector (1, sizeof(U), 1);
   MPI_data_type.Commit();
 
@@ -82,7 +81,22 @@ void receive (module_map_triplet<T,U>& ModuleMapTriplet, int from_thread, int ta
     MPI::COMM_WORLD.Recv (&triplet[0], 3, MPI_UNSIGNED_LONG, from_thread, tag);
     module_triplet<T,U> ModuleTriplet;
     receive (ModuleTriplet, from_thread, tag, MPI_data_type);
-    ModuleMapTriplet.Map().insert (std::pair<std::vector<uint64_t>, module_triplet<T,U>> (triplet, ModuleTriplet));
+    ModuleMapTriplet.map_triplet().insert (std::pair<std::vector<uint64_t>, module_triplet<T,U>> (triplet, ModuleTriplet));
+  }
+
+  MPI_data_type.Free();
+
+  // receive module doublets
+  MPI::COMM_WORLD.Recv (&size, 1, MPI::INT, from_thread, tag);
+  MPI_data_type = MPI::BYTE.Create_hvector (1, sizeof(T), 1);
+  MPI_data_type.Commit();
+
+  for (int i=0; i< size; i++) {
+    std::vector<uint64_t> doublet(2);
+    MPI::COMM_WORLD.Recv (&doublet[0], 2, MPI_UNSIGNED_LONG, from_thread, tag);
+    module_doublet<T> ModuleDoublet;
+    receive (ModuleDoublet, from_thread, tag, MPI_data_type);
+    ModuleMapTriplet.map_doublet().insert (std::pair<std::vector<uint64_t>, module_doublet<T>> (doublet, ModuleDoublet));
   }
 
   MPI_data_type.Free();

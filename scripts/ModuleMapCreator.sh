@@ -1,6 +1,6 @@
 rm OUTPUT_DIR_GEN/*
-build/bin/ModuleMapCreator.exe \
-    --input-dir=events \
+ModuleMapCreator.exe \
+    --input-dir=events.Jan \
     --output-module-map=ModuleMap \
     --output-dir=OUTPUT_DIR_GEN \
     --give-true-graph=True \

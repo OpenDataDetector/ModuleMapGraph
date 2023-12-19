@@ -1,10 +1,10 @@
 GraphBuilder.exe \
-    --input-dir=events \
+    --input-dir=events.Jan \
     --input-module-map=ModuleMap \
     --input-strip-modules=stripModules_v00_2023-06-07.root \
     --strip-hit-pair=False \
     --output-dir=OUTPUT_DIR_GEN \
-    --give-true-graph=False \
+    --give-true-graph=True \
     --save-graph-on-disk-graphml=True \
     --save-graph-on-disk-npz=True \
     --save-graph-on-disk-pyg=True \

@@ -78,6 +78,7 @@ void master_module_map_reconstruction (const boost::program_options::variables_m
 void slaves_compute_partial_module_map (boost::program_options::variables_map& vm, const int& nb_threads, const int& my_rank, const int& nb_events, const std::string& hits_filenames, const std::string& particles_filenames)
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
+  std::cout << "thread # " << my_rank << " computing " << nb_events << " events" << std::endl;
   std::string cmd_parse_files;
   if (my_rank == nb_threads-1)
       cmd_parse_files = "sed -n '" + std::to_string ((my_rank-1) * nb_events + 1) + ",$ "  + "p' ";
@@ -92,6 +93,7 @@ void slaves_compute_partial_module_map (boost::program_options::variables_map& v
     std::cout << "saving MM on thread # " << my_rank << std::endl;
     std::string MM_name = vm["output-module-map"].as<std::string>() + std::to_string(my_rank);
     my_module_map.save_TTree (MM_name);
+    my_module_map.save_txt (MM_name);
   }
 }
 
@@ -162,7 +164,6 @@ int main (int argc, char* argv[])
     int sec = time - 60 * min;
     std::cout << green << "module map build cpu time : " << min << "'" << sec << "\"" << reset;
   }
-
 
   MPI::Finalize ();
 }

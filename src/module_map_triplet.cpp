@@ -481,7 +481,7 @@ void module_map_triplet<T,U>::save_TTree (std::string MM_output)
   std::cout << "Save the module map as " << MM_output << std::endl;
 
   //  string path_RootFile = joinPaths(outputDir, MMname);
-  TFile* RootFile = TFile::Open ((MM_output + ".triplet.root").c_str(), "RECREATE");
+  TFile* RootFile = TFile::Open ((MM_output + ".triplets.root").c_str(), "RECREATE");
   TTree* TreeModuleTriplets = new TTree ("TreeModuleTriplet", "Tree containing the module triplet' features");
 
   //Set up the branches
@@ -509,7 +509,7 @@ void module_map_triplet<T,U>::save_TTree (std::string MM_output)
 
   // save Module Map Doublets
   module_doublet<T> ModuleDoublet;
-  RootFile = TFile::Open ((MM_output + ".doublet.root").c_str(), "RECREATE");
+  RootFile = TFile::Open ((MM_output + ".doublets.root").c_str(), "RECREATE");
   TTree* TreeModuleDoublets = new TTree ("TreeModuleDoublet", "Tree containing the module doublet' features");
 
   //Set up the branches
@@ -550,7 +550,7 @@ void module_map_triplet<T,U>::read_TTree (std::string MM_input)
   uint64_t module1, module2, module3;
   module_triplet<T,U> ModuleTriplet;
 
-  TFile* RootFile = TFile::Open ((MM_input + ".triplet.root").c_str(), "READ");
+  TFile* RootFile = TFile::Open ((MM_input + ".triplets.root").c_str(), "READ");
   if (!RootFile) throw std::invalid_argument ("Cannot open file " + MM_input + ".triplet.root");
 
   TTree* TreeModuleTriplets = (TTree*) RootFile -> Get ("TreeModuleTriplet");
@@ -574,7 +574,7 @@ void module_map_triplet<T,U>::read_TTree (std::string MM_input)
 
   // reading the Module Map Doublet
   module_doublet<T> ModuleDoublet;
-  RootFile = TFile::Open ((MM_input + ".doublet.root").c_str(), "READ");
+  RootFile = TFile::Open ((MM_input + ".doublets.root").c_str(), "READ");
   if (!RootFile) throw std::invalid_argument ("Cannot open file " + MM_input + "doublet.root");
 
   TTree* TreeModuleDoublets = (TTree*) RootFile -> Get ("TreeModuleDoublet");

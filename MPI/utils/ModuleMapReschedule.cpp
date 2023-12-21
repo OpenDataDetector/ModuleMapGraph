@@ -40,8 +40,6 @@ int main (int argc, char* argv[])
   if (!restart_step) {
     std::string cmd_dir_root_triplets = "ls " + events_path + "*.triplets.root > grid.reschedule.files.txt";
     system (cmd_dir_root_triplets.c_str());
-//    system ("awk 'NF>1{print $NF}' grid.files.txt > grid.filenames.txt");
-//    system ("sed -i -e '1,2d' grid.reschedule.files.txt");
     std::string cut_path = "sed -i -e 's|" + events_path + vm["output-module-map"].as<std::string>() + ".||' grid.reschedule.files.txt";
     system (cut_path.c_str());
     system ("cut -f 1 -d '.' grid.reschedule.files.txt > grid.reschedule.filenames.txt");
@@ -57,8 +55,8 @@ int main (int argc, char* argv[])
   if (event_files.fail()) throw std::invalid_argument ("Cannot open log file grid.filenames.txt");
 
   int step = 0;
-  for (std::string name; !event_files.eof();) {
-    event_files >> name;
+  std::string name;
+  for (event_files >> name; !event_files.eof(); event_files >> name) {
     std::string log_dir = events_path + "log." + name;
 
     if (++step < restart_step && restart_step) continue;

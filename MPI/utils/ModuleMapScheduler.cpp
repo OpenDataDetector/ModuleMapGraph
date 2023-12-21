@@ -51,7 +51,8 @@ int main (int argc, char* argv[])
   if (event_files.fail()) throw std::invalid_argument ("Cannot open log file grid.filenames.txt");
 
   int step = 0;
-  for (std::string name; !event_files.eof();) {
+  std::string name;
+  for (event_files >> name; !event_files.eof(); event_files >> name) {
     event_files >> name;
     std::string log_dir = events_path + "log." + name;
 

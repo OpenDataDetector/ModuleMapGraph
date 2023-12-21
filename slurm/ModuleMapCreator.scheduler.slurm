@@ -14,8 +14,8 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks=6
 #SBATCH --cpus-per-task=1
-#SBATCH --time=20:00
-#SBATCH --mem-per-cpu=2000
+#SBATCH --time=29:59
+#SBATCH --mem-per-cpu=2500
 #SBATCH --partition=hpc
 
 #Affiche infos

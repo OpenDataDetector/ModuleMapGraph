@@ -49,7 +49,7 @@ template <class T, class U> class module_map_triplet : public TObject
     ///    std::multimap <std::vector<uint64_t>, std::vector<int>> _moduleID_particles;
     std::multimap <std::vector<uint64_t>, std::vector<T>> _modules_particlesKey;
     std::multimap <std::vector<T>, int> _particlesSPECS_TTp_link;
-    void add_event_triplets (const std::string&, const std::string&, const std::string&, const T&);
+    void add_event_triplets (const std::string&, const std::string&, const std::string&, const int&, const T&);
 
   public:
     module_map_triplet () {} //p = new _Rb_tree_iterator <pair <const vector<long long unsigned int>, module_triplet<float> > >;}

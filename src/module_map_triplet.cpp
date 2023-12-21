@@ -73,7 +73,7 @@ module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_m
     if (event_id != boost::regex_replace (particles_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1")))
       throw std::invalid_argument ("hits and particules file are not part of the same event");
 
-    add_event_triplets (events_path, hits_filename, particles_filename, min_pt);
+    add_event_triplets (events_path, hits_filename, particles_filename, min_N_hits, min_pt);
     h_file >> hits_filename;
     p_file >> particles_filename;
   }
@@ -83,10 +83,10 @@ module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_m
 }
 
 
-//------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T, class U>
-void module_map_triplet<T,U>::add_event_triplets (const std::string& path, const std::string& hits_filename, const std::string& particles_filename, const T& min_pt)
-//------------------------------------------------------------------------------------------------------------------------------------------------------------------
+void module_map_triplet<T,U>::add_event_triplets (const std::string& path, const std::string& hits_filename, const std::string& particles_filename, const int& min_N_hits, const T& min_pt)
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   // load event hits
   hits<T> hit_pts;  // define in class data ?
@@ -123,6 +123,7 @@ void module_map_triplet<T,U>::add_event_triplets (const std::string& path, const
     uint64_t particleID = TTp.particle_ID();
 //    T pT = 0.001 * TTp.pT();
 //x        std::cout << "PID = " << TTp.particle_ID() << std::endl;
+
     //----------
     // cut on pt
     //----------
@@ -145,7 +146,7 @@ void module_map_triplet<T,U>::add_event_triplets (const std::string& path, const
 //    std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> HitRange = TThits.particleID_equal_range (particleID);
     std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> HitRange = HitsInfos.particleID_equal_range (particleID); // test on HitsInfo (should be faster)
     int size = distance (HitRange.first, HitRange.second);
-    if (size < 2) continue; //remove particles leaving only one hit here (or no hit)
+    if (size < min_N_hits) continue; //remove particles leaving less than min_N_hits here
 
     //-------------------------
     // Split cluster management

@@ -10,11 +10,11 @@
 
 #
 #SBATCH --job-name=ModuleMapCreator
-#SBATCH --output=log/ModuleMapCreator.log
+#SBATCH --output=log/ModuleMapCreator.scheduler.log
 #SBATCH --nodes=1
 #SBATCH --ntasks=6
 #SBATCH --cpus-per-task=1
-#SBATCH --time=15:00
+#SBATCH --time=20:00
 #SBATCH --mem-per-cpu=2000
 #SBATCH --partition=hpc
 

@@ -42,7 +42,8 @@ int main (int argc, char* argv[])
     system (cmd_grid_dir.c_str());
     system ("awk 'NF>1{print $NF}' grid.files.txt > grid.filenames.txt");
     system ("sed -i -e '1,2d' grid.filenames.txt");
-    system (("cut -d . -f 1 grid.filenames.txt > " + events_path + "grid.files.txt").c_str());
+    system ("sort -d grid.filenames.txt > grid.files.txt");
+    system (("cut -d . -f 1 grid.files.txt > " + events_path + "grid.files.txt").c_str());
     system ("rm grid.filenames.txt");
   }
 
@@ -54,7 +55,7 @@ int main (int argc, char* argv[])
     event_files >> name;
     std::string log_dir = events_path + "log." + name;
 
-    if (++step < restart_step) continue;
+    if (++step < restart_step && restart_step) continue;
 
     std::cout << "processing file " << name << std::endl;
     struct stat info;

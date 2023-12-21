@@ -48,8 +48,8 @@ void common_options::add_input_options (boost::program_options::options_descript
                     ("input-obj", boost::program_options::value<bool>()->default_value(false), "Switch on to read '.obj' file(s).")
                     ("input-json", boost::program_options::value<bool>()->default_value(false), "Switch on to read '.json' file(s).")
                     ("log", boost::program_options::value<std::string>()->default_value(""), "Log directory location.")
-                    ("restart-from", boost::program_options::value<int>()->default_value(1), "Restart program execution from given step.")
-                    ("end-at", boost::program_options::value<int>()->default_value(1), "Stop program execution at a given step.");
+                    ("restart-from", boost::program_options::value<int>()->default_value(0), "Restart program execution from given step.")
+                    ("end-at", boost::program_options::value<int>()->default_value(0), "Stop program execution at a given step.");
 }
 
 

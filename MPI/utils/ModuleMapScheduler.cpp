@@ -53,7 +53,6 @@ int main (int argc, char* argv[])
   int step = 0;
   std::string name;
   for (event_files >> name; !event_files.eof(); event_files >> name) {
-    event_files >> name;
     std::string log_dir = events_path + "log." + name;
 
     if (++step < restart_step && restart_step) continue;

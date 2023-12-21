@@ -43,9 +43,9 @@ int main (int argc, char* argv[])
     std::string cut_path = "sed -i -e 's|" + events_path + vm["output-module-map"].as<std::string>() + ".||' grid.reschedule.files.txt";
     system (cut_path.c_str());
     system ("cut -f 1 -d '.' grid.reschedule.files.txt > grid.reschedule.filenames.txt");
-    system ("grep -f grid.reschedule.filenames.txt -v /sps/atlas/c/collard/events.90k/grid.files.txt > grid.reschedule.files.txt");
-    std::string cmd_mv = "mv grid.reschedule.files.txt " + events_path;
-    system (cmd_mv.c_str());
+    std::string cmd_grep = "grep -f grid.reschedule.filenames.txt -v " + events_path + "grid.files.txt > " + events_path + "grid.reschedule.files.txt";
+    std::cout << cmd_grep << std::endl;
+    system (cmd_grep.c_str());
 //    system ("sort -d grid.filenames.txt > grid.files.txt");
 //    system (("cut -d . -f 1 grid.files.txt > " + events_path + "grid.files.txt").c_str());
 //    system ("rm grid.filenames.txt");
@@ -78,5 +78,4 @@ int main (int argc, char* argv[])
     std::cout << "job submission: " << cmd_sbatch << std::endl;
     if (end_step  &&  step >= end_step) break;
   }
-
 }

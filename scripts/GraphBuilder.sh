@@ -1,6 +1,6 @@
 GraphBuilder.exe \
-    --input-dir=events.Jan \
-    --input-module-map=ModuleMap \
+    --input-dir=events.Jan.J001 \
+    --input-module-map=ModuleMap.90k \
     --input-strip-modules=stripModules_v00_2023-06-07.root \
     --strip-hit-pair=False \
     --output-dir=OUTPUT_DIR_GEN \

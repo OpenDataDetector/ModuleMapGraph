@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
@@ -59,7 +59,7 @@ template <class T, class U> class graph_creator
     std::string _events_dir, _output_dir, _module_map_dir;
     bool _true_graph, _save_graph_graphml, _save_graph_npz, _save_graph_pyg;
     bool _strip_hit_pair, _extra_features;
-    T _min_pt;
+    T _min_pt, _max_pt;
     long unsigned int _min_N_hits;
     bool _phi_slice;
     T _phi_slice_cut1;

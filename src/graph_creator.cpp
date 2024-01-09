@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "graph_creator.hpp"
@@ -23,6 +23,7 @@ graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm)
   _save_graph_pyg = po_vm["save-graph-on-disk-pyg"].as<bool> ();
   _min_N_hits = po_vm["min-nhits"].as<long unsigned int> ();
   _min_pt = po_vm["min-pt-cut"].as<T> ();
+  _max_pt = po_vm["max-pt-cut"].as<T> ();
   _phi_slice = po_vm["phi-slice"].as<bool> ();
   _phi_slice_cut1 = po_vm["cut1-phi-slice"].as<T> ();
   _phi_slice_cut2 = po_vm["cut2-phi-slice"].as<T> ();
@@ -92,7 +93,8 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
 {
   clock_t start, end;
   clock_t start_main, end_main;
-  clock_t start_loop, end_loop;
+  clock_t start_doublets, end_doublets;
+  clock_t start_triplets, end_triplets;
 
   start_main = start = clock();
 
@@ -156,7 +158,7 @@ int nb_pass = 0;
   // ---------------------------------------------
 
   std::multimap<std::vector<uint64_t>, std::vector<int>> hits_survivors;
-  start_loop = clock();
+  start_doublets = clock();
   for (std::pair<std::vector<uint64_t>, module_doublet<T>> ModuleDoublet : _module_map_triplet.map_doublet()) {
     uint64_t module1 = ModuleDoublet.first[0];
     uint64_t module2 = ModuleDoublet.first[1];
@@ -210,8 +212,8 @@ int nb_pass = 0;
     }
   }
 
-  end_loop = clock();
-  std::cout << "cpu time for doublets loop: " << (long double)(end_loop-start_loop)/CLOCKS_PER_SEC << std::endl;
+  end_doublets = clock();
+  std::cout << "cpu time for doublets loop: " << (long double)(end_doublets-start_doublets)/CLOCKS_PER_SEC << std::endl;
   std::cout << green << "nb connexions = " << nb_connexions << reset;
   nb_kills = nb_connexions - nb_pass;
   std::cout << "nb pass = " << nb_pass << std::endl;
@@ -225,7 +227,7 @@ int nb_pass = 0;
   // loop over module triplets
   // -------------------------
 
-  start_loop = clock();
+  start_triplets = clock();
   for (std::pair<std::vector<uint64_t>, module_triplet<T,U>> ModuleTriplet : _module_map_triplet.map_triplet()) {
     uint64_t module1 = ModuleTriplet.first[0];
     uint64_t module2 = ModuleTriplet.first[1];
@@ -241,6 +243,7 @@ int nb_pass = 0;
     int loops_on_edges = nb_hits_M1_M2 * nb_hits_M2_M3;
 
     if (loops_on_edges) {
+      nb_connexions++;
       // loop on modules 1 and 2
     	std::multimap<int, std::vector<struct m_Links>> top_links;
       std::multimap<int, std::vector<struct m_Links>> bottom_links;
@@ -406,6 +409,7 @@ int nb_pass = 0;
           }
         }
       }
+      nb_pass++;
     }
   }
 
@@ -463,8 +467,10 @@ int nb_pass = 0;
     	}  // endif loop_edges
       */
   
-  end_loop = clock();
-  std::cout << "cpu time for GraphCreatorWriterModuleTriplet (loop only - no i/o): " << (long double)(end_loop-start_loop)/CLOCKS_PER_SEC << std::endl;
+  end_triplets = clock();
+  std::cout << cyan << "cpu time for doublets selection (loop only - no i/o): " << (long double)(end_doublets - start_doublets)/CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for triplets selection (loop only - no i/o): " << (long double)(end_triplets-start_triplets)/CLOCKS_PER_SEC << reset;
+  std::cout << magenta << "cpu time for global selection (loop only - no i/o): " << (long double)(end_triplets-start_doublets)/CLOCKS_PER_SEC << reset;
 
     std::cout << event_id << " " << "There are " << G.num_edges() << " edges" << std::endl;
 // to do

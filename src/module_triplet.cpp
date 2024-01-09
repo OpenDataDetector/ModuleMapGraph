@@ -110,6 +110,16 @@ void module_triplet<T,U>::set_branch_address (TTree* treeModuleTriplets)
 }
 
 
+//----------------------------------------
+template <class T, class U>
+bool module_triplet<T,U>::min_equal_max ()
+//----------------------------------------
+{
+  return (_diff_dydx_min == _diff_dydx_max) && (_diff_dzdr_min == _diff_dzdr_max) && _MD12.min_equal_max() && _MD23.min_equal_max();
+
+}
+
+
 //------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T, class U>
 bool module_triplet<T,U>::add_occurence (const geometric_cuts<U>& cuts12, const geometric_cuts<U>& cuts23, const U& diff_dzdr, const U& diff_dydx)

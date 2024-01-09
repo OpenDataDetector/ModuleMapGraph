@@ -64,6 +64,7 @@ template <class T> class module_doublet
     inline T& deta_min () {return _cuts_min.d_eta();}
     inline T& deta_max () {return _cuts_max.d_eta();}
 
+    inline bool min_equal_max () {return _cuts_min == _cuts_max;}
     bool add_occurence (const geometric_cuts<T>&);
     void add_occurence (const module_doublet<T>&);
 };

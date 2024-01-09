@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "module_map_triplet.hpp"
@@ -29,6 +29,7 @@ module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_m
   //  save_graph = po_vm["save-graph-on-disk"].as<bool> ();
   int min_N_hits = po_vm["min-nhits"].as<long unsigned int> ();
   T min_pt = po_vm["min-pt-cut"].as<T> ();
+  T max_pt = po_vm["max-pt-cut"].as<T> ();
 //  _phi_slice = po_vm["phi-slice"].as<bool> ();
 //  _phi_slice_cut1 = po_vm["cut1-phi-slice"].as<T> ();
 //  _phi_slice_cut2 = po_vm["cut2-phi-slice"].as<T> ();
@@ -73,7 +74,7 @@ module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_m
     if (event_id != boost::regex_replace (particles_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1")))
       throw std::invalid_argument ("hits and particules file are not part of the same event");
 
-    add_event_triplets (events_path, hits_filename, particles_filename, min_N_hits, min_pt);
+    add_event_triplets (events_path, hits_filename, particles_filename, min_N_hits, min_pt, max_pt);
     h_file >> hits_filename;
     p_file >> particles_filename;
   }
@@ -83,10 +84,10 @@ module_map_triplet<T,U>::module_map_triplet (boost::program_options::variables_m
 }
 
 
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T, class U>
-void module_map_triplet<T,U>::add_event_triplets (const std::string& path, const std::string& hits_filename, const std::string& particles_filename, const int& min_N_hits, const T& min_pt)
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+void module_map_triplet<T,U>::add_event_triplets (const std::string& path, const std::string& hits_filename, const std::string& particles_filename, const int& min_N_hits, const T& min_pt, const T& max_pt)
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   // load event hits
   hits<T> hit_pts;  // define in class data ?
@@ -122,12 +123,13 @@ void module_map_triplet<T,U>::add_event_triplets (const std::string& path, const
     TTp.get (pID);
     uint64_t particleID = TTp.particle_ID();
 //    T pT = 0.001 * TTp.pT();
-//x        std::cout << "PID = " << TTp.particle_ID() << std::endl;
+//    std::cout << "PID = " << TTp.particle_ID() << std::endl;
 
     //----------
     // cut on pt
     //----------
     if (0.001*TTp.pT() < min_pt) continue;
+    if (max_pt && 0.001*TTp.pT() > max_pt) continue;
 
     //------------------------------------
     // cut on barcode (ignore secondaries)
@@ -187,22 +189,17 @@ void module_map_triplet<T,U>::add_event_triplets (const std::string& path, const
       T diff_dzdr = Diff_dzdr (TThits, it1, it2, it3);
       T diff_dydx = Diff_dydx (TThits, it1, it2, it3);
 
-//  std::cout << "diff = " << diff_dzdr << std::endl;
+//      if (isnan (diff_dzdr))
+//          std::cout << "Error: diff_dzdr Not A Number, you cannot add the link to the module map." << std::endl;
 
-//std::cout << "dzdr = " << diff_dzdr << std::endl;
-//      if (module1 == 453755254643621888 && module2 == 1446526293595127808 && module3 == 1160371795396657152) exit(0);
+//      if (isnan (diff_dydx))
+//        std::cout << "Error: diff_dydx Not A Number, you cannot add the link to the module map." << std::endl;
 
-      if (isnan (diff_dzdr))
-          std::cout << "Error: diff_dzdr Not A Number, you cannot add the link to the module map." << std::endl;
+//      if (isinf(diff_dzdr))
+//        std::cout << "Error: diff_dzdr is infinite, you cannot add the link to the module map." << std::endl;
 
-      if (isnan (diff_dydx))
-        std::cout << "Error: diff_dydx Not A Number, you cannot add the link to the module map." << std::endl;
-
-      if (isinf(diff_dzdr))
-        std::cout << "Error: diff_dzdr is infinite, you cannot add the link to the module map." << std::endl;
-
-      if (isinf(diff_dydx))
-        std::cout << "Error: diff_dydx is infinite, you cannot add the link to the module map." << std::endl;
+//      if (isinf(diff_dydx))
+//        std::cout << "Error: diff_dydx is infinite, you cannot add the link to the module map." << std::endl;
 
       add_triplet_occurence (module, TThits, TTp, cuts12, cuts23, diff_dzdr, diff_dydx);
 //      _module_map_triplet.at(module).add_triplet_occurence (module, TThits, TTp, cuts12);
@@ -315,7 +312,7 @@ bool module_map_triplet<T,U>::add_triplet_occurence (const std::vector<uint64_t>
 //  if (mod_triplet == _module_map_triplet.end()) {
 //    _module_map_triplet.insert (std::pair <std::vector<uint64_t>, module_triplet<T,U>> (triplet, module_triplet<T,U> (cuts12, cuts23, Diff_dzdr (TThits, triplet[0], triplet[1], triplet[2]), Diff_dydx (TThits, triplet[0], triplet[1], triplet[2])));
 //  }
-  std::vector<T> key;
+  std::vector<T> key;// = TTp.key();
   key.push_back (TTp.pT());
   key.push_back (TTp.pdgID());
   key.push_back (TTp.eta());
@@ -343,6 +340,7 @@ bool module_map_triplet<T,U>::add_triplet_occurence (const std::vector<uint64_t>
     _diff_dydx.push_back (diff_dydx);
 
   }
+
   // CHANGE THIS SHIT !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   geometric_cuts<double> cuts12d (cuts12.z0(), cuts12.d_phi(), cuts12.phi_slope(), cuts12.d_eta());
   geometric_cuts<double> cuts23d (cuts23.z0(), cuts23.d_phi(), cuts23.phi_slope(), cuts23.d_eta());
@@ -404,12 +402,25 @@ void module_map_triplet<T,U>::merge (const module_map_triplet<T,U>& ModuleMapTri
 //-----------------------------------------------------------------------------------
 {
   // Loop on all entries of the module map in input
-  for (const std::pair<std::vector<uint64_t>, module_triplet<T,U>> MM_entry : ModuleMapTriplet._module_map_triplet) {
+  for (const std::pair<std::vector<uint64_t>, module_triplet<T,U>> MM_entry : ModuleMapTriplet._module_map_triplet)
     if (_module_map_triplet.find (MM_entry.first) == _module_map_triplet.end())
       _module_map_triplet.insert (std::pair <std::vector<uint64_t>, module_triplet<T,U>> (MM_entry.first, MM_entry.second));
     else
       (_module_map_triplet.find (MM_entry.first) -> second).add_occurence (MM_entry.second);
-  }
+
+//      _modules_particlesKey.insert (std::pair <std::vector<uint64_t>, std::vector<T>> (MM_entry.first, ModuleMapTriplet.particles_key(MM_entry.first))); // probably useless ?
+//      _modules_particles.insert (std::pair <std::vector<uint64_t>, std::vector<int>> (MM_entry.first, MM_entry.second));
+//
+//      bool new_particle = true;
+//      std::vector<int> particles = _modules_particles.find (MM_entry.first).second;
+//      std::vector<int> new_particles = ModuleMap_triplet.particles_position (MM_entry.first);
+//      for (int i=0; i<new_particles.size() && new_particle; i++) {
+//        vector<int> new_key = TTp->key (new_particles_position[i]);
+//        for (int j=0; j<particles.size() && new_particle; j++)
+//          new_particle = (new_key == TTp.key (_modules_particles.key [j]));
+//
+//      if (new_particle) {
+//        _modules_particles.find (MM_entry.first).second.push_back ();
 
   for (const std::pair<std::vector<uint64_t>, module_doublet<T>> MM_entry : ModuleMapTriplet._module_map_doublet) {
     if (_module_map_doublet.find (MM_entry.first) == _module_map_doublet.end())
@@ -426,6 +437,49 @@ void module_map_triplet<T,U>::merge (const module_map_triplet<T,U>& ModuleMapTri
 //  }
 //  for (const std::pair<std::vector<uint64_t>, module_triplet<T,U>> MM_entry : ModuleMapTriplet._module_map_triplet)
 //    add_triplet_occurence (MM_entry.second, MM_entry._cuts12, MM_entry._cuts23, const T& diff_dzdr, const T& diff_dydx);
+}
+
+
+//-----------------------------------
+template <class T, class U>
+void module_map_triplet<T,U>::sort ()
+//-----------------------------------
+{
+  std::multimap <std::vector<uint64_t>, unsigned int> ModulesTriplets_to_keep;
+  std::multimap <std::vector<uint64_t>, module_triplet<T,U>> sorted_module_map_triplet = _module_map_triplet;
+int step = 0;
+
+  for (std::pair<std::vector<uint64_t>, module_triplet<T,U>> MM_entry : _module_map_triplet) {
+    bool unique = (MM_entry.second.occurence() == 1) || (MM_entry.second.min_equal_max());
+    uint64_t module1 = MM_entry.first[0];
+    uint64_t module2 = MM_entry.first[1];
+    uint64_t module3 = MM_entry.first[2];
+    bool add = true;
+
+    for (std::pair<std::vector<uint64_t>, unsigned int> modules : ModulesTriplets_to_keep) {
+      uint64_t m1 = modules.first[0];
+      uint64_t m2 = modules.first[1];
+      uint64_t m3 = modules.first[2];
+      unsigned int unique2 = modules.second;
+      if (unique2 > 1) std::cout << "unique2 = "  << unique2 << std::endl;
+
+//      if (module1 == m3) && ((module2 == m1 || module2 == m2 || )
+      if (((m1 == module2 && m2 == module1)  ||  (m2 == module2) && (m1 == module3)) ||
+          ((m3 == module2 && m2 == module3)  ||  (m2 == module2) && (m3 == module1)) ||
+          ((m3 == module1 && m1 == module2)  ||  (m3 == module2) && (m1 == module3))) {
+            add = false;
+            if (unique2 && !unique) sorted_module_map_triplet.erase ({m1, m2, m3});
+            else if (unique && !unique2) sorted_module_map_triplet.erase ({module1, module2, module3});
+            else if (unique > unique2) sorted_module_map_triplet.erase ({m1, m2, m3});
+            else sorted_module_map_triplet.erase ({module1, module2, module3});
+      }
+    }
+
+//    if (add) ModulesTriplets_to_keep.insert (std::pair<std::vector<uint64_t>, unsigned int> ({module1, module2, module3}, MM_entry.second.occurence()));
+    if (add) ModulesTriplets_to_keep.insert (std::pair<std::vector<uint64_t>, unsigned int> ({module1, module2, module3}, unique));
+//      std::cout << "step = " << ++step << std::endl;
+  }
+  _module_map_triplet = sorted_module_map_triplet;
 }
 
 

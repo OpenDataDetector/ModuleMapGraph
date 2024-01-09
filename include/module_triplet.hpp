@@ -62,6 +62,7 @@ template <class T, class U> class module_triplet
     double& diff_dzdr_min () {return _diff_dzdr_min;}
     double& diff_dzdr_max () {return _diff_dzdr_max;}
 
+    bool min_equal_max ();
     bool add_occurence (const geometric_cuts<U>&, const geometric_cuts<U>&, const U&, const U&);
     void add_occurence (const module_triplet<T,U>&);
 };

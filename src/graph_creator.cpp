@@ -301,6 +301,7 @@ int nb_pass = 0;
 //      std::set_intersection (hitsM2_M1_M2.begin(), hitsM2_M1_M2.end(), hitsM2_M2_M3.begin(), hitsM2_M2_M3.end(), hits_M2.begin());
       for (int i=0; i<hitsM2_M1_M2.size(); i++) {
         std::vector<int>::iterator it = find (hitsM2_M2_M3.begin(), hitsM2_M2_M3.end(), hitsM2_M1_M2[i]);
+        if (it == hitsM2_M2_M3.end()) continue;
         int SP1 = hits_M1[i];
         int SP2 = hitsM2_M1_M2[i];
         geometric_cuts<T> cuts_bc (TThits, SP1, SP2);

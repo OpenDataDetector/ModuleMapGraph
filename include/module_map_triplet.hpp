@@ -46,6 +46,8 @@ template <class T, class U> class module_map_triplet : public TObject
 
     std::multimap <std::vector<uint64_t>, module_triplet<T,U>> _module_map_triplet;
     std::multimap <std::vector<uint64_t>, module_doublet<T>> _module_map_doublet;
+//    std::multimap <std::vector<uint64_t>, unsigned int> _module_map_doublet;
+//    module_doublet<T> *_module_doublets;
     ///    std::multimap <std::vector<uint64_t>, std::vector<int>> _moduleID_particles;
     std::multimap <std::vector<uint64_t>, std::vector<int>> _modules_particles; // module1, module2, module3 <-> particles position in TTp
     std::multimap <std::vector<uint64_t>, std::vector<T>> _modules_particlesKey; // probasbly useless ?

@@ -198,8 +198,6 @@ int nb_pass = 0;
       uint64_t SP1_hitID = TThits.hit_id();
 //              if (_true_graph) v_hits = HitsInfos.particleID_equal_range (TThits.particle_ID());
 
-      std::vector<struct m_Links> vector_links;
-
       T phi_SP1 = TThits.Phi();
       T eta_SP1 = TThits.Eta();
 
@@ -294,8 +292,6 @@ int nb_pass = 0;
 //    std::vector<int> hits_M2;
 
     if (hitsM2_M1_M2.size() || hitsM2_M2_M3.size()) {
-     	std::multimap<int, std::vector<struct m_Links>> top_links;
-      std::multimap<int, std::vector<struct m_Links>> bottom_links;
       std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> v_hits;
 
 //      std::set_intersection (hitsM2_M1_M2.begin(), hitsM2_M1_M2.end(), hitsM2_M2_M3.begin(), hitsM2_M2_M3.end(), hits_M2.begin());

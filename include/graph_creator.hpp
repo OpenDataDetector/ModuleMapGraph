@@ -43,14 +43,6 @@
 //typedef boost::graph_traits<graphdef>::edge_descriptor edge;
 typedef boost::unordered_map<uint64_t,int> mapB;
 
-struct m_Links{
-  int location;
-//      edge<T>* edgeInfo;
-  float deta;
-  float dphi;
-};
-
-
 //=============================================
 template <class T, class U> class graph_creator
 //=============================================

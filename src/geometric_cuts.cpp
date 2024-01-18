@@ -2,18 +2,18 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2023 ROUGIER Charline
- * copyright © 2023 COLLARD Christophe
- * copyright © 2023 Centre National de la Recherche Scientifique
- * copyright © 2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2023,2024 COLLARD Christophe
+ * copyright © 2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "geometric_cuts.hpp"
 
 
-//---------------------------------------------------------------------
-template<class T>
-geometric_cuts<T>::geometric_cuts (T z0_, T dphi, T phi_slope_, T deta)
-//---------------------------------------------------------------------
+//--------------------------------------------------------------------------
+template<class DT>
+geometric_cuts<DT>::geometric_cuts (DT z0_, DT dphi, DT phi_slope_, DT deta)
+//--------------------------------------------------------------------------
 {
   _z0 = z0_;
   _dphi = dphi;
@@ -21,41 +21,32 @@ geometric_cuts<T>::geometric_cuts (T z0_, T dphi, T phi_slope_, T deta)
   _deta = deta;
 }
 
-//---------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------
+template<class DT>
 template<class T>
-geometric_cuts<T>::geometric_cuts (const TTree_hits<T>& TThits, const int& it1, const int& it2)
-//---------------------------------------------------------------------------------------------
+geometric_cuts<DT>::geometric_cuts (const TTree_hits<T,DT>& TThits, const int& it1, const int& it2)
+//-------------------------------------------------------------------------------------------------
 {
   int pos = TThits.location();
 
   TThits.get(it1);
-  T R1 = TThits.R();
-  T x1 = TThits.x();
-  T y1 = TThits.y();
-  T z1 = TThits.z();
-  T eta1 = TThits.Eta();
-  T phi1 = TThits.Phi();
+  DT R1 = TThits.R();
+  DT z1 = TThits.z();
+  DT eta1 = TThits.Eta();
+  DT phi1 = TThits.Phi();
 //  char hardware1 = (TThits.hardware() == "PIXEL") ? 1 : 2;
 
   TThits.get(it2);
-  T R2 = TThits.R();
-  T x2 = TThits.x();
-  T y2 = TThits.y();
-  T z2 = TThits.z();
-  T eta2 = TThits.Eta();
-  T phi2 = TThits.Phi();
+  DT R2 = TThits.R();
+  DT z2 = TThits.z();
+  DT eta2 = TThits.Eta();
+  DT phi2 = TThits.Phi();
 //  char hardware2 = (TThits.hardware() == "PIXEL") ? 1 : 2;
 
-  T dr   = R2 - R1;
-
-  /*
+  DT dr   = R2 - R1;
 
 
 //  strip_hit_pair<T> pair (TThits, it1, it2);
-/*
-
-
-*/
 
 //  strip_hit_pair pair ();
 //  pair.reconstruction();
@@ -66,7 +57,7 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<T>& TThits, const int& it1, 
 //		    StripHitPair::Hit(out_hardware, out_barrel_endcap, out_layer_disk,
 //				      out_spoint, out_cluster1, out_cluster2, out_module));
 
-  T dz = z2 - z1;
+  DT dz = z2 - z1;
   _deta = eta1 - eta2;
   _dphi = phi2 - phi1;
   if (_dphi > TMath::Pi()) _dphi -= 2 * TMath::Pi();
@@ -92,10 +83,10 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<T>& TThits, const int& it1, 
 }
 
 
-//------------------------------------------------------------------------------------------------------------
-template <class T>
-void geometric_cuts<T>::branch (TTree* treeGeometricCuts, const std::string& modules, const std::string& name)
-//------------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------------
+template <class DT>
+void geometric_cuts<DT>::branch (TTree* treeGeometricCuts, const std::string& modules, const std::string& name)
+//-------------------------------------------------------------------------------------------------------------
 {
   treeGeometricCuts -> Branch ((std::string("z0")+name+std::string("_")+modules).c_str(), &_z0);
   treeGeometricCuts -> Branch ((std::string("dphi")+name+std::string("_")+modules).c_str(), &_dphi);
@@ -104,10 +95,10 @@ void geometric_cuts<T>::branch (TTree* treeGeometricCuts, const std::string& mod
 }
 
 
-//------------------------------------------------------------------------------------------------------------------------
-template <class T>
-void geometric_cuts<T>::set_branch_address (TTree* treeGeometricCuts, const std::string& modules, const std::string& name)
-//------------------------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------------------------
+template <class DT>
+void geometric_cuts<DT>::set_branch_address (TTree* treeGeometricCuts, const std::string& modules, const std::string& name)
+//-------------------------------------------------------------------------------------------------------------------------
 {
   treeGeometricCuts -> SetBranchAddress ((std::string("z0")+name+std::string("_")+modules).c_str(), &_z0);
   treeGeometricCuts -> SetBranchAddress ((std::string("dphi")+name+std::string("_")+modules).c_str(), &_dphi);
@@ -116,28 +107,28 @@ void geometric_cuts<T>::set_branch_address (TTree* treeGeometricCuts, const std:
 }
 
 
-//-----------------------------------------------------------------------------
-template <class Tf>
-bool operator == (const geometric_cuts<Tf>& ct1, const geometric_cuts<Tf>& ct2)
-//-----------------------------------------------------------------------------
+//-------------------------------------------------------------------------------
+template <class DTf>
+bool operator == (const geometric_cuts<DTf>& ct1, const geometric_cuts<DTf>& ct2)
+//-------------------------------------------------------------------------------
 {
   return (ct1._z0 == ct2._z0) && (ct1._dphi == ct2._dphi) && (ct1._phi_slope == ct2._phi_slope) && (ct1._deta == ct2._deta);
 }
 
 
-//-----------------------------------------------------------------------------
-template <class Tf>
-bool operator != (const geometric_cuts<Tf>& ct1, const geometric_cuts<Tf>& ct2)
-//-----------------------------------------------------------------------------
+//-------------------------------------------------------------------------------
+template <class DTf>
+bool operator != (const geometric_cuts<DTf>& ct1, const geometric_cuts<DTf>& ct2)
+//-------------------------------------------------------------------------------
 {
   return !(ct1==ct2);
 }
 
 
-//-----------------------------------------------------------------------
-template <class Tf>
-std::ostream& operator << (std::ostream& s, const geometric_cuts<Tf>& ct)
-//-----------------------------------------------------------------------
+//------------------------------------------------------------------------
+template <class DTf>
+std::ostream& operator << (std::ostream& s, const geometric_cuts<DTf>& ct)
+//------------------------------------------------------------------------
 {
   s << "z0 = " << ct._z0 << std::endl;
   s << "Dphi = " << ct._dphi << std::endl;
@@ -148,10 +139,10 @@ std::ostream& operator << (std::ostream& s, const geometric_cuts<Tf>& ct)
 }
 
 
-//-----------------------------------------------
-template<class T>
-bool geometric_cuts<T>::check_cut_values () const
-//-----------------------------------------------
+//------------------------------------------------
+template<class DT>
+bool geometric_cuts<DT>::check_cut_values () const
+//------------------------------------------------
 {
   if (isnan (_z0)) {
     std::cout << "Error: z0 Not A Number, you cannot add the link to the module map." << std::endl;
@@ -197,10 +188,10 @@ bool geometric_cuts<T>::check_cut_values () const
 }
 
 
-//---------------------------------------------------------
-template<class T>
-void geometric_cuts<T>::min (const geometric_cuts<T>& cuts)
-//---------------------------------------------------------
+//-----------------------------------------------------------
+template<class DT>
+void geometric_cuts<DT>::min (const geometric_cuts<DT>& cuts)
+//-----------------------------------------------------------
 {
   if (_z0 > cuts.z0()) _z0 = cuts.z0();
   if (_dphi > cuts.d_phi()) _dphi = cuts.d_phi();
@@ -209,10 +200,10 @@ void geometric_cuts<T>::min (const geometric_cuts<T>& cuts)
 }
 
 
-//---------------------------------------------------------
-template<class T>
-void geometric_cuts<T>::max (const geometric_cuts<T>& cuts)
-//---------------------------------------------------------
+//-----------------------------------------------------------
+template<class DT>
+void geometric_cuts<DT>::max (const geometric_cuts<DT>& cuts)
+//-----------------------------------------------------------
 {
   if (_z0 < cuts.z0()) _z0 = cuts.z0();
   if (_dphi < cuts.d_phi()) _dphi = cuts.d_phi();

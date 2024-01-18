@@ -1,3 +1,12 @@
+/***************************************************************
+ * Tracking project library - L2IT
+ * Trace reconstruction in LHC
+ * copyright © 2023,2024 TORRES Heberth
+ * copyright © 2023,2024 COLLARD Christophe
+ * copyright © 2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ ***************************************************************/
+
 #ifndef __cplusplus
 #error Must use C++ for the type strip module DB
 #endif
@@ -28,5 +37,5 @@ template <class T> class strip_module_DB
     strip_module_DB (const std::string&);
     std::vector<T> get_module_position (const int&, const int&, const int&, const int&, const int&);
     std::vector<T> get_module_position (const int&, const std::string&, const int&, const int&, const int&, const int&);
-    template <class DT> std::vector<T> get_module_position (const int&, const TTree_hits<DT>&);
+    template <class DT> std::vector<T> get_module_position (const int&, const TTree_hits<DT,T>&);
 };

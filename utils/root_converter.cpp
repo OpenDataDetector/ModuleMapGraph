@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023.2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include <time.h>
@@ -35,7 +35,7 @@ void convert_file (const std::string& input_path, const std::string output_path,
   //-------------------------
   hits<data_type1> hit_pt ;
   hit_pt.read_csv_once (input_path, hits_filename);
-  TTree_hits<data_type1> ht_root (hit_pt);
+  TTree_hits<data_type1,data_type2> ht_root (hit_pt);
   std::string hits_rootfilename = hits_filename;
   hits_rootfilename.erase (hits_rootfilename.size() - 9);
   hits_rootfilename += "hits.root";

@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "hits.hpp"
@@ -21,10 +21,11 @@ hits<T>::hits (bool extra_feat)
 }
 
 
-//--------------------------------
+//----------------------------------
 template <class T>
-hits<T>::hits (TTree_hits<T>& TTh)
-//--------------------------------
+template <class R>
+hits<T>::hits (TTree_hits<T,R>& TTh)
+//----------------------------------
 {
   assert (TTh.size());
   hit<T> ht;
@@ -46,12 +47,13 @@ hits<T>::hits (TTree_hits<T>& TTh)
 }
 
 
-//--------------------------------
+//----------------------------------
 template <class T>
-hits<T>::operator TTree_hits<T> ()
-//--------------------------------
+template <class R>
+hits<T>::operator TTree_hits<T,R> ()
+//----------------------------------
 {
-  TTree_hits<T> TTh (_HitsMap.begin() -> second.extra_features());
+  TTree_hits<T,R> TTh (_HitsMap.begin() -> second.extra_features());
 
 //  std::cout << "cast conversion in hits" << std::endl;
   for (std::_Rb_tree_iterator <std::pair <const uint64_t, hit<T> > > it=_HitsMap.begin(); it!=_HitsMap.end(); ++it)

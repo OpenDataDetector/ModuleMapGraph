@@ -1,10 +1,10 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023 RODTGIER Charline
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
@@ -16,30 +16,30 @@
 #include <geometric_cuts>
 #include <module_doublet>
 
-//==============================================
-template <class T, class U> class module_triplet
-//==============================================
+//===============================================
+template <class T, class DT> class module_triplet
+//===============================================
 {
   private:
     unsigned int _occurence;
 
     module_doublet<double> _MD12, _MD23;
 
-    U _diff_dydx_min;
-    U _diff_dydx_max;
-    U _diff_dzdr_min;
-    U _diff_dzdr_max;
+    DT _diff_dydx_min;
+    DT _diff_dydx_max;
+    DT _diff_dzdr_min;
+    DT _diff_dzdr_max;
 
   public:
     module_triplet ();
-    module_triplet (const geometric_cuts<T>&, const geometric_cuts<T>&, const U&, const U&);
+    module_triplet (const geometric_cuts<DT>&, const geometric_cuts<DT>&, const T&, const T&);
 //    module_triplet (const TTree_hits<T>&, const TTree_particles<T>&);
     ~module_triplet () {}
 
-    template <class Tf, class Uf> friend bool operator == (const module_triplet<Tf,Uf>&, const module_triplet<Tf,Uf>&);
-    template <class Tf, class Uf> friend bool operator != (const module_triplet<Tf,Uf>&, const module_triplet<Tf,Uf>&);
+    template <class Tf, class DTf> friend bool operator == (const module_triplet<Tf,DTf>&, const module_triplet<Tf,DTf>&);
+    template <class Tf, class DTf> friend bool operator != (const module_triplet<Tf,DTf>&, const module_triplet<Tf,DTf>&);
     // overload for iostream
-    template <class Tf, class Uf> friend std::ostream& operator << (std::ostream&, const module_triplet<Tf,Uf>&);
+    template <class Tf, class DTf> friend std::ostream& operator << (std::ostream&, const module_triplet<Tf,DTf>&);
 //    friend istream& operator >> (istream&, const module_triplet&);
 
     void branch (TTree*);
@@ -63,6 +63,6 @@ template <class T, class U> class module_triplet
     double& diff_dzdr_max () {return _diff_dzdr_max;}
 
     bool min_equal_max ();
-    bool add_occurence (const geometric_cuts<U>&, const geometric_cuts<U>&, const U&, const U&);
-    void add_occurence (const module_triplet<T,U>&);
+    bool add_occurence (const geometric_cuts<DT>&, const geometric_cuts<DT>&, const DT&, const DT&);
+    void add_occurence (const module_triplet<T,DT>&);
 };

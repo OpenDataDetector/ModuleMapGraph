@@ -32,9 +32,9 @@
 #include <edge>
 #include <iterator>
 
-//===================================================================
-template <class T, class U> class module_map_triplet : public TObject
-//===================================================================
+//==========================================================
+template <class T> class module_map_triplet : public TObject
+//==========================================================
 {
   private:
     bool _strip_hit_pair;
@@ -44,7 +44,7 @@ template <class T, class U> class module_map_triplet : public TObject
     std::vector<geometric_cuts<T>> _cuts12, _cuts23;
     std::vector<T> _diff_dzdr, _diff_dydx;
 
-    std::multimap <std::vector<uint64_t>, module_triplet<T,U>> _module_map_triplet;
+    std::multimap <std::vector<uint64_t>, module_triplet<T>> _module_map_triplet;
     std::multimap <std::vector<uint64_t>, module_doublet<T>> _module_map_doublet;
 //    std::multimap <std::vector<uint64_t>, unsigned int> _module_map_doublet;
 //    module_doublet<T> *_module_doublets;
@@ -62,21 +62,21 @@ template <class T, class U> class module_map_triplet : public TObject
 
     bool operator ! () {return !_module_map_triplet.size();}
 //    bool operator += (const module_triplet<T>);
-    template <class Tf, class Uf> friend bool operator == (const module_map_triplet<Tf,Uf>&, const module_map_triplet<Tf,Uf>&);
-    template <class Tf, class Uf> friend bool operator != (const module_map_triplet<Tf,Uf>&, const module_map_triplet<Tf,Uf>&);
-    inline std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T,U>>> begin() {return _module_map_triplet.begin();}
-    inline std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T,U>>> end() {return _module_map_triplet.end();}
+    template <class Tf> friend bool operator == (const module_map_triplet<Tf>&, const module_map_triplet<Tf>&);
+    template <class Tf> friend bool operator != (const module_map_triplet<Tf>&, const module_map_triplet<Tf>&);
+    inline std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T>>> begin() {return _module_map_triplet.begin();}
+    inline std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T>>> end() {return _module_map_triplet.end();}
     inline int size () const {return _module_map_triplet.size();}
 
-    const std::multimap <std::vector <uint64_t>, module_triplet<T,U>>* operator () () const {return &_module_map_triplet;}
-    const std::multimap <std::vector<uint64_t> , module_triplet<T,U> >& map_triplet () const {return _module_map_triplet;}
-    std::multimap <std::vector<uint64_t> , module_triplet<T,U> >& map_triplet () {return _module_map_triplet;}
+    const std::multimap <std::vector <uint64_t>, module_triplet<T>>* operator () () const {return &_module_map_triplet;}
+    const std::multimap <std::vector<uint64_t> , module_triplet<T> >& map_triplet () const {return _module_map_triplet;}
+    std::multimap <std::vector<uint64_t> , module_triplet<T> >& map_triplet () {return _module_map_triplet;}
     const std::multimap <std::vector<uint64_t> , module_doublet<T> >& map_doublet () const {return _module_map_doublet;}
     std::multimap <std::vector<uint64_t> , module_doublet<T> >& map_doublet () {return _module_map_doublet;}
     inline std::vector<T> particles_key (const std::vector<uint64_t>& modules) {return _modules_particlesKey.find(modules);} // probably useless
     inline std::vector<int>& particles_position (const std::vector<uint64_t>& modules) {return _modules_particles.find(modules)->second;}
     bool add_triplet_occurence (const std::vector<uint64_t>&, const TTree_hits<T>&, const TTree_particles<T>&, const geometric_cuts<T>&, const geometric_cuts<T>&, const T&, const T&);
-    void merge (const module_map_triplet<T,U>&);
+    void merge (const module_map_triplet<T>&);
     void sort ();
 
     void save_txt (std::string);

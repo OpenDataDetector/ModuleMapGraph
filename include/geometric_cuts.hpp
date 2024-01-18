@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2023 ROUGIER Charline
- * copyright © 2023 COLLARD Christophe
- * copyright © 2023 Centre National de la Recherche Scientifique
- * copyright © 2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2023,2024 COLLARD Christophe
+ * copyright © 2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
@@ -28,7 +28,7 @@ template <class T> class geometric_cuts
   public:
     geometric_cuts () {}
     geometric_cuts (T, T, T, T);
-    geometric_cuts (const TTree_hits<T>&, const int&, const int&);
+    template <class V> geometric_cuts (const TTree_hits<V>&, const int&, const int&);
     ~geometric_cuts () {}
 
     void branch (TTree*, const std::string&, const std::string&);
@@ -51,4 +51,6 @@ template <class T> class geometric_cuts
     bool check_cut_values () const;
     void min (const geometric_cuts<T>&);
     void max (const geometric_cuts<T>&);
+    inline bool min_cuts (const geometric_cuts<T>& cuts) {return _z0 > cuts._z0 || _dphi > cuts._dphi || _phi_slope > cuts._phi_slope || _deta > cuts._deta;}
+    inline bool max_cuts (const geometric_cuts<T>& cuts) {return _z0 < cuts._z0 || _dphi < cuts._dphi || _phi_slope < cuts._phi_slope || _deta < cuts._deta;}
 };

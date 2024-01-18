@@ -1,9 +1,9 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2023 COLLARD Christophe
- * copyright © 2023 Centre National de la Recherche Scientifique
- * copyright © 2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2023,2024 COLLARD Christophe
+ * copyright © 2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include <mpi.h>
@@ -29,6 +29,7 @@ int master_jobs_distribution (const boost::program_options::variables_map& vm, c
 //------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   std::string events_path = vm["input-dir"].as<std::string>() + "/";
+  std::string log_path = vm["log"].as<std::string>() + "/";
 
   // log all particles events filenames
   std::string cmd_particles = "ls " + events_path + "|grep event |grep particles > " + particles_filenames;
@@ -41,9 +42,9 @@ int master_jobs_distribution (const boost::program_options::variables_map& vm, c
   system (cmd_hits.c_str());
 
   // get nb of events
-  std::string cmd_info = "wc -l " + particles_filenames + " " + hits_filenames + " > log.info";
+  std::string cmd_info = "wc -l " + particles_filenames + " " + hits_filenames + " > " + log_path + "log.info";
   system (cmd_info.c_str());
-  std::ifstream info_file ("log.info");
+  std::ifstream info_file (log_path+"log.info");
   if (info_file.fail()) throw std::invalid_argument ("Cannot open log file log.info");
   int nb_hits, nb_particles;
   info_file >> nb_particles;
@@ -62,10 +63,10 @@ int master_jobs_distribution (const boost::program_options::variables_map& vm, c
 void master_module_map_reconstruction (const boost::program_options::variables_map& vm, const int& nb_threads)
 //------------------------------------------------------------------------------------------------------------
 {
-  module_map_triplet<data_type1, data_type2> FullModuleMap;
+  module_map_triplet<data_type1> FullModuleMap;
 
   for (int thread=1; thread<nb_threads; thread++) {
-    module_map_triplet<data_type1, data_type2> PartialModuleMap;
+    module_map_triplet<data_type1> PartialModuleMap;
     receive (PartialModuleMap, thread, thread);
     FullModuleMap.merge (PartialModuleMap);
   }
@@ -86,7 +87,7 @@ void slaves_compute_partial_module_map (boost::program_options::variables_map& v
     cmd_parse_files = "sed -n '" + std::to_string ((my_rank-1) * nb_events + 1) + "," + std::to_string (my_rank * nb_events) + "p' ";
   system ((cmd_parse_files + hits_filenames + " > " + hits_filenames + "." + std::to_string (my_rank)).c_str());
   system ((cmd_parse_files + particles_filenames + " > " + particles_filenames + "." + std::to_string (my_rank)).c_str());
-  module_map_triplet<data_type1,data_type2> my_module_map (vm, hits_filenames + "." + std::to_string (my_rank), particles_filenames + "." + std::to_string (my_rank));
+  module_map_triplet<data_type1> my_module_map (vm, hits_filenames + "." + std::to_string (my_rank), particles_filenames + "." + std::to_string (my_rank));
   // temporary save partial Module Map
   send (my_module_map, 0, my_rank);
   if (vm["save-partial-module-maps-on-disk"].as<bool>()) {

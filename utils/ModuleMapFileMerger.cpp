@@ -1,9 +1,9 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2023 COLLARD Christophe
- * copyright © 2023 Centre National de la Recherche Scientifique
- * copyright © 2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2023,2024 COLLARD Christophe
+ * copyright © 2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include <time.h>
@@ -58,7 +58,7 @@ int main (int argc, char* argv[])
   std::ifstream MM_file (MM_input_dir + "/" + log_MM_filenames);
   if (MM_file.fail()) throw std::invalid_argument ("Cannot open file " + log_MM_filenames);
 
-  module_map_triplet<data_type1, data_type2> FullModuleMap;
+  module_map_triplet<data_type1> FullModuleMap;
   std::string MM_filename;
 /*
   for (MM_file >> MM_filename; !MM_file.eof(); MM_file >> MM_filename) {

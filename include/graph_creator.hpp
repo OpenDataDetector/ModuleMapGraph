@@ -43,9 +43,9 @@
 //typedef boost::graph_traits<graphdef>::edge_descriptor edge;
 typedef boost::unordered_map<uint64_t,int> mapB;
 
-//=============================================
-template <class T, class U> class graph_creator
-//=============================================
+//====================================
+template <class T> class graph_creator
+//====================================
 {
   private:
     std::string _events_dir, _output_dir, _module_map_dir;
@@ -61,7 +61,7 @@ template <class T, class U> class graph_creator
     T _eta_cut2;
     strip_module_DB<data_type2> _strip_module_DB;
 
-    module_map_triplet<T,U> _module_map_triplet;
+    module_map_triplet<T> _module_map_triplet;
 
 
   public:

@@ -754,13 +754,20 @@ void TTree_hits<T>::push_back (hit<T>& ht)
   (*_barrel_endcap).push_back (ht.barrel_endcap());
   (*_particle_ID1).push_back (ht.particle_ID1());
   (*_particle_ID2).push_back (ht.particle_ID2());
-  T r = std::sqrt (ht.x() * ht.x() + ht.y() * ht.y());
+
+  data_type2 x = ht.x();
+  data_type2 y = ht.y();
+  data_type2 z = ht.z();
+  data_type2 r = std::sqrt (pow (x, 2) + pow (y, 2));
   (*_R).push_back (r);
-  T r3 = std::sqrt (r * r + ht.z() * ht.z()); // use U for template
-  T theta = acos (ht.z() / r3);
-  T eta = -log (tan (theta * 0.5));
+
+  data_type2 r3 = std::sqrt ( pow(r, 2) + pow(z,2));
+  data_type2 theta = 0.5 * acos (z / r3);
+  data_type2 eta = -log (tan (theta));
   (*_eta).push_back (eta);
-  (*_phi).push_back (atan2 (ht.y(), ht.x()));
+
+  data_type2 phi = atan2 (y, x);
+  (*_phi).push_back (phi);
 
   if (_extra_features) {
     (*_layer_disk).push_back (ht.layer_disk());
@@ -829,17 +836,18 @@ void TTree_hits<T>::read (const std::string& filename)
   _size = (*_hit_id).size();
 
   for (int i=0; i<_size; i++) {
-    T xi = (*_x)[i];
-    T yi = (*_y)[i];
-    T r = sqrt (xi * xi + yi * yi);
+    data_type2 xi = (*_x)[i];
+    data_type2 yi = (*_y)[i];
+    data_type2 r = sqrt (xi * xi + yi * yi);
     (*_R).push_back (r);
 
-    T zi = (*_z)[i];
-    T r3 = std::sqrt (r * r + zi * zi); // use U for template
-    T theta = acos (zi / r3);
-    T eta = -log (tan (theta * 0.5));
+    data_type2 zi = (*_z)[i];
+    data_type2 r3 = std::sqrt (r * r + zi * zi);
+    data_type2 theta = 0.5 * acos (zi / r3);
+    data_type2 eta = -log (tan (theta));
     (*_eta).push_back (eta);
-    (*_phi).push_back (atan2 (yi, xi));
+    data_type2 phi = atan2 (yi, xi);
+    (*_phi).push_back (phi);
 
     if (_extra_features) {
       T xi_cluster1 = (*_cluster1_x)[i];

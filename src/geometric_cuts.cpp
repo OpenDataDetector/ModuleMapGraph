@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2023 ROUGIER Charline
- * copyright © 2023 COLLARD Christophe
- * copyright © 2023 Centre National de la Recherche Scientifique
- * copyright © 2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2023,2024 COLLARD Christophe
+ * copyright © 2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "geometric_cuts.hpp"
@@ -23,7 +23,8 @@ geometric_cuts<T>::geometric_cuts (T z0_, T dphi, T phi_slope_, T deta)
 
 //---------------------------------------------------------------------------------------------
 template<class T>
-geometric_cuts<T>::geometric_cuts (const TTree_hits<T>& TThits, const int& it1, const int& it2)
+template<class V>
+geometric_cuts<T>::geometric_cuts (const TTree_hits<V>& TThits, const int& it1, const int& it2)
 //---------------------------------------------------------------------------------------------
 {
   int pos = TThits.location();

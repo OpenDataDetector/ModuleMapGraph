@@ -1,6 +1,15 @@
 # Standalone C++ code to Compute a Module Map and to build Graph from it
 
-## To compile the code  
+## Compilation
+
+### With MPI
+
+```
+source configure.sh
+source MPI/scripts/compile.mpi.sh
+``````
+
+### Without MPI
 
 * First run environment setup script:  
   `. source.sh`

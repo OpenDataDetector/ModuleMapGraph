@@ -60,16 +60,15 @@ int main (int argc, char* argv[])
 
   module_map_triplet<data_type1> FullModuleMap;
   std::string MM_filename;
-/*
+
   for (MM_file >> MM_filename; !MM_file.eof(); MM_file >> MM_filename) {
-    module_map_triplet<data_type1, data_type2> PartialModuleMap;
+    module_map_triplet<data_type1> PartialModuleMap;
     PartialModuleMap.read_TTree (MM_input_dir + "/" + MM_filename);
     FullModuleMap.merge (PartialModuleMap);
   }
 
   FullModuleMap.save_TTree (MM_input_dir + "/" + vm["output-module-map"].as<std::string>());
   FullModuleMap.save_txt (MM_input_dir + "/" + vm["output-module-map"].as<std::string>());
-*/
 
   FullModuleMap.read_TTree (MM_input_dir + "/" + vm["output-module-map"].as<std::string>());
   FullModuleMap.sort();

@@ -29,6 +29,7 @@ int master_jobs_distribution (const boost::program_options::variables_map& vm, c
 //------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   std::string events_path = vm["input-dir"].as<std::string>() + "/";
+  std::string log_path = vm["log"].as<std::string>() + "/";
 
   // log all particles events filenames
   std::string cmd_particles = "ls " + events_path + "|grep event |grep particles > " + particles_filenames;
@@ -41,9 +42,9 @@ int master_jobs_distribution (const boost::program_options::variables_map& vm, c
   system (cmd_hits.c_str());
 
   // get nb of events
-  std::string cmd_info = "wc -l " + particles_filenames + " " + hits_filenames + " > log.info";
+  std::string cmd_info = "wc -l " + particles_filenames + " " + hits_filenames + " > " + log_path + "log.info";
   system (cmd_info.c_str());
-  std::ifstream info_file ("log.info");
+  std::ifstream info_file (log_path+"log.info");
   if (info_file.fail()) throw std::invalid_argument ("Cannot open log file log.info");
   int nb_hits, nb_particles;
   info_file >> nb_particles;

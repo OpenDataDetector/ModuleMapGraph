@@ -1,9 +1,10 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2023 TORRES Heberth
- * copyright © 2023 Centre National de la Recherche Scientifique
- * copyright © 2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2023,2024 TORRES Heberth
+ * copyright © 2023,2024 COLLARD Christophe
+ * copyright © 2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
@@ -27,7 +28,7 @@ class strip_hit_pair
 {
   private:
 //    const TTree_hits<T>* hits;
-    const TTree_hits<DT>* _TThits;
+    const TTree_hits<DT,T>* _TThits;
     int _hit_in, _hit_out;
     T _Perp_in, _Perp_out;
     T _eta_in, _eta_out;
@@ -56,7 +57,7 @@ class strip_hit_pair
 
   public:
     strip_hit_pair ();
-    strip_hit_pair (const TTree_hits<DT>&, const int&, const int&, strip_module_DB<T>&);
+    strip_hit_pair (const TTree_hits<DT,T>&, const int&, const int&, strip_module_DB<T>&);
     void reconstruction ();
 
     T eta (const std::vector<T>&);

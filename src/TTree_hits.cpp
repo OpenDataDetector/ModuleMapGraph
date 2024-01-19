@@ -1,19 +1,19 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023 RODTGIER Charline
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "TTree_hits.hpp"
 
 
-//------------------------------------
-template <class T>
-void TTree_hits<T>::allocate_memory ()
-//------------------------------------
+//---------------------------------------
+template <class T, class DT>
+void TTree_hits<T,DT>::allocate_memory ()
+//---------------------------------------
 {
   _hit_id = new std::vector<uint64_t>;
   _x = new std::vector<T>;
@@ -26,9 +26,9 @@ void TTree_hits<T>::allocate_memory ()
   _particle_ID1 = new std::vector<uint64_t>;
   _particle_ID2 = new std::vector<uint64_t>;
 
-  _R = new std::vector<T>;
-  _eta = new std::vector<T>;
-  _phi = new std::vector<T>;
+  _R = new std::vector<DT>;
+  _eta = new std::vector<DT>;
+  _phi = new std::vector<DT>;
 
   if (_extra_features) {
     _layer_disk = new std::vector<int>;
@@ -54,20 +54,20 @@ void TTree_hits<T>::allocate_memory ()
 }
 
 
-//-----------------------------------------
-template <class T>
-TTree_hits<T>::TTree_hits (bool extra_feat)
-//-----------------------------------------
+//--------------------------------------------
+template <class T, class DT>
+TTree_hits<T,DT>::TTree_hits (bool extra_feat)
+//--------------------------------------------
 {
   _extra_features = extra_feat;
   allocate_memory();
 }
 
 
-//--------------------------------------------------
-template <class T>
-TTree_hits<T>::TTree_hits (const TTree_hits<T>& TTh)
-//--------------------------------------------------
+//--------------------------------------------------------
+template <class T, class DT>
+TTree_hits<T,DT>::TTree_hits (const TTree_hits<T,DT>& TTh)
+//--------------------------------------------------------
 {
   _size = 0;
   _position = -1;
@@ -92,10 +92,10 @@ int i = 0;
 */
 
 
-//---------------------------
-template <class T>
-TTree_hits<T>::~TTree_hits ()
-//---------------------------
+//------------------------------
+template <class T, class DT>
+TTree_hits<T,DT>::~TTree_hits ()
+//------------------------------
 {
   _size = 0;
   _position = -1;
@@ -133,10 +133,10 @@ TTree_hits<T>::~TTree_hits ()
 }
 
 
-//-----------------------------------------------------------------
-template <class T>
-TTree_hits<T>& TTree_hits<T>::operator = (const TTree_hits<T>& TTh)
-//-----------------------------------------------------------------
+//--------------------------------------------------------------------------
+template <class T, class DT>
+TTree_hits<T,DT>& TTree_hits<T,DT>::operator = (const TTree_hits<T,DT>& TTh)
+//--------------------------------------------------------------------------
 {
   assert (!_size || _size == TTh._size);
   assert (TTh._size);
@@ -187,10 +187,10 @@ TTree_hits<T>& TTree_hits<T>::operator = (const TTree_hits<T>& TTh)
 }
 
 
-//-----------------------------------------------------------------------
-template <class Tf>
-bool operator == (const TTree_hits<Tf>& TTh1, const TTree_hits<Tf>& TTh2)
-//-----------------------------------------------------------------------
+//-------------------------------------------------------------------------------
+template <class Tf, class DTf>
+bool operator == (const TTree_hits<Tf,DTf>& TTh1, const TTree_hits<Tf,DTf>& TTh2)
+//-------------------------------------------------------------------------------
 {
   bool test = (TTh1._size >= 0);
   test *= (TTh1._size == TTh2._size);
@@ -228,29 +228,29 @@ bool operator == (const TTree_hits<Tf>& TTh1, const TTree_hits<Tf>& TTh2)
 }
 
 
-//-----------------------------------------------------------------------
-template <class Tf>
-bool operator != (const TTree_hits<Tf>& TTh1, const TTree_hits<Tf>& TTh2)
-//-----------------------------------------------------------------------
+//-------------------------------------------------------------------------------
+template <class Tf, class DTf>
+bool operator != (const TTree_hits<Tf,DTf>& TTh1, const TTree_hits<Tf,DTf>& TTh2)
+//-------------------------------------------------------------------------------
 {
   return !(TTh1==TTh2);
 }
 
 
-//-----------------------------------
-template <class T>
-void TTree_hits<T>::get (int i) const
-//-----------------------------------
+//--------------------------------------
+template <class T, class DT>
+void TTree_hits<T,DT>::get (int i) const
+//--------------------------------------
 {
   assert (i>=0 && i<_size);
   _position = i;
 }
 
 
-//------------------------------
-template <class T>
-hit<T> TTree_hits<T>::get_hit ()
-//------------------------------
+//---------------------------------
+template <class T, class DT>
+hit<T> TTree_hits<T,DT>::get_hit ()
+//---------------------------------
 {
   if (_extra_features)
     return hit<T> ((*_hit_id)[_position], (*_x)[_position], (*_y)[_position], (*_z)[_position], (*_particle_ID)[_position], (*_module_ID)[_position], (*_hardware)[_position], (*_barrel_endcap)[_position], (*_particle_ID1)[_position], (*_particle_ID2)[_position],
@@ -260,10 +260,10 @@ hit<T> TTree_hits<T>::get_hit ()
 }
 
 
-//-------------------------------------------------
-template <class T>
-const uint64_t& TTree_hits<T>::hit_id (int i) const
-//-------------------------------------------------
+//----------------------------------------------------
+template <class T, class DT>
+const uint64_t& TTree_hits<T,DT>::hit_id (int i) const
+//----------------------------------------------------
 {
   assert (i>=0 && i<_size);
 
@@ -271,10 +271,10 @@ const uint64_t& TTree_hits<T>::hit_id (int i) const
 }
 
 
-//-------------------------------------
-template <class T>
-const T& TTree_hits<T>::x (int i) const
-//-------------------------------------
+//----------------------------------------
+template <class T, class DT>
+const T& TTree_hits<T,DT>::x (int i) const
+//----------------------------------------
 {
   assert (i>=0 && i<_size);
 
@@ -282,10 +282,10 @@ const T& TTree_hits<T>::x (int i) const
 }
 
 
-//-------------------------------------
-template <class T>
-const T& TTree_hits<T>::y (int i) const
-//-------------------------------------
+//----------------------------------------
+template <class T, class DT>
+const T& TTree_hits<T,DT>::y (int i) const
+//----------------------------------------
 {
   assert (i>=0 && i<_size);
 
@@ -293,10 +293,10 @@ const T& TTree_hits<T>::y (int i) const
 }
 
 
-//-------------------------------------
-template <class T>
-const T& TTree_hits<T>::z (int i) const
-//-------------------------------------
+//----------------------------------------
+template <class T, class DT>
+const T& TTree_hits<T,DT>::z (int i) const
+//----------------------------------------
 {
   assert (i>=0 && i<_size);
 
@@ -304,10 +304,10 @@ const T& TTree_hits<T>::z (int i) const
 }
 
 
-//------------------------------------------------------
-template <class T>
-const uint64_t& TTree_hits<T>::particle_ID (int i) const
-//------------------------------------------------------
+//---------------------------------------------------------
+template <class T, class DT>
+const uint64_t& TTree_hits<T,DT>::particle_ID (int i) const
+//---------------------------------------------------------
 {
   assert (i>=0 && i<_size);
 
@@ -315,10 +315,10 @@ const uint64_t& TTree_hits<T>::particle_ID (int i) const
 }
 
 
-//----------------------------------------------------
-template <class T>
-const uint64_t& TTree_hits<T>::module_ID (int i) const
-//----------------------------------------------------
+//-------------------------------------------------------
+template <class T, class DT>
+const uint64_t& TTree_hits<T,DT>::module_ID (int i) const
+//-------------------------------------------------------
 {
   assert (i>=0 && i<_size);
 
@@ -326,10 +326,10 @@ const uint64_t& TTree_hits<T>::module_ID (int i) const
 }
 
 
-//------------------------------
-template <class T>
-T TTree_hits<T>::R (int i) const
-//------------------------------
+//----------------------------------
+template <class T, class DT>
+DT TTree_hits<T,DT>::R (int i) const
+//----------------------------------
 {
   assert (i>=0 && i<_size);
 
@@ -337,10 +337,10 @@ T TTree_hits<T>::R (int i) const
 }
 
 
-//--------------------------------
-template <class T>
-T TTree_hits<T>::Eta (int i) const
-//--------------------------------
+//------------------------------------
+template <class T, class DT>
+DT TTree_hits<T,DT>::Eta (int i) const
+//------------------------------------
 {
   assert (i>=0 && i<_size);
 
@@ -348,10 +348,10 @@ T TTree_hits<T>::Eta (int i) const
 }
 
 
-//--------------------------------
-template <class T>
-T TTree_hits<T>::Phi (int i) const
-//--------------------------------
+//------------------------------------
+template <class T, class DT>
+DT TTree_hits<T,DT>::Phi (int i) const
+//------------------------------------
 {
   assert (i>=0 && i<_size);
 
@@ -359,10 +359,10 @@ T TTree_hits<T>::Phi (int i) const
 }
 
 
-//------------------------------------------------------
-template <class T>
-const std::string& TTree_hits<T>::hardware (int i) const
-//------------------------------------------------------
+//---------------------------------------------------------
+template <class T, class DT>
+const std::string& TTree_hits<T,DT>::hardware (int i) const
+//---------------------------------------------------------
 {
   assert (i>=0 && i<_size);
 
@@ -370,10 +370,10 @@ const std::string& TTree_hits<T>::hardware (int i) const
 }
 
 
-//---------------------------------------------------
-template <class T>
-const int& TTree_hits<T>::barrel_endcap (int i) const
-//---------------------------------------------------
+//------------------------------------------------------
+template <class T, class DT>
+const int& TTree_hits<T,DT>::barrel_endcap (int i) const
+//------------------------------------------------------
 {
   assert (i>=0 && i<_size);
 
@@ -381,10 +381,10 @@ const int& TTree_hits<T>::barrel_endcap (int i) const
 }
 
 
-//------------------------------------------------
-template <class T>
-const int& TTree_hits<T>::layer_disk (int i) const
-//------------------------------------------------
+//---------------------------------------------------
+template <class T, class DT>
+const int& TTree_hits<T,DT>::layer_disk (int i) const
+//---------------------------------------------------
 {
   assert (_extra_features);
   assert (i>=0 && i<_size);
@@ -393,10 +393,10 @@ const int& TTree_hits<T>::layer_disk (int i) const
 }
 
 
-//------------------------------------------------
-template <class T>
-const int& TTree_hits<T>::eta_module (int i) const
-//------------------------------------------------
+//---------------------------------------------------
+template <class T, class DT>
+const int& TTree_hits<T,DT>::eta_module (int i) const
+//---------------------------------------------------
 {
   assert (_extra_features);
   assert (i>=0 && i<_size);
@@ -405,10 +405,10 @@ const int& TTree_hits<T>::eta_module (int i) const
 }
 
 
-//------------------------------------------------
-template <class T>
-const int& TTree_hits<T>::phi_module (int i) const
-//------------------------------------------------
+//---------------------------------------------------
+template <class T, class DT>
+const int& TTree_hits<T,DT>::phi_module (int i) const
+//---------------------------------------------------
 {
   assert (_extra_features);
   assert (i>=0 && i<_size);
@@ -417,10 +417,10 @@ const int& TTree_hits<T>::phi_module (int i) const
 }
 
 
-//----------------------------------------------
-template <class T>
-const T& TTree_hits<T>::x_cluster1 (int i) const
-//----------------------------------------------
+//-------------------------------------------------
+template <class T, class DT>
+const T& TTree_hits<T,DT>::x_cluster1 (int i) const
+//-------------------------------------------------
 {
   assert (_extra_features);
   assert (i>=0 && i<_size);
@@ -429,10 +429,10 @@ const T& TTree_hits<T>::x_cluster1 (int i) const
 }
 
 
-//----------------------------------------------
-template <class T>
-const T& TTree_hits<T>::y_cluster1 (int i) const
-//----------------------------------------------
+//-------------------------------------------------
+template <class T, class DT>
+const T& TTree_hits<T,DT>::y_cluster1 (int i) const
+//-------------------------------------------------
 {
   assert (_extra_features);
   assert (i>=0 && i<_size);
@@ -441,10 +441,10 @@ const T& TTree_hits<T>::y_cluster1 (int i) const
 }
 
 
-//----------------------------------------------
-template <class T>
-const T& TTree_hits<T>::z_cluster1 (int i) const
-//----------------------------------------------
+//-------------------------------------------------
+template <class T, class DT>
+const T& TTree_hits<T,DT>::z_cluster1 (int i) const
+//-------------------------------------------------
 {
   assert (_extra_features);
   assert (i>=0 && i<_size);
@@ -453,10 +453,10 @@ const T& TTree_hits<T>::z_cluster1 (int i) const
 }
 
 
-//----------------------------------------------
-template <class T>
-const T& TTree_hits<T>::x_cluster2 (int i) const
-//----------------------------------------------
+//-------------------------------------------------
+template <class T, class DT>
+const T& TTree_hits<T,DT>::x_cluster2 (int i) const
+//-------------------------------------------------
 {
   assert (_extra_features);
   assert (i>=0 && i<_size);
@@ -465,10 +465,10 @@ const T& TTree_hits<T>::x_cluster2 (int i) const
 }
 
 
-//----------------------------------------------
-template <class T>
-const T& TTree_hits<T>::y_cluster2 (int i) const
-//----------------------------------------------
+//-------------------------------------------------
+template <class T, class DT>
+const T& TTree_hits<T,DT>::y_cluster2 (int i) const
+//-------------------------------------------------
 {
   assert (_extra_features);
   assert (i>=0 && i<_size);
@@ -477,10 +477,10 @@ const T& TTree_hits<T>::y_cluster2 (int i) const
 }
 
 
-//----------------------------------------------
-template <class T>
-const T& TTree_hits<T>::z_cluster2 (int i) const
-//----------------------------------------------
+//-------------------------------------------------
+template <class T, class DT>
+const T& TTree_hits<T,DT>::z_cluster2 (int i) const
+//-------------------------------------------------
 {
   assert (_extra_features);
   assert (i>=0 && i<_size);
@@ -489,10 +489,10 @@ const T& TTree_hits<T>::z_cluster2 (int i) const
 }
 
 
-//---------------------------------------
-template <class T>
-T TTree_hits<T>::R_cluster1 (int i) const
-//---------------------------------------
+//------------------------------------------
+template <class T, class DT>
+T TTree_hits<T,DT>::R_cluster1 (int i) const
+//------------------------------------------
 {
   assert (_extra_features);
   assert (i>=0 && i<_size);
@@ -501,10 +501,10 @@ T TTree_hits<T>::R_cluster1 (int i) const
 }
 
 
-//-----------------------------------------
-template <class T>
-T TTree_hits<T>::Eta_cluster1 (int i) const
-//-----------------------------------------
+//--------------------------------------------
+template <class T, class DT>
+T TTree_hits<T,DT>::Eta_cluster1 (int i) const
+//--------------------------------------------
 {
   assert (_extra_features);
   assert (i>=0 && i<_size);
@@ -513,10 +513,10 @@ T TTree_hits<T>::Eta_cluster1 (int i) const
 }
 
 
-//-----------------------------------------
-template <class T>
-T TTree_hits<T>::Phi_cluster1 (int i) const
-//-----------------------------------------
+//--------------------------------------------
+template <class T, class DT>
+T TTree_hits<T,DT>::Phi_cluster1 (int i) const
+//--------------------------------------------
 {
   assert (_extra_features);
   assert (i>=0 && i<_size);
@@ -525,10 +525,10 @@ T TTree_hits<T>::Phi_cluster1 (int i) const
 }
 
 
-//---------------------------------------
-template <class T>
-T TTree_hits<T>::R_cluster2 (int i) const
-//---------------------------------------
+//------------------------------------------
+template <class T, class DT>
+T TTree_hits<T,DT>::R_cluster2 (int i) const
+//------------------------------------------
 {
   assert (_extra_features);
   assert (i>=0 && i<_size);
@@ -537,10 +537,10 @@ T TTree_hits<T>::R_cluster2 (int i) const
 }
 
 
-//-----------------------------------------
-template <class T>
-T TTree_hits<T>::Eta_cluster2 (int i) const
-//-----------------------------------------
+//--------------------------------------------
+template <class T, class DT>
+T TTree_hits<T,DT>::Eta_cluster2 (int i) const
+//--------------------------------------------
 {
   assert (_extra_features);
   assert (i>=0 && i<_size);
@@ -549,10 +549,10 @@ T TTree_hits<T>::Eta_cluster2 (int i) const
 }
 
 
-//-----------------------------------------
-template <class T>
-T TTree_hits<T>::Phi_cluster2 (int i) const
-//-----------------------------------------
+//--------------------------------------------
+template <class T, class DT>
+T TTree_hits<T,DT>::Phi_cluster2 (int i) const
+//--------------------------------------------
 {
   assert (_extra_features);
   assert (i>=0 && i<_size);
@@ -561,10 +561,10 @@ T TTree_hits<T>::Phi_cluster2 (int i) const
 }
 
 
-//-----------------------------------------------------------------------------------------
-template <class Tf>
-Tf Diff_dydx (const TTree_hits<Tf>& TThits, const int& it1, const int& it2, const int& it3)
-//-----------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------
+template <class Tf, class DTf>
+Tf Diff_dydx (const TTree_hits<Tf,DTf>& TThits, const int& it1, const int& it2, const int& it3)
+//---------------------------------------------------------------------------------------------
 {
 //////////////////////////////////////////
 // warning : recalculate the MM and then the nb of edges
@@ -589,10 +589,10 @@ Tf Diff_dydx (const TTree_hits<Tf>& TThits, const int& it1, const int& it2, cons
 }
 
 
-//------------------------------------------------------------------------------------------
-template <class Tf>
- Tf Diff_dzdr (const TTree_hits<Tf>& TThits, const int& it1, const int& it2, const int& it3)
-//------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------
+template <class Tf, class DTf>
+ Tf Diff_dzdr (const TTree_hits<Tf,DTf>& TThits, const int& it1, const int& it2, const int& it3)
+//----------------------------------------------------------------------------------------------
 {
   Tf dz_12 = (*TThits._z)[it2] - (*TThits._z)[it1];
   Tf dz_23 = (*TThits._z)[it3] - (*TThits._z)[it2];
@@ -614,10 +614,10 @@ template <class Tf>
 }
 
 
-//--//--------------------------------------------------------------------------------
-template<class Tf>
-int define_region (const TTree_hits<Tf>& TThits, const int& source, const int& target)
-//------------------------------------------------------------------------------------
+//--//------------------------------------------------------------------------------------
+template<class Tf, class DTf>
+int define_region (const TTree_hits<Tf,DTf>& TThits, const int& source, const int& target)
+//----------------------------------------------------------------------------------------
 {
   std::string source_hardware = (*TThits._hardware)[source];
   std::string target_hardware = (*TThits._hardware)[target];
@@ -673,10 +673,10 @@ int define_region (const TTree_hits<Tf>& TThits, const int& source, const int& t
 }
 
 
-//------------------------------------------
-template <class T>
-void TTree_hits<T>::branch (TTree* treeHits)
-//------------------------------------------
+//---------------------------------------------
+template <class T, class DT>
+void TTree_hits<T,DT>::branch (TTree* treeHits)
+//---------------------------------------------
 {
   treeHits -> Branch ("hit_id", &_hit_id);
   treeHits -> Branch ("particle_ID", &_particle_ID);
@@ -705,10 +705,10 @@ void TTree_hits<T>::branch (TTree* treeHits)
 }
 
 
-//------------------------------------------------------
-template <class T>
-void TTree_hits<T>::set_branch_address (TTree* treeHits)
-//------------------------------------------------------
+//---------------------------------------------------------
+template <class T, class DT>
+void TTree_hits<T,DT>::set_branch_address (TTree* treeHits)
+//---------------------------------------------------------
 {
   treeHits -> SetBranchAddress ("hit_id", &_hit_id);
   treeHits -> SetBranchAddress ("x", &_x);
@@ -738,10 +738,10 @@ void TTree_hits<T>::set_branch_address (TTree* treeHits)
 }
 
 
-//----------------------------------------
-template <class T>
-void TTree_hits<T>::push_back (hit<T>& ht)
-//----------------------------------------
+//-------------------------------------------
+template <class T, class DT>
+void TTree_hits<T,DT>::push_back (hit<T>& ht)
+//-------------------------------------------
 {
   assert (_extra_features == ht.extra_features());
   (*_hit_id).push_back (ht.hit_id());
@@ -755,18 +755,18 @@ void TTree_hits<T>::push_back (hit<T>& ht)
   (*_particle_ID1).push_back (ht.particle_ID1());
   (*_particle_ID2).push_back (ht.particle_ID2());
 
-  data_type2 x = ht.x();
-  data_type2 y = ht.y();
-  data_type2 z = ht.z();
-  data_type2 r = std::sqrt (pow (x, 2) + pow (y, 2));
+  DT x = ht.x();
+  DT y = ht.y();
+  DT z = ht.z();
+  DT r = std::sqrt (pow (x, 2) + pow (y, 2));
   (*_R).push_back (r);
 
-  data_type2 r3 = std::sqrt ( pow(r, 2) + pow(z,2));
-  data_type2 theta = 0.5 * acos (z / r3);
-  data_type2 eta = -log (tan (theta));
+  DT r3 = std::sqrt ( pow(r, 2) + pow(z,2));
+  DT theta = 0.5 * acos (z / r3);
+  DT eta = -log (tan (theta));
   (*_eta).push_back (eta);
 
-  data_type2 phi = atan2 (y, x);
+  DT phi = atan2 (y, x);
   (*_phi).push_back (phi);
 
   if (_extra_features) {
@@ -781,14 +781,14 @@ void TTree_hits<T>::push_back (hit<T>& ht)
     (*_cluster2_z).push_back (ht.cluster2_z());
     T r_cluster1 = std::sqrt (ht.cluster1_x() * ht.cluster1_x() + ht.cluster1_y() * ht.cluster1_y());
     (*_R_cluster1).push_back (r_cluster1);
-    T r3_cluster1 = std::sqrt (r_cluster1 * r_cluster1 + ht.cluster1_z() * ht.cluster1_z()); // use U for template
+    T r3_cluster1 = std::sqrt (r_cluster1 * r_cluster1 + ht.cluster1_z() * ht.cluster1_z()); // use DT for template
     T theta_cluster1 = acos (ht.cluster1_z() / r3_cluster1);
     T eta_cluster1 = -log (tan (theta_cluster1 * 0.5));
     (*_eta_cluster1).push_back (eta_cluster1);
     (*_phi_cluster1).push_back (atan2 (ht.cluster1_y(), ht.cluster1_x()));
     T r_cluster2 = std::sqrt (ht.cluster2_x() * ht.cluster2_x() + ht.cluster2_y() * ht.cluster2_y());
     (*_R_cluster2).push_back (r_cluster2);
-    T r3_cluster2 = std::sqrt (r_cluster2 * r_cluster2 + ht.cluster2_z() * ht.cluster2_z()); // use U for template
+    T r3_cluster2 = std::sqrt (r_cluster2 * r_cluster2 + ht.cluster2_z() * ht.cluster2_z()); // use DT for template
     T theta_cluster2 = acos (ht.cluster2_z() / r3_cluster2);
     T eta_cluster2 = -log (tan (theta_cluster2 * 0.5));
     (*_eta_cluster2).push_back (eta_cluster2);
@@ -801,10 +801,10 @@ void TTree_hits<T>::push_back (hit<T>& ht)
 }
 
 
-//----------------------------------------------------
-template <class T>
-void TTree_hits<T>::save (const std::string& filename)
-//----------------------------------------------------
+//-------------------------------------------------------
+template <class T, class DT>
+void TTree_hits<T,DT>::save (const std::string& filename)
+//-------------------------------------------------------
 {
   TFile* RootFile = TFile::Open (filename.c_str(), "RECREATE");
   TTree* treeEventHits = new TTree ("TreeEventHits", "Tree containing the hits of an event' features");
@@ -819,10 +819,10 @@ void TTree_hits<T>::save (const std::string& filename)
 }
 
 
-//----------------------------------------------------
-template <class T>
-void TTree_hits<T>::read (const std::string& filename)
-//----------------------------------------------------
+//-------------------------------------------------------
+template <class T, class DT>
+void TTree_hits<T,DT>::read (const std::string& filename)
+//-------------------------------------------------------
 {
   TFile* RootFile = TFile::Open (filename.c_str(), "READ");
   if (!RootFile) throw std::invalid_argument ("Cannot open file " + filename);
@@ -836,17 +836,17 @@ void TTree_hits<T>::read (const std::string& filename)
   _size = (*_hit_id).size();
 
   for (int i=0; i<_size; i++) {
-    data_type2 xi = (*_x)[i];
-    data_type2 yi = (*_y)[i];
-    data_type2 r = sqrt (xi * xi + yi * yi);
+    DT xi = (*_x)[i];
+    DT yi = (*_y)[i];
+    DT r = sqrt (xi * xi + yi * yi);
     (*_R).push_back (r);
 
-    data_type2 zi = (*_z)[i];
-    data_type2 r3 = std::sqrt (r * r + zi * zi);
-    data_type2 theta = 0.5 * acos (zi / r3);
-    data_type2 eta = -log (tan (theta));
+    DT zi = (*_z)[i];
+    DT r3 = std::sqrt (r * r + zi * zi);
+    DT theta = 0.5 * acos (zi / r3);
+    DT eta = -log (tan (theta));
     (*_eta).push_back (eta);
-    data_type2 phi = atan2 (yi, xi);
+    DT phi = atan2 (yi, xi);
     (*_phi).push_back (phi);
 
     if (_extra_features) {
@@ -856,7 +856,7 @@ void TTree_hits<T>::read (const std::string& filename)
       (*_R_cluster1).push_back (r_cluster1);
 
       T zi_cluster1 = (*_cluster1_z)[i];
-      T r3_cluster1 = std::sqrt (r_cluster1 * r_cluster1 + zi_cluster1 * zi_cluster1); // use U for template
+      T r3_cluster1 = std::sqrt (r_cluster1 * r_cluster1 + zi_cluster1 * zi_cluster1); // use DT for template
       T theta_cluster1 = acos (zi_cluster1 / r3_cluster1);
       T eta_cluster1 = -log (tan (theta_cluster1 * 0.5));
       (*_eta_cluster1).push_back (eta_cluster1);
@@ -868,7 +868,7 @@ void TTree_hits<T>::read (const std::string& filename)
       (*_R_cluster2).push_back (r_cluster2);
 
       T zi_cluster2 = (*_cluster2_z)[i];
-      T r3_cluster2 = std::sqrt (r_cluster2 * r_cluster2 + zi_cluster2 * zi_cluster2); // use U for template
+      T r3_cluster2 = std::sqrt (r_cluster2 * r_cluster2 + zi_cluster2 * zi_cluster2); // use DT for template
       T theta_cluster2 = acos (zi_cluster2 / r3_cluster2);
       T eta_cluster2 = -log (tan (theta_cluster2 * 0.5));
       (*_eta_cluster2).push_back (eta_cluster2);

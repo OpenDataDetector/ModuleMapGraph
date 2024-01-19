@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
@@ -46,7 +46,7 @@ template <class T> class edge
     ~edge () {}
 
     edge<T>& operator = (const edge<T>&);
-    void barrel_strip_hit (const TTree_hits<T>&, const int&, const int&, strip_module_DB<data_type2>&);
+    template <class R> void barrel_strip_hit (const TTree_hits<R,T>&, const int&, const int&, strip_module_DB<T>&);
 
     T& dEta () {return _dEta;}
     T& dPhi () {return _dPhi;}

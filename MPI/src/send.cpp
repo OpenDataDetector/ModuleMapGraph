@@ -16,9 +16,9 @@
 
 
 //------------------------------------------------------------------------------------------------------
-template <class T>
-void send (const module_doublet<T>& ModuleDoublet, int to_thread, int tag, MPI::Datatype& MPI_data_type)
-//------------------------------------------------------------------------------------------------------
+template <class DT>
+void send (const module_doublet<DT>& ModuleDoublet, int to_thread, int tag, MPI::Datatype& MPI_data_type)
+//-------------------------------------------------------------------------------------------------------
 {
   MPI::COMM_WORLD.Send (&ModuleDoublet.z0_min(), 1, MPI_data_type, to_thread, tag);
   MPI::COMM_WORLD.Send (&ModuleDoublet.z0_max(), 1, MPI_data_type, to_thread, tag);
@@ -30,14 +30,14 @@ void send (const module_doublet<T>& ModuleDoublet, int to_thread, int tag, MPI::
   MPI::COMM_WORLD.Send (&ModuleDoublet.deta_max(), 1, MPI_data_type, to_thread, tag);
 }
 
-//------------------------------------------------------------------------
-template <class T>
-void send (const module_triplet<T>& ModuleTriplet, int to_thread, int tag)
-//------------------------------------------------------------------------
+//-------------------------------------------------------------------------
+template <class DT>
+void send (const module_triplet<DT>& ModuleTriplet, int to_thread, int tag)
+//-------------------------------------------------------------------------
 {
   MPI::COMM_WORLD.Send (&ModuleTriplet.occurence(), 1, MPI::UNSIGNED, to_thread, tag);
 
-  MPI::Datatype cut_type = MPI::BYTE.Create_hvector (1, sizeof(T), 1);
+  MPI::Datatype cut_type = MPI::BYTE.Create_hvector (1, sizeof(DT), 1);
   cut_type.Commit();
   MPI::COMM_WORLD.Send (&ModuleTriplet.diff_dydx_min(), 1, cut_type, to_thread, tag);
   MPI::COMM_WORLD.Send (&ModuleTriplet.diff_dydx_max(), 1, cut_type, to_thread, tag);
@@ -49,10 +49,10 @@ void send (const module_triplet<T>& ModuleTriplet, int to_thread, int tag)
   send (ModuleTriplet.modules23(), to_thread, tag);
 }
 
-//------------------------------------------------------------------------------------------------------
-template <class T>
-void send (const module_triplet<T>& ModuleTriplet, int to_thread, int tag, MPI::Datatype& MPI_data_type)
-//------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
+template <class DT>
+void send (const module_triplet<DT>& ModuleTriplet, int to_thread, int tag, MPI::Datatype& MPI_data_type)
+//-------------------------------------------------------------------------------------------------------
 {
   MPI::COMM_WORLD.Send (&ModuleTriplet.occurence(), 1, MPI::UNSIGNED, to_thread, tag);
   MPI::COMM_WORLD.Send (&ModuleTriplet.diff_dydx_min(), 1, MPI_data_type, to_thread, tag);
@@ -64,10 +64,10 @@ void send (const module_triplet<T>& ModuleTriplet, int to_thread, int tag, MPI::
   send (ModuleTriplet.modules23(), to_thread, tag, MPI_data_type);
 }
 
-//-------------------------------------------------------------------------------
-template <class T>
-void send (const module_map_triplet<T>& ModuleMapTriplet, int to_thread, int tag)
-//-------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------
+template <class T, class DT>
+void send (const module_map_triplet<T,DT>& ModuleMapTriplet, int to_thread, int tag)
+//----------------------------------------------------------------------------------
 {
   int nb_threads = MPI::COMM_WORLD.Get_size();
   int my_rank = MPI::COMM_WORLD.Get_rank();
@@ -77,10 +77,10 @@ void send (const module_map_triplet<T>& ModuleMapTriplet, int to_thread, int tag
   int size = ModuleMapTriplet.size();
   MPI::COMM_WORLD.Send (&size, 1, MPI::INT, to_thread, tag);
 
-  MPI::Datatype MPI_data_type = MPI::BYTE.Create_hvector (1, sizeof(T), 1);
+  MPI::Datatype MPI_data_type = MPI::BYTE.Create_hvector (1, sizeof(DT), 1);
   MPI_data_type.Commit();
 
-  for (const std::pair <const std::vector<uint64_t>, module_triplet<T> > MMentry : ModuleMapTriplet.map_triplet()) {
+  for (const std::pair <const std::vector<uint64_t>, module_triplet<DT> > MMentry : ModuleMapTriplet.map_triplet()) {
     MPI::COMM_WORLD.Send (&MMentry.first[0], 3, MPI::UNSIGNED_LONG, to_thread, tag);
     send (MMentry.second, to_thread, tag, MPI_data_type);
   }
@@ -94,7 +94,7 @@ void send (const module_map_triplet<T>& ModuleMapTriplet, int to_thread, int tag
   MPI_data_type = MPI::BYTE.Create_hvector (1, sizeof(T), 1);
   MPI_data_type.Commit();
 
-  for (const std::pair <const std::vector<uint64_t>, module_doublet<T>> MMentry : ModuleMapTriplet.map_doublet()) {
+  for (const std::pair <const std::vector<uint64_t>, module_doublet<DT>> MMentry : ModuleMapTriplet.map_doublet()) {
     MPI::COMM_WORLD.Send (&MMentry.first[0], 2, MPI::UNSIGNED_LONG, to_thread, tag);
     send (MMentry.second, to_thread, tag, MPI_data_type);
   }

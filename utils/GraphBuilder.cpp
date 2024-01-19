@@ -47,7 +47,7 @@ int main (int argc, char* argv[])
   std::cout << red << "Build Graphs" << reset;
   std::cout << red << "------------" << reset;
 
-  graph_creator<data_type1> my_graph (vm);
+  graph_creator <data_type1, data_type2> my_graph (vm);
   
   end = clock();
   std::cout << "graph build cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;

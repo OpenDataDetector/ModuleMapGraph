@@ -63,10 +63,10 @@ int master_jobs_distribution (const boost::program_options::variables_map& vm, c
 void master_module_map_reconstruction (const boost::program_options::variables_map& vm, const int& nb_threads)
 //------------------------------------------------------------------------------------------------------------
 {
-  module_map_triplet<data_type1> FullModuleMap;
+  module_map_triplet<data_type1, data_type2> FullModuleMap;
 
   for (int thread=1; thread<nb_threads; thread++) {
-    module_map_triplet<data_type1> PartialModuleMap;
+    module_map_triplet<data_type1, data_type2> PartialModuleMap;
     receive (PartialModuleMap, thread, thread);
     FullModuleMap.merge (PartialModuleMap);
   }
@@ -87,7 +87,7 @@ void slaves_compute_partial_module_map (boost::program_options::variables_map& v
     cmd_parse_files = "sed -n '" + std::to_string ((my_rank-1) * nb_events + 1) + "," + std::to_string (my_rank * nb_events) + "p' ";
   system ((cmd_parse_files + hits_filenames + " > " + hits_filenames + "." + std::to_string (my_rank)).c_str());
   system ((cmd_parse_files + particles_filenames + " > " + particles_filenames + "." + std::to_string (my_rank)).c_str());
-  module_map_triplet<data_type1> my_module_map (vm, hits_filenames + "." + std::to_string (my_rank), particles_filenames + "." + std::to_string (my_rank));
+  module_map_triplet<data_type1, data_type2> my_module_map (vm, hits_filenames + "." + std::to_string (my_rank), particles_filenames + "." + std::to_string (my_rank));
   // temporary save partial Module Map
   send (my_module_map, 0, my_rank);
   if (vm["save-partial-module-maps-on-disk"].as<bool>()) {

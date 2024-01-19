@@ -2,6 +2,7 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
+ * copyright © 2022,2023 RODTGIER Charline
  * copyright © 2022,2023,2024 COLLARD Christophe
  * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
  * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
@@ -9,10 +10,10 @@
 
 #include "module_triplet.hpp"
 
-//----------------------------------
-template <class T>
-module_triplet<T>::module_triplet ()
-//----------------------------------
+//-----------------------------------
+template <class DT>
+module_triplet<DT>::module_triplet ()
+//-----------------------------------
 {
   _occurence = 0;
   _diff_dzdr_min = 999;
@@ -22,28 +23,28 @@ module_triplet<T>::module_triplet ()
 }
 
 
-//------------------------------------------------------------------------------------------------------------------------------------------
-template <class T>
-module_triplet<T>::module_triplet (const geometric_cuts<T>& cuts12, const geometric_cuts<T>& cuts23, const T& diff_dzdr, const T& diff_dydx)
-//------------------------------------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------------------------------------
+template <class DT>
+module_triplet<DT>::module_triplet (const geometric_cuts<DT>& cuts12, const geometric_cuts<DT>& cuts23, const DT& diff_dzdr, const DT& diff_dydx)
+//-----------------------------------------------------------------------------------------------------------------------------------------------
 {
-  geometric_cuts<T> cuts12d (cuts12.z0(), cuts12.d_phi(), cuts12.phi_slope(), cuts12.d_eta());
-  geometric_cuts<T> cuts23d (cuts23.z0(), cuts23.d_phi(), cuts23.phi_slope(), cuts23.d_eta());
-  _MD12 = module_doublet<T> (cuts12d);
-  _MD23 = module_doublet<T> (cuts23d);
+  geometric_cuts<DT> cuts12d (cuts12.z0(), cuts12.d_phi(), cuts12.phi_slope(), cuts12.d_eta());
+  geometric_cuts<DT> cuts23d (cuts23.z0(), cuts23.d_phi(), cuts23.phi_slope(), cuts23.d_eta());
+  _MD12 = module_doublet<DT> (cuts12d);
+  _MD23 = module_doublet<DT> (cuts23d);
 //  _MD12 = module_doublet<double> (cuts12);
-
 //  _MD23 = module_doublet<double> (cuts23);
+
   _diff_dzdr_min = _diff_dzdr_max = diff_dzdr;
   _diff_dydx_min = _diff_dydx_max = diff_dydx;
   _occurence = 1;
 }
 
 
-//-----------------------------------------------------------------------------
-template <class Tf>
-bool operator == (const module_triplet<Tf>& mt1, const module_triplet<Tf>& mt2)
-//-----------------------------------------------------------------------------
+//-------------------------------------------------------------------------------
+template <class DTf>
+bool operator == (const module_triplet<DTf>& mt1, const module_triplet<DTf>& mt2)
+//-------------------------------------------------------------------------------
 {
   bool test = (mt1._occurence == mt2._occurence);
   test *= (mt1._MD12 == mt2._MD12);
@@ -54,19 +55,19 @@ bool operator == (const module_triplet<Tf>& mt1, const module_triplet<Tf>& mt2)
 }
 
 
-//-----------------------------------------------------------------------------
-template <class Tf>
-bool operator != (const module_triplet<Tf>& mt1, const module_triplet<Tf>& mt2)
-//-----------------------------------------------------------------------------
+//-------------------------------------------------------------------------------
+template <class DTf>
+bool operator != (const module_triplet<DTf>& mt1, const module_triplet<DTf>& mt2)
+//-------------------------------------------------------------------------------
 {
   return !(mt1 == mt2);
 }
 
 
-//-----------------------------------------------------------------------
-template <class Tf>
-std::ostream& operator << (std::ostream& s, const module_triplet<Tf>& mt)
-//-----------------------------------------------------------------------
+//------------------------------------------------------------------------
+template <class DTf>
+std::ostream& operator << (std::ostream& s, const module_triplet<DTf>& mt)
+//------------------------------------------------------------------------
 {
   s << "occurence # " << mt._occurence << std::endl;
   s << mt._MD12;
@@ -80,10 +81,10 @@ std::ostream& operator << (std::ostream& s, const module_triplet<Tf>& mt)
 }
 
 
-//--------------------------------------------------------
-template <class T>
-void module_triplet<T>::branch (TTree* treeModuleTriplets)
-//--------------------------------------------------------
+//---------------------------------------------------------
+template <class DT>
+void module_triplet<DT>::branch (TTree* treeModuleTriplets)
+//---------------------------------------------------------
 {
   treeModuleTriplets -> Branch ("Occurence", &_occurence, "Occurence/i");
   _MD12.branch (treeModuleTriplets, "12");
@@ -95,10 +96,10 @@ void module_triplet<T>::branch (TTree* treeModuleTriplets)
 }
 
 
-//--------------------------------------------------------------------
-template <class T>
-void module_triplet<T>::set_branch_address (TTree* treeModuleTriplets)
-//--------------------------------------------------------------------
+//---------------------------------------------------------------------
+template <class DT>
+void module_triplet<DT>::set_branch_address (TTree* treeModuleTriplets)
+//---------------------------------------------------------------------
 {
   treeModuleTriplets -> SetBranchAddress ("Occurence", &_occurence);
   _MD12.set_branch_address (treeModuleTriplets, "12");
@@ -110,19 +111,19 @@ void module_triplet<T>::set_branch_address (TTree* treeModuleTriplets)
 }
 
 
-//--------------------------------------
-template <class T>
-bool module_triplet<T>::min_equal_max ()
-//--------------------------------------
+//---------------------------------------
+template <class DT>
+bool module_triplet<DT>::min_equal_max ()
+//---------------------------------------
 {
   return (_diff_dydx_min == _diff_dydx_max) && (_diff_dzdr_min == _diff_dzdr_max) && _MD12.min_equal_max() && _MD23.min_equal_max();
 }
 
 
-//----------------------------------------------------------------------------------------------------------------------------------------------
-template <class T>
-bool module_triplet<T>::add_occurence (const geometric_cuts<T>& cuts12, const geometric_cuts<T>& cuts23, const T& diff_dzdr, const T& diff_dydx)
-//----------------------------------------------------------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------------------------------------
+template <class DT>
+bool module_triplet<DT>::add_occurence (const geometric_cuts<DT>& cuts12, const geometric_cuts<DT>& cuts23, const DT& diff_dzdr, const DT& diff_dydx)
+//---------------------------------------------------------------------------------------------------------------------------------------------------
 {
   if (isnan (diff_dydx)) {
     std::cout << "Error : diff_dydx Not A Number , you cannot add the link to the module map." << std::endl;
@@ -159,10 +160,10 @@ bool module_triplet<T>::add_occurence (const geometric_cuts<T>& cuts12, const ge
 }
 
 
-//----------------------------------------------------------------------------
-template <class T>
-void module_triplet<T>::add_occurence (const module_triplet<T>& ModuleTriplet)
-//----------------------------------------------------------------------------
+//------------------------------------------------------------------------------
+template <class DT>
+void module_triplet<DT>::add_occurence (const module_triplet<DT>& ModuleTriplet)
+//------------------------------------------------------------------------------
 {
   if (_diff_dzdr_max < ModuleTriplet._diff_dzdr_max) _diff_dzdr_max = ModuleTriplet._diff_dzdr_max;
   if (_diff_dzdr_min > ModuleTriplet._diff_dzdr_min) _diff_dzdr_min = ModuleTriplet._diff_dzdr_min;

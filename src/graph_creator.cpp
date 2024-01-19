@@ -9,10 +9,10 @@
 
 #include "graph_creator.hpp"
 
-//----------------------------------------------------------------------------
-template <class T>
-graph_creator<T>::graph_creator (boost::program_options::variables_map& po_vm)
-//----------------------------------------------------------------------------
+//-------------------------------------------------------------------------------
+template <class T, class DT>
+graph_creator<T,DT>::graph_creator (boost::program_options::variables_map& po_vm)
+//-------------------------------------------------------------------------------
 {
   _events_dir = po_vm["input-dir"].as<std::string> () + "/";
   _output_dir = po_vm["output-dir"].as<std::string> ();
@@ -86,10 +86,10 @@ graph_creator<T>::graph_creator (boost::program_options::variables_map& po_vm)
 }
 
 
-//--------------------------------------------------------------------------------------
-template <class T>
-void graph_creator<T>::build (std::string hits_filename, std::string particles_filename)
-//--------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------
+template <class T, class DT>
+void graph_creator<T,DT>::build (std::string hits_filename, std::string particles_filename)
+//-----------------------------------------------------------------------------------------
 {
   clock_t start, end;
   clock_t start_main, end_main;
@@ -108,7 +108,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
   // load event hits
   hits<T> hit_pts (_extra_features);  // define in class data ?
-  TTree_hits<T> TThits (_extra_features);
+  TTree_hits<T,DT> TThits (_extra_features);
   std::filesystem::path hits_path = hits_filename;
   if (hits_path.extension () == ".csv")
     { hit_pts.read_csv (_events_dir, hits_filename);
@@ -133,10 +133,10 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 //  using HitGraphContainer = boost::unordered::iterator_detail::iterator<boost::unordered::detail::ptr_node <std::pair<const uint64_t, int> > >;
   using HitGraphContainer = boost::unordered::unordered_map<long unsigned int, int>::iterator;
 
-  hits_infos<T> HitsInfos (TThits, TTp);
+  hits_infos<T,DT> HitsInfos (TThits, TTp);
 
-  graph<T> G;
-  graph_true<T> G_true;
+  graph<DT> G;
+  graph_true<DT> G_true;
 
  //check purpose
   int true_edges_number = 0;
@@ -154,7 +154,7 @@ int nb_pass = 0;
 // include in module_map_triplet class constructor
   int loop = 0;
   std::multimap <std::vector<uint64_t>, int> MMD;
-  for (std::pair<std::vector<uint64_t>, module_doublet<T>> ModuleDoublet : _module_map_triplet.map_doublet()) {
+  for (std::pair<std::vector<uint64_t>, module_doublet<DT>> ModuleDoublet : _module_map_triplet.map_doublet()) {
     MMD.insert (std::pair<std::vector<uint64_t>, int> (ModuleDoublet.first, loop));
     loop++;
   }
@@ -168,7 +168,7 @@ int nb_pass = 0;
   int nb_elements = 0;
 
   start_doublets = clock();
-  for (std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, module_doublet<T>>> it2 = _module_map_triplet.map_doublet().begin(); it2 != _module_map_triplet.map_doublet().end(); it2++) {
+  for (std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, module_doublet<DT>>> it2 = _module_map_triplet.map_doublet().begin(); it2 != _module_map_triplet.map_doublet().end(); it2++) {
 
     uint64_t module1 = it2->first[0];
     uint64_t module2 = it2->first[1];
@@ -199,7 +199,7 @@ int nb_pass = 0;
         if (_eta_region && (eta_SP2 > _eta_cut2 || eta_SP2 < _eta_cut1)) continue;
 
         //applied cuts
-        geometric_cuts<T> cuts_bc (TThits, SP1, SP2);
+        geometric_cuts<DT> cuts_bc (TThits, SP1, SP2);
         if (it2->second.cuts(cuts_bc)) continue;
         nb_pass++;
 
@@ -227,7 +227,7 @@ int nb_pass = 0;
   // -------------------------
 
   start_triplets = clock();
-  for (std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, module_triplet<T>>> it3 = _module_map_triplet.map_triplet().begin(); it3 != _module_map_triplet.map_triplet().end(); it3++) {
+  for (std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, module_triplet<DT>>> it3 = _module_map_triplet.map_triplet().begin(); it3 != _module_map_triplet.map_triplet().end(); it3++) {
 //  for (std::pair<std::vector<uint64_t>, module_triplet<T,U>> ModuleTriplet : _module_map_triplet.map_triplet()) {
 
     std::vector<uint64_t> modules12 = {it3->first[0], it3->first[1]};
@@ -256,7 +256,7 @@ int nb_pass = 0;
         if (it == hitsM2_M2_M3.end()) continue;
         int SP1 = hits_M1[i];
         int SP2 = hitsM2_M1_M2[i];
-        geometric_cuts<T> cuts_bc (TThits, SP1, SP2);
+        geometric_cuts<DT> cuts_bc (TThits, SP1, SP2);
         if (it3->second.modules12().cuts(cuts_bc)) continue;
 //        if (cuts_bc.d_phi() < ModuleTriplet.second.modules12().dphi_min() || cuts_bc.d_phi() > ModuleTriplet.second.modules12().dphi_max() ||
 //            cuts_bc.z0() < ModuleTriplet.second.modules12().z0_min() || cuts_bc.z0() > ModuleTriplet.second.modules12().z0_max() ||
@@ -273,7 +273,7 @@ int nb_pass = 0;
             int SP3 = hits_M3[j];
             nb_connexions++;
 
-            geometric_cuts<T> cuts_ct (TThits, SP2, SP3);
+            geometric_cuts<DT> cuts_ct (TThits, SP2, SP3);
 //            if (it3->second.modules23().cuts(cuts_ct)) continue;
 //     	  	  if (cuts_ct.d_phi() < ModuleTriplet.second.modules23().dphi_min() || cuts_ct.d_phi() > ModuleTriplet.second.modules23().dphi_max()) continue;
 //            if (cuts_ct.z0() < ModuleTriplet.second.modules23().z0_min() || cuts_ct.z0() > ModuleTriplet.second.modules23().z0_max()) continue;
@@ -285,10 +285,10 @@ int nb_pass = 0;
      		    if (cuts_ct.phi_slope() < it3->second.modules23().phi_slope_min() || cuts_ct.phi_slope() > it3->second.modules23().phi_slope_max()) continue;
 
             // cuts on dy_dx and dy_dz
-		        T diff_dydx = Diff_dydx (TThits, SP1, SP2, SP3);
+		        DT diff_dydx = Diff_dydx (TThits, SP1, SP2, SP3);
 //            if (diff_dydx < ModuleTriplet.second.diff_dydx_min()  ||  diff_dydx > ModuleTriplet.second.diff_dydx_max()) continue;
             if (diff_dydx < it3->second.diff_dydx_min()  ||  diff_dydx > it3->second.diff_dydx_max()) continue;
-            T diff_dzdr = Diff_dzdr (TThits, SP1, SP2, SP3);
+            DT diff_dzdr = Diff_dzdr (TThits, SP1, SP2, SP3);
 //  		      if ((diff_dzdr < ModuleTriplet.second.diff_dzdr_min()) || (diff_dzdr > ModuleTriplet.second.diff_dzdr_max())) continue;
   		      if ((diff_dzdr < it3->second.diff_dzdr_min()) || (diff_dzdr > it3->second.diff_dzdr_max())) continue;
 
@@ -306,24 +306,24 @@ int nb_pass = 0;
    		      // So I had to map the node vertex id to the hit id
 
             TThits.get (SP2);
-   		      vertex_type<T> v2;
+   		      vertex_type<DT> v2;
             HitGraphContainer hit2_in_graph = hit_to_node.find (TThits.hit_id());
 
             if (hit2_in_graph == hit_to_node.end()) {
             	v2 = G.add_node (TThits);
 			        G_true.add_node (TThits);
-              hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (TThits.hit_id(), v2));
+              hit_to_node.insert (std::pair<uint64_t,vertex_type<DT>> (TThits.hit_id(), v2));
             }
    		      else
               v2 = hit2_in_graph->second;
 
             TThits.get (SP3);
-            vertex_type<T> v3;
+            vertex_type<DT> v3;
             HitGraphContainer hit3_in_graph = hit_to_node.find (TThits.hit_id());
             if (hit3_in_graph == hit_to_node.end()) {
               v3 = G.add_node (TThits);
               G_true.add_node (TThits);
-              hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (TThits.hit_id(), v3));
+              hit_to_node.insert (std::pair<uint64_t,vertex_type<DT>> (TThits.hit_id(), v3));
             }
             else
               v3 = hit3_in_graph->second;
@@ -338,7 +338,7 @@ int nb_pass = 0;
 
             //HERE MODIF
             if (!G.get_edge(v2,v3).second) {
-              edge<T> edg (cuts_ct.d_eta(), cuts_ct.d_phi(), dr_ct, dz_ct);
+              edge<DT> edg (cuts_ct.d_eta(), cuts_ct.d_phi(), dr_ct, dz_ct);
               if (_strip_hit_pair)
                 edg.barrel_strip_hit (TThits, SP2, SP3, _strip_module_DB);
               G.add_edge (v2, v3, edg);
@@ -362,13 +362,13 @@ int nb_pass = 0;
             // So far, I did not find a way to check if a node already exist based on the hit_id feature
             // So I had to map the node vertex id to the hit id
 
-            vertex_type<T> v1;
+            vertex_type<DT> v1;
             TThits.get (SP1);
             HitGraphContainer hit1_in_graph = hit_to_node.find (TThits.hit_id());
             if (hit1_in_graph == hit_to_node.end()) {
               v1 = G.add_node (TThits);
               G_true.add_node (TThits);
-              hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (TThits.hit_id(), v1));
+              hit_to_node.insert (std::pair<uint64_t,vertex_type<DT>> (TThits.hit_id(), v1));
             }
             else
               v1 = hit1_in_graph->second;
@@ -379,12 +379,12 @@ int nb_pass = 0;
             // Graph creation: edge
             //---------------------
             // create an edge if it does not already exist
-            T dr_bc = TThits.R(SP2) - TThits.R();
-            T dz_bc = TThits.z(SP2) - TThits.z();
+            DT dr_bc = TThits.R(SP2) - TThits.R();
+            DT dz_bc = TThits.z(SP2) - TThits.z();
 
             // HERE MODIF
             if (!G.get_edge (v1, v2).second) {
-              edge<T> edg (cuts_bc.d_eta(), cuts_bc.d_phi(), dr_bc, dz_bc);
+              edge<DT> edg (cuts_bc.d_eta(), cuts_bc.d_phi(), dr_bc, dz_bc);
               if (_strip_hit_pair)
                 edg.barrel_strip_hit (TThits, SP2, SP1, _strip_module_DB);
               G.add_edge (v1, v2, edg);

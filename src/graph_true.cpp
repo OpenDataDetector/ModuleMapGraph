@@ -9,12 +9,13 @@
 
 #include "graph_true.hpp"
 
-//----------------------------------------------------
+//--------------------------------------------------------
+template <class DT>
 template <class T>
-void graph_true<T>::add_node (const TTree_hits<T>& ht)
-//----------------------------------------------------
+void graph_true<DT>::add_node (const TTree_hits<T,DT>& ht)
+//--------------------------------------------------------
 {
-  vertex_type<T> v = boost::add_vertex (G);
+  vertex_type<DT> v = boost::add_vertex (G);
   G[v].r() = ht.R();
   G[v].z() = ht.z();
 //  G[v].eta() = Eta (ht);
@@ -25,9 +26,10 @@ void graph_true<T>::add_node (const TTree_hits<T>& ht)
 
 
 //---------------------------------------------------------------------------------------------------------------------------------------
+template <class DT>
 template <class T>
-void graph_true<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2, int& n_edges, const T& minPt, const uint64_t& minNHits, const int& hit1, const int& hit2, 
-  const std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>>&  v_hits, TTree_hits<T>& TThits, TTree_particles<T>& TTp)
+void graph_true<DT>::add_edge (const vertex_type<DT>& v1, const vertex_type<DT>& v2, int& n_edges, const T& minPt, const uint64_t& minNHits, const int& hit1, const int& hit2, 
+  const std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>>&  v_hits, TTree_hits<T,DT>& TThits, TTree_particles<T>& TTp)
 //---------------------------------------------------------------------------------------------------------------------------------------
 //  inline int long ActsExamples::add_TrueEdge(vertex& v1, vertex& v2, int long n_true_edges, graph_true& G, float minPt, int minNHits, 
 //                                    ActsExamples::CsvHitReader_athenaDataCsv_graphCreation::Hitinformation h1,
@@ -38,7 +40,7 @@ void graph_true<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2
     Add a true edge and its features (true boolean flag, pt, mask)
   */
 
-  edge_true_type<T> e;
+  edge_true_type<DT> e;
   bool b;
   boost::tie(e, b) = boost::add_edge (v1, v2, G);
   G[e].mask_edge() = 1;
@@ -100,11 +102,12 @@ void graph_true<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2
 }
 
 
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+template <class DT>
 template <class T>
-void graph_true<T>::modify_flag (vertex_type<T>& v1, vertex_type<T>& v2, int& n_true_edges, const T& minPt, const uint64_t& minNHits, const int& hit1,  const int& hit2,
-  const std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>>&  v_hits, TTree_hits<T>& TThits, TTree_particles<T>& TTp)
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+void graph_true<DT>::modify_flag (vertex_type<DT>& v1, vertex_type<DT>& v2, int& n_true_edges, const T& minPt, const uint64_t& minNHits, const int& hit1,  const int& hit2,
+  const std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>>&  v_hits, TTree_hits<T,DT>& TThits, TTree_particles<T>& TTp)
+//--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   /*
   Check if an existing edge is a true one
@@ -160,26 +163,26 @@ void graph_true<T>::modify_flag (vertex_type<T>& v1, vertex_type<T>& v2, int& n_
 }
 
 
-//-----------------------------------------------------------------------------------
-template <class T>
-void graph_true<T>::save (const std::string& event_id, const std::string& output_dir)
-//-----------------------------------------------------------------------------------
+//------------------------------------------------------------------------------------
+template <class DT>
+void graph_true<DT>::save (const std::string& event_id, const std::string& output_dir)
+//------------------------------------------------------------------------------------
 {
   boost::dynamic_properties dp (boost::ignore_other_properties);
   //edge
-  dp.property ("is_segment_true", boost::get (&edge_true<T>::_is_segment_true, G));
-  dp.property ("pt_particle", boost::get (&edge_true<T>::_pt_particle, G));
-  dp.property ("mask_edge", boost::get (&edge_true<T>::_mask_edge, G));
-  dp.property ("region", boost::get (&edge_true<T>::_region, G));
+  dp.property ("is_segment_true", boost::get (&edge_true<DT>::_is_segment_true, G));
+  dp.property ("pt_particle", boost::get (&edge_true<DT>::_pt_particle, G));
+  dp.property ("mask_edge", boost::get (&edge_true<DT>::_mask_edge, G));
+  dp.property ("region", boost::get (&edge_true<DT>::_region, G));
 
     //node
-  dp.property ("r", boost::get (&vertex_true<T>::_r, G));
-  dp.property ("phi", boost::get (&vertex_true<T>::_phi, G));
-  dp.property ("z", boost::get (&vertex_true<T>::_z, G));
-  dp.property ("hit_id", boost::get (&vertex_true<T>::_hit_id, G));
-  dp.property ("pt_particle", boost::get (&vertex_true<T>::_pt_particle, G));
-  dp.property ("eta", boost::get (&vertex_true<T>::_eta, G));
-//  dp.property ("index", boost::get (&vertex_true<T>::index, G)); //not set yet
+  dp.property ("r", boost::get (&vertex_true<DT>::_r, G));
+  dp.property ("phi", boost::get (&vertex_true<DT>::_phi, G));
+  dp.property ("z", boost::get (&vertex_true<DT>::_z, G));
+  dp.property ("hit_id", boost::get (&vertex_true<DT>::_hit_id, G));
+  dp.property ("pt_particle", boost::get (&vertex_true<DT>::_pt_particle, G));
+  dp.property ("eta", boost::get (&vertex_true<DT>::_eta, G));
+//  dp.property ("index", boost::get (&vertex_true<DT>::index, G)); //not set yet
 
     std::string filename = "/event" + event_id + "_TARGET.txt";
     std::string path_SaveGraphs = output_dir + filename;
@@ -189,10 +192,10 @@ void graph_true<T>::save (const std::string& event_id, const std::string& output
 }
 
 
-//---------------------------------------------------------------------------------------
-template <class T>
-void graph_true<T>::save_npz (const std::string& event_id, const std::string& output_dir)
-//---------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------
+template <class DT>
+void graph_true<DT>::save_npz (const std::string& event_id, const std::string& output_dir)
+//----------------------------------------------------------------------------------------
 {
   Py_Initialize();
   boost::python::numpy::initialize();
@@ -201,46 +204,46 @@ void graph_true<T>::save_npz (const std::string& event_id, const std::string& ou
   // node features
   //--------------
   int nb_nodes = boost::num_vertices (G);
-  boost::python::numpy::dtype dtype = boost::python::numpy::dtype::get_builtin<T>();
+  boost::python::numpy::dtype dtype = boost::python::numpy::dtype::get_builtin<DT>();
 //  boost::tuple <T, T, T, T, int, T> *node_feat = new boost::tuple <T, T, T, T, int, T> [nb_nodes];
-  boost::tuple <T, T, T, T, T, T> *node_feat = new boost::tuple <T, T, T, T, T, T> [nb_nodes];
+  boost::tuple <DT, DT, DT, DT, DT, DT> *node_feat = new boost::tuple <DT, DT, DT, DT, DT, DT> [nb_nodes];
   int ind = 0;
-  vertex_iterator<T> vi, vi_end;
+  vertex_iterator<DT> vi, vi_end;
 
   for (boost::tie (vi, vi_end) = boost::vertices(G); vi != vi_end; ++vi, ind++)
-    node_feat[ind] = boost::tuple <T, T, T, T, T, T> (G[*vi].pT(), G[*vi].r(), G[*vi].phi(), G[*vi].z(), G[*vi].hit_id(), G[*vi].eta());
+    node_feat[ind] = boost::tuple <DT, DT, DT, DT, DT, DT> (G[*vi].pT(), G[*vi].r(), G[*vi].phi(), G[*vi].z(), G[*vi].hit_id(), G[*vi].eta());
 //    node_feat[ind] = boost::tuple <T, T, T, T, int, T> (G[*vi].pT(), G[*vi].r(), G[*vi].phi(), G[*vi].z(), G[*vi].hit_id(), G[*vi].eta());
 
 //  boost::python::numpy::ndarray nd_nodes = boost::python::numpy::from_data (node_feat, dtype, boost::python::make_tuple (nb_nodes, 3), boost::python::make_tuple (sizeof(T) + sizeof(T) + sizeof(T) + sizeof(T) + sizeof(int) + sizeof(T), sizeof(T)), boost::python::object());
-  boost::python::numpy::ndarray nd_nodes = boost::python::numpy::from_data (node_feat, dtype, boost::python::make_tuple (nb_nodes, 6), boost::python::make_tuple (sizeof(T) + sizeof(T) + sizeof(T) + sizeof(T) + sizeof(T) + sizeof(T), sizeof(T)), boost::python::object());
+  boost::python::numpy::ndarray nd_nodes = boost::python::numpy::from_data (node_feat, dtype, boost::python::make_tuple (nb_nodes, 6), boost::python::make_tuple (sizeof(DT) + sizeof(DT) + sizeof(DT) + sizeof(DT) + sizeof(DT) + sizeof(DT), sizeof(DT)), boost::python::object());
 
   // -------------------------------------
   // edge features / senders and receivers
   //--------------------------------------
   int nb_edges = boost::num_edges (G);
 //  boost::tuple <int, T, int, int> *edge_feat = new boost::tuple <int, T, int, int> [nb_edges];
-  boost::tuple <T, T, T, T> *edge_feat = new boost::tuple <T, T, T, T> [nb_edges];
+  boost::tuple <DT, DT, DT, DT> *edge_feat = new boost::tuple <DT, DT, DT, DT> [nb_edges];
   int* senders = new int [nb_edges];
   int* receivers = new int [nb_edges];
   ind = 0;
-  edge_true_iterator<T> ei, ei_end;
+  edge_true_iterator<DT> ei, ei_end;
 
   for (boost::tie(ei, ei_end) = boost::edges(G); ei != ei_end; ++ei, ind++) {
-    edge_feat[ind] = boost::tuple <T, T, T, T> (G[*ei].is_segment_true (), G[*ei].pT(), G[*ei].mask_edge(), G[*ei].region());
+    edge_feat[ind] = boost::tuple <DT, DT, DT, DT> (G[*ei].is_segment_true (), G[*ei].pT(), G[*ei].mask_edge(), G[*ei].region());
 //    edge_feat[ind] = boost::tuple <int, T, int, int> (G[*ei].is_segment_true (), G[*ei].pT(), G[*ei].mask_edge(), G[*ei].region());
     receivers[ind] = boost::target (*ei, G);
     senders[ind] = boost::source (*ei, G);
   }
 
 //  boost::python::numpy::ndarray nd_edges = boost::python::numpy::from_data (edge_feat, dtype, boost::python::make_tuple (nb_edges, 4), boost::python::make_tuple (sizeof(int) + sizeof(T) + sizeof(int) + sizeof(int), sizeof(T)), boost::python::object());
-  boost::python::numpy::ndarray nd_edges = boost::python::numpy::from_data (edge_feat, dtype, boost::python::make_tuple (nb_edges, 4), boost::python::make_tuple (sizeof(T) + sizeof(T) + sizeof(T) + sizeof(T), sizeof(T)), boost::python::object());
+  boost::python::numpy::ndarray nd_edges = boost::python::numpy::from_data (edge_feat, dtype, boost::python::make_tuple (nb_edges, 4), boost::python::make_tuple (sizeof(DT) + sizeof(DT) + sizeof(DT) + sizeof(DT), sizeof(DT)), boost::python::object());
   boost::python::numpy::dtype dtype2 = boost::python::numpy::dtype::get_builtin<int>();
   boost::python::numpy::ndarray nd_receivers = boost::python::numpy::from_data (receivers, dtype2, boost::python::make_tuple (nb_edges), boost::python::make_tuple (sizeof(int)), boost::python::object());
   boost::python::numpy::ndarray nd_senders = boost::python::numpy::from_data (senders, dtype2, boost::python::make_tuple (nb_edges), boost::python::make_tuple (sizeof(int)), boost::python::object());
 
   // globals
   float glob=0;
-  boost::python::numpy::ndarray ndT = boost::python::numpy::from_data (&glob, dtype, boost::python::make_tuple (1), boost::python::make_tuple (sizeof(T)), boost::python::object());
+  boost::python::numpy::ndarray ndT = boost::python::numpy::from_data (&glob, dtype, boost::python::make_tuple (1), boost::python::make_tuple (sizeof(DT)), boost::python::object());
 
   //----------------------------
   // Write out graph to NPZ file

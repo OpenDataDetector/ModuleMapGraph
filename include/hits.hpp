@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 /*! \class hits
@@ -62,10 +62,10 @@ template <class T> class hits
 
   public:
     hits (bool=true);
-    hits (TTree_hits<T>&);  // cast conversion TTree_hits -> hits
+    template<class R> hits (TTree_hits<T,R>&);  // cast conversion TTree_hits -> hits
     ~hits () {}
 
-    operator TTree_hits<T> (); // cast conversion hits -> TTree_hits
+    template<class R> operator TTree_hits<T,R> (); // cast conversion hits -> TTree_hits
     hits<T>& operator = (const hits<T>&);
     hits<T>& operator += (const hit<T>&);
     template <class Tf> friend bool operator == (const hits<Tf>&, const hits<Tf>&);

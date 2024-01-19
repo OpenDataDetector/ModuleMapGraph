@@ -1,3 +1,12 @@
+/***************************************************************
+ * Tracking project library - L2IT
+ * Trace reconstruction in LHC
+ * copyright © 2023,2024 TORRES Heberth
+ * copyright © 2023,2024 COLLARD Christophe
+ * copyright © 2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ ***************************************************************/
+
 #include <strip_hit_pair.hpp>
 
 
@@ -9,10 +18,10 @@ strip_hit_pair<T,DT>::strip_hit_pair ()
   _hit_in = _hit_out = 0;
 }
 
-//------------------------------------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------------------------------------
 template <class T, class DT>
-strip_hit_pair<T,DT>::strip_hit_pair (const TTree_hits<DT>& TThits, const int& ht1, const int& ht2, strip_module_DB<T>& StripModuleDB)
-//------------------------------------------------------------------------------------------------------------------------------------
+strip_hit_pair<T,DT>::strip_hit_pair (const TTree_hits<DT,T>& TThits, const int& ht1, const int& ht2, strip_module_DB<T>& StripModuleDB)
+//--------------------------------------------------------------------------------------------------------------------------------------
 {
   _TThits = &TThits;
   if (TThits.R(ht1) > TThits.R(ht2)) {

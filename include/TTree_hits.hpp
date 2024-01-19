@@ -1,10 +1,10 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023 RODTGIER Charline
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
@@ -22,32 +22,11 @@
 #include <TTree.h>
 #include <boost/type_index.hpp>
 #include <hit>
-//#include <hits>
 
-/*
-//---------------------------------------------------------------------
-template <class _A, class _B, class _Compare=std::less<_A>>
-  class sorted_multimap : public std::set <std::pair<_A, _B>, _Compare>
-//---------------------------------------------------------------------
-{
-  public :
-    sorted_multimap () : std::set<std::pair<_A, _B >, _Compare> () {};
-    ~sorted_multimap () {};
-};
 
-template <typename InPair>
-struct MMapComp{
-        bool operator() (InPair a , InPair b){
-                if( a.first == b.first ) return a.second > b.second;
-                else
-                        return a.first < b.first;
-        }
-};
-*/
-
-//=================================
-template <class T> class TTree_hits
-//=================================
+//===========================================
+template <class T, class DT> class TTree_hits
+//===========================================
 {
 //  friend hits;
   private:
@@ -72,7 +51,7 @@ template <class T> class TTree_hits
 //    vector<int long>* barcode;
 //    vector<int>* subevent;
 
-    std::vector<T> *_R, *_eta, *_phi;
+    std::vector<DT> *_R, *_eta, *_phi;
     std::vector<T> *_R_cluster1, *_eta_cluster1, *_phi_cluster1;
     std::vector<T> *_R_cluster2, *_eta_cluster2, *_phi_cluster2;
 
@@ -83,14 +62,14 @@ template <class T> class TTree_hits
 
   public:
     TTree_hits (bool=true);
-    TTree_hits (const TTree_hits<T>&); // copy constructor
+    TTree_hits (const TTree_hits<T,DT>&); // copy constructor
 //    TTree_hits (hits<T>&);  // cast conversion to hits
     ~TTree_hits ();
 
 //    inline TTree_hits<T>& operator [] (const int& i) {get(i); return *this;}
-    TTree_hits<T>& operator = (const TTree_hits<T>&);
-    template <class Tf> friend bool operator == (const TTree_hits<Tf>&, const TTree_hits<Tf>&);
-    template <class Tf> friend bool operator != (const TTree_hits<Tf>&, const TTree_hits<Tf>&);
+    TTree_hits<T,DT>& operator = (const TTree_hits<T,DT>&);
+    template <class Tf, class DTf> friend bool operator == (const TTree_hits<Tf,DTf>&, const TTree_hits<Tf,DTf>&);
+    template <class Tf, class DTf> friend bool operator != (const TTree_hits<Tf,DTf>&, const TTree_hits<Tf,DTf>&);
 
     void get (int) const;
     hit<T> get_hit ();
@@ -119,9 +98,9 @@ template <class T> class TTree_hits
     inline const T& y_cluster2 () const {return (*_cluster2_y)[_position];}
     inline const T& z_cluster2 () const {return (*_cluster2_z)[_position];}
 
-    inline T R () const {return (*_R)[_position];}
-    inline T Eta () const {return (*_eta)[_position];}
-    inline T Phi () const {return (*_phi)[_position];}
+    inline DT R () const {return (*_R)[_position];}
+    inline DT Eta () const {return (*_eta)[_position];}
+    inline DT Phi () const {return (*_phi)[_position];}
 
     inline T R_cluster1 () const {return (*_R_cluster1)[_position];}
     inline T Eta_cluster1 () const {return (*_eta_cluster1)[_position];}
@@ -137,9 +116,9 @@ template <class T> class TTree_hits
     const uint64_t& particle_ID (int) const;
     const uint64_t& module_ID (int) const;
 
-    T R (int) const;
-    T Eta (int) const;
-    T Phi (int) const;
+    DT R (int) const;
+    DT Eta (int) const;
+    DT Phi (int) const;
 
     const std::string& hardware (int) const;
     const int& barrel_endcap (int) const;
@@ -163,9 +142,9 @@ template <class T> class TTree_hits
     T Phi_cluster2 (int) const;
     // end of part for Heberth's code
 
-    template <class Tf> friend Tf Diff_dydx (const TTree_hits<Tf>&, const int&, const int&, const int&);
-    template <class Tf> friend Tf Diff_dzdr (const TTree_hits<Tf>&, const int&, const int&, const int&);
-    template <class Tf> friend int define_region (const TTree_hits<Tf>&, const int&, const int&);
+    template <class Tf, class DTf> friend Tf Diff_dydx (const TTree_hits<Tf,DTf>&, const int&, const int&, const int&);
+    template <class Tf, class DTf> friend Tf Diff_dzdr (const TTree_hits<Tf,DTf>&, const int&, const int&, const int&);
+    template <class Tf, class DTf> friend int define_region (const TTree_hits<Tf,DTf>&, const int&, const int&);
 
     inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> moduleID_equal_range (const uint64_t& ID) {return _moduleID_TTreeHits_map.equal_range(ID);}
     inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> particleID_equal_range (const uint64_t& ID) {return _particleID_TTreeHits_map.equal_range(ID);}

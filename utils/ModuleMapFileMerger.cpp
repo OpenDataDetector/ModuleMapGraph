@@ -71,8 +71,8 @@ int main (int argc, char* argv[])
   FullModuleMap.save_txt (MM_input_dir + "/" + vm["output-module-map"].as<std::string>());
 
 
-  FullModuleMap.read_TTree (MM_input_dir + "/" + vm["output-module-map"].as<std::string>());
-  FullModuleMap.sort();
-  FullModuleMap.save_TTree (MM_input_dir + "/Sorted." + vm["output-module-map"].as<std::string>());
-  FullModuleMap.save_txt (MM_input_dir + "/Sorted." + vm["output-module-map"].as<std::string>());
+  // FullModuleMap.read_TTree (MM_input_dir + "/" + vm["output-module-map"].as<std::string>());
+  // FullModuleMap.sort();
+  // FullModuleMap.save_TTree (MM_input_dir + "/Sorted." + vm["output-module-map"].as<std::string>());
+  // FullModuleMap.save_txt (MM_input_dir + "/Sorted." + vm["output-module-map"].as<std::string>());
 }

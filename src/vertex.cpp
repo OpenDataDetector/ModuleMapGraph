@@ -2,17 +2,17 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "vertex.hpp"
 
-//-------------------------------------------------------------------
-template <class T>
-vertex<T>::vertex (const T& r, const T& phi, const T& z, const T& id)
-//-------------------------------------------------------------------
+//------------------------------------------------------------------------
+template <class DT>
+vertex<DT>::vertex (const DT& r, const DT& phi, const DT& z, const DT& id)
+//------------------------------------------------------------------------
 {
   _r = r;
   _phi = phi;
@@ -20,10 +20,10 @@ vertex<T>::vertex (const T& r, const T& phi, const T& z, const T& id)
   _hit_id = id;
 }
 
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-template <class T>
-vertex<T>::vertex (const T& r, const T& phi, const T& z, const T& eta, const T& r_cluster1, const T& phi_cluster1, const T& z_cluster1, const T& eta_cluster1, const T& r_cluster2, const T& phi_cluster2, const T& z_cluster2, const T& eta_cluster2, const T& id)
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+template <class DT>
+vertex<DT>::vertex (const DT& r, const DT& phi, const DT& z, const DT& eta, const DT& r_cluster1, const DT& phi_cluster1, const DT& z_cluster1, const DT& eta_cluster1, const DT& r_cluster2, const DT& phi_cluster2, const DT& z_cluster2, const DT& eta_cluster2, const DT& id)
+//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   _r = r;
   _phi = phi;

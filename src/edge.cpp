@@ -9,10 +9,10 @@
 
 #include "edge.hpp"
 
-//--------------------------------------------------------------------
-template <class T>
-edge<T>::edge (const T& deta, const T& dphi, const T& dr, const T& dz)
-//--------------------------------------------------------------------
+//-------------------------------------------------------------------------
+template <class DT>
+edge<DT>::edge (const DT& deta, const DT& dphi, const DT& dr, const DT& dz)
+//-------------------------------------------------------------------------
 {
   _extra_features = false;
   _dEta = deta;
@@ -21,10 +21,10 @@ edge<T>::edge (const T& deta, const T& dphi, const T& dr, const T& dz)
   _dz = dz;
 }
 
-//---------------------------------------------
-template <class T>
-edge<T>& edge<T>::operator = (const edge<T>& e)
-//---------------------------------------------
+//------------------------------------------------
+template <class DT>
+edge<DT>& edge<DT>::operator = (const edge<DT>& e)
+//------------------------------------------------
 {
   _dEta = e._dEta;
   _dPhi = e._dPhi;
@@ -51,11 +51,11 @@ edge<T>& edge<T>::operator = (const edge<T>& e)
   return (*this);
 }
 
-//-------------------------------------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------
+template <class DT>
 template <class T>
-template <class R>
-void edge<T>::barrel_strip_hit (const TTree_hits<R,T>& TThits, const int& it1, const int& it2, strip_module_DB<T>& StripModuleDB)
-//-------------------------------------------------------------------------------------------------------------------------------
+void edge<DT>::barrel_strip_hit (const TTree_hits<T,DT>& TThits, const int& it1, const int& it2, strip_module_DB<DT>& StripModuleDB)
+//----------------------------------------------------------------------------------------------------------------------------------
 {
   _extra_features = true;
   int in, out = in = it1;

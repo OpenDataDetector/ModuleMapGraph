@@ -19,50 +19,50 @@
 #include <strip_hit_pair>
 #include <strip_module_DB>
 
-template <class T> class graph;
+template <class DT> class graph;
 
-//===========================
-template <class T> class edge
-//===========================
+//============================
+template <class DT> class edge
+//============================
 {
-  template<class Tf> friend void graph<Tf>::save (const std::string&, const std::string&, const bool&);
+  template<class DTf> friend void graph<DTf>::save (const std::string&, const std::string&, const bool&);
 
   private:
     bool _extra_features;
-    T _dEta;
-    T _dPhi;
-    T _dr;
-    T _dz;
+    DT _dEta;
+    DT _dPhi;
+    DT _dr;
+    DT _dz;
     // do not store those data here - access via _strip_hit_pair methods ?
-    T _new_hit_in_x, _new_hit_in_y, _new_hit_in_z;
-    T _new_hit_out_x, _new_hit_out_y, _new_hit_out_z;
-    T _new_dEta, _new_dPhi, _new_dr, _new_dz, _new_PhiSlope, _new_rPhiSlope;
+    DT _new_hit_in_x, _new_hit_in_y, _new_hit_in_z;
+    DT _new_hit_out_x, _new_hit_out_y, _new_hit_out_z;
+    DT _new_dEta, _new_dPhi, _new_dr, _new_dz, _new_PhiSlope, _new_rPhiSlope;
     bool _pass_strip_range;
     strip_hit_pair<data_type2, data_type1> _strip_hit_pair;
 
   public:
     edge () {_dEta = _dPhi = _dr = _dz = 0;}
-    edge (const T&, const T&, const T&, const T&);
+    edge (const DT&, const DT&, const DT&, const DT&);
     ~edge () {}
 
-    edge<T>& operator = (const edge<T>&);
-    template <class R> void barrel_strip_hit (const TTree_hits<R,T>&, const int&, const int&, strip_module_DB<T>&);
+    edge<DT>& operator = (const edge<DT>&);
+    template <class T> void barrel_strip_hit (const TTree_hits<T,DT>&, const int&, const int&, strip_module_DB<DT>&);
 
-    T& dEta () {return _dEta;}
-    T& dPhi () {return _dPhi;}
-    T& dr () {return _dr;}
-    T& dz () {return _dz;}
-    const T& new_hit_in_x () {return _new_hit_in_x;}
-    const T& new_hit_in_y () {return _new_hit_in_y;}
-    const T& new_hit_in_z () {return _new_hit_in_z;}
-    const T& new_hit_out_x () {return _new_hit_out_x;}
-    const T& new_hit_out_y () {return _new_hit_out_y;}
-    const T& new_hit_out_z () {return _new_hit_out_z;}
+    DT& dEta () {return _dEta;}
+    DT& dPhi () {return _dPhi;}
+    DT& dr () {return _dr;}
+    DT& dz () {return _dz;}
+    const DT& new_hit_in_x () {return _new_hit_in_x;}
+    const DT& new_hit_in_y () {return _new_hit_in_y;}
+    const DT& new_hit_in_z () {return _new_hit_in_z;}
+    const DT& new_hit_out_x () {return _new_hit_out_x;}
+    const DT& new_hit_out_y () {return _new_hit_out_y;}
+    const DT& new_hit_out_z () {return _new_hit_out_z;}
     const bool& pass_strip_range () {return _pass_strip_range;}
-    const T& new_dEta () {return _new_dEta;}
-    const T& new_dPhi () {return _new_dPhi;}
-    const T& new_dr () {return _new_dr;}
-    const T& new_dz () {return _new_dz;}
-    const T& new_phi_slope () {return _new_PhiSlope;}
-    const T& new_r_phi_slope () {return _new_rPhiSlope;}
+    const DT& new_dEta () {return _new_dEta;}
+    const DT& new_dPhi () {return _new_dPhi;}
+    const DT& new_dr () {return _new_dr;}
+    const DT& new_dz () {return _new_dz;}
+    const DT& new_phi_slope () {return _new_PhiSlope;}
+    const DT& new_r_phi_slope () {return _new_rPhiSlope;}
 };

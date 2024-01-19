@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
@@ -13,45 +13,45 @@
 
 #include <string>
 
-template <class T> class graph;
+template <class DT> class graph;
 
-//=============================
-template <class T> class vertex
-//=============================
+//==============================
+template <class DT> class vertex
+//==============================
 {
-  template<class Tf> friend void graph<Tf>::save (const std::string&, const std::string&, const bool&);
+  template<class DTf> friend void graph<DTf>::save (const std::string&, const std::string&, const bool&);
 
   protected:
-    T _r;
-    T _phi;
-    T _z;
-    T _eta; 
-    T _r_cluster1;
-    T _phi_cluster1;
-    T _z_cluster1;
-    T _eta_cluster1; 
-    T _r_cluster2;
-    T _phi_cluster2;
-    T _z_cluster2;
-    T _eta_cluster2; 
+    DT _r;
+    DT _phi;
+    DT _z;
+    DT _eta; 
+    DT _r_cluster1;
+    DT _phi_cluster1;
+    DT _z_cluster1;
+    DT _eta_cluster1; 
+    DT _r_cluster2;
+    DT _phi_cluster2;
+    DT _z_cluster2;
+    DT _eta_cluster2; 
     int _hit_id;
 
   public:
     vertex () {_r = _phi = _z = _eta = _hit_id = _r_cluster1 = _phi_cluster1 = _z_cluster1 = _eta_cluster1 = _r_cluster2 = _phi_cluster2 = _z_cluster2 = _eta_cluster2 = _hit_id = 0;}
-    vertex (const T&, const T&, const T&, const T&);
-    vertex (const T&, const T&, const T&, const T&, const T&, const T&, const T&, const T&, const T&, const T&, const T&, const T&, const T&);
+    vertex (const DT&, const DT&, const DT&, const DT&);
+    vertex (const DT&, const DT&, const DT&, const DT&, const DT&, const DT&, const DT&, const DT&, const DT&, const DT&, const DT&, const DT&, const DT&);
 
-    T& r () {return _r;}
-    T& phi () {return _phi;}
-    T& z () {return _z;}
-    T& eta () {return _eta;}
-    T& r_cluster1 () {return _r_cluster1;}
-    T& phi_cluster1 () {return _phi_cluster1;}
-    T& z_cluster1 () {return _z_cluster1;}
-    T& eta_cluster1 () {return _eta_cluster1;}
-    T& r_cluster2 () {return _r_cluster2;}
-    T& phi_cluster2 () {return _phi_cluster2;}
-    T& z_cluster2 () {return _z_cluster2;}
-    T& eta_cluster2 () {return _eta_cluster2;}
+    DT& r () {return _r;}
+    DT& phi () {return _phi;}
+    DT& z () {return _z;}
+    DT& eta () {return _eta;}
+    DT& r_cluster1 () {return _r_cluster1;}
+    DT& phi_cluster1 () {return _phi_cluster1;}
+    DT& z_cluster1 () {return _z_cluster1;}
+    DT& eta_cluster1 () {return _eta_cluster1;}
+    DT& r_cluster2 () {return _r_cluster2;}
+    DT& phi_cluster2 () {return _phi_cluster2;}
+    DT& z_cluster2 () {return _z_cluster2;}
+    DT& eta_cluster2 () {return _eta_cluster2;}
     int& hit_id () {return _hit_id;}
 };

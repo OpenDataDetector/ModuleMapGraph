@@ -247,7 +247,7 @@ int nb_pass = 0;
 //    std::vector<int> hits_M3 = M2_SP[MMD.find(modules23)->second];
 //    std::vector<int> hits_M2;
 
-    if (hitsM2_M1_M2.size() || hitsM2_M2_M3.size()) {
+    if (hitsM2_M1_M2.size() && hitsM2_M2_M3.size()) {
       std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> v_hits;
 
 //      std::set_intersection (hitsM2_M1_M2.begin(), hitsM2_M1_M2.end(), hitsM2_M2_M3.begin(), hitsM2_M2_M3.end(), hits_M2.begin());
@@ -258,146 +258,128 @@ int nb_pass = 0;
         int SP2 = hitsM2_M1_M2[i];
         geometric_cuts<T> cuts_bc (TThits, SP1, SP2);
         if (it3->second.modules12().cuts(cuts_bc)) continue;
-//        if (cuts_bc.d_phi() < ModuleTriplet.second.modules12().dphi_min() || cuts_bc.d_phi() > ModuleTriplet.second.modules12().dphi_max() ||
-//            cuts_bc.z0() < ModuleTriplet.second.modules12().z0_min() || cuts_bc.z0() > ModuleTriplet.second.modules12().z0_max() ||
-//   		      cuts_bc.d_eta() < ModuleTriplet.second.modules12().deta_min() || cuts_bc.d_eta() > ModuleTriplet.second.modules12().deta_max() ||
-//   		      cuts_bc.phi_slope() < ModuleTriplet.second.modules12().phi_slope_min() || cuts_bc.phi_slope() > ModuleTriplet.second.modules12().phi_slope_max()) continue;
-        if (cuts_bc.d_phi() < it3->second.modules12().dphi_min() || cuts_bc.d_phi() > it3->second.modules12().dphi_max()) continue;
-        if (cuts_bc.z0() < it3->second.modules12().z0_min() || cuts_bc.z0() > it3->second.modules12().z0_max()) continue;
-   		  if (cuts_bc.d_eta() < it3->second.modules12().deta_min() || cuts_bc.d_eta() > it3->second.modules12().deta_max()) continue;
-   		  if (cuts_bc.phi_slope() < it3->second.modules12().phi_slope_min() || cuts_bc.phi_slope() > it3->second.modules12().phi_slope_max()) continue;
 
         // look for common hits on M2 module between M1-M2 and M2-M3
-        if (it != hitsM2_M2_M3.end()) {
-          for (int j = distance (hitsM2_M2_M3.begin(), it); j<hits_M3.size() && hitsM2_M2_M3[j]==SP2; j++) {
-            int SP3 = hits_M3[j];
-            nb_connexions++;
+        for (int j = it - hitsM2_M2_M3.begin(); j<hits_M3.size() && hitsM2_M2_M3[j]==SP2; j++) {
+          int SP3 = hits_M3[j];
+          nb_connexions++;
 
-            geometric_cuts<T> cuts_ct (TThits, SP2, SP3);
-//            if (it3->second.modules23().cuts(cuts_ct)) continue;
-//     	  	  if (cuts_ct.d_phi() < ModuleTriplet.second.modules23().dphi_min() || cuts_ct.d_phi() > ModuleTriplet.second.modules23().dphi_max()) continue;
-//            if (cuts_ct.z0() < ModuleTriplet.second.modules23().z0_min() || cuts_ct.z0() > ModuleTriplet.second.modules23().z0_max()) continue;
-//            if (cuts_ct.d_eta() < ModuleTriplet.second.modules23().deta_min() || cuts_ct.d_eta() > ModuleTriplet.second.modules23().deta_max()) continue;
-//     		    if (cuts_ct.phi_slope() < ModuleTriplet.second.modules23().phi_slope_min() || cuts_ct.phi_slope() > ModuleTriplet.second.modules23().phi_slope_max()) continue;
-     	  	  if (cuts_ct.d_phi() < it3->second.modules23().dphi_min() || cuts_ct.d_phi() > it3->second.modules23().dphi_max()) continue;
-            if (cuts_ct.z0() < it3->second.modules23().z0_min() || cuts_ct.z0() > it3->second.modules23().z0_max()) continue;
-            if (cuts_ct.d_eta() < it3->second.modules23().deta_min() || cuts_ct.d_eta() > it3->second.modules23().deta_max()) continue;
-     		    if (cuts_ct.phi_slope() < it3->second.modules23().phi_slope_min() || cuts_ct.phi_slope() > it3->second.modules23().phi_slope_max()) continue;
+          geometric_cuts<T> cuts_ct (TThits, SP2, SP3);
+          if (it3->second.modules23().cuts(cuts_ct)) continue;
 
-            // cuts on dy_dx and dy_dz
-		        T diff_dydx = Diff_dydx (TThits, SP1, SP2, SP3);
+          // cuts on dy_dx and dy_dz
+        T diff_dydx = Diff_dydx (TThits, SP1, SP2, SP3);
 //            if (diff_dydx < ModuleTriplet.second.diff_dydx_min()  ||  diff_dydx > ModuleTriplet.second.diff_dydx_max()) continue;
-            if (diff_dydx < it3->second.diff_dydx_min()  ||  diff_dydx > it3->second.diff_dydx_max()) continue;
-            T diff_dzdr = Diff_dzdr (TThits, SP1, SP2, SP3);
+          if (diff_dydx < it3->second.diff_dydx_min()  ||  diff_dydx > it3->second.diff_dydx_max()) continue;
+          T diff_dzdr = Diff_dzdr (TThits, SP1, SP2, SP3);
 //  		      if ((diff_dzdr < ModuleTriplet.second.diff_dzdr_min()) || (diff_dzdr > ModuleTriplet.second.diff_dzdr_max())) continue;
-  		      if ((diff_dzdr < it3->second.diff_dzdr_min()) || (diff_dzdr > it3->second.diff_dzdr_max())) continue;
+		      if ((diff_dzdr < it3->second.diff_dzdr_min()) || (diff_dzdr > it3->second.diff_dzdr_max())) continue;
 
-   		      /////Graph creation
- 	  	      /// 2 edges to add: bottom -> central and central -> top  
-            /// 3 nodes to add: v1 -> v2 -> v3
-   		      ///////////////////////////////////////////////////////
-            ///////////////////CENTRAL TO TOP//////////////////////
-            ///////////////////////////////////////////////////////
+ 		      /////Graph creation
+  	      /// 2 edges to add: bottom -> central and central -> top  
+          /// 3 nodes to add: v1 -> v2 -> v3
+ 		      ///////////////////////////////////////////////////////
+          ///////////////////CENTRAL TO TOP//////////////////////
+          ///////////////////////////////////////////////////////
 
-   		      //----------------------
-            // Graph creation: nodes
-            //----------------------
-            // So far, I did not find a way to check if a node already exist based on the hit_id feature
-   		      // So I had to map the node vertex id to the hit id
+ 		      //----------------------
+          // Graph creation: nodes
+          //----------------------
+          // So far, I did not find a way to check if a node already exist based on the hit_id feature
+ 		      // So I had to map the node vertex id to the hit id
 
-            TThits.get (SP2);
-   		      vertex_type<T> v2;
-            HitGraphContainer hit2_in_graph = hit_to_node.find (TThits.hit_id());
+          TThits.get (SP2);
+ 		      vertex_type<T> v2;
+          HitGraphContainer hit2_in_graph = hit_to_node.find (TThits.hit_id());
 
-            if (hit2_in_graph == hit_to_node.end()) {
-            	v2 = G.add_node (TThits);
-			        G_true.add_node (TThits);
-              hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (TThits.hit_id(), v2));
-            }
-   		      else
-              v2 = hit2_in_graph->second;
-
-            TThits.get (SP3);
-            vertex_type<T> v3;
-            HitGraphContainer hit3_in_graph = hit_to_node.find (TThits.hit_id());
-            if (hit3_in_graph == hit_to_node.end()) {
-              v3 = G.add_node (TThits);
-              G_true.add_node (TThits);
-              hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (TThits.hit_id(), v3));
-            }
-            else
-              v3 = hit3_in_graph->second;
-
-            //---------------------
-            // Graph creation: edge
-            //---------------------
-            // create an edge if it does not already exist
-            TThits.get (SP3);
-            T dr_ct = TThits.R() - TThits.R (SP2);
-            T dz_ct = TThits.z() - TThits.z(SP2);
-
-            //HERE MODIF
-            if (!G.get_edge(v2,v3).second) {
-              edge<T> edg (cuts_ct.d_eta(), cuts_ct.d_phi(), dr_ct, dz_ct);
-              if (_strip_hit_pair)
-                edg.barrel_strip_hit (TThits, SP2, SP3, _strip_module_DB);
-              G.add_edge (v2, v3, edg);
-            }
-
-            if (_true_graph) {
-              v_hits = HitsInfos.particleID_equal_range (TThits.particle_ID (SP2));
-              if (!G_true.get_edge (v2, v3).second)
-                G_true.add_edge (v2, v3, true_edges_number, _min_pt, _min_N_hits, SP2, SP3, v_hits, TThits, TTp);
-              else if (G_true[G_true.get_edge (v2, v3).first].is_segment_true() == 0) // the edge exist already. As there are shared hits, let's check if the edge is a true one
-                G_true.modify_flag (v2, v3, true_edges_number, _min_pt, _min_N_hits, SP2, SP3, v_hits, TThits, TTp);
-            }
-
-            ///////////////////////////////////////////////////////
-            ///////////////////BOTTOM TO CENTRAL///////////////////
-            ///////////////////////////////////////////////////////
-
-            //----------------------
-            // Graph creation: nodes
-            //----------------------
-            // So far, I did not find a way to check if a node already exist based on the hit_id feature
-            // So I had to map the node vertex id to the hit id
-
-            vertex_type<T> v1;
-            TThits.get (SP1);
-            HitGraphContainer hit1_in_graph = hit_to_node.find (TThits.hit_id());
-            if (hit1_in_graph == hit_to_node.end()) {
-              v1 = G.add_node (TThits);
-              G_true.add_node (TThits);
-              hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (TThits.hit_id(), v1));
-            }
-            else
-              v1 = hit1_in_graph->second;
-
-            //v2 is already known
-
-            //---------------------
-            // Graph creation: edge
-            //---------------------
-            // create an edge if it does not already exist
-            T dr_bc = TThits.R(SP2) - TThits.R();
-            T dz_bc = TThits.z(SP2) - TThits.z();
-
-            // HERE MODIF
-            if (!G.get_edge (v1, v2).second) {
-              edge<T> edg (cuts_bc.d_eta(), cuts_bc.d_phi(), dr_bc, dz_bc);
-              if (_strip_hit_pair)
-                edg.barrel_strip_hit (TThits, SP2, SP1, _strip_module_DB);
-              G.add_edge (v1, v2, edg);
-            }
-
-            if (_true_graph)
-              if (!G_true.get_edge(v1, v2).second)
-                G_true.add_edge (v1, v2, true_edges_number, _min_pt, _min_N_hits, SP1, SP2, v_hits, TThits, TTp);
-              else if (!G_true[G_true.get_edge (v1, v2).first].is_segment_true()) // the edge exist already. As there are shared hits, let's check if the edge is a true one
-                G_true.modify_flag (v1, v2, true_edges_number, _min_pt, _min_N_hits, SP1, SP2, v_hits, TThits, TTp);
-      nb_pass++;
-
+          if (hit2_in_graph == hit_to_node.end()) {
+          	v2 = G.add_node (TThits);
+  	        G_true.add_node (TThits);
+            hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (TThits.hit_id(), v2));
           }
+ 		      else
+            v2 = hit2_in_graph->second;
+
+          TThits.get (SP3);
+          vertex_type<T> v3;
+          HitGraphContainer hit3_in_graph = hit_to_node.find (TThits.hit_id());
+          if (hit3_in_graph == hit_to_node.end()) {
+            v3 = G.add_node (TThits);
+            G_true.add_node (TThits);
+            hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (TThits.hit_id(), v3));
+          }
+          else
+            v3 = hit3_in_graph->second;
+
+          //---------------------
+          // Graph creation: edge
+          //---------------------
+          // create an edge if it does not already exist
+          TThits.get (SP3);
+          T dr_ct = TThits.R() - TThits.R (SP2);
+          T dz_ct = TThits.z() - TThits.z(SP2);
+
+          //HERE MODIF
+          if (!G.get_edge(v2,v3).second) {
+            edge<T> edg (cuts_ct.d_eta(), cuts_ct.d_phi(), dr_ct, dz_ct);
+            if (_strip_hit_pair)
+              edg.barrel_strip_hit (TThits, SP2, SP3, _strip_module_DB);
+            G.add_edge (v2, v3, edg);
+          }
+
+          if (_true_graph) {
+            v_hits = HitsInfos.particleID_equal_range (TThits.particle_ID (SP2));
+            if (!G_true.get_edge (v2, v3).second)
+              G_true.add_edge (v2, v3, true_edges_number, _min_pt, _min_N_hits, SP2, SP3, v_hits, TThits, TTp);
+            else if (G_true[G_true.get_edge (v2, v3).first].is_segment_true() == 0) // the edge exist already. As there are shared hits, let's check if the edge is a true one
+              G_true.modify_flag (v2, v3, true_edges_number, _min_pt, _min_N_hits, SP2, SP3, v_hits, TThits, TTp);
+          }
+
+          ///////////////////////////////////////////////////////
+          ///////////////////BOTTOM TO CENTRAL///////////////////
+          ///////////////////////////////////////////////////////
+
+          //----------------------
+          // Graph creation: nodes
+          //----------------------
+          // So far, I did not find a way to check if a node already exist based on the hit_id feature
+          // So I had to map the node vertex id to the hit id
+
+          vertex_type<T> v1;
+          TThits.get (SP1);
+          HitGraphContainer hit1_in_graph = hit_to_node.find (TThits.hit_id());
+          if (hit1_in_graph == hit_to_node.end()) {
+            v1 = G.add_node (TThits);
+            G_true.add_node (TThits);
+            hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (TThits.hit_id(), v1));
+          }
+          else
+            v1 = hit1_in_graph->second;
+
+          //v2 is already known
+
+          //---------------------
+          // Graph creation: edge
+          //---------------------
+          // create an edge if it does not already exist
+          T dr_bc = TThits.R(SP2) - TThits.R();
+          T dz_bc = TThits.z(SP2) - TThits.z();
+
+          // HERE MODIF
+          if (!G.get_edge (v1, v2).second) {
+            edge<T> edg (cuts_bc.d_eta(), cuts_bc.d_phi(), dr_bc, dz_bc);
+            if (_strip_hit_pair)
+              edg.barrel_strip_hit (TThits, SP2, SP1, _strip_module_DB);
+            G.add_edge (v1, v2, edg);
+          }
+
+          if (_true_graph)
+            if (!G_true.get_edge(v1, v2).second)
+              G_true.add_edge (v1, v2, true_edges_number, _min_pt, _min_N_hits, SP1, SP2, v_hits, TThits, TTp);
+            else if (!G_true[G_true.get_edge (v1, v2).first].is_segment_true()) // the edge exist already. As there are shared hits, let's check if the edge is a true one
+              G_true.modify_flag (v1, v2, true_edges_number, _min_pt, _min_N_hits, SP1, SP2, v_hits, TThits, TTp);
+    nb_pass++;
+
         }
       }
     }

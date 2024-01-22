@@ -76,6 +76,7 @@ template <class T, class U> class module_map_triplet : public TObject
     bool add_triplet_occurence (const std::vector<uint64_t>&, const TTree_hits<T>&, const TTree_particles<T>&, const geometric_cuts<T>&, const geometric_cuts<T>&, const T&, const T&);
     void merge (const module_map_triplet<T,U>&);
     void sort ();
+    void remove_cycles();
 
     void save_txt (std::string);
     void save_TTree (std::string);

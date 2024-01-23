@@ -27,7 +27,6 @@ template <class T> class module_doublet
 
   public:
     module_doublet ();
-//    module_doublet (const geometric_cuts<float>&);
     module_doublet (const geometric_cuts<T>&);
     ~module_doublet () {}
 

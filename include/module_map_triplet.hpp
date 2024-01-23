@@ -42,7 +42,6 @@ template <class T> class module_map_triplet : public TObject
     // std::multimap <std::pair<int, std::vector<uint64_t>, module_triplet<T,U>> _module_map_triplet;
     TTree_particles<T> _ModMap_particles;
     std::vector<geometric_cuts<T>> _cuts12, _cuts23;
-    std::vector<T> _diff_dzdr, _diff_dydx;
 
     std::multimap <std::vector<uint64_t>, module_triplet<T>> _module_map_triplet;
     std::multimap <std::vector<uint64_t>, module_doublet<T>> _module_map_doublet;

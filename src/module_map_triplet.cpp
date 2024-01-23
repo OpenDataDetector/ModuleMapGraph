@@ -331,11 +331,8 @@ bool module_map_triplet<T>::add_triplet_occurence (const std::vector<uint64_t>& 
 ////  else 
 ////      _modules_particles.insert (std::pair <const std::vector<uint64_t>, int> (triplet, _particlesSPECS_TTp_link.find (key)->second));
 //    _module_map_triplet.set (cuts12, cuts23, Diff_dzdr (TThits, triplet[0], triplet[1], triplet[2]), Diff_dydx (TThits, triplet[0], triplet[1], triplet[2]));
-    _cuts12.push_back(cuts12);
-    _cuts23.push_back(cuts23);
-    _diff_dzdr.push_back (diff_dzdr);
-    _diff_dydx.push_back (diff_dydx);
-
+    _cuts12.push_back (cuts12);
+    _cuts23.push_back (cuts23);
   }
 
   geometric_cuts<T> cuts12d (cuts12.z0(), cuts12.d_phi(), cuts12.phi_slope(), cuts12.d_eta());

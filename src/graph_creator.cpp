@@ -148,6 +148,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 int nb_connexions = 0;
 int nb_kills = 0;
 int nb_pass = 0;
+int nb_triplets = 0;
 
   int MMD_size = _module_map_triplet.map_doublet().size();
 
@@ -158,6 +159,7 @@ int nb_pass = 0;
     MMD.insert (std::pair<std::vector<uint64_t>, int> (ModuleDoublet.first, loop));
     loop++;
   }
+// end of include
   std::vector<int> M1_SP[MMD_size], M2_SP[MMD_size];
 //  std::vector<geometric_cuts<T>> cuts[MMD_size];
 
@@ -274,6 +276,8 @@ int nb_pass = 0;
           T diff_dzdr = Diff_dzdr (TThits, SP1, SP2, SP3);
 //  		      if ((diff_dzdr < ModuleTriplet.second.diff_dzdr_min()) || (diff_dzdr > ModuleTriplet.second.diff_dzdr_max())) continue;
 		      if ((diff_dzdr < it3->second.diff_dzdr_min()) || (diff_dzdr > it3->second.diff_dzdr_max())) continue;
+
+nb_triplets++;
 
  		      /////Graph creation
   	      /// 2 edges to add: bottom -> central and central -> top  
@@ -441,6 +445,8 @@ int nb_pass = 0;
       */
   
   end_triplets = clock();
+  std::cout << "There are " << nb_triplets << " triplets" << std::endl;
+
   std::cout << cyan << "cpu time for doublets selection (loop only - no i/o): " << (long double)(end_doublets - start_doublets)/CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for triplets selection (loop only - no i/o): " << (long double)(end_triplets-start_triplets)/CLOCKS_PER_SEC << reset;
   std::cout << magenta << "cpu time for global selection (loop only - no i/o): " << (long double)(end_triplets-start_doublets)/CLOCKS_PER_SEC << reset;

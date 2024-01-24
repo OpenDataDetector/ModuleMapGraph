@@ -9,19 +9,70 @@
 
 #include "graph.hpp"
 
-//-------------------------------------------------------------
+//----------------------------------
 template <class T>
-vertex_type<T> graph<T>::add_node (const TTree_hits<T>& TThits)
-//-------------------------------------------------------------
+graph<T>::graph (TTree_hits<T>& TTh)
+//----------------------------------
+{
+  TThits = &TTh;
+  _nb_vertices = 0;
+  _hits_to_vertices = new std::vector<int> (TTh.size(), -1);
+  _vertices = new std::vector<int>;
+  for (int i=0; i<TTh.size(); i++)
+    assert ((*_hits_to_vertices)[i] == -1);
+}
+
+//-----------------
+template <class T>
+graph<T>::~graph ()
+//-----------------
+{
+  _nb_vertices = 0;
+  delete _vertices;
+  delete _hits_to_vertices;
+}
+
+//-----------------------------------------------------
+template <class T>
+void graph<T>::add_vertices (int SP1, int SP2, int SP3)
+//-----------------------------------------------------
+{
+  if ((*_hits_to_vertices)[SP1] == -1)
+    { (*_hits_to_vertices)[SP1] = _nb_vertices;
+      (*_vertices).push_back (SP1);
+      _nb_vertices++;
+    }
+
+  if ((*_hits_to_vertices)[SP2] == -1)
+    { (*_hits_to_vertices)[SP2] = _nb_vertices;
+      (*_vertices).push_back (SP2);
+      _nb_vertices++;
+    }
+
+  if ((*_hits_to_vertices)[SP3] == -1)
+    { (*_hits_to_vertices)[SP3] = _nb_vertices;
+      (*_vertices).push_back (SP3);
+      _nb_vertices++;
+    }
+}
+
+/*
+//---------------------------------------------------------------------
+template <class T>
+vertex_type<T> graph<T>::add_node (const TTree_hits<T>& TThits, int SP)
+//---------------------------------------------------------------------
 {
   vertex_type<T> v = boost::add_vertex (G);
-  if (TThits.extra_features())
-    G[v] = vertex<T> (TThits.R() * 0.001, TThits.Phi () / TMath::Pi(), TThits.z() * 0.001, TThits.Eta(), TThits.hit_id(), TThits.R_cluster1() * 0.001, TThits.Phi_cluster1 () / TMath::Pi(), TThits.z_cluster1() * 0.001, TThits.Eta_cluster1(), TThits.R_cluster2() * 0.001, TThits.Phi_cluster2 () / TMath::Pi(), TThits.z_cluster2() * 0.001, TThits.Eta_cluster2());
-  else
-    G[v] = vertex<T> (TThits.R() * 0.001, TThits.Phi () / TMath::Pi(), TThits.z() * 0.001, TThits.hit_id());
+//  if (TThits.add_vertices (SP)) {
+//    if (TThits.extra_features(SP))
+//      G[v] = vertex<T> (TThits.SP() * 0.001, TThits.Phi (SP) / TMath::Pi(), TThits.z(SP) * 0.001, TThits.Eta(SP), TThits.hit_id(SP), TThits.R_cluster1(SP) * 0.001, TThits.Phi_cluster1 (SP) / TMath::Pi(), TThits.z_cluster1(SP) * 0.001, TThits.Eta_cluster1(SP), TThits.R_cluster2(SP) * 0.001, TThits.Phi_cluster2 (SP) / TMath::Pi(), TThits.z_cluster2(SP) * 0.001, TThits.Eta_cluster2(SP));
+//    else
+///      G[v] = vertex<T> (TThits.R(SP) * 0.001, TThits.Phi (SP) / TMath::Pi(), TThits.z(SP) * 0.001, TThits.hit_id(SP));
+//  }
 
   return v;
 }
+
 
 //----------------------------------------------------------------------------------------------------------------------------------
 template <class T>
@@ -31,7 +82,7 @@ void graph<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2, con
 {
   /*
     Add an edge and its 4 features (deta, dephi, dr, dz)
-  */
+  *//*
   edge_type<T> e; 
   bool b;
   boost::tie (e, b) = boost::add_edge (v1, v2, G);
@@ -109,11 +160,11 @@ void graph<T>::save_npz (const std::string& event_id, const std::string& output_
   //--------------
   // node features
   //--------------
-  int nb_nodes = boost::num_vertices (G);
+  int nb_vertices = boost::num_vertices (G);
   boost::python::numpy::dtype dtype = boost::python::numpy::dtype::get_builtin<T>();
-  boost::tuple <T, T, T, T> *node_feat = new boost::tuple <T, T, T, T> [nb_nodes];
-  boost::tuple <T, T, T, T> *node_cluster1_feat = new boost::tuple <T, T, T, T> [nb_nodes];
-  boost::tuple <T, T, T, T> *node_cluster2_feat = new boost::tuple <T, T, T, T> [nb_nodes];
+  boost::tuple <T, T, T, T> *node_feat = new boost::tuple <T, T, T, T> [nb_vertices];
+  boost::tuple <T, T, T, T> *node_cluster1_feat = new boost::tuple <T, T, T, T> [nb_vertices];
+  boost::tuple <T, T, T, T> *node_cluster2_feat = new boost::tuple <T, T, T, T> [nb_vertices];
   int ind = 0;
   vertex_iterator<T> vi, vi_end;
 
@@ -123,9 +174,9 @@ void graph<T>::save_npz (const std::string& event_id, const std::string& output_
     node_cluster2_feat[ind] = boost::tuple <T, T, T, T> (G[*vi].r_cluster2(), G[*vi].phi_cluster2(), G[*vi].z_cluster2(), G[*vi].eta_cluster2());
   }
 
-  boost::python::numpy::ndarray nd_nodes = boost::python::numpy::from_data (node_feat, dtype, boost::python::make_tuple (nb_nodes, 4), boost::python::make_tuple (4*sizeof(T), sizeof(T)), boost::python::object());
-  boost::python::numpy::ndarray nd_cluster1_nodes = boost::python::numpy::from_data (node_cluster1_feat, dtype, boost::python::make_tuple (nb_nodes, 4), boost::python::make_tuple (4*sizeof(T), sizeof(T)), boost::python::object());
-  boost::python::numpy::ndarray nd_cluster2_nodes = boost::python::numpy::from_data (node_cluster2_feat, dtype, boost::python::make_tuple (nb_nodes, 4), boost::python::make_tuple (4*sizeof(T), sizeof(T)), boost::python::object());
+  boost::python::numpy::ndarray nd_vertices = boost::python::numpy::from_data (node_feat, dtype, boost::python::make_tuple (nb_vertices, 4), boost::python::make_tuple (4*sizeof(T), sizeof(T)), boost::python::object());
+  boost::python::numpy::ndarray nd_cluster1_vertices = boost::python::numpy::from_data (node_cluster1_feat, dtype, boost::python::make_tuple (nb_vertices, 4), boost::python::make_tuple (4*sizeof(T), sizeof(T)), boost::python::object());
+  boost::python::numpy::ndarray nd_cluster2_vertices = boost::python::numpy::from_data (node_cluster2_feat, dtype, boost::python::make_tuple (nb_vertices, 4), boost::python::make_tuple (4*sizeof(T), sizeof(T)), boost::python::object());
 
   // -------------------------------------
   // edge features / senders and receivers
@@ -160,9 +211,9 @@ void graph<T>::save_npz (const std::string& event_id, const std::string& output_
   // Retrieve the main module's namespace
   boost::python::object global (my_python_class_module.attr ("__dict__"));
   boost::python::dict kw;
-  kw ["nodes"] = nd_nodes;
-  kw ["nodes_cluster1"] = nd_cluster1_nodes;
-  kw ["nodes_cluster2"] = nd_cluster2_nodes;
+  kw ["vertices"] = nd_vertices;
+  kw ["vertices_cluster1"] = nd_cluster1_vertices;
+  kw ["vertices_cluster2"] = nd_cluster2_vertices;
   kw ["edges"] = nd_edges;
   kw["receivers"] = nd_receivers;
   kw["senders"] = nd_senders;
@@ -188,7 +239,7 @@ void graph<T>::save_npz (const std::string& event_id, const std::string& output_
    }
 
   kw["globals"] = ndT;
-  kw ["n_node"] = nb_nodes;
+  kw ["n_node"] = nb_vertices;
   kw ["n_edge"] = nb_edges;
   std::string filename="/event" + event_id + "_INPUT.npz";
   std::string path_SaveGraphs = output_dir + filename;
@@ -241,3 +292,5 @@ void graph<T>::save_pyg (const std::string& event_id, const std::string& output_
 //  auto out = model.forward(inputs).toTensor();
 //  std::cout << "output tensor shape: " << out.sizes() << std::endl;
 }
+
+*/

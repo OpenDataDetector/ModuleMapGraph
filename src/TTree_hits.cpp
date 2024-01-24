@@ -829,6 +829,7 @@ void TTree_hits<T>::read (const std::string& filename)
 
   TTree* treeEventHits = (TTree*) RootFile -> Get ("TreeEventHits");
   set_branch_address (treeEventHits);
+//  std::cout << "nb entries = " << treeEventHits->GetEntries() << std::endl;
   treeEventHits -> GetEntry(0);
 
   RootFile -> Close ();

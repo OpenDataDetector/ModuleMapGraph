@@ -19,6 +19,7 @@
 #include <edge>
 #include <Python.h>
 #include <torch/torch.h>
+#include <TTree_hits>
 //#include <torch/script.h>
 
 template <class T> using graph_type = boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, vertex<T>, edge<T>>;
@@ -31,20 +32,27 @@ template <class T> using edge_iterator = typename boost::graph_traits<graph_type
 template <class T> class graph
 //============================
 {
-  protected:
+  private:
     graph_type<T> G;
+    TTree_hits<T> *TThits;
+    int _nb_vertices;
+    std::vector<int> *_vertices;
+    std::vector<int> *_hits_to_vertices;
 
   public:
-    graph () {}
-    ~graph () {}
+    graph (TTree_hits<T>&);
+    ~graph ();
 
-    vertex_type<T> add_node (const TTree_hits<T>&);
+    void add_vertices (int, int, int);
 //    void add_node_graph_true (vertex_type<T>, const hit<T>&);
-    void add_edge (const vertex_type<T>&, const vertex_type<T>&, const edge<T>&);
-    inline int num_edges () {return boost::num_edges(G);}
-    inline int num_vertices () { return boost::num_vertices(G);}
-    inline std::pair<edge_type<T>, bool> get_edge (vertex_type<T>& v1, vertex_type<T>& v2) {return boost::edge (v1, v2, G);}
-    void save (const std::string&, const std::string&, const bool&);
-    void save_npz (const std::string&, const std::string&, const bool&);
-    void save_pyg (const std::string&, const std::string&, const bool&);
+//    void add_edge (const vertex_type<T>&, const vertex_type<T>&, const edge<T>&);
+//    inline int nb_edges () {return boost::num_edges(G);}
+    inline int nb_vertices () { return _nb_vertices;}
+//    inline std::pair<edge_type<T>, bool> get_edge (vertex_type<T>& v1, vertex_type<T>& v2) {return boost::edge (v1, v2, G);}
+
+    inline int vertex (int SP) const {return (*_vertices)[SP];}
+
+//    void save (const std::string&, const std::string&, const bool&);
+//    void save_npz (const std::string&, const std::string&, const bool&);
+//    void save_pyg (const std::string&, const std::string&, const bool&);
 };

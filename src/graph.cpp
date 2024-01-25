@@ -17,9 +17,8 @@ graph<T>::graph (TTree_hits<T>& TTh)
   TThits = &TTh;
   _nb_vertices = 0;
   _hits_to_vertices = new std::vector<int> (TTh.size(), -1);
+  std::cout << "nb hits in graph at beggining = " << TTh.size() << std::endl;
   _vertices = new std::vector<int>;
-  for (int i=0; i<TTh.size(); i++)
-    assert ((*_hits_to_vertices)[i] == -1);
 }
 
 //-----------------

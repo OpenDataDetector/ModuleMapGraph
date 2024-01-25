@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "TTree_hits.hpp"
@@ -744,60 +744,66 @@ void TTree_hits<T>::push_back (hit<T>& ht)
 //----------------------------------------
 {
   assert (_extra_features == ht.extra_features());
-  (*_hit_id).push_back (ht.hit_id());
-  (*_x).push_back (ht.x());
-  (*_y).push_back (ht.y());
-  (*_z).push_back (ht.z());
-  (*_particle_ID).push_back (ht.particle_id());
-  (*_module_ID).push_back (ht.module_ID());
-  (*_hardware).push_back (ht.hardware());
-  (*_barrel_endcap).push_back (ht.barrel_endcap());
-  (*_particle_ID1).push_back (ht.particle_ID1());
-  (*_particle_ID2).push_back (ht.particle_ID2());
+  std::vector<uint64_t>::iterator it = std::find((*_hit_id).begin(), (*_hit_id).end(), ht.hit_id());
+//  if (it != (*_hit_id).end())
+//    std::cout << red << "WARNING: duplicate hit id " << ht.hit_id() << " not stored" << reset;
+//  else {
+  if (it == (*_hit_id).end()) {
+    (*_hit_id).push_back (ht.hit_id());
+    (*_x).push_back (ht.x());
+    (*_y).push_back (ht.y());
+    (*_z).push_back (ht.z());
+    (*_particle_ID).push_back (ht.particle_id());
+    (*_module_ID).push_back (ht.module_ID());
+    (*_hardware).push_back (ht.hardware());
+    (*_barrel_endcap).push_back (ht.barrel_endcap());
+    (*_particle_ID1).push_back (ht.particle_ID1());
+    (*_particle_ID2).push_back (ht.particle_ID2());
 
-  data_type2 x = ht.x();
-  data_type2 y = ht.y();
-  data_type2 z = ht.z();
-  data_type2 r = std::sqrt (pow (x, 2) + pow (y, 2));
-  (*_R).push_back (r);
+    data_type2 x = ht.x();
+    data_type2 y = ht.y();
+    data_type2 z = ht.z();
+    data_type2 r = std::sqrt (pow (x, 2) + pow (y, 2));
+    (*_R).push_back (r);
 
-  data_type2 r3 = std::sqrt ( pow(r, 2) + pow(z,2));
-  data_type2 theta = 0.5 * acos (z / r3);
-  data_type2 eta = -log (tan (theta));
-  (*_eta).push_back (eta);
+    data_type2 r3 = std::sqrt ( pow(r, 2) + pow(z,2));
+    data_type2 theta = 0.5 * acos (z / r3);
+    data_type2 eta = -log (tan (theta));
+    (*_eta).push_back (eta);
 
-  data_type2 phi = atan2 (y, x);
-  (*_phi).push_back (phi);
+    data_type2 phi = atan2 (y, x);
+    (*_phi).push_back (phi);
 
-  if (_extra_features) {
-    (*_layer_disk).push_back (ht.layer_disk());
-    (*_eta_module).push_back (ht.eta_module());
-    (*_phi_module).push_back (ht.phi_module());
-    (*_cluster1_x).push_back (ht.cluster1_x());
-    (*_cluster1_y).push_back (ht.cluster1_y());
-    (*_cluster1_z).push_back (ht.cluster1_z());
-    (*_cluster2_x).push_back (ht.cluster2_x());
-    (*_cluster2_y).push_back (ht.cluster2_y());
-    (*_cluster2_z).push_back (ht.cluster2_z());
-    T r_cluster1 = std::sqrt (ht.cluster1_x() * ht.cluster1_x() + ht.cluster1_y() * ht.cluster1_y());
-    (*_R_cluster1).push_back (r_cluster1);
-    T r3_cluster1 = std::sqrt (r_cluster1 * r_cluster1 + ht.cluster1_z() * ht.cluster1_z()); // use U for template
-    T theta_cluster1 = acos (ht.cluster1_z() / r3_cluster1);
-    T eta_cluster1 = -log (tan (theta_cluster1 * 0.5));
-    (*_eta_cluster1).push_back (eta_cluster1);
-    (*_phi_cluster1).push_back (atan2 (ht.cluster1_y(), ht.cluster1_x()));
-    T r_cluster2 = std::sqrt (ht.cluster2_x() * ht.cluster2_x() + ht.cluster2_y() * ht.cluster2_y());
-    (*_R_cluster2).push_back (r_cluster2);
-    T r3_cluster2 = std::sqrt (r_cluster2 * r_cluster2 + ht.cluster2_z() * ht.cluster2_z()); // use U for template
-    T theta_cluster2 = acos (ht.cluster2_z() / r3_cluster2);
-    T eta_cluster2 = -log (tan (theta_cluster2 * 0.5));
-    (*_eta_cluster2).push_back (eta_cluster2);
-    (*_phi_cluster2).push_back (atan2 (ht.cluster2_y(), ht.cluster2_x()));
+    if (_extra_features) {
+      (*_layer_disk).push_back (ht.layer_disk());
+      (*_eta_module).push_back (ht.eta_module());
+      (*_phi_module).push_back (ht.phi_module());
+      (*_cluster1_x).push_back (ht.cluster1_x());
+      (*_cluster1_y).push_back (ht.cluster1_y());
+      (*_cluster1_z).push_back (ht.cluster1_z());
+      (*_cluster2_x).push_back (ht.cluster2_x());
+      (*_cluster2_y).push_back (ht.cluster2_y());
+      (*_cluster2_z).push_back (ht.cluster2_z());
+      T r_cluster1 = std::sqrt (ht.cluster1_x() * ht.cluster1_x() + ht.cluster1_y() * ht.cluster1_y());
+      (*_R_cluster1).push_back (r_cluster1);
+      T r3_cluster1 = std::sqrt (r_cluster1 * r_cluster1 + ht.cluster1_z() * ht.cluster1_z()); // use U for template
+      T theta_cluster1 = acos (ht.cluster1_z() / r3_cluster1);
+      T eta_cluster1 = -log (tan (theta_cluster1 * 0.5));
+      (*_eta_cluster1).push_back (eta_cluster1);
+      (*_phi_cluster1).push_back (atan2 (ht.cluster1_y(), ht.cluster1_x()));
+      T r_cluster2 = std::sqrt (ht.cluster2_x() * ht.cluster2_x() + ht.cluster2_y() * ht.cluster2_y());
+      (*_R_cluster2).push_back (r_cluster2);
+      T r3_cluster2 = std::sqrt (r_cluster2 * r_cluster2 + ht.cluster2_z() * ht.cluster2_z()); // use U for template
+      T theta_cluster2 = acos (ht.cluster2_z() / r3_cluster2);
+      T eta_cluster2 = -log (tan (theta_cluster2 * 0.5));
+      (*_eta_cluster2).push_back (eta_cluster2);
+      (*_phi_cluster2).push_back (atan2 (ht.cluster2_y(), ht.cluster2_x()));
+    }
+
+    _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.module_ID(), _size));
+    _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.particle_id(), _size));
+    _size++;
   }
-
-  _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.module_ID(), _size));
-  _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.particle_id(), _size));
-  _size++;
 }
 
 

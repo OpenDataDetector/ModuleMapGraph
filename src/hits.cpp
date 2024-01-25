@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "hits.hpp"
@@ -67,6 +67,7 @@ hits<T>& hits<T>::operator = (const hits<T>& ht)
 //----------------------------------------------
 {
   _size = ht._size;
+  std::cout << "hits.cpp op = " << std::endl;
 //  _event_id = ht._event_id;
   _HitsMap = ht._HitsMap;
 //  _moduleID_TTreeHits_map = ht._moduleID_TTreeHits_map;
@@ -269,14 +270,12 @@ void hits<T>::read_csv (const std::string& path, const std::string& filename)
   for (bool eof = false; !eof;)
     { hit<T> ht (_extra_features);
       eof = ht.read_csv (index, file);
-      if (!eof)
-        { _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.module_ID(), ht));
+      _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.module_ID(), ht));
 ///        { _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.hit_id(), ht));
 //          _TTreeHits.push_back (ht);
-          _size++;
+      _size++;
 //          _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (_TTreeHits.module_ID(), _size));
 //          _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (_TTreeHits.particle_ID(), _size));
-        }
     }
 
   file.close();

@@ -112,6 +112,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
   std::filesystem::path hits_path = hits_filename;
   if (hits_path.extension () == ".csv")
     { hit_pts.read_csv (_events_dir, hits_filename);
+      std::cout << "nb hits = " << hit_pts.size() << std::endl;
       TThits = hit_pts;
     }
   else if (hits_path.extension () == ".root")

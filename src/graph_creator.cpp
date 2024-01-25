@@ -136,7 +136,8 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
   hits_infos<T> HitsInfos (TThits, TTp);
 
-  graph<T> G (TThits);
+  int MMD_size = _module_map_triplet.map_doublet().size();
+  graph<T> G (TThits.size(), MMD_size);
   graph_true<T> G_true;
 
  //check purpose
@@ -151,17 +152,6 @@ int nb_kills = 0;
 int nb_pass = 0;
 int nb_triplets = 0;
 
-  int MMD_size = _module_map_triplet.map_doublet().size();
-
-// include in module_map_triplet class constructor
-  int loop = 0;
-  std::multimap <std::vector<uint64_t>, int> MMD;
-  for (std::pair<std::vector<uint64_t>, module_doublet<T>> ModuleDoublet : _module_map_triplet.map_doublet()) {
-    MMD.insert (std::pair<std::vector<uint64_t>, int> (ModuleDoublet.first, loop));
-    loop++;
-  }
-// end of include
-  std::vector<int> M1_SP[MMD_size], M2_SP[MMD_size];
 //  std::vector<geometric_cuts<T>> cuts[MMD_size];
 
   // ---------------------------------------------
@@ -177,6 +167,8 @@ int nb_triplets = 0;
     uint64_t module2 = it2->first[1];
     std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> hits1 = TThits.moduleID_equal_range (module1);
     std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> hits2 = TThits.moduleID_equal_range (module2);
+
+    std::vector<int> M1_SP, M2_SP;
 
     //loop over module1 SP
     for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> SPi_mod1 = hits1.first; SPi_mod1 != hits1.second; SPi_mod1++) {
@@ -206,11 +198,12 @@ int nb_triplets = 0;
         if (it2->second.cuts(cuts_bc)) continue;
         nb_pass++;
 
-        M1_SP[nb_elements].push_back (SP1);
-        M2_SP[nb_elements].push_back (SP2);
+        M1_SP.push_back (SP1);
+        M2_SP.push_back (SP2);
 //        cuts[ModuleDoublet.second].push_back (cuts_bc);
       }
     }
+    G.add_edges (nb_elements, M1_SP, M2_SP);
       nb_elements++;
   }
 
@@ -236,10 +229,10 @@ int nb_triplets = 0;
     std::vector<uint64_t> modules12 = {it3->first[0], it3->first[1]};
     std::vector<uint64_t> modules23 = {it3->first[1], it3->first[2]};
 
-    std::vector<int> hits_M1 = M1_SP[MMD.find(modules12)->second];
-    std::vector<int> hitsM2_M1_M2 = M2_SP[MMD.find(modules12)->second];
-    std::vector<int> hitsM2_M2_M3 = M1_SP[MMD.find(modules23)->second];
-    std::vector<int> hits_M3 = M2_SP[MMD.find(modules23)->second];
+    std::vector<int> hits_M1 = G.get_module1_SP (_module_map_triplet.map_pair(modules12));
+    std::vector<int> hitsM2_M1_M2 = G.get_module2_SP (_module_map_triplet.map_pair(modules12));
+    std::vector<int> hitsM2_M2_M3 = G.get_module1_SP (_module_map_triplet.map_pair(modules23));
+    std::vector<int> hits_M3 = G.get_module2_SP (_module_map_triplet.map_pair(modules23));
 
     if (hitsM2_M1_M2.size() && hitsM2_M2_M3.size()) {
       std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> v_hits;
@@ -271,6 +264,9 @@ int nb_triplets = 0;
 
           G.add_vertices (SP1, SP2, SP3);
           nb_triplets++;
+          T dr_ct = TThits.R (SP3) - TThits.R (SP2);
+          T dz_ct = TThits.z (SP3) - TThits.z (SP2);
+
 
  		      /////Graph creation
   	      /// 2 edges to add: bottom -> central and central -> top  

@@ -9,16 +9,17 @@
 
 #include "graph.hpp"
 
-//----------------------------------
+//--------------------------------------------
 template <class T>
-graph<T>::graph (TTree_hits<T>& TTh)
-//----------------------------------
+graph<T>::graph (int nb_hits, int nb_doublets)
+//--------------------------------------------
 {
-  TThits = &TTh;
   _nb_vertices = 0;
-  _hits_to_vertices = new std::vector<int> (TTh.size(), -1);
-  std::cout << "nb hits in graph at beggining = " << TTh.size() << std::endl;
+  _hits_to_vertices = new std::vector<int> (nb_hits, -1);
   _vertices = new std::vector<int>;
+  _module1_SP = new std::vector<int> [nb_doublets];
+  _module2_SP = new std::vector<int> [nb_doublets];
+  _modules_to_edges = new std::vector<bool> [nb_doublets];
 }
 
 //-----------------
@@ -29,6 +30,9 @@ graph<T>::~graph ()
   _nb_vertices = 0;
   delete _vertices;
   delete _hits_to_vertices;
+  delete [] _module1_SP;
+  delete [] _module2_SP;
+  delete [] _modules_to_edges;
 }
 
 //-----------------------------------------------------
@@ -53,6 +57,16 @@ void graph<T>::add_vertices (int SP1, int SP2, int SP3)
       (*_vertices).push_back (SP3);
       _nb_vertices++;
     }
+}
+
+//-------------------------------------------------------------------------------------------------
+template <class T>
+void graph<T>::add_edges (int module_pos, const std::vector<int>& SP1, const std::vector<int>& SP2)
+//-------------------------------------------------------------------------------------------------
+{
+  _module1_SP [module_pos] = SP1;
+  _module2_SP [module_pos] = SP2;
+  _modules_to_edges [module_pos] = std::vector<bool> (SP1.size(), false);
 }
 
 /*
@@ -82,7 +96,7 @@ void graph<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2, con
   /*
     Add an edge and its 4 features (deta, dephi, dr, dz)
   *//*
-  edge_type<T> e; 
+  edge_type<T> e;
   bool b;
   boost::tie (e, b) = boost::add_edge (v1, v2, G);
 

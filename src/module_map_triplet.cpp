@@ -81,6 +81,13 @@ module_map_triplet<T>::module_map_triplet (boost::program_options::variables_map
 
   h_file.close();
   p_file.close();
+
+  // map doublets
+  int loop = 0;
+  for (std::pair<std::vector<uint64_t>, module_doublet<T>> ModuleDoublet : _module_map_doublet) {
+    _module_map_pairs.insert (std::pair<std::vector<uint64_t>, int> (ModuleDoublet.first, loop));
+    loop++;
+  }
 }
 
 
@@ -284,7 +291,7 @@ template <class Tf>
 bool operator != (const module_map_triplet<Tf>& mmt1, const module_map_triplet<Tf>& mmt2)
 //---------------------------------------------------------------------------------------
 {
-  return !(mmt1._module_map_triplet == mmt2._module_map_triplet);
+  return !(mmt1 == mmt2);
 }
 
 
@@ -639,10 +646,10 @@ void module_map_triplet<T>::read_TTree (std::string MM_input)
     { TreeModuleDoublets -> GetEntry (connection);
       std::vector<uint64_t> doublet = {module1, module2};
       _module_map_doublet.insert (std::pair<std::vector<uint64_t>, module_doublet<T>> (doublet, ModuleDoublet));
+      _module_map_pairs.insert (std::pair<std::vector<uint64_t>, int> (doublet, connection));
     }
 
   RootFile -> Close ("R");
-
 
   end = clock();
   std::cout << "Module Map loaded in memory" << std::endl;

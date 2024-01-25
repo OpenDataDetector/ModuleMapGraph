@@ -34,13 +34,14 @@ template <class T> class graph
 {
   private:
     graph_type<T> G;
-    TTree_hits<T> *TThits;
+    std::vector<int>* _module1_SP, *_module2_SP;
     int _nb_vertices;
     std::vector<int> *_vertices;
+    std::vector<bool>* _modules_to_edges;
     std::vector<int> *_hits_to_vertices;
 
   public:
-    graph (TTree_hits<T>&);
+    graph (int, int);
     ~graph ();
 
     void add_vertices (int, int, int);
@@ -51,7 +52,9 @@ template <class T> class graph
 //    inline std::pair<edge_type<T>, bool> get_edge (vertex_type<T>& v1, vertex_type<T>& v2) {return boost::edge (v1, v2, G);}
 
     inline int vertex (int SP) const {return (*_vertices)[SP];}
-
+    void add_edges (int, const std::vector<int>&, const std::vector<int>&);
+    inline const std::vector<int>& get_module1_SP (int i) {return _module1_SP[i];}
+    inline const std::vector<int>& get_module2_SP (int i) {return _module2_SP[i];}
 //    void save (const std::string&, const std::string&, const bool&);
 //    void save_npz (const std::string&, const std::string&, const bool&);
 //    void save_pyg (const std::string&, const std::string&, const bool&);

@@ -58,20 +58,32 @@ int main (int argc, char* argv[])
   std::ifstream MM_file (MM_input_dir + "/" + log_MM_filenames);
   if (MM_file.fail()) throw std::invalid_argument ("Cannot open file " + log_MM_filenames);
 
+  int restart_step = vm["restart-from"].as<int>();
+  int end_step = vm["end-at"].as<int>();
+std::cout << restart_step << std::endl;
+std::cout << end_step << std::endl;
+
   module_map_triplet<data_type1> FullModuleMap;
   std::string MM_filename;
 
-  for (MM_file >> MM_filename; !MM_file.eof(); MM_file >> MM_filename) {
+  int counter = 1;
+  for (MM_file >> MM_filename; !MM_file.eof(); MM_file >> MM_filename, counter++) {
+    if (restart_step)
+      if (counter < restart_step || counter > end_step) continue;
     module_map_triplet<data_type1> PartialModuleMap;
     PartialModuleMap.read_TTree (MM_input_dir + "/" + MM_filename);
-    FullModuleMap.merge (PartialModuleMap);
+    if (restart_step) FullModuleMap.merge (PartialModuleMap);
+    else FullModuleMap.merge (PartialModuleMap);
   }
 
-  FullModuleMap.save_TTree (MM_input_dir + "/" + vm["output-module-map"].as<std::string>());
-  FullModuleMap.save_txt (MM_input_dir + "/" + vm["output-module-map"].as<std::string>());
+  std::string output_filename = MM_input_dir + "/" + vm["output-module-map"].as<std::string>();
+  if (restart_step) output_filename += "-" + std::to_string(restart_step) + "-" + std::to_string(end_step);
 
-  FullModuleMap.read_TTree (MM_input_dir + "/" + vm["output-module-map"].as<std::string>());
-  FullModuleMap.sort();
-  FullModuleMap.save_TTree (MM_input_dir + "/Sorted." + vm["output-module-map"].as<std::string>());
-  FullModuleMap.save_txt (MM_input_dir + "/Sorted." + vm["output-module-map"].as<std::string>());
+  FullModuleMap.save_TTree (output_filename);
+  FullModuleMap.save_txt (output_filename);
+
+//  FullModuleMap.read_TTree (MM_input_dir + "/" + vm["output-module-map"].as<std::string>());
+//  FullModuleMap.sort();
+//  FullModuleMap.save_TTree (MM_input_dir + "/Sorted." + vm["output-module-map"].as<std::string>());
+//  FullModuleMap.save_txt (MM_input_dir + "/Sorted." + vm["output-module-map"].as<std::string>());
 }

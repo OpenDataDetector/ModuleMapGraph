@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "graph.hpp"
@@ -19,7 +19,12 @@ graph<T>::graph (int nb_hits, int nb_doublets)
   _vertices = new std::vector<int>;
   _module1_SP = new std::vector<int> [nb_doublets];
   _module2_SP = new std::vector<int> [nb_doublets];
-  _modules_to_edges = new std::vector<bool> [nb_doublets];
+  _nb_edges = 0;
+  _hit_pairs_to_edges = new std::vector<bool> [nb_doublets];
+  _dr = new std::vector<T> [nb_doublets];
+  _dz = new std::vector<T> [nb_doublets];
+  _d_eta = new std::vector<T> [nb_doublets];
+  _d_phi = new std::vector<T> [nb_doublets];
 }
 
 //-----------------
@@ -32,7 +37,11 @@ graph<T>::~graph ()
   delete _hits_to_vertices;
   delete [] _module1_SP;
   delete [] _module2_SP;
-  delete [] _modules_to_edges;
+  delete [] _hit_pairs_to_edges;
+  delete [] _dr;
+  delete [] _dz;
+  delete [] _d_eta;
+  delete [] _d_phi;
 }
 
 //-----------------------------------------------------
@@ -57,6 +66,7 @@ void graph<T>::add_vertices (int SP1, int SP2, int SP3)
       (*_vertices).push_back (SP3);
       _nb_vertices++;
     }
+  _nb_edges++;
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -66,7 +76,22 @@ void graph<T>::add_edges (int module_pos, const std::vector<int>& SP1, const std
 {
   _module1_SP [module_pos] = SP1;
   _module2_SP [module_pos] = SP2;
-  _modules_to_edges [module_pos] = std::vector<bool> (SP1.size(), false);
+  _hit_pairs_to_edges [module_pos] = std::vector<bool> (SP1.size(), false);
+}
+
+//----------------------------------------------------------------------------------------------------------
+template <class T>
+void graph<T>::set_edge (int modules, int vertices, const geometric_cuts<T>& cuts, const T& dr, const T& dz)
+//----------------------------------------------------------------------------------------------------------
+{
+  if (!_hit_pairs_to_edges[modules][vertices]) {
+    _hit_pairs_to_edges[modules][vertices] = true;
+    _dr[modules].push_back(dr);
+    _dz[modules].push_back(dz);
+    _d_eta[modules].push_back (cuts.d_eta());
+    _d_phi[modules].push_back (cuts.d_phi());
+//    _nb_edges++;
+  }
 }
 
 /*

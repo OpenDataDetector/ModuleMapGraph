@@ -228,7 +228,8 @@ int nb_triplets = 0;
 
     std::vector<uint64_t> modules12 = {it3->first[0], it3->first[1]};
     std::vector<uint64_t> modules23 = {it3->first[1], it3->first[2]};
-
+    int ind12 = _module_map_triplet.map_pairs().find(modules12)->second;
+    int ind23 = _module_map_triplet.map_pairs().find(modules12)->second;
     std::vector<int> hits_M1 = G.get_module1_SP (_module_map_triplet.map_pair(modules12));
     std::vector<int> hitsM2_M1_M2 = G.get_module2_SP (_module_map_triplet.map_pair(modules12));
     std::vector<int> hitsM2_M2_M3 = G.get_module1_SP (_module_map_triplet.map_pair(modules23));
@@ -239,23 +240,27 @@ int nb_triplets = 0;
 
 //      std::set_intersection (hitsM2_M1_M2.begin(), hitsM2_M1_M2.end(), hitsM2_M2_M3.begin(), hitsM2_M2_M3.end(), hits_M2.begin());
       for (int i=0; i<hitsM2_M1_M2.size(); i++) {
+        nb_elements = 0;
         std::vector<int>::iterator it = find (hitsM2_M2_M3.begin(), hitsM2_M2_M3.end(), hitsM2_M1_M2[i]);
         if (it == hitsM2_M2_M3.end()) continue;
         int SP1 = hits_M1[i];
         int SP2 = hitsM2_M1_M2[i];
         geometric_cuts<T> cuts_bc (TThits, SP1, SP2);
         if (it3->second.modules12().cuts(cuts_bc)) continue;
+        T dr_bc = TThits.R(SP2) - TThits.R(SP1);
+        T dz_bc = TThits.z(SP2) - TThits.z(SP1);
 
         // look for common hits on M2 module between M1-M2 and M2-M3
         for (int j = it - hitsM2_M2_M3.begin(); j<hits_M3.size() && hitsM2_M2_M3[j]==SP2; j++) {
           int SP3 = hits_M3[j];
           nb_connexions++;
+          nb_elements++;
 
           geometric_cuts<T> cuts_ct (TThits, SP2, SP3);
           if (it3->second.modules23().cuts(cuts_ct)) continue;
 
           // cuts on dy_dx and dy_dz
-        T diff_dydx = Diff_dydx (TThits, SP1, SP2, SP3);
+          T diff_dydx = Diff_dydx (TThits, SP1, SP2, SP3);
 //          if (diff_dydx < it3->second.diff_dydx_min()  ||  diff_dydx > it3->second.diff_dydx_max()) continue;
           if (it3->second.cuts_dydx (diff_dydx)) continue;
           T diff_dzdr = Diff_dzdr (TThits, SP1, SP2, SP3);
@@ -267,6 +272,8 @@ int nb_triplets = 0;
           T dr_ct = TThits.R (SP3) - TThits.R (SP2);
           T dz_ct = TThits.z (SP3) - TThits.z (SP2);
 
+          G.set_edge (ind12, nb_elements, cuts_ct, dr_ct, dz_ct);
+          G.set_edge (ind23, nb_elements, cuts_bc, dr_bc, dz_bc);
 
  		      /////Graph creation
   	      /// 2 edges to add: bottom -> central and central -> top  
@@ -442,7 +449,7 @@ int nb_triplets = 0;
   std::cout << cyan << "cpu time for triplets selection (loop only - no i/o): " << (long double)(end_triplets-start_triplets)/CLOCKS_PER_SEC << reset;
   std::cout << magenta << "cpu time for global selection (loop only - no i/o): " << (long double)(end_triplets-start_doublets)/CLOCKS_PER_SEC << reset;
 
-///    std::cout << event_id << " " << "There are " << G.num_edges() << " edges" << std::endl;
+  std::cout << event_id << " " << "There are " << G.nb_edges() << " edges" << std::endl;
 // to do
     std::cout << event_id << " " << "There are " << true_edges_number << " true edges" << std::endl;
     std::cout << event_id << " " << "There are " << G.nb_vertices() << " nodes" << std::endl;

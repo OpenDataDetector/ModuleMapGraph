@@ -72,8 +72,7 @@ std::cout << end_step << std::endl;
       if (counter < restart_step || counter > end_step) continue;
     module_map_triplet<data_type1> PartialModuleMap;
     PartialModuleMap.read_TTree (MM_input_dir + "/" + MM_filename);
-    if (restart_step) FullModuleMap.merge (PartialModuleMap);
-    else FullModuleMap.merge (PartialModuleMap);
+    FullModuleMap.merge (PartialModuleMap);
   }
 
   std::string output_filename = MM_input_dir + "/" + vm["output-module-map"].as<std::string>();

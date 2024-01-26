@@ -112,7 +112,6 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
   std::filesystem::path hits_path = hits_filename;
   if (hits_path.extension () == ".csv")
     { hit_pts.read_csv (_events_dir, hits_filename);
-      std::cout << "nb hits = " << hit_pts.size() << std::endl;
       TThits = hit_pts;
     }
   else if (hits_path.extension () == ".root")
@@ -136,8 +135,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
   hits_infos<T> HitsInfos (TThits, TTp);
 
-  int MMD_size = _module_map_triplet.map_doublet().size();
-  graph<T> G (TThits.size(), MMD_size);
+  graph<T> G;
   graph_true<T> G_true;
 
  //check purpose
@@ -152,6 +150,9 @@ int nb_kills = 0;
 int nb_pass = 0;
 int nb_triplets = 0;
 
+  int MMD_size = _module_map_triplet.map_doublet().size();
+
+  std::vector<int> M1_SP[MMD_size], M2_SP[MMD_size];
 //  std::vector<geometric_cuts<T>> cuts[MMD_size];
 
   // ---------------------------------------------
@@ -167,8 +168,6 @@ int nb_triplets = 0;
     uint64_t module2 = it2->first[1];
     std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> hits1 = TThits.moduleID_equal_range (module1);
     std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> hits2 = TThits.moduleID_equal_range (module2);
-
-    std::vector<int> M1_SP, M2_SP;
 
     //loop over module1 SP
     for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> SPi_mod1 = hits1.first; SPi_mod1 != hits1.second; SPi_mod1++) {
@@ -198,12 +197,11 @@ int nb_triplets = 0;
         if (it2->second.cuts(cuts_bc)) continue;
         nb_pass++;
 
-        M1_SP.push_back (SP1);
-        M2_SP.push_back (SP2);
+        M1_SP[nb_elements].push_back (SP1);
+        M2_SP[nb_elements].push_back (SP2);
 //        cuts[ModuleDoublet.second].push_back (cuts_bc);
       }
     }
-    G.add_edges (nb_elements, M1_SP, M2_SP);
       nb_elements++;
   }
 
@@ -228,25 +226,36 @@ int nb_triplets = 0;
 
     std::vector<uint64_t> modules12 = {it3->first[0], it3->first[1]};
     std::vector<uint64_t> modules23 = {it3->first[1], it3->first[2]};
+//    std::vector<uint64_t> modules12 {ModuleTriplet.first[0], ModuleTriplet.first[1]};
+//    std::vector<uint64_t> modules23 {ModuleTriplet.first[1], ModuleTriplet.first[2]};
+
+///    std::pair<std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, std::vector<int>>>, std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, std::vector<int>>>> hits_M1_M2 = hit_pair_survivors.equal_range (modules12);
+///    std::pair<std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, std::vector<int>>>, std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, std::vector<int>>>> hits_M2_M3 = hit_pair_survivors.equal_range (modules23);
+
     int ind12 = _module_map_triplet.map_pairs().find(modules12)->second;
-    int ind23 = _module_map_triplet.map_pairs().find(modules12)->second;
-    std::vector<int> hits_M1 = G.get_module1_SP (_module_map_triplet.map_pair(modules12));
-    std::vector<int> hitsM2_M1_M2 = G.get_module2_SP (_module_map_triplet.map_pair(modules12));
-    std::vector<int> hitsM2_M2_M3 = G.get_module1_SP (_module_map_triplet.map_pair(modules23));
-    std::vector<int> hits_M3 = G.get_module2_SP (_module_map_triplet.map_pair(modules23));
+    int ind23 = _module_map_triplet.map_pairs().find(modules23)->second;
+    std::vector<int> hits_M1 = M1_SP[ind12];
+    std::vector<int> hitsM2_M1_M2 = M2_SP[ind12];
+    std::vector<int> hitsM2_M2_M3 = M1_SP[ind23];
+    std::vector<int> hits_M3 = M2_SP[ind23];
+//    std::vector<int> hits_M2;
+
+//    std::vector<int> hits_M3 = M2_SP[MMD.find(modules23)->second];
+//    std::vector<int> hits_M2;
 
     if (hitsM2_M1_M2.size() && hitsM2_M2_M3.size()) {
       std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> v_hits;
 
 //      std::set_intersection (hitsM2_M1_M2.begin(), hitsM2_M1_M2.end(), hitsM2_M2_M3.begin(), hitsM2_M2_M3.end(), hits_M2.begin());
       for (int i=0; i<hitsM2_M1_M2.size(); i++) {
-        nb_elements = 0;
         std::vector<int>::iterator it = find (hitsM2_M2_M3.begin(), hitsM2_M2_M3.end(), hitsM2_M1_M2[i]);
         if (it == hitsM2_M2_M3.end()) continue;
+
         int SP1 = hits_M1[i];
         int SP2 = hitsM2_M1_M2[i];
         geometric_cuts<T> cuts_bc (TThits, SP1, SP2);
         if (it3->second.modules12().cuts(cuts_bc)) continue;
+
         T dr_bc = TThits.R(SP2) - TThits.R(SP1);
         T dz_bc = TThits.z(SP2) - TThits.z(SP1);
 
@@ -254,26 +263,20 @@ int nb_triplets = 0;
         for (int j = it - hitsM2_M2_M3.begin(); j<hits_M3.size() && hitsM2_M2_M3[j]==SP2; j++) {
           int SP3 = hits_M3[j];
           nb_connexions++;
-          nb_elements++;
 
           geometric_cuts<T> cuts_ct (TThits, SP2, SP3);
           if (it3->second.modules23().cuts(cuts_ct)) continue;
 
           // cuts on dy_dx and dy_dz
           T diff_dydx = Diff_dydx (TThits, SP1, SP2, SP3);
-//          if (diff_dydx < it3->second.diff_dydx_min()  ||  diff_dydx > it3->second.diff_dydx_max()) continue;
-          if (it3->second.cuts_dydx (diff_dydx)) continue;
+//            if (diff_dydx < ModuleTriplet.second.diff_dydx_min()  ||  diff_dydx > ModuleTriplet.second.diff_dydx_max()) continue;
+          if (diff_dydx < it3->second.diff_dydx_min()  ||  diff_dydx > it3->second.diff_dydx_max()) continue;
+
           T diff_dzdr = Diff_dzdr (TThits, SP1, SP2, SP3);
-//		      if ((diff_dzdr < it3->second.diff_dzdr_min()) || (diff_dzdr > it3->second.diff_dzdr_max())) continue;
-          if (it3->second.cuts_dzdr (diff_dzdr)) continue;
+//  		      if ((diff_dzdr < ModuleTriplet.second.diff_dzdr_min()) || (diff_dzdr > ModuleTriplet.second.diff_dzdr_max())) continue;
+		      if ((diff_dzdr < it3->second.diff_dzdr_min()) || (diff_dzdr > it3->second.diff_dzdr_max())) continue;
 
-          G.add_vertices (SP1, SP2, SP3);
-          nb_triplets++;
-          T dr_ct = TThits.R (SP3) - TThits.R (SP2);
-          T dz_ct = TThits.z (SP3) - TThits.z (SP2);
-
-          G.set_edge (ind12, nb_elements, cuts_ct, dr_ct, dz_ct);
-          G.set_edge (ind23, nb_elements, cuts_bc, dr_bc, dz_bc);
+nb_triplets++;
 
  		      /////Graph creation
   	      /// 2 edges to add: bottom -> central and central -> top  
@@ -288,7 +291,6 @@ int nb_triplets = 0;
           // So far, I did not find a way to check if a node already exist based on the hit_id feature
  		      // So I had to map the node vertex id to the hit id
 
-/*
           TThits.get (SP2);
  		      vertex_type<T> v2;
           HitGraphContainer hit2_in_graph = hit_to_node.find (TThits.hit_id());
@@ -363,8 +365,6 @@ int nb_triplets = 0;
           // Graph creation: edge
           //---------------------
           // create an edge if it does not already exist
-          T dr_bc = TThits.R(SP2) - TThits.R();
-          T dz_bc = TThits.z(SP2) - TThits.z();
 
           // HERE MODIF
           if (!G.get_edge (v1, v2).second) {
@@ -379,7 +379,6 @@ int nb_triplets = 0;
               G_true.add_edge (v1, v2, true_edges_number, _min_pt, _min_N_hits, SP1, SP2, v_hits, TThits, TTp);
             else if (!G_true[G_true.get_edge (v1, v2).first].is_segment_true()) // the edge exist already. As there are shared hits, let's check if the edge is a true one
               G_true.modify_flag (v1, v2, true_edges_number, _min_pt, _min_N_hits, SP1, SP2, v_hits, TThits, TTp);
-*/
     nb_pass++;
 
         }
@@ -449,10 +448,10 @@ int nb_triplets = 0;
   std::cout << cyan << "cpu time for triplets selection (loop only - no i/o): " << (long double)(end_triplets-start_triplets)/CLOCKS_PER_SEC << reset;
   std::cout << magenta << "cpu time for global selection (loop only - no i/o): " << (long double)(end_triplets-start_doublets)/CLOCKS_PER_SEC << reset;
 
-  std::cout << event_id << " " << "There are " << G.nb_edges() << " edges" << std::endl;
+    std::cout << event_id << " " << "There are " << G.num_edges() << " edges" << std::endl;
 // to do
     std::cout << event_id << " " << "There are " << true_edges_number << " true edges" << std::endl;
-    std::cout << event_id << " " << "There are " << G.nb_vertices() << " nodes" << std::endl;
+    std::cout << event_id << " " << "There are " << G.num_vertices() << " nodes" << std::endl;
 
   std::cout << green << "nb connexions = " << nb_connexions << reset;
   nb_kills = nb_connexions - nb_pass;
@@ -475,17 +474,17 @@ int nb_triplets = 0;
     if (_save_graph_graphml) {
       std::cout << "writing output in directory " << _output_dir << std::endl;
       std::cout << "event id = " << event_id << std::endl;
-//      G.save (event_id, _output_dir, _extra_features);
-//      if (_true_graph) G_true.save (event_id, _output_dir);
+      G.save (event_id, _output_dir, _extra_features);
+      if (_true_graph) G_true.save (event_id, _output_dir);
     }
 
     if (_save_graph_npz) {
-//      G.save_npz (event_id, _output_dir, _extra_features);
-//      if (_true_graph) G_true.save_npz (event_id, _output_dir);
+      G.save_npz (event_id, _output_dir, _extra_features);
+      if (_true_graph) G_true.save_npz (event_id, _output_dir);
     }
 
     if (_save_graph_pyg) {
-//      G.save_pyg (event_id, _output_dir, _extra_features);
+      G.save_pyg (event_id, _output_dir, _extra_features);
       //if (_true_graph) G_true.save_pyg (event_id, _output_dir);
     }
 

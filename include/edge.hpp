@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023,2024 COLLARD Christophe
- * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
- * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023 COLLARD Christophe
+ * copyright © 2022,2023 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
@@ -25,7 +25,7 @@ template <class T> class graph;
 template <class T> class edge
 //===========================
 {
-//  template<class Tf> friend void graph<Tf>::save (const std::string&, const std::string&, const bool&);
+  template<class Tf> friend void graph<Tf>::save (const std::string&, const std::string&, const bool&);
 
   private:
     bool _extra_features;

@@ -60,8 +60,6 @@ int main (int argc, char* argv[])
 
   int restart_step = vm["restart-from"].as<int>();
   int end_step = vm["end-at"].as<int>();
-std::cout << restart_step << std::endl;
-std::cout << end_step << std::endl;
 
   module_map_triplet<data_type1> FullModuleMap;
   std::string MM_filename;

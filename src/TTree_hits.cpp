@@ -744,11 +744,11 @@ void TTree_hits<T>::push_back (hit<T>& ht)
 //----------------------------------------
 {
   assert (_extra_features == ht.extra_features());
-  std::vector<uint64_t>::iterator it = std::find((*_hit_id).begin(), (*_hit_id).end(), ht.hit_id());
+ /// std::vector<uint64_t>::iterator it = std::find((*_hit_id).begin(), (*_hit_id).end(), ht.hit_id());
 //  if (it != (*_hit_id).end())
 //    std::cout << red << "WARNING: duplicate hit id " << ht.hit_id() << " not stored" << reset;
 //  else {
-  if (it == (*_hit_id).end()) {
+ /// if (it == (*_hit_id).end()) {
     (*_hit_id).push_back (ht.hit_id());
     (*_x).push_back (ht.x());
     (*_y).push_back (ht.y());
@@ -803,7 +803,7 @@ void TTree_hits<T>::push_back (hit<T>& ht)
     _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.module_ID(), _size));
     _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.particle_id(), _size));
     _size++;
-  }
+///  }
 }
 
 

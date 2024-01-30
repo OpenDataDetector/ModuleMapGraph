@@ -56,14 +56,61 @@ int master_jobs_distribution (const boost::program_options::variables_map& vm, c
   info_file.close ();
   assert (nb_hits == nb_particles);
 
-  return nb_hits / (nb_threads-1);
+//  return nb_hits / (nb_threads-1);
+  return nb_hits / nb_threads + 1;
 }
 
-//------------------------------------------------------------------------------------------------------------
-void master_module_map_reconstruction (const boost::program_options::variables_map& vm, const int& nb_threads)
-//------------------------------------------------------------------------------------------------------------
+//------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+module_map_triplet<data_type1> master_compute_partial_module_map (boost::program_options::variables_map& vm, const int& nb_threads, const int& my_rank, const int& nb_events, const std::string& hits_filenames, const std::string& particles_filenames)
+//------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
-  module_map_triplet<data_type1> FullModuleMap;
+  std::string cmd_parse_files;
+  // read staying events (shorter list)
+  cmd_parse_files = "sed -n '" + std::to_string ((nb_threads - 1) * nb_events + 1) + ",$ "  + "p' ";
+  system ((cmd_parse_files + hits_filenames + " > " + hits_filenames + "." + std::to_string (my_rank)).c_str());
+  system ((cmd_parse_files + particles_filenames + " > " + particles_filenames + "." + std::to_string (my_rank)).c_str());
+  module_map_triplet<data_type1> my_module_map (vm, hits_filenames + "." + std::to_string (my_rank), particles_filenames + "." + std::to_string (my_rank));
+  // temporary save partial Module Map
+  if (vm["save-partial-module-maps-on-disk"].as<bool>()) {
+    std::cout << "saving MM on thread # " << my_rank << std::endl;
+    std::string MM_name = vm["output-module-map"].as<std::string>() + std::to_string(my_rank);
+    my_module_map.save_TTree (MM_name);
+    my_module_map.save_txt (MM_name);
+  }
+
+  return my_module_map;
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+void slaves_compute_partial_module_map (boost::program_options::variables_map& vm, const int& nb_threads, const int& my_rank, const int& nb_events, const std::string& hits_filenames, const std::string& particles_filenames)
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+{
+  std::cout << "thread # " << my_rank << " computing " << nb_events << " events" << std::endl;
+  std::string cmd_parse_files;
+//  if (my_rank == nb_threads-1)
+//      cmd_parse_files = "sed -n '" + std::to_string ((my_rank-1) * nb_events + 1) + ",$ "  + "p' ";
+//  if (!my_rank)
+//      cmd_parse_files = "sed -n '" + std::to_string ((nb_threads-1) * nb_events + 1) + ",$ "  + "p' ";
+//  else
+  cmd_parse_files = "sed -n '" + std::to_string ((my_rank-1) * nb_events + 1) + "," + std::to_string (my_rank * nb_events) + "p' ";
+  system ((cmd_parse_files + hits_filenames + " > " + hits_filenames + "." + std::to_string (my_rank)).c_str());
+  system ((cmd_parse_files + particles_filenames + " > " + particles_filenames + "." + std::to_string (my_rank)).c_str());
+  module_map_triplet<data_type1> my_module_map (vm, hits_filenames + "." + std::to_string (my_rank), particles_filenames + "." + std::to_string (my_rank));
+  send (my_module_map, 0, my_rank);
+  // temporary save partial Module Map
+  if (vm["save-partial-module-maps-on-disk"].as<bool>()) {
+    std::cout << "saving MM on thread # " << my_rank << std::endl;
+    std::string MM_name = vm["output-module-map"].as<std::string>() + std::to_string(my_rank);
+    my_module_map.save_TTree (MM_name);
+    my_module_map.save_txt (MM_name);
+  }
+}
+
+//---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+void master_module_map_reconstruction (boost::program_options::variables_map& vm, const int& nb_threads, const int& my_rank, const int& nb_events, const std::string& hits_filenames, const std::string& particles_filenames)
+//---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+{
+  module_map_triplet<data_type1> FullModuleMap = master_compute_partial_module_map (vm, nb_threads, my_rank, nb_events, hits_filenames, particles_filenames);
 
   for (int thread=1; thread<nb_threads; thread++) {
     module_map_triplet<data_type1> PartialModuleMap;
@@ -73,29 +120,6 @@ void master_module_map_reconstruction (const boost::program_options::variables_m
 
   FullModuleMap.save_TTree (vm["output-module-map"].as<std::string>());
   FullModuleMap.save_txt (vm["output-module-map"].as<std::string>());
-}
-
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-void slaves_compute_partial_module_map (boost::program_options::variables_map& vm, const int& nb_threads, const int& my_rank, const int& nb_events, const std::string& hits_filenames, const std::string& particles_filenames)
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-{
-  std::cout << "thread # " << my_rank << " computing " << nb_events << " events" << std::endl;
-  std::string cmd_parse_files;
-  if (my_rank == nb_threads-1)
-      cmd_parse_files = "sed -n '" + std::to_string ((my_rank-1) * nb_events + 1) + ",$ "  + "p' ";
-  else
-    cmd_parse_files = "sed -n '" + std::to_string ((my_rank-1) * nb_events + 1) + "," + std::to_string (my_rank * nb_events) + "p' ";
-  system ((cmd_parse_files + hits_filenames + " > " + hits_filenames + "." + std::to_string (my_rank)).c_str());
-  system ((cmd_parse_files + particles_filenames + " > " + particles_filenames + "." + std::to_string (my_rank)).c_str());
-  module_map_triplet<data_type1> my_module_map (vm, hits_filenames + "." + std::to_string (my_rank), particles_filenames + "." + std::to_string (my_rank));
-  // temporary save partial Module Map
-  send (my_module_map, 0, my_rank);
-  if (vm["save-partial-module-maps-on-disk"].as<bool>()) {
-    std::cout << "saving MM on thread # " << my_rank << std::endl;
-    std::string MM_name = vm["output-module-map"].as<std::string>() + std::to_string(my_rank);
-    my_module_map.save_TTree (MM_name);
-    my_module_map.save_txt (MM_name);
-  }
 }
 
 //-------------------------------
@@ -148,14 +172,14 @@ int main (int argc, char* argv[])
 
   if (my_rank) {
     start = clock();
-    slaves_compute_partial_module_map (vm, nb_threads, my_rank, nb_events, hits_filenames, particles_filenames); 
+    slaves_compute_partial_module_map (vm, nb_threads, my_rank, nb_events, hits_filenames, particles_filenames);
     end = clock();
     std::cout << magenta << "cpu time on thread #" << my_rank << ": module map construction = " << (long double)(end-start)/CLOCKS_PER_SEC << reset;
   }
 
   if (!my_rank) {
     start = clock();
-    master_module_map_reconstruction (vm, nb_threads);
+    master_module_map_reconstruction (vm, nb_threads, my_rank, nb_events, hits_filenames, particles_filenames);
     end = clock();
     std::cout << blue << "cpu time: module map merging = " << (long double)(end-start)/CLOCKS_PER_SEC << reset;
     end = clock();

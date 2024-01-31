@@ -208,7 +208,8 @@ void module_map_triplet<T>::add_event_triplets (const std::string& path, const s
 //      if (isinf(diff_dydx))
 //        std::cout << "Error: diff_dydx is infinite, you cannot add the link to the module map." << std::endl;
 
-      add_triplet_occurence (module, TThits, TTp, cuts12, cuts23, diff_dzdr, diff_dydx);
+//      add_triplet_occurence (module, TThits, TTp, cuts12, cuts23, diff_dzdr, diff_dydx);
+      add_triplet_occurence (module, TThits, TTp, cuts12, cuts23, diff_dzdr, diff_dydx, it1, it2, it3);
     }
   }
 }
@@ -297,7 +298,8 @@ bool operator != (const module_map_triplet<Tf>& mmt1, const module_map_triplet<T
 
 //------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-bool module_map_triplet<T>::add_triplet_occurence (const std::vector<uint64_t>& triplet, const TTree_hits<T>& TThits, const TTree_particles<T>& TTp, const geometric_cuts<T>& cuts12, const geometric_cuts<T>& cuts23, const T& diff_dzdr, const T& diff_dydx)
+//bool module_map_triplet<T>::add_triplet_occurence (const std::vector<uint64_t>& triplet, const TTree_hits<T>& TThits, const TTree_particles<T>& TTp, const geometric_cuts<T>& cuts12, const geometric_cuts<T>& cuts23, const T& diff_dzdr, const T& diff_dydx)
+bool module_map_triplet<T>::add_triplet_occurence (const std::vector<uint64_t>& triplet, const TTree_hits<T>& TThits, const TTree_particles<T>& TTp, const geometric_cuts<T>& cuts12, const geometric_cuts<T>& cuts23, const T& diff_dzdr, const T& diff_dydx, int it1, int it2, int it3)
 //------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   bool new_particle = true;
@@ -324,11 +326,8 @@ bool module_map_triplet<T>::add_triplet_occurence (const std::vector<uint64_t>& 
   key.push_back (TTp.vy());
   key.push_back (TTp.vz());
 
-  for (std::_Rb_tree_iterator<std::pair <const std::vector<uint64_t>, std::vector<T>>> it = mod_triplet.first; it != mod_triplet.second && new_particle; it++) {
+  for (std::_Rb_tree_iterator<std::pair <const std::vector<uint64_t>, std::vector<T>>> it = mod_triplet.first; it != mod_triplet.second && new_particle; it++)
     new_particle *= (it -> second != key);
-////    _module_map_triplet_particles.get (it->second);
-
-  }
 
   if (new_particle) {
     _modules_particlesKey.insert (std::pair <std::vector<uint64_t>, std::vector<T>> (triplet, key));
@@ -349,20 +348,32 @@ bool module_map_triplet<T>::add_triplet_occurence (const std::vector<uint64_t>& 
   std::vector<uint64_t> doublet23 {triplet.at(1), triplet.at(2)};
 
   if (!size) {
-      if (_module_map_doublet.find (doublet12) == _module_map_doublet.end())
-        _module_map_doublet.insert (std::pair <std::vector<uint64_t>, module_doublet<T>> (doublet12, module_doublet<T> (cuts12)));
-      else
-        (_module_map_doublet.find (doublet12) -> second).add_occurence (cuts12);
-      if (_module_map_doublet.find (doublet23) == _module_map_doublet.end())
-        _module_map_doublet.insert (std::pair <std::vector<uint64_t>, module_doublet<T>> (doublet23, module_doublet<T> (cuts23)));
-      else
-        (_module_map_doublet.find (doublet23) -> second).add_occurence (cuts23);
-      _module_map_triplet.insert (std::pair <std::vector<uint64_t>, module_triplet<T>> (triplet, module_triplet<T> (cuts12, cuts23, diff_dzdr, diff_dydx)));
+    if (_module_map_doublet.find (doublet12) == _module_map_doublet.end())
+      _module_map_doublet.insert (std::pair <std::vector<uint64_t>, module_doublet<T>> (doublet12, module_doublet<T> (cuts12)));
+    else
+      (_module_map_doublet.find (doublet12) -> second).add_occurence (cuts12);
+    if (_module_map_doublet.find (doublet23) == _module_map_doublet.end())
+      _module_map_doublet.insert (std::pair <std::vector<uint64_t>, module_doublet<T>> (doublet23, module_doublet<T> (cuts23)));
+    else
+      (_module_map_doublet.find (doublet23) -> second).add_occurence (cuts23);
+    _module_map_triplet.insert (std::pair <std::vector<uint64_t>, module_triplet<T>> (triplet, module_triplet<T> (cuts12, cuts23, diff_dzdr, diff_dydx)));
+    if (triplet == std::vector<uint64_t> {1460151441686528, 19764821020901376, 19769219067412480}) {
+      std::cout << "barcode = " << TTp.barcode () << " / subevent = " << TTp.subevent() << " / event ID = " << TTp.event_ID() <<  " / TTp particle ID = " << TTp.particle_ID() << std::endl;
+      std::cout << "hits 1: id = " << TThits.hit_id(it1) << " / x = " << TThits.x(it1) << " / y = " << TThits.y(it1) << " / z = " << TThits.z(it1) << std::endl;
+      std::cout << "hits 2: id = " << TThits.hit_id(it2) << " / x = " << TThits.x(it2) << " / y = " << TThits.y(it2) << " / z = " << TThits.z(it2) << std::endl;
+      std::cout << "hits 3: id = " << TThits.hit_id(it3) << " / x = " << TThits.x(it3) << " / y = " << TThits.y(it3) << " / z = " << TThits.z(it3) << std::endl;
+    }
   }
   else {
     (_module_map_doublet.find (doublet12) -> second).add_occurence (cuts12);
     (_module_map_doublet.find (doublet23) -> second).add_occurence (cuts23);
     (_module_map_triplet.find (triplet) -> second).add_occurence (cuts12d, cuts23d, diff_dzdr, diff_dydx);
+    if (triplet == std::vector<uint64_t> {1460151441686528, 19764821020901376, 19769219067412480}) {
+      std::cout << "modif: barcode = " << TTp.barcode () << " / subevent = " << TTp.subevent() << " / event ID = " << TTp.event_ID() <<  " / TTp particle ID = " << TTp.particle_ID() << std::endl;
+      std::cout << "modif hits 1: id = " << TThits.hit_id(it1) << " / x = " << TThits.x(it1) << " / y = " << TThits.y(it1) << " / z = " << TThits.z(it1) << std::endl;
+      std::cout << "modif hits 2: id = " << TThits.hit_id(it2) << " / x = " << TThits.x(it2) << " / y = " << TThits.y(it2) << " / z = " << TThits.z(it2) << std::endl;
+      std::cout << "modif hits 3: id = " << TThits.hit_id(it3) << " / x = " << TThits.x(it3) << " / y = " << TThits.y(it3) << " / z = " << TThits.z(it3) << std::endl;
+    }
   }
 
 

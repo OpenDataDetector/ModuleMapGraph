@@ -29,10 +29,25 @@ set (root_version 6.28)
 #set(CMAKE_CUDA_ARCHITECTURES 75)
 
 # define if compiler is mpic++ to build parallel libraries
+set(vs gcc)
+
+if ("${compiler}" STREQUAL "icpc")
+    message("compiling libraries with intel")
+    set(vs intel)
+endif()
+
 set(MPI OFF)
 if ("${compiler}" STREQUAL "mpic++")
     message("compiling parallel libraries")
     SET(MPI ON)
+    set(vs mpi)
+endif()
+
+set(NVCC OFF)
+if ("${compiler}" STREQUAL "nvcc")
+    message("compiling cuda libraries")
+    SET(NVCC ON)
+    set(vs nvcc)
 endif()
 
 # required packages
@@ -50,11 +65,10 @@ find_package(Threads)
 find_package(PythonLibs REQUIRED)
 include_directories(${PYTHON_INCLUDE_DIRS})
 
-#set(CMAKE_PREFIX_PATH "python.env/lib64/python3.9/site-packages/torch/share/cmake/Torch") /cvmfs/sft.cern.ch/lcg/views/LCG_103/x86_64-centos7-gcc11-opt/lib/python3.9/site-packages/torch
-set (TORCH_DIR /cvmfs/sft.cern.ch/lcg/views/LCG_103/x86_64-centos7-gcc11-opt/lib/python3.9/site-packages/torch/include)
-set (TORCH_API_DIR /cvmfs/sft.cern.ch/lcg/views/LCG_103/x86_64-centos7-gcc11-opt/lib/python3.9/site-packages/torch/include/torch/csrc/api/include)
-#set (TORCH_DIR /sps/l2it/collard/Tracking/libtorch/lib/python3.9/site-packages/torch/include)
-#set (TORCH_API_DIR /cvmfs/sft.cern.ch/lcg/views/LCG_103/x86_64-centos7-gcc11-opt/lib/python3.9/site-packages/torch/include/torch/csrc/api/include)
+message(CMakePrefixPath ${CMAKE_PREFIX_PATH})
+set (TORCH_DIR ${CMAKE_PREFIX_PATH}/torch/include)
+message(TorchAPI ${CMAKE_PREFIX_PATH}/torch/include/torch/csrc/api/include)
+set (TORCH_API_DIR ${CMAKE_PREFIX_PATH}/torch/include/torch/csrc/api/include)
 include_directories(${TORCH_DIR})
 include_directories(${TORCH_API_DIR})
 find_package(Torch REQUIRED)
@@ -62,7 +76,7 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${TORCH_CXX_FLAGS}")
 #set (CMAKE_PREFIX_PATH "/cvmfs/sft.cern.ch/lcg/views/LCG_103/x86_64-centos7-gcc11-opt/lib/python3.9/site-packages/torch")
 
 # Set the output folder where your program will be created
-set(CMAKE_BINARY_DIR ${CMAKE_SOURCE_DIR}/build/bin)
+set(CMAKE_BINARY_DIR ${CMAKE_SOURCE_DIR}/build/${vs}/bin)
 set(EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR})
 
 #add_subdirectory (include)
@@ -207,6 +221,14 @@ headers/strip_hit_pair
 headers/strip_module_DB
 )
 
+# ===========
+# GPU Library
+# ===========
+
+#add_library(
+#GPU SHARED
+#GPU/src/cuda_kernels.cu
+#)
 
 # ===========
 # Executables
@@ -228,6 +250,7 @@ add_executable (ModuleMapCreator.exe utils/ModuleMapCreator.cpp)
 add_executable (GraphBuilder.exe utils/GraphBuilder.cpp)
 add_executable (converter.exe utils/root_converter.cpp)
 add_executable (ModuleMapFileMerger.exe utils/ModuleMapFileMerger.cpp)
+#add_executable (GPUGraphBuilder.exe GPU/utils/main.cu)
 
 #target_link_libraries (tracking.exe Hits Particles GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries (ModuleMapCreator.exe Hits Particles GraphCreator ModuleMap ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})

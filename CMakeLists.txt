@@ -25,12 +25,11 @@ cmake_policy(SET CMP0115 NEW)
 # they can be easily upgraded, although they might not be used if the
 # dependency is included via `add_subdirectory(...)`.
 set (boost_version 1.79)
-# set (boost_version 1.84)
 set (root_version 6.28)
 #set(CMAKE_CUDA_ARCHITECTURES 75)
 
 # define if compiler is mpic++ to build parallel libraries
-set(vs gcc)
+set(vs g++)
 
 if ("${compiler}" STREQUAL "icpc")
     message("compiling libraries with intel")

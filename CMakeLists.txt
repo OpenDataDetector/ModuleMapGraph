@@ -24,10 +24,10 @@ cmake_policy(SET CMP0115 NEW)
 # minimal dependency versions. they are defined here in a single place so
 # they can be easily upgraded, although they might not be used if the
 # dependency is included via `add_subdirectory(...)`.
-set (boost_version 1.79)
+#set (boost_version 1.79)
+#set (boost_version 1.84)
 set (root_version 6.28)
 #set(CMAKE_CUDA_ARCHITECTURES 75)
-
 # define if compiler is mpic++ to build parallel libraries
 set(vs g++)
 
@@ -246,6 +246,7 @@ target_compile_options (GraphCreator INTERFACE -O3)#// -D_GLIBCXX_USE_CXX11_ABI=
 # defines how to build the executable from source files
 
 #add_executable (tracking.exe main.cpp)
+add_executable (c++.vs.exe utils/c++.vs.cpp)
 add_executable (ModuleMapCreator.exe utils/ModuleMapCreator.cpp)
 add_executable (GraphBuilder.exe utils/GraphBuilder.cpp)
 add_executable (converter.exe utils/root_converter.cpp)
@@ -254,6 +255,7 @@ add_executable (ModuleMapFileMerger.exe utils/ModuleMapFileMerger.cpp)
 message(Boost libraries ${Boost_LIBRARIES})
 
 #target_link_libraries (tracking.exe Hits Particles GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries (c++.vs.exe)
 target_link_libraries (ModuleMapCreator.exe Hits Particles GraphCreator ModuleMap ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries (GraphBuilder.exe Hits Particles GraphCreator Graph ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries (converter.exe Hits Particles GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})

@@ -9,7 +9,7 @@
 
 ln -sf $Tracking_path/build/g++/bin $Tracking_path/build
 PS3='please choose a program to execute: '
-programs=("Module Map Creator" "Module Map Creator (slurm)" "Module Map File Merger" "Graph Builder" "Graph Builder (slurm)" "Root Converter" "Quit")
+programs=("Module Map Creator" "Module Map Creator (slurm)" "Module Map File Merger" "Graph Builder" "Graph Builder (slurm)" "Root Converter" "Return to main menu")
 select opt in "${programs[@]}"; do
   case $opt in
     "Module Map Creator")
@@ -30,8 +30,8 @@ select opt in "${programs[@]}"; do
     "Root Converter")
       source $Tracking_path/GPU/scripts/root_converter.sh
       ;;
-    "Quit")
-      echo -e "\033[34mUser requested exit\033[0m"
+    "Return to main menu")
+      echo -e "\033[34mMain Menu\033[0m"
       break
       ;;
     *) echo -e "\033[31minvalid option\033[0m $REPLY"

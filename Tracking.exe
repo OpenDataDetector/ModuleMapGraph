@@ -1,0 +1,39 @@
+#!/bin/bash
+#***************************************************************
+#* Tracking project library - L2IT
+#* Trace reconstruction in LHC
+#* copyright © 2024 COLLARD Christophe
+#* copyright © 2024 Centre National de la Recherche Scientifique
+#* copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+#***************************************************************/
+
+source configure.sh
+echo -e '\033[31mWelcome to the Tracking program\033[0m'
+PS3='please choose what you want to do: '
+options=("compile code" "run g++ version" "run intel version" "run mpi version" "run nvcc version" "Quit")
+select opt in "${options[@]}"; do
+  case $opt in
+    "compile code")
+      source $Tracking_path/compile.sh
+      ;;
+    "run g++ version")
+      source $Tracking_path/run.g++-programs.sh
+      ;;
+    "run intel version")
+      source $Tracking_path/run.intel-programs.sh
+      ;;
+    "run mpi version")
+      source $Tracking_path/run.mpi-programs.sh
+      ;;
+    "run nvcc version")
+      source $Tracking_path/run.nvcc-programs.sh
+      ;;
+    "Quit")
+      echo -e "\033[34mUser requested exit\033[0m"
+      break
+      ;;
+    *) echo -e "\033[31minvalid option\033[0m $REPLY"
+      ;;
+  esac
+  REPLY=
+done

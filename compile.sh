@@ -9,7 +9,7 @@
 
 source configure.sh
 PS3='please choose a compiler: '
-compilers=("g++" "intel icpc" "mpic++" "nvcc" "Clean" "Quit")
+compilers=("g++" "intel icpc" "mpic++" "nvcc" "Clean" "Return to main menu")
 select opt in "${compilers[@]}"; do
   case $opt in
     "g++")
@@ -33,8 +33,8 @@ select opt in "${compilers[@]}"; do
         source clean.sh
       fi
       ;;
-    "Quit")
-      echo -e "\033[34mUser requested exit\033[0m"
+    "Return to main menu")
+      echo -e "\033[34mMain Menu\033[0m"
       break
       ;;
     *) echo -e "\033[31minvalid option\033[0m $REPLY"

@@ -380,7 +380,6 @@ nb_triplets++;
             else if (!G_true[G_true.get_edge (v1, v2).first].is_segment_true()) // the edge exist already. As there are shared hits, let's check if the edge is a true one
               G_true.modify_flag (v1, v2, true_edges_number, _min_pt, _min_N_hits, SP1, SP2, v_hits, TThits, TTp);
     nb_pass++;
-
         }
       }
     }

@@ -13,13 +13,13 @@ programs=("Module Map Creator" "Module Map Scheduler (slurm)" "Module Map Resche
 select opt in "${programs[@]}"; do
   case $opt in
     "Module Map Creator")
-      source $Tracking_path/mpi/scripts/ModuleMapCreator.mpi.sh
+      source $Tracking_path/MPI/scripts/ModuleMapCreator.mpi.sh
       ;;
     "Module Map Scheduler (slurm)")
-      source $Tracking_path/mpi/scripts/ModuleMapScheduler.sh
+      source $Tracking_path/MPI/scripts/ModuleMapScheduler.sh
       ;;
     "Module Map Reschedule (slurm)")
-      source $Tracking_path/mpi/scripts/ModuleMapReschedule.sh
+      source $Tracking_path/MOPI/scripts/ModuleMapReschedule.sh
       ;;
     "Return to main menu")
       echo -e "\033[34mMain Menu exit\033[0m"

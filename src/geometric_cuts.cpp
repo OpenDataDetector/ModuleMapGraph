@@ -27,36 +27,23 @@ template<class V>
 geometric_cuts<T>::geometric_cuts (const TTree_hits<V>& TThits, const int& it1, const int& it2)
 //---------------------------------------------------------------------------------------------
 {
-  int pos = TThits.location();
-
-  TThits.get(it1);
-  T R1 = TThits.R();
-  T x1 = TThits.x();
-  T y1 = TThits.y();
-  T z1 = TThits.z();
-  T eta1 = TThits.Eta();
-  T phi1 = TThits.Phi();
+  T R1 = TThits.R(it1);
+  T x1 = TThits.x(it1);
+  T y1 = TThits.y(it1);
+  T z1 = TThits.z(it1);
+  T eta1 = TThits.Eta(it1);
+  T phi1 = TThits.Phi(it1);
 //  char hardware1 = (TThits.hardware() == "PIXEL") ? 1 : 2;
 
-  TThits.get(it2);
-  T R2 = TThits.R();
-  T x2 = TThits.x();
-  T y2 = TThits.y();
-  T z2 = TThits.z();
-  T eta2 = TThits.Eta();
-  T phi2 = TThits.Phi();
+  T R2 = TThits.R(it2);
+  T x2 = TThits.x(it2);
+  T y2 = TThits.y(it2);
+  T z2 = TThits.z(it2);
+  T eta2 = TThits.Eta(it2);
+  T phi2 = TThits.Phi(it2);
 //  char hardware2 = (TThits.hardware() == "PIXEL") ? 1 : 2;
 
   T dr   = R2 - R1;
-
-  /*
-
-
-//  strip_hit_pair<T> pair (TThits, it1, it2);
-/*
-
-
-*/
 
 //  strip_hit_pair pair ();
 //  pair.reconstruction();
@@ -88,8 +75,6 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<V>& TThits, const int& it1, 
       else
         _phi_slope = 0;
     }
-
-  TThits.get (pos);
 }
 
 

@@ -341,9 +341,6 @@ bool module_map_triplet<T>::add_triplet_occurence (const std::vector<uint64_t>& 
     _cuts23.push_back (cuts23);
   }
 
-  geometric_cuts<T> cuts12d (cuts12.z0(), cuts12.d_phi(), cuts12.phi_slope(), cuts12.d_eta());
-  geometric_cuts<T> cuts23d (cuts23.z0(), cuts23.d_phi(), cuts23.phi_slope(), cuts23.d_eta());
-
   std::vector<uint64_t> doublet12 {triplet.at(0), triplet.at(1)};
   std::vector<uint64_t> doublet23 {triplet.at(1), triplet.at(2)};
 
@@ -357,23 +354,23 @@ bool module_map_triplet<T>::add_triplet_occurence (const std::vector<uint64_t>& 
     else
       (_module_map_doublet.find (doublet23) -> second).add_occurence (cuts23);
     _module_map_triplet.insert (std::pair <std::vector<uint64_t>, module_triplet<T>> (triplet, module_triplet<T> (cuts12, cuts23, diff_dzdr, diff_dydx)));
-    if (triplet == std::vector<uint64_t> {1460151441686528, 19764821020901376, 19769219067412480}) {
-      std::cout << "barcode = " << TTp.barcode () << " / subevent = " << TTp.subevent() << " / event ID = " << TTp.event_ID() <<  " / TTp particle ID = " << TTp.particle_ID() << std::endl;
-      std::cout << "hits 1: id = " << TThits.hit_id(it1) << " / x = " << TThits.x(it1) << " / y = " << TThits.y(it1) << " / z = " << TThits.z(it1) << std::endl;
-      std::cout << "hits 2: id = " << TThits.hit_id(it2) << " / x = " << TThits.x(it2) << " / y = " << TThits.y(it2) << " / z = " << TThits.z(it2) << std::endl;
-      std::cout << "hits 3: id = " << TThits.hit_id(it3) << " / x = " << TThits.x(it3) << " / y = " << TThits.y(it3) << " / z = " << TThits.z(it3) << std::endl;
-    }
+//    if (triplet == std::vector<uint64_t> {1460151441686528, 19764821020901376, 19769219067412480}) {
+//      std::cout << "barcode = " << TTp.barcode () << " / subevent = " << TTp.subevent() << " / event ID = " << TTp.event_ID() <<  " / TTp particle ID = " << TTp.particle_ID() << std::endl;
+//      std::cout << "hits 1: id = " << TThits.hit_id(it1) << " / x = " << TThits.x(it1) << " / y = " << TThits.y(it1) << " / z = " << TThits.z(it1) << std::endl;
+//      std::cout << "hits 2: id = " << TThits.hit_id(it2) << " / x = " << TThits.x(it2) << " / y = " << TThits.y(it2) << " / z = " << TThits.z(it2) << std::endl;
+//      std::cout << "hits 3: id = " << TThits.hit_id(it3) << " / x = " << TThits.x(it3) << " / y = " << TThits.y(it3) << " / z = " << TThits.z(it3) << std::endl;
+//    }
   }
   else {
     (_module_map_doublet.find (doublet12) -> second).add_occurence (cuts12);
     (_module_map_doublet.find (doublet23) -> second).add_occurence (cuts23);
-    (_module_map_triplet.find (triplet) -> second).add_occurence (cuts12d, cuts23d, diff_dzdr, diff_dydx);
-    if (triplet == std::vector<uint64_t> {1460151441686528, 19764821020901376, 19769219067412480}) {
-      std::cout << "modif: barcode = " << TTp.barcode () << " / subevent = " << TTp.subevent() << " / event ID = " << TTp.event_ID() <<  " / TTp particle ID = " << TTp.particle_ID() << std::endl;
-      std::cout << "modif hits 1: id = " << TThits.hit_id(it1) << " / x = " << TThits.x(it1) << " / y = " << TThits.y(it1) << " / z = " << TThits.z(it1) << std::endl;
-      std::cout << "modif hits 2: id = " << TThits.hit_id(it2) << " / x = " << TThits.x(it2) << " / y = " << TThits.y(it2) << " / z = " << TThits.z(it2) << std::endl;
-      std::cout << "modif hits 3: id = " << TThits.hit_id(it3) << " / x = " << TThits.x(it3) << " / y = " << TThits.y(it3) << " / z = " << TThits.z(it3) << std::endl;
-    }
+    (_module_map_triplet.find (triplet) -> second).add_occurence (cuts12, cuts23, diff_dzdr, diff_dydx);
+//    if (triplet == std::vector<uint64_t> {1460151441686528, 19764821020901376, 19769219067412480}) {
+//      std::cout << "modif: barcode = " << TTp.barcode () << " / subevent = " << TTp.subevent() << " / event ID = " << TTp.event_ID() <<  " / TTp particle ID = " << TTp.particle_ID() << std::endl;
+//      std::cout << "modif hits 1: id = " << TThits.hit_id(it1) << " / x = " << TThits.x(it1) << " / y = " << TThits.y(it1) << " / z = " << TThits.z(it1) << std::endl;
+//      std::cout << "modif hits 2: id = " << TThits.hit_id(it2) << " / x = " << TThits.x(it2) << " / y = " << TThits.y(it2) << " / z = " << TThits.z(it2) << std::endl;
+//      std::cout << "modif hits 3: id = " << TThits.hit_id(it3) << " / x = " << TThits.x(it3) << " / y = " << TThits.y(it3) << " / z = " << TThits.z(it3) << std::endl;
+//    }
   }
 
 

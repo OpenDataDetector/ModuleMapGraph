@@ -7,7 +7,6 @@
 #* copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
 #***************************************************************/
 
-source configure.sh
 PS3='please choose a compiler: '
 compilers=("g++" "intel icpc" "mpic++" "nvcc" "Clean" "Return to main menu")
 select opt in "${compilers[@]}"; do

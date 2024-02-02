@@ -16,7 +16,7 @@
 #SBATCH --cpus-per-task=1
 #SBATCH --time=29:59
 #SBATCH --mem-per-cpu=2500
-#SBATCH --partition=flash
+#SBATCH --partition=hpc
 
 #Affiche infos
 NCPU=$SLURM_NTASKS

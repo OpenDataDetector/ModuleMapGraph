@@ -256,8 +256,8 @@ int nb_triplets = 0;
         geometric_cuts<T> cuts_bc (TThits, SP1, SP2);
         if (it3->second.modules12().cuts(cuts_bc)) continue;
 
-        T dr_bc = TThits.R(SP2) - TThits.R(SP1);
-        T dz_bc = TThits.z(SP2) - TThits.z(SP1);
+//        T dr_bc = TThits.R(SP2) - TThits.R(SP1);
+//        T dz_bc = TThits.z(SP2) - TThits.z(SP1);
 
         // look for common hits on M2 module between M1-M2 and M2-M3
         for (int j = it - hitsM2_M2_M3.begin(); j<hits_M3.size() && hitsM2_M2_M3[j]==SP2; j++) {
@@ -350,6 +350,8 @@ nb_triplets++;
 
           vertex_type<T> v1;
           TThits.get (SP1);
+          T dr_bc = TThits.R(SP2) - TThits.R();
+          T dz_bc = TThits.z(SP2) - TThits.z();
           HitGraphContainer hit1_in_graph = hit_to_node.find (TThits.hit_id());
           if (hit1_in_graph == hit_to_node.end()) {
             v1 = G.add_node (TThits);
@@ -380,6 +382,7 @@ nb_triplets++;
             else if (!G_true[G_true.get_edge (v1, v2).first].is_segment_true()) // the edge exist already. As there are shared hits, let's check if the edge is a true one
               G_true.modify_flag (v1, v2, true_edges_number, _min_pt, _min_N_hits, SP1, SP2, v_hits, TThits, TTp);
     nb_pass++;
+
         }
       }
     }

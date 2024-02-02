@@ -1,5 +1,12 @@
-cmake -H. -B build/nvcc -DCMAKE_CXX_COMPILER=nvcc -DBOOST_DIR="/sps/l2it/collard/boost/boost_1_84_0/stage/lib/cmake/BoostConfig.cmake" -DCMAKE_PREFIX_PATH="${PY_PATHS}"  #-DBOOST_ROOT:PATHNAME=/sps/l2it/collard/boost/boost_1_84_0/stage/lib/cmake/Boost-1.84.0/ #-DBoost_LIBRARY_DIRS:FILEPATH=${BOOST_PATH}/libs
-cmake --build build/nvcc -- -j 4
-#nvcc -std=c++14 -o bin/cuda_kernels.o -c src/cuda_kernels.cu
-#nvcc -std=c++14 -o bin/main.o -c src/main.cu
-#nvcc -o bin/main bin/cuda_kernels.o bin/main.o
+#cmake -H. -B build/nvcc -DCMAKE_CXX_COMPILER=nvcc -DCMAKE_PREFIX_PATH="${PY_PATHS}"
+#cmake --build build/nvcc -- -j 4
+#nvcc -O3 -c device.cu
+#nvcc -std=c++17 -O3 -c host.cpp
+#nvcc -o tester device.o host.o
+BIN=build/nvcc/bin
+
+nvcc -std=c++11 -o ${BIN}/memoryscheduler.o -c ${PWD}/GPU/src/memoryscheduler.cu -DTHRUST_IGNORE_DEPRECATED_CPP_DIALECT -DCUB_IGNORE_DEPRECATED_CPP_DIALECT
+nvcc -std=c++11 -o ${BIN}/datatypes.o -c ${PWD}/GPU/src/datatypes.cu -DTHRUST_IGNORE_DEPRECATED_CPP_DIALECT -DCUB_IGNORE_DEPRECATED_CPP_DIALECT
+nvcc -std=c++11 -o ${BIN}/triplet_finder.o -c ${PWD}/GPU/src/triplet_finder.cu -DTHRUST_IGNORE_DEPRECATED_CPP_DIALECT -DCUB_IGNORE_DEPRECATED_CPP_DIALECT
+nvcc -std=c++11 -o ${BIN}/main.o -c ${PWD}/GPU/utils/main.cu -DTHRUST_IGNORE_DEPRECATED_CPP_DIALECT -DCUB_IGNORE_DEPRECATED_CPP_DIALECT
+nvcc -o ${BIN}/main ${BIN}/triplet_finder.o ${BIN}/datatypes.o ${BIN}/memoryscheduler.o ${BIN}/main.o -DTHRUST_IGNORE_DEPRECATED_CPP_DIALECT -DCUB_IGNOR

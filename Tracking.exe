@@ -10,7 +10,7 @@
 source configure.sh
 echo -e '\033[31mWelcome to the Tracking program\033[0m'
 PS3='please choose what you want to do: '
-options=("compile code" "run g++ version" "run intel version" "run mpi version" "run nvcc version" "get c++ standard" "Quit")
+options=("compile code" "run g++ version" "run intel version" "run mpi version" "run nvcc version" "profile code" "get c++ standard" "Quit")
 select opt in "${options[@]}"; do
   case $opt in
     "compile code")
@@ -27,6 +27,9 @@ select opt in "${options[@]}"; do
       ;;
     "run nvcc version")
       source $Tracking_path/run.nvcc-programs.sh
+      ;;
+    "profile code")
+      source $Tracking_path/profile.sh
       ;;
     "get c++ standard")
       echo -en "\033[33mC++ standard: "

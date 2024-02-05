@@ -836,11 +836,21 @@ void TTree_hits<T>::read (const std::string& filename)
   TTree* treeEventHits = (TTree*) RootFile -> Get ("TreeEventHits");
   set_branch_address (treeEventHits);
 //  std::cout << "nb entries = " << treeEventHits->GetEntries() << std::endl;
+  _size = treeEventHits->GetEntries();
+
+//    std::vector<uint64_t>* athena_moduleId;
+//    vector<int>* index;
+//    vector<int long>* barcode;
+//    vector<int>* subevent;
+
+//    std::vector<T> *_R, *_eta, *_phi;
+//    std::vector<T> *_R_cluster1, *_eta_cluster1, *_phi_cluster1;
+//    std::vector<T> *_R_cluster2, *_eta_cluster2, *_phi_cluster2;
+
+
   treeEventHits -> GetEntry(0);
 
   RootFile -> Close ();
-
-  _size = (*_hit_id).size();
 
   for (int i=0; i<_size; i++) {
     data_type2 xi = (*_x)[i];

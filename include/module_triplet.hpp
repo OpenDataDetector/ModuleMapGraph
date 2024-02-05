@@ -14,45 +14,47 @@
 #include <iostream>
 #include <TTree.h>
 #include <geometric_cuts>
-#include <module_duet>
+#include <module_doublet>
 
-//==============================================
-template <class T, class U> class module_triplet
-//==============================================
+//=====================================
+template <class T> class module_triplet
+//=====================================
 {
   private:
-    unsigned int occurence;
+    unsigned int _occurence;
 
-    module_duet<double> _MD12, _MD23;
-
-    U _diff_dydx_min;
-    U _diff_dydx_max;
-    U _diff_dzdr_min;
-    U _diff_dzdr_max;
+    T _diff_dydx_min;
+    T _diff_dydx_max;
+    T _diff_dzdr_min;
+    T _diff_dzdr_max;
 
   public:
     module_triplet ();
-    module_triplet (const geometric_cuts<T>&, const geometric_cuts<T>&, const U&, const U&);
-//    module_triplet (const TTree_hits<T>&, const TTree_particles<T>&);
+    module_triplet (const T&, const T&);
     ~module_triplet () {}
 
-    template <class Tf, class Uf> friend bool operator == (const module_triplet<Tf,Uf>&, const module_triplet<Tf,Uf>&);
-    template <class Tf, class Uf> friend bool operator != (const module_triplet<Tf,Uf>&, const module_triplet<Tf,Uf>&);
+    template <class Tf> friend bool operator == (const module_triplet<Tf>&, const module_triplet<Tf>&);
+    template <class Tf> friend bool operator != (const module_triplet<Tf>&, const module_triplet<Tf>&);
     // overload for iostream
-    template <class Tf, class Uf> friend std::ostream& operator << (std::ostream&, const module_triplet<Tf,Uf>&);
+    template <class Tf> friend std::ostream& operator << (std::ostream&, const module_triplet<Tf>&);
 //    friend istream& operator >> (istream&, const module_triplet&);
 
     void branch (TTree*);
     void set_branch_address (TTree*);
 
-    module_duet<double>& modules12 () {return _MD12;}
-    module_duet<double>& modules23 () {return _MD23;}
+    const inline unsigned int& occurence () const {return _occurence;}
+
+    inline unsigned int& occurence () {return _occurence;}
+    const double& diff_dydx_min () const {return _diff_dydx_min;}
+    const double& diff_dydx_max () const {return _diff_dydx_max;}
+    const double& diff_dzdr_min () const {return _diff_dzdr_min;}
+    const double& diff_dzdr_max () const {return _diff_dzdr_max;}
 
     double& diff_dydx_min () {return _diff_dydx_min;}
     double& diff_dydx_max () {return _diff_dydx_max;}
     double& diff_dzdr_min () {return _diff_dzdr_min;}
     double& diff_dzdr_max () {return _diff_dzdr_max;}
 
-    bool add_occurence (const geometric_cuts<U>&, const geometric_cuts<U>&, const U&, const U&);
-//    inline double
+    bool add_occurence (const T&, const T&);
+    void add_occurence (const module_triplet<T>&);
 };

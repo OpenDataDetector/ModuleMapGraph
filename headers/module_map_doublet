@@ -1,0 +1,5 @@
+#ifndef TRACKING_MODULE_MAP_DOUBLET
+#define TRACKING_MODULE_MAP_DOUBLET
+#include "module_map_doublet.cpp"
+#endif
+

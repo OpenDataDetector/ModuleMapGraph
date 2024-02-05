@@ -195,7 +195,6 @@ void particles<T>::read_csv (const std::string& path, const std::string& filenam
   for (int i=0; getline (ssi, line, delim); i++)
       index[line] = i;
 
-  std::cout << "get event id from "  << path + filename << std::endl;
   for (bool eof = false; !eof;)
     { particle<T> p;
       eof = p.read_csv (index, file, _event_id);

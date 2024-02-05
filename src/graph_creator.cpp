@@ -23,12 +23,20 @@ graph_creator<T,U>::graph_creator (boost::program_options::variables_map& po_vm)
   _save_graph_pyg = po_vm["save-graph-on-disk-pyg"].as<bool> ();
   _min_N_hits = po_vm["min-nhits"].as<long unsigned int> ();
   _min_pt = po_vm["min-pt-cut"].as<T> ();
-  _phi_slice = po_vm["phi-slice"].as<bool> ();
-  _phi_slice_cut1 = po_vm["cut1-phi-slice"].as<T> ();
-  _phi_slice_cut2 = po_vm["cut2-phi-slice"].as<T> ();
-  _eta_region = po_vm["eta-region"].as<bool> ();
-  _eta_cut1 = po_vm["cut1-eta"].as<T> ();
-  _eta_cut2 = po_vm["cut2-eta"].as<T> ();
+  #if phi_slice == true
+    _phi_slice = po_vm["phi-slice"].as<bool> ();
+    _phi_slice_cut1 = po_vm["cut1-phi-slice"].as<T> ();
+    _phi_slice_cut2 = po_vm["cut2-phi-slice"].as<T> ();
+  #else
+    std::cout << red << "Warning: no phi slice cut" << reset;
+  #endif
+  #if eta_region == true
+    _eta_region = po_vm["eta-region"].as<bool> ();
+    _eta_cut1 = po_vm["cut1-eta"].as<T> ();
+    _eta_cut2 = po_vm["cut2-eta"].as<T> ();
+  #else
+    std::cout << red << "Warning: no eta region cut" << reset;
+  #endif
   _strip_hit_pair = po_vm["strip-hit-pair"].as<bool> ();
   _extra_features = po_vm["extra-features"].as<bool> ();
 
@@ -163,7 +171,7 @@ int nloops = 0;
       uint64_t nb_hits1 = std::distance(hits1.first, hits1.second);
       uint64_t nb_hits2 = std::distance(hits2.first, hits2.second);
       uint64_t nb_hits3 = std::distance(hits3.first, hits3.second);
-      uint64_t loop_edges = nb_hits1 * nb_hits2 + nb_hits2 * nb_hits3;
+      uint64_t loop_edges = nb_hits2 * (nb_hits1 + nb_hits3);
       nloops++;
 //      std::cout << "-------------------------------------" << std::endl;
 //      std::cout << "LOOP NB " << nloops << std::endl;
@@ -188,8 +196,12 @@ int nloops = 0;
               T phi_centralSP = TThits.Phi();
               T eta_centralSP = TThits.Eta();
 
-              if (_phi_slice && (phi_centralSP > _phi_slice_cut2 || phi_centralSP < _phi_slice_cut1)) continue;
-     	        if (_eta_region && (eta_centralSP > _eta_cut2 || eta_centralSP < _eta_cut1)) continue;
+              #if phi_slice == true
+                if (_phi_slice && (phi_centralSP > _phi_slice_cut2 || phi_centralSP < _phi_slice_cut1)) continue;
+              #endif
+              #if eta_region  == true
+       	        if (_eta_region && (eta_centralSP > _eta_cut2 || eta_centralSP < _eta_cut1)) continue;
+              #endif
 
               // loop over bottom module
               for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> bottomSP = hits1.first; bottomSP != hits1.second; bottomSP++)
@@ -201,8 +213,12 @@ int nloops = 0;
 		              T phi_bottomSP = TThits.Phi();
 		              T eta_bottomSP = TThits.Eta();
 
-                  if (_phi_slice && (phi_bottomSP > _phi_slice_cut2 || phi_bottomSP < _phi_slice_cut1)) continue;
-		              if (_eta_region && (eta_bottomSP > _eta_cut2 || eta_bottomSP < _eta_cut1)) continue;
+                  #if phi_slice == true
+                    if (_phi_slice && (phi_bottomSP > _phi_slice_cut2 || phi_bottomSP < _phi_slice_cut1)) continue;
+                  #endif
+                  #if eta_region == true
+  		              if (_eta_region && (eta_bottomSP > _eta_cut2 || eta_bottomSP < _eta_cut1)) continue;
+                  #endif
 
                   //applied cuts
                   geometric_cuts<T> cuts_bc (TThits, bottom_SP, central_SP);
@@ -229,8 +245,12 @@ int nloops = 0;
                   T phi_topSP = TThits.Phi();
                   T eta_topSP = TThits.Eta();
 
-		              if (_phi_slice && (phi_topSP > _phi_slice_cut2 || phi_topSP < _phi_slice_cut1)) continue;
-		              if (_eta_region && (eta_topSP > _eta_cut2 || eta_topSP < _eta_cut1)) continue;
+                  #if phi_slice == true
+		                if (_phi_slice && (phi_topSP > _phi_slice_cut2 || phi_topSP < _phi_slice_cut1)) continue;
+                  #endif
+                  #if eta_region == true
+		                if (_eta_region && (eta_topSP > _eta_cut2 || eta_topSP < _eta_cut1)) continue;
+                  #endif
 
             		  //applied cuts
                   geometric_cuts<T> cuts_ct (TThits, central_SP, top_SP);

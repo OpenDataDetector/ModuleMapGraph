@@ -3,6 +3,9 @@
 
 cmake_minimum_required(VERSION 3.20)
 
+set (compiler ${CMAKE_CXX_COMPILER})
+message ("Using compiler: " ${compiler})
+
 # Project's name
 
 project (GraphCreator
@@ -25,6 +28,13 @@ set (boost_version 1.79)
 set (root_version 6.28)
 #set(CMAKE_CUDA_ARCHITECTURES 75)
 
+# define if compiler is mpic++ to build parallel libraries
+set(MPI OFF)
+if ("${compiler}" STREQUAL "mpic++")
+    message("compiling parallel libraries")
+    SET(MPI ON)
+endif()
+
 # required packages
 # NOTE we use boost::filesystem instead of std::filesystem since the later
 #   is not uniformly supported even on compilers that nominally support C++17 
@@ -44,7 +54,7 @@ include_directories(${PYTHON_INCLUDE_DIRS})
 set (TORCH_DIR /cvmfs/sft.cern.ch/lcg/views/LCG_103/x86_64-centos7-gcc11-opt/lib/python3.9/site-packages/torch/include)
 set (TORCH_API_DIR /cvmfs/sft.cern.ch/lcg/views/LCG_103/x86_64-centos7-gcc11-opt/lib/python3.9/site-packages/torch/include/torch/csrc/api/include)
 #set (TORCH_DIR /sps/l2it/collard/Tracking/libtorch/lib/python3.9/site-packages/torch/include)
-#set (TORCH_API_DIR /cvmfs/sft.cern.ch/lcg/views/LCG_103/x86_64-centos7-gcc11-opt/lib/python3.9/site-packages/torch/include/torch/csrc/api/include) 
+#set (TORCH_API_DIR /cvmfs/sft.cern.ch/lcg/views/LCG_103/x86_64-centos7-gcc11-opt/lib/python3.9/site-packages/torch/include/torch/csrc/api/include)
 include_directories(${TORCH_DIR})
 include_directories(${TORCH_API_DIR})
 find_package(Torch REQUIRED)
@@ -145,13 +155,16 @@ headers/particles
 
 add_library(
 ModuleMap SHARED
-include/module_duet.hpp
+include/module_doublet.hpp
+include/module_map_doublet.hpp
 include/module_triplet.hpp
 include/module_map_triplet.hpp
-src/module_duet.cpp
+src/module_doublet.cpp
+src/module_map_doublet.cpp
 src/module_triplet.cpp
 src/module_map_triplet.cpp
-headers/module_duet
+headers/module_doublet
+headers/module_map_doublet
 headers/module_triplet
 headers/module_map_triplet
 )
@@ -197,8 +210,6 @@ headers/strip_hit_pair
 headers/strip_module_DB
 )
 
-target_compile_options (Graph INTERFACE -O3)
-target_compile_features (Graph INTERFACE cxx_std_17)
 
 # ===========
 # Executables
@@ -219,11 +230,39 @@ target_compile_options (GraphCreator INTERFACE -O3)#// -D_GLIBCXX_USE_CXX11_ABI=
 add_executable (ModuleMapCreator.exe utils/ModuleMapCreator.cpp)
 add_executable (GraphBuilder.exe utils/GraphBuilder.cpp)
 add_executable (converter.exe utils/root_converter.cpp)
+add_executable (ModuleMapScheduler.exe MPI/utils/ModuleMapScheduler.cpp)
+add_executable (ModuleMapFileMerger.exe utils/ModuleMapFileMerger.cpp)
 
 #target_link_libraries (tracking.exe Hits Particles GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries (ModuleMapCreator.exe Hits Particles GraphCreator ModuleMap ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries (GraphBuilder.exe Hits Particles GraphCreator Graph ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries (converter.exe Hits Particles GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+target_link_libraries (ModuleMapScheduler.exe ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})
+target_link_libraries (ModuleMapFileMerger.exe ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})
+
+# target source files are added separately
+
+
+# =============
+# MPI libraries
+# =============
+
+if (${MPI})
+    message ("Compiling MPI libraries")
+    include_directories(${CMAKE_CURRENT_SOURCE_DIR}/MPI/headers/)
+    include_directories(${CMAKE_CURRENT_SOURCE_DIR}/MPI/include/)
+    include_directories(${CMAKE_CURRENT_SOURCE_DIR}/MPI/src/)
+
+    add_library (
+        MPI SHARED
+        MPI/src/send.cpp
+        MPI/src/receive.cpp
+        MPI/headers/send
+        MPI/headers/receive
+    )
+    add_executable (ModuleMapCreator.mpi.exe MPI/utils/ModuleMapCreator.mpi.cpp)
+    target_link_libraries (ModuleMapCreator.mpi.exe Hits Particles GraphCreator ModuleMap MPI ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+endif()
 
 #execute_process(COMMAND bash root-config --cflags OUTPUT_VARIABLE ROOT_CFLAGS)
 #string(STRIP ${ROOT_CFLAGS} ROOT_CFLAGS)

@@ -8,11 +8,8 @@
  ***************************************************************/
 
 #ifndef __cplusplus
-#error Must use C++ for the type vector
+#error Must use C++ for colors
 #endif
-
-#ifndef __colors_hpp
-#define __colors_hpp
 
 #ifndef __iostream
 #include <iostream>
@@ -181,4 +178,3 @@ inline std::ostream& clear (std::ostream& s)
 }
 
 
-#endif

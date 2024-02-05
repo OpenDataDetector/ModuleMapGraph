@@ -92,6 +92,30 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<T>& TThits, const int& it1, 
 }
 
 
+//------------------------------------------------------------------------------------------------------------
+template <class T>
+void geometric_cuts<T>::branch (TTree* treeGeometricCuts, const std::string& modules, const std::string& name)
+//------------------------------------------------------------------------------------------------------------
+{
+  treeGeometricCuts -> Branch ((std::string("z0")+name+std::string("_")+modules).c_str(), &_z0);
+  treeGeometricCuts -> Branch ((std::string("dphi")+name+std::string("_")+modules).c_str(), &_dphi);
+  treeGeometricCuts -> Branch ((std::string("phiSlope")+name+std::string("_")+modules).c_str(), &_phi_slope);
+  treeGeometricCuts -> Branch ((std::string("deta")+name+std::string("_")+modules).c_str(), &_deta);
+}
+
+
+//------------------------------------------------------------------------------------------------------------------------
+template <class T>
+void geometric_cuts<T>::set_branch_address (TTree* treeGeometricCuts, const std::string& modules, const std::string& name)
+//------------------------------------------------------------------------------------------------------------------------
+{
+  treeGeometricCuts -> SetBranchAddress ((std::string("z0")+name+std::string("_")+modules).c_str(), &_z0);
+  treeGeometricCuts -> SetBranchAddress ((std::string("dphi")+name+std::string("_")+modules).c_str(), &_dphi);
+  treeGeometricCuts -> SetBranchAddress ((std::string("phiSlope")+name+std::string("_")+modules).c_str(), &_phi_slope);
+  treeGeometricCuts -> SetBranchAddress ((std::string("deta")+name+std::string("_")+modules).c_str(), &_deta);
+}
+
+
 //-----------------------------------------------------------------------------
 template <class Tf>
 bool operator == (const geometric_cuts<Tf>& ct1, const geometric_cuts<Tf>& ct2)
@@ -124,10 +148,10 @@ std::ostream& operator << (std::ostream& s, const geometric_cuts<Tf>& ct)
 }
 
 
-//-----------------------------------------
+//-----------------------------------------------
 template<class T>
-bool geometric_cuts<T>::check_cut_values ()
-//-----------------------------------------
+bool geometric_cuts<T>::check_cut_values () const
+//-----------------------------------------------
 {
   if (isnan (_z0)) {
     std::cout << "Error: z0 Not A Number, you cannot add the link to the module map." << std::endl;
@@ -170,4 +194,28 @@ bool geometric_cuts<T>::check_cut_values ()
   }
 
   return true;
+}
+
+
+//---------------------------------------------------------
+template<class T>
+void geometric_cuts<T>::min (const geometric_cuts<T>& cuts)
+//---------------------------------------------------------
+{
+  if (_z0 > cuts.z0()) _z0 = cuts.z0();
+  if (_dphi > cuts.d_phi()) _dphi = cuts.d_phi();
+  if (_phi_slope > cuts.phi_slope()) _phi_slope = cuts.phi_slope();
+  if (_deta > cuts.d_eta()) _deta = cuts.d_eta();
+}
+
+
+//---------------------------------------------------------
+template<class T>
+void geometric_cuts<T>::max (const geometric_cuts<T>& cuts)
+//---------------------------------------------------------
+{
+  if (_z0 < cuts.z0()) _z0 = cuts.z0();
+  if (_dphi < cuts.d_phi()) _dphi = cuts.d_phi();
+  if (_phi_slope < cuts.phi_slope()) _phi_slope = cuts.phi_slope();
+  if (_deta < cuts.d_eta()) _deta = cuts.d_eta();
 }

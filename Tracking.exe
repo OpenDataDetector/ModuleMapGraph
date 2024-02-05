@@ -14,22 +14,22 @@ options=("compile code" "run g++ version" "run intel version" "run mpi version" 
 select opt in "${options[@]}"; do
   case $opt in
     "compile code")
-      source $Tracking_path/compile.sh
+      source $Tracking_path/scripts/compile.sh
       ;;
     "run g++ version")
-      source $Tracking_path/run.g++-programs.sh
+      source $Tracking_path/scripts/run.g++-programs.sh
       ;;
     "run intel version")
-      source $Tracking_path/run.intel-programs.sh
+      source $Tracking_path/scripts/run.intel-programs.sh
       ;;
     "run mpi version")
-      source $Tracking_path/run.mpi-programs.sh
+      source $Tracking_path/MPI/scripts/run.mpi-programs.sh
       ;;
     "run nvcc version")
-      source $Tracking_path/run.nvcc-programs.sh
+      source $Tracking_path/GPU/scripts/run.nvcc-programs.sh
       ;;
     "profile code")
-      source $Tracking_path/profile.sh
+      source $Tracking_path/scripts/profile.sh
       ;;
     "get c++ standard")
       echo -en "\033[33mC++ standard: "

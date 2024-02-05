@@ -19,7 +19,7 @@ select opt in "${programs[@]}"; do
       source $Tracking_path/scripts/ModuleMapCreator.slurm.sh
       ;;
     "Module Map File Merger")
-      source $Tracking_path/MPI/scripts/ModuleMapFileMerger.sh
+      source $Tracking_path/scripts/ModuleMapFileMerger.sh
       ;;
     "Graph Builder")
       source $Tracking_path/scripts/GraphBuilder.sh

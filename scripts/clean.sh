@@ -8,28 +8,28 @@
 #***************************************************************/
 
 PS3='please choose a compiler: '
-compilers=("g++" "intel icpc" "mpic++" "nvcc" "Clean" "Return to main menu")
+compilers=("clean g++ build" "clean intel build" "clean mpi build" "clean nvcc build" "clean all" "Return to main menu")
 select opt in "${compilers[@]}"; do
   case $opt in
-    "g++")
-      source $Tracking_path/scripts/compile.g++.sh
-      ;;
-    "intel icpc")
-      source $Tracking_path/scripts/compile.intel.sh
-      ;;
-    "mpic++")
-      source $Tracking_path/MPI/scripts/compile.mpi.sh
-      ;;
-    "nvcc")
-      source $Tracking_path/GPU/scripts/compile.nvcc.sh
-      ;;
-    "Clean")
+    "clean g++ build")
+        rm -Rf $Tracking_path/build/g++
+        ;;
+    "clean intel build")
+        rm -Rf $Tracking_path/build/intel
+        ;;
+    "clean mpi build")
+        rm -Rf $Tracking_path/build/mpi
+        ;;
+    "clean nvcc build")
+        rm -Rf $Tracking_path/build/nvcc
+        ;;
+    "clean all")
       echo -e '\033[31m'
       read -p "Are you sure you want to erase all built versions ?" -n 1 -r
       echo -e '\033[0m'   # (optional) move to a new line
       if [[ $REPLY =~ ^[Yy]$ ]] 
       then
-        source clean.sh
+        rm -Rf $Tracking_path/build
       fi
       ;;
     "Return to main menu")

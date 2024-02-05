@@ -55,7 +55,7 @@ endif()
 #   is not uniformly supported even on compilers that nominally support C++17 
 
 find_package (Boost ${boost_version} REQUIRED CONFIG COMPONENTS filesystem program_options unit_test_framework graph python numpy)
-include_directories (${Boost_INCLUDE_DIRS})# {/cvmfs/sft.cern.ch/lcg/views/LCG_103/x86_64-centos7-gcc11-opt/lib/cmake/boost_numpy-1.81.0/})
+include_directories (${Boost_INCLUDE_DIRS})
 
 find_package(ROOT ${root_version} REQUIRED CONFIG COMPONENTS Geom)
 find_package(ROOT ${root_version} REQUIRED CONFIG COMPONENTS Core Geom GenVector Hist Tree TreePlayer)

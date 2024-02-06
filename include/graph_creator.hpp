@@ -2,15 +2,16 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
 #error Must use C++ for the type graph creator
 #endif
 
+#include <colors>
 #include <string>
 #include <iostream>
 #include <filesystem>
@@ -24,6 +25,8 @@
 #include <hits_infos>
 #include <graph>
 #include <graph_true>
+#include <strip_hit_pair>
+#include <strip_module_DB>
 
 //#include "Acts/Utilities/Logger.hpp"
 // #include "ModuleMapCreatorWriter.hpp"
@@ -40,22 +43,15 @@
 //typedef boost::graph_traits<graphdef>::edge_descriptor edge;
 typedef boost::unordered_map<uint64_t,int> mapB;
 
-struct m_Links{
-  int location;
-//      edge<T>* edgeInfo;
-  float deta;
-  float dphi;
-};
-
-
-//=============================================
-template <class T, class U> class graph_creator
-//=============================================
+//====================================
+template <class T> class graph_creator
+//====================================
 {
   private:
     std::string _events_dir, _output_dir, _module_map_dir;
-    bool _true_graph, _save_graph_graphml, _save_graph_npz;
-    T _min_pt;
+    bool _true_graph, _save_graph_graphml, _save_graph_npz, _save_graph_pyg;
+    bool _strip_hit_pair, _extra_features;
+    T _min_pt, _max_pt;
     long unsigned int _min_N_hits;
     bool _phi_slice;
     T _phi_slice_cut1;
@@ -63,8 +59,9 @@ template <class T, class U> class graph_creator
     bool _eta_region;
     T _eta_cut1;
     T _eta_cut2;
+    strip_module_DB<data_type2> _strip_module_DB;
 
-    module_map_triplet<T,U> _module_map_triplet; // pointer ??????
+    module_map_triplet<T> _module_map_triplet;
 
 
   public:

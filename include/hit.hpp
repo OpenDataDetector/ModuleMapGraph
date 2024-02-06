@@ -65,6 +65,7 @@ template <class T> class hit {
     ID;
 */
 //////////////////////
+    bool _extra_features;
     TTree* _HitTTree;
     uint64_t _hit_id;
     T _x, _y, _z;
@@ -78,6 +79,10 @@ template <class T> class hit {
     uint64_t _particle_ID1;
     uint64_t _particle_ID2;
 
+    int _layer_disk;
+    int _eta_module, _phi_module;
+    T _cluster1_x, _cluster1_y, _cluster1_z, _cluster2_x, _cluster2_y, _cluster2_z;
+
 //    T pt_particle;
 //    T _eta_particle;
 
@@ -90,15 +95,17 @@ template <class T> class hit {
 
 
  public:
-    hit() {}
-    explicit hit(const std::map<std::string,int>&, std::string);
+    hit (bool extra_feat=true) {_extra_features = extra_feat;}
+    explicit hit(const std::map<std::string,int>&, std::string, bool=true);
 //    hit(const uint64_t&, const T&, const T&, const T&, const T&, const T&, const T&, const uint64_t&, const uint64_t&, const T&, const int&);
     hit(const uint64_t&, const T&, const T&, const T&, const uint64_t&, const uint64_t&, const std::string&, const int&, const uint64_t&, const uint64_t&);
+    hit(const uint64_t&, const T&, const T&, const T&, const uint64_t&, const uint64_t&, const std::string&, const int&, const uint64_t&, const uint64_t&, const int&, const int&, const int&, const T&, const T&, const T&, const T&, const T&, const T&);
     ~hit() {}
 
     template <class Tf> friend bool operator == (const hit<Tf>&, const hit<Tf>&);
     template <class Tf> friend bool operator != (const hit<Tf>&, const hit<Tf>&);
 
+    inline bool extra_features () {return _extra_features;}
     inline const uint64_t& hit_id () const {return _hit_id;}
     inline const T& x () const {return _x;}
     inline const T& y () const {return _y;}
@@ -112,6 +119,17 @@ template <class T> class hit {
     inline const int& barrel_endcap () const {return _barrel_endcap;}
     inline const uint64_t& particle_ID1 () const {return _particle_ID1;}
     inline const uint64_t& particle_ID2 () const {return _particle_ID2;}
+
+    inline const int& layer_disk () const {return _layer_disk;}
+    inline const int& eta_module () const {return _eta_module;}
+    inline const int& phi_module () const {return _phi_module;}
+    inline const T& cluster1_x () const {return _cluster1_x;}
+    inline const T& cluster1_y () const {return _cluster1_y;}
+    inline const T& cluster1_z () const {return _cluster1_z;}
+    inline const T& cluster2_x () const {return _cluster2_x;}
+    inline const T& cluster2_y () const {return _cluster2_y;}
+    inline const T& cluster2_z () const {return _cluster2_z;}
+
 //    inline const T& eta_particle () const {return _eta_particle;}
 //    inline const int particle_pdgId () const {return _particle_pdgId;}
     inline T R () const {return sqrt(_x*_x + _y*_y);}

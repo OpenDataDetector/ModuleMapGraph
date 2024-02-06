@@ -41,11 +41,15 @@ void common_options::add_input_options (boost::program_options::options_descript
 {
   // Add specific options for this example
   opt.add_options() ("input-dir", boost::program_options::value<std::string>()->default_value(""), "Input directory location.")
+                    ("grid-input-dir", boost::program_options::value<std::string>()->default_value(""), "Input directory location on the grid.")
                     ("input-files", boost::program_options::value<std::vector<std::string>>(), "Input files, can occur multiple times.")
                     ("input-root", boost::program_options::value<bool>()->default_value(false), "Switch on to read '.root' file(s).")
                     ("input-csv", boost::program_options::value<bool>()->default_value(false), "Switch on to read '.csv' file(s).")
                     ("input-obj", boost::program_options::value<bool>()->default_value(false), "Switch on to read '.obj' file(s).")
-                    ("input-json", boost::program_options::value<bool>()->default_value(false), "Switch on to read '.json' file(s).");
+                    ("input-json", boost::program_options::value<bool>()->default_value(false), "Switch on to read '.json' file(s).")
+                    ("log", boost::program_options::value<std::string>()->default_value(""), "Log directory location.")
+                    ("restart-from", boost::program_options::value<int>()->default_value(0), "Restart program execution from given step.")
+                    ("end-at", boost::program_options::value<int>()->default_value(0), "Stop program execution at a given step.");
 }
 
 
@@ -143,26 +147,33 @@ void common_options::add_graph_options (boost::program_options::options_descript
 {
   opt.add_options () ("input-graph", boost::program_options::value<std::string>(), "Directory of the predicted graphs in graphML .txt format");
   opt.add_options () ("min-pt-cut", boost::program_options::value<T>()->default_value(0.), "Min cut on the generated particles");
+  opt.add_options () ("max-pt-cut", boost::program_options::value<T>()->default_value(0.), "Max cut on the generated particles");
   opt.add_options () ("min-nhits", boost::program_options::value<long unsigned int>()->default_value(2), "Min cut of number of hits of generated particles");
+  opt.add_options () ("extra-features", boost::program_options::value<bool>()->default_value(false), "Reads extra data in hit files to add edge features");
+  opt.add_options () ("strip-hit-pair", boost::program_options::value<bool>()->default_value(true), "Recompute position of barrel-strip hits at edge level, for edge features (enable extra-features option)");
+  opt.add_options () ("input-strip-modules", boost::program_options::value<std::string>(), " File containing strip modules DB");
   opt.add_options () ("root-filename", boost::program_options::value<std::string>(), "Name of the root file");
-  opt.add_options () ("give-cut-values", boost::program_options::value<bool>()->default_value("False"), "Give cuts values");
+  opt.add_options () ("give-cut-values", boost::program_options::value<bool>()->default_value(false), "Give cuts values");
   opt.add_options () ("input-module-map", boost::program_options::value<std::string>()->default_value(""), "Name of the input module map root file");
+  opt.add_options () ("output-module-map", boost::program_options::value<std::string>()->default_value(""), "Name of the output module map root file");
+  opt.add_options () ("save-partial-module-maps-on-disk", boost::program_options::value<bool>()->default_value(false), "Save partial module maps for multi-threads computation");
   opt.add_options () ("output-df-name", boost::program_options::value<std::string>(), "Name of the dataframe containing a module map");
   opt.add_options () ("dump-MM-in-df", boost::program_options::value<bool>(), "Name of the dataframe containing a module map");
   opt.add_options () ("control-plot-MM", boost::program_options::value<bool>(), "Do control plot on the Module Map");
   opt.add_options () ("study-cuts-MM", boost::program_options::value<bool>(), "Study the Module Map cuts");
   opt.add_options () ("name-info-geometry", boost::program_options::value<std::string>(), "Name of geometry file with Geo ID information");
-  opt.add_options () ("give-true-graph", boost::program_options::value<bool>()->default_value("False"), "Give true graph");
-  opt.add_options () ("save-graph-on-disk-graphml", boost::program_options::value<bool>()->default_value("False"), "Save graph on disk in graphml format");
-  opt.add_options () ("save-graph-on-disk-npz", boost::program_options::value<bool>()->default_value("False"), "Save graph on disk in npz format");
+  opt.add_options () ("give-true-graph", boost::program_options::value<bool>()->default_value(false), "Give true graph");
+  opt.add_options () ("save-graph-on-disk-graphml", boost::program_options::value<bool>()->default_value(false), "Save graph on disk in graphml format");
+  opt.add_options () ("save-graph-on-disk-npz", boost::program_options::value<bool>()->default_value(false), "Save graph on disk in npz format");
+  opt.add_options () ("save-graph-on-disk-pyg", boost::program_options::value<bool>()->default_value(false), "Save graph on disk in pyg format");
   opt.add_options () ("MapOrGraph", boost::program_options::value<std::string>()->default_value("ModuleMap"), "Choose which script to run");
   opt.add_options () ("output-root-name", boost::program_options::value<std::string>()->default_value("efficiency.root"), "Name of the root file containing the MM efficiency");
   opt.add_options () ("input-predictedTrack-dir", boost::program_options::value<std::string>(), "Name of the directory containing the predicted tracks");
-  opt.add_options () ("save-modlinks-tree", boost::program_options::value<bool>()->default_value("False"), "Save module links TTree in Module Map ouput file");
-  opt.add_options () ("phi-slice", boost::program_options::value<bool>()->default_value("False"), "Create a slice in phi");
+  opt.add_options () ("save-modlinks-tree", boost::program_options::value<bool>()->default_value(false), "Save module links TTree in Module Map ouput file");
+  opt.add_options () ("phi-slice", boost::program_options::value<bool>()->default_value(false), "Create a slice in phi");
   opt.add_options () ("cut1-phi-slice", boost::program_options::value<T>()->default_value(0.), "Lower value of the phi cut");
   opt.add_options () ("cut2-phi-slice", boost::program_options::value<T>()->default_value(0.), "Upper value of the phi cut");
-  opt.add_options () ("eta-region", boost::program_options::value<bool>()->default_value("False"), "Create a reduced graph by appliying an eta cut");
+  opt.add_options () ("eta-region", boost::program_options::value<bool>()->default_value(false), "Create a reduced graph by appliying an eta cut");
   opt.add_options () ("cut1-eta", boost::program_options::value<float>()->default_value(0.), "Lower value of the eta cut");
   opt.add_options () ("cut2-eta", boost::program_options::value<float>()->default_value(0.), "Upper value of the eta cut");
   opt.add_options () ("not-follow-electron", boost::program_options::value<bool>()->default_value(false), "boolean, whether or not to follow electrons");
@@ -214,6 +225,7 @@ boost::program_options::variables_map common_options::parse (const boost::progra
 
   return vm;
 }
+
 
 /*
 Acts::Logging::Level common_options::read_log_level (const boost::program_options::variables_map& vm)

@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
@@ -14,6 +14,7 @@
 #include <time.h>
 #include <string>
 #include <iostream>
+#include <fstream>
 #include <filesystem>
 #include <map>
 #include <TFile.h>
@@ -26,46 +27,63 @@
 #include <TTree_particles>
 #include <hits_infos>
 #include <geometric_cuts>
+#include <module_doublet>
 #include <module_triplet>
 #include <edge>
 #include <iterator>
 
-//===================================================================
-template <class T, class U> class module_map_triplet : public TObject
-//===================================================================
+//==========================================================
+template <class T> class module_map_triplet : public TObject
+//==========================================================
 {
   private:
+    bool _strip_hit_pair;
     // event nb / modules triplet nb (ex: 1,2,3) / module_triplet
-    // std::multimap <std::pair<int, std::vector<uint64_t>, module_triplet<T,U>> _ModMap;
-    int temp_eventID; // delete this after debug
+    // std::multimap <std::pair<int, std::vector<uint64_t>, module_triplet<T,U>> _module_map_triplet;
     TTree_particles<T> _ModMap_particles;
     std::vector<geometric_cuts<T>> _cuts12, _cuts23;
-    std::vector<T> _diff_dzdr, _diff_dydx;
 
-    std::multimap <std::vector<uint64_t>, module_triplet<T,U>> _ModMap;
-///    std::multimap <std::vector<uint64_t>, std::vector<int>> _moduleID_particles;
-    std::multimap <std::vector<uint64_t>, std::vector<T>> _modules_particlesKey;
+    std::multimap <std::vector<uint64_t>, module_triplet<T>> _module_map_triplet;
+    std::multimap <std::vector<uint64_t>, module_doublet<T>> _module_map_doublet;
+    std::multimap <std::vector<uint64_t>, int> _module_map_pairs;
+
+//    std::multimap <std::vector<uint64_t>, unsigned int> _module_map_doublet;
+//    module_doublet<T> *_module_doublets;
+    ///    std::multimap <std::vector<uint64_t>, std::vector<int>> _moduleID_particles;
+    std::multimap <std::vector<uint64_t>, std::vector<int>> _modules_particles; // module1, module2, module3 <-> particles position in TTp
+    std::multimap <std::vector<uint64_t>, std::vector<T>> _modules_particlesKey; // probasbly useless ?
     std::multimap <std::vector<T>, int> _particlesSPECS_TTp_link;
-    void add_event_triplets (const std::string&, const std::string&, const std::string&, const T&);
 
+    void add_event_triplets (const std::string&, const std::string&, const std::string&, const int&, const T&, const T&);
 
   public:
     module_map_triplet () {} //p = new _Rb_tree_iterator <pair <const vector<long long unsigned int>, module_triplet<float> > >;}
     module_map_triplet (boost::program_options::variables_map&, const std::string&, const std::string&);
     ~module_map_triplet () {} //delete p;}
 
-    bool operator ! () {return !_ModMap.size();}
+    bool operator ! () {return !_module_map_triplet.size();}
 //    bool operator += (const module_triplet<T>);
-    template <class Tf, class Uf> friend bool operator == (const module_map_triplet<Tf,Uf>&, const module_map_triplet<Tf,Uf>&);
-    template <class Tf, class Uf> friend bool operator != (const module_map_triplet<Tf,Uf>&, const module_map_triplet<Tf,Uf>&);
-    inline std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T,U>>> begin() {return _ModMap.begin();}
-    inline std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T,U>>> end() {return _ModMap.end();}
-    int size () {return _ModMap.size();}
+    template <class Tf> friend bool operator == (const module_map_triplet<Tf>&, const module_map_triplet<Tf>&);
+    template <class Tf> friend bool operator != (const module_map_triplet<Tf>&, const module_map_triplet<Tf>&);
+    inline std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T>>> begin() {return _module_map_triplet.begin();}
+    inline std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T>>> end() {return _module_map_triplet.end();}
+    inline int size () const {return _module_map_triplet.size();}
 
-    const std::map <std::vector <uint64_t>, module_triplet<T,U>>* operator () () const {return &_ModMap;}
-    const std::map <std::vector<uint64_t> , module_triplet<T,U> >& Map () const {return _ModMap;}
-    bool add_triplet_occurence (const std::vector<uint64_t>&, const TTree_hits<T>&, const TTree_particles<T>&, const geometric_cuts<T>&, const geometric_cuts<T>&, const T&, const T&);
+    inline const std::multimap <std::vector <uint64_t>, module_triplet<T>>* operator () () const {return &_module_map_triplet;}
+    inline const std::multimap <std::vector<uint64_t> , module_triplet<T> >& map_triplet () const {return _module_map_triplet;}
+    inline std::multimap <std::vector<uint64_t> , module_triplet<T> >& map_triplet () {return _module_map_triplet;}
+    inline const std::multimap <std::vector<uint64_t> , module_doublet<T> >& map_doublet () const {return _module_map_doublet;}
+    inline const std::multimap <std::vector<uint64_t>, int>& map_pairs () const {return _module_map_pairs;}
+    inline int map_pair (const std::vector<uint64_t>& modules) {return _module_map_pairs.find (modules)->second;}
+    std::multimap <std::vector<uint64_t> , module_doublet<T> >& map_doublet () {return _module_map_doublet;}
+    inline std::vector<T> particles_key (const std::vector<uint64_t>& modules) {return _modules_particlesKey.find(modules);} // probably useless
+    inline std::vector<int>& particles_position (const std::vector<uint64_t>& modules) {return _modules_particles.find(modules)->second;}
+//    bool add_triplet_occurence (const std::vector<uint64_t>&, const TTree_hits<T>&, const TTree_particles<T>&, const geometric_cuts<T>&, const geometric_cuts<T>&, const T&, const T&);
+    bool add_triplet_occurence (const std::vector<uint64_t>&, const TTree_hits<T>&, const TTree_particles<T>&, const geometric_cuts<T>&, const geometric_cuts<T>&, const T&, const T&, int, int, int);
+    void merge (const module_map_triplet<T>&);
+    void sort ();
 
+    void save_txt (std::string);
     void save_TTree (std::string);
     void read_TTree (std::string);
 };

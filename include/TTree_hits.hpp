@@ -2,15 +2,17 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
 #error Must use C++ for the type TTree hits
 #endif
 
+#include <colors>
+#include <parameters>
 #include <iostream>
 #include <fstream>
 #include <assert.h>
@@ -52,6 +54,7 @@ template <class T> class TTree_hits
   private:
     int _size;
     mutable int _position;
+    bool _extra_features;
 
     // particles properties for std root files compatibility only
     std::vector<uint64_t>* _hit_id;
@@ -62,6 +65,8 @@ template <class T> class TTree_hits
     std::vector<int> *_barrel_endcap;
     std::vector<uint64_t> *_particle_ID1;
     std::vector<uint64_t> *_particle_ID2;
+    std::vector<int> *_layer_disk, *_eta_module, *_phi_module;
+    std::vector<T> *_cluster1_x, *_cluster1_y, *_cluster1_z, *_cluster2_x, *_cluster2_y, *_cluster2_z;
 
 //    std::vector<uint64_t>* athena_moduleId;
 //    vector<int>* index;
@@ -69,6 +74,8 @@ template <class T> class TTree_hits
 //    vector<int>* subevent;
 
     std::vector<T> *_R, *_eta, *_phi;
+    std::vector<T> *_R_cluster1, *_eta_cluster1, *_phi_cluster1;
+    std::vector<T> *_R_cluster2, *_eta_cluster2, *_phi_cluster2;
 
     std::multimap<uint64_t, int> _moduleID_TTreeHits_map;
     std::multimap<uint64_t, int> _particleID_TTreeHits_map;
@@ -76,12 +83,12 @@ template <class T> class TTree_hits
     void allocate_memory();
 
   public:
-    TTree_hits ();
+    TTree_hits (bool=true);
     TTree_hits (const TTree_hits<T>&); // copy constructor
 //    TTree_hits (hits<T>&);  // cast conversion to hits
     ~TTree_hits ();
 
-    inline TTree_hits<T>& operator [] (const int& i) {get(i); return *this;}
+//    inline TTree_hits<T>& operator [] (const int& i) {get(i); return *this;}
     TTree_hits<T>& operator = (const TTree_hits<T>&);
     template <class Tf> friend bool operator == (const TTree_hits<Tf>&, const TTree_hits<Tf>&);
     template <class Tf> friend bool operator != (const TTree_hits<Tf>&, const TTree_hits<Tf>&);
@@ -91,28 +98,71 @@ template <class T> class TTree_hits
     hit<T>* get_hit_addr ();
     inline int size () const {return _size;}
     inline int location () const {return _position;}
+    inline bool extra_features () const {return _extra_features;}
     inline const uint64_t& hit_id () const {return (*_hit_id)[_position];}
     inline const T& x () const {return (*_x)[_position];}
     inline const T& y () const {return (*_y)[_position];}
     inline const T& z () const {return (*_z)[_position];}
-    inline const uint64_t& particle_ID () {return (*_particle_ID)[_position];}
+    inline const uint64_t& particle_ID () const {return (*_particle_ID)[_position];}
     inline const uint64_t& module_ID () {return (*_module_ID)[_position];}
     inline const std::string& hardware () const {return (*_hardware)[_position];}
     inline const int& barrel_endcap () const {return (*_barrel_endcap)[_position];}
     inline const uint64_t& particle_ID1 () const {return (*_particle_ID1)[_position];}
     inline const uint64_t& particle_ID2 () const {return (*_particle_ID2)[_position];}
 
+    inline const int& layer_disk () const {return (*_layer_disk)[_position];}
+    inline const int& eta_module () const {return (*_eta_module)[_position];}
+    inline const int& phi_module () const {return (*_phi_module)[_position];}
+    inline const T& x_cluster1 () const {return (*_cluster1_x)[_position];}
+    inline const T& y_cluster1 () const {return (*_cluster1_y)[_position];}
+    inline const T& z_cluster1 () const {return (*_cluster1_z)[_position];}
+    inline const T& x_cluster2 () const {return (*_cluster2_x)[_position];}
+    inline const T& y_cluster2 () const {return (*_cluster2_y)[_position];}
+    inline const T& z_cluster2 () const {return (*_cluster2_z)[_position];}
+
     inline T R () const {return (*_R)[_position];}
     inline T Eta () const {return (*_eta)[_position];}
     inline T Phi () const {return (*_phi)[_position];}
 
+    inline T R_cluster1 () const {return (*_R_cluster1)[_position];}
+    inline T Eta_cluster1 () const {return (*_eta_cluster1)[_position];}
+    inline T Phi_cluster1 () const {return (*_phi_cluster1)[_position];}
+    inline T R_cluster2 () const {return (*_R_cluster2)[_position];}
+    inline T Eta_cluster2 () const {return (*_eta_cluster2)[_position];}
+    inline T Phi_cluster2 () const {return (*_phi_cluster2)[_position];}
+
+    const uint64_t& hit_id (int) const;
     const T& x (int) const;
     const T& y (int) const;
     const T& z (int) const;
+    const uint64_t& particle_ID (int) const;
+    const uint64_t& module_ID (int) const;
 
-    inline T R (int) const;
+    T R (int) const;
     T Eta (int) const;
     T Phi (int) const;
+
+    const std::string& hardware (int) const;
+    const int& barrel_endcap (int) const;
+
+    // part for Heberth's code
+    const int& layer_disk (int) const;
+    const int& eta_module (int) const;
+    const int& phi_module (int) const;
+    const T& x_cluster1 (int) const;
+    const T& y_cluster1 (int) const;
+    const T& z_cluster1 (int) const;
+    const T& x_cluster2 (int) const;
+    const T& y_cluster2 (int) const;
+    const T& z_cluster2 (int) const;
+
+    T R_cluster1 (int) const;
+    T Eta_cluster1 (int) const;
+    T Phi_cluster1 (int) const;
+    T R_cluster2 (int) const;
+    T Eta_cluster2 (int) const;
+    T Phi_cluster2 (int) const;
+    // end of part for Heberth's code
 
     template <class Tf> friend Tf Diff_dydx (const TTree_hits<Tf>&, const int&, const int&, const int&);
     template <class Tf> friend Tf Diff_dzdr (const TTree_hits<Tf>&, const int&, const int&, const int&);

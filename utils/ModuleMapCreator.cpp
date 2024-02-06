@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include <time.h>
@@ -62,6 +62,8 @@ int main (int argc, char* argv[])
   std::string log_hits_filenames = "events-hits.txt";
   std::string cmd_hits = "ls " + events_path + "|grep event |grep hits.csv > " + log_hits_filenames;
   system (cmd_hits.c_str());
+  cmd_hits = "ls " + events_path + "|grep event |grep truth.csv >> " + log_hits_filenames;
+  system (cmd_hits.c_str());
   // open log file  
   std::ifstream h_file (log_hits_filenames);
   if (h_file.fail()) throw std::invalid_argument ("Cannot open file " + log_hits_filenames);
@@ -94,11 +96,12 @@ int main (int argc, char* argv[])
   system (cmd_root_hits.c_str());
   cmd_root_hits = "ls " + events_path + "|grep event |grep truth.csv >> " + root_hits_filenames;
   system (cmd_root_hits.c_str());
-  module_map_triplet<data_type1,data_type2> my_module_map (vm, root_hits_filenames, root_particles_filenames);
-  my_module_map.save_TTree ("MM.root");
+  module_map_triplet<data_type1> my_module_map (vm, root_hits_filenames, root_particles_filenames);
+  my_module_map.save_TTree (vm["output-module-map"].as<std::string>());
+  my_module_map.save_txt (vm["output-module-map"].as<std::string>());
 
   if( vm["input-module-map"].as<std::string>() != "" ){
-    module_map_triplet<data_type1,data_type2> charline_module_map;
+    module_map_triplet<data_type1> charline_module_map;
     //charline_module_map.read_TTree ("MMTriplet_3hits_ptCut300MeV_events_woutOverlapSP_particleInfo.root");
     charline_module_map.read_TTree (vm["input-module-map"].as<std::string>());
     if (my_module_map == charline_module_map) std::cout << green << "Module Map Build OK" << reset;
@@ -118,4 +121,3 @@ int main (int argc, char* argv[])
 
   return 0;
 };
-

@@ -11,10 +11,12 @@
 #error Must use C++ for the type graph true
 #endif
 
+#include <colors>
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/property_map/dynamic_property_map.hpp>
 #include <boost/graph/graphml.hpp>
 #include <TTree_hits>
+#include <TTree_particles>
 #include <vertex_true>
 #include <edge_true>
 #include <graph>

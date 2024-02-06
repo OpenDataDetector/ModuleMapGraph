@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
@@ -18,6 +18,8 @@
 #include <vertex>
 #include <edge>
 #include <Python.h>
+#include <torch/torch.h>
+//#include <torch/script.h>
 
 template <class T> using graph_type = boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, vertex<T>, edge<T>>;
 template <class T> using vertex_type = typename boost::graph_traits<graph_type<T>>::vertex_descriptor;
@@ -29,7 +31,7 @@ template <class T> using edge_iterator = typename boost::graph_traits<graph_type
 template <class T> class graph
 //============================
 {
-  protected:
+  private:
     graph_type<T> G;
 
   public:
@@ -42,6 +44,7 @@ template <class T> class graph
     inline int num_edges () {return boost::num_edges(G);}
     inline int num_vertices () { return boost::num_vertices(G);}
     inline std::pair<edge_type<T>, bool> get_edge (vertex_type<T>& v1, vertex_type<T>& v2) {return boost::edge (v1, v2, G);}
-    void save (const std::string&, const std::string&);
-    void save_npz (const std::string&, const std::string&);
+    void save (const std::string&, const std::string&, const bool&);
+    void save_npz (const std::string&, const std::string&, const bool&);
+    void save_pyg (const std::string&, const std::string&, const bool&);
 };

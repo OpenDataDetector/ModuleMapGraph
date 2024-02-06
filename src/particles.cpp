@@ -126,7 +126,7 @@ std::ostream& operator << (std::ostream& s, const particles<Tf>& p)
 /*
   s << "particle ID = " << p.particle_id[0] << endl;
   s << "subevent = " << p.subevent[1] << endl;
-  s << "barcode = " << p.barcode[1] << endl;; 
+  s << "barcode = " << p.barcode[1] << endl;
 /*
     std::vector<int> N_SP; //on different modules, e.g split SPs = 1
     std::vector<int> pdgID;
@@ -195,7 +195,6 @@ void particles<T>::read_csv (const std::string& path, const std::string& filenam
   for (int i=0; getline (ssi, line, delim); i++)
       index[line] = i;
 
-  std::cout << "get event id from "  << path + filename << std::endl;
   for (bool eof = false; !eof;)
     { particle<T> p;
       eof = p.read_csv (index, file, _event_id);

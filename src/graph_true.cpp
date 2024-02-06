@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "graph_true.hpp"
@@ -45,11 +45,11 @@ void graph_true<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2
   G[e].is_segment_true() = 0;
   G[e].region() = define_region (TThits, hit1, hit2);
 //  G[e].pT () = 0;
-  TTp.getID (TThits[hit1].particle_ID());
+  TTp.getID (TThits.particle_ID(hit1));
   T pT = 0.001 * TTp.pT();
 
   if (std::distance (v_hits.first, v_hits.second) > 2)
-    if (TThits[hit1].particle_ID() == TThits[hit2].particle_ID() && std::abs(TTp.pdgID()) != 11)
+    if (TThits.particle_ID(hit1) == TThits.particle_ID(hit2)) // && std::abs(TTp.pdgID()) != 11) //electrons
     // check marginal particles
       if (std::abs(TTp.eta()) <= 4  &&  std::sqrt(TTp.vx()*TTp.vx() + TTp.vy()*TTp.vy()) <= 260)
         for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> hit = v_hits.first; hit != v_hits.second; hit++)
@@ -59,11 +59,11 @@ void graph_true<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2
             int it2 = (++next_hit)->second;
             if (next_hit == v_hits.second) break;
 
-                  //There is a possibility that two successives hits of a particles are on the same silicon module,du to clustering effect.
-                  //In such case, one must be carefull of how to flag a connection as true as the module map only connect one module to another one.
-                  //Taken A->B->C->D four hits of a particle, with B and C on the same module, the true connection must be:
-                  //A->B
-                  //B->D  
+                  // There is a possibility that two successives hits of a particles are on the same silicon module, due to clustering effect.
+                  // In such case, one must be carefull of how to flag a connection as true as the module map only connect one module to another one.
+                  // Taken A->B->C->D four hits of a particle, with B and C on the same module, the true connection must be:
+                  // A->B
+                  // B->D
                   //check standard successives hits on differents modules
 ///                  if (TThits[it1].module_ID() == TThits[it2].module_ID())
 ///                    { //check if hits are on the same modules
@@ -86,8 +86,8 @@ void graph_true<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2
 ///                        }
 ///                    }
 ///                  else
-            if (TThits[it1].hit_id() == TThits[hit1].hit_id() && TThits[it2].hit_id() == TThits[hit2].hit_id())
-              { if (pT >= minPt && TTp.barcode () <200000)
+            if (TThits.hit_id(it1) == TThits.hit_id(hit1) && TThits.hit_id(it2) == TThits.hit_id(hit2))
+              { if (pT >= minPt && TTp.barcode () < 200000 && std::abs(TTp.pdgID()) != 11)
                   { G[e].is_segment_true () = 1;
                     n_edges++;
                   }
@@ -109,12 +109,10 @@ void graph_true<T>::modify_flag (vertex_type<T>& v1, vertex_type<T>& v2, int& n_
   /*
   Check if an existing edge is a true one
   */
-  TTp.getID (TThits[hit1].particle_ID());
-//  uint64_t id1 = h1.hit_id();
-//  uint64_t id2 = h2.hit_id();
+  TTp.getID (TThits.particle_ID(hit1));
   T pT = 0.001 * TTp.pT();
   if (std::distance (v_hits.first, v_hits.second) > 2)
-    if (TThits[hit1].particle_ID() == TThits[hit2].particle_ID() && std::abs(TTp.pdgID()) != 11)
+    if (TThits.particle_ID() == TThits.particle_ID(hit2)) // && std::abs(TTp.pdgID()) != 11) electrons
       if ((std::abs(TTp.eta()) <= 4) && (std::sqrt(TTp.vx() * TTp.vx() + TTp.vy() * TTp.vy()) <= 260))
         for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> hit = v_hits.first; hit != v_hits.second; hit++)
           { std::_Rb_tree_iterator<std::pair<const uint64_t, int>> next_hit = hit;
@@ -122,7 +120,7 @@ void graph_true<T>::modify_flag (vertex_type<T>& v1, vertex_type<T>& v2, int& n_
             int it2 = (++next_hit)->second;
             if (next_hit == v_hits.second) break;
 
-            //There is a possibility that two successives hits of a particles are on the same silicon module,du to clustering effect.
+            //There is a possibility that two successives hits of a particles are on the same silicon module,due to clustering effect.
             //In such case, one must be carefull of how to flag a connection as true as the module map only connect one module to another one.
             //Taken A->B->C->D four hits of a particle, with B and C on the same module, the true connection must be:
             //A->B
@@ -149,8 +147,8 @@ void graph_true<T>::modify_flag (vertex_type<T>& v1, vertex_type<T>& v2, int& n_
 ///                  }
 ///                }
 ///              else
-                if (TThits[it1].hit_id() == TThits[hit1].hit_id() && TThits[it2].hit_id() == TThits[hit2].hit_id())
-                  { if (pT >= minPt && TTp.barcode() < 200000)
+                if (TThits.hit_id(it1) == TThits.hit_id(hit1) && TThits.hit_id(it2) == TThits.hit_id(hit2))
+                  { if (pT >= minPt && TTp.barcode() < 200000 && std::abs(TTp.pdgID()) != 11)
                       { G[get_edge(v1, v2).first].is_segment_true() = 1;
                         n_true_edges++;
                       }  
@@ -267,4 +265,7 @@ void graph_true<T>::save_npz (const std::string& event_id, const std::string& ou
   std::cout << "... done." << std::endl;
 
   delete [] node_feat;
+  delete [] edge_feat;
+  delete [] senders;
+  delete [] receivers;
 }

@@ -2,15 +2,17 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
 #error Must use C++ for the type TTree hits
 #endif
 
+#include <colors>
+#include <parameters>
 #include <iostream>
 #include <fstream>
 #include <assert.h>
@@ -101,7 +103,7 @@ template <class T> class TTree_hits
     inline const T& x () const {return (*_x)[_position];}
     inline const T& y () const {return (*_y)[_position];}
     inline const T& z () const {return (*_z)[_position];}
-    inline const uint64_t& particle_ID () {return (*_particle_ID)[_position];}
+    inline const uint64_t& particle_ID () const {return (*_particle_ID)[_position];}
     inline const uint64_t& module_ID () {return (*_module_ID)[_position];}
     inline const std::string& hardware () const {return (*_hardware)[_position];}
     inline const int& barrel_endcap () const {return (*_barrel_endcap)[_position];}

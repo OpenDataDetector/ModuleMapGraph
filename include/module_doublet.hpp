@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
@@ -25,10 +25,8 @@ template <class T> class module_doublet
     geometric_cuts<T> _cuts_min;
     geometric_cuts<T> _cuts_max;
 
-
   public:
     module_doublet ();
-//    module_doublet (const geometric_cuts<float>&);
     module_doublet (const geometric_cuts<T>&);
     ~module_doublet () {}
 
@@ -65,6 +63,7 @@ template <class T> class module_doublet
     inline T& deta_max () {return _cuts_max.d_eta();}
 
     inline bool min_equal_max () {return _cuts_min == _cuts_max;}
+    inline bool cuts (const geometric_cuts<T> SP_cuts) {return _cuts_min.min_cuts (SP_cuts) || _cuts_max.max_cuts (SP_cuts);}
     bool add_occurence (const geometric_cuts<T>&);
     void add_occurence (const module_doublet<T>&);
 };

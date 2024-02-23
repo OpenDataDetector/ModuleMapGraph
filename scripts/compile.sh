@@ -1,4 +1,37 @@
-# cmake -H. -Bbuild -DCMAKE_INCLUDE_PATH="/sps/l2it/collard/python.env/lib64/python3.9/site-packages/torch/include/torch/" # -DCMAKE_CXX_COMPILER=g++
-cmake -H. -Bbuild -DCMAKE_CXX_COMPILER=g++ -DCMAKE_PREFIX_PATH="${PY_PATHS}/torch/share/cmake/Torch/"
-cmake --build build -- -j 4
+#!/bin/bash
+#***************************************************************
+#* Tracking project library - L2IT
+#* Trace reconstruction in LHC
+#* copyright © 2024 COLLARD Christophe
+#* copyright © 2024 Centre National de la Recherche Scientifique
+#* copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+#***************************************************************/
 
+PS3='please choose a compiler: '
+compilers=("g++" "intel icpc" "mpic++" "nvcc" "Clean" "Return to main menu")
+select opt in "${compilers[@]}"; do
+  case $opt in
+    "g++")
+      source $Tracking_path/scripts/compile.g++.sh
+      ;;
+    "intel icpc")
+      source $Tracking_path/scripts/compile.intel.sh
+      ;;
+    "mpic++")
+      source $Tracking_path/MPI/scripts/compile.mpi.sh
+      ;;
+    "nvcc")
+      source $Tracking_path/GPU/scripts/compile.nvcc.sh
+      ;;
+    "Clean")
+      source $Tracking_path/scripts/clean.sh
+      ;;
+    "Return to main menu")
+      echo -e "\033[34mMain Menu\033[0m"
+      break
+      ;;
+    *) echo -e "\033[31minvalid option\033[0m $REPLY"
+      ;;
+  esac
+  REPLY=
+done

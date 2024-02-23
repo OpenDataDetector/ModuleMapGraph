@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "TTree_hits.hpp"
@@ -744,53 +744,66 @@ void TTree_hits<T>::push_back (hit<T>& ht)
 //----------------------------------------
 {
   assert (_extra_features == ht.extra_features());
-  (*_hit_id).push_back (ht.hit_id());
-  (*_x).push_back (ht.x());
-  (*_y).push_back (ht.y());
-  (*_z).push_back (ht.z());
-  (*_particle_ID).push_back (ht.particle_id());
-  (*_module_ID).push_back (ht.module_ID());
-  (*_hardware).push_back (ht.hardware());
-  (*_barrel_endcap).push_back (ht.barrel_endcap());
-  (*_particle_ID1).push_back (ht.particle_ID1());
-  (*_particle_ID2).push_back (ht.particle_ID2());
-  T r = std::sqrt (ht.x() * ht.x() + ht.y() * ht.y());
-  (*_R).push_back (r);
-  T r3 = std::sqrt (r * r + ht.z() * ht.z()); // use U for template
-  T theta = acos (ht.z() / r3);
-  T eta = -log (tan (theta * 0.5));
-  (*_eta).push_back (eta);
-  (*_phi).push_back (atan2 (ht.y(), ht.x()));
+ /// std::vector<uint64_t>::iterator it = std::find((*_hit_id).begin(), (*_hit_id).end(), ht.hit_id());
+//  if (it != (*_hit_id).end())
+//    std::cout << red << "WARNING: duplicate hit id " << ht.hit_id() << " not stored" << reset;
+//  else {
+ /// if (it == (*_hit_id).end()) {
+    (*_hit_id).push_back (ht.hit_id());
+    (*_x).push_back (ht.x());
+    (*_y).push_back (ht.y());
+    (*_z).push_back (ht.z());
+    (*_particle_ID).push_back (ht.particle_id());
+    (*_module_ID).push_back (ht.module_ID());
+    (*_hardware).push_back (ht.hardware());
+    (*_barrel_endcap).push_back (ht.barrel_endcap());
+    (*_particle_ID1).push_back (ht.particle_ID1());
+    (*_particle_ID2).push_back (ht.particle_ID2());
 
-  if (_extra_features) {
-    (*_layer_disk).push_back (ht.layer_disk());
-    (*_eta_module).push_back (ht.eta_module());
-    (*_phi_module).push_back (ht.phi_module());
-    (*_cluster1_x).push_back (ht.cluster1_x());
-    (*_cluster1_y).push_back (ht.cluster1_y());
-    (*_cluster1_z).push_back (ht.cluster1_z());
-    (*_cluster2_x).push_back (ht.cluster2_x());
-    (*_cluster2_y).push_back (ht.cluster2_y());
-    (*_cluster2_z).push_back (ht.cluster2_z());
-    T r_cluster1 = std::sqrt (ht.cluster1_x() * ht.cluster1_x() + ht.cluster1_y() * ht.cluster1_y());
-    (*_R_cluster1).push_back (r_cluster1);
-    T r3_cluster1 = std::sqrt (r_cluster1 * r_cluster1 + ht.cluster1_z() * ht.cluster1_z()); // use U for template
-    T theta_cluster1 = acos (ht.cluster1_z() / r3_cluster1);
-    T eta_cluster1 = -log (tan (theta_cluster1 * 0.5));
-    (*_eta_cluster1).push_back (eta_cluster1);
-    (*_phi_cluster1).push_back (atan2 (ht.cluster1_y(), ht.cluster1_x()));
-    T r_cluster2 = std::sqrt (ht.cluster2_x() * ht.cluster2_x() + ht.cluster2_y() * ht.cluster2_y());
-    (*_R_cluster2).push_back (r_cluster2);
-    T r3_cluster2 = std::sqrt (r_cluster2 * r_cluster2 + ht.cluster2_z() * ht.cluster2_z()); // use U for template
-    T theta_cluster2 = acos (ht.cluster2_z() / r3_cluster2);
-    T eta_cluster2 = -log (tan (theta_cluster2 * 0.5));
-    (*_eta_cluster2).push_back (eta_cluster2);
-    (*_phi_cluster2).push_back (atan2 (ht.cluster2_y(), ht.cluster2_x()));
-  }
+    data_type2 x = ht.x();
+    data_type2 y = ht.y();
+    data_type2 z = ht.z();
+    data_type2 r = std::sqrt (pow (x, 2) + pow (y, 2));
+    (*_R).push_back (r);
 
-  _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.module_ID(), _size));
-  _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.particle_id(), _size));
-  _size++;
+    data_type2 r3 = std::sqrt (pow(r, 2) + pow(z,2));
+    data_type2 theta = 0.5 * acos (z / r3);
+    data_type2 eta = -log (tan (theta));
+    (*_eta).push_back (eta);
+
+    data_type2 phi = atan2 (y, x);
+    (*_phi).push_back (phi);
+
+    if (_extra_features) {
+      (*_layer_disk).push_back (ht.layer_disk());
+      (*_eta_module).push_back (ht.eta_module());
+      (*_phi_module).push_back (ht.phi_module());
+      (*_cluster1_x).push_back (ht.cluster1_x());
+      (*_cluster1_y).push_back (ht.cluster1_y());
+      (*_cluster1_z).push_back (ht.cluster1_z());
+      (*_cluster2_x).push_back (ht.cluster2_x());
+      (*_cluster2_y).push_back (ht.cluster2_y());
+      (*_cluster2_z).push_back (ht.cluster2_z());
+      T r_cluster1 = std::sqrt (ht.cluster1_x() * ht.cluster1_x() + ht.cluster1_y() * ht.cluster1_y());
+      (*_R_cluster1).push_back (r_cluster1);
+      T r3_cluster1 = std::sqrt (r_cluster1 * r_cluster1 + ht.cluster1_z() * ht.cluster1_z()); // use U for template
+      T theta_cluster1 = acos (ht.cluster1_z() / r3_cluster1);
+      T eta_cluster1 = -log (tan (theta_cluster1 * 0.5));
+      (*_eta_cluster1).push_back (eta_cluster1);
+      (*_phi_cluster1).push_back (atan2 (ht.cluster1_y(), ht.cluster1_x()));
+      T r_cluster2 = std::sqrt (ht.cluster2_x() * ht.cluster2_x() + ht.cluster2_y() * ht.cluster2_y());
+      (*_R_cluster2).push_back (r_cluster2);
+      T r3_cluster2 = std::sqrt (r_cluster2 * r_cluster2 + ht.cluster2_z() * ht.cluster2_z()); // use U for template
+      T theta_cluster2 = acos (ht.cluster2_z() / r3_cluster2);
+      T eta_cluster2 = -log (tan (theta_cluster2 * 0.5));
+      (*_eta_cluster2).push_back (eta_cluster2);
+      (*_phi_cluster2).push_back (atan2 (ht.cluster2_y(), ht.cluster2_x()));
+    }
+
+    _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.module_ID(), _size));
+    _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (ht.particle_id(), _size));
+    _size++;
+///  }
 }
 
 
@@ -822,24 +835,62 @@ void TTree_hits<T>::read (const std::string& filename)
 
   TTree* treeEventHits = (TTree*) RootFile -> Get ("TreeEventHits");
   set_branch_address (treeEventHits);
+//  std::cout << "nb entries = " << treeEventHits->GetEntries() << std::endl;
+  _size = treeEventHits->GetEntries();
+
+//    std::vector<uint64_t>* athena_moduleId;
+//    vector<int>* index;
+//    vector<int long>* barcode;
+//    vector<int>* subevent;
+
+//    std::vector<T> *_R, *_eta, *_phi;
+//    std::vector<T> *_R_cluster1, *_eta_cluster1, *_phi_cluster1;
+//    std::vector<T> *_R_cluster2, *_eta_cluster2, *_phi_cluster2;
+
+
   treeEventHits -> GetEntry(0);
 
   RootFile -> Close ();
 
-  _size = (*_hit_id).size();
-
   for (int i=0; i<_size; i++) {
-    T xi = (*_x)[i];
-    T yi = (*_y)[i];
-    T r = sqrt (xi * xi + yi * yi);
+    data_type2 xi = (*_x)[i];
+    data_type2 yi = (*_y)[i];
+    data_type2 r = sqrt (xi * xi + yi * yi);
     (*_R).push_back (r);
 
-    T zi = (*_z)[i];
-    T r3 = std::sqrt (r * r + zi * zi); // use U for template
-    T theta = acos (zi / r3);
-    T eta = -log (tan (theta * 0.5));
+    data_type2 zi = (*_z)[i];
+    data_type2 r3 = std::sqrt (r * r + zi * zi);
+    data_type2 theta = 0.5 * acos (zi / r3);
+    data_type2 eta = -log (tan (theta));
     (*_eta).push_back (eta);
-    (*_phi).push_back (atan2 (yi, xi));
+    data_type2 phi = atan2 (yi, xi);
+    (*_phi).push_back (phi);
+
+    if (_extra_features) {
+      T xi_cluster1 = (*_cluster1_x)[i];
+      T yi_cluster1 = (*_cluster1_y)[i];
+      T r_cluster1 = sqrt (xi_cluster1 * xi_cluster1 + yi_cluster1 * yi_cluster1);
+      (*_R_cluster1).push_back (r_cluster1);
+
+      T zi_cluster1 = (*_cluster1_z)[i];
+      T r3_cluster1 = std::sqrt (r_cluster1 * r_cluster1 + zi_cluster1 * zi_cluster1); // use U for template
+      T theta_cluster1 = acos (zi_cluster1 / r3_cluster1);
+      T eta_cluster1 = -log (tan (theta_cluster1 * 0.5));
+      (*_eta_cluster1).push_back (eta_cluster1);
+      (*_phi_cluster1).push_back (atan2 (yi_cluster1, xi_cluster1));
+
+      T xi_cluster2 = (*_cluster2_x)[i];
+      T yi_cluster2 = (*_cluster2_y)[i];
+      T r_cluster2 = sqrt (xi_cluster2 * xi_cluster2 + yi_cluster2 * yi_cluster2);
+      (*_R_cluster2).push_back (r_cluster2);
+
+      T zi_cluster2 = (*_cluster2_z)[i];
+      T r3_cluster2 = std::sqrt (r_cluster2 * r_cluster2 + zi_cluster2 * zi_cluster2); // use U for template
+      T theta_cluster2 = acos (zi_cluster2 / r3_cluster2);
+      T eta_cluster2 = -log (tan (theta_cluster2 * 0.5));
+      (*_eta_cluster2).push_back (eta_cluster2);
+      (*_phi_cluster2).push_back (atan2 (yi_cluster2, xi_cluster2));
+    }
 
     if (_extra_features) {
       T xi_cluster1 = (*_cluster1_x)[i];

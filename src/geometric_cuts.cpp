@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2023 ROUGIER Charline
- * copyright © 2023 COLLARD Christophe
- * copyright © 2023 Centre National de la Recherche Scientifique
- * copyright © 2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2023,2024 COLLARD Christophe
+ * copyright © 2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "geometric_cuts.hpp"
@@ -23,39 +23,19 @@ geometric_cuts<T>::geometric_cuts (T z0_, T dphi, T phi_slope_, T deta)
 
 //---------------------------------------------------------------------------------------------
 template<class T>
-geometric_cuts<T>::geometric_cuts (const TTree_hits<T>& TThits, const int& it1, const int& it2)
+template<class V>
+geometric_cuts<T>::geometric_cuts (const TTree_hits<V>& TThits, const int& it1, const int& it2)
 //---------------------------------------------------------------------------------------------
 {
-  int pos = TThits.location();
-
-  TThits.get(it1);
-  T R1 = TThits.R();
-  T x1 = TThits.x();
-  T y1 = TThits.y();
-  T z1 = TThits.z();
-  T eta1 = TThits.Eta();
-  T phi1 = TThits.Phi();
+  T R1 = TThits.R(it1);
+  T z1 = TThits.z(it1);
 //  char hardware1 = (TThits.hardware() == "PIXEL") ? 1 : 2;
 
-  TThits.get(it2);
-  T R2 = TThits.R();
-  T x2 = TThits.x();
-  T y2 = TThits.y();
-  T z2 = TThits.z();
-  T eta2 = TThits.Eta();
-  T phi2 = TThits.Phi();
+  T R2 = TThits.R(it2);
+  T z2 = TThits.z(it2);
 //  char hardware2 = (TThits.hardware() == "PIXEL") ? 1 : 2;
 
   T dr   = R2 - R1;
-
-  /*
-
-
-//  strip_hit_pair<T> pair (TThits, it1, it2);
-/*
-
-
-*/
 
 //  strip_hit_pair pair ();
 //  pair.reconstruction();
@@ -67,17 +47,19 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<T>& TThits, const int& it1, 
 //				      out_spoint, out_cluster1, out_cluster2, out_module));
 
   T dz = z2 - z1;
-  _deta = eta1 - eta2;
-  _dphi = phi2 - phi1;
+  _deta = TThits.Eta(it1) - TThits.Eta(it2);
+  _dphi = TThits.Phi(it2) - TThits.Phi(it1);
+
   if (_dphi > TMath::Pi()) _dphi -= 2 * TMath::Pi();
   else if (_dphi < -TMath::Pi()) _dphi += 2 * TMath::Pi();
 
-  if (std::abs (dr) > 0) {
+  if (dr) {
     _phi_slope = _dphi / dr;
     _z0 = z1 - R1 * dz / dr;
   }
   else
     { _z0 = (dz>=0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
+//      _z0 = TMath::Sign(std::numeric_limits<T>::max(), dz);
       // if dr==0 but dphi non null : put float highest value 
       // if dr==0 && dphi == 0 : put 0 (phi do not change) 
       if (_dphi > 0)
@@ -87,8 +69,30 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<T>& TThits, const int& it1, 
       else
         _phi_slope = 0;
     }
+}
 
-  TThits.get (pos);
+
+//------------------------------------------------------------------------------------------------------------
+template <class T>
+void geometric_cuts<T>::branch (TTree* treeGeometricCuts, const std::string& modules, const std::string& name)
+//------------------------------------------------------------------------------------------------------------
+{
+  treeGeometricCuts -> Branch ((std::string("z0")+name+std::string("_")+modules).c_str(), &_z0);
+  treeGeometricCuts -> Branch ((std::string("dphi")+name+std::string("_")+modules).c_str(), &_dphi);
+  treeGeometricCuts -> Branch ((std::string("phiSlope")+name+std::string("_")+modules).c_str(), &_phi_slope);
+  treeGeometricCuts -> Branch ((std::string("deta")+name+std::string("_")+modules).c_str(), &_deta);
+}
+
+
+//------------------------------------------------------------------------------------------------------------------------
+template <class T>
+void geometric_cuts<T>::set_branch_address (TTree* treeGeometricCuts, const std::string& modules, const std::string& name)
+//------------------------------------------------------------------------------------------------------------------------
+{
+  treeGeometricCuts -> SetBranchAddress ((std::string("z0")+name+std::string("_")+modules).c_str(), &_z0);
+  treeGeometricCuts -> SetBranchAddress ((std::string("dphi")+name+std::string("_")+modules).c_str(), &_dphi);
+  treeGeometricCuts -> SetBranchAddress ((std::string("phiSlope")+name+std::string("_")+modules).c_str(), &_phi_slope);
+  treeGeometricCuts -> SetBranchAddress ((std::string("deta")+name+std::string("_")+modules).c_str(), &_deta);
 }
 
 

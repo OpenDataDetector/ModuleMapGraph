@@ -1,30 +1,17 @@
 # Standalone C++ code to Compute a Module Map and to build Graph from it
 
-## Compilation
+## To run, compile and profile the codei run Tracking.exe
 
-### With MPI
 
-```
-source configure.sh
-source MPI/scripts/compile.mpi.sh
-``````
+## Parameters for the executables are located in the following locations
 
-### Without MPI
+## To convert csv file to root format
 
-* First run environment setup script:  
-  `. source.sh`
-* Second run the compilation script:  
-  `source scripts/compile.sh`
-
-## To convert csv file to root format  
-
-* define file parameters in `root_converter.sh`:
+* define file parameters in `scripts/root_converter.sh`:
 ```  
     --input-dir= (containing csv files)  
     --output-dir=
 ```
-* execute the script:  
-  `sh scripts/root\ converter.sh`  
 
 ## Events location  
 
@@ -39,12 +26,11 @@ event000000001-particle.csv
 ```  
 Each event should include 2 files, one called hits or truth in root or csv format, and another one called particles in root or csv format
 
-## To build the Module Map  
+## To build the Module Map
 
-* First parameter the file `scripts/ModuleMapCreator.sh`  
-* Second run the script with the command: `sh scripts/ModuleMapCreator.sh`  
+* define parametera the file `scripts/ModuleMapCreator.sh`
+* to use slurm without mpi configure parameters in files 'MPI/scripts/ModuleMapScheduler.sh' and 'slurm/ModuleMapCreator.scheduler.slurm'
+* for parallel computing define parameter in `MPI/scripts/ModuleMapCreator.mpi.sh` (giving the number of cores on which you are running the jobs to mpirun)
+* to use slurm define parameters in files 'MPI/scripts/ModuleMapScheduler.sh'and in 'slurm/ModuleMapScheduler.slurm'
+* to re-schedule missed events during computation define parameters in 'MPI/scripts/ModuleMapScheduler.sh' and in 'slurm/ModuleMapScheduler.slurm'
 
-## To build graph / graph true  
-
-* First parametrize the file `scripts/GraphBuilder.sh`
-* Second run the script with the command: `scripts/GraphBuilder.sh`

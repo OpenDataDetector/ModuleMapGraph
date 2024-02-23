@@ -99,6 +99,8 @@
 		"workbench.editor.closeOnFileDelete": false,
 		"debug.saveBeforeStart": "none",
 		"testing.saveBeforeTest": true,
-		"cmake.saveBeforeBuild": false
+		"cmake.saveBeforeBuild": false,
+		"editor.inlineSuggest.enabled": true,
+		"editor.parameterHints.enabled": true
 	}
 }

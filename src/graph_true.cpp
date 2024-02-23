@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "graph_true.hpp"
@@ -120,7 +120,7 @@ void graph_true<T>::modify_flag (vertex_type<T>& v1, vertex_type<T>& v2, int& n_
             int it2 = (++next_hit)->second;
             if (next_hit == v_hits.second) break;
 
-            //There is a possibility that two successives hits of a particles are on the same silicon module,du to clustering effect.
+            //There is a possibility that two successives hits of a particles are on the same silicon module,due to clustering effect.
             //In such case, one must be carefull of how to flag a connection as true as the module map only connect one module to another one.
             //Taken A->B->C->D four hits of a particle, with B and C on the same module, the true connection must be:
             //A->B
@@ -265,4 +265,7 @@ void graph_true<T>::save_npz (const std::string& event_id, const std::string& ou
   std::cout << "... done." << std::endl;
 
   delete [] node_feat;
+  delete [] edge_feat;
+  delete [] senders;
+  delete [] receivers;
 }

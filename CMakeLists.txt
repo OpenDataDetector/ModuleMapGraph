@@ -186,6 +186,7 @@ include/graph_creator.hpp
 include/geometric_cuts.hpp
 include/strip_hit_pair.hpp
 include/strip_module_DB.hpp
+include/event_id.hpp
 src/edge.cpp
 src/edge_true.cpp
 src/vertex.cpp
@@ -195,6 +196,7 @@ src/graph_creator.cpp
 src/geometric_cuts.cpp
 src/strip_hit_pair.cpp
 src/strip_module_DB.cpp
+src/event_id.cpp
 headers/edge
 headers/edge_true
 headers/vertex

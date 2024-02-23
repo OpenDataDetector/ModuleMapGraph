@@ -8,6 +8,7 @@
  ***************************************************************/
 
 #include "graph_creator.hpp"
+#include "event_id.hpp"
 
 //------------------------------------------------------------------------------
 template <class T, class U>
@@ -98,8 +99,8 @@ void graph_creator<T,U>::build (std::string hits_filename, std::string particles
 
   start_main = start = clock();
 
-  std::string event_id = boost::regex_replace (hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
-  if (event_id != boost::regex_replace (particles_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1")))
+  std::string event_id = extract_event_id(hits_filename);
+  if (event_id != extract_event_id(particles_filename))
     throw std::invalid_argument ("hits and particules file are not part of the same event");
   std::stringstream ID;
   ID << event_id;

@@ -231,6 +231,7 @@ add_executable (GraphBuilder.exe utils/GraphBuilder.cpp)
 add_executable (converter.exe utils/root_converter.cpp)
 add_executable (ModuleMapFileMerger.exe utils/ModuleMapFileMerger.cpp)
 add_executable (ModuleMapCyclesCleaner.exe utils/ModuleMapCyclesCleaner.cpp)
+add_executable (ModuleMapRoot2Txt.exe utils/ModuleMapRoot2Txt.cpp)
 
 #target_link_libraries (tracking.exe Hits Particles GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries (ModuleMapCreator.exe Hits Particles GraphCreator ModuleMap ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
@@ -238,6 +239,7 @@ target_link_libraries (GraphBuilder.exe Hits Particles GraphCreator Graph ${Boos
 target_link_libraries (converter.exe Hits Particles GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries (ModuleMapFileMerger.exe ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})
 target_link_libraries (ModuleMapCyclesCleaner.exe ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES})
+target_link_libraries (ModuleMapRoot2Txt.exe ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES})
 
 # target source files are added separately
 

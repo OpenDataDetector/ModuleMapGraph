@@ -545,26 +545,27 @@ void module_map_triplet<T>::remove_cycles()
 }
 
 
-//----------------------------------------------------------
+
+//------------------------------------------------------------
 template <class T>
-void module_map_triplet<T>::save_txt (std::string MM_output)
-//----------------------------------------------------------
+void module_map_triplet<T>::save_txt (std::string MM_output, const int prec)
+//------------------------------------------------------------
 {
   std::ofstream file ((MM_output+".triplets.txt").c_str(), std::ios::out);
   assert (!file.fail());
   for (std::pair <const std::vector<uint64_t>, module_triplet<T> >& MMentry : _module_map_triplet) {
     file << MMentry.first[0] << " " << MMentry.first[1] << " " << MMentry.first[2] << " ";
     file << MMentry.second.occurence() << " ";
-    file << MMentry.second.modules12().z0_max() << " " << MMentry.second.modules12().z0_min() << " ";
-    file << MMentry.second.modules12().dphi_max() << " " << MMentry.second.modules12().dphi_min() << " ";
-    file << MMentry.second.modules12().phi_slope_max() << " " << MMentry.second.modules12().phi_slope_min() << " ";
-    file << MMentry.second.modules12().deta_max() << " " << MMentry.second.modules12().deta_min() << " ";
-    file << MMentry.second.modules23().z0_max() << " " << MMentry.second.modules23().z0_min() << " ";
-    file << MMentry.second.modules23().dphi_max() << " " << MMentry.second.modules23().dphi_min() << " ";
-    file << MMentry.second.modules23().phi_slope_max() << " " << MMentry.second.modules23().phi_slope_min() << " ";
-    file << MMentry.second.modules23().deta_max() << " " << MMentry.second.modules23().deta_min() << " ";
-    file << MMentry.second.diff_dzdr_max() << " " << MMentry.second.diff_dzdr_min () << " ";
-    file << MMentry.second.diff_dydx_max() << " " << MMentry.second.diff_dydx_min ();
+    file << std::setprecision(prec) << MMentry.second.modules12().z0_max() << " " << std::setprecision(prec) << MMentry.second.modules12().z0_min() << " ";
+    file << std::setprecision(prec) << MMentry.second.modules12().dphi_max() << " " << std::setprecision(prec) << MMentry.second.modules12().dphi_min() << " ";
+    file << std::setprecision(prec) << MMentry.second.modules12().phi_slope_max() << " " << std::setprecision(prec) << MMentry.second.modules12().phi_slope_min() << " ";
+    file << std::setprecision(prec) << MMentry.second.modules12().deta_max() << " " << std::setprecision(prec) << MMentry.second.modules12().deta_min() << " ";
+    file << std::setprecision(prec) << MMentry.second.modules23().z0_max() << " " << std::setprecision(prec) << MMentry.second.modules23().z0_min() << " ";
+    file << std::setprecision(prec) << MMentry.second.modules23().dphi_max() << " " << std::setprecision(prec) << MMentry.second.modules23().dphi_min() << " ";
+    file << std::setprecision(prec) << MMentry.second.modules23().phi_slope_max() << " " << std::setprecision(prec) << MMentry.second.modules23().phi_slope_min() << " ";
+    file << std::setprecision(prec) << MMentry.second.modules23().deta_max() << " " << std::setprecision(prec) << MMentry.second.modules23().deta_min() << " ";
+    file << std::setprecision(prec) << MMentry.second.diff_dzdr_max() << " " << std::setprecision(prec) << MMentry.second.diff_dzdr_min () << " ";
+    file << std::setprecision(prec) << MMentry.second.diff_dydx_max() << " " << std::setprecision(prec) << MMentry.second.diff_dydx_min ();
     file << std::endl;
   }
   file.close();

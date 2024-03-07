@@ -96,30 +96,6 @@ void geometric_cuts<T>::set_branch_address (TTree* treeGeometricCuts, const std:
 }
 
 
-//------------------------------------------------------------------------------------------------------------
-template <class T>
-void geometric_cuts<T>::branch (TTree* treeGeometricCuts, const std::string& modules, const std::string& name)
-//------------------------------------------------------------------------------------------------------------
-{
-  treeGeometricCuts -> Branch ((std::string("z0")+name+std::string("_")+modules).c_str(), &_z0);
-  treeGeometricCuts -> Branch ((std::string("dphi")+name+std::string("_")+modules).c_str(), &_dphi);
-  treeGeometricCuts -> Branch ((std::string("phiSlope")+name+std::string("_")+modules).c_str(), &_phi_slope);
-  treeGeometricCuts -> Branch ((std::string("deta")+name+std::string("_")+modules).c_str(), &_deta);
-}
-
-
-//------------------------------------------------------------------------------------------------------------------------
-template <class T>
-void geometric_cuts<T>::set_branch_address (TTree* treeGeometricCuts, const std::string& modules, const std::string& name)
-//------------------------------------------------------------------------------------------------------------------------
-{
-  treeGeometricCuts -> SetBranchAddress ((std::string("z0")+name+std::string("_")+modules).c_str(), &_z0);
-  treeGeometricCuts -> SetBranchAddress ((std::string("dphi")+name+std::string("_")+modules).c_str(), &_dphi);
-  treeGeometricCuts -> SetBranchAddress ((std::string("phiSlope")+name+std::string("_")+modules).c_str(), &_phi_slope);
-  treeGeometricCuts -> SetBranchAddress ((std::string("deta")+name+std::string("_")+modules).c_str(), &_deta);
-}
-
-
 //-----------------------------------------------------------------------------
 template <class Tf>
 bool operator == (const geometric_cuts<Tf>& ct1, const geometric_cuts<Tf>& ct2)

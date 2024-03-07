@@ -491,6 +491,60 @@ int step = 0;
 }
 
 
+//-----------------------------------
+template <class T>
+void module_map_triplet<T>::remove_cycles()
+//-----------------------------------
+{
+  std::multimap <std::vector<uint64_t>, unsigned int> ModulesTriplets_to_keep;
+  std::multimap <std::vector<uint64_t>, module_triplet<T>> sorted_module_map_triplet = _module_map_triplet;
+
+  // Loop on all initial MM entries
+  // ------------------------------
+  for (std::pair<std::vector<uint64_t>, module_triplet<T>> MM_entry : _module_map_triplet) {
+
+    // Force occurence to 1 if for some cuts min==max (same particle was seen several times, making occurence > 1)
+    unsigned int occurence_unique = (MM_entry.second.min_equal_max())? 1 : MM_entry.second.occurence();
+    uint64_t module1 = MM_entry.first[0];
+    uint64_t module2 = MM_entry.first[1];
+    uint64_t module3 = MM_entry.first[2];
+    bool add = true;
+
+    // Loop on all triplets already kept
+    // if one cycle will appear, we remove the triplet with less occurence (or only one)
+    for (std::pair<std::vector<uint64_t>, unsigned int> modules : ModulesTriplets_to_keep) {
+
+
+      uint64_t m1 = modules.first[0];
+      uint64_t m2 = modules.first[1];
+      uint64_t m3 = modules.first[2];
+      unsigned int occurence_unique2 = modules.second;
+
+      //if (unique2 > 1) std::cout << "unique2 = "  << unique2 << std::endl;
+
+      // //CHarline's if
+      // if ( ( m1 == module2 && m2 == module1)  || ( m2 == module2 && m1 == module3) ){
+      // else if ((m3 == module1 && m2 == module2) || (m3==module2 && m2 == module3)){
+      // else if ((m3 == module1 && m1 == module2) || (m3 == module2 && m1 == module3) ){
+
+      if (((m1 == module2 && m2 == module1)  ||  (m2 == module2) && (m1 == module3)) ||
+          ((m3 == module2 && m2 == module3)  ||  (m2 == module2) && (m3 == module1)) ||
+          ((m3 == module1 && m1 == module2)  ||  (m3 == module2) && (m1 == module3))) {
+            add = false;
+            if (occurence_unique2==1 && occurence_unique>1) sorted_module_map_triplet.erase ({m1, m2, m3});
+            else if (occurence_unique==1 && occurence_unique2>1) sorted_module_map_triplet.erase ({module1, module2, module3});
+            else if (occurence_unique > occurence_unique2) sorted_module_map_triplet.erase ({m1, m2, m3});
+            else sorted_module_map_triplet.erase ({module1, module2, module3});
+      }
+    }
+
+    if (add) ModulesTriplets_to_keep.insert (std::pair<std::vector<uint64_t>, unsigned int> ({module1, module2, module3}, occurence_unique));
+
+  }
+  _module_map_triplet = sorted_module_map_triplet;
+}
+
+
 //----------------------------------------------------------
 template <class T>
 void module_map_triplet<T>::save_txt (std::string MM_output)

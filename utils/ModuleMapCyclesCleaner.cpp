@@ -18,7 +18,7 @@ int main(int argc, char* argv[]){
     std::string MM_input_dir = vm["input-dir"].as<std::string>();
 
 
-    module_map_triplet<data_type1, data_type2> FullModuleMap;
+    module_map_triplet<data_type1> FullModuleMap;
     std::string rawMMfile = MM_input_dir + "/" + vm["output-module-map"].as<std::string>();
     
     std::cout << "Reading input module map: " << rawMMfile << std::endl;

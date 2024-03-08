@@ -1,5 +1,18 @@
-ModuleMapScheduler.exe \
-    --input-dir=/sps/atlas/c/collard/events.90k \
-    --grid-input-dir=cchpssatlas:/hpss/in2p3.fr/group/atlas/stark/GNN4ITk/NewSamples/mc15_14TeV.600012.PhPy8EG_A14_ttbar_hdamp258p75_nonallhad.recon.RDO.e8185_s3770_s3773_r14429__CSV \
-    --restart-from=2 \
-    --end-at=450 \
+#!/usr/bin/bash
+
+input_dir=$1  # main directory where csv files are stored
+batch_list=$2 # file listing the subfolders containing the csv (those subfolders whould be in input_dir)
+output_dir=$3 # output directory where the Module Maps will be stored
+
+#workdir=/sps/atlas/a/avallier/itk/GNN4ITkTeam/ModuleMapGraph
+workdir=${Tracking_path}
+
+while read -r folder ; do
+    slurm_log_dir=logs/
+    subMMtag=$folder
+    mkdir -p $output_dir/"$folder"
+    
+    sbatch -o "$slurm_log_dir"/ModuleMapCreator.mpi."$folder".log \
+        $workdir/slurm/ModuleMapCreator.scheduler.slurm "$workdir" $input_dir/"$folder" $output_dir/"$folder" "$subMMtag" 
+done < "$batch_list"
+#done < grid.filenames.txt

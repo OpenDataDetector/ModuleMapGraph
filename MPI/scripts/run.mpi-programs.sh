@@ -16,7 +16,7 @@ select opt in "${programs[@]}"; do
       source $Tracking_path/MPI/scripts/ModuleMapCreator.mpi.sh
       ;;
     "Module Map Scheduler (slurm)")
-      source $Tracking_path/MPI/scripts/ModuleMapScheduler.sh
+      source $Tracking_path/MPI/scripts/old_ModuleMapScheduler.sh
       ;;
     "Module Map Reschedule (slurm)")
       source $Tracking_path/MOPI/scripts/ModuleMapReschedule.sh

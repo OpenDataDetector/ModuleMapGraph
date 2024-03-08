@@ -69,8 +69,8 @@ cd ..
 
 
 
-|   Below the instructions are most probably not up-to date   |
-|-------------------------------------------------------------|
+| :warning:  Below the instructions are most probably not up-to date   |
+|----------------------------------------------------------------------|
 
 ## Parameters for the executables are located in the following locations
 

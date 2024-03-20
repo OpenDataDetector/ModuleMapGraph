@@ -14,8 +14,8 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks=6
 #SBATCH --cpus-per-task=1
-#SBATCH --time=29:59
-#SBATCH --mem-per-cpu=2500
+#SBATCH --time=03:00:00
+#SBATCH --mem-per-cpu=8000
 #SBATCH --partition=hpc
 
 #Affiche infos
@@ -39,12 +39,15 @@ echo -n 'started on : '
 date
 echo ------------------------------------------------------
 
-echo 'Tracking directory: ' $1
+echo 'Working directory: ' $1
+
+#setup
+source $1/setup_cvmfs_lcg.sh
 
 #execute program
 #sh "scripts/ModuleMapCreator.slurm.sh" // recursive call - do not use
-cd $PBS_O_WORKDIR
-sh $SLURM_SUBMIT_DIR/MPI/scripts/ModuleMapCreator.scheduler.mpi.sh $SLURM_SUBMIT_DIR $2 $3 $4
+#cd $PBS_O_WORKDIR
+sh $1/MPI/scripts/ModuleMapCreator.scheduler.mpi.sh $1 $2 $3 $4
 cd $1
 
 echo

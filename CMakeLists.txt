@@ -50,6 +50,13 @@ if ("${compiler}" STREQUAL "nvcc")
     set(vs nvcc)
 endif()
 
+# define if compiler is mpic++ to build parallel libraries
+set(MPI OFF)
+if ("${compiler}" STREQUAL "mpic++")
+    message("compiling parallel libraries")
+    SET(MPI ON)
+endif()
+
 # required packages
 # NOTE we use boost::filesystem instead of std::filesystem since the later
 #   is not uniformly supported even on compilers that nominally support C++17 
@@ -200,6 +207,7 @@ include/graph_creator.hpp
 include/geometric_cuts.hpp
 include/strip_hit_pair.hpp
 include/strip_module_DB.hpp
+include/event_id.hpp
 src/edge.cpp
 src/edge_true.cpp
 src/vertex.cpp
@@ -209,6 +217,7 @@ src/graph_creator.cpp
 src/geometric_cuts.cpp
 src/strip_hit_pair.cpp
 src/strip_module_DB.cpp
+src/event_id.cpp
 headers/edge
 headers/edge_true
 headers/vertex
@@ -251,6 +260,10 @@ add_executable (ModuleMapCreator.exe utils/ModuleMapCreator.cpp)
 add_executable (GraphBuilder.exe utils/GraphBuilder.cpp)
 add_executable (converter.exe utils/root_converter.cpp)
 add_executable (ModuleMapFileMerger.exe utils/ModuleMapFileMerger.cpp)
+add_executable (ModuleMapCyclesCleaner.exe utils/ModuleMapCyclesCleaner.cpp)
+add_executable (ModuleMapRoot2Txt.exe utils/ModuleMapRoot2Txt.cpp)
+
+#target_link_libraries (tracking.exe Hits Particles GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 #add_executable (GPUGraphBuilder.exe GPU/utils/main.cu)
 message(Boost libraries ${Boost_LIBRARIES})
 
@@ -260,6 +273,8 @@ target_link_libraries (ModuleMapCreator.exe Hits Particles GraphCreator ModuleMa
 target_link_libraries (GraphBuilder.exe Hits Particles GraphCreator Graph ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries (converter.exe Hits Particles GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 target_link_libraries (ModuleMapFileMerger.exe ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})
+target_link_libraries (ModuleMapCyclesCleaner.exe ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES})
+target_link_libraries (ModuleMapRoot2Txt.exe ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES})
 
 # target source files are added separately
 

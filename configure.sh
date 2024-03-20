@@ -1,6 +1,6 @@
 #!/bin/sh -i
 source setup_cvmfs_lcg.sh
-Tracking_path=$(pwd)
+export Tracking_path=$(pwd)
 echo -e 'installation path:' $Tracking_path
 export PATH=$PATH:$Tracking_path/build/bin
 #export PATH=$PATH:/sps/l2it/collard/cmake-3.28.2/build/Bootstrap.cmk/

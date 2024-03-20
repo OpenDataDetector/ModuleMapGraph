@@ -65,6 +65,7 @@ template <class T> class module_map_triplet : public TObject
 //    bool operator += (const module_triplet<T>);
     template <class Tf> friend bool operator == (const module_map_triplet<Tf>&, const module_map_triplet<Tf>&);
     template <class Tf> friend bool operator != (const module_map_triplet<Tf>&, const module_map_triplet<Tf>&);
+    inline std::multimap <std::vector<uint64_t>, int> module_map () {return _module_map_pairs;}
     inline std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T>>> begin() {return _module_map_triplet.begin();}
     inline std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T>>> end() {return _module_map_triplet.end();}
     inline int size () const {return _module_map_triplet.size();}

@@ -35,7 +35,7 @@ int main (int argc, char* argv[])
   my_common_options.add_graph_options<data_type1> (desc);
 
   boost::program_options::variables_map vm = my_common_options.parse (desc, argc, argv);
-  if (vm.empty()) return EXIT_FAILURE;
+  if (vm.empty()) return EXI_FAILURE;
 
   /////////////////
   // build graph //

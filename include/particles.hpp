@@ -28,7 +28,7 @@
              copyright \htmlonly &#169; 2012 Centre d'Elaboration de Mat&#233;riaux et d'Etudes Structurales (CEMES - CNRS) \endhtmlonly \n
     \version 1.1
     \date 2022
-    \bug none
+    \ none
     \warning none
 */
 

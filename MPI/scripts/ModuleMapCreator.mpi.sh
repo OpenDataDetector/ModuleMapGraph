@@ -4,7 +4,6 @@ mpirun -np 3 ModuleMapCreator.mpi.exe \
     --grid-input-dir=cchpssatlas:/hpss/in2p3.fr/group/atlas/stark/GNN4ITk/NewSamples/mc15_14TeV.600012.PhPy8EG_A14_ttbar_hdamp258p75_nonallhad.recon.RDO.e8185_s3770_s3773_r14429__CSV \
     --input-module-map=SortedMMtripletMerged_3hits_ptCut1GeV_woutSec_events_0kto90k_woutElectron_woutOverlapSP.root \
     --log=log \
-    --output-module-map=ModuleMap \
     --save-partial-module-maps-on-disk=False \
     --output-dir=OUTPUT_DIR_GEN \
     --give-true-graph=True \

@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
@@ -66,7 +66,6 @@ template <class T> class hit {
 */
 //////////////////////
     bool _extra_features;
-    TTree* _HitTTree;
     uint64_t _hit_id;
     T _x, _y, _z;
 
@@ -96,7 +95,7 @@ template <class T> class hit {
 
  public:
     hit (bool extra_feat=true) {_extra_features = extra_feat;}
-    explicit hit(const std::map<std::string,int>&, std::string, bool=true);
+    explicit hit(const std::map<std::string,int>&, std::string, bool=false);
 //    hit(const uint64_t&, const T&, const T&, const T&, const T&, const T&, const T&, const uint64_t&, const uint64_t&, const T&, const int&);
     hit(const uint64_t&, const T&, const T&, const T&, const uint64_t&, const uint64_t&, const std::string&, const int&, const uint64_t&, const uint64_t&);
     hit(const uint64_t&, const T&, const T&, const T&, const uint64_t&, const uint64_t&, const std::string&, const int&, const uint64_t&, const uint64_t&, const int&, const int&, const int&, const T&, const T&, const T&, const T&, const T&, const T&);
@@ -134,12 +133,6 @@ template <class T> class hit {
 //    inline const int particle_pdgId () const {return _particle_pdgId;}
     inline T R () const {return sqrt(_x*_x + _y*_y);}
     inline T norm () const {return sqrt(_x*_x + _y*_y + _z*_z);}
-
-//---test avec TTree
-    void branch ();
-    void set_branch_address ();
-    inline void get (const uint64_t module_ID) {_HitTTree -> Scan("*", "_ID==moduleID");}
-//-------------------
 
     void save_csv(std::ofstream&);
     bool read_csv(const std::map<std::string,int>&, std::ifstream&);

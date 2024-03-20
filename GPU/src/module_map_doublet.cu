@@ -108,7 +108,7 @@ void CUDA_module_map_doublet<T>::build_doublets (module_map_triplet<T>& MMT, std
   }
 }
 
-//----------------------------------------------
+//---------------------------------------------
 template <class T>
 void CUDA_module_map_doublet<T>::HostToDevice ()
 //----------------------------------------------

@@ -54,12 +54,13 @@ template <class T> class TTree_hits
   private:
     int _size;
     mutable int _position;
+    bool _true_graph;
     bool _extra_features;
 
     // particles properties for std root files compatibility only
-    std::vector<uint64_t>* _hit_id;
-    std::vector<T> *_x, *_y, *_z;
-    std::vector<uint64_t>* _particle_ID;
+    std::vector<uint64_t> _hit_id;
+    std::vector<T> _x, _y, _z;
+    std::vector<uint64_t> _particle_ID;
     std::vector<uint64_t>* _module_ID;
     std::vector<std::string> *_hardware;
     std::vector<int> *_barrel_endcap;
@@ -73,7 +74,7 @@ template <class T> class TTree_hits
 //    vector<int long>* barcode;
 //    vector<int>* subevent;
 
-    std::vector<T> *_R, *_eta, *_phi;
+    std::vector<T> _R, _eta, _phi;
     std::vector<T> *_R_cluster1, *_eta_cluster1, *_phi_cluster1;
     std::vector<T> *_R_cluster2, *_eta_cluster2, *_phi_cluster2;
 
@@ -83,7 +84,7 @@ template <class T> class TTree_hits
     void allocate_memory();
 
   public:
-    TTree_hits (bool=true);
+    TTree_hits (bool=false, bool=false);
     TTree_hits (const TTree_hits<T>&); // copy constructor
 //    TTree_hits (hits<T>&);  // cast conversion to hits
     ~TTree_hits ();
@@ -96,14 +97,16 @@ template <class T> class TTree_hits
     void get (int) const;
     hit<T> get_hit ();
     hit<T>* get_hit_addr ();
+//    inline void build_R () {std::transform (std::execution::par_unseq, std::begin(_x), std::end(_x), std::begin(_y), std::begin(*_R), [](data_type2 xi, data_type2 yi) {return sqrt (xi * xi + yi * yi);});}
     inline int size () const {return _size;}
     inline int location () const {return _position;}
+    inline bool true_graph () const {return _true_graph;}
     inline bool extra_features () const {return _extra_features;}
-    inline const uint64_t& hit_id () const {return (*_hit_id)[_position];}
-    inline const T& x () const {return (*_x)[_position];}
-    inline const T& y () const {return (*_y)[_position];}
-    inline const T& z () const {return (*_z)[_position];}
-    inline const uint64_t& particle_ID () const {return (*_particle_ID)[_position];}
+    inline const uint64_t& hit_id () const {return _hit_id[_position];}
+    inline const T& x () const {return _x[_position];}
+    inline const T& y () const {return _y[_position];}
+    inline const T& z () const {return _z[_position];}
+    inline const uint64_t& particle_ID () const {return _particle_ID[_position];}
     inline const uint64_t& module_ID () {return (*_module_ID)[_position];}
     inline const std::string& hardware () const {return (*_hardware)[_position];}
     inline const int& barrel_endcap () const {return (*_barrel_endcap)[_position];}
@@ -120,9 +123,9 @@ template <class T> class TTree_hits
     inline const T& y_cluster2 () const {return (*_cluster2_y)[_position];}
     inline const T& z_cluster2 () const {return (*_cluster2_z)[_position];}
 
-    inline T R () const {return (*_R)[_position];}
-    inline T Eta () const {return (*_eta)[_position];}
-    inline T Phi () const {return (*_phi)[_position];}
+    inline T R () const {return _R[_position];}
+    inline T Eta () const {return _eta[_position];}
+    inline T Phi () const {return _phi[_position];}
 
     inline T R_cluster1 () const {return (*_R_cluster1)[_position];}
     inline T Eta_cluster1 () const {return (*_eta_cluster1)[_position];}
@@ -170,6 +173,7 @@ template <class T> class TTree_hits
 
     inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> moduleID_equal_range (const uint64_t& ID) {return _moduleID_TTreeHits_map.equal_range(ID);}
     inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> particleID_equal_range (const uint64_t& ID) {return _particleID_TTreeHits_map.equal_range(ID);}
+    inline std::multimap<uint64_t, int>& hits_map () {return _moduleID_TTreeHits_map;}
 
     void branch (TTree*);
     void set_branch_address (TTree*);

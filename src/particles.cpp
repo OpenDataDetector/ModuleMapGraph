@@ -133,7 +133,7 @@ std::ostream& operator << (std::ostream& s, const particles<Tf>& p)
     std::vector<float> eta;
     std::vector<float> phi;
     std::vector<float> pT;
-    std::vector<float> v_;
+    std::vector<float> v_x;
     std::vector<float> v_y;
     std::vector<float> v_z;
 

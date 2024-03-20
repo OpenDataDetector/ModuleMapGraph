@@ -70,7 +70,8 @@ template <class T> class TTree_particles
     inline const int& pdgID () const {return (*_pdgID)[_position];}
     inline const T& eta () const {return (*_eta)[_position];}
     inline const int& subevent () const {return (*_subevent)[_position];}
-    inline const int& barcode () const {return (*_barcode)[_position];}//    inline const std::vector<T>& key () const {return std::vector<T> (_pT[_position], _pdgID[_position], _eta[_position], _vx[_position], _vy[_position], _vz[_position]);}
+    inline const int& barcode () const {return (*_barcode)[_position];}
+//    inline const std::vector<T>& key () const {return std::vector<T> (_pT[_position], _pdgID[_position], _eta[_position], _vx[_position], _vy[_position], _vz[_position]);}
 
     inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> particleID_equal_range (const uint64_t& ID) {return _particleID_TTreeParticles_map.equal_range(ID);}
     int find_particle (const uint64_t& ID);

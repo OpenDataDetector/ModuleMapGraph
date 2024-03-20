@@ -340,7 +340,7 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
   std::cout << "event dir location " << _events_dir + hits_filename << std::endl;
 
   // load event hits
-  hits<T> hit_pts(_true_graph, _extra_features); // define in class data ?
+  hits<T> hit_pts(_true_graph, _extra_features);
   TTree_hits<T> TThits(_true_graph, _extra_features);
   std::filesystem::path hits_path = hits_filename;
   if (hits_path.extension() == ".csv")

@@ -16,10 +16,10 @@ select opt in "${programs[@]}"; do
       source $Tracking_path/MPI/scripts/ModuleMapCreator.mpi.sh
       ;;
     "Module Map Scheduler (slurm)")
-      source $Tracking_path/MPI/scripts/old_ModuleMapScheduler.sh
+      source $Tracking_path/MPI/scripts/ModuleMapScheduler.hpss.sh
       ;;
     "Module Map Reschedule (slurm)")
-      source $Tracking_path/MOPI/scripts/ModuleMapReschedule.sh
+      source $Tracking_path/MPI/scripts/ModuleMapReschedule.sh
       ;;
     "Return to main menu")
       echo -e "\033[34mMain Menu exit\033[0m"

@@ -205,12 +205,12 @@ __global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules2
     hits_geometric_cuts (R[SP1], R[SP2], z[SP1], z[SP2], eta[SP1], eta[SP2], phi[SP1], phi[SP2], pi, max, z0, phi_slope, deta, dphi);
     if (!apply_geometric_cuts (i, z0, phi_slope, deta, dphi, MD12_z0_min, MD12_z0_max, MD12_deta_min, MD12_deta_max, MD12_phi_slope_min, MD12_phi_slope_max, MD12_dphi_min, MD12_dphi_max)) continue;
 
-    bool found = false;
-    for (int l=shift23; l<shift23+nb_hits_M23; l++) {
-      if (SP2 != M1_SP[l]) 
-        if (!found) continue;
-        else break;
-      found = true;
+    int l = shift23;
+    for (; l<shift23+nb_hits_M23 && SP2 != M1_SP[l]; l++); // search first hit indice on M23_1 = M12_2
+
+//    for (int l=shift23; l<shift23+nb_hits_M23; l++) {
+    for (; l<shift23+nb_hits_M23 && SP2 == M1_SP[l]; l++) {
+//      if (SP2 != M1_SP[l]) continue;
       int SP3 = M2_SP[l];
 
       hits_geometric_cuts (R[SP2], R[SP3], z[SP2], z[SP3], eta[SP2], eta[SP3], phi[SP2], phi[SP3], pi, max, z0, phi_slope, deta, dphi);

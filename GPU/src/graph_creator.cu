@@ -205,8 +205,12 @@ __global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules2
     hits_geometric_cuts (R[SP1], R[SP2], z[SP1], z[SP2], eta[SP1], eta[SP2], phi[SP1], phi[SP2], pi, max, z0, phi_slope, deta, dphi);
     if (!apply_geometric_cuts (i, z0, phi_slope, deta, dphi, MD12_z0_min, MD12_z0_max, MD12_deta_min, MD12_deta_max, MD12_phi_slope_min, MD12_phi_slope_max, MD12_dphi_min, MD12_dphi_max)) continue;
 
+    bool found = false;
     for (int l=shift23; l<shift23+nb_hits_M23; l++) {
-      if (SP2 != M1_SP[l]) continue;
+      if (SP2 != M1_SP[l]) 
+        if (!found) continue;
+        else break;
+      found = true;
       int SP3 = M2_SP[l];
 
       hits_geometric_cuts (R[SP2], R[SP3], z[SP2], z[SP3], eta[SP2], eta[SP3], phi[SP2], phi[SP3], pi, max, z0, phi_slope, deta, dphi);
@@ -326,7 +330,9 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
   clock_t start_triplets, end_triplets;
   clock_t start_free, end_free;
   clock_t start_memcpy, end_memcpy;
-
+  cudaEvent_t start_gpu, stop_gpu;
+  cudaEventCreate(&start_gpu);
+  cudaEventCreate(&stop_gpu);
   start_main = start = clock();
 
   std::string event_id = boost::regex_replace(hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
@@ -376,6 +382,7 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
   // ---------------------------------------------
 
   start = start_doublets = clock();
+  cudaEventRecord(start_gpu, 0);
 
   dim3 block_dim = 512;
   int max_edges = 3000;
@@ -399,8 +406,14 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
                                         _cuda_module_map_doublet.cuda_z0_min(), _cuda_module_map_doublet.cuda_z0_max(), _cuda_module_map_doublet.cuda_deta_min(), _cuda_module_map_doublet.cuda_deta_max(),
                                         _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
                                         cuda_TThits.cuda_hit_indice(), TMath::Pi(), std::numeric_limits<data_type2>::max(), cuda_M1_hits, cuda_M2_hits, cuda_nb_edges, max_edges);
-  cudaDeviceSynchronize();
+  cudaDeviceSynchronize ();
   end_doublets = clock();
+  cudaEventRecord(stop_gpu, 0);
+  float elapsed=0;
+  cudaEventElapsedTime(&elapsed, start_gpu, stop_gpu);
+  cudaEventDestroy(start_gpu);
+  cudaEventDestroy(stop_gpu);
+  printf ("The elapsed time in gpu was %.2f ms \n", elapsed);
 
   //----------------
   // sum nb of edges
@@ -562,8 +575,8 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
   std::cout << cyan << "cpu time for reduction: " << (long double)(end_reduction - start_reduction) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time to copy data from device to host: " << (long double)(end_memcpy - start_memcpy) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time to free memory: " << (long double)(end_free - start_free) / CLOCKS_PER_SEC << reset;
-  std::cout << red << "cpu time for reduce nodes and edges (loop only - no i/o - no graphml): " << (long double)(end_free - start_doublets) / CLOCKS_PER_SEC << reset;
-  std::cout << magenta << "cpu time for global selection (loop only - no i/o): " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
+  std::cout << red << "cpu time for event processing (loop only - no i/o - no graphml): " << (long double)(end_free - start_doublets) / CLOCKS_PER_SEC << reset;
+  std::cout << magenta << "cpu time for global selection (graphml construction): " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
 
   if (_save_graph_graphml) {
     std::cout << "writing output in directory " << _output_dir << std::endl;

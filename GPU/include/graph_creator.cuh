@@ -51,10 +51,6 @@ template <class T> class CUDA_graph_creator
     T _eta_cut1;
     T _eta_cut2;
 
-    std::vector<uint64_t> _hit_id;
-    std::vector<T> _R, _z, _eta, _phi;
-    std::vector<T> _dR, _dz, _deta, _dphi;
-    std::vector<int> _M1_hits, _M2_hits; // edges hit M1 -> M2
     // GPU data
 
     strip_module_DB<data_type2> _strip_module_DB;

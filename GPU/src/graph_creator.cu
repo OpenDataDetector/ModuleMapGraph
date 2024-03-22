@@ -308,7 +308,7 @@ CUDA_graph_creator<T>::CUDA_graph_creator(boost::program_options::variables_map 
   int i = 0;
   for (; !h_file.eof() && !p_file.eof(); i++)
   {
-    build(hits_filename, particles_filename);
+    build (hits_filename, particles_filename);
 
     h_file >> hits_filename;
     p_file >> particles_filename;
@@ -334,6 +334,11 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
   cudaEventCreate(&start_gpu);
   cudaEventCreate(&stop_gpu);
   start_main = start = clock();
+
+  std::vector<uint64_t> _hit_id;
+  std::vector<T> _R, _z, _eta, _phi;
+  std::vector<T> _dR, _dz, _deta, _dphi;
+  std::vector<int> _M1_hits, _M2_hits; // edges hit M1 -> M2
 
   std::string event_id = boost::regex_replace(hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
   if (event_id != boost::regex_replace(particles_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1")))
@@ -409,11 +414,11 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
   cudaDeviceSynchronize ();
   end_doublets = clock();
   cudaEventRecord(stop_gpu, 0);
-  float elapsed=0;
+  float elapsed = 0;
   cudaEventElapsedTime(&elapsed, start_gpu, stop_gpu);
+  printf ("The elapsed time in gpu was %.2f ms \n", elapsed);
   cudaEventDestroy(start_gpu);
   cudaEventDestroy(stop_gpu);
-  printf ("The elapsed time in gpu was %.2f ms \n", elapsed);
 
   //----------------
   // sum nb of edges
@@ -585,7 +590,19 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
 //        if (_true_graph) G_true.save (event_id, _output_dir);
   }
 
+  std::ofstream outfile;
+  outfile.open("excel-data.txt", std::ios_base::app);
 
+  outfile << (long double)(end_free - start_doublets) / CLOCKS_PER_SEC << ","
+            <<  nb_connected_edges << ","
+            << _hit_id.size() << ","
+            << (long double)(end_doublets - start_doublets) / CLOCKS_PER_SEC << ","
+            << (long double)(end_triplets - start_triplets) / CLOCKS_PER_SEC << ","
+            << (long double)(end_reduction - start_reduction) / CLOCKS_PER_SEC << ","
+            << (long double)(end_memcpy - start_memcpy) / CLOCKS_PER_SEC << ","
+            << (long double)(end_free - start_free) / CLOCKS_PER_SEC
+            << std::endl;
+  outfile.close();
 /*
       if (_save_graph_npz) {
         G.save_npz (event_id, _output_dir, _extra_features);

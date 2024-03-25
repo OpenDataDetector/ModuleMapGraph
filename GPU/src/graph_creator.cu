@@ -10,6 +10,55 @@
 
 //=====GPU functions for graph creator=======================================
 
+//-----------------------------------
+__device__ void swap (int &a, int &b)
+//-----------------------------------
+{
+  int t = a;
+  a = b;
+  b = t;
+}
+
+//-------------------------------------------
+__device__ void swap (int &a, int &b, int& c)
+//-------------------------------------------
+{
+  int t = a;
+  a = b;
+  b = c;
+  c = t;
+}
+//----------------------------------------------------------------------------
+__device__ void quick_sort (int *M2_SP, int *sorted_M2_SP, int start, int end)
+//----------------------------------------------------------------------------
+{
+  if (start >= end) return;
+
+  // select the lefttmost element as pivot
+  int pivot = M2_SP[sorted_M2_SP[start]];
+  int low = start;
+  int high = start;
+
+  // traverse each element of the array
+  // compare them with the pivot
+  for (int j=start+1; j<=end; j++) {
+    // if element smaller than pivot is found swap it with the greater element pointed by i
+    if (M2_SP[sorted_M2_SP[j]] < pivot) {
+      high++;
+      swap (sorted_M2_SP[j], sorted_M2_SP[high], sorted_M2_SP[low]);
+      low++;
+    }
+    else
+      if (M2_SP[sorted_M2_SP[j]] == pivot) {
+        high++;
+        swap (sorted_M2_SP[high], sorted_M2_SP[j]);
+      }
+  }
+
+  quick_sort (M2_SP, sorted_M2_SP, start, low-1);
+  quick_sort (M2_SP, sorted_M2_SP, high+1, end);
+}
+
 //-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 __device__ void hits_geometric_cuts (const data_type1& R1, const data_type1& R2, const data_type1& z1, const data_type1 z2, const data_type1& eta1, const data_type1& eta2, const data_type1& phi1, const data_type1& phi2,
                                      const data_type1& pi, const data_type1& max, data_type1& z0, data_type1& phi_slope, data_type1& deta, data_type1& dphi)
@@ -129,12 +178,12 @@ __global__ void reduce_edges (int nb_doublets, int *M1_SP, int *M2_SP, int *redu
     }
 }
 
-//------------------------------------------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------------------------------------------------
 __global__ void doublet_cuts (int nb_doublets, int *modules1, int *modules2, data_type1 *R, data_type1 *z, data_type1 *eta, data_type1 *phi,
                               data_type1 *z0_min, data_type1 *z0_max, data_type1 *deta_min, data_type1 *deta_max,
                               data_type1 *phi_slope_min, data_type1 *phi_slope_max, data_type1 *dphi_min, data_type1 *dphi_max,
-                              int *indices, data_type1 pi, data_type1 max, int *M1_SP, int *M2_SP, int* nb_edges, int max_edges)
-//------------------------------------------------------------------------------------------------------------------------------------------
+                              int *indices, data_type1 pi, data_type1 max, int *M1_SP, int *M2_SP, int* sorted_M2_SP, int *nb_edges, int max_edges)
+//-------------------------------------------------------------------------------------------------------------------------------------------------
 {
   // loop over module1 SP
   int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -166,8 +215,16 @@ __global__ void doublet_cuts (int nb_doublets, int *modules1, int *modules2, dat
   }
 
   nb_edges[i] = edges-shift;
-}
 
+//  if (!i) {
+  for (int p=shift; p<edges; p++)
+    sorted_M2_SP[p] = p;
+
+  quick_sort (M2_SP, sorted_M2_SP, shift, edges-1);
+//    for (int p=shift; p<edges; p++)
+//      printf ("pos = %d, value = %d, old value = %d \n", sorted_M2_SP[p], M2_SP[sorted_M2_SP[p]], M2_SP[p]);
+//  }
+}
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 __global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules23_map, data_type1 *x, data_type1 *y, data_type1 *z, data_type1 *R, data_type1 *eta, data_type1 *phi,
@@ -176,7 +233,7 @@ __global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules2
                               data_type1 *MD23_z0_min, data_type1 *MD23_z0_max, data_type1 *MD23_deta_min, data_type1 *MD23_deta_max,
                               data_type1 *MD23_phi_slope_min, data_type1 *MD23_phi_slope_max, data_type1 *MD23_dphi_min, data_type1 *MD23_dphi_max,
                               data_type1 *diff_dydx_min, data_type1 *diff_dydx_max, data_type1 *diff_dzdr_min, data_type1 *diff_dzdr_max,
-                              data_type1 pi, data_type1 max, int *M1_SP, int *M2_SP, int* edge_indices, int max_edges, int *vertices, int *edge_tag)
+                              data_type1 pi, data_type1 max, int *M1_SP, int *M2_SP, int* sorted_M2_SP, int* edge_indices, int max_edges, int *vertices, int *edge_tag)
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -197,15 +254,20 @@ __global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules2
   bool hits_on_modules = nb_hits_M12 * nb_hits_M23;
   if (!hits_on_modules) return;
 
+  int q = shift23;
   for (int k=shift12; k<shift12+nb_hits_M12; k++) {
-    int SP1 = M1_SP[k];
-    int SP2 = M2_SP[k];
+    int p = sorted_M2_SP[k];
+    int SP1 = M1_SP[p];
+    int SP2 = M2_SP[p];
+    bool next = (k < shift12+nb_hits_M12-1);
+    if (next) next = SP2 != (M2_SP[sorted_M2_SP[k+1]]);
 
     data_type1 z0, phi_slope, deta, dphi;
     hits_geometric_cuts (R[SP1], R[SP2], z[SP1], z[SP2], eta[SP1], eta[SP2], phi[SP1], phi[SP2], pi, max, z0, phi_slope, deta, dphi);
     if (!apply_geometric_cuts (i, z0, phi_slope, deta, dphi, MD12_z0_min, MD12_z0_max, MD12_deta_min, MD12_deta_max, MD12_phi_slope_min, MD12_phi_slope_max, MD12_dphi_min, MD12_dphi_max)) continue;
 
-    int l = shift23;
+//    int l = shift23;
+    int l = q;
     for (; l<shift23+nb_hits_M23 && SP2 != M1_SP[l]; l++); // search first hit indice on M23_1 = M12_2
 
 //    for (int l=shift23; l<shift23+nb_hits_M23; l++) {
@@ -222,7 +284,8 @@ __global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules2
       data_type1 diff_dzdr = Diff_dzdr (R, z, SP1, SP2, SP3, max);
       if (! ((diff_dzdr >= diff_dzdr_min[i]) * (diff_dzdr <= diff_dzdr_max[i]))) continue;
       vertices[SP1] = vertices[SP2] = vertices[SP3] = true;
-      edge_tag[edge_shift12+k] = edge_tag[edge_shift23+l] = true;
+      edge_tag[edge_shift12+p] = edge_tag[edge_shift23+l] = true;
+      if (next) q = l;
     }
   }
 }
@@ -381,6 +444,7 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
   CUDA_TTree_hits<T> cuda_TThits (TThits, _cuda_module_map_doublet.module_map());
   graph<T> G;
   ///  graph_true<T> G_true;
+  std::cout << "start GPU" << std::endl;
 
   // ---------------------------------------------
   // loop over module doublets to kill connections
@@ -397,10 +461,11 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
   dim3 grid_dim = ((cuda_TThits.size() + block_dim.x - 1) / block_dim.x);
   TTree_hits_constants<<<grid_dim,block_dim>>> (cuda_TThits.size(), cuda_TThits.cuda_x(), cuda_TThits.cuda_y(), cuda_TThits.cuda_z(), cuda_TThits.cuda_R(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi());
   int nb_doublets = _cuda_module_map_doublet.size();
-  int **host_hits, *cuda_M1_hits, *cuda_M2_hits;
+  int **host_hits, *cuda_M1_hits, *cuda_M2_hits, *cuda_sorted_M2_hits;
 
   cudaMalloc (&cuda_M1_hits, nb_doublets * max_edges * sizeof(int));
   cudaMalloc (&cuda_M2_hits, nb_doublets * max_edges * sizeof(int));
+  cudaMalloc (&cuda_sorted_M2_hits, nb_doublets * max_edges * sizeof(int));
 
   int *cuda_nb_edges;
   cudaMalloc (&cuda_nb_edges, nb_doublets * sizeof(int));
@@ -410,7 +475,7 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
   doublet_cuts<<<grid_dim,block_dim>>> (nb_doublets, _cuda_module_map_doublet.cuda_module1(), _cuda_module_map_doublet.cuda_module2(), cuda_TThits.cuda_R(), cuda_TThits.cuda_z(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi(),
                                         _cuda_module_map_doublet.cuda_z0_min(), _cuda_module_map_doublet.cuda_z0_max(), _cuda_module_map_doublet.cuda_deta_min(), _cuda_module_map_doublet.cuda_deta_max(),
                                         _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
-                                        cuda_TThits.cuda_hit_indice(), TMath::Pi(), std::numeric_limits<data_type2>::max(), cuda_M1_hits, cuda_M2_hits, cuda_nb_edges, max_edges);
+                                        cuda_TThits.cuda_hit_indice(), TMath::Pi(), std::numeric_limits<data_type2>::max(), cuda_M1_hits, cuda_M2_hits, cuda_sorted_M2_hits, cuda_nb_edges, max_edges);
   cudaDeviceSynchronize ();
   end_doublets = clock();
   cudaEventRecord(stop_gpu, 0);
@@ -453,7 +518,7 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
                                         _cuda_module_map_triplet.module23().cuda_z0_min(), _cuda_module_map_triplet.module23().cuda_z0_max(), _cuda_module_map_triplet.module23().cuda_deta_min(), _cuda_module_map_triplet.module23().cuda_deta_max(),
                                         _cuda_module_map_triplet.module23().cuda_phi_slope_min(), _cuda_module_map_triplet.module23().cuda_phi_slope_max(), _cuda_module_map_triplet.module23().cuda_dphi_min(), _cuda_module_map_triplet.module23().cuda_dphi_max(),
                                         _cuda_module_map_triplet.cuda_diff_dydx_min(), _cuda_module_map_triplet.cuda_diff_dydx_max(), _cuda_module_map_triplet.cuda_diff_dzdr_min(), _cuda_module_map_triplet.cuda_diff_dzdr_max(),
-                                        TMath::Pi(), std::numeric_limits<data_type2>::max(), cuda_M1_hits, cuda_M2_hits, cuda_edge_indices, max_edges, cuda_TThits.cuda_vertices(), cuda_edge_tag);
+                                        TMath::Pi(), std::numeric_limits<data_type2>::max(), cuda_M1_hits, cuda_M2_hits, cuda_sorted_M2_hits, cuda_edge_indices, max_edges, cuda_TThits.cuda_vertices(), cuda_edge_tag);
 
   cudaDeviceSynchronize();
   end_triplets = clock();
@@ -528,6 +593,7 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
   start_free = clock();
   cudaFree (cuda_M1_hits);
   cudaFree (cuda_M2_hits);
+  cudaFree (cuda_sorted_M2_hits);
   cudaFree (cuda_nb_edges);
   cudaFree (cuda_edge_indices);
   cudaFree (cuda_edge_tag);
@@ -583,6 +649,7 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
   std::cout << red << "cpu time for event processing (loop only - no i/o - no graphml): " << (long double)(end_free - start_doublets) / CLOCKS_PER_SEC << reset;
   std::cout << magenta << "cpu time for global selection (graphml construction): " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
 
+_save_graph_graphml = false; // delete this
   if (_save_graph_graphml) {
     std::cout << "writing output in directory " << _output_dir << std::endl;
     std::cout << "event id = " << event_id << std::endl;

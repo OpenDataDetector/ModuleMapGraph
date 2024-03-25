@@ -28,6 +28,7 @@ __device__ void swap (int &a, int &b, int& c)
   b = c;
   c = t;
 }
+
 //----------------------------------------------------------------------------
 __device__ void quick_sort (int *M2_SP, int *sorted_M2_SP, int start, int end)
 //----------------------------------------------------------------------------
@@ -216,14 +217,10 @@ __global__ void doublet_cuts (int nb_doublets, int *modules1, int *modules2, dat
 
   nb_edges[i] = edges-shift;
 
-//  if (!i) {
   for (int p=shift; p<edges; p++)
     sorted_M2_SP[p] = p;
 
   quick_sort (M2_SP, sorted_M2_SP, shift, edges-1);
-//    for (int p=shift; p<edges; p++)
-//      printf ("pos = %d, value = %d, old value = %d \n", sorted_M2_SP[p], M2_SP[sorted_M2_SP[p]], M2_SP[p]);
-//  }
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -242,39 +239,38 @@ __global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules2
   int module12 = modules12_map[i];
   int module23 = modules23_map[i];
 
-  int shift12 = module12 * max_edges;
-  int shift23 = module23 * max_edges;
-
-  int edge_shift12 = edge_indices[module12] - shift12;
-  int edge_shift23 = edge_indices[module23] - shift23;
-
   int nb_hits_M12 = edge_indices[module12 + 1] - edge_indices[module12];
   int nb_hits_M23 = edge_indices[module23 + 1] - edge_indices[module23];
 
   bool hits_on_modules = nb_hits_M12 * nb_hits_M23;
   if (!hits_on_modules) return;
 
+  int shift12 = module12 * max_edges;
+  int shift23 = module23 * max_edges;
+
+  int edge_shift12 = edge_indices[module12] - shift12;
+  int edge_shift23 = edge_indices[module23] - shift23;
+
   int q = shift23;
-  for (int k=shift12; k<shift12+nb_hits_M12; k++) {
+  int last12 = shift12 + nb_hits_M12 - 1;
+  int ind23 = shift23 + nb_hits_M23;
+  for (int k=shift12; k<=last12; k++) {
     int p = sorted_M2_SP[k];
     int SP1 = M1_SP[p];
     int SP2 = M2_SP[p];
-    bool next = (k < shift12+nb_hits_M12-1);
-    if (next) next = SP2 != (M2_SP[sorted_M2_SP[k+1]]);
+    bool next_ind;
+    if (k < last12) next_ind = (SP2 != (M2_SP[sorted_M2_SP[k+1]]));
 
     data_type1 z0, phi_slope, deta, dphi;
     hits_geometric_cuts (R[SP1], R[SP2], z[SP1], z[SP2], eta[SP1], eta[SP2], phi[SP1], phi[SP2], pi, max, z0, phi_slope, deta, dphi);
     if (!apply_geometric_cuts (i, z0, phi_slope, deta, dphi, MD12_z0_min, MD12_z0_max, MD12_deta_min, MD12_deta_max, MD12_phi_slope_min, MD12_phi_slope_max, MD12_dphi_min, MD12_dphi_max)) continue;
 
-//    int l = shift23;
     int l = q;
-    for (; l<shift23+nb_hits_M23 && SP2 != M1_SP[l]; l++); // search first hit indice on M23_1 = M12_2
+    for (; l<ind23 && SP2 != M1_SP[l]; l++); // search first hit indice on M23_1 = M12_2
 
-//    for (int l=shift23; l<shift23+nb_hits_M23; l++) {
-    for (; l<shift23+nb_hits_M23 && SP2 == M1_SP[l]; l++) {
-//      if (SP2 != M1_SP[l]) continue;
+    bool new_elt = false;
+    for (; l<ind23 && SP2 == M1_SP[l]; l++) {
       int SP3 = M2_SP[l];
-
       hits_geometric_cuts (R[SP2], R[SP3], z[SP2], z[SP3], eta[SP2], eta[SP3], phi[SP2], phi[SP3], pi, max, z0, phi_slope, deta, dphi);
       if (!apply_geometric_cuts (i, z0, phi_slope, deta, dphi, MD23_z0_min, MD23_z0_max, MD23_deta_min, MD23_deta_max, MD23_phi_slope_min, MD23_phi_slope_max, MD23_dphi_min, MD23_dphi_max)) continue;
 
@@ -283,10 +279,12 @@ __global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules2
 
       data_type1 diff_dzdr = Diff_dzdr (R, z, SP1, SP2, SP3, max);
       if (! ((diff_dzdr >= diff_dzdr_min[i]) * (diff_dzdr <= diff_dzdr_max[i]))) continue;
+
       vertices[SP1] = vertices[SP2] = vertices[SP3] = true;
       edge_tag[edge_shift12+p] = edge_tag[edge_shift23+l] = true;
-      if (next) q = l;
+      new_elt = true;
     }
+    if (next_ind && new_elt) q = l;
   }
 }
 

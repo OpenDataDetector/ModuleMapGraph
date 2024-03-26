@@ -14,26 +14,17 @@
 __device__ void swap (int &a, int &b)
 //-----------------------------------
 {
+  if (a == b) return;
   int t = a;
   a = b;
   b = t;
-}
-
-//-------------------------------------------
-__device__ void swap (int &a, int &b, int& c)
-//-------------------------------------------
-{
-  int t = a;
-  a = b;
-  b = c;
-  c = t;
 }
 
 //----------------------------------------------------------------------------
 __device__ void quick_sort (int *M2_SP, int *sorted_M2_SP, int start, int end)
 //----------------------------------------------------------------------------
 {
-  if (start >= end) return;
+  if (start > end) return;
 
   // select the lefttmost element as pivot
   int pivot = M2_SP[sorted_M2_SP[start]];
@@ -42,21 +33,20 @@ __device__ void quick_sort (int *M2_SP, int *sorted_M2_SP, int start, int end)
 
   // traverse each element of the array
   // compare them with the pivot
-  for (int j=start+1; j<=end; j++) {
+  for (int j=start+1; j<end; j++) {
+    int SP2 = M2_SP[sorted_M2_SP[j]];
     // if element smaller than pivot is found swap it with the greater element pointed by i
-    if (M2_SP[sorted_M2_SP[j]] < pivot) {
-      high++;
-      swap (sorted_M2_SP[j], sorted_M2_SP[high], sorted_M2_SP[low]);
-      low++;
+    if (SP2 < pivot) {
+      swap (sorted_M2_SP[j], sorted_M2_SP[++high]);
+      swap (sorted_M2_SP[high], sorted_M2_SP[low++]);
     }
     else
-      if (M2_SP[sorted_M2_SP[j]] == pivot) {
-        high++;
-        swap (sorted_M2_SP[high], sorted_M2_SP[j]);
-      }
+      if (SP2 == pivot)
+        swap (sorted_M2_SP[++high], sorted_M2_SP[j]);
   }
 
-  quick_sort (M2_SP, sorted_M2_SP, start, low-1);
+  if (low == start && high == end) return;
+  quick_sort (M2_SP, sorted_M2_SP, start, low);
   quick_sort (M2_SP, sorted_M2_SP, high+1, end);
 }
 
@@ -220,7 +210,7 @@ __global__ void doublet_cuts (int nb_doublets, int *modules1, int *modules2, dat
   for (int p=shift; p<edges; p++)
     sorted_M2_SP[p] = p;
 
-  quick_sort (M2_SP, sorted_M2_SP, shift, edges-1);
+  quick_sort (M2_SP, sorted_M2_SP, shift, edges);
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -258,7 +248,7 @@ __global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules2
     int p = sorted_M2_SP[k];
     int SP1 = M1_SP[p];
     int SP2 = M2_SP[p];
-    bool next_ind;
+    bool next_ind = false;
     if (k < last12) next_ind = (SP2 != (M2_SP[sorted_M2_SP[k+1]]));
 
     data_type1 z0, phi_slope, deta, dphi;
@@ -326,6 +316,7 @@ CUDA_graph_creator<T>::CUDA_graph_creator(boost::program_options::variables_map 
     throw std::invalid_argument ("Missing Module Map");
 
   size_t f, t;
+  cudaDeviceReset();
   cudaSetDevice(0);
   cudaMemGetInfo(&f, &t);
   std::cout << "CUDA infos: " << f/1024 << " " << t/1024 << std::endl;
@@ -448,6 +439,7 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
   // loop over module doublets to kill connections
   // ---------------------------------------------
 
+  cudaDeviceSynchronize ();
   start = start_doublets = clock();
   cudaEventRecord(start_gpu, 0);
 
@@ -464,6 +456,7 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
   cudaMalloc (&cuda_M1_hits, nb_doublets * max_edges * sizeof(int));
   cudaMalloc (&cuda_M2_hits, nb_doublets * max_edges * sizeof(int));
   cudaMalloc (&cuda_sorted_M2_hits, nb_doublets * max_edges * sizeof(int));
+  cudaMemset(cuda_sorted_M2_hits, 0, nb_doublets * max_edges * sizeof(int));
 
   int *cuda_nb_edges;
   cudaMalloc (&cuda_nb_edges, nb_doublets * sizeof(int));
@@ -488,7 +481,6 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
   //----------------
 
   cudaMemcpy (nb_edges.data(), cuda_nb_edges, nb_doublets * sizeof(int), cudaMemcpyDeviceToHost);
-  int nb_triplets = _cuda_module_map_triplet.size();
   std::vector<int> edge_indices;
   edge_indices.push_back(0);
   for (int i=0; i<nb_doublets; i++)
@@ -508,6 +500,7 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
 
   start_triplets = clock();
 
+  int nb_triplets = _cuda_module_map_triplet.size();
   grid_dim = ((nb_triplets + block_dim.x - 1) / block_dim.x);
 
   triplet_cuts<<<grid_dim,block_dim>>> (nb_triplets, _cuda_module_map_triplet.cuda_module12_map(), _cuda_module_map_triplet.cuda_module23_map(), cuda_TThits.cuda_x(), cuda_TThits.cuda_y(), cuda_TThits.cuda_z(), cuda_TThits.cuda_R(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi(),

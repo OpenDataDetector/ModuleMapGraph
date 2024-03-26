@@ -206,6 +206,7 @@ __global__ void doublet_cuts (int nb_doublets, int *modules1, int *modules2, dat
   }
 
   nb_edges[i] = edges-shift;
+  if (!nb_edges[i]) return;
 
   for (int p=shift; p<edges; p++)
     sorted_M2_SP[p] = p;
@@ -456,7 +457,6 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
   cudaMalloc (&cuda_M1_hits, nb_doublets * max_edges * sizeof(int));
   cudaMalloc (&cuda_M2_hits, nb_doublets * max_edges * sizeof(int));
   cudaMalloc (&cuda_sorted_M2_hits, nb_doublets * max_edges * sizeof(int));
-  cudaMemset(cuda_sorted_M2_hits, 0, nb_doublets * max_edges * sizeof(int));
 
   int *cuda_nb_edges;
   cudaMalloc (&cuda_nb_edges, nb_doublets * sizeof(int));

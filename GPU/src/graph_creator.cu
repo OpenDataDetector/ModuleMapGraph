@@ -52,7 +52,7 @@ __device__ void quick_sort (int *M2_SP, int *sorted_M2_SP, int start, int end)
 
 //-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 __device__ void hits_geometric_cuts (const data_type1& R1, const data_type1& R2, const data_type1& z1, const data_type1 z2, const data_type1& eta1, const data_type1& eta2, const data_type1& phi1, const data_type1& phi2,
-                                     const data_type1& pi, const data_type1& max, data_type1& z0, data_type1& phi_slope, data_type1& deta, data_type1& dphi)
+                                     const data_type2& pi, const data_type1& max, data_type1& z0, data_type1& phi_slope, data_type1& deta, data_type1& dphi)
 //-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   data_type1 dr = R2 - R1;
@@ -60,8 +60,8 @@ __device__ void hits_geometric_cuts (const data_type1& R1, const data_type1& R2,
   deta = eta1 - eta2;
   dphi = phi2 - phi1;
 
-  if (dphi > pi) dphi -= 2 * pi;
-  else if (dphi < -pi) dphi += 2 * pi;
+  if (dphi > pi) dphi -= (data_type2) 2 * pi;
+  else if (dphi < -pi) dphi += (data_type2) 2 * pi;
 
   if (dr) {
     phi_slope = dphi / dr;
@@ -69,7 +69,7 @@ __device__ void hits_geometric_cuts (const data_type1& R1, const data_type1& R2,
   }
   else {
     z0 = (dz < 0) ? -max : max;
-    phi_slope = dphi * max;
+    phi_slope = (dphi <0) ? -max : max;
   }
 }
 
@@ -466,7 +466,7 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
   doublet_cuts<<<grid_dim,block_dim>>> (nb_doublets, _cuda_module_map_doublet.cuda_module1(), _cuda_module_map_doublet.cuda_module2(), cuda_TThits.cuda_R(), cuda_TThits.cuda_z(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi(),
                                         _cuda_module_map_doublet.cuda_z0_min(), _cuda_module_map_doublet.cuda_z0_max(), _cuda_module_map_doublet.cuda_deta_min(), _cuda_module_map_doublet.cuda_deta_max(),
                                         _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
-                                        cuda_TThits.cuda_hit_indice(), TMath::Pi(), std::numeric_limits<data_type2>::max(), cuda_M1_hits, cuda_M2_hits, cuda_sorted_M2_hits, cuda_nb_edges, max_edges);
+                                        cuda_TThits.cuda_hit_indice(), TMath::Pi(), std::numeric_limits<T>::max(), cuda_M1_hits, cuda_M2_hits, cuda_sorted_M2_hits, cuda_nb_edges, max_edges);
   cudaDeviceSynchronize ();
   end_doublets = clock();
   cudaEventRecord(stop_gpu, 0);
@@ -509,7 +509,7 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
                                         _cuda_module_map_triplet.module23().cuda_z0_min(), _cuda_module_map_triplet.module23().cuda_z0_max(), _cuda_module_map_triplet.module23().cuda_deta_min(), _cuda_module_map_triplet.module23().cuda_deta_max(),
                                         _cuda_module_map_triplet.module23().cuda_phi_slope_min(), _cuda_module_map_triplet.module23().cuda_phi_slope_max(), _cuda_module_map_triplet.module23().cuda_dphi_min(), _cuda_module_map_triplet.module23().cuda_dphi_max(),
                                         _cuda_module_map_triplet.cuda_diff_dydx_min(), _cuda_module_map_triplet.cuda_diff_dydx_max(), _cuda_module_map_triplet.cuda_diff_dzdr_min(), _cuda_module_map_triplet.cuda_diff_dzdr_max(),
-                                        TMath::Pi(), std::numeric_limits<data_type2>::max(), cuda_M1_hits, cuda_M2_hits, cuda_sorted_M2_hits, cuda_edge_indices, max_edges, cuda_TThits.cuda_vertices(), cuda_edge_tag);
+                                        TMath::Pi(), std::numeric_limits<T>::max(), cuda_M1_hits, cuda_M2_hits, cuda_sorted_M2_hits, cuda_edge_indices, max_edges, cuda_TThits.cuda_vertices(), cuda_edge_tag);
 
   cudaDeviceSynchronize();
   end_triplets = clock();

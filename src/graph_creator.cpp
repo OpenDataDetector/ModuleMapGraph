@@ -496,7 +496,7 @@ nb_triplets++;
 
   if (_save_graph_csv) {
     G.save_csv (event_id, _output_dir, _extra_features);
-    //if (_true_graph) G_true.save_pyg (event_id, _output_dir);
+//    if (_true_graph) G_true.save_csv (event_id, _output_dir);
   }
 
   end_main = clock();

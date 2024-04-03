@@ -1,7 +1,7 @@
 #set(MAKE_SOURCE_DIR /sps/l2it/collard/code/charline)
 #set(MAKE_SOURCE_DIR pwd/src)
 
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.25)
 
 set (compiler ${CMAKE_CXX_COMPILER})
 message ("Using compiler: " ${compiler})
@@ -11,7 +11,6 @@ message ("Using compiler: " ${compiler})
 project (GraphCreator
          VERSION 0.2
          LANGUAGES CXX)
-
 
 cmake_policy(SET CMP0115 NEW)
 #cmake_policy(SET CMP0144 NEW)
@@ -29,30 +28,59 @@ cmake_policy(SET CMP0115 NEW)
 set (root_version 6.28)
 #set(CMAKE_CUDA_ARCHITECTURES 75)
 # define if compiler is mpic++ to build parallel libraries
-set(vs g++)
+
+set(CPU OFF)
+if ("${compiler}" STREQUAL "g++")
+  message("compiling libraries with g++")
+  set(CPU ON)
+  set(vs g++)
+  project (LANGUAGES CXX)
+  set (TYPE "${SHARED}")
+endif()
 
 if ("${compiler}" STREQUAL "icpc")
     message("compiling libraries with intel")
+    set(CPU ON)
     set(vs intel)
+    set (TYPE "${SHARED}")
 endif()
 
 set(MPI OFF)
 if ("${compiler}" STREQUAL "mpic++")
     message("compiling parallel libraries")
-    SET(MPI ON)
+    set(CPU ON)
+    set(MPI ON)
     set(vs mpi)
+    set (TYPE "${SHARED}")
 endif()
 
 set(NVCC OFF)
 if ("${compiler}" STREQUAL "nvcc")
     message("compiling cuda libraries")
-    SET(NVCC ON)
+    set(NVCC ON)
     set(vs nvcc)
+    enable_language(CUDA)
+    set (TYPE "STATIC")
+#    set(CMAKE_CUDA_ARCHITECTURES 37) #75)
+    #Add -fPIC flag and enclose all flags in -Xcompiler
+        #    set(CMAKE_SHARED_LIBRARY_RUNTIME_CXX_FLAG "-Xlinker=-Wl,")
+    #    set(CUDA_NVCC_FLAGS "${CUDA_NVCC_FLAGS}" "--ptxas-options=-v")
+#    find_package (CUDA REQUIRED)
+##    set_source_files_properties(GraphCreator PROPERTIES COMPILE_FLAGS "-Xcompiler=-fPIC")
+##    include_directories( ${CUDA_INCLUDE_DIRS} )
+##    target_compile_options(${Boost_LIBRARIES} PRIVATE -fPIC)
+##    cuda_add_library( kernel_lib ${sources} )    
 endif()
 
 # required packages
 # NOTE we use boost::filesystem instead of std::filesystem since the later
 #   is not uniformly supported even on compilers that nominally support C++17 
+
+#if (${NVCC})
+#  find_package (Boost ${boost_version} REQUIRED CONFIG COMPONENTS filesystem program_options unit_test_framework graph python)
+#else()
+#  find_package (Boost ${boost_version} REQUIRED CONFIG COMPONENTS filesystem program_options unit_test_framework graph python numpy)
+#endif()
 
 find_package (Boost ${boost_version} REQUIRED CONFIG COMPONENTS filesystem program_options unit_test_framework graph python numpy)
 include_directories (${Boost_INCLUDE_DIRS})
@@ -103,7 +131,7 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src/)
 #include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../simula+/)
 
 add_library(
-GraphCreator SHARED
+GraphCreator ${TYPE}
 include/colors.hpp
 include/common_options.hpp
 src/common_options.cpp
@@ -115,19 +143,16 @@ headers/parameters
 # add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../simula+ Simula+)
 #add_subdirectory(/sps/l2it/collard/python.env/lib64/python3.9/site-packages/torch/include/torch/csrc/ Python)
 
-target_compile_features (GraphCreator INTERFACE cxx_std_17)
-target_compile_options (GraphCreator INTERFACE -O3 -D_GLIBCXX_USE_CXX11_ABI=1)#// -D_GLIBCXX_USE_CXX11_ABI=1 -ltorch_cpu -lc10)
 #target_compile_features (MOL++ INTERFACE cxx_std_17)
 #set_target_properties(STL++ PROPERTIES LINKER_LANGUAGE CXX)
 #   set_target_properties(MOL++ PROPERTIES LINKER_LANGUAGE CXX)
-
 
 # ============
 # Hits Library
 # ============
 
 add_library(
-Hits SHARED
+Hits ${TYPE}
 include/TTree_hits.hpp
 include/hit.hpp
 include/hits.hpp
@@ -142,15 +167,12 @@ headers/hits
 headers/hits_infos
 )
 
-target_compile_options (Hits INTERFACE -O3)
-target_compile_features (Hits INTERFACE cxx_std_17)
-
-
 # =================
 # Particles Library
 # =================
+
 add_library(
-Particles SHARED
+Particles ${TYPE}
 include/TTree_particles.hpp
 include/particle.hpp
 include/particles.hpp
@@ -162,13 +184,12 @@ headers/particle
 headers/particles
 )
 
-
 # ==================
 # Module Map Library 
 # ==================
 
 add_library(
-ModuleMap SHARED
+ModuleMap ${TYPE}
 include/module_doublet.hpp
 include/module_triplet.hpp
 include/module_map_triplet.hpp
@@ -180,16 +201,12 @@ headers/module_triplet
 headers/module_map_triplet
 )
 
-target_compile_options (ModuleMap INTERFACE -O3)
-target_compile_features (ModuleMap INTERFACE cxx_std_17)
-
-
 # =============
 # Graph Library
 # =============
 
 add_library(
-Graph SHARED
+Graph ${TYPE}
 include/edge.hpp
 include/edge_true.hpp
 include/vertex.hpp
@@ -230,39 +247,49 @@ headers/strip_module_DB
 #GPU/src/cuda_kernels.cu
 #)
 
-# ===========
-# Executables
-# ===========
+# ===============
+# CPU Executables
+# ===============
 
-target_compile_features (GraphCreator INTERFACE cxx_std_17)
-#target_compile_options (GraphCreator INTERFACE -O3 -I libtorch/include -I libtorch/include/torch/csrc/api/include -D_GLIBCXX_USE_CXX11_ABI=1 -std=gnu++11 -L./libtorch/lib/ -ltorch -ltorch_cpu -lc10)
-target_compile_options (GraphCreator INTERFACE -O3)#// -D_GLIBCXX_USE_CXX11_ABI=1 -ltorch_cpu -lc10)
-#target_compile_features (MOL++ INTERFACE cxx_std_17)
-#set_target_properties(STL++ PROPERTIES LINKER_LANGUAGE CXX)
-#   set_target_properties(MOL++ PROPERTIES LINKER_LANGUAGE CXX)
+if (${CPU})
+  target_compile_features (GraphCreator INTERFACE cxx_std_17)
+  target_compile_options (GraphCreator INTERFACE -O3 -D_GLIBCXX_USE_CXX11_ABI=1 -ltorch_cpu -lc10)
+  target_compile_options (Hits INTERFACE -O3)
+  target_compile_features (Hits INTERFACE cxx_std_17)
+  target_compile_options (Particles INTERFACE -O3)
+  target_compile_features (Particles INTERFACE cxx_std_17)
+  target_compile_options (ModuleMap INTERFACE -O3)
+  target_compile_features (ModuleMap INTERFACE cxx_std_17)
+  target_compile_options (Graph INTERFACE -O3)
+  target_compile_features (Graph INTERFACE cxx_std_17)
+  
+  #target_compile_options (GraphCreator INTERFACE -O3 -I libtorch/include -I libtorch/include/torch/csrc/api/include -D_GLIBCXX_USE_CXX11_ABI=1 -std=gnu++11 -L./libtorch/lib/ -ltorch -ltorch_cpu -lc10)
+  #target_compile_features (MOL++ INTERFACE cxx_std_17)
+  #set_target_properties(STL++ PROPERTIES LINKER_LANGUAGE CXX)
+  #   set_target_properties(MOL++ PROPERTIES LINKER_LANGUAGE CXX)
 
-# removes leading or trailing whitespace
-#string (STRIP ${SOURCE_FILES} SOURCE_FILES)
-# defines how to build the executable from source files
+  # removes leading or trailing whitespace
+  #string (STRIP ${SOURCE_FILES} SOURCE_FILES)
+  # defines how to build the executable from source files
 
-#add_executable (tracking.exe main.cpp)
-add_executable (c++.vs.exe utils/c++.vs.cpp)
-add_executable (ModuleMapCreator.exe utils/ModuleMapCreator.cpp)
-add_executable (GraphBuilder.exe utils/GraphBuilder.cpp)
-add_executable (converter.exe utils/root_converter.cpp)
-add_executable (ModuleMapFileMerger.exe utils/ModuleMapFileMerger.cpp)
-#add_executable (GPUGraphBuilder.exe GPU/utils/main.cu)
-message(Boost libraries ${Boost_LIBRARIES})
+  #add_executable (tracking.exe main.cpp)
+  add_executable (c++.vs.exe utils/c++.vs.cpp)
+  add_executable (ModuleMapCreator.exe utils/ModuleMapCreator.cpp)
+  add_executable (GraphBuilder.exe utils/GraphBuilder.cpp)
+  add_executable (converter.exe utils/root_converter.cpp)
+  add_executable (ModuleMapFileMerger.exe utils/ModuleMapFileMerger.cpp)
+  #add_executable (GPUGraphBuilder.exe GPU/utils/main.cu)
+  message(Boost libraries ${Boost_LIBRARIES})
 
-#target_link_libraries (tracking.exe Hits Particles GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
-target_link_libraries (c++.vs.exe)
-target_link_libraries (ModuleMapCreator.exe Hits Particles GraphCreator ModuleMap ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
-target_link_libraries (GraphBuilder.exe Hits Particles GraphCreator Graph ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
-target_link_libraries (converter.exe Hits Particles GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
-target_link_libraries (ModuleMapFileMerger.exe ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})
+  #target_link_libraries (tracking.exe Hits Particles GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+  target_link_libraries (c++.vs.exe)
+  target_link_libraries (ModuleMapCreator.exe Hits Particles GraphCreator ModuleMap ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+  target_link_libraries (GraphBuilder.exe Hits Particles GraphCreator Graph ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+  target_link_libraries (converter.exe Hits Particles GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+  target_link_libraries (ModuleMapFileMerger.exe ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})
 
-# target source files are added separately
-
+  # target source files are added separately
+endif()
 
 # =============
 # MPI libraries
@@ -288,6 +315,58 @@ if (${MPI})
     target_link_libraries (ModuleMapScheduler.exe ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})
     target_link_libraries (ModuleMapReschedule.exe ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})
 endif()
+
+# =============
+# GPU Libraries
+# =============
+
+if (${NVCC})
+  message ("Compiling NVCC libraries")
+  message("mytarget_LINK_OPTIONS: ${CMAKE_LINK_OPTIONS}")
+  include_directories(${CMAKE_CURRENT_SOURCE_DIR}/GPU/headers/)
+  include_directories(${CMAKE_CURRENT_SOURCE_DIR}/GPU/include/)
+  include_directories(${CMAKE_CURRENT_SOURCE_DIR}/GPU/src/)
+
+  add_library (
+    NVCC ${TYPE}
+    GPU/include/graph_creator.cuh
+    GPU/src/graph_creator.cu
+    GPU/headers/CUDA_graph_creator
+  )
+
+  target_compile_options (GraphCreator INTERFACE -std=c++17 -lstdc++fs -O3 -allow-unsupported-compiler -lCore -lTree -lRIO -Xlinker -MMD --cudart shared)#// -D_GLIBCXX_USE_CXX11_ABI=1 -ltorch_cpu -lc10)
+  #set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,--no-as-needed")
+    #  string (REPLACE "-Wl" " " CMAKE_CXX_LINK_FLAGS ${CMAKE_CXX_LINK_FLAGS})
+#  set_target_properties (GraphCreator PROPERTIES CUDA_SEPARABLE_COMPILATION ON)
+#  set_property(TARGET GraphCreator APPEND PROPERTY INTERFACE_POSITION_INDEPENDENT_CODE "ON" LINKER_LANGUAGE "GCC")
+#  SET_TARGET_PROPERTIES (GraphCreator PROPERTIES CUDA_SEPARABLE_COMPILATION ON LINKER_LANGUAGE "GCC")
+  #  set_target_properties (GraphBuilder.cu.exe PROPERTIES LINKER_LANGUAGE ${CUDA_C_OR_CXX})
+
+  add_executable (GraphBuilder.cu.exe GPU/utils/GraphBuilder.cu)
+#  target_link_options (GraphBuilder.cu.exe PRIVATE "LINKER:Xcompile")
+  target_link_options (GraphBuilder.cu.exe PRIVATE $<DEVICE_LINK:-Xcompiler "-Wl">)
+
+  #  set_property (TARGET GraphBuilder.cu.exe PROPERTY CUDA_SEPARABLE_COMPILATION ON)
+  #  target_link_libraries (GraphBuilder.cu.exe Hits Particles GraphCreator Graph NVCC ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+  message (flags ${Boost_LIBRARIES})
+#  list (REMOVE_ITEM Boost_LIBRARIES_LINK_OPTIONS "-Wl")
+  target_link_libraries (GraphBuilder.cu.exe Hits GraphCreator NVCC ${CUDA_LIBRARIES} ${Boost_LIBRARIES})#   ${ROOT_LIBRARIES} ${TBB_LIBRARY} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+endif()
+
+  #execute_process(COMMAND bash root-config --cflags OUTPUT_VARIABLE ROOT_CFLAGS)
+#string(STRIP ${ROOT_CFLAGS} ROOT_CFLAGS)
+#message(STATUS "Root CXX flags: ${ROOT_CFLAGS}")
+
+#set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${ROOT_CFLAGS}") #cxx flags needed to be consistent with ROOT cflags
+#message(STATUS "Using CXX flags: ${CMAKE_CXX_FLAGS}")
+
+#include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include/ActsExamples/Io/GraphCreator/)
+
+#add_library(ModuleMap ${TYPE} src/ModuleMap.cpp)
+
+#target_include_directories(
+#  ModuleMap
+#  PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRE
 
 #execute_process(COMMAND bash root-config --cflags OUTPUT_VARIABLE ROOT_CFLAGS)
 #string(STRIP ${ROOT_CFLAGS} ROOT_CFLAGS)

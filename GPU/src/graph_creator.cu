@@ -580,21 +580,20 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
   end_memcpy = clock();
 
   // free memory on GPU
-
   start_free = clock();
-  cudaFree (cuda_M1_hits);
-  cudaFree (cuda_M2_hits);
-  cudaFree (cuda_sorted_M2_hits);
-  cudaFree (cuda_nb_edges);
-  cudaFree (cuda_edge_indices);
-  cudaFree (cuda_edge_tag);
-  cudaFree (cuda_reduced_edge_indices);
-  cudaFree (cuda_reduced_M1_hits);
-  cudaFree (cuda_reduced_M2_hits);
-  cudaFree (cuda_reduced_dR);
-  cudaFree (cuda_reduced_dz);
-  cudaFree (cuda_reduced_deta);
   cudaFree (cuda_reduced_dphi);
+  cudaFree (cuda_reduced_deta);
+  cudaFree (cuda_reduced_dz);
+  cudaFree (cuda_reduced_dR);
+  cudaFree (cuda_reduced_M2_hits);
+  cudaFree (cuda_reduced_M1_hits);
+  cudaFree (cuda_reduced_edge_indices);
+  cudaFree (cuda_edge_tag);
+  cudaFree (cuda_edge_indices);
+  cudaFree (cuda_nb_edges);
+  cudaFree (cuda_sorted_M2_hits);
+  cudaFree (cuda_M2_hits);
+  cudaFree (cuda_M1_hits);
 
   cudaDeviceSynchronize();
   end_free = clock();

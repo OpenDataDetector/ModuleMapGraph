@@ -31,6 +31,8 @@
 //#include <graph_true>
 #include <strip_hit_pair>
 #include <strip_module_DB>
+#include <CUDA_quick_sort>
+#include <CUDA_geometric_cuts>
 
 
 //=========================================

@@ -13,7 +13,7 @@ while true; do
 
 whiptail --title "Welcome to ModuleMapGraph"
 TO_RUN=$(whiptail --title "Main Menu" --menu "Choose an option" 25 78 5 \
-"compile" "     compile codes with g++, icpc, mpic++, nvcc" \
+"compile" "     compile codes with g++, icpc, mpic++, nvcc, nvc++" \
 "Module Map Creator" "     set parameters & run Module Map Creator" \
 "Graph Construction" "     set parameters & run Graph Builder" \
 "get c++ standard" "" \

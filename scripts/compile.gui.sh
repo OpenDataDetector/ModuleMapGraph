@@ -14,6 +14,7 @@ TO_RUN=$(whiptail --title "Compilation Menu" --menu "Choose a compiler" 25 78 10
 "icpc" "     compile codes with intel compiler" \
 "mpic++" "     compile codes with mpi compiler" \
 "nvcc" "     compile codes with cuda compiler" \
+"nvc++" "     compile codes with nvc++ compiler" \
 "clean" "     delete compiled versions" \
 "log g++" "     view g++ compilation log" \
 "log intel" "     view icpc compilation log" \
@@ -32,6 +33,9 @@ TO_RUN=$(whiptail --title "Compilation Menu" --menu "Choose a compiler" 25 78 10
       ;;
     "nvcc")
       source $Tracking_path/GPU/scripts/compile.nvcc.sh
+      ;;
+    "nvc++")
+      source $Tracking_path/GPU/scripts/compile.nvc++.sh
       ;;
     "log g++")
       whiptail --title "g++ log" --textbox --scrolltext log/g++.log 50 150

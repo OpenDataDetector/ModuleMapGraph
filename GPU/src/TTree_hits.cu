@@ -34,8 +34,9 @@ __global__ void TTree_hits_constants (int nb_hits, data_type1* x, data_type1* y,
   cuda_phi[i] = atan2 (yi, xi);
 }
 
+//=====Private methods for TTree hits========================================
 
-//=====Public methods for graph creator======================================
+//=====Public methods for TTree hits=========================================
 
 
 //--------------------------------------------------------------------------------------------------------
@@ -44,7 +45,6 @@ CUDA_TTree_hits<T>::CUDA_TTree_hits (TTree_hits<T>& TThits, const std::multimap<
 //--------------------------------------------------------------------------------------------------------
 {
   _size = TThits.size();
-  _nb_modules = 0;
   _position = 0;
 
   cudaMalloc (&_cuda_x, _size * sizeof(T));
@@ -63,13 +63,10 @@ CUDA_TTree_hits<T>::CUDA_TTree_hits (TTree_hits<T>& TThits, const std::multimap<
       int hit_location = map.second;
       if (std::find (_hit_id.begin(), _hit_id.end(), TThits.hit_id(hit_location)) == _hit_id.end()) {
         nb_hits[it->second] += 1;
-        _hit_id.push_back (TThits.hit_id(hit_location));
+        _hit_id.push_back (TThits.hit_id (hit_location));
         _x.push_back (TThits.x (hit_location));
         _y.push_back (TThits.y (hit_location));
         _z.push_back (TThits.z (hit_location));
-//        _R.push_back (TThits.R (hit_location));
-//        _eta.push_back (TThits.Eta (hit_location));
-//        _phi.push_back (TThits.Phi (hit_location));
       }
     }
   }
@@ -88,24 +85,14 @@ template <class T>
 CUDA_TTree_hits<T>::~CUDA_TTree_hits ()
 //-------------------------------------
 {
-  cudaFree (_cuda_x);
-  cudaFree (_cuda_y);
-  cudaFree (_cuda_z);
-  cudaFree (_cuda_R);
-  cudaFree (_cuda_eta);
-  cudaFree (_cuda_phi);
   cudaFree (_cuda_hit_indice);
   cudaFree (_cuda_vertices);
-}
-
-
-//----------------------------------------
-template <class T>
-void CUDA_TTree_hits<T>::get (int i) const
-//----------------------------------------
-{
-  assert (i>=0 && i<_size);
-  _position = i;
+  cudaFree (_cuda_phi);
+  cudaFree (_cuda_eta);
+  cudaFree (_cuda_R);
+  cudaFree (_cuda_z);
+  cudaFree (_cuda_y);
+  cudaFree (_cuda_x);
 }
 
 
@@ -125,12 +112,10 @@ template <class T>
 void CUDA_TTree_hits<T>::HostToDevice ()
 //--------------------------------------
 {
+  assert (_vertices.size());
   cudaMemcpy (_cuda_x, _x.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_y, _y.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_z, _z.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
-  cudaMemcpy (_cuda_R, _R.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
-  cudaMemcpy (_cuda_eta, _eta.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
-  cudaMemcpy (_cuda_phi, _phi.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_hit_indice, _hit_indice.data(), _hit_indice.size() * sizeof (int), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_vertices, _vertices.data(), _size * sizeof (int), cudaMemcpyHostToDevice);
 }

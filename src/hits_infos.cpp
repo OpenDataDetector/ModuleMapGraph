@@ -22,7 +22,7 @@ hits_infos<T>::hits_infos (TTree_hits<T>& TTh, TTree_particles<T>& TTp)
     std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> HitRange = TTh.particleID_equal_range (particleID);
     std::multimap<uint64_t, std::pair<int, T>> moduleID_HitRange_map; // moduleID / hit nb / norm of (x_v, y_v, z_v)
     std::multimap<T, int> norm_Hit_map;
-    for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> hit = HitRange.first; hit != HitRange.second; hit++){
+    for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> hit = HitRange.first; hit != HitRange.second; hit++) {
       TTh.get(hit->second);
       // sort HitRange by moduleID
       T x_v = TTh.x() - TTp.vx();

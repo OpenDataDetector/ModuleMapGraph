@@ -24,47 +24,10 @@
 #include <string>
 
 //==========================
-template <class T> class hit {
+template <class T> class hit
 //==========================
- private:
- /*
-        float vx;
-        float vy;
-        float vz;
-        float x_v;
-        float y_v;
-        float z_v;
-        float pt_particle;
-        float eta_particle;
-        float vx_particle;
-        float vy_particle;
-        int long athena_moduleId;
-        int index;
-        int long barcode;
-        int subevent;
-        int particle_pdgId;
-*/
-/*
-    uint64_t _hit_id;
-    float x, y, z;
-//    cluster_index_1, cluster_index_2;
-    long int particle_id;
-//    particle_id_1, particle_id_2;
-    string hardware;
-//    cluster_x_1, cluster_y1, cluster_z1;
-    int barrel_or_endcap;
-//    layer_disk;
-//    eta_module, phi_module;
-//    eta_angle_1, phi_angle_1;
-//    norm_x, norm_y, norm_z1;
-/*    
-    cluster_x_2, cluster_y_2, cluster_z2;
-    eta_angle_2, phi_angle_2;
-    norm_z2;
-
-    ID;
-*/
-//////////////////////
+{
+  private:
     bool _extra_features;
     uint64_t _hit_id;
     T _x, _y, _z;
@@ -82,18 +45,7 @@ template <class T> class hit {
     int _eta_module, _phi_module;
     T _cluster1_x, _cluster1_y, _cluster1_z, _cluster2_x, _cluster2_y, _cluster2_z;
 
-//    T pt_particle;
-//    T _eta_particle;
-
-//    T vx_particle, vy_particle;
-//    int long athena_moduleId;
-//    int index;
-//    int long barcode;
-//    int subevent;
-//    int _particle_pdgId;
-
-
- public:
+  public:
     hit (bool extra_feat=true) {_extra_features = extra_feat;}
     explicit hit(const std::map<std::string,int>&, std::string, bool=false);
 //    hit(const uint64_t&, const T&, const T&, const T&, const T&, const T&, const T&, const uint64_t&, const uint64_t&, const T&, const int&);
@@ -104,7 +56,7 @@ template <class T> class hit {
     template <class Tf> friend bool operator == (const hit<Tf>&, const hit<Tf>&);
     template <class Tf> friend bool operator != (const hit<Tf>&, const hit<Tf>&);
 
-    inline bool extra_features () {return _extra_features;}
+    inline bool extra_features () const {return _extra_features;}
     inline const uint64_t& hit_id () const {return _hit_id;}
     inline const T& x () const {return _x;}
     inline const T& y () const {return _y;}

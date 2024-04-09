@@ -7,10 +7,26 @@
 #* copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
 #***************************************************************/
 
-source configure.sh
 echo -e '\033[31mWelcome to the Tracking program\033[0m'
+
+PS3='please choose a platform: '
+options=("CPU" "GPU")
+source configure.sh
+select opt in "${options[@]}"; do
+  case $opt in
+    "CPU")
+      source configure.cpu.sh
+      break
+      ;;
+    "GPU")
+      source configure.gpu.sh
+      break
+      ;;
+  esac
+done
+
 PS3='please choose what you want to do: '
-options=("compile code" "run g++ version" "run intel version" "run mpi version" "run nvcc version" "profile code" "get c++ standard" "Quit")
+options=("compile code" "run g++ version" "run intel version" "run mpi version" "run nvcc version" "run nvc++ version" "profile code" "get c++ standard" "Quit")
 select opt in "${options[@]}"; do
   case $opt in
     "compile code")
@@ -27,6 +43,12 @@ select opt in "${options[@]}"; do
       ;;
     "run nvcc version")
       source $Tracking_path/GPU/scripts/run.nvcc-programs.sh
+      ;;
+    "profile code")
+      source $Tracking_path/scripts/profile.sh
+      ;;
+    "run nvc++ version")
+      source $Tracking_path/GPU/scripts/run.nvc++-programs.sh
       ;;
     "profile code")
       source $Tracking_path/scripts/profile.sh

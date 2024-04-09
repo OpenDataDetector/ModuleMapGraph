@@ -723,10 +723,10 @@ void TTree_hits<T>::set_branch_address (TTree* treeHits)
 }
 
 
-//----------------------------------------
+//----------------------------------------------
 template <class T>
-void TTree_hits<T>::push_back (hit<T>& ht)
-//----------------------------------------
+void TTree_hits<T>::push_back (const hit<T>& ht)
+//----------------------------------------------
 {
   assert (_extra_features == ht.extra_features());
  /// std::vector<uint64_t>::iterator it = std::find((*_hit_id).begin(), (*_hit_id).end(), ht.hit_id());

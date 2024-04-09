@@ -5,7 +5,6 @@ cmake_minimum_required(VERSION 3.25)
 
 set (compiler ${CMAKE_CXX_COMPILER})
 message ("Using compiler: " ${compiler})
-
 # Project's name
 
 project (GraphCreator
@@ -24,25 +23,24 @@ cmake_policy(SET CMP0115 NEW)
 # they can be easily upgraded, although they might not be used if the
 # dependency is included via `add_subdirectory(...)`.
 #set (boost_version 1.79)
+set (boost_version 1.82)
 #set (boost_version 1.84)
 set (root_version 6.28)
 #set(CMAKE_CUDA_ARCHITECTURES 75)
-# define if compiler is mpic++ to build parallel libraries
 
+# define if compiler is mpic++ to build parallel libraries
 set(CPU OFF)
 if ("${compiler}" STREQUAL "g++")
   message("compiling libraries with g++")
   set(CPU ON)
   set(vs g++)
   project (LANGUAGES CXX)
-  set (TYPE "${SHARED}")
 endif()
 
 if ("${compiler}" STREQUAL "icpc")
     message("compiling libraries with intel")
     set(CPU ON)
     set(vs intel)
-    set (TYPE "${SHARED}")
 endif()
 
 set(MPI OFF)
@@ -51,27 +49,20 @@ if ("${compiler}" STREQUAL "mpic++")
     set(CPU ON)
     set(MPI ON)
     set(vs mpi)
-    set (TYPE "${SHARED}")
 endif()
 
-set(NVCC OFF)
-if ("${compiler}" STREQUAL "nvcc")
-    message("compiling cuda libraries")
-    set(NVCC ON)
-    set(vs nvcc)
+set(NVC++ OFF)
+if ("${compiler}" STREQUAL "nvc++")
+    message("compiling libraries with nvc++")
+
+    set(NVC++ ON)
+    set(vs nvc++)
     enable_language(CUDA)
-    set (TYPE "STATIC")
-#    set(CMAKE_CUDA_ARCHITECTURES 37) #75)
-    #Add -fPIC flag and enclose all flags in -Xcompiler
-        #    set(CMAKE_SHARED_LIBRARY_RUNTIME_CXX_FLAG "-Xlinker=-Wl,")
-    #    set(CUDA_NVCC_FLAGS "${CUDA_NVCC_FLAGS}" "--ptxas-options=-v")
-#    find_package (CUDA REQUIRED)
-##    set_source_files_properties(GraphCreator PROPERTIES COMPILE_FLAGS "-Xcompiler=-fPIC")
-##    include_directories( ${CUDA_INCLUDE_DIRS} )
-##    target_compile_options(${Boost_LIBRARIES} PRIVATE -fPIC)
-##    cuda_add_library( kernel_lib ${sources} )    
+    find_package (CUDA REQUIRED)
+    include_directories( ${CUDA_INCLUDE_DIRS} )
 endif()
-
+set(CMAKE_CXX_STANDARD 11
+)
 # required packages
 # NOTE we use boost::filesystem instead of std::filesystem since the later
 #   is not uniformly supported even on compilers that nominally support C++17 
@@ -79,7 +70,7 @@ endif()
 #if (${NVCC})
 #  find_package (Boost ${boost_version} REQUIRED CONFIG COMPONENTS filesystem program_options unit_test_framework graph python)
 #else()
-#  find_package (Boost ${boost_version} REQUIRED CONFIG COMPONENTS filesystem program_options unit_test_framework graph python numpy)
+find_package (Boost ${boost_version} REQUIRED CONFIG COMPONENTS filesystem program_options unit_test_framework graph python numpy)
 #endif()
 
 find_package (Boost ${boost_version} REQUIRED CONFIG COMPONENTS filesystem program_options unit_test_framework graph python numpy)
@@ -88,7 +79,6 @@ include_directories (${Boost_INCLUDE_DIRS})
 find_package(ROOT ${root_version} REQUIRED CONFIG COMPONENTS Geom)
 find_package(ROOT ${root_version} REQUIRED CONFIG COMPONENTS Core Geom GenVector Hist Tree TreePlayer)
 include_directories (${ROOT_INCLUDE_DIRS})
-
 find_package(Threads)
 find_package(PythonLibs REQUIRED)
 include_directories(${PYTHON_INCLUDE_DIRS})
@@ -100,7 +90,8 @@ set (TORCH_API_DIR ${CMAKE_PREFIX_PATH}/torch/include/torch/csrc/api/include)
 include_directories(${TORCH_DIR})
 include_directories(${TORCH_API_DIR})
 find_package(Torch REQUIRED)
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${TORCH_CXX_FLAGS}")
+#set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${TORCH_CXX_FLAGS}")
+#set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17")
 #set (CMAKE_PREFIX_PATH "/cvmfs/sft.cern.ch/lcg/views/LCG_103/x86_64-centos7-gcc11-opt/lib/python3.9/site-packages/torch")
 
 # Set the output folder where your program will be created
@@ -131,7 +122,7 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src/)
 #include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../simula+/)
 
 add_library(
-GraphCreator ${TYPE}
+GraphCreator SHARED
 include/colors.hpp
 include/common_options.hpp
 src/common_options.cpp
@@ -152,7 +143,7 @@ headers/parameters
 # ============
 
 add_library(
-Hits ${TYPE}
+Hits SHARED
 include/TTree_hits.hpp
 include/hit.hpp
 include/hits.hpp
@@ -172,7 +163,7 @@ headers/hits_infos
 # =================
 
 add_library(
-Particles ${TYPE}
+Particles SHARED
 include/TTree_particles.hpp
 include/particle.hpp
 include/particles.hpp
@@ -189,7 +180,7 @@ headers/particles
 # ==================
 
 add_library(
-ModuleMap ${TYPE}
+ModuleMap SHARED
 include/module_doublet.hpp
 include/module_triplet.hpp
 include/module_map_triplet.hpp
@@ -206,7 +197,7 @@ headers/module_map_triplet
 # =============
 
 add_library(
-Graph ${TYPE}
+Graph SHARED
 include/edge.hpp
 include/edge_true.hpp
 include/vertex.hpp
@@ -320,37 +311,40 @@ endif()
 # GPU Libraries
 # =============
 
-if (${NVCC})
-  message ("Compiling NVCC libraries")
-  message("mytarget_LINK_OPTIONS: ${CMAKE_LINK_OPTIONS}")
-  include_directories(${CMAKE_CURRENT_SOURCE_DIR}/GPU/headers/)
-  include_directories(${CMAKE_CURRENT_SOURCE_DIR}/GPU/include/)
-  include_directories(${CMAKE_CURRENT_SOURCE_DIR}/GPU/src/)
-
+if (${NVC++})
   add_library (
-    NVCC ${TYPE}
+    GPU SHARED
     GPU/include/graph_creator.cuh
     GPU/src/graph_creator.cu
     GPU/headers/CUDA_graph_creator
   )
 
+  target_compile_features (GraphCreator INTERFACE cxx_std_17)
+  target_compile_options (GraphCreator INTERFACE -O3 -D_GLIBCXX_USE_CXX11_ABI=1 -ltorch_cpu -lc10)
+  target_compile_options (GPU INTERFACE -O3)
+  target_compile_features (GPU INTERFACE cxx_std_17)
+  message ("Compiling NVC++ libraries")
+##  message("mytarget_LINK_OPTIONS: ${CMAKE_LINK_OPTIONS}")
+  include_directories(${CMAKE_CURRENT_SOURCE_DIR}/GPU/headers/)
+  include_directories(${CMAKE_CURRENT_SOURCE_DIR}/GPU/include/)
+  include_directories(${CMAKE_CURRENT_SOURCE_DIR}/GPU/src/)
+
   target_compile_options (GraphCreator INTERFACE -std=c++17 -lstdc++fs -O3 -allow-unsupported-compiler -lCore -lTree -lRIO -Xlinker -MMD --cudart shared)#// -D_GLIBCXX_USE_CXX11_ABI=1 -ltorch_cpu -lc10)
+#  set_target_properties(GraphCreator PROPERTIES CXX_STANDARD 11 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
   #set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,--no-as-needed")
     #  string (REPLACE "-Wl" " " CMAKE_CXX_LINK_FLAGS ${CMAKE_CXX_LINK_FLAGS})
-#  set_target_properties (GraphCreator PROPERTIES CUDA_SEPARABLE_COMPILATION ON)
+    #  set_target_properties (GraphCreator PROPERTIES CUDA_SEPARABLE_COMPILATION ON)
 #  set_property(TARGET GraphCreator APPEND PROPERTY INTERFACE_POSITION_INDEPENDENT_CODE "ON" LINKER_LANGUAGE "GCC")
 #  SET_TARGET_PROPERTIES (GraphCreator PROPERTIES CUDA_SEPARABLE_COMPILATION ON LINKER_LANGUAGE "GCC")
+  #  set_target_properties (GraphBuilder.cu.exe PROPERTIES LINKER_LANGUAGE ${CUDA_C_OR_CXX})
   #  set_target_properties (GraphBuilder.cu.exe PROPERTIES LINKER_LANGUAGE ${CUDA_C_OR_CXX})
 
   add_executable (GraphBuilder.cu.exe GPU/utils/GraphBuilder.cu)
 #  target_link_options (GraphBuilder.cu.exe PRIVATE "LINKER:Xcompile")
-  target_link_options (GraphBuilder.cu.exe PRIVATE $<DEVICE_LINK:-Xcompiler "-Wl">)
 
   #  set_property (TARGET GraphBuilder.cu.exe PROPERTY CUDA_SEPARABLE_COMPILATION ON)
   #  target_link_libraries (GraphBuilder.cu.exe Hits Particles GraphCreator Graph NVCC ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
-  message (flags ${Boost_LIBRARIES})
-#  list (REMOVE_ITEM Boost_LIBRARIES_LINK_OPTIONS "-Wl")
-  target_link_libraries (GraphBuilder.cu.exe Hits GraphCreator NVCC ${CUDA_LIBRARIES} ${Boost_LIBRARIES})#   ${ROOT_LIBRARIES} ${TBB_LIBRARY} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
+  target_link_libraries (GraphBuilder.cu.exe Hits GraphCreator GPU ${CUDA_LIBRARIES} ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${TBB_LIBRARY} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
 endif()
 
   #execute_process(COMMAND bash root-config --cflags OUTPUT_VARIABLE ROOT_CFLAGS)

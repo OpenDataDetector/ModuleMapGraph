@@ -61,8 +61,6 @@ __global__ void doublet_cuts (int nb_doublets, int *modules1, int *modules2, dat
 
   int module1 = modules1[i];
   int module2 = modules2[i];
-  int nb_hits_M1 = indices[module1 + 1] - indices[module1];
-  int nb_hits_M2 = indices[module2 + 1] - indices[module2];
   int shift = i * max_edges;
   int edges = shift;
 
@@ -284,15 +282,15 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
 
   // load event hits
   hits<T> hit_pts(_true_graph, _extra_features);
-  TTree_hits<T> TThits(_true_graph, _extra_features);
+  TTree_hits<T> TThits (_true_graph, _extra_features);
   std::filesystem::path hits_path = hits_filename;
   if (hits_path.extension() == ".csv")
   {
-    hit_pts.read_csv(_events_dir, hits_filename);
+    hit_pts.read_csv (_events_dir, hits_filename);
     TThits = hit_pts;
   }
   else if (hits_path.extension() == ".root")
-    TThits.read(_events_dir + hits_filename);
+    TThits.read (_events_dir + hits_filename);
   else
     throw std::invalid_argument("unknow extension for hit file: " + hits_filename);
 
@@ -330,8 +328,9 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
 
   dim3 grid_dim = ((cuda_TThits.size() + block_dim.x - 1) / block_dim.x);
   TTree_hits_constants<<<grid_dim,block_dim>>> (cuda_TThits.size(), cuda_TThits.cuda_x(), cuda_TThits.cuda_y(), cuda_TThits.cuda_z(), cuda_TThits.cuda_R(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi());
+  cudaDeviceSynchronize ();
   int nb_doublets = _cuda_module_map_doublet.size();
-  int **host_hits, *cuda_M1_hits, *cuda_M2_hits, *cuda_sorted_M2_hits;
+  int *cuda_M1_hits, *cuda_M2_hits, *cuda_sorted_M2_hits;
 
   cudaMalloc (&cuda_M1_hits, nb_doublets * max_edges * sizeof(int));
   cudaMalloc (&cuda_M2_hits, nb_doublets * max_edges * sizeof(int));
@@ -347,11 +346,13 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
                                         _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
                                         cuda_TThits.cuda_hit_indice(), TMath::Pi(), std::numeric_limits<T>::max(), cuda_M1_hits, cuda_M2_hits, cuda_sorted_M2_hits, cuda_nb_edges, max_edges);
   cudaDeviceSynchronize ();
+
   end_doublets = clock();
   cudaEventRecord(stop_gpu, 0);
   float elapsed = 0;
   cudaEventElapsedTime(&elapsed, start_gpu, stop_gpu);
   printf ("The elapsed time in gpu was %.2f ms \n", elapsed);
+  cudaDeviceSynchronize ();
   cudaEventDestroy(start_gpu);
   cudaEventDestroy(stop_gpu);
 
@@ -413,7 +414,7 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
 
   // build graph vertices
   int nb_vertices = 0;
-  for (int i=0; i<TThits.size(); i++)
+  for (int i=0; i<cuda_TThits.size(); i++)
     if (cuda_TThits.vertices()[i]) {
       cuda_TThits.vertices()[i] = nb_vertices;
       nb_vertices++;

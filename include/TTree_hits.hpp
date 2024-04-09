@@ -51,7 +51,7 @@ template <class T> class TTree_hits
 //=================================
 {
 //  friend hits;
-  private:
+  protected:
     int _size;
     mutable int _position;
     bool _true_graph;
@@ -177,7 +177,7 @@ template <class T> class TTree_hits
 
     void branch (TTree*);
     void set_branch_address (TTree*);
-    void push_back (hit<T>&);
+    void push_back (const hit<T>&);
     void create_hits_multimap(hit<T>&);
     void save (const std::string&);
     void read (const std::string&);

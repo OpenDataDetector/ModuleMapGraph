@@ -21,9 +21,8 @@ int main (int argc, char* argv[])
 //-------------------------------
 {
   clock_t start, end;
-  clock_t start_main, end_main;
 
-  start_main = start = clock();
+  start = clock();
 
   boost::program_options::options_description desc;
   common_options my_common_options (desc);

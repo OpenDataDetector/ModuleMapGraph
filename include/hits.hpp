@@ -72,6 +72,10 @@ template <class T> class hits
     template <class Tf> friend bool operator != (const hits<Tf>&, const hits<Tf>&);
 
     int size () {return _size;}
+    inline const std::multimap<uint64_t, hit<T>>& hits_map () const {return _HitsMap;}
+    inline bool true_graph () {return _true_graph;}
+    inline bool extra_features () {return _extra_features;}
+    inline const std::multimap<uint64_t, hit<T>>& get_hits () {return _HitsMap;}
     inline std::_Rb_tree_iterator <std::pair <const uint64_t, hit<T> > > begin() {return _HitsMap.begin();}
     inline std::_Rb_tree_iterator <std::pair <const uint64_t, hit<T> > > end() {return _HitsMap.end();}
     // overload for iostream

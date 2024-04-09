@@ -25,33 +25,29 @@
 #include <boost/type_index.hpp>
 #include <TTree_hits>
 #include <CUDA_module_map_doublet>
-//#include <hits>
+#include <hit>
+#include <hits>
 
 
-//======================================
-template <class T> class CUDA_TTree_hits
-//======================================
+//=============================================================
+template <class T> class CUDA_TTree_hits : public TTree_hits<T>
+//=============================================================
 {
-//  friend hits;
+  using TTree_hits<T>::_size;
+  using TTree_hits<T>::_position;
+  using TTree_hits<T>::_x, TTree_hits<T>::_y, TTree_hits<T>::_z;
+  using TTree_hits<T>::_true_graph, TTree_hits<T>::_extra_features;
+  using TTree_hits<T>::_hit_id;
+//  using TTree_hits<T>::_R, TTree_hits<T>::_eta, TTree_hits<T>::_phi;
+  using TTree_hits<T>::_moduleID_TTreeHits_map;
+
   private:
     //---------
     // CPU data
     //---------
-    int _size;
-    mutable int _position;
-    bool _true_graph;
-    bool _extra_features;
-
-    int _nb_modules;
-    std::vector<int> _hits_modules_map;
-
-    // particles properties for std root files compatibility only
-    int* module_SP; // module # on which SP is
-    std::vector<uint64_t> _hit_id;
-    std::vector<T> _x, _y, _z;
-    std::vector<T> _R, _eta, _phi;
     std::vector<int> _hit_indice; // indices for pts: _indice_first+1 -> indice_last
     std::vector<int> _vertices;
+    std::vector<T> _R, _eta, _phi;
 
     //---------
     // GPU data
@@ -60,25 +56,20 @@ template <class T> class CUDA_TTree_hits
     T *_cuda_R, *_cuda_eta, *_cuda_phi;
     int *_cuda_hit_indice, *_cuda_vertices;
 
-    void allocate_memory();
-
   public:
 //    CUDA_TTree_hits () {}
+    CUDA_TTree_hits (bool true_graph, bool extra_features): TTree_hits<T> (true_graph, extra_features) {}
     CUDA_TTree_hits (TTree_hits<T>&, const std::multimap<uint64_t,int>&);
 //    TTree_hits (hits<T>&);  // cast conversion to hits
     ~CUDA_TTree_hits ();
 
 //    inline void build_R () {std::transform (std::execution::par_unseq, std::begin(_x), std::end(_x), std::begin(_y), std::begin(_R), [](data_type2 xi, data_type2 yi) {return sqrt (xi * xi + yi * yi);});}
 
+    void initialize (const std::multimap<uint64_t,int>&);
+    inline T R (int i) {return _R[i];}
+    inline T eta (int i) const {return _eta[i];}
+    inline T phi (int i) const {return _phi[i];}
 
-    inline int size () {return _size;}
-    void get (int) const;
-    inline uint64_t hit_id (int i) {return _hit_id[i];}
-    inline uint64_t R (int i) {return _R[i];}
-    inline const uint64_t& hit_id () const {return _hit_id[_position];}
-    inline const T x () const {return _x[_position];}
-    inline const T y () const {return _y[_position];}
-    inline const T z () const {return _z[_position];}
     inline T R () const {return _R[_position];}
     inline T eta () const {return _eta[_position];}
     inline T phi () const {return _phi[_position];}

@@ -10,11 +10,14 @@
 source $Tracking_path/configure.RTX8000.sh
 ln -sf $Tracking_path/build/nvcc/bin $Tracking_path/build
 PS3='please choose a program to execute: '
-programs=("Graph Builder" "Return to main menu")
+programs=("Graph Builder" "Walk Through" "Return to main menu")
 select opt in "${programs[@]}"; do
   case $opt in
     "Graph Builder")
       source $Tracking_path/scripts/GraphBuilder.sh
+      ;;
+    "Walk Through")
+      source $Tracking_path/scripts/WalkThrough.sh
       ;;
     "Return to main menu")
       echo -e "\033[34mMain Menu\033[0m"

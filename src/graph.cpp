@@ -333,7 +333,7 @@ void graph<T>::save_csv (const std::string& event_id, const std::string& output_
     edges.insert (std::pair<std::vector<uint64_t>, std::vector<T>> ({source_vertex, target_vertex}, {G[*ei].dr(), G[*ei].dz(), G[*ei].dEta(), G[*ei].dPhi()}));
   }
 
-  file_edges << "node1->node2,dR,dz,deta,dphi \n";
+  file_edges << "ivertex,overtex,dR,dz,deta,dphi \n";
   for (std::pair<std::vector<uint64_t>, std::vector<T>> edge : edges)
     file_edges << edge.first[0] << "," << edge.first[1] << "," << edge.second[0] << "," << edge.second[1] << "," << edge.second[2] << "," << edge.second[3] << std::endl;
   

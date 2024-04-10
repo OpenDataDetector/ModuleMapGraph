@@ -10,9 +10,9 @@
 
 //=====GPU functions for graph creator=======================================
 
-//-----------------------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------
 __global__ void count_doublet_edges (int nb_doublets, int *edge_indices, int *edge_tag, int* reduced_edge_indices)
-//-----------------------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   int nb_edges = 0;
@@ -48,121 +48,14 @@ __global__ void reduce_edges (int nb_doublets, int *M1_SP, int *M2_SP, int *redu
     }
 }
 
-//-------------------------------------------------------------------------------------------------------------------------------------------------
-__global__ void doublet_cuts (int nb_doublets, int *modules1, int *modules2, data_type1 *R, data_type1 *z, data_type1 *eta, data_type1 *phi,
-                              data_type1 *z0_min, data_type1 *z0_max, data_type1 *deta_min, data_type1 *deta_max,
-                              data_type1 *phi_slope_min, data_type1 *phi_slope_max, data_type1 *dphi_min, data_type1 *dphi_max,
-                              int *indices, data_type1 pi, data_type1 max, int *M1_SP, int *M2_SP, int* sorted_M2_SP, int *nb_edges, int max_edges)
-//-------------------------------------------------------------------------------------------------------------------------------------------------
-{
-  // loop over module1 SP
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
-  if (i >= nb_doublets) return;
-
-  int module1 = modules1[i];
-  int module2 = modules2[i];
-  int shift = i * max_edges;
-  int edges = shift;
-
-  for (int k = indices[module1]; k < indices[module1+1]; k++) {
-    data_type1 phi_SP1 = phi[k];
-    data_type1 eta_SP1 = eta[k];
-    data_type1 R_SP1 = R[k];
-    data_type1 z_SP1 = z[k];
-
-    for (int l = indices[module2]; l < indices[module2+1]; l++) {
-      data_type1 z0, phi_slope, deta, dphi;
-      hits_geometric_cuts (R_SP1, R[l], z_SP1, z[l], eta_SP1, eta[l], phi_SP1, phi[l], pi, max, z0, phi_slope, deta, dphi);
-
-      if (apply_geometric_cuts (i, z0, phi_slope, deta, dphi, z0_min, z0_max, deta_min, deta_max, phi_slope_min, phi_slope_max, dphi_min, dphi_max)) {
-        M1_SP[edges] = k;
-        M2_SP[edges] = l;
-        edges++;
-      }
-    }
-  }
-
-  nb_edges[i] = edges-shift;
-  if (!nb_edges[i]) return;
-
-  for (int p=shift; p<edges; p++)
-    sorted_M2_SP[p] = p;
-
-  quick_sort (M2_SP, sorted_M2_SP, shift, edges);
-}
-
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-__global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules23_map, data_type1 *x, data_type1 *y, data_type1 *z, data_type1 *R, data_type1 *eta, data_type1 *phi,
-                              data_type1 *MD12_z0_min, data_type1 *MD12_z0_max, data_type1 *MD12_deta_min, data_type1 *MD12_deta_max,
-                              data_type1 *MD12_phi_slope_min, data_type1 *MD12_phi_slope_max, data_type1 *MD12_dphi_min, data_type1 *MD12_dphi_max,
-                              data_type1 *MD23_z0_min, data_type1 *MD23_z0_max, data_type1 *MD23_deta_min, data_type1 *MD23_deta_max,
-                              data_type1 *MD23_phi_slope_min, data_type1 *MD23_phi_slope_max, data_type1 *MD23_dphi_min, data_type1 *MD23_dphi_max,
-                              data_type1 *diff_dydx_min, data_type1 *diff_dydx_max, data_type1 *diff_dzdr_min, data_type1 *diff_dzdr_max,
-                              data_type1 pi, data_type1 max, int *M1_SP, int *M2_SP, int* sorted_M2_SP, int* edge_indices, int max_edges, int *vertices, int *edge_tag)
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-{
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
-  if (i >= nb_triplets) return;
-
-  int module12 = modules12_map[i];
-  int module23 = modules23_map[i];
-
-  int nb_hits_M12 = edge_indices[module12 + 1] - edge_indices[module12];
-  int nb_hits_M23 = edge_indices[module23 + 1] - edge_indices[module23];
-
-  bool hits_on_modules = nb_hits_M12 * nb_hits_M23;
-  if (!hits_on_modules) return;
-
-  int shift12 = module12 * max_edges;
-  int shift23 = module23 * max_edges;
-
-  int edge_shift12 = edge_indices[module12] - shift12;
-  int edge_shift23 = edge_indices[module23] - shift23;
-
-  int q = shift23;
-  int last12 = shift12 + nb_hits_M12 - 1;
-  int ind23 = shift23 + nb_hits_M23;
-  for (int k=shift12; k<=last12; k++) {
-    int p = sorted_M2_SP[k];
-    int SP1 = M1_SP[p];
-    int SP2 = M2_SP[p];
-    bool next_ind = false;
-    if (k < last12) next_ind = (SP2 != (M2_SP[sorted_M2_SP[k+1]]));
-
-    data_type1 z0, phi_slope, deta, dphi;
-    hits_geometric_cuts (R[SP1], R[SP2], z[SP1], z[SP2], eta[SP1], eta[SP2], phi[SP1], phi[SP2], pi, max, z0, phi_slope, deta, dphi);
-    if (!apply_geometric_cuts (i, z0, phi_slope, deta, dphi, MD12_z0_min, MD12_z0_max, MD12_deta_min, MD12_deta_max, MD12_phi_slope_min, MD12_phi_slope_max, MD12_dphi_min, MD12_dphi_max)) continue;
-
-    int l = q;
-    for (; l<ind23 && SP2 != M1_SP[l]; l++); // search first hit indice on M23_1 = M12_2
-
-    bool new_elt = false;
-    for (; l<ind23 && SP2 == M1_SP[l]; l++) {
-      int SP3 = M2_SP[l];
-      hits_geometric_cuts (R[SP2], R[SP3], z[SP2], z[SP3], eta[SP2], eta[SP3], phi[SP2], phi[SP3], pi, max, z0, phi_slope, deta, dphi);
-      if (!apply_geometric_cuts (i, z0, phi_slope, deta, dphi, MD23_z0_min, MD23_z0_max, MD23_deta_min, MD23_deta_max, MD23_phi_slope_min, MD23_phi_slope_max, MD23_dphi_min, MD23_dphi_max)) continue;
-
-      data_type1 diff_dydx = Diff_dydx (x, y, z, SP1, SP2, SP3, max);
-      if (!((diff_dydx >= diff_dydx_min[i]) * (diff_dydx <= diff_dydx_max[i]))) continue;
-
-      data_type1 diff_dzdr = Diff_dzdr (R, z, SP1, SP2, SP3, max);
-      if (! ((diff_dzdr >= diff_dzdr_min[i]) * (diff_dzdr <= diff_dzdr_max[i]))) continue;
-
-      vertices[SP1] = vertices[SP2] = vertices[SP3] = true;
-      edge_tag[edge_shift12+p] = edge_tag[edge_shift23+l] = true;
-      new_elt = true;
-    }
-    if (next_ind && new_elt) q = l;
-  }
-}
-
+//=====Private methods for graph creator=====================================
 
 //=====Public methods for graph creator======================================
 
-//-------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------
 template <class T>
-CUDA_graph_creator<T>::CUDA_graph_creator(boost::program_options::variables_map &po_vm)
-//-------------------------------------------------------------------------------------
+CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map &po_vm)
+//--------------------------------------------------------------------------------------
 {
   _events_dir = po_vm["input-dir"].as<std::string>() + "/";
   _output_dir = po_vm["output-dir"].as<std::string>();
@@ -250,7 +143,7 @@ CUDA_graph_creator<T>::CUDA_graph_creator(boost::program_options::variables_map 
 
 //-------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particles_filename)
+void CUDA_graph_creator<T>::build (std::string hits_filename, std::string particles_filename)
 //-------------------------------------------------------------------------------------------
 {
   clock_t start, end;
@@ -260,9 +153,6 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
   clock_t start_triplets, end_triplets;
   clock_t start_free, end_free;
   clock_t start_memcpy, end_memcpy;
-  cudaEvent_t start_gpu, stop_gpu;
-  cudaEventCreate(&start_gpu);
-  cudaEventCreate(&stop_gpu);
   start_main = start = clock();
 
   std::vector<uint64_t> _hit_id;
@@ -319,7 +209,6 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
 
   cudaDeviceSynchronize ();
   start = start_doublets = clock();
-  cudaEventRecord(start_gpu, 0);
 
   dim3 block_dim = 512;
   int max_edges = 3000;
@@ -329,9 +218,10 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
   dim3 grid_dim = ((cuda_TThits.size() + block_dim.x - 1) / block_dim.x);
   TTree_hits_constants<<<grid_dim,block_dim>>> (cuda_TThits.size(), cuda_TThits.cuda_x(), cuda_TThits.cuda_y(), cuda_TThits.cuda_z(), cuda_TThits.cuda_R(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi());
   cudaDeviceSynchronize ();
-  int nb_doublets = _cuda_module_map_doublet.size();
-  int *cuda_M1_hits, *cuda_M2_hits, *cuda_sorted_M2_hits;
 
+  int nb_doublets = _cuda_module_map_doublet.size();
+
+  int *cuda_M1_hits, *cuda_M2_hits, *cuda_sorted_M2_hits;
   cudaMalloc (&cuda_M1_hits, nb_doublets * max_edges * sizeof(int));
   cudaMalloc (&cuda_M2_hits, nb_doublets * max_edges * sizeof(int));
   cudaMalloc (&cuda_sorted_M2_hits, nb_doublets * max_edges * sizeof(int));
@@ -346,15 +236,7 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
                                         _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
                                         cuda_TThits.cuda_hit_indice(), TMath::Pi(), std::numeric_limits<T>::max(), cuda_M1_hits, cuda_M2_hits, cuda_sorted_M2_hits, cuda_nb_edges, max_edges);
   cudaDeviceSynchronize ();
-
   end_doublets = clock();
-  cudaEventRecord(stop_gpu, 0);
-  float elapsed = 0;
-  cudaEventElapsedTime(&elapsed, start_gpu, stop_gpu);
-  printf ("The elapsed time in gpu was %.2f ms \n", elapsed);
-  cudaDeviceSynchronize ();
-  cudaEventDestroy(start_gpu);
-  cudaEventDestroy(stop_gpu);
 
   //----------------
   // sum nb of edges
@@ -445,7 +327,9 @@ void CUDA_graph_creator<T>::build(std::string hits_filename, std::string particl
   cudaDeviceSynchronize();
   end_reduction = clock();
 
+  // --------------------
   // copy data GPU -> CPU
+  // --------------------
 
   start_memcpy = clock();
   _M1_hits = std::vector<int> (nb_connected_edges);

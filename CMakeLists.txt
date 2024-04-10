@@ -2,7 +2,6 @@
 #set(MAKE_SOURCE_DIR pwd/src)
 
 cmake_minimum_required(VERSION 3.25)
-
 set (compiler ${CMAKE_CXX_COMPILER})
 message ("Using compiler: " ${compiler})
 # Project's name
@@ -51,29 +50,38 @@ if ("${compiler}" STREQUAL "mpic++")
     set(vs mpi)
 endif()
 
+set(NVCC OFF)
+if ("${compiler}" STREQUAL "nvcc")
+    message("compiling libraries with nvcc")
+    set(NVCC ON)
+    set(vs nvcc)
+    find_package (CUDA REQUIRED)
+    enable_language(CUDA)
+    include_directories( ${CUDA_INCLUDE_DIRS} )
+#    set ( CXX_SUPPORTS_FPIC false)
+endif()
+
 set(NVC++ OFF)
 if ("${compiler}" STREQUAL "nvc++")
     message("compiling libraries with nvc++")
-
     set(NVC++ ON)
     set(vs nvc++)
-    enable_language(CUDA)
     find_package (CUDA REQUIRED)
+    enable_language(CUDA)
     include_directories( ${CUDA_INCLUDE_DIRS} )
 endif()
-set(CMAKE_CXX_STANDARD 11
-)
+
+set(CMAKE_CXX_STANDARD 17)
 # required packages
 # NOTE we use boost::filesystem instead of std::filesystem since the later
 #   is not uniformly supported even on compilers that nominally support C++17 
 
-#if (${NVCC})
-#  find_package (Boost ${boost_version} REQUIRED CONFIG COMPONENTS filesystem program_options unit_test_framework graph python)
-#else()
-find_package (Boost ${boost_version} REQUIRED CONFIG COMPONENTS filesystem program_options unit_test_framework graph python numpy)
-#endif()
+if (${NVCC})
+  find_package (Boost ${boost_version} REQUIRED CONFIG COMPONENTS filesystem program_options unit_test_framework graph python)
+else()
+  find_package (Boost ${boost_version} REQUIRED CONFIG COMPONENTS filesystem program_options unit_test_framework graph python numpy)
+endif()
 
-find_package (Boost ${boost_version} REQUIRED CONFIG COMPONENTS filesystem program_options unit_test_framework graph python numpy)
 include_directories (${Boost_INCLUDE_DIRS})
 
 find_package(ROOT ${root_version} REQUIRED CONFIG COMPONENTS Geom)
@@ -89,7 +97,11 @@ message(TorchAPI ${CMAKE_PREFIX_PATH}/torch/include/torch/csrc/api/include)
 set (TORCH_API_DIR ${CMAKE_PREFIX_PATH}/torch/include/torch/csrc/api/include)
 include_directories(${TORCH_DIR})
 include_directories(${TORCH_API_DIR})
-find_package(Torch REQUIRED)
+if (${CPU})
+  find_package(Torch REQUIRED)
+endif()
+add_compile_options(-std=c++17)
+
 #set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${TORCH_CXX_FLAGS}")
 #set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17")
 #set (CMAKE_PREFIX_PATH "/cvmfs/sft.cern.ch/lcg/views/LCG_103/x86_64-centos7-gcc11-opt/lib/python3.9/site-packages/torch")
@@ -241,6 +253,7 @@ headers/strip_module_DB
 # ===============
 # CPU Executables
 # ===============
+target_compile_options(GraphCreator PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:-Xcompiler -Werror>)
 
 if (${CPU})
   target_compile_features (GraphCreator INTERFACE cxx_std_17)
@@ -319,6 +332,7 @@ if (${NVC++})
     GPU/headers/CUDA_graph_creator
   )
 
+##  set_property(TARGET GraphCreator PROPERTY CUDA_ARCHITECTURES native)
   target_compile_features (GraphCreator INTERFACE cxx_std_17)
   target_compile_options (GraphCreator INTERFACE -O3 -D_GLIBCXX_USE_CXX11_ABI=1 -ltorch_cpu -lc10)
   target_compile_options (GPU INTERFACE -O3)

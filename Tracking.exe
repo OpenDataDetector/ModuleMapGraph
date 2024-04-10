@@ -44,9 +44,6 @@ select opt in "${options[@]}"; do
     "run nvcc version")
       source $Tracking_path/GPU/scripts/run.nvcc-programs.sh
       ;;
-    "profile code")
-      source $Tracking_path/scripts/profile.sh
-      ;;
     "run nvc++ version")
       source $Tracking_path/GPU/scripts/run.nvc++-programs.sh
       ;;

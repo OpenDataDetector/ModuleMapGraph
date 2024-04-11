@@ -22,6 +22,7 @@ graph_creator<T>::graph_creator (boost::program_options::variables_map& po_vm)
   _save_graph_graphml = po_vm["save-graph-on-disk-graphml"].as<bool> ();
   _save_graph_npz = po_vm["save-graph-on-disk-npz"].as<bool> ();
   _save_graph_pyg = po_vm["save-graph-on-disk-pyg"].as<bool> ();
+  _save_graph_csv = po_vm["save-graph-on-disk-csv"].as<bool> ();
   _min_N_hits = po_vm["min-nhits"].as<long unsigned int> ();
   _min_pt = po_vm["min-pt-cut"].as<T> ();
   _max_pt = po_vm["max-pt-cut"].as<T> ();
@@ -108,8 +109,8 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
   ID >> eventID;
 
   // load event hits
-  hits<T> hit_pts (_extra_features);  // define in class data ?
-  TTree_hits<T> TThits (_extra_features);
+  hits<T> hit_pts (_true_graph, _extra_features);  // define in class data ?
+  TTree_hits<T> TThits (_true_graph, _extra_features);
   std::filesystem::path hits_path = hits_filename;
   if (hits_path.extension () == ".csv")
     { hit_pts.read_csv (_events_dir, hits_filename);
@@ -154,6 +155,7 @@ int nb_triplets = 0;
   int MMD_size = _module_map_triplet.map_doublet().size();
 
   std::vector<int> M1_SP[MMD_size], M2_SP[MMD_size];
+  std::vector<bool> vertex [MMD_size];
 //  std::vector<geometric_cuts<T>> cuts[MMD_size];
 
   // ---------------------------------------------
@@ -194,13 +196,14 @@ int nb_triplets = 0;
         if (_eta_region && (eta_SP2 > _eta_cut2 || eta_SP2 < _eta_cut1)) continue;
 
         //applied cuts
-        geometric_cuts<T> cuts_bc (TThits, SP1, SP2);
-        if (it2->second.cuts(cuts_bc)) continue;
+        geometric_cuts<T> cuts (TThits, SP1, SP2);
+        if (it2->second.cuts(cuts)) continue;
         nb_pass++;
 
         M1_SP[nb_elements].push_back (SP1);
         M2_SP[nb_elements].push_back (SP2);
-//        cuts[ModuleDoublet.second].push_back (cuts_bc);
+        vertex[nb_elements].push_back (false);
+//        cuts[ModuleDoublet.second].push_back (cuts);
       }
     }
       nb_elements++;
@@ -262,6 +265,7 @@ int nb_triplets = 0;
 
         // look for common hits on M2 module between M1-M2 and M2-M3
         for (int j = it - hitsM2_M2_M3.begin(); j<hits_M3.size() && hitsM2_M2_M3[j]==SP2; j++) {
+          if (vertex[ind12][i] * vertex[ind23][j]) continue;
           int SP3 = hits_M3[j];
           nb_connexions++;
 
@@ -285,7 +289,7 @@ nb_triplets++;
  		      ///////////////////////////////////////////////////////
           ///////////////////CENTRAL TO TOP//////////////////////
           ///////////////////////////////////////////////////////
-/*
+
  		      //----------------------
           // Graph creation: nodes
           //----------------------
@@ -383,7 +387,7 @@ nb_triplets++;
             else if (!G_true[G_true.get_edge (v1, v2).first].is_segment_true()) // the edge exist already. As there are shared hits, let's check if the edge is a true one
               G_true.modify_flag (v1, v2, true_edges_number, _min_pt, _min_N_hits, SP1, SP2, v_hits, TThits, TTp);
     nb_pass++;
-*/
+          vertex[ind12][i] = vertex[ind23][j] = true;
         }
       }
     }
@@ -479,64 +483,31 @@ nb_triplets++;
     rootFile->Close();
     */
 
-    std::cout << event_id << " " << std::setprecision(20) << edges << std::endl;
+  std::cout << event_id << " " << std::setprecision(20) << edges << std::endl;
 
-    if (_save_graph_graphml) {
-      std::cout << "writing output in directory " << _output_dir << std::endl;
-      std::cout << "event id = " << event_id << std::endl;
-      G.save (event_id, _output_dir, _extra_features);
-      if (_true_graph) G_true.save (event_id, _output_dir);
-    }
+  if (_save_graph_graphml) {
+    std::cout << "writing output in directory " << _output_dir << std::endl;
+    std::cout << "event id = " << event_id << std::endl;
+    G.save (event_id, _output_dir, _extra_features);
+    if (_true_graph) G_true.save (event_id, _output_dir);
+  }
 
-    if (_save_graph_npz) {
-      G.save_npz (event_id, _output_dir, _extra_features);
-      if (_true_graph) G_true.save_npz (event_id, _output_dir);
-    }
+  if (_save_graph_npz) {
+    G.save_npz (event_id, _output_dir, _extra_features);
+    if (_true_graph) G_true.save_npz (event_id, _output_dir);
+  }
 
-    if (_save_graph_pyg) {
-      G.save_pyg (event_id, _output_dir, _extra_features);
-      //if (_true_graph) G_true.save_pyg (event_id, _output_dir);
-    }
+  if (_save_graph_pyg) {
+    G.save_pyg (event_id, _output_dir, _extra_features);
+    //if (_true_graph) G_true.save_pyg (event_id, _output_dir);
+  }
+
+  if (_save_graph_csv) {
+    G.save_csv (event_id, _output_dir, _extra_features);
+//    if (_true_graph) G_true.save_csv (event_id, _output_dir);
+  }
 
   end_main = clock();
   std::cout << "cpu time for GraphCreatorWriterModuleTriplet: " << (long double)(end_main-start_main)/CLOCKS_PER_SEC << std::endl;
 }
 
-/*
-ActsExamples::ModuleMapCreatorWriter::Config
-ActsExamples::Options::readModuleMapWriterConfig(
-    const ActsExamples::Options::Variables& variables) {
-  auto minPt = variables["min-pt-cut"].template as<float>();
-  auto minNHits = variables["min-nhits"].template as<long unsigned int>();
-  auto rootName = variables["root-filename"].template as<std::string>();
-  auto giveCutsValues = variables["give-cut-values"].template as<bool>();
-  auto savetree = variables["save-modlinks-tree"].template as<bool>();
-
-  ModuleMapCreatorWriter::Config cfg;
-  cfg.minPt = minPt;
-  cfg.minNHits = minNHits;
-  cfg.rootName = rootName;
-  cfg.giveCutsValues = giveCutsValues;
-  cfg.saveModuleLinksTree = savetree;
-  return cfg;
-}
-
-ActsExamples::GraphCreatorWriter::Config
-ActsExamples::Options::readGraphCreatorConfig(
-    const ActsExamples::Options::Variables& variables) {
-  auto inputModuleMap = variables["input-module-map"].template as<std::string>();
-  auto minPt = variables["min-pt-cut"].template as<float>();
-  auto minNHits = variables["min-nhits"].template as<long unsigned int>();
-  auto trueGraph = variables["give-true-graph"].template as<bool>();
-  auto saveGraph = variables["save-graph-on-disk"].template as<bool>();
-
-  GraphCreatorWriter::Config cfg;
-  cfg.inputModuleMap = inputModuleMap;
-  cfg.trueGraph = trueGraph;
-  cfg.saveGraph = saveGraph;
-  cfg.minPt = minPt;
-  cfg.minNHits = minNHits;
-  
-  return cfg;
-}
-*/

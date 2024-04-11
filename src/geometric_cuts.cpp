@@ -57,17 +57,18 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<V>& TThits, const int& it1, 
     _phi_slope = _dphi / dr;
     _z0 = z1 - R1 * dz / dr;
   }
-  else
-    { _z0 = (dz>=0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
+  else {
+    _z0 = (dz>=0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
+    _phi_slope = _dphi * std::numeric_limits<T>::max();
 //      _z0 = TMath::Sign(std::numeric_limits<T>::max(), dz);
       // if dr==0 but dphi non null : put float highest value 
       // if dr==0 && dphi == 0 : put 0 (phi do not change) 
-      if (_dphi > 0)
-        _phi_slope = std::numeric_limits<T>::max();
-      else if (_dphi < 0)
-        _phi_slope = -std::numeric_limits<T>::max();
-      else
-        _phi_slope = 0;
+//      if (_dphi > 0)
+//        _phi_slope = std::numeric_limits<T>::max();
+//      else if (_dphi < 0)
+//        _phi_slope = -std::numeric_limits<T>::max();
+//      else
+//        _phi_slope = 0;
     }
 }
 

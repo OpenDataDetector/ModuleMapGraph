@@ -46,6 +46,7 @@ template <class T> class module_map_triplet : public TObject
     std::multimap <std::vector<uint64_t>, module_triplet<T>> _module_map_triplet;
     std::multimap <std::vector<uint64_t>, module_doublet<T>> _module_map_doublet;
     std::multimap <std::vector<uint64_t>, int> _module_map_pairs;
+    std::multimap <uint64_t, int> _module_map;
 
 //    std::multimap <std::vector<uint64_t>, unsigned int> _module_map_doublet;
 //    module_doublet<T> *_module_doublets;
@@ -75,7 +76,8 @@ template <class T> class module_map_triplet : public TObject
     inline const std::multimap <std::vector<uint64_t> , module_doublet<T> >& map_doublet () const {return _module_map_doublet;}
     inline const std::multimap <std::vector<uint64_t>, int>& map_pairs () const {return _module_map_pairs;}
     inline int map_pair (const std::vector<uint64_t>& modules) {return _module_map_pairs.find (modules)->second;}
-    std::multimap <std::vector<uint64_t> , module_doublet<T> >& map_doublet () {return _module_map_doublet;}
+    inline std::multimap <uint64_t, int> module_map () {return _module_map;}
+    inline std::multimap <std::vector<uint64_t> , module_doublet<T> >& map_doublet () {return _module_map_doublet;}
     inline std::vector<T> particles_key (const std::vector<uint64_t>& modules) {return _modules_particlesKey.find(modules);} // probably useless
     inline std::vector<int>& particles_position (const std::vector<uint64_t>& modules) {return _modules_particles.find(modules)->second;}
 //    bool add_triplet_occurence (const std::vector<uint64_t>&, const TTree_hits<T>&, const TTree_particles<T>&, const geometric_cuts<T>&, const geometric_cuts<T>&, const T&, const T&);

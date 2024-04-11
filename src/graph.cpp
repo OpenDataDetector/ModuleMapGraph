@@ -2,12 +2,37 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "graph.hpp"
+
+//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+template <class T>
+void graph<T>::create (const TTree_hits<T>& TThits, int MMD_size, std::vector<int>* M1_SP, std::vector<int>* M2_SP, std::vector<int>& hit2vertex, std::vector<bool>* edges)
+//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+{
+  int nb_vertices = 0;
+  vertex_type<T> vertices [hit2vertex.size()];
+  for (int i=0; i<hit2vertex.size(); i++)
+    if (hit2vertex[i]) {
+      vertices[i] = boost::add_vertex (G);
+      TThits.get (i);
+      G[vertices[i]] = vertex<T> (TThits.R() * 0.001, TThits.Phi () / TMath::Pi(), TThits.z() * 0.001, TThits.hit_id());
+      hit2vertex[i] = nb_vertices;
+      nb_vertices++;
+    }
+
+  for (int i=0; i<MMD_size; i++)
+    for (int j=0; j<edges[i].size(); j++)
+      if (edges[i][j]) {
+        edge_type<T> e;
+        bool b;
+        boost::tie (e, b) = boost::add_edge (vertices[M1_SP[i][j]], vertices[M2_SP[i][j]], G);
+      }
+}
 
 //-------------------------------------------------------------
 template <class T>
@@ -23,6 +48,17 @@ vertex_type<T> graph<T>::add_node (const TTree_hits<T>& TThits)
   return v;
 }
 
+//--------------------------------------------------------------------------------------------------------------
+template <class T>
+vertex_type<T> graph<T>::add_vertex (const uint64_t& hit_id, const T& R, const T& z, const T& eta, const T& phi)
+//--------------------------------------------------------------------------------------------------------------
+{
+  vertex_type<T> v = boost::add_vertex (G);
+  G[v] = vertex<T> (R * 0.001, phi / TMath::Pi(), z * 0.001, hit_id);
+
+  return v;
+}
+
 //----------------------------------------------------------------------------------------------------------------------------------
 template <class T>
 void graph<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2, const edge<T>& edg) //const T& deta, const T& dphi, const T& dr, const T& dz)
@@ -32,7 +68,7 @@ void graph<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2, con
   /*
     Add an edge and its 4 features (deta, dephi, dr, dz)
   */
-  edge_type<T> e; 
+  edge_type<T> e;
   bool b;
   boost::tie (e, b) = boost::add_edge (v1, v2, G);
 
@@ -42,6 +78,20 @@ void graph<T>::add_edge (const vertex_type<T>& v1, const vertex_type<T>& v2, con
 //    G[e].dPhi() = dphi;
 //    G[e].dr() = dr;
 //    G[e].dz() = dz;
+}
+
+//--------------------------------------------------------------------------------
+template <class T>
+void graph<T>::add_edge (const int& v1_loc, const int& v2_loc, const edge<T>& edg)
+//--------------------------------------------------------------------------------
+{
+  vertex_iterator<T> vi, vi_end;
+  edge_type<T> e;
+  bool b;
+
+  boost::tie (vi, vi_end) = boost::vertices (G);
+  boost::tie (e, b) = boost::add_edge (vi[v1_loc], vi[v2_loc], G);
+  G[e] = edg;
 }
 
 //----------------------------------------------------------------------------------------------------------
@@ -211,6 +261,7 @@ template <class T>
 void graph<T>::save_pyg (const std::string& event_id, const std::string& output_dir, const bool& strip_hit_pair)
 //--------------------------------------------------------------------------------------------------------------
 {
+//  torch::FloatTensor tensor = torch::rand({2, 3});
   torch::Tensor tensor = torch::rand({2, 3});
   std::cout << tensor << std::endl;
 
@@ -240,4 +291,51 @@ void graph<T>::save_pyg (const std::string& event_id, const std::string& output_
 
 //  auto out = model.forward(inputs).toTensor();
 //  std::cout << "output tensor shape: " << out.sizes() << std::endl;
+}
+
+//--------------------------------------------------------------------------------------------------------------
+template <class T>
+void graph<T>::save_csv (const std::string& event_id, const std::string& output_dir, const bool& strip_hit_pair)
+//--------------------------------------------------------------------------------------------------------------
+{
+  // save nodes
+  std::string filename="/event" + event_id + "_vertices.csv";
+  std::string path_SaveGraphs = output_dir + filename;
+  std::ofstream file_vertices (path_SaveGraphs);
+  if (file_vertices.fail()) throw std::invalid_argument ("Cannot open file " + filename);
+
+  std::multimap<uint64_t, std::vector<T>> vertices;
+  vertex_iterator<T> vi, vi_end;
+  for (boost::tie (vi, vi_end) = boost::vertices(G); vi != vi_end; ++vi)
+    vertices.insert (std::pair<uint64_t, std::vector<T>> (G[*vi].hit_id(), {G[*vi].r(), G[*vi].z(), G[*vi].phi()}));
+
+  file_vertices << "hit_id,R,z,phi \n";
+  for (std::pair<uint64_t, std::vector<T>> vertex : vertices)
+    file_vertices << vertex.first << "," << vertex.second[0] << "," << vertex.second[1] << "," << vertex.second[2] << std::endl;
+
+  file_vertices.close ();
+
+  // save edges
+  filename = "/event" + event_id + "_edges.csv";
+  path_SaveGraphs = output_dir + filename;
+  std::ofstream file_edges (path_SaveGraphs);
+  if (file_vertices.fail()) throw std::invalid_argument ("Cannot open file " + filename);
+
+  std::multimap<std::vector<uint64_t>, std::vector<T>> edges;
+  edge_iterator<T> ei, ei_end;
+
+  for (boost::tie(ei, ei_end) = boost::edges(G); ei != ei_end; ++ei) {
+    vertex_type<T> source = boost::source (*ei, G);
+    uint64_t source_vertex = G[source].hit_id();
+    vertex_type<T> target = boost::target (*ei, G);
+    uint64_t target_vertex = G[target].hit_id();
+//    edges.insert (std::pair<std::vector<uint64_t>, std::vector<T>> ({G[boost::source (*ei, G)].hit_id(), G[boost::target (*ei, G)].hit_id()}, {G[*ei].dr(), G[*ei].dz(), G[*ei].dEta(), G[*ei].dPhi()}));
+    edges.insert (std::pair<std::vector<uint64_t>, std::vector<T>> ({source_vertex, target_vertex}, {G[*ei].dr(), G[*ei].dz(), G[*ei].dEta(), G[*ei].dPhi()}));
+  }
+
+  file_edges << "ivertex,overtex,dR,dz,deta,dphi \n";
+  for (std::pair<std::vector<uint64_t>, std::vector<T>> edge : edges)
+    file_edges << edge.first[0] << "," << edge.first[1] << "," << edge.second[0] << "," << edge.second[1] << "," << edge.second[2] << "," << edge.second[3] << std::endl;
+  
+  file_edges.close();
 }

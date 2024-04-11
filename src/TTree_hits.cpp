@@ -15,20 +15,11 @@ template <class T>
 void TTree_hits<T>::allocate_memory ()
 //------------------------------------
 {
-  _hit_id = new std::vector<uint64_t>;
-  _x = new std::vector<T>;
-  _y = new std::vector<T>;
-  _z = new std::vector<T>;
-  _particle_ID = new std::vector <uint64_t>;
   _module_ID = new std::vector <uint64_t>;
   _hardware = new std::vector<std::string>;
   _barrel_endcap = new std::vector<int>;
   _particle_ID1 = new std::vector<uint64_t>;
   _particle_ID2 = new std::vector<uint64_t>;
-
-  _R = new std::vector<T>;
-  _eta = new std::vector<T>;
-  _phi = new std::vector<T>;
 
   if (_extra_features) {
     _layer_disk = new std::vector<int>;
@@ -54,11 +45,12 @@ void TTree_hits<T>::allocate_memory ()
 }
 
 
-//-----------------------------------------
+//----------------------------------------------------------
 template <class T>
-TTree_hits<T>::TTree_hits (bool extra_feat)
-//-----------------------------------------
+TTree_hits<T>::TTree_hits (bool true_graph, bool extra_feat)
+//----------------------------------------------------------
 {
+  _true_graph = true_graph;
   _extra_features = extra_feat;
   allocate_memory();
 }
@@ -99,19 +91,11 @@ TTree_hits<T>::~TTree_hits ()
 {
   _size = 0;
   _position = -1;
-  delete _hit_id;
-  delete _x;
-  delete _y;
-  delete _z;
-  delete _particle_ID;
   delete _module_ID;
   delete _hardware;
   delete _barrel_endcap;
   delete _particle_ID1;
   delete _particle_ID2;
-  delete _R;
-  delete _eta;
-  delete _phi;
 
   if (_extra_features) {
     delete _layer_disk;
@@ -144,22 +128,23 @@ TTree_hits<T>& TTree_hits<T>::operator = (const TTree_hits<T>& TTh)
   if (!_size) allocate_memory();
   _size = TTh._size;
   _position = TTh._position;
+  _true_graph = TTh._true_graph;
   _extra_features = TTh._extra_features;
 
-  *_hit_id = *TTh._hit_id;
-  *_x = *TTh._x;
-  *_y = *TTh._y;
-  *_z = *TTh._z;
-  *_particle_ID = *TTh._particle_ID;
+  _hit_id = TTh._hit_id;
+  _x = TTh._x;
+  _y = TTh._y;
+  _z = TTh._z;
+  _particle_ID = TTh._particle_ID;
   *_module_ID = *TTh._module_ID;
   *_hardware = *TTh._hardware;
   *_barrel_endcap = *TTh._barrel_endcap;
   *_particle_ID1 = *TTh._particle_ID1;
   *_particle_ID2 = *TTh._particle_ID2;
 
-  *_R = *TTh._R;
-  *_eta = *TTh._eta;
-  *_phi = *TTh._phi;
+  _R = TTh._R;
+  _eta = TTh._eta;
+  _phi = TTh._phi;
 
   if (_extra_features) {
     *_layer_disk = *TTh._layer_disk;
@@ -197,11 +182,11 @@ bool operator == (const TTree_hits<Tf>& TTh1, const TTree_hits<Tf>& TTh2)
   test *= (TTh1._extra_features == TTh2._extra_features);
 
   if (test) {
-    test *= (*TTh1._hit_id == *TTh2._hit_id);
-    test *= (*TTh1._x == *TTh2._x);
-    test *= (*TTh1._y == *TTh2._y);
-    test *= (*TTh1._z == *TTh2._z);
-    test *= (*TTh1._particle_ID == *TTh2._particle_ID);
+    test *= (TTh1._hit_id == TTh2._hit_id);
+    test *= (TTh1._x == TTh2._x);
+    test *= (TTh1._y == TTh2._y);
+    test *= (TTh1._z == TTh2._z);
+    test *= (TTh1._particle_ID == TTh2._particle_ID);
     test *= (*TTh1._module_ID == *TTh2._module_ID);
     test *= (*TTh1._hardware == *TTh2._hardware);
     test *= (*TTh1._barrel_endcap == *TTh2._barrel_endcap);
@@ -253,10 +238,10 @@ hit<T> TTree_hits<T>::get_hit ()
 //------------------------------
 {
   if (_extra_features)
-    return hit<T> ((*_hit_id)[_position], (*_x)[_position], (*_y)[_position], (*_z)[_position], (*_particle_ID)[_position], (*_module_ID)[_position], (*_hardware)[_position], (*_barrel_endcap)[_position], (*_particle_ID1)[_position], (*_particle_ID2)[_position],
+    return hit<T> (_hit_id[_position], _x[_position], _y[_position], _z[_position], _particle_ID[_position], (*_module_ID)[_position], (*_hardware)[_position], (*_barrel_endcap)[_position], (*_particle_ID1)[_position], (*_particle_ID2)[_position],
       (*_layer_disk)[_position], (*_eta_module)[_position], (*_phi_module)[_position], (*_cluster1_x)[_position], (*_cluster1_y)[_position], (*_cluster1_z)[_position], (*_cluster2_x)[_position], (*_cluster2_y)[_position], (*_cluster2_z)[_position]);
   else
-    return hit<T> ((*_hit_id)[_position], (*_x)[_position], (*_y)[_position], (*_z)[_position], (*_particle_ID)[_position], (*_module_ID)[_position], (*_hardware)[_position], (*_barrel_endcap)[_position], (*_particle_ID1)[_position], (*_particle_ID2)[_position]);
+    return hit<T> (_hit_id[_position], _x[_position], _y[_position], _z[_position], _particle_ID[_position], (*_module_ID)[_position], (*_hardware)[_position], (*_barrel_endcap)[_position], (*_particle_ID1)[_position], (*_particle_ID2)[_position]);
 }
 
 
@@ -267,7 +252,7 @@ const uint64_t& TTree_hits<T>::hit_id (int i) const
 {
   assert (i>=0 && i<_size);
 
-  return (*_hit_id)[i];
+  return _hit_id[i];
 }
 
 
@@ -278,7 +263,7 @@ const T& TTree_hits<T>::x (int i) const
 {
   assert (i>=0 && i<_size);
 
-  return (*_x)[i];
+  return _x[i];
 }
 
 
@@ -289,7 +274,7 @@ const T& TTree_hits<T>::y (int i) const
 {
   assert (i>=0 && i<_size);
 
-  return (*_y)[i];
+  return _y[i];
 }
 
 
@@ -300,7 +285,7 @@ const T& TTree_hits<T>::z (int i) const
 {
   assert (i>=0 && i<_size);
 
-  return (*_z)[i];
+  return _z[i];
 }
 
 
@@ -311,7 +296,7 @@ const uint64_t& TTree_hits<T>::particle_ID (int i) const
 {
   assert (i>=0 && i<_size);
 
-  return (*_particle_ID)[i];
+  return _particle_ID[i];
 }
 
 
@@ -333,7 +318,7 @@ T TTree_hits<T>::R (int i) const
 {
   assert (i>=0 && i<_size);
 
-  return (*_R)[i];
+  return _R[i];
 }
 
 
@@ -344,7 +329,7 @@ T TTree_hits<T>::Eta (int i) const
 {
   assert (i>=0 && i<_size);
 
-  return (*_eta)[i];
+  return _eta[i];
 }
 
 
@@ -355,7 +340,7 @@ T TTree_hits<T>::Phi (int i) const
 {
   assert (i>=0 && i<_size);
 
-  return (*_phi)[i];
+  return _phi[i];
 }
 
 
@@ -570,10 +555,10 @@ Tf Diff_dydx (const TTree_hits<Tf>& TThits, const int& it1, const int& it2, cons
 // warning : recalculate the MM and then the nb of edges
 // !!!!!!!!!! typo dy_12 = y1 - y2 !!!!!!
 //////////////////////////////////////////
-  Tf dy_12 = (*TThits._y)[it2] - (*TThits._y)[it1];
-  Tf dy_23 = (*TThits._y)[it2] - (*TThits._y)[it3];
-  Tf dx_12 = (*TThits._x)[it1] - (*TThits._x)[it2];
-  Tf dx_23 = (*TThits._x)[it2] - (*TThits._x)[it3];
+  Tf dy_12 = TThits._y[it2] - TThits._y[it1];
+  Tf dy_23 = TThits._y[it2] - TThits._y[it3];
+  Tf dx_12 = TThits._x[it1] - TThits._x[it2];
+  Tf dx_23 = TThits._x[it2] - TThits._x[it3];
 
   Tf diff_dydx;
   if (dx_12 && dx_23)
@@ -594,10 +579,10 @@ template <class Tf>
  Tf Diff_dzdr (const TTree_hits<Tf>& TThits, const int& it1, const int& it2, const int& it3)
 //------------------------------------------------------------------------------------------
 {
-  Tf dz_12 = (*TThits._z)[it2] - (*TThits._z)[it1];
-  Tf dz_23 = (*TThits._z)[it3] - (*TThits._z)[it2];
-  Tf dr_12 = (*TThits._R)[it2] - (*TThits._R)[it1];
-  Tf dr_23 = (*TThits._R)[it3] - (*TThits._R)[it2];
+  Tf dz_12 = TThits._z[it2] - TThits._z[it1];
+  Tf dz_23 = TThits._z[it3] - TThits._z[it2];
+  Tf dr_12 = TThits._R[it2] - TThits._R[it1];
+  Tf dr_23 = TThits._R[it3] - TThits._R[it2];
 
   Tf diff_dzdr;
 
@@ -738,10 +723,10 @@ void TTree_hits<T>::set_branch_address (TTree* treeHits)
 }
 
 
-//----------------------------------------
+//----------------------------------------------
 template <class T>
-void TTree_hits<T>::push_back (hit<T>& ht)
-//----------------------------------------
+void TTree_hits<T>::push_back (const hit<T>& ht)
+//----------------------------------------------
 {
   assert (_extra_features == ht.extra_features());
  /// std::vector<uint64_t>::iterator it = std::find((*_hit_id).begin(), (*_hit_id).end(), ht.hit_id());
@@ -749,11 +734,11 @@ void TTree_hits<T>::push_back (hit<T>& ht)
 //    std::cout << red << "WARNING: duplicate hit id " << ht.hit_id() << " not stored" << reset;
 //  else {
  /// if (it == (*_hit_id).end()) {
-    (*_hit_id).push_back (ht.hit_id());
-    (*_x).push_back (ht.x());
-    (*_y).push_back (ht.y());
-    (*_z).push_back (ht.z());
-    (*_particle_ID).push_back (ht.particle_id());
+    _hit_id.push_back (ht.hit_id());
+    _x.push_back (ht.x());
+    _y.push_back (ht.y());
+    _z.push_back (ht.z());
+    _particle_ID.push_back (ht.particle_id());
     (*_module_ID).push_back (ht.module_ID());
     (*_hardware).push_back (ht.hardware());
     (*_barrel_endcap).push_back (ht.barrel_endcap());
@@ -764,15 +749,15 @@ void TTree_hits<T>::push_back (hit<T>& ht)
     data_type2 y = ht.y();
     data_type2 z = ht.z();
     data_type2 r = std::sqrt (pow (x, 2) + pow (y, 2));
-    (*_R).push_back (r);
+    _R.push_back (r);
 
     data_type2 r3 = std::sqrt (pow(r, 2) + pow(z,2));
     data_type2 theta = 0.5 * acos (z / r3);
     data_type2 eta = -log (tan (theta));
-    (*_eta).push_back (eta);
+    _eta.push_back (eta);
 
     data_type2 phi = atan2 (y, x);
-    (*_phi).push_back (phi);
+    _phi.push_back (phi);
 
     if (_extra_features) {
       (*_layer_disk).push_back (ht.layer_disk());
@@ -853,18 +838,18 @@ void TTree_hits<T>::read (const std::string& filename)
   RootFile -> Close ();
 
   for (int i=0; i<_size; i++) {
-    data_type2 xi = (*_x)[i];
-    data_type2 yi = (*_y)[i];
+    data_type2 xi = _x[i];
+    data_type2 yi = _y[i];
     data_type2 r = sqrt (xi * xi + yi * yi);
-    (*_R).push_back (r);
+    _R.push_back (r);
 
-    data_type2 zi = (*_z)[i];
+    data_type2 zi = _z[i];
     data_type2 r3 = std::sqrt (r * r + zi * zi);
     data_type2 theta = 0.5 * acos (zi / r3);
     data_type2 eta = -log (tan (theta));
-    (*_eta).push_back (eta);
+    _eta.push_back (eta);
     data_type2 phi = atan2 (yi, xi);
-    (*_phi).push_back (phi);
+    _phi.push_back (phi);
 
     if (_extra_features) {
       T xi_cluster1 = (*_cluster1_x)[i];
@@ -919,7 +904,7 @@ void TTree_hits<T>::read (const std::string& filename)
     }
 
     _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> ((*_module_ID)[i], i));
-    _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> ((*_particle_ID)[i], i));
+    _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (_particle_ID[i], i));
   }
 
   //create_sorted_map ();

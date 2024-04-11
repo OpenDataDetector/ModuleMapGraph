@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "common_options.hpp"
@@ -166,6 +166,7 @@ void common_options::add_graph_options (boost::program_options::options_descript
   opt.add_options () ("save-graph-on-disk-graphml", boost::program_options::value<bool>()->default_value(false), "Save graph on disk in graphml format");
   opt.add_options () ("save-graph-on-disk-npz", boost::program_options::value<bool>()->default_value(false), "Save graph on disk in npz format");
   opt.add_options () ("save-graph-on-disk-pyg", boost::program_options::value<bool>()->default_value(false), "Save graph on disk in pyg format");
+  opt.add_options () ("save-graph-on-disk-csv", boost::program_options::value<bool>()->default_value(false), "Save graph on disk in csv format");
   opt.add_options () ("MapOrGraph", boost::program_options::value<std::string>()->default_value("ModuleMap"), "Choose which script to run");
   opt.add_options () ("output-root-name", boost::program_options::value<std::string>()->default_value("efficiency.root"), "Name of the root file containing the MM efficiency");
   opt.add_options () ("input-predictedTrack-dir", boost::program_options::value<std::string>(), "Name of the directory containing the predicted tracks");

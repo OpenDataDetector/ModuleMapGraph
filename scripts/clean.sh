@@ -8,7 +8,7 @@
 #***************************************************************/
 
 PS3='please choose a compiler: '
-compilers=("clean g++ build" "clean intel build" "clean mpi build" "clean nvcc build" "clean all" "Return to main menu")
+compilers=("clean g++ build" "clean intel build" "clean mpi build" "clean nvcc build" "clean nvc++ build" "clean all" "Return to main menu")
 select opt in "${compilers[@]}"; do
   case $opt in
     "clean g++ build")
@@ -22,6 +22,9 @@ select opt in "${compilers[@]}"; do
         ;;
     "clean nvcc build")
         rm -Rf $Tracking_path/build/nvcc
+        ;;
+    "clean nvc++ build")
+        rm -Rf $Tracking_path/build/nvc++
         ;;
     "clean all")
       echo -e '\033[31m'

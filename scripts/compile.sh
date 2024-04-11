@@ -8,7 +8,7 @@
 #***************************************************************/
 
 PS3='please choose a compiler: '
-compilers=("g++" "intel icpc" "mpic++" "nvcc" "Clean" "Return to main menu")
+compilers=("g++" "intel icpc" "mpic++" "nvcc" "nvc++" "Clean" "Return to main menu")
 select opt in "${compilers[@]}"; do
   case $opt in
     "g++")
@@ -22,6 +22,9 @@ select opt in "${compilers[@]}"; do
       ;;
     "nvcc")
       source $Tracking_path/GPU/scripts/compile.nvcc.sh
+      ;;
+    "nvc++")
+      source $Tracking_path/GPU/scripts/compile.nvc++.sh
       ;;
     "Clean")
       source $Tracking_path/scripts/clean.sh

@@ -21,6 +21,7 @@
 #include <module_map_triplet>
 #include <hits>
 #include <TTree_hits>
+#include <particles>
 #include <TTree_particles>
 #include <hits_infos>
 #include <graph>
@@ -49,7 +50,7 @@ template <class T> class graph_creator
 {
   private:
     std::string _events_dir, _output_dir, _module_map_dir;
-    bool _true_graph, _save_graph_graphml, _save_graph_npz, _save_graph_pyg;
+    bool _true_graph, _save_graph_graphml, _save_graph_npz, _save_graph_pyg, _save_graph_csv;
     bool _strip_hit_pair, _extra_features;
     T _min_pt, _max_pt;
     long unsigned int _min_N_hits;

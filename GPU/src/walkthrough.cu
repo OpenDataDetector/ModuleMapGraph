@@ -10,6 +10,12 @@
 
 //=====GPU functions for walk through========================================
 
+//-------------------------------------------------------
+__global__ void first_vertex (int* ivertex, int* overtex)
+//-------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+}
 
 //=====CPU functions for walk through========================================
 
@@ -37,8 +43,7 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
 
   for (; !e_file.eof();) {
     std::cout << "filename = " << edges_filename << std::endl;
-    //_G = &
-    CUDA_graph<T> (_events_dir, edges_filename);
+    CUDA_graph<T> G (_events_dir, edges_filename);
     e_file >> edges_filename;
   }
 

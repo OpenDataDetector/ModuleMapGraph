@@ -22,7 +22,6 @@ template <class T> class CUDA_walkthrough
   private:
     int _size;
     std::string _events_dir, _output_dir;
-    CUDA_graph<T> *_G;
 
     void read_event (const std::string&);
     void cudaFree ();

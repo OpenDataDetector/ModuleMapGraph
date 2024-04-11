@@ -292,6 +292,8 @@ if (${CPU})
   target_link_libraries (GraphBuilder.exe Hits Particles GraphCreator Graph ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
   target_link_libraries (converter.exe Hits Particles GraphCreator ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
   target_link_libraries (ModuleMapFileMerger.exe ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})
+  target_link_libraries (ModuleMapCyclesCleaner.exe ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES})
+  target_link_libraries (ModuleMapRoot2Txt.exe ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES})
 
   # target source files are added separately
 endif()
@@ -319,8 +321,6 @@ if (${MPI})
     target_link_libraries (ModuleMapCreator.mpi.exe Hits Particles GraphCreator ModuleMap MPI ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})# ${ROOT_EXE_LINKER_FLAGS})
     target_link_libraries (ModuleMapScheduler.exe ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})
     target_link_libraries (ModuleMapReschedule.exe ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES} ${TORCH_LIBRARIES})
-    target_link_libraries (ModuleMapCyclesCleaner.exe ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES})
-    target_link_libraries (ModuleMapRoot2Txt.exe ${Boost_LIBRARIES} ${ROOT_LIBRARIES} ${PYTHON_LIBRARIES})
     endif()
 
 # =============

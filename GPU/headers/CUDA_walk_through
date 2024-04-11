@@ -1,5 +1,0 @@
-#ifndef TRACKING_CUDA_WALK_THROUGH
-#define TRACKING_CUDA_WALK_THROUGH
-#include "walk_through.cu"
-#endif
-

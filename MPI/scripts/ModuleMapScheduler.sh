@@ -9,7 +9,7 @@ workdir=${Tracking_path}
 
 while read -r folder ; do
     slurm_log_dir=logs/
-    subMMtag=$folder
+    subMMtag=${folder////_} # replace all '/' by "_" for the MM tag
     mkdir -p $output_dir/"$folder"
     
     sbatch -o "$slurm_log_dir"/ModuleMapCreator.mpi."$folder".log \

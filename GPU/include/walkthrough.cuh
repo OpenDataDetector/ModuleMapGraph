@@ -22,6 +22,8 @@ template <class T> class CUDA_walkthrough
   private:
     int _size;
     std::string _events_dir, _output_dir;
+    int* _first_vertex;
+    int* _edge_range;
 
     void read_event (const std::string&);
     void cudaFree ();
@@ -30,4 +32,5 @@ template <class T> class CUDA_walkthrough
     CUDA_walkthrough (boost::program_options::variables_map&);
     ~CUDA_walkthrough () {}
 
+    void incoming_vertex (const CUDA_graph<T>&);
 };

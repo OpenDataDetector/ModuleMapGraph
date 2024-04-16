@@ -24,6 +24,7 @@ select opt in "${options[@]}"; do
       ;;
   esac
 done
+export PATH=$PATH;$Tracking/build/bin
 
 PS3='please choose what you want to do: '
 options=("compile code" "run g++ version" "run intel version" "run mpi version" "run nvcc version" "run nvc++ version" "profile code" "get c++ standard" "Quit")

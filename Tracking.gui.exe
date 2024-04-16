@@ -7,12 +7,24 @@
 #* copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
 #***************************************************************/
 
-source configure.sh
-
-while true; do
-
 whiptail --title "Welcome to ModuleMapGraph"
-TO_RUN=$(whiptail --title "Main Menu" --menu "Choose an option" 25 78 5 \
+
+PLATEFORM=$(whiptail --title "Main Menu" --menu "Choose a plateform" 25 78 5 \
+"CPU" "     compile, execute, profile codes on CPU" \
+"GPU" "     compile, execute, profile codes on GPU" \
+3>&1  1>&2 2>&3 
+)
+  case $PLATEFORM in
+    "CPU")
+      source configure.cpu.sh
+      ;;
+    "GPU")
+      source configure.gpu.sh
+      ;;
+  esac
+
+
+OPT_TO_RUN=$(whiptail --title "Main Menu" --menu "Choose an option" 25 78 5 \
 "compile" "     compile codes with g++, icpc, mpic++, nvcc, nvc++" \
 "Module Map Creator" "     set parameters & run Module Map Creator" \
 "Graph Construction" "     set parameters & run Graph Builder" \
@@ -20,13 +32,15 @@ TO_RUN=$(whiptail --title "Main Menu" --menu "Choose an option" 25 78 5 \
 "Quit" "" 3>&1  1>&2 2>&3 
 )
 
+while true; do
+
 #echo -e '\033[31mWelcome to the Tracking program\033[0m'
 #PS3='please choose what you want to do: '
 #options=("compile code" "run g++ version" "run intel version" "run mpi version" "run nvcc version" "profile code" "get c++ standard" "Quit")
 #select opt in "${options[@]}"; do
 #  case $opt in
 
-  case $TO_RUN in
+  case $OPT_TO_RUN in
     "compile")
       source $Tracking_path/scripts/compile.gui.sh
       ;;
@@ -55,5 +69,5 @@ TO_RUN=$(whiptail --title "Main Menu" --menu "Choose an option" 25 78 5 \
     *) echo -e "\033[31minvalid option\033[0m $REPLY"
       ;;
   esac
-#  REPLY=
+  REPLY=
 done

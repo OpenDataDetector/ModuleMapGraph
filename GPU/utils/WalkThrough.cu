@@ -41,15 +41,14 @@ int main (int argc, char* argv[])
   // build graph //
   /////////////////
 
+  std::cout << red << "-------------------" << reset;
+  std::cout << red << "WalkThrough on GPU" << reset;
+  std::cout << red << "-------------------" << reset;
+
   start = clock();
-
-  std::cout << red << "-------------------" << reset;
-  std::cout << red << "Build Graphs on GPU" << reset;
-  std::cout << red << "-------------------" << reset;
-
   CUDA_walkthrough<data_type1> MM_graph (vm);
-
   end = clock();
+
   std::cout << "walk through cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
   std::cout << "end read file" << std::endl;
   int time = (long double)(end-start)/CLOCKS_PER_SEC;

@@ -17,7 +17,7 @@ select opt in "${programs[@]}"; do
       source $Tracking_path/scripts/GraphBuilder.sh
       ;;
     "Walk Through")
-      source $Tracking_path/scripts/WalkThrough.sh
+      source $Tracking_path/GPU/scripts/WalkThrough.sh
       ;;
     "Return to main menu")
       echo -e "\033[34mMain Menu\033[0m"

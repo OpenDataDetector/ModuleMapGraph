@@ -554,12 +554,33 @@ void module_map_triplet<T>::remove_cycles()
   _module_map_triplet = sorted_module_map_triplet;
 }
 */
-
-
-//-----------------------------------------
+//
+//----------------------------------------------------
 template <class T>
-void module_map_triplet<T>::remove_cycles()
-//-----------------------------------------
+void module_map_triplet<T>::remove_unique_occurence ()
+//----------------------------------------------------
+{
+  int deleted = 0;
+  for (std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, module_triplet<T>>> it=_module_map_triplet.begin(); it!=_module_map_triplet.end(); it++) {
+    unsigned int occurence = (it->second.min_equal_max()) ? 1 : it->second.occurence();
+    uint64_t module1 = it->first[0];
+    uint64_t module2 = it->first[1];
+    uint64_t module3 = it->first[2];
+    if (occurence == 1) {
+      it--;
+      _module_map_triplet.erase ({module1, module2, module3});
+      deleted++;
+    }
+  }
+  std::cout << "nb deleted triplets = " << deleted << std::endl;
+
+}
+
+
+//------------------------------------------
+template <class T>
+void module_map_triplet<T>::remove_cycles ()
+//------------------------------------------
 {
 //  std::multimap <std::vector<uint64_t>, unsigned int> ModulesTriplets_to_keep;
 //  std::multimap <std::vector<uint64_t>, module_triplet<T>> sorted_module_map_triplet = _module_map_triplet;

@@ -10,16 +10,6 @@
 
 //=====GPU functions for graph creator=======================================
 
-//-----------------------------------------------------
-__global__ void sum_edges (int nb_doublets, int *edges)
-//__global__ void sum_edges (int nb_doublets, int *edges)
-//-----------------------------------------------------
-{
-  edges[0] = 0;
-  for (int i=0; i<nb_doublets; i++)
-    edges[i+1] += edges[i];
-}
-
 //----------------------------------------------------------------------------------------------------------------
 __global__ void count_doublet_edges (int nb_doublets, int *edge_indices, int *edge_tag, int* reduced_edge_indices)
 //----------------------------------------------------------------------------------------------------------------
@@ -233,6 +223,8 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   int nb_doublets = _cuda_module_map_doublet.size();
 
   int *cuda_M1_hits, *cuda_M2_hits, *cuda_sorted_M2_hits;
+  std::cout << nb_doublets << " // " << nb_doublets * max_edges << std::endl;
+  std::cout << "taille en bytes = " << sizeof (int*) *  nb_doublets * max_edges << std::endl;
   cudaMalloc (&cuda_M1_hits, nb_doublets * max_edges * sizeof(int));
   cudaMalloc (&cuda_M2_hits, nb_doublets * max_edges * sizeof(int));
   cudaMalloc (&cuda_sorted_M2_hits, nb_doublets * max_edges * sizeof(int));

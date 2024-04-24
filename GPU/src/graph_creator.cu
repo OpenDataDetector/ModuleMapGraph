@@ -9,6 +9,125 @@
 #include "graph_creator.cuh"
 
 //=====GPU functions for graph creator=======================================
+/*
+__global__ void reduce (int *g_idata, int *g_odata)
+{ 
+  extern __shared__ int sdata[]; // each thread loads one element from global to shared mem
+ unsigned int tid = threadIdx.x; unsigned int i = blockIdx.x*blockDim.x + threadIdx.x; sdata[tid] = g_idata[i]; __syncthreads(); // do reduction in shared mem for(unsigned int s=1; s < blockDim.x; s *= 2) { if (tid % (2*s) == 0) { sdata[tid] += sdata[tid + s]; } __syncthreads(); } // write result for this block to global mem if (tid == 0) g_odata[blockIdx.x] = sdata[0]; 7 }
+*/
+//#define NUM_BANKS 16
+//#define LOG_NUM_BANKS 4
+//#ifdef ZERO_BANK_CONFLICTS
+//  #define CONFLICT_FREE_OFFSET(n) ((n) >> NUM_BANKS + (n) >> (2 * LOG_NUM_BANKS))
+//#else
+//  #define CONFLICT_FREE_OFFSET(n) ((n) >> LOG_NUM_BANKS)
+//#endif 
+
+//__global__ void prescan(int *g_odata, int *g_idata, int n)
+//{
+//  extern  __shared__  int temp[];// allocated on invocation
+//  int thid = threadIdx.x;
+//  int offset = 1;
+
+//  int ai = thid;
+//  int bi = thid + (n/2);
+//  int bankOffsetA = CONFLICT_FREE_OFFSET(ai);
+//  int bankOffsetB = CONFLICT_FREE_OFFSET(ai);
+//  temp[ai + bankOffsetA] = g_idata[ai];
+//  temp[bi + bankOffsetB] = g_idata[bi];
+
+//  for (int d = n>>1; d > 0; d >>= 1) {  // build sum in place up the tree
+//    __syncthreads();
+//    if (thid < d) {
+//  }
+
+//}
+
+//-----------------------------------------------------
+//__global__ void sum_edges (int nb_doublets, int *edges_sum, int *edges)
+__global__ void scan (int n, int *i_data, int* o_data)
+//-----------------------------------------------------
+{
+  extern __shared__ int temp[]; // allocated on invocation
+//  int thid = threadIdx.x;
+//  int offset = 1;
+
+//  int ai = thid;
+//  int bi = thid + (n/2);
+//  int bankOffsetA = CONFLICT_FREE_OFFSET(ai);
+//  int bankOffsetB = CONFLICT_FREE_OFFSET(bi);
+//  printf ("ai %d bi %d bankA %d, bank B %d \n", ai, bi, bankOffsetA, bankOffsetB);
+//  temp[ai + bankOffsetA] = i_data[ai];
+//if (ai + bankOffsetA > n) printf ("OUT OF RANGFE \n");
+//temp[ai + bankOffsetA] = 10;
+//i_data[ai];
+/*
+/*
+  temp[bi + bankOffsetB] = i_data[bi];
+
+/*
+  for (int d = n>>1; d > 0; d >>= 1) { // build sum in place up the tree
+    __syncthreads();
+    if (thid <= d) {
+      int ai = offset * (2*thid + 1) - 1;
+      int bi = offset * (2*thid + 2) - 1;
+      ai += CONFLICT_FREE_OFFSET(ai);
+      bi += CONFLICT_FREE_OFFSET(bi);
+      temp[bi] += temp[ai];
+    }
+    offset *= 2;
+  }
+
+  if (thid==0)
+    temp[n - 1 + CONFLICT_FREE_OFFSET(n - 1)] = 0;
+
+  for (int d = 1; d < n; d *= 2) { // traverse down tree & build scan
+    offset >>= 1;
+    __syncthreads();
+    if (thid < d) {
+      int ai = offset * (2*thid + 1) - 1;
+      int bi = offset * (2*thid + 2) - 1;
+      ai += CONFLICT_FREE_OFFSET(ai);
+      bi += CONFLICT_FREE_OFFSET(bi);
+      float t = temp[ai];
+      temp[ai] = temp[bi];
+      temp[bi] += t;
+    }
+  }
+  __syncthreads();
+
+  o_data[ai] = temp[ai + bankOffsetA];
+  o_data[bi] = temp[bi + bankOffsetB];
+*/
+
+int i = blockIdx.x * blockDim.x + threadIdx.x;
+if (i > n) return;
+o_data[0] = 0;
+temp[0] = i_data[i];
+o_data[i+1] = i_data[i];
+
+
+//      int a = offset * (2 * tid); //offset*(2*thid+1)-1;
+//      int b = offset * (2 * tid + 1);
+//      int offset = (a >> LOG_NUM_BANKS); // first level
+//      a += offset + (offset >>LOG_NUM_BANKS); // second level
+//      offset = (b >> LOG_NUM_BANKS);     // first level
+//      b += offset + (offset >>LOG_NUM_BANKS); // second level
+//      o_data[a] += o_data[b];
+//    }
+//  }
+//  int i = blockIdx.x * blockDim.x + threadIdx.x;
+//  int j = blockIdx.y * blockDim.y + threadIdx.y;
+////  edges_sum[0] = edges[0] = 0;
+//  edges_sum[0] = edges[0] = 0;
+//
+//  int k = i + j + 1;
+//  if (k > nb_doublets) return;
+//  atomicAdd (&edges_sum[k], edges[i]);
+}
+
+
+
 
 //----------------------------------------------------------------------------------------------------------------
 __global__ void count_doublet_edges (int nb_doublets, int *edge_indices, int *edge_tag, int* reduced_edge_indices)
@@ -148,7 +267,11 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
 {
   clock_t start, end;
   clock_t start_main, end_main;
+  clock_t start_cpy, end_cpy;
+  clock_t start_alloc, end_alloc;
+  clock_t start_deco, end_deco;
   clock_t start_doublets, end_doublets;
+  clock_t start_sum, end_sum;
   clock_t start_reduction, end_reduction;
   clock_t start_triplets, end_triplets;
   clock_t start_free, end_free;
@@ -203,28 +326,37 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   ///  graph_true<T> G_true;
   std::cout << "start GPU" << std::endl;
 
-  // ---------------------------------------------
-  // loop over module doublets to kill connections
-  // ---------------------------------------------
-
   cudaDeviceSynchronize ();
-  start = start_doublets = clock();
+  start = clock();
 
   int blocks = 512;
   dim3 block_dim = blocks;
   int max_edges = 3000;
 
-  cuda_TThits.HostToDevice();
+  // ----------------
+  // copy hits to GPU
+  //-----------------
 
+  start_cpy = clock ();
+  cuda_TThits.HostToDevice();
+  end_cpy = clock ();
+
+  // ------------------------------
+  // compute hits decoration values
+  // ------------------------------
+
+  start_deco = clock ();
   dim3 grid_dim = ((cuda_TThits.size() + block_dim.x - 1) / block_dim.x);
   TTree_hits_constants<<<grid_dim,block_dim>>> (cuda_TThits.size(), cuda_TThits.cuda_x(), cuda_TThits.cuda_y(), cuda_TThits.cuda_z(), cuda_TThits.cuda_R(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi());
   cudaDeviceSynchronize ();
+  end_deco = clock ();
 
+  // ----------------------------------
+  // memory allocation for hits + edges
+  // ----------------------------------
+  start_alloc = clock ();
   int nb_doublets = _cuda_module_map_doublet.size();
-
   int *cuda_M1_hits, *cuda_M2_hits, *cuda_sorted_M2_hits;
-  std::cout << nb_doublets << " // " << nb_doublets * max_edges << std::endl;
-  std::cout << "taille en bytes = " << sizeof (int*) *  nb_doublets * max_edges << std::endl;
   cudaMalloc (&cuda_M1_hits, nb_doublets * max_edges * sizeof(int));
   cudaMalloc (&cuda_M2_hits, nb_doublets * max_edges * sizeof(int));
   cudaMalloc (&cuda_sorted_M2_hits, nb_doublets * max_edges * sizeof(int));
@@ -232,7 +364,13 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   int *cuda_nb_edges;
   cudaMalloc (&cuda_nb_edges, (nb_doublets+1) * sizeof(int));
   std::vector<int> nb_edges (nb_doublets+1);
+  end_alloc = clock ();
 
+  // ---------------------------------------------
+  // loop over module doublets to kill connections
+  // ---------------------------------------------
+
+  start_doublets = clock();
   grid_dim = ((nb_doublets + block_dim.x - 1) / block_dim.x);
   doublet_cuts<<<grid_dim,block_dim>>> (nb_doublets, _cuda_module_map_doublet.cuda_module1(), _cuda_module_map_doublet.cuda_module2(), cuda_TThits.cuda_R(), cuda_TThits.cuda_z(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi(),
                                         _cuda_module_map_doublet.cuda_z0_min(), _cuda_module_map_doublet.cuda_z0_max(), _cuda_module_map_doublet.cuda_deta_min(), _cuda_module_map_doublet.cuda_deta_max(),
@@ -245,12 +383,35 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   // sum nb of edges
   //----------------
 
+  start_sum = clock();
   cudaMemcpy (nb_edges.data(), cuda_nb_edges, (nb_doublets+1) * sizeof(int), cudaMemcpyDeviceToHost);
   std::vector<int> edge_indices;
   edge_indices.push_back(0);
   for (int i=0; i<nb_doublets; i++)
     edge_indices.push_back (edge_indices[i] + nb_edges[i+1]);
   cudaMemcpy (cuda_nb_edges, edge_indices.data(), edge_indices.size() * sizeof(int), cudaMemcpyHostToDevice);
+  end_sum = clock();
+
+///  dim3 block2d_dim (32,32);//(blocks, blocks);
+///  dim3 grid2d = ((nb_doublets + block2d_dim.x) / block2d_dim.x, (nb_doublets + block2d_dim.y) / block2d_dim.y); // nb_doublets+1 + block2d_dim.x - 1) / block2d_dim.x    =    nb_doublets + block2d_dim.x) / block2d_dim.x
+///  int* cuda_edge_indices;
+///  cudaMalloc (&cuda_edge_indices, (nb_doublets+1) * sizeof(int));
+///  prescan<<<blocks, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (cuda_edge_indices, cuda_nb_edges, nb_doublets);
+///  cudaDeviceSynchronize();
+///  cudaMemcpy (cuda_edge_indices, cuda_nb_edges, (nb_doublets+1) * sizeof(int), cudaMemcpyDeviceToDevice);
+///  sum_edges<<<grid2d,block2d_dim>>> (nb_doublets, cuda_edge_indices, cuda_nb_edges);
+//  sum_edges<<<grid2d,block2d_dim>>> (nb_doublets, cuda_nb_edges);
+//  int *nb_connected_doublets;
+//  cudaMemcpy (nb_connected_doublets, cuda_nb_edges[nb_doublets+1], sizeof(int), cudaMemcpyDeviceToHost);
+//  sum_edges<<<grid2d,block2d_dim>>> (nb_doublets, nb_connected_doublets, cuda_nb_edges);
+///  std::vector<int> sum_edges (nb_doublets+1);
+///  cudaMemcpy (sum_edges.data(), cuda_edge_indices, (nb_doublets+1) * sizeof(int), cudaMemcpyDeviceToHost);
+//  for (int i=0; i<=edge_indices.size(); i++)
+///  for (int i=0; i<=10; i++)
+///    if (edge_indices[i] != sum_edges[i]) {
+///      std::cout << "i=" << i << " / " << edge_indices[i] << " / " << sum_edges[i] << std::endl;
+///    }
+///exit(0);
 
   int *cuda_edge_tag;
   std::vector<int> edge_tag (edge_indices[nb_doublets]);
@@ -262,7 +423,6 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   // -------------------------
 
   start_triplets = clock();
-
   int nb_triplets = _cuda_module_map_triplet.size();
   grid_dim = ((nb_triplets + block_dim.x - 1) / block_dim.x);
 
@@ -287,7 +447,6 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   int* cuda_reduced_edge_indices;
   cudaMalloc (&cuda_reduced_edge_indices, (nb_doublets+1) * sizeof(int));
   cudaMemcpy (cuda_TThits.vertices().data(), cuda_TThits.cuda_vertices(), cuda_TThits.size() * sizeof(int), cudaMemcpyDeviceToHost);
-  cudaMemcpy (edge_tag.data(), cuda_edge_tag, edge_indices[nb_doublets] * sizeof(int), cudaMemcpyDeviceToHost);
 
   grid_dim = ((nb_doublets + block_dim.x - 1) / block_dim.x);
   count_doublet_edges<<<grid_dim,block_dim>>> (nb_doublets, cuda_nb_edges, cuda_edge_tag, cuda_reduced_edge_indices);
@@ -354,6 +513,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   cudaFree (cuda_reduced_M1_hits);
   cudaFree (cuda_reduced_edge_indices);
   cudaFree (cuda_edge_tag);
+//  cudaFree (cuda_edge_indices);
   cudaFree (cuda_nb_edges);
   cudaFree (cuda_sorted_M2_hits);
   cudaFree (cuda_M2_hits);
@@ -378,7 +538,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   }
 
   std::cout << "nb nodes = " << _hit_id.size() << std::endl;
-  std::cout << "nb edges after MD cuts = " << edge_indices[nb_doublets] << std::endl;
+//  std::cout << "nb edges after MD cuts = " << edge_indices[nb_doublets] << std::endl;
   std::cout << "nb edges after MT cuts = " << nb_connected_edges << std::endl;
 
   end = clock ();
@@ -395,12 +555,16 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
     if (max_nb_elts < nb_edges[i]) max_nb_elts = nb_edges[i];
   }
 
-  std::cout << cyan << "cpu time for doublets selection (loop only - no i/o): " << (long double)(end_doublets - start_doublets) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for hits copy to GPU memory: " << (long double)(end_cpy - start_cpy) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for hits decorations: " << (long double)(end_deco - start_deco) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for memory allocation: " << (long double)(end_alloc - start_alloc) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for doublets selection: " << (long double)(end_doublets - start_doublets) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for sum edges: " << (long double)(end_sum - start_sum) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for triplets selection (loop only - no i/o): " << (long double)(end_triplets - start_triplets) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for reduction: " << (long double)(end_reduction - start_reduction) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time to copy data from device to host: " << (long double)(end_memcpy - start_memcpy) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time to free memory: " << (long double)(end_free - start_free) / CLOCKS_PER_SEC << reset;
-  std::cout << red << "cpu time for event processing (loop only - no i/o - no graphml): " << (long double)(end_free - start_doublets) / CLOCKS_PER_SEC << reset;
+  std::cout << red << "cpu time for event processing (loop only - no i/o - no graphml): " << (long double)(end_free - start) / CLOCKS_PER_SEC << reset;
   std::cout << magenta << "cpu time for global selection (graphml construction): " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
 
 _save_graph_graphml = false; // delete this
@@ -417,7 +581,11 @@ _save_graph_graphml = false; // delete this
   outfile << (long double)(end_free - start_doublets) / CLOCKS_PER_SEC << ","
             <<  nb_connected_edges << ","
             << _hit_id.size() << ","
+            << (long double)(end_cpy - start_cpy) / CLOCKS_PER_SEC << ","
+            << (long double)(end_deco - start_deco) / CLOCKS_PER_SEC << ","
+            << (long double)(end_alloc - start_alloc) / CLOCKS_PER_SEC << ","
             << (long double)(end_doublets - start_doublets) / CLOCKS_PER_SEC << ","
+            << (long double)(end_sum - start_sum) / CLOCKS_PER_SEC << ","
             << (long double)(end_triplets - start_triplets) / CLOCKS_PER_SEC << ","
             << (long double)(end_reduction - start_reduction) / CLOCKS_PER_SEC << ","
             << (long double)(end_memcpy - start_memcpy) / CLOCKS_PER_SEC << ","

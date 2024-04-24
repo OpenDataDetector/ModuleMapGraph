@@ -1,2 +1,2 @@
 WalkThrough.exe \
-    --input-dir=OUTPUT_DIR_GEN \
+    --input-dir=1event.walkthrough \

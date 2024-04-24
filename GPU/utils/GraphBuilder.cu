@@ -15,7 +15,7 @@
 #include <CUDA_graph_creator>
 #include <colors>
 #include <cuda_profiler_api.h>
-
+typedef int mytype;
 //-------------------------------
 int main (int argc, char* argv[])
 //-------------------------------
@@ -46,6 +46,45 @@ int main (int argc, char* argv[])
   std::cout << red << "-------------------" << reset;
   std::cout << red << "Build Graphs on GPU" << reset;
   std::cout << red << "-------------------" << reset;
+
+  mytype *h_i, *d_i, *h_o, *d_o;
+  int dszp = (DSIZE)*sizeof(mytype);
+
+  h_i = (mytype *)malloc(600*dszp);
+  h_o = (mytype *)malloc(600*dszp);
+  cudaMalloc(&d_i, 600*dszp);
+  cudaMalloc(&d_o, 600*dszp);
+  for (int i = 0 ; i < 600*DSIZE; i++){
+    h_i[i] = i;
+    h_o[i] = 0;}
+  cudaMemset(d_o, 0, 600*dszp);
+  cudaMemcpy(d_i, h_i, 600*dszp, cudaMemcpyHostToDevice);
+//  prescan<<<512,DSIZE, 2*dszp>>>(d_o, d_i, DSIZE);
+  clock_t start_scan, end_scan;
+  int* d_sums;
+  cudaMalloc(&d_sums, 600*sizeof(int));
+  start_scan = clock();
+  prescan_large<<<600,DSIZE,4*dszp>>> (d_o, d_i, DSIZE, d_sums);
+  cudaDeviceSynchronize();
+  end_scan = clock ();
+  std::cout << blue << "scan cpu time : " << (long double)(end_scan-start_scan)/CLOCKS_PER_SEC << std::endl;
+  cudaMemcpy(h_o, d_o, 600*dszp, cudaMemcpyDeviceToHost);
+  mytype psum = 0;
+  for (int i =1; i < DSIZE; i++){
+    psum += h_i[i-1];
+    if (psum != h_o[i]) {printf("mismatch at %d, was: %d, should be: %d\n", i, h_o[i], psum); return 1;}
+    }
+    for (int i=0; i<=10; i++)
+      std::cout << h_i[i] << " " << h_o[i] << std::endl;
+    std::cout << "-----------\n";
+    for (int i=DSIZE-10; i<=DSIZE+10; i++)
+      std::cout << h_i[i] << " " << h_o[i] << std::endl;
+    std::cout << "-----------\n";
+    for (int i=DSIZE*DSIZE-10; i<=DSIZE*DSIZE+10; i++)
+      std::cout << h_i[i] << " " << h_o[i] << std::endl;
+    std::cout << "-----------\n";
+    for (int i=600*DSIZE-10; i<600*DSIZE; i++)
+      std::cout << h_i[i] << " " << h_o[i] << std::endl;
 
   CUDA_graph_creator<data_type1> my_graph (vm);
 

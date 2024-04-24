@@ -60,16 +60,19 @@ CUDA_graph<T>::CUDA_graph (const std::string& events_dir, const std::string& ver
 
   file_edges >> csv_content;  // delete first line = comments
 
-  std::string v1, v2;
+  std::string v1, v2, w;
   std::vector<int> input_vertex, output_vertex;
+  std::vector<T> weight;
   file_edges >> csv_content;  // delete first line = comments
 
   for (; !file_edges.eof(); _edges_size++) {
     std::stringstream ss (csv_content);
     getline (ss, v1, delimiter);
     getline (ss, v2, delimiter);
+    getline (ss, w, delimiter);
     input_vertex.push_back (std::stoi(v1));
     output_vertex.push_back (std::stoi(v2));
+    weight.push_back (std::stod(w));
     file_edges >> csv_content;  // read first non comment line
   }
 
@@ -96,10 +99,12 @@ std::cout << "nb edges = " << _edges_size << std::endl;
   cudaMalloc (&_ivertex, _edges_size * sizeof(int));
   cudaMalloc (&_overtex, _edges_size * sizeof(int));
   cudaMalloc (&_sorted_overtex, _edges_size * sizeof(int));
+  cudaMalloc (&_weight, _edges_size * sizeof(T));
   cudaMemcpy (_vertex, vertex.data(), _vertices_size * sizeof(int), cudaMemcpyHostToDevice);
   cudaMemcpy (_ivertex, input_vertex.data(), _edges_size * sizeof(int), cudaMemcpyHostToDevice);
   cudaMemcpy (_overtex, output_vertex.data(), _edges_size * sizeof(int), cudaMemcpyHostToDevice);
   cudaMemcpy (_sorted_overtex, sorted_output_vertices_edges.data(), _edges_size * sizeof(int), cudaMemcpyHostToDevice);
+  cudaMemcpy (_weight, weight.data(), _edges_size * sizeof(T), cudaMemcpyHostToDevice);
 }
 
 //---------------------------
@@ -107,6 +112,7 @@ template <class T>
 CUDA_graph<T>::~CUDA_graph ()
 //---------------------------
 {
+  cudaFree (_weight);
   cudaFree (_sorted_overtex);
   cudaFree (_overtex);
   cudaFree (_ivertex);
@@ -119,6 +125,4 @@ CUDA_graph<T>::~CUDA_graph ()
   int min = time / 60;
   int sec = time - 60 * min;
   std::cout << green << "1 event walk through cpu time : " << min << "'" << sec << "\"" << reset;
-
- 
 }

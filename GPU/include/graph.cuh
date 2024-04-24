@@ -23,6 +23,7 @@ template <class T> class CUDA_graph
     int _vertices_size, _edges_size;
     int *_vertex;
     int *_ivertex, *_overtex, *_sorted_overtex;
+    T *_weight;
     clock_t _start, _end;
 
   public:
@@ -37,4 +38,5 @@ template <class T> class CUDA_graph
     inline int edges () const {return _edges_size;}
     inline int* vertices_in () const {return _ivertex;}
     inline int* vertices_out () const {return _overtex;}
+    inline T* weights () const {return _weight;}
 };

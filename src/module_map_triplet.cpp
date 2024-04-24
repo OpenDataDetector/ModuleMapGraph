@@ -585,6 +585,7 @@ void module_map_triplet<T>::remove_cycles ()
 //  std::multimap <std::vector<uint64_t>, unsigned int> ModulesTriplets_to_keep;
 //  std::multimap <std::vector<uint64_t>, module_triplet<T>> sorted_module_map_triplet = _module_map_triplet;
 //  std::multimap <std::vector<uint64_t>, module_triplet<T>> sorted_module_map_triplet;
+int count = 0;
 
   // Loop on all initial MM entries
   // ------------------------------
@@ -593,7 +594,13 @@ void module_map_triplet<T>::remove_cycles ()
     uint64_t module1 = it->first[0];
     uint64_t module2 = it->first[1];
     uint64_t module3 = it->first[2];
-    bool add = true;
+//    bool add = true;
+      count++;
+    if (count == 10000) std::cout << "10k" << std::endl;
+    if (count == 100000) std::cout << "100k" << std::endl;
+    if (count == 200000) std::cout << "200k" << std::endl;
+    if (count == 500000) std::cout << "500k" << std::endl;
+    if (count == 1000000) std::cout << "1M" << std::endl;
 
     for (std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, module_triplet<T>>> it2=_module_map_triplet.begin(); it2!=it; it2++) {
       uint64_t m1 = it2->first[0];
@@ -631,22 +638,17 @@ void module_map_triplet<T>::remove_cycles ()
       if ((m1 == module2 && m2 == module1) || (m1 == module3 && m2 == module1) || (m1 == module3 && m2 == module2) ||
           (m1 == module2 && m3 == module1) || (m1 == module3 && m3 == module1) || (m1 == module3 && m3 == module2) ||
           (m2 == module2 && m3 == module1) || (m2 == module3 && m3 == module1) || (m2 == module3 && m3 == module2) ) {
-// I don't understand this part -> (module1, module2, module3) triplet is not inserted in multimap yet
-// I think test1 is included in test 3
-//            add = false;
-//            if (occurence_unique2==1 && occurence_unique>1) sorted_module_map_triplet.erase ({m1, m2, m3});
-//            else if (occurence_unique==1 && occurence_unique2>1) sorted_module_map_triplet.erase ({module1, module2, module3});
-//            else if (occurence_unique > occurence_unique2) sorted_module_map_triplet.erase ({m1, m2, m3});
-//            else sorted_module_map_triplet.erase ({module1, module2, module3});
         if (occurence_unique > occurence_unique2) {
-          it2--;
+          std::cout << "kill" << std::endl;
+          it--; it2--;
           _module_map_triplet.erase ({m1, m2, m3});
         }
         else {
           it--;
+          std::cout << "kill++" << std::endl;
           _module_map_triplet.erase ({module1, module2, module3});
           continue;
-          }
+        }
       }
     }
   }

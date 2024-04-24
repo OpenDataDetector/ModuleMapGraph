@@ -10,6 +10,25 @@
 
 //=====GPU functions for walk through========================================
 
+__global__ void add (int *output, int length, int *n) {
+	int blockID = blockIdx.x;
+	int threadID = threadIdx.x;
+	int blockOffset = blockID * length;
+
+	output[blockOffset + threadID] += n[blockID];
+}
+
+//-----------------------------------------------------------------
+template <class T>
+__global__ void edge_cuts (int size, T* weights, T cut, int* edges)
+//-----------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i > size) return;
+
+  edges[i] = (weights[i] > cut);
+}
+
 //-----------------------------------------------------------------------
 __global__ void first_vertex (int size, int* overtex, int* first_vertex)
 //-----------------------------------------------------------------------
@@ -17,7 +36,8 @@ __global__ void first_vertex (int size, int* overtex, int* first_vertex)
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i > size) return;
 
-  first_vertex[overtex[i]] = 0;}
+  first_vertex[overtex[i]] = 0;
+}
 
 //-----------------------------------------------------------------------
 //__global__ void select_edges (int size, int nb_vertices, int* ivertex, int* overtex, int* reduced_first_vertex)
@@ -95,11 +115,23 @@ void CUDA_walkthrough<T>::incoming_vertex (const CUDA_graph<T>& G)
   dim3 block_dim = 512;
   dim3 grid_dim = ((G.edges() + block_dim.x - 1) / block_dim.x);
 
+  T cut = 0.01;
+  int *cuda_edge_indices;
+  std::vector<int> edge_indices (G.edges());
+  cudaMalloc (&cuda_edge_indices, G.edges() * sizeof(int));
+  edge_cuts<<<grid_dim,block_dim>>> (G.edges(), G.weights(), cut, cuda_edge_indices);
+  cudaMemcpy (edge_indices.data(), cuda_edge_indices, G.edges() * sizeof(int), cudaMemcpyDeviceToHost);
+
+  int nb_edges = 0;  
+  for (int i=0; i<G.edges(); i++)
+    nb_edges += edge_indices[i];
+  std::cout << "nb edges after cut = " << nb_edges << std::endl;
+
   // look for 1st vertices
   first_vertex<<<grid_dim,block_dim>>> (G.edges(), G.vertices_out(), _first_vertex);
   cudaDeviceSynchronize();
 
-
+  std::cout << "nb vertices = " << G.vertices() << std::endl;
   std::vector<int> first_vertex (G.vertices());
   cudaMemcpy (first_vertex.data(), _first_vertex, G.vertices() * sizeof(int), cudaMemcpyDeviceToHost);
 

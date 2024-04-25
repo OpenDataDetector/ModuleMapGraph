@@ -121,8 +121,10 @@ __global__ void doublet_cuts (int nb_doublets, int *modules1, int *modules2, dat
     }
   }
 
-  nb_edges[i+1] = edges-shift;
-  if (!nb_edges[i+1]) return;
+//  nb_edges[i+1] = edges-shift;
+//  if (!nb_edges[i+1]) return;
+  nb_edges[i] = edges-shift;
+  if (!nb_edges[i]) return;
 
   for (int p=shift; p<edges; p++)
     sorted_M2_SP[p] = p;

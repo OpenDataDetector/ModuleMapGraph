@@ -109,3 +109,13 @@ __global__ void prescan_large (int *output, int *input, int n, int *sums)
 	output[blockOffset + ai] = temp[ai + bankOffsetA];
 	output[blockOffset + bi] = temp[bi + bankOffsetB];
 }
+
+//-----------------------------------------------------
+__global__ void add (int *output, int length, int *n) {
+//-----------------------------------------------------
+	int blockID = blockIdx.x;
+	int threadID = threadIdx.x;
+	int blockOffset = blockID * length;
+
+	output[blockOffset + threadID] += n[blockID];
+}

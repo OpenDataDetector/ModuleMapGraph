@@ -16,6 +16,13 @@
 #include <colors>
 #include <cuda_profiler_api.h>
 typedef int mytype;
+
+__global__ void print (int* vector, int size)
+{
+  for (int i=0; i<size; i++)
+    printf ("%d ", vector[i]);
+}
+
 //-------------------------------
 int main (int argc, char* argv[])
 //-------------------------------
@@ -61,16 +68,24 @@ int main (int argc, char* argv[])
   cudaMemcpy(d_i, h_i, 600*dszp, cudaMemcpyHostToDevice);
 //  prescan<<<512,DSIZE, 2*dszp>>>(d_o, d_i, DSIZE);
   clock_t start_scan, end_scan;
-  int* d_sums;
-  cudaMalloc(&d_sums, 600*sizeof(int));
   start_scan = clock();
+  int *d_sums, *d_sums_cum, *d_rest;
+  cudaMalloc(&d_sums, 600*sizeof(int));
+  cudaMalloc(&d_sums_cum, 600*sizeof(int));
+  cudaMalloc(&d_rest, 600*sizeof(int));
   prescan_large<<<600,DSIZE,4*dszp>>> (d_o, d_i, DSIZE, d_sums);
   cudaDeviceSynchronize();
+  prescan_large<<<2,DSIZE,4*dszp>>> (d_sums_cum, d_sums, DSIZE, d_rest);
+  cudaDeviceSynchronize();
+  add<<<600,DSIZE>>> (d_o, DSIZE, d_sums_cum);
+//  cudaDeviceSynchronize();
+//  prescan_large<<<2,DSIZE,4*dszp>>> (d_sums, d_sums, DSIZE)
+// add result of last prescan to each elements -> nb threads = nb coordianates of d_o
   end_scan = clock ();
   std::cout << blue << "scan cpu time : " << (long double)(end_scan-start_scan)/CLOCKS_PER_SEC << std::endl;
-  cudaMemcpy(h_o, d_o, 600*dszp, cudaMemcpyDeviceToHost);
+  cudaMemcpy (h_o, d_o, 600*dszp, cudaMemcpyDeviceToHost);
   mytype psum = 0;
-  for (int i =1; i < DSIZE; i++){
+  for (int i =1; i < 2*DSIZE; i++){
     psum += h_i[i-1];
     if (psum != h_o[i]) {printf("mismatch at %d, was: %d, should be: %d\n", i, h_o[i], psum); return 1;}
     }
@@ -80,12 +95,19 @@ int main (int argc, char* argv[])
     for (int i=DSIZE-10; i<=DSIZE+10; i++)
       std::cout << h_i[i] << " " << h_o[i] << std::endl;
     std::cout << "-----------\n";
-    for (int i=DSIZE*DSIZE-10; i<=DSIZE*DSIZE+10; i++)
+    for (int i=2*DSIZE-10; i<=2*DSIZE+10; i++)
       std::cout << h_i[i] << " " << h_o[i] << std::endl;
+    std::cout << "-----------\n";
+    for (int i=DSIZE*DSIZE-10; i<=DSIZE*DSIZE+10; i++)
+      std::cout << h_i[i] << " " << h_o[i] << " " << std::endl;
     std::cout << "-----------\n";
     for (int i=600*DSIZE-10; i<600*DSIZE; i++)
       std::cout << h_i[i] << " " << h_o[i] << std::endl;
-
+  print<<<1,1>>> (d_sums, 600);
+  cudaDeviceSynchronize();
+  std::cout << std::endl;
+  print<<<1,1>>> (d_sums_cum, 600);
+  cudaDeviceSynchronize();
   CUDA_graph_creator<data_type1> my_graph (vm);
 
   end = clock();

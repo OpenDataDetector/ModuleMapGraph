@@ -17,11 +17,6 @@
 #include <cuda_profiler_api.h>
 typedef int mytype;
 
-__global__ void print (int* vector, int size)
-{
-  for (int i=0; i<size; i++)
-    printf ("%d ", vector[i]);
-}
 
 //-------------------------------
 int main (int argc, char* argv[])

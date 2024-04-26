@@ -9,6 +9,13 @@
 #include "graph_creator.cuh"
 
 //=====GPU functions for graph creator=======================================
+
+__global__ void print (int* vector, int size)
+{
+  for (int i=0; i<size; i++)
+    printf ("%d ", vector[i]);
+}
+
 /*
 __global__ void reduce (int *g_idata, int *g_odata)
 { 
@@ -362,8 +369,8 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   cudaMalloc (&cuda_sorted_M2_hits, nb_doublets * max_edges * sizeof(int));
 
   int *cuda_nb_edges;
-  cudaMalloc (&cuda_nb_edges, (nb_doublets+1) * sizeof(int));
-  std::vector<int> nb_edges (nb_doublets+1);
+  cudaMalloc (&cuda_nb_edges, nb_doublets * sizeof(int));
+  std::vector<int> nb_edges (nb_doublets);
   end_alloc = clock ();
 
   // ---------------------------------------------
@@ -384,7 +391,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   //----------------
 
   start_sum = clock();
-  cudaMemcpy (nb_edges.data(), cuda_nb_edges, (nb_doublets+1) * sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpy (nb_edges.data(), cuda_nb_edges, nb_doublets * sizeof(int), cudaMemcpyDeviceToHost);
   std::vector<int> edge_indices;
   edge_indices.push_back(0);
   for (int i=0; i<nb_doublets; i++)
@@ -392,16 +399,68 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
 //  cudaMemcpy (cuda_nb_edges, edge_indices.data(), edge_indices.size() * sizeof(int), cudaMemcpyHostToDevice);
   end_sum = clock();
 
-  int *cuda_edge_indices, *sums;
+  int *cuda_edge_indices, *sums, *cumulative_sums, *sums_sums;
+  int nb_sums = (nb_doublets + block_dim.x - 1) / block_dim.x;
+//  int nb_sums = (nb_doublets+1) / blocks + 1;
+  int nb_cumulative_sums = (nb_sums + block_dim.x - 1) / block_dim.x;
+//  int nb_cumulative_sums = nb_sums / 512 + 1;
   cudaMalloc (&cuda_edge_indices, (nb_doublets+1) * sizeof(int));
-  cudaMalloc (&sums, (nb_doublets+1) * sizeof(int));
-  prescan_large<<<blocks, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (cuda_edge_indices, cuda_nb_edges, THREADS_PER_BLOCK, sums);
-  cudaDeviceSynchronize ();
-  std::vector<int> temp_v (nb_doublets+1);
-  cudaMemcpy (temp_v.data(), cuda_edge_indices, (nb_doublets+1) * sizeof(int), cudaMemcpyDeviceToHost);
+//  cudaMalloc (&sums, (nb_doublets+1) * sizeof(int));
 
-  for (int i=0; i<512; i++)
+  cudaMalloc (&sums, (nb_sums+1) * sizeof(int));
+  cudaMalloc (&cumulative_sums, (nb_sums+1) * sizeof(int));
+
+//  cudaMalloc (&sums_sums, (nb_cumulative_sums+1) * sizeof(int));
+  cudaMalloc (&sums_sums, 3 * sizeof(int));
+  std::cout << "nb sums = " << nb_sums << std::endl;
+  prescan_large<<<nb_sums, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (cuda_edge_indices, cuda_nb_edges, THREADS_PER_BLOCK, sums);
+  cudaDeviceSynchronize ();
+  std::cout << "------------------------------------------------\n";
+  prescan_large<<<nb_cumulative_sums, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (cumulative_sums, sums, THREADS_PER_BLOCK, sums_sums);
+//  add<<<nb_cumulative_sums,blocks>>> (cumulative_sums, blocks, sums_sums);
+//  add<<<nb_sums,blocks>>> (cuda_edge_indices, blocks, cumulative_sums);
+  cudaDeviceSynchronize ();
+  print<<<1,1>>> (sums_sums,3);
+
+  std::vector<int> sumofsums (3);
+  cudaMemcpy (sumofsums.data(), sums_sums, 3 * sizeof(int), cudaMemcpyDeviceToHost);
+  std::cout << "SUMSOFSUMS = " << sumofsums[0] << " " << sumofsums[1] << " " << sumofsums[2] << std::endl;
+// delete this debug code ---------------------------------------------------------------------------------------------------------------------------------------------
+exit(0);
+  std::vector<int> temp_v (nb_doublets+1), temp_sums(nb_sums+1), temp_cum_sums (nb_sums+1), temp_sums_sums (nb_cumulative_sums+1);
+  cudaMemcpy (temp_v.data(), cuda_edge_indices, (nb_doublets+1) * sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpy (temp_sums.data(), sums, (nb_sums+1) * sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpy (temp_cum_sums.data(), cumulative_sums, (nb_sums+1) * sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpy (temp_sums_sums.data(), sums_sums, (nb_cumulative_sums+1) * sizeof(int), cudaMemcpyDeviceToHost);
+
+  for (int i=0; i<nb_sums; i++)
+    std::cout << "sums = " << temp_sums[i] << " cum sums = " << temp_cum_sums[i] << std::endl;
+
+  std:: cout << "nb cumulative sums = " << nb_cumulative_sums << " sums_sums0 = " << temp_sums_sums[0] << " sums_sums1 = " << temp_sums_sums[1] << std::endl;
+  for (int i=0; i<520; i++)
     std::cout << edge_indices[i] << " vs " << temp_v[i] << std::endl;
+  std::cout << "------------------------------------------------\n";
+  for (int i=nb_doublets-10; i<nb_doublets+1; i++)
+    std::cout << edge_indices[i] << " vs " << temp_v[i] << std::endl;
+  std::cout << "------------------------------------------------\n";
+  for (int i=512*512-10; i<512*512+10; i++)
+    std::cout << edge_indices[i] << " vs " << temp_v[i] << std::endl;
+  std::cout << "------------------------------------------------\n";
+  for (int i=510; i<nb_sums+1; i++)
+    std::cout << "sums = " << temp_sums[i] << " / cum sums = " << temp_cum_sums[i] << std::endl;
+  std::cout << "------------------------------------------------\n";
+  for (int i=0; i<nb_cumulative_sums+1; i++)
+    std::cout << "sums sums = " << temp_sums_sums[i] << std::endl;
+  for (int i=1; i<nb_doublets+1; i++)
+    if (!temp_v[i]) {
+      std::cout << "nb sums = " << nb_sums << "cum sums = " << temp_cum_sums << std::endl;
+      std::cout << "nb cumulative sums = " << nb_cumulative_sums << std::endl;
+      std::cout << "i = " << i << " " << edge_indices[i] << " vs " << temp_v[i] << std::endl;
+      exit(0);
+    }
+// end of debug code ----------------------------------------------------------------------------------------------------------------------------------------------------
+
+  cudaMemcpy (cuda_nb_edges, edge_indices.data(), edge_indices.size() * sizeof(int), cudaMemcpyHostToDevice);
 ///  cudaMemcpy (cuda_edge_indices, cuda_nb_edges, (nb_doublets+1) * sizeof(int), cudaMemcpyDeviceToDevice);
 ///  sum_edges<<<grid2d,block2d_dim>>> (nb_doublets, cuda_edge_indices, cuda_nb_edges);
 //  sum_edges<<<grid2d,block2d_dim>>> (nb_doublets, cuda_nb_edges);

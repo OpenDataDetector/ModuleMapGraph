@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "hit.hpp"
@@ -49,10 +49,10 @@ hit<T>::hit (const std::map<std::string,int>& index, std::string csv_content, bo
 }
 
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-hit<T>::hit(const uint64_t& hit_id_, const T& x_, const T& y_, const T& z_, const uint64_t& particle_id_, const uint64_t& module_ID_, const std::string& hardware_, const int& barrel_endcap_, const uint64_t& particle_ID1_, const uint64_t& particle_ID2_)
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+hit<T>::hit (const uint64_t& hit_id_, const T& x_, const T& y_, const T& z_, const uint64_t& particle_id_, const uint64_t& module_ID_, const std::string& hardware_, const int& barrel_endcap_, const uint64_t& particle_ID1_, const uint64_t& particle_ID2_)
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   _extra_features = false;
   _hit_id = hit_id_;
@@ -141,66 +141,6 @@ bool operator != (const hit<Tf>& ht1, const hit<Tf>& ht2)
 //-------------------------------------------------------
 {
   return !(ht1 == ht2);
-}
-
-
-//--------------------
-template <class T>
-void hit<T>::branch ()
-//--------------------
-{
-  _HitTTree -> Branch ("hit_id", &_hit_id);
-  _HitTTree -> Branch ("x", &_x);
-  _HitTTree -> Branch ("y", &_y);
-  _HitTTree -> Branch ("z", &_z);
-  _HitTTree -> Branch ("particle_id", &_particle_id);
-  _HitTTree -> Branch ("ID", &_ID);
-  _HitTTree -> Branch ("hardware", &_hardware);
-  _HitTTree -> Branch ("barrel_endcap", &_barrel_endcap);
-  _HitTTree -> Branch ("particle_ID1", &_particle_ID1);
-  _HitTTree -> Branch ("particleID2", &_particle_ID2);
-
-  if (_extra_features) {
-    _HitTTree -> Branch ("layer_disk)", &_layer_disk);
-    _HitTTree -> Branch ("eta_module)", &_eta_module);
-    _HitTTree -> Branch ("phi_module)", &_phi_module);
-    _HitTTree -> Branch ("cluster1_x", &_cluster1_x);
-    _HitTTree -> Branch ("cluster1_y", &_cluster1_y);
-    _HitTTree -> Branch ("cluster1_z", &_cluster1_z);
-    _HitTTree -> Branch ("cluster2_x", &_cluster2_x);
-    _HitTTree -> Branch ("cluster2_y", &_cluster2_y);
-    _HitTTree -> Branch ("cluster2_z", &_cluster2_z);
-  }
-}
-
-
-//--------------------------------
-template <class T>
-void hit<T>::set_branch_address ()
-//--------------------------------
-{
-  _HitTTree -> SetBranchAddress ("hit_id", &_hit_id);
-  _HitTTree -> SetBranchAddress ("particle_id", &_particle_id);
-  _HitTTree -> SetBranchAddress ("x", &_x);
-  _HitTTree -> SetBranchAddress ("y", &_y);
-  _HitTTree -> SetBranchAddress ("z", &_z);
-  _HitTTree -> SetBranchAddress ("ID", &_ID);
-  _HitTTree -> SetBranchAddress ("hardware", &_hardware);
-  _HitTTree -> SetBranchAddress ("barrel_endcap", &_barrel_endcap);
-  _HitTTree -> SetBranchAddress ("particle)ID1", &_particle_ID1);
-  _HitTTree -> SetBranchAddress ("particle_ID2", &_particle_ID2);
-
-  if (_extra_features) {
-    _HitTTree -> SetBranchAddress ("layer_disk", &_layer_disk);
-    _HitTTree -> SetBranchAddress ("eta_module", &_eta_module);
-    _HitTTree -> SetBranchAddress ("phi_module", &_phi_module);
-    _HitTTree -> SetBranchAddress ("cluster1_x", &_cluster1_x);
-    _HitTTree -> SetBranchAddress ("cluster1_y", &_cluster1_y);
-    _HitTTree -> SetBranchAddress ("cluster1_z", &_cluster1_z);
-    _HitTTree -> SetBranchAddress ("cluster2_x", &_cluster2_x);
-    _HitTTree -> SetBranchAddress ("cluster2_y", &_cluster2_y);
-    _HitTTree -> SetBranchAddress ("cluster2_z", &_cluster2_z);
-  }
 }
 
 

@@ -82,12 +82,21 @@ module_map_triplet<T>::module_map_triplet (boost::program_options::variables_map
   h_file.close();
   p_file.close();
 
-  // map doublets
+  // map doublets and modules
   int loop = 0;
   for (std::pair<std::vector<uint64_t>, module_doublet<T>> ModuleDoublet : _module_map_doublet) {
     _module_map_pairs.insert (std::pair<std::vector<uint64_t>, int> (ModuleDoublet.first, loop));
     loop++;
+    if (_module_map.find(ModuleDoublet.first[0]) == _module_map.end()) _module_map.insert (std::pair<uint64_t, int> (ModuleDoublet.first[0],0));
+    if (_module_map.find(ModuleDoublet.first[1]) == _module_map.end()) _module_map.insert (std::pair<uint64_t, int> (ModuleDoublet.first[1],0));
   }
+
+  loop=0;
+  for (std::multimap<uint64_t,int>::iterator it= _module_map.begin(); it != _module_map.end(); ++it, loop++) {
+    it->second = loop;
+    loop++;
+  }
+  std::cout << green << "# modules in MM = " << _module_map.size() << reset;
 }
 
 
@@ -630,7 +639,7 @@ void module_map_triplet<T>::save_TTree (std::string MM_output)
   RootFile = TFile::Open ((MM_output + ".doublets.root").c_str(), "RECREATE");
   TTree* TreeModuleDoublets = new TTree ("TreeModuleDoublet", "Tree containing the module doublet' features");
 
-  //Set up the branches
+  // Set up the branches
   TreeModuleDoublets -> Branch ("Module1", &module1, "Module1/g");
   TreeModuleDoublets -> Branch ("Module2", &module2, "Module2/g");
   ModuleDoublet.branch (TreeModuleDoublets, "12");
@@ -714,6 +723,19 @@ void module_map_triplet<T>::read_TTree (std::string MM_input)
 
   RootFile -> Close ("R");
 
+  // map modules
+  int loop = 0;
+  for (std::pair<std::vector<uint64_t>, module_doublet<T>> ModuleDoublet : _module_map_doublet) {
+    if (_module_map.find(ModuleDoublet.first[0]) == _module_map.end()) _module_map.insert (std::pair<uint64_t, int> (ModuleDoublet.first[0],0));
+    if (_module_map.find(ModuleDoublet.first[1]) == _module_map.end()) _module_map.insert (std::pair<uint64_t, int> (ModuleDoublet.first[1],0));
+    loop++;
+  }
+
+  loop=0;
+  for (std::multimap<uint64_t,int>::iterator it = _module_map.begin(); it != _module_map.end(); ++it, loop++)
+    it->second = loop;
+
+  std::cout << red << "# modules in MM = " << _module_map.size() << reset;
 
   end = clock();
   std::cout << "Module Map loaded in memory" << std::endl;

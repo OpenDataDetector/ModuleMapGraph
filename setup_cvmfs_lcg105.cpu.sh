@@ -16,6 +16,7 @@ lcg_release=LCG_105
 lcg_compiler=gcc12-opt
 lcg_platform=x86_64-${lcg_os}-${lcg_compiler}
 lcg_view=/cvmfs/sft.cern.ch/lcg/views/${lcg_release}/${lcg_platform}
+echo -e setup location: $lcg_view
 
 source ${lcg_view}/setup.sh
 # extra variables required to build acts

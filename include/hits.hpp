@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 /*! \class hits
@@ -20,14 +20,13 @@
     Hits are a set of \ref hit data. Each hit belong to a unique \ref particle which is identified by a unique \ref particle_id  \n
     Data are stored in root format.
 
-    \authors copyright \htmlonly &#169; \endhtmlonly 2022 Christophe COLLARD \n
-             copyright \htmlonly &#169; \endhtmlonly 2022 Charline Rougier \n
-             copyright \htmlonly 2022 Centre National de la Recherche Scientifique \endhtmlonly \n
-             copyright \htmlonly 2022 Universit&#233; Paul Sabatier, Toulouse 3 \endhtmlonly \n
-             copyright \htmlonly &#169; 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007 Laboratoire des 2 infinis de Toulouse (L2ITV) \endhtmlonly \n
-             copyright \htmlonly &#169; 2012 Centre d'Elaboration de Mat&#233;riaux et d'Etudes Structurales (CEMES - CNRS) \endhtmlonly \n
-    \version 1.1
-    \date 2022
+    \authors copyright \htmlonly &#169; \endhtmlonly 2022 2023, 024 Christophe COLLARD \n
+             copyright \htmlonly &#169; \endhtmlonly 2022, 2023 Charline Rougier \n
+             copyright \htmlonly 2022, 2023, 2024 Centre National de la Recherche Scientifique \endhtmlonly \n
+             copyright \htmlonly 2022, 2023, 2024 Universit&#233; Paul Sabatier, Toulouse 3 \endhtmlonly \n
+             copyright \htmlonly &#169; 2022, 2023, 2024 Laboratoire des 2 infinis de Toulouse (L2ITV) \endhtmlonly \n
+    \version 0.1
+    \date 2022-2024
     \bug none
     \warning none
 */
@@ -53,6 +52,7 @@ template <class T> class hits
 {
   private:
     int _size;
+    bool _true_graph;
     bool _extra_features;
 //    int _event_id;
 //    TTree_hits<T> _TTreeHits;
@@ -61,7 +61,7 @@ template <class T> class hits
 //    std::multimap<uint64_t, int> _particleID_TTreeHits_map;
 
   public:
-    hits (bool=true);
+    hits (bool=false, bool=false);
     hits (TTree_hits<T>&);  // cast conversion TTree_hits -> hits
     ~hits () {}
 
@@ -72,6 +72,10 @@ template <class T> class hits
     template <class Tf> friend bool operator != (const hits<Tf>&, const hits<Tf>&);
 
     int size () {return _size;}
+    inline const std::multimap<uint64_t, hit<T>>& hits_map () const {return _HitsMap;}
+    inline bool true_graph () {return _true_graph;}
+    inline bool extra_features () {return _extra_features;}
+    inline const std::multimap<uint64_t, hit<T>>& get_hits () {return _HitsMap;}
     inline std::_Rb_tree_iterator <std::pair <const uint64_t, hit<T> > > begin() {return _HitsMap.begin();}
     inline std::_Rb_tree_iterator <std::pair <const uint64_t, hit<T> > > end() {return _HitsMap.end();}
     // overload for iostream

@@ -10,12 +10,13 @@
 #include "hits.hpp"
 
 
-//-----------------------------
+//----------------------------------------------
 template <class T>
-hits<T>::hits (bool extra_feat)
-//-----------------------------
+hits<T>::hits (bool true_graph, bool extra_feat)
+//----------------------------------------------
 {
   _size = 0;
+  _true_graph = true_graph;
   _extra_features = extra_feat;
 //  _event_id = -1;
 }
@@ -27,6 +28,8 @@ hits<T>::hits (TTree_hits<T>& TTh)
 //--------------------------------
 {
   assert (TTh.size());
+  _true_graph = TTh.true_graph();
+  _extra_features = TTh.extra_features();
   hit<T> ht;
 
   for (int i=0; i<TTh.size(); i++)
@@ -51,7 +54,7 @@ template <class T>
 hits<T>::operator TTree_hits<T> ()
 //--------------------------------
 {
-  TTree_hits<T> TTh (_HitsMap.begin() -> second.extra_features());
+  TTree_hits<T> TTh (_true_graph, _extra_features);
 
 //  std::cout << "cast conversion in hits" << std::endl;
   for (std::_Rb_tree_iterator <std::pair <const uint64_t, hit<T> > > it=_HitsMap.begin(); it!=_HitsMap.end(); ++it)

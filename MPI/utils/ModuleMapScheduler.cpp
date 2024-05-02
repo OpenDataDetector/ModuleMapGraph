@@ -32,7 +32,6 @@ int main (int argc, char* argv[])
 
   std::string events_path = vm["input-dir"].as<std::string>() + "/";
 
-
   int restart_step = vm["restart-from"].as<int>();
   int end_step = vm["end-at"].as<int>();
   assert (restart_step >= 0  &&  (!end_step || end_step >= restart_step));

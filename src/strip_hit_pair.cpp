@@ -1,3 +1,11 @@
+/***************************************************************
+ * Tracking project library - L2IT
+ * Trace reconstruction in LHC
+ * copyright © 2023 TORRES Heberth
+ * copyright © 2023 Centre National de la Recherche Scientifique
+ * copyright © 2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ ***************************************************************/
+
 #include <strip_hit_pair.hpp>
 
 

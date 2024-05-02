@@ -31,20 +31,24 @@ template <class T> using edge_iterator = typename boost::graph_traits<graph_type
 template <class T> class graph
 //============================
 {
-  private:
+  protected:
     graph_type<T> G;
 
   public:
     graph () {}
     ~graph () {}
 
+    void create (const TTree_hits<T>&, int, std::vector<int>*, std::vector<int>*, std::vector<int>&, std::vector<bool>*);
     vertex_type<T> add_node (const TTree_hits<T>&);
+    vertex_type<T> add_vertex (const uint64_t&, const T&, const T&, const T&, const T&);
 //    void add_node_graph_true (vertex_type<T>, const hit<T>&);
     void add_edge (const vertex_type<T>&, const vertex_type<T>&, const edge<T>&);
+    void add_edge (const int&, const int&, const edge<T>&);
     inline int num_edges () {return boost::num_edges(G);}
     inline int num_vertices () { return boost::num_vertices(G);}
     inline std::pair<edge_type<T>, bool> get_edge (vertex_type<T>& v1, vertex_type<T>& v2) {return boost::edge (v1, v2, G);}
     void save (const std::string&, const std::string&, const bool&);
     void save_npz (const std::string&, const std::string&, const bool&);
     void save_pyg (const std::string&, const std::string&, const bool&);
+    void save_csv (const std::string&, const std::string&, const bool&);
 };

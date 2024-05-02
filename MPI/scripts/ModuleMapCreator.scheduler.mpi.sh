@@ -1,4 +1,5 @@
-mpirun -np 6 $1/build/mpi/bin/ModuleMapCreator.mpi.exe \
+
+mpirun -np 6 ModuleMapCreator.mpi.exe \
     --input-dir=$2 \
     --output-module-map=$3/ModuleMap.$4.root \
     --min-pt-cut=1. \

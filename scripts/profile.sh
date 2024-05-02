@@ -9,7 +9,7 @@
 
 ln -sf $Tracking_path/build/g++/bin $Tracking_path/build
 PS3='please choose a program to profile: '
-programs=("Module Map Creator" "Module Map File Merger" "Graph Builder" "Root Converter" "Return to main menu")
+programs=("Module Map Creator" "Module Map File Merger" "Graph Builder" "Graph Builder (GPU vs)" "Root Converter" "Return to main menu")
 select opt in "${programs[@]}"; do
   case $opt in
     "Module Map Creator")
@@ -30,6 +30,9 @@ select opt in "${programs[@]}"; do
       gprof $Tracking_path/build/bin/GraphBuilder.exe > GraphBuilder.gprof
       echo -e log written in file GraphBuilder.gprof
       ;;
+    "Graph Builder (GPU vs)")
+      ncu -o profile $Tracking_path/build/bin/GraphBuilder.exe
+    ;;
     "Root Converter")
       source $Tracking_path/scripts/compile.g++.gprof.sh
       source $Tracking_path/GPU/scripts/root_converter.sh

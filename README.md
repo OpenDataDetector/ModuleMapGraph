@@ -31,7 +31,7 @@ please choose a compiler:
 
 If from a new session, first configure the package
 ```console
-source configure.sh
+source configure.cpu.sh
 ````
 We assume the input `.csv` files (hits and truth particles) are stored in different batches in subfolders inside a main directory. For instance:
  ```

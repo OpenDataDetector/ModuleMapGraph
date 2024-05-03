@@ -19,6 +19,7 @@ geometric_cuts<T>::geometric_cuts (T z0_, T dphi, T phi_slope_, T deta)
   _dphi = dphi;
   _phi_slope = phi_slope_;
   _deta = deta;
+  _dr = -9999;
 }
 
 //---------------------------------------------------------------------------------------------
@@ -29,37 +30,30 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<V>& TThits, const int& it1, 
 {
   T R1 = TThits.R(it1);
   T z1 = TThits.z(it1);
-//  char hardware1 = (TThits.hardware() == "PIXEL") ? 1 : 2;
 
   T R2 = TThits.R(it2);
   T z2 = TThits.z(it2);
-//  char hardware2 = (TThits.hardware() == "PIXEL") ? 1 : 2;
 
-  T dr   = R2 - R1;
-
-//  strip_hit_pair pair ();
-//  pair.reconstruction();
-
-//  if (R1 > R2) -> R2 = in
-//    pair = new StripHitPair (StripHitPair::Hit (in_hardware, in_barrel_endcap, in_layer_disk,
-//				      in_spoint, in_cluster1, in_cluster2, in_module),
-//		    StripHitPair::Hit(out_hardware, out_barrel_endcap, out_layer_disk,
-//				      out_spoint, out_cluster1, out_cluster2, out_module));
-
+  _dr = R2 - R1;
   T dz = z2 - z1;
+
   _deta = TThits.Eta(it1) - TThits.Eta(it2);
   _dphi = TThits.Phi(it2) - TThits.Phi(it1);
 
   if (_dphi > TMath::Pi()) _dphi -= 2 * TMath::Pi();
   else if (_dphi < -TMath::Pi()) _dphi += 2 * TMath::Pi();
 
-  if (dr) {
-    _phi_slope = _dphi / dr;
-    _z0 = z1 - R1 * dz / dr;
+  if (_dr) {
+    _phi_slope = _dphi / _dr;
+    _z0 = z1 - R1 * dz / _dr;
   }
   else {
-    _z0 = (dz>=0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
-    _phi_slope = _dphi * std::numeric_limits<T>::max();
+    _z0=0;
+    _phi_slope=0;
+    
+    // _z0 = (dz>=0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
+    // _phi_slope = _dphi * std::numeric_limits<T>::max();
+
 //      _z0 = TMath::Sign(std::numeric_limits<T>::max(), dz);
       // if dr==0 but dphi non null : put float highest value 
       // if dr==0 && dphi == 0 : put 0 (phi do not change) 
@@ -199,4 +193,28 @@ void geometric_cuts<T>::max (const geometric_cuts<T>& cuts)
   if (_dphi < cuts.d_phi()) _dphi = cuts.d_phi();
   if (_phi_slope < cuts.phi_slope()) _phi_slope = cuts.phi_slope();
   if (_deta < cuts.d_eta()) _deta = cuts.d_eta();
+}
+
+
+//---------------------------------------------------------
+template<class T>
+void geometric_cuts<T>::sum(const geometric_cuts<T>& cuts)
+//---------------------------------------------------------
+{
+  _z0 += cuts.z0();
+  _dphi += cuts.d_phi();
+  _phi_slope += cuts.phi_slope();
+  _deta += cuts.d_eta();
+}
+
+
+//---------------------------------------------------------
+template<class T>
+void geometric_cuts<T>::sumSq(const geometric_cuts<T>& cuts)
+//---------------------------------------------------------
+{
+  _z0 += cuts.z0()*cuts.z0();
+  _dphi += cuts.d_phi()*cuts.d_phi();
+  _phi_slope += cuts.phi_slope()*cuts.phi_slope();
+  _deta += cuts.d_eta()*cuts.d_eta();
 }

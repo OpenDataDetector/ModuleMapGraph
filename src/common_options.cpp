@@ -149,6 +149,7 @@ void common_options::add_graph_options (boost::program_options::options_descript
   opt.add_options () ("min-pt-cut", boost::program_options::value<T>()->default_value(0.), "Min cut on the generated particles");
   opt.add_options () ("max-pt-cut", boost::program_options::value<T>()->default_value(0.), "Max cut on the generated particles");
   opt.add_options () ("min-nhits", boost::program_options::value<long unsigned int>()->default_value(2), "Min cut of number of hits of generated particles");
+  opt.add_options() ("drsel", boost::program_options::value<int>()->default_value(-1), "Selection on dr: (-1) all, (0) dr>=0, (1) dr>0 [default -1]");
   opt.add_options () ("extra-features", boost::program_options::value<bool>()->default_value(false), "Reads extra data in hit files to add edge features");
   opt.add_options () ("strip-hit-pair", boost::program_options::value<bool>()->default_value(true), "Recompute position of barrel-strip hits at edge level, for edge features (enable extra-features option)");
   opt.add_options () ("input-strip-modules", boost::program_options::value<std::string>(), " File containing strip modules DB");

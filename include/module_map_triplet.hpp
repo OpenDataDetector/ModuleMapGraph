@@ -32,6 +32,8 @@
 #include <edge>
 #include <iterator>
 
+enum DRsel { ALL_dr=-1, POS_dr=0, STRICTPOS_dr=1};
+
 //==========================================================
 template <class T> class module_map_triplet : public TObject
 //==========================================================
@@ -54,6 +56,8 @@ template <class T> class module_map_triplet : public TObject
     std::multimap <std::vector<uint64_t>, std::vector<int>> _modules_particles; // module1, module2, module3 <-> particles position in TTp
     std::multimap <std::vector<uint64_t>, std::vector<T>> _modules_particlesKey; // probasbly useless ?
     std::multimap <std::vector<T>, int> _particlesSPECS_TTp_link;
+
+    DRsel _drsel;
 
     void add_event_triplets (const std::string&, const std::string&, const std::string&, const int&, const T&, const T&);
 

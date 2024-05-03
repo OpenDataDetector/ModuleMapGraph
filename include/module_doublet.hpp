@@ -24,6 +24,8 @@ template <class T> class module_doublet
   private:
     geometric_cuts<T> _cuts_min;
     geometric_cuts<T> _cuts_max;
+    geometric_cuts<T> _cuts_sum;
+    geometric_cuts<T> _cuts_sumSq;
 
   public:
     module_doublet ();
@@ -52,6 +54,8 @@ template <class T> class module_doublet
     inline const T& deta_max () const {return _cuts_max.d_eta();}
     inline geometric_cuts<T> cuts_min () const {return _cuts_min;}
     inline geometric_cuts<T> cuts_max () const {return _cuts_max;}
+    inline geometric_cuts<T> cuts_sum () const {return _cuts_sum;}
+    inline geometric_cuts<T> cuts_sumSq () const {return _cuts_sumSq;}
 
     inline T& z0_min () {return _cuts_min.z0();}
     inline T& z0_max () {return _cuts_max.z0();}
@@ -65,5 +69,5 @@ template <class T> class module_doublet
     inline bool min_equal_max () {return _cuts_min == _cuts_max;}
     inline bool cuts (const geometric_cuts<T> SP_cuts) {return _cuts_min.min_cuts (SP_cuts) || _cuts_max.max_cuts (SP_cuts);}
     bool add_occurence (const geometric_cuts<T>&);
-    void add_occurence (const module_doublet<T>&);
+    void add_occurences(const module_doublet<T>&);
 };

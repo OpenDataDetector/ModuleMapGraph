@@ -42,12 +42,12 @@ echo ------------------------------------------------------
 echo 'Working directory: ' $1
 
 #setup
-source $1/setup_cvmfs_lcg.sh
+source $1/setup_cvmfs_lcg.cpu.sh
 
 #execute program
 #sh "scripts/ModuleMapCreator.slurm.sh" // recursive call - do not use
 #cd $PBS_O_WORKDIR
-sh $1/MPI/scripts/ModuleMapCreator.scheduler.mpi.sh $1 $2 $3 $4
+sh $1/MPI/scripts/ModuleMapCreator.scheduler.mpi.sh $1 $2 $3 $4 $5
 cd $1
 
 echo

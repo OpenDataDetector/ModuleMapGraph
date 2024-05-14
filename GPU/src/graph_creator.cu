@@ -411,11 +411,11 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   std::cout << "nb cumulative sums = " << nb_cumulative_sums << std::endl;
   cudaMalloc (&cumulative_sums, (nb_sums+1) * sizeof(int));
   cudaMalloc (&sums_sums, nb_cumulative_sums * sizeof(int));
-  prescan_large<<<nb_cumulative_sums, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (cumulative_sums, sums, THREADS_PER_BLOCK, sums_sums);
-
+  prescan_large<<<nb_cumulative_sums, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (cumulative_sums, sums, THREADS_PER_BLOCK, sums_sums, 1);
+  cudaDeviceSynchronize ();
 ///xxx  add<<<nb_sums,blocks>>> (cuda_edge_indices, blocks, sums);
-//  add_no_offset<<<nb_cumulative_sums,blocks>>> (cumulative_sums, blocks, sums_sums);
-///->  add<<<nb_sums,blocks>>> (cuda_edge_indices, blocks, cumulative_sums);
+  add_no_offset<<<nb_cumulative_sums,blocks>>> (cumulative_sums, blocks, sums_sums);
+  add<<<nb_sums,blocks>>> (cuda_edge_indices, blocks, cumulative_sums);
 
 //  std::vector<int> sumofsums (nb_cumulative_sums+1);
 //  cudaMemcpy (sumofsums.data(), sums_sums, (nb_cumulative_sums+1) * sizeof(int), cudaMemcpyDeviceToHost);

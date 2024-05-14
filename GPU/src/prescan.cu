@@ -51,7 +51,7 @@ __global__ void prescan (T *g_odata, T *g_idata, int n)
 
 
 //-----------------------------------------------------------------------
-__global__ void prescan_large (int *output, int *input, int n, int *sums)
+__global__ void prescan_large (int *output, int *input, int n, int *sums, int print=0)
 //-----------------------------------------------------------------------
 {
 	extern __shared__ int temp[];
@@ -75,19 +75,14 @@ __global__ void prescan_large (int *output, int *input, int n, int *sums)
 	  if (threadID < d) {
 		int ai = offset * (2 * threadID + 1) - 1;
 		int bi = offset * (2 * threadID + 2) - 1;
-		if (blockID == 2 && threadID==1) printf ("init: d = %d threadID = %d temp bi = %d \n", d, threadID, temp[bi]);
 		ai += CONFLICT_FREE_OFFSET (ai);
 		bi += CONFLICT_FREE_OFFSET (bi);
-
 		temp[bi] += temp[ai];
-		if (blockID == 2 && threadID==1) printf ("d = %d threadID = %d temp bi = %d \n", d, threadID, temp[bi]);
 	  }
     offset *= 2;
 	}
-	__syncthreads();
 
 	if (threadID == 0) {
-//		sums[blockID] = temp[n - 1 + CONFLICT_FREE_OFFSET(n - 1)];
 		partial_sum = temp[n - 1 + CONFLICT_FREE_OFFSET(n - 1)];
 		temp[n - 1 + CONFLICT_FREE_OFFSET(n - 1)] = 0;
 	}
@@ -109,11 +104,12 @@ __global__ void prescan_large (int *output, int *input, int n, int *sums)
 
 // write results to device memory
 	output[blockOffset + ai] = temp[ai + bankOffsetA];
-	output[blockOffset + bi] = temp[bi + bankOffsetB];
-	if (blockID == 2 && threadID==1) printf ("final: threadID = %d temp bi = %d \n", threadID, temp[bi]);
+//	output[blockOffset + bi] = temp[bi + bankOffsetB];
 
-	if (threadID == 0)
+	if (threadID == 0) {
 		sums[blockID] = partial_sum;
+//		if (print) printf ("blockID = %d sum value = %d \n", blockID, partial_sum);
+	}
 }
 
 

@@ -50,68 +50,8 @@ __global__ void prescan (T *g_odata, T *g_idata, int n)
 }
 
 
-//-------------------------------------------------------------------------------
-__global__ void prescan (int *output, int *input, int n, int powerOfTwo)
-//-------------------------------------------------------------------------------
-{
-	extern __shared__ int temp[]; // allocated on invocation
-	int threadID = threadIdx.x;
-
-	int ai = threadID;
-	int bi = threadID + (n / 2);
-	int bankOffsetA = CONFLICT_FREE_OFFSET(ai);
-	int bankOffsetB = CONFLICT_FREE_OFFSET(bi);
-
-	if (threadID < n) {
-		temp[ai + bankOffsetA] = input[ai];
-		temp[bi + bankOffsetB] = input[bi];
-	}
-	else {
-		temp[ai + bankOffsetA] = 0;
-		temp[bi + bankOffsetB] = 0;
-	}
-
-	int offset = 1;
-	for (int d = powerOfTwo >> 1; d > 0; d >>= 1) { // build sum in place up the tree
-		__syncthreads();
-		if (threadID < d) {
-			int ai = offset * (2 * threadID + 1) - 1;
-			int bi = offset * (2 * threadID + 2) - 1;
-			ai += CONFLICT_FREE_OFFSET(ai);
-			bi += CONFLICT_FREE_OFFSET(bi);
-
-			temp[bi] += temp[ai];
-		}
-		offset *= 2;
-	}
-
-	if (threadID == 0)
-		temp[powerOfTwo - 1 + CONFLICT_FREE_OFFSET(powerOfTwo - 1)] = 0; // clear the last element
-
-	for (int d = 1; d < powerOfTwo; d *= 2) { // traverse down tree & build scan
-		offset >>= 1;
-		__syncthreads();
-		if (threadID < d) {
-			int ai = offset * (2 * threadID + 1) - 1;
-			int bi = offset * (2 * threadID + 2) - 1;
-			ai += CONFLICT_FREE_OFFSET(ai);
-			bi += CONFLICT_FREE_OFFSET(bi);
-
-			int t = temp[ai];
-			temp[ai] = temp[bi];
-			temp[bi] += t;
-		}
-	}
-	__syncthreads();
-
-	if (threadID < n) {
-		output[ai] = temp[ai + bankOffsetA];
-		output[bi] = temp[bi + bankOffsetB];
-	}
-}
-
 //-----------------------------------------------------------------------
-__global__ void prescan_large (int *output, int *input, int n, int *sums, int printdata=0)
+__global__ void prescan_large (int *output, int *input, int n, int *sums)
 //-----------------------------------------------------------------------
 {
 	extern __shared__ int temp[];
@@ -135,22 +75,21 @@ __global__ void prescan_large (int *output, int *input, int n, int *sums, int pr
 	  if (threadID < d) {
 		int ai = offset * (2 * threadID + 1) - 1;
 		int bi = offset * (2 * threadID + 2) - 1;
+		if (blockID == 2 && threadID==1) printf ("init: d = %d threadID = %d temp bi = %d \n", d, threadID, temp[bi]);
 		ai += CONFLICT_FREE_OFFSET (ai);
 		bi += CONFLICT_FREE_OFFSET (bi);
 
 		temp[bi] += temp[ai];
+		if (blockID == 2 && threadID==1) printf ("d = %d threadID = %d temp bi = %d \n", d, threadID, temp[bi]);
 	  }
     offset *= 2;
 	}
 	__syncthreads();
 
 	if (threadID == 0) {
-		if (printdata==1) printf ("n-1 = %d, conflict = %d \n", n-1, CONFLICT_FREE_OFFSET(n - 1));
-		sums[blockID] = temp[n - 1 + CONFLICT_FREE_OFFSET(n - 1)];
+//		sums[blockID] = temp[n - 1 + CONFLICT_FREE_OFFSET(n - 1)];
 		partial_sum = temp[n - 1 + CONFLICT_FREE_OFFSET(n - 1)];
-		if (printdata == 1) printf ("blockID = %d sumI = %d %d %d \n", blockID, sums[0], sums[1], sums[2]);
 		temp[n - 1 + CONFLICT_FREE_OFFSET(n - 1)] = 0;
-		if (printdata == 1) printf ("blockID = %d sumF = %d %d %d \n", blockID, sums[0], sums[1], sums[2]);
 	}
 
 	for (int d = 1; d < n; d *= 2) { // traverse down tree & build scan
@@ -161,10 +100,6 @@ __global__ void prescan_large (int *output, int *input, int n, int *sums, int pr
 			int bi = offset * (2 * threadID + 2) - 1;
 			ai += CONFLICT_FREE_OFFSET (ai);
 			bi += CONFLICT_FREE_OFFSET (bi);
-
-	if (threadID == 0)
-		if (printdata == 1) printf ("blockID = %d sum I = %d %d %d \n", blockID, sums[0], sums[1], sums[2]);
-
 			int t = temp[ai];
 			temp[ai] = temp[bi];
 			temp[bi] += t;
@@ -172,32 +107,13 @@ __global__ void prescan_large (int *output, int *input, int n, int *sums, int pr
 	}
 	__syncthreads();
 
-	if (threadID == 0)
-		if (printdata == 1) printf ("blockID = %d sum II = %d %d %d \n", blockID, sums[0], sums[1], sums[2]);
-
 // write results to device memory
 	output[blockOffset + ai] = temp[ai + bankOffsetA];
 	output[blockOffset + bi] = temp[bi + bankOffsetB];
+	if (blockID == 2 && threadID==1) printf ("final: threadID = %d temp bi = %d \n", threadID, temp[bi]);
 
-	if (threadID == 0) {
-		if (printdata == 1) printf ("blockID = %d sum III = %d %d %d %d \n", blockID, sums[0], sums[1], sums[2], partial_sum);
+	if (threadID == 0)
 		sums[blockID] = partial_sum;
-	}
-}
-
-
-
-//-----------------------------------------------------------------------
-__global__ void blocks_partial_sums (int *sums, int length, int* edge_indices)
-//-----------------------------------------------------------------------
-{
-	int i = blockIdx.x * blockDim.x + threadIdx.x;
-	int blockID = blockIdx.x;
-	int threadID = threadIdx.x;
-	int blockOffset = blockID * length;
-
-//	printf ("blockID %d blockOffset %d threadID %d \n", blockID, blockOffset, threadID);
-	sums[blockID+1] = edge_indices[length*i-1];
 }
 
 

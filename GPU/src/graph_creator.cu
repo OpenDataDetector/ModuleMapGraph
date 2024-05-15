@@ -403,7 +403,9 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   int nb_sums = (nb_doublets + block_dim.x - 1) / block_dim.x;
   cudaMalloc (&cuda_edge_indices, (nb_doublets+1) * sizeof(int));
   cudaMalloc (&sums, nb_sums * sizeof(int));
+  scan (cuda_edge_indices, cuda_nb_edges, blocks, nb_doublets);
 
+/*
   std::cout << "nb sums = " << nb_sums << std::endl;
   prescan_large<<<nb_sums, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (cuda_edge_indices, cuda_nb_edges, THREADS_PER_BLOCK, sums);
 
@@ -411,82 +413,11 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   std::cout << "nb cumulative sums = " << nb_cumulative_sums << std::endl;
   cudaMalloc (&cumulative_sums, (nb_sums+1) * sizeof(int));
   cudaMalloc (&sums_sums, nb_cumulative_sums * sizeof(int));
-  prescan_large<<<nb_cumulative_sums, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (cumulative_sums, sums, THREADS_PER_BLOCK, sums_sums, 1);
+  prescan_large<<<nb_cumulative_sums, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (cumulative_sums, sums, THREADS_PER_BLOCK, sums_sums);
 
   add_no_offset<<<nb_cumulative_sums,blocks>>> (cumulative_sums, blocks, sums_sums);
   add<<<nb_sums,blocks>>> (cuda_edge_indices, blocks, cumulative_sums);
-
-// delete this debug code ---------------------------------------------------------------------------------------------------------------------------------------------
-  std::vector<int> temp_v (nb_doublets+1), temp_sums(nb_sums+2), temp_cum_sums (nb_sums+1), temp_sums_sums (nb_cumulative_sums+1);
-  cudaMemcpy (temp_v.data(), cuda_edge_indices, (nb_doublets+1) * sizeof(int), cudaMemcpyDeviceToHost);
-  cudaMemcpy (temp_sums.data(), sums, nb_sums * sizeof(int), cudaMemcpyDeviceToHost);
-  cudaMemcpy (temp_cum_sums.data(), cumulative_sums, (nb_sums+1) * sizeof(int), cudaMemcpyDeviceToHost);
-  cudaMemcpy (temp_sums_sums.data(), sums_sums, nb_cumulative_sums * sizeof(int), cudaMemcpyDeviceToHost);
-
-  cudaDeviceSynchronize ();
-
-  int sumof[2];
-  sumof[0] = sumof[1] = 0;
-  for (int i=0; i<nb_sums; i++) {
-    int edges_sum;
-    if (!i) edges_sum = edge_indices[512];
-    else if (i==nb_sums-1) edges_sum = edge_indices[nb_doublets] - edge_indices[512*i];
-    else edges_sum = edge_indices[512*(i+1)] - edge_indices[512*i];
-    std::cout << "i = " << i << " sums = " << temp_sums[i] << " vs = " << edges_sum << std::endl;
-    if (i<512) sumof[0] += temp_sums[i];
-    else sumof[1] += temp_sums[i];
-  }
-
-  std::cout << "----------------------------------------------------" << std::endl;
-
-  for (int i=0; i<nb_cumulative_sums; i++)
-    std::cout << "i = " << i << " sums_sums = " << temp_sums_sums[i] << " vs " << sumof[i] << std::endl;
-
-  std::cout << "----------------------------------------------------" << std::endl;
-
-//    std::cout << "i = " << i << " sums = " << temp_sums[i] << " cum sums = " << temp_cum_sums[i] << " new sums = " << temp_new_sums[i] << std::endl;
-
-//  std:: cout << "nb cumulative sums = " << nb_cumulative_sums << " sums_sums0 = " << temp_sums_sums[0] << " sums_sums1 = " << temp_sums_sums[1] << std::endl;
-  for (int i=0; i<2570; i++)
-    std::cout << "I1 = " << i << " " << edge_indices[i] << " vs " << temp_v[i] << " partial sum = " << nb_edges[i] << std::endl;
-  std::cout << "------------------------------------------------\n";
-  for (int i=nb_doublets-10; i<nb_doublets+1; i++)
-    std::cout << "I2 = " << i << " " << edge_indices[i] << " vs " << temp_v[i] << std::endl;
-  std::cout << "------------------------------------------------\n";
-  for (int i=512*512-10; i<512*512+10; i++)
-    std::cout << "I3 = " << i << " " << edge_indices[i] << " vs " << temp_v[i] << std::endl;
-  std::cout << "------------------------------------------------\n";
-  for (int i=510; i<nb_sums+1; i++)
-    std::cout << "sums = " << temp_sums[i] << " / cum sums = " << temp_cum_sums[i] << std::endl;
-  std::cout << "------------------------------------------------\n";
-  for (int i=0; i<nb_cumulative_sums; i++)
-    std::cout << "sums sums = " << temp_sums_sums[i] << std::endl;
-  for (int i=0; i<nb_doublets+1; i++)
-    if (temp_v[i] != edge_indices[i]) {
-      std::cout << "nb sums = " << nb_sums << "cum sums = " << temp_cum_sums << std::endl;
-      std::cout << "nb cumulative sums = " << nb_cumulative_sums << std::endl;
-      std::cout << "i = " << i << " " << edge_indices[i] << " vs " << temp_v[i] << std::endl;
-      exit(0);
-    }
-// end of debug code ----------------------------------------------------------------------------------------------------------------------------------------------------
-
-//  cudaMemcpy (cuda_nb_edges, edge_indices.data(), edge_indices.size() * sizeof(int), cudaMemcpyHostToDevice);
-///  cudaMemcpy (cuda_edge_indices, cuda_nb_edges, (nb_doublets+1) * sizeof(int), cudaMemcpyDeviceToDevice);
-///  sum_edges<<<grid2d,block2d_dim>>> (nb_doublets, cuda_edge_indices, cuda_nb_edges);
-//  sum_edges<<<grid2d,block2d_dim>>> (nb_doublets, cuda_nb_edges);
-//  int *nb_connected_doublets;
-//  cudaMemcpy (nb_connected_doublets, cuda_nb_edges[nb_doublets+1], sizeof(int), cudaMemcpyDeviceToHost);
-//  sum_edges<<<grid2d,block2d_dim>>> (nb_doublets, nb_connected_doublets, cuda_nb_edges);
-///  std::vector<int> sum_edges (nb_doublets+1);
-///  cudaMemcpy (sum_edges.data(), cuda_edge_indices, (nb_doublets+1) * sizeof(int), cudaMemcpyDeviceToHost);
-//  for (int i=0; i<=edge_indices.size(); i++)
-///  for (int i=0; i<=10; i++)
-///    if (edge_indices[i] != sum_edges[i]) {
-///      std::cout << "i=" << i << " / " << edge_indices[i] << " / " << sum_edges[i] << std::endl;
-///    }
-///exit(0);
-
-/////  cudaMemcpy (cuda_edge_indices, edge_indices.data(), (nb_doublets+1) * sizeof(int), cudaMemcpyHostToDevice);
+*/
 
   int *cuda_edge_tag;
   std::vector<int> edge_tag (edge_indices[nb_doublets]);

@@ -396,7 +396,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   edge_indices.push_back(0);
   for (int i=0; i<nb_doublets; i++)
     edge_indices.push_back (edge_indices[i] + nb_edges[i]);
-  cudaMemcpy (cuda_nb_edges, edge_indices.data(), edge_indices.size() * sizeof(int), cudaMemcpyHostToDevice);
+//  cudaMemcpy (cuda_nb_edges, edge_indices.data(), edge_indices.size() * sizeof(int), cudaMemcpyHostToDevice);
   end_sum = clock();
 
   int *cuda_edge_indices, *sums, *cumulative_sums, *sums_sums;
@@ -412,14 +412,9 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   cudaMalloc (&cumulative_sums, (nb_sums+1) * sizeof(int));
   cudaMalloc (&sums_sums, nb_cumulative_sums * sizeof(int));
   prescan_large<<<nb_cumulative_sums, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (cumulative_sums, sums, THREADS_PER_BLOCK, sums_sums, 1);
-  cudaDeviceSynchronize ();
-///xxx  add<<<nb_sums,blocks>>> (cuda_edge_indices, blocks, sums);
+
   add_no_offset<<<nb_cumulative_sums,blocks>>> (cumulative_sums, blocks, sums_sums);
   add<<<nb_sums,blocks>>> (cuda_edge_indices, blocks, cumulative_sums);
-
-//  std::vector<int> sumofsums (nb_cumulative_sums+1);
-//  cudaMemcpy (sumofsums.data(), sums_sums, (nb_cumulative_sums+1) * sizeof(int), cudaMemcpyDeviceToHost);
-//  std::cout << "SUMSOFSUMS = " << sumofsums[0] << " " << sumofsums[1] << " " << sumofsums[2] << std::endl;
 
 // delete this debug code ---------------------------------------------------------------------------------------------------------------------------------------------
   std::vector<int> temp_v (nb_doublets+1), temp_sums(nb_sums+2), temp_cum_sums (nb_sums+1), temp_sums_sums (nb_cumulative_sums+1);
@@ -464,7 +459,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   for (int i=510; i<nb_sums+1; i++)
     std::cout << "sums = " << temp_sums[i] << " / cum sums = " << temp_cum_sums[i] << std::endl;
   std::cout << "------------------------------------------------\n";
-  for (int i=0; i<nb_cumulative_sums+1; i++)
+  for (int i=0; i<nb_cumulative_sums; i++)
     std::cout << "sums sums = " << temp_sums_sums[i] << std::endl;
   for (int i=0; i<nb_doublets+1; i++)
     if (temp_v[i] != edge_indices[i]) {
@@ -474,6 +469,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
       exit(0);
     }
 // end of debug code ----------------------------------------------------------------------------------------------------------------------------------------------------
+
 //  cudaMemcpy (cuda_nb_edges, edge_indices.data(), edge_indices.size() * sizeof(int), cudaMemcpyHostToDevice);
 ///  cudaMemcpy (cuda_edge_indices, cuda_nb_edges, (nb_doublets+1) * sizeof(int), cudaMemcpyDeviceToDevice);
 ///  sum_edges<<<grid2d,block2d_dim>>> (nb_doublets, cuda_edge_indices, cuda_nb_edges);

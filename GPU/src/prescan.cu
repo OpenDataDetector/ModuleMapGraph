@@ -107,8 +107,9 @@ __global__ void prescan_large (int *output, int *input, int n, int *sums, int pr
 //	output[blockOffset + bi] = temp[bi + bankOffsetB];
 
 	if (threadID == 0) {
+//		if (print) printf ("blockID = %d sum value = %d sums = %d \n", blockID, partial_sum, sums[blockID]);
+		__threadfence();
 		sums[blockID] = partial_sum;
-//		if (print) printf ("blockID = %d sum value = %d \n", blockID, partial_sum);
 	}
 }
 

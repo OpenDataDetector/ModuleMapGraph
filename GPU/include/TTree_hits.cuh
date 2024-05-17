@@ -77,6 +77,7 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
     void DeviceToHost ();
 
     void HostToDevice();
+    void HostToDevice2();
     inline T* cuda_x () {return _cuda_x;}
     inline T* cuda_y () {return _cuda_y;}
     inline T* cuda_z () {return _cuda_z;}

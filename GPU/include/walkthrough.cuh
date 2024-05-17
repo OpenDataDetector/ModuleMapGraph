@@ -14,6 +14,10 @@
 #include <iostream>
 #include <boost/regex.hpp>
 #include <CUDA_graph>
+#include <CUDA_module_map_doublet>
+#include <CUDA_module_map_triplet>
+#include <CUDA_prescan>
+#include <CUDA_stream_compaction>
 
 //=======================================
 template <class T> class CUDA_walkthrough
@@ -21,12 +25,16 @@ template <class T> class CUDA_walkthrough
 {
   private:
     int _size;
-    std::string _events_dir, _output_dir;
+    std::string _events_dir, _output_dir, _module_map_dir;
     int* _first_vertex;
     int* _edge_range;
 
+    // GPU data
+
+    CUDA_module_map_doublet<T> _cuda_module_map_doublet;
+    CUDA_module_map_triplet<T> _cuda_module_map_triplet;
+
     void read_event (const std::string&);
-    void cudaFree ();
 
   public:
     CUDA_walkthrough (boost::program_options::variables_map&);

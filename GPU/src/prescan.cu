@@ -188,15 +188,16 @@ __global__ void add (int *output, int length, int *n)
 	output[blockOffset + threadID] += n[blockID];
 }
 
-//-------------------------------------------------------------
-__global__ void add_no_offset (int *output, int length, int *n)
-//-------------------------------------------------------------
+//-----------------------------------------------------------------------
+__global__ void add_no_offset (int *output, int length, int *n, int size)
+//-----------------------------------------------------------------------
 {
 	int blockID = blockIdx.x;
 	int threadID = threadIdx.x;
 	int blockOffset = blockID * length;
 	if (!blockID) return;
 
+	if (blockOffset + threadID > size) return;
 	output[blockOffset + threadID] += n[blockID-1];
 }
 
@@ -228,8 +229,8 @@ for (int i=0; i<nb_sums; i++)
 std::cout << "i=" << i << " : " << cum_sum[i] << std::endl;
 
 //  add_no_offset<<<nb_cumulative_sums,blocks>>> (cumulative_sums, blocks, sums_sums);
-///  add_no_offset<<<nb_cumulative_sums,blocks>>> (cumulative_sums, blocks, sum_of_sums);
-///  add<<<nb_sums,blocks>>> (output, blocks, cumulative_sums);
+  add_no_offset<<<nb_cumulative_sums,blocks>>> (cumulative_sums, blocks, sum_of_sums, nb_sums);
+  add<<<nb_sums,blocks>>> (output, blocks, cumulative_sums);
 
   cudaDeviceSynchronize();
 	cudaFree (sum_of_sums);

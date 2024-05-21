@@ -283,7 +283,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   cudaMalloc (&cuda_edge_indices, (nb_doublets+1) * sizeof(int));
 
   scan (cuda_edge_indices, cuda_nb_edges, blocks, nb_doublets);
-  cudaMemcpy (cuda_edge_indices, edge_indices.data(), (nb_doublets+1) * sizeof(int), cudaMemcpyHostToDevice); //x
+//  cudaMemcpy (cuda_edge_indices, edge_indices.data(), (nb_doublets+1) * sizeof(int), cudaMemcpyHostToDevice); //x
   int nb_doublet_edges;
   cudaMemcpy (&nb_doublet_edges, &(cuda_edge_indices[nb_doublets]), sizeof(int), cudaMemcpyDeviceToHost);
 

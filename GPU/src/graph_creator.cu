@@ -272,38 +272,14 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
 
   start_sum = clock();
 
-  std::vector<int> nb_edges (nb_doublets); //x
-  cudaMemcpy (nb_edges.data(), cuda_nb_edges, nb_doublets * sizeof(int), cudaMemcpyDeviceToHost); //x
-  std::vector<int> edge_indices; //x
-  edge_indices.push_back(0); //x
-  for (int i=0; i<nb_doublets; i++) //x
-    edge_indices.push_back (edge_indices[i] + nb_edges[i]); //x
-
   int *cuda_edge_indices;
   cudaMalloc (&cuda_edge_indices, (nb_doublets+1) * sizeof(int));
-
   scan (cuda_edge_indices, cuda_nb_edges, blocks, nb_doublets);
-//  cudaMemcpy (cuda_edge_indices, edge_indices.data(), (nb_doublets+1) * sizeof(int), cudaMemcpyHostToDevice); //x
+
   int nb_doublet_edges;
   cudaMemcpy (&nb_doublet_edges, &(cuda_edge_indices[nb_doublets]), sizeof(int), cudaMemcpyDeviceToHost);
 
   end_sum = clock();
-
-// debug-----------------------------------------------------------------------------------
-  int nb_sums = (nb_doublets + block_dim.x - 1) / block_dim.x;
-  int nb_cumulative_sums = (nb_sums + block_dim.x + 1) / block_dim.x; // (nb_sums + 2 + block_dim.x - 1)
-  std::vector<int> temp_v (nb_doublets+1);
-  cudaMemcpy (temp_v.data(), cuda_edge_indices, (nb_doublets+1) * sizeof(int), cudaMemcpyDeviceToHost);
-
-  for (int i=0; i<nb_doublets+1; i++)
-    if (temp_v[i] != edge_indices[i]) {
-      std::cout << "nb cumulative sums = " << nb_cumulative_sums << std::endl;
-      std::cout << red << "i = " << i << " " << edge_indices[i] << " vs " << temp_v[i] << std::endl;
-      exit(0);
-    }
-
-//  cuda_TThits.HostToDevice2(); // debug fct
-// end debug-------------------------------------------------------------------------------
 
   int *cuda_edge_tag;
   std::vector<int> edge_tag (nb_doublet_edges);
@@ -415,8 +391,8 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   end_free = clock();
 
   // check max_edges is correctly calibratedls
-//  std::vector<int> nb_edges (nb_doublets);
-//  cudaMemcpy (nb_edges.data(), cuda_nb_edges, nb_doublets * sizeof(int), cudaMemcpyDeviceToHost);
+  std::vector<int> nb_edges (nb_doublets);
+  cudaMemcpy (nb_edges.data(), cuda_nb_edges, nb_doublets * sizeof(int), cudaMemcpyDeviceToHost);
   for (int i=1; i<nb_doublets; i++)
     if (nb_edges[i] >= max_edges) {
       std::cout << red << "ERROR: element " << i << " increase max edges value to (at least) " << nb_edges[i] << reset;

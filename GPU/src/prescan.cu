@@ -74,7 +74,7 @@ __global__ void prescan_large (int *output, int *input, int n, int size, int *su
 	__syncthreads();
 
 // write results to device memory
-//	if (blockOffset + ai > size) return;
+	if (blockOffset + ai > size) return;
 
 	output[blockOffset + ai] = temp[ai + bankOffsetA];
 //	output[blockOffset + bi] = temp[bi + bankOffsetB];
@@ -85,9 +85,9 @@ __global__ void prescan_large (int *output, int *input, int n, int size, int *su
 	}
 }
 
-//---------------------------------------------------------------------------------
+//----------------------------------------------------------------
 __global__ void prescan (int *output, int *input, int n, int size)
-//---------------------------------------------------------------------------------
+//----------------------------------------------------------------
 {
 	extern __shared__ int temp[];
 
@@ -217,10 +217,10 @@ void scan (int *output, int *input, int blocks, int n)
 
 	int* sum_of_sums;
   cudaMalloc (&sum_of_sums, nb_cumulative_sums * sizeof(int));
-//  prescan_large<<<nb_cumulative_sums, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (cumulative_sums, sums, THREADS_PER_BLOCK, nb_sums, sums_sums);
-  prescan<<<nb_cumulative_sums, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (cumulative_sums, sums, THREADS_PER_BLOCK, nb_sums);
+  prescan_large<<<nb_cumulative_sums, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (cumulative_sums, sums, THREADS_PER_BLOCK, nb_sums, sum_of_sums);
+///  prescan<<<nb_cumulative_sums, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (cumulative_sums, sums, THREADS_PER_BLOCK, nb_sums);
 	//get_sums<<<1,nb_cumulative_sums>>> (sums_sums, cumulative_sums, blocks, nb_sums);
-	add_last_value<<<1,nb_cumulative_sums>>> (sum_of_sums, cumulative_sums, blocks, nb_sums);
+///	add_last_value<<<1,nb_cumulative_sums>>> (sum_of_sums, cumulative_sums, blocks, nb_sums);
 
 std::vector<int> cum_sum (nb_sums);
 cudaMemcpy (cum_sum.data(), cumulative_sums, nb_sums * sizeof(int), cudaMemcpyDeviceToHost);

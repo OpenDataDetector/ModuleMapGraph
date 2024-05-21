@@ -112,7 +112,7 @@ template <class T>
 void CUDA_TTree_hits<T>::HostToDevice ()
 //--------------------------------------
 {
-  assert (_vertices.size());
+  assert (_vertices.size() && _size>0);
   cudaMemcpy (_cuda_x, _x.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_y, _y.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_z, _z.data(), _size * sizeof(T), cudaMemcpyHostToDevice);

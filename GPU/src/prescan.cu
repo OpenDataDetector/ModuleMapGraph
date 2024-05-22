@@ -124,55 +124,13 @@ void scan (int *output, int *input, int blocks, int n)
 
   int *cumulative_sums;
   int n_sums = n / blocks;
-  int nb_cumulative_sums = (n_sums + blocks - 1) / blocks; // (nb_sums + 2 + block_dim.x - 1)
-	std::cout << "nb cum sums = " << nb_cumulative_sums << std::endl;
-	std::cout << "Nsums = " << n_sums << std::endl;
-
-	// debug
-	std::vector<int> sums_cpu(nb_sums);
-	cudaMemcpy (sums_cpu.data(), sums, nb_sums * sizeof(int), cudaMemcpyDeviceToHost);
-	for (int i=0; i<nb_sums; i++)
-		std::cout << "sum ["  << i << "] = " << sums_cpu[i] << std::endl;
-	// end debug
 
 	if (!n_sums) return;
   cudaMalloc (&cumulative_sums, (n_sums+1) * sizeof(int));
-
-	if (n_sums > 0) {
-		std::cout << red << "call scan" << reset;
-		scan (cumulative_sums, sums, blocks, n_sums);
-		std::vector<int> res (n_sums+1);
-		cudaMemcpy (res.data(), cumulative_sums, (n_sums+1) * sizeof(int), cudaMemcpyDeviceToHost);
-		for (int i=0; i<=n_sums; i++)
-			std::cout << "CUM sums = " << res[i] << std::endl;
-//		add_no_offset<<<n_sums,blocks>>> (output, blocks, cumulative_sums, n_sums);
-
-		std::vector<int> newsum (n_sums+1);
-		cudaMemcpy (newsum.data(), cumulative_sums, (n_sums+1) * sizeof(int), cudaMemcpyDeviceToHost);
-		for (int i=0; i<n_sums+1; i++)
-			std::cout << green << "i = " << i << ": " << newsum[i] << reset;
-	}
-
+	scan (cumulative_sums, sums, blocks, n_sums);
 	add<<<n_sums+1,blocks>>> (output, blocks, cumulative_sums, n);
 
-//	int* sum_of_sums;
-//  cudaMalloc (&sum_of_sums, nb_cumulative_sums * sizeof(int));
-//  prescan_large<<<nb_cumulative_sums, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (cumulative_sums, sums, THREADS_PER_BLOCK, nb_sums, sum_of_sums);
-
-// debug
-//	std::cout << "nb sums = "<< nb_sums << std::endl;
-//	std::cout << "nb cum sums = "<< nb_cumulative_sums << std::endl;
-//	std::vector<int> sumssums (nb_cumulative_sums);
-//	cudaMemcpy (sumssums.data(), sum_of_sums, nb_cumulative_sums * sizeof(int), cudaMemcpyDeviceToHost);
-//	for (int i=0; i<nb_cumulative_sums; i++)
-//		std::cout << "sums i = " << i << " : " << sumssums[i] << std::endl;
-// end debug
-
-//  add_no_offset<<<nb_cumulative_sums,blocks>>> (cumulative_sums, blocks, sum_of_sums, nb_sums);
-//  add<<<nb_sums,blocks>>> (output, blocks, cumulative_sums);
-
   cudaDeviceSynchronize();
-//	cudaFree (sum_of_sums);
 	cudaFree (cumulative_sums);
 	cudaFree (sums);
 }

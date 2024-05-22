@@ -16,7 +16,7 @@ __global__ void edge_cuts (int size, T* weights, T cut, int* edges)
 //-----------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
-  if (i > size) return;
+  if (i >= size) return;
 
   edges[i] = (weights[i] > cut);
 }
@@ -123,6 +123,26 @@ void CUDA_walkthrough<T>::incoming_vertex (const CUDA_graph<T>& G)
   dim3 block_dim = blocks;
   dim3 grid_dim = ((G.edges() + block_dim.x - 1) / block_dim.x);
 
+/*
+// debug scan
+  int nelts =3*512*512;
+  std::vector<int> v (nelts);
+  for (int i=0; i<nelts; i++)
+    v[i] = i;
+  int *cudav;
+  cudaMalloc (&cudav, nelts * sizeof(int));
+  cudaMemcpy (cudav, v.data(), nelts * sizeof(int), cudaMemcpyHostToDevice);
+  int *cudaw;
+  cudaMalloc (&cudaw, (nelts+1) * sizeof(int));
+  scan (cudaw, cudav, blocks, nelts);
+  std::vector<int> w (nelts+1);
+  cudaMemcpy (w.data(), cudaw, (nelts+1) * sizeof(int), cudaMemcpyDeviceToHost);
+  for (int i=0; i<=nelts; i++)
+    std::cout << "i = " << i << " : " << i * (i-1) /2 << " vs " << w[i] << std::endl;
+  exit(0);
+// end debug scan
+*/
+
 
   // -------------------
   // cuts on edge weight (weights are issued by the GNN algorithm)
@@ -144,7 +164,7 @@ void CUDA_walkthrough<T>::incoming_vertex (const CUDA_graph<T>& G)
 
   clock_t start_scan = clock();
   int *cuda_edge_sum;
-  cudaMalloc (&cuda_edge_sum, G.edges() * sizeof(int));
+  cudaMalloc (&cuda_edge_sum, (G.edges() + 1) * sizeof(int));
   scan (cuda_edge_sum, cuda_edge_indices, blocks, G.edges());
 
   clock_t end_scan = clock();
@@ -153,11 +173,23 @@ void CUDA_walkthrough<T>::incoming_vertex (const CUDA_graph<T>& G)
 
   std::vector<int> edge_indices (G.edges());
   cudaMemcpy (edge_indices.data(), cuda_edge_indices, G.edges() * sizeof(int), cudaMemcpyDeviceToHost);
+  std::vector<int> cp_sums (G.edges()+1), sums;
+  cudaMemcpy (cp_sums.data(), cuda_edge_sum, (G.edges()+1) * sizeof(int), cudaMemcpyDeviceToHost);
 
   int nb_edges = 0;  
-  for (int i=0; i<G.edges(); i++)
+
+sums.push_back(0);
+  for (int i=0; i<G.edges(); i++) {
     nb_edges += edge_indices[i];
-  cudaMemcpy (cuda_edge_indices, edge_indices.data(), G.edges() * sizeof(int), cudaMemcpyHostToDevice);
+    sums.push_back (sums[i]+edge_indices[i]);
+    if (sums[i+1] != cp_sums[i+1]) {
+      std::cout << "i= " << i+1 << " : " << sums[i+1] << " vs " << cp_sums[i+1] << " / " << nb_edges << std::endl;
+      exit(0);
+    }
+  }
+
+//  cudaMemcpy (cuda_edge_indices, edge_indices.data(), G.edges() * sizeof(int), cudaMemcpyHostToDevice);
+  cudaMemcpy (&nb_edges, & cuda_edge_sum[G.edges()+1], sizeof(int), cudaMemcpyDeviceToHost);
 
   std::cout << "nb edges after cut = " << nb_edges << std::endl;
 

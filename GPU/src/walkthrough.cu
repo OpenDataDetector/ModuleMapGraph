@@ -8,7 +8,19 @@
 
 #include "walkthrough.cuh"
 
+
 //=====GPU functions for walk through========================================
+
+//-------------------------------------------------------
+template <class T>
+__global__ void init_value (T* vector, T value, int size)
+//-------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+
+  if (i < size)
+    vector[i] = value;
+}
 
 //-----------------------------------------------------------------
 template <class T>
@@ -26,9 +38,12 @@ __global__ void first_vertex (int size, int* overtex, int* first_vertex)
 //-----------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
-  if (i > size) return;
+  int j = blockIdx.y * blockDim.y + threadIdx.y;
 
-  first_vertex[overtex[i]] = 0;
+  if (i >= size || j >= size) return;
+
+//  if (overtex[i] == ivertex[j])
+    first_vertex[i] = 0;
 }
 
 //-----------------------------------------------------------------------
@@ -83,14 +98,13 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
     std::cout << "vertices filename = " << vertices_filename << std::endl;
     std::cout << "edges filename = " << edges_filename << std::endl;
     CUDA_graph<T> G (_events_dir, vertices_filename, edges_filename);
-    cudaMemset (_first_vertex, 1, G.vertices() * sizeof(int));
     cudaMalloc (&_edge_range, G.edges() * sizeof(int));
     cudaMemset (_edge_range, 0, G.edges() * sizeof(int));
     e_file >> edges_filename;
+
     incoming_vertex(G);
 //    cudaFree (_first_vertex);
     std::cout << "end step" << std::endl;
-    cudaDeviceSynchronize();
   }
 
   e_file.close();
@@ -104,6 +118,7 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
   _cuda_module_map_doublet.HostToDevice();
   _cuda_module_map_triplet = CUDA_module_map_triplet<T> (module_map_triplet);
   _cuda_module_map_triplet.HostToDevice();
+
 
   std::cout << "# of modules = " << module_map_triplet.module_map().size() << std::endl;
 }
@@ -135,6 +150,7 @@ void CUDA_walkthrough<T>::incoming_vertex (const CUDA_graph<T>& G)
   cudaMalloc (&cuda_edge_indices, G.edges() * sizeof(int));
   edge_cuts<<<grid_dim,block_dim>>> (G.edges(), G.weights(), cut, cuda_edge_indices);
 
+  cudaDeviceSynchronize();
   end_cut = clock ();
   std::cout << magenta << "edge cuts: " << (long double)(end_cut-start_cut)/CLOCKS_PER_SEC << reset;
 
@@ -147,14 +163,10 @@ void CUDA_walkthrough<T>::incoming_vertex (const CUDA_graph<T>& G)
   cudaMalloc (&cuda_edge_sum, (G.edges() + 1) * sizeof(int));
   scan (cuda_edge_sum, cuda_edge_indices, blocks, G.edges());
 
+  cudaDeviceSynchronize();
   clock_t end_scan = clock();
 
   std::cout << magenta << "scan: " << (long double)(end_scan-start_scan)/CLOCKS_PER_SEC << reset;
-
-  std::vector<int> edge_indices (G.edges());
-  cudaMemcpy (edge_indices.data(), cuda_edge_indices, G.edges() * sizeof(int), cudaMemcpyDeviceToHost);
-  std::vector<int> cp_sums (G.edges()+1), sums;
-  cudaMemcpy (cp_sums.data(), cuda_edge_sum, (G.edges()+1) * sizeof(int), cudaMemcpyDeviceToHost);
 
   int nb_edges;
   cudaMemcpy (&nb_edges, &(cuda_edge_sum[G.edges()]), sizeof(int), cudaMemcpyDeviceToHost);
@@ -179,10 +191,10 @@ void CUDA_walkthrough<T>::incoming_vertex (const CUDA_graph<T>& G)
   cudaMalloc (&reduced_weights, nb_edges * sizeof(T));
   compact_stream<T><<<grid_dim,block_dim>>> (reduced_weights, G.weights(), cuda_edge_indices, cuda_edge_sum, G.edges());
 
+  cudaDeviceSynchronize();
   end_stream_reduction = clock();
 
   std::cout << magenta << "stream reduction: " << (long double)(end_stream_reduction-start_stream_reduction)/CLOCKS_PER_SEC << reset;
-
 
   // ---------------------
   // look for 1st vertices
@@ -190,28 +202,49 @@ void CUDA_walkthrough<T>::incoming_vertex (const CUDA_graph<T>& G)
 
   start_first_vertex = clock();
 
-  grid_dim = ((nb_edges + block_dim.x - 1) / block_dim.x);
+  int dim = ((nb_edges + block_dim.x - 1) / block_dim.x);
+  grid_dim = (dim, dim, 1);
+  std::cout << "grid dim = " << grid_dim.x << std::endl;
+  std::cout << "nb edges = " << nb_edges << std::endl;
   cudaMalloc (&_first_vertex, nb_edges * sizeof(int));
+  init_value<int><<<grid_dim,block_dim>>> (_first_vertex, 1, nb_edges);
+
   first_vertex<<<grid_dim,block_dim>>> (nb_edges, reduced_vertices_out, _first_vertex);
 
+  int *cuda_first_vertex_sum;
+  cudaMalloc (&cuda_first_vertex_sum, nb_edges * sizeof(int));
+  scan (cuda_first_vertex_sum, _first_vertex, blocks, nb_edges);
+  int nb_first_vertices;
+  cudaMemcpy (&nb_first_vertices, &(cuda_first_vertex_sum[nb_edges]), sizeof(int), cudaMemcpyDeviceToHost);
+
+  cudaDeviceSynchronize();
   end_first_vertex = clock();
+
+
+
+
+
 
   std::cout << "nb vertices = " << nb_edges << std::endl;
   std::cout << magenta << "first vertex: " << (long double)(end_first_vertex - start_first_vertex)/CLOCKS_PER_SEC << reset;
 
-  std::vector<int> first_vertex (nb_edges);
-  cudaMemcpy (first_vertex.data(), _first_vertex, nb_edges * sizeof(int), cudaMemcpyDeviceToHost);
-
+  std::vector<int> cpu_first_vertex (nb_edges);
+  cudaMemcpy (cpu_first_vertex.data(), _first_vertex, nb_edges * sizeof(int), cudaMemcpyDeviceToHost);
   std::vector<int> first_vertex_sum;
   first_vertex_sum.push_back(0);
-  for (int i=0; i<nb_edges; i++)
-    first_vertex_sum.push_back (first_vertex_sum[i] + first_vertex[i]);
+  for (int i=0; i<nb_edges; i++) {
+    first_vertex_sum.push_back (first_vertex_sum[i] + cpu_first_vertex[i]);
+    std::cout << "i = " << i << " : " << cpu_first_vertex[i] << " && " << first_vertex_sum[i+1] << std::endl;
+  }
 
+  std::cout << "# first vertex = " << nb_first_vertices << " vs "<< first_vertex_sum[nb_edges-1] << std::endl;
   //std::cout << "nb of edges = " << G.edges() << std::endl;
   //std::cout << "nb of edges as 1st component = " << G.edges() - reduced_edges.size() << std::endl;
   //std::cout << "nb of reduced edges = " << reduced_edges.size() << std::endl;
   cudaFree (cuda_edge_indices);
 
+  cudaDeviceSynchronize();
   end = clock ();
   std::cout << magenta << "incoming vertex cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
+
 }

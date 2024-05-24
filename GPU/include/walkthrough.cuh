@@ -26,7 +26,7 @@ template <class T> class CUDA_walkthrough
   private:
     int _size;
     std::string _events_dir, _output_dir, _module_map_dir;
-    int* _first_vertex;
+    int * _first_vertex;
     int* _edge_range;
 
     // GPU data

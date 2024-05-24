@@ -13,7 +13,7 @@ __global__ void printdata (int size, int* overtex)
 //-----------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
-  if (i > size) return;
+  if (i >= size) return;
 
 //  first_vertex[overtex[i]] = 0;
   printf ("i = %d / vertex = %d \n", i, overtex[i]);
@@ -99,7 +99,7 @@ std::cout << "nb edges = " << _edges_size << std::endl;
   cudaMalloc (&_ivertex, _edges_size * sizeof(int));
   cudaMalloc (&_overtex, _edges_size * sizeof(int));
   cudaMalloc (&_sorted_overtex, _edges_size * sizeof(int));
-  cudaMalloc (&_weight, _edges_size * sizeof(T));
+  cudaMalloc (&_weight, _edges_size * sizeof(int));
   cudaMemcpy (_vertex, vertex.data(), _vertices_size * sizeof(int), cudaMemcpyHostToDevice);
   cudaMemcpy (_ivertex, input_vertex.data(), _edges_size * sizeof(int), cudaMemcpyHostToDevice);
   cudaMemcpy (_overtex, output_vertex.data(), _edges_size * sizeof(int), cudaMemcpyHostToDevice);

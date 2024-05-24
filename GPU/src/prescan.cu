@@ -85,28 +85,14 @@ __global__ void prescan_large (int *output, int *input, int n, int size, int *su
 	}
 }
 
-//---------------------------------------------------
+//-------------------------------------------------------------
 __global__ void add (int *output, int length, int *n, int size)
-//---------------------------------------------------
+//-------------------------------------------------------------
 {
 	int blockID = blockIdx.x;
 	int threadID = threadIdx.x;
 	int blockOffset = blockID * length;
 
-	if (blockOffset + threadID > size) return;
-	output[blockOffset + threadID] += n[blockID];
-}
-
-//-----------------------------------------------------------------------
-__global__ void add_no_offset (int *output, int length, int *n, int size)
-//-----------------------------------------------------------------------
-{
-	int blockID = blockIdx.x;
-	int threadID = threadIdx.x;
-	int blockOffset = (blockID+1) * length;
-//	if (!blockID) return;
-
-//	printf ("pos = %d size = %d \n", blockOffset + threadID, 
 	if (blockOffset + threadID > size) return;
 	output[blockOffset + threadID] += n[blockID];
 }

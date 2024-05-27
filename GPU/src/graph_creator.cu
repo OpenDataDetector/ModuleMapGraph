@@ -97,7 +97,7 @@ CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map
   cudaDeviceReset();
   cudaSetDevice(0);
   cudaMemGetInfo(&f, &t);
-  std::cout << "CUDA infos: " << f/1024 << " " << t/1024 << std::endl;
+  std::cout << "CUDA infos: free memory " << f/pow(1024,3) << " Go / " << t/pow(1024,3) << "Go" << std::endl;
 
   module_map_triplet<T> module_map_triplet;
   module_map_triplet.read_TTree(_module_map_dir.c_str());
@@ -371,6 +371,10 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   cudaDeviceSynchronize();
   end_memcpy = clock();
 
+  // get memory info
+  size_t free_memory, total_memory;
+  cudaMemGetInfo (&free_memory, &total_memory);
+
   // free memory on GPU
   start_free = clock();
   cudaFree (cuda_reduced_dphi);
@@ -415,7 +419,6 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   end = clock ();
 
   std::cout << "cpu time for doublets loop: " << (long double)(end_doublets - start_doublets) / CLOCKS_PER_SEC << std::endl;
-
   std::cout << cyan << "cpu time for hits copy to GPU memory: " << (long double)(end_cpy - start_cpy) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for hits decorations: " << (long double)(end_deco - start_deco) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for memory allocation: " << (long double)(end_alloc - start_alloc) / CLOCKS_PER_SEC << reset;
@@ -427,6 +430,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   std::cout << cyan << "cpu time to free memory: " << (long double)(end_free - start_free) / CLOCKS_PER_SEC << reset;
   std::cout << red << "cpu time for event processing (loop only - no i/o - no graphml): " << (long double)(end_free - start) / CLOCKS_PER_SEC << reset;
   std::cout << magenta << "cpu time for global selection (graphml construction): " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
+  std::cout << blue << "CUDA infos: used memory " << (total_memory - free_memory)/pow(1024,3) << " Go / " << total_memory/pow(1024,3) << "Go" << reset;
 
 _save_graph_graphml = false; // delete this
   if (_save_graph_graphml) {
@@ -450,7 +454,8 @@ _save_graph_graphml = false; // delete this
             << (long double)(end_triplets - start_triplets) / CLOCKS_PER_SEC << ","
             << (long double)(end_reduction - start_reduction) / CLOCKS_PER_SEC << ","
             << (long double)(end_memcpy - start_memcpy) / CLOCKS_PER_SEC << ","
-            << (long double)(end_free - start_free) / CLOCKS_PER_SEC
+            << (long double)(end_free - start_free) / CLOCKS_PER_SEC << ","
+            << (double)(total_memory - free_memory)/pow(1024,3)
             << std::endl;
   outfile.close();
 

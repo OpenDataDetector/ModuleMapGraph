@@ -1,5 +1,5 @@
 GraphBuilder.exe \
-    --input-dir=1event \ #events.Jan.J001 \
+    --input-dir=100events \ # 100events events.Jan.J001 \
     --input-module-map=ModuleMap.90k \
     --input-strip-modules=stripModules_v00_2023-06-07.root \
     --strip-hit-pair=False \

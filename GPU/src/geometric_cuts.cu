@@ -7,12 +7,13 @@
  ***************************************************************/
 
 //-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-__device__ void hits_geometric_cuts (const data_type1& R1, const data_type1& R2, const data_type1& z1, const data_type1 z2, const data_type1& eta1, const data_type1& eta2, const data_type1& phi1, const data_type1& phi2,
-                                     const data_type2& pi, const data_type1& max, data_type1& z0, data_type1& phi_slope, data_type1& deta, data_type1& dphi)
+template <class T>
+__device__ void hits_geometric_cuts (const T& R1, const T& R2, const T& z1, const T z2, const T& eta1, const T& eta2, const T& phi1, const T& phi2,
+                                     const data_type2& pi, const T& max, T& z0, T& phi_slope, T& deta, T& dphi)
 //-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
-  data_type1 dr = R2 - R1;
-  data_type1 dz = z2 - z1;
+  T dr = R2 - R1;
+  T dz = z2 - z1;
   deta = eta1 - eta2;
   dphi = phi2 - phi1;
 
@@ -29,11 +30,12 @@ __device__ void hits_geometric_cuts (const data_type1& R1, const data_type1& R2,
   }
 }
 
-//---------------------------------------------------------------------------------------------------------------------------------------------
-__device__ bool apply_geometric_cuts (int i, const data_type1& z0, const data_type1& phi_slope, const data_type1& deta, const data_type1& dphi,
-                                      data_type1 *z0_min, data_type1 *z0_max, data_type1 *deta_min, data_type1 *deta_max,
-                                      data_type1 *phi_slope_min, data_type1 *phi_slope_max, data_type1 *dphi_min, data_type1 *dphi_max)
-//---------------------------------------------------------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------
+template <class T>
+__device__ bool apply_geometric_cuts (int i, const T& z0, const T& phi_slope, const T& deta, const T& dphi,
+                                      T *z0_min, T *z0_max, T *deta_min, T *deta_max,
+                                      T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max)
+//---------------------------------------------------------------------------------------------------------
 {
   bool accept = (z0_min[i] <= z0) * (dphi_min[i] <= dphi) * (phi_slope_min[i] <= phi_slope) * (deta_min[i] <= deta);
   accept *= (z0 <= z0_max[i]) * (dphi <= dphi_max[i]) * (phi_slope <= phi_slope_max[i]) * (deta <= deta_max[i]);
@@ -41,16 +43,17 @@ __device__ bool apply_geometric_cuts (int i, const data_type1& z0, const data_ty
   return accept;
 }
 
-//-------------------------------------------------------------------------------------------------------------------------------------------
-__device__ data_type1 Diff_dydx (data_type1 *x, data_type1 *y, data_type1 *z, const int& it1, const int& it2, const int& it3, data_type1 max)
-//-------------------------------------------------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------
+template <class T>
+__device__ T Diff_dydx (T *x, T *y, T *z, const int& it1, const int& it2, const int& it3, T max)
+//----------------------------------------------------------------------------------------------
 {
-  data_type1 dy_12 = y[it2] - y[it1];
-  data_type1 dy_23 = y[it2] - y[it3];
-  data_type1 dx_12 = x[it1] - x[it2];
-  data_type1 dx_23 = x[it2] - x[it3];
+  T dy_12 = y[it2] - y[it1];
+  T dy_23 = y[it2] - y[it3];
+  T dx_12 = x[it1] - x[it2];
+  T dx_23 = x[it2] - x[it3];
 
-  data_type1 diff_dydx;
+  T diff_dydx;
 
   if (dx_12 && dx_23)
     diff_dydx = (dy_12 / dx_12) - (dy_23 / dx_23);
@@ -64,16 +67,17 @@ __device__ data_type1 Diff_dydx (data_type1 *x, data_type1 *y, data_type1 *z, co
     return diff_dydx;
 }
 
-//----------------------------------------------------------------------------------------------------------------------------
-__device__ data_type1 Diff_dzdr (data_type1 *R, data_type1 *z, const int& it1, const int& it2, const int& it3, data_type1 max)
-//----------------------------------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------
+template <class T>
+__device__ T Diff_dzdr (T *R, T *z, const int& it1, const int& it2, const int& it3, T max)
+//----------------------------------------------------------------------------------------
 {
-  data_type1 dz_12 = z[it2] - z[it1];
-  data_type1 dz_23 = z[it3] - z[it2];
-  data_type1 dr_12 = R[it2] - R[it1];
-  data_type1 dr_23 = R[it3] - R[it2];
+  T dz_12 = z[it2] - z[it1];
+  T dz_23 = z[it3] - z[it2];
+  T dr_12 = R[it2] - R[it1];
+  T dr_23 = R[it3] - R[it2];
 
-  data_type1 diff_dzdr;
+  T diff_dzdr;
 
   if (dr_12 && dr_23)
     diff_dzdr = (dz_12 / dr_12) - (dz_23 / dr_23);
@@ -87,12 +91,13 @@ __device__ data_type1 Diff_dzdr (data_type1 *R, data_type1 *z, const int& it1, c
     return diff_dzdr;
 }
 
-//-------------------------------------------------------------------------------------------------------------------------------------------------
-__global__ void doublet_cuts (int nb_doublets, int *modules1, int *modules2, data_type1 *R, data_type1 *z, data_type1 *eta, data_type1 *phi,
-                              data_type1 *z0_min, data_type1 *z0_max, data_type1 *deta_min, data_type1 *deta_max,
-                              data_type1 *phi_slope_min, data_type1 *phi_slope_max, data_type1 *dphi_min, data_type1 *dphi_max,
-                              int *indices, data_type1 pi, data_type1 max, int *M1_SP, int *M2_SP, int* sorted_M2_SP, int *nb_edges, int max_edges)
-//-------------------------------------------------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------------------------------
+template <class T>
+__global__ void doublet_cuts (int nb_doublets, int *modules1, int *modules2, T *R, T *z, T *eta, T *phi,
+                              T *z0_min, T *z0_max, T *deta_min, T *deta_max,
+                              T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max,
+                              int *indices, T pi, T max, int *M1_SP, int *M2_SP, int* sorted_M2_SP, int *nb_edges, int max_edges)
+//-------------------------------------------------------------------------------------------------------------------------------
 {
   // loop over module1 SP
   int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -104,14 +109,14 @@ __global__ void doublet_cuts (int nb_doublets, int *modules1, int *modules2, dat
   int edges = shift;
 
   for (int k = indices[module1]; k < indices[module1+1]; k++) {
-    data_type1 phi_SP1 = phi[k];
-    data_type1 eta_SP1 = eta[k];
-    data_type1 R_SP1 = R[k];
-    data_type1 z_SP1 = z[k];
+    T phi_SP1 = phi[k];
+    T eta_SP1 = eta[k];
+    T R_SP1 = R[k];
+    T z_SP1 = z[k];
 
     for (int l = indices[module2]; l < indices[module2+1]; l++) {
-      data_type1 z0, phi_slope, deta, dphi;
-      hits_geometric_cuts (R_SP1, R[l], z_SP1, z[l], eta_SP1, eta[l], phi_SP1, phi[l], pi, max, z0, phi_slope, deta, dphi);
+      T z0, phi_slope, deta, dphi;
+      hits_geometric_cuts<T> (R_SP1, R[l], z_SP1, z[l], eta_SP1, eta[l], phi_SP1, phi[l], pi, max, z0, phi_slope, deta, dphi);
 
       if (apply_geometric_cuts (i, z0, phi_slope, deta, dphi, z0_min, z0_max, deta_min, deta_max, phi_slope_min, phi_slope_max, dphi_min, dphi_max)) {
         M1_SP[edges] = k;
@@ -121,6 +126,8 @@ __global__ void doublet_cuts (int nb_doublets, int *modules1, int *modules2, dat
     }
   }
 
+//  nb_edges[i+1] = edges-shift;
+//  if (!nb_edges[i+1]) return;
   nb_edges[i] = edges-shift;
   if (!nb_edges[i]) return;
 
@@ -130,15 +137,16 @@ __global__ void doublet_cuts (int nb_doublets, int *modules1, int *modules2, dat
   quick_sort (M2_SP, sorted_M2_SP, shift, edges);
 }
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-__global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules23_map, data_type1 *x, data_type1 *y, data_type1 *z, data_type1 *R, data_type1 *eta, data_type1 *phi,
-                              data_type1 *MD12_z0_min, data_type1 *MD12_z0_max, data_type1 *MD12_deta_min, data_type1 *MD12_deta_max,
-                              data_type1 *MD12_phi_slope_min, data_type1 *MD12_phi_slope_max, data_type1 *MD12_dphi_min, data_type1 *MD12_dphi_max,
-                              data_type1 *MD23_z0_min, data_type1 *MD23_z0_max, data_type1 *MD23_deta_min, data_type1 *MD23_deta_max,
-                              data_type1 *MD23_phi_slope_min, data_type1 *MD23_phi_slope_max, data_type1 *MD23_dphi_min, data_type1 *MD23_dphi_max,
-                              data_type1 *diff_dydx_min, data_type1 *diff_dydx_max, data_type1 *diff_dzdr_min, data_type1 *diff_dzdr_max,
-                              data_type1 pi, data_type1 max, int *M1_SP, int *M2_SP, int* sorted_M2_SP, int* edge_indices, int max_edges, int *vertices, int *edge_tag)
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------------------------------------
+template <class T>
+__global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules23_map, T *x, T *y, T *z, T *R, T *eta, T *phi,
+                              T *MD12_z0_min, T *MD12_z0_max, T *MD12_deta_min, T *MD12_deta_max,
+                              T *MD12_phi_slope_min, T *MD12_phi_slope_max, T *MD12_dphi_min, T *MD12_dphi_max,
+                              T *MD23_z0_min, T *MD23_z0_max, T *MD23_deta_min, T *MD23_deta_max,
+                              T *MD23_phi_slope_min, T *MD23_phi_slope_max, T *MD23_dphi_min, T *MD23_dphi_max,
+                              T *diff_dydx_min, T *diff_dydx_max, T *diff_dzdr_min, T *diff_dzdr_max,
+                              T pi, T max, int *M1_SP, int *M2_SP, int* sorted_M2_SP, int* edge_indices, int max_edges, int *vertices, int *edge_tag)
+//---------------------------------------------------------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= nb_triplets) return;
@@ -168,8 +176,8 @@ __global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules2
     bool next_ind = false;
     if (k < last12) next_ind = (SP2 != (M2_SP[sorted_M2_SP[k+1]]));
 
-    data_type1 z0, phi_slope, deta, dphi;
-    hits_geometric_cuts (R[SP1], R[SP2], z[SP1], z[SP2], eta[SP1], eta[SP2], phi[SP1], phi[SP2], pi, max, z0, phi_slope, deta, dphi);
+    T z0, phi_slope, deta, dphi;
+    hits_geometric_cuts<T> (R[SP1], R[SP2], z[SP1], z[SP2], eta[SP1], eta[SP2], phi[SP1], phi[SP2], pi, max, z0, phi_slope, deta, dphi);
     if (!apply_geometric_cuts (i, z0, phi_slope, deta, dphi, MD12_z0_min, MD12_z0_max, MD12_deta_min, MD12_deta_max, MD12_phi_slope_min, MD12_phi_slope_max, MD12_dphi_min, MD12_dphi_max)) continue;
 
     int l = q;
@@ -178,13 +186,13 @@ __global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules2
     bool new_elt = false;
     for (; l<ind23 && SP2 == M1_SP[l]; l++) {
       int SP3 = M2_SP[l];
-      hits_geometric_cuts (R[SP2], R[SP3], z[SP2], z[SP3], eta[SP2], eta[SP3], phi[SP2], phi[SP3], pi, max, z0, phi_slope, deta, dphi);
+      hits_geometric_cuts<T> (R[SP2], R[SP3], z[SP2], z[SP3], eta[SP2], eta[SP3], phi[SP2], phi[SP3], pi, max, z0, phi_slope, deta, dphi);
       if (!apply_geometric_cuts (i, z0, phi_slope, deta, dphi, MD23_z0_min, MD23_z0_max, MD23_deta_min, MD23_deta_max, MD23_phi_slope_min, MD23_phi_slope_max, MD23_dphi_min, MD23_dphi_max)) continue;
 
-      data_type1 diff_dydx = Diff_dydx (x, y, z, SP1, SP2, SP3, max);
+      T diff_dydx = Diff_dydx (x, y, z, SP1, SP2, SP3, max);
       if (!((diff_dydx >= diff_dydx_min[i]) * (diff_dydx <= diff_dydx_max[i]))) continue;
 
-      data_type1 diff_dzdr = Diff_dzdr (R, z, SP1, SP2, SP3, max);
+      T diff_dzdr = Diff_dzdr (R, z, SP1, SP2, SP3, max);
       if (! ((diff_dzdr >= diff_dzdr_min[i]) * (diff_dzdr <= diff_dzdr_max[i]))) continue;
 
       vertices[SP1] = vertices[SP2] = vertices[SP3] = true;

@@ -9,7 +9,7 @@
 
 ln -sf $Tracking_path/build/g++/bin $Tracking_path/build
 PS3='please choose a program to execute: '
-programs=("Module Map Creator" "Module Map Creator (slurm)" "Module Map File Merger" "Graph Builder" "Graph Builder (slurm)" "Root Converter" "Return to main menu")
+programs=("Module Map Creator" "Module Map Creator (slurm)" "Module Map File Merger" "Module Map Cycles Cleaner" "Graph Builder" "Graph Builder (slurm)" "Root Converter" "Return to main menu")
 select opt in "${programs[@]}"; do
   case $opt in
     "Module Map Creator")
@@ -20,6 +20,9 @@ select opt in "${programs[@]}"; do
       ;;
     "Module Map File Merger")
       source $Tracking_path/scripts/ModuleMapFileMerger.sh
+      ;;
+    "Module Map Cycles Cleaner")
+      source $Tracking_path/scripts/ModuleMapCyclesCleaner.sh
       ;;
     "Graph Builder")
       source $Tracking_path/scripts/GraphBuilder.sh

@@ -14,7 +14,6 @@
 #include <string>
 #include <iostream>
 #include <filesystem>
-#include <thrust/device_vector.h>
 #include <boost/program_options.hpp>
 #include <boost/regex.hpp>
 #include <boost/graph/adjacency_list.hpp>
@@ -32,6 +31,7 @@
 #include <strip_hit_pair>
 #include <strip_module_DB>
 #include <CUDA_quick_sort>
+#include <CUDA_prescan>
 #include <CUDA_geometric_cuts>
 
 

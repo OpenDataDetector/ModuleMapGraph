@@ -10,7 +10,7 @@
 echo -e '\033[31mWelcome to the Tracking program\033[0m'
 
 PS3='please choose a platform: '
-options=("CPU" "GPU")
+options=("CPU" "GPU" "RTX8000")
 source configure.sh
 select opt in "${options[@]}"; do
   case $opt in
@@ -22,8 +22,13 @@ select opt in "${options[@]}"; do
       source configure.gpu.sh
       break
       ;;
+    "RTX8000")
+      source configure.RTX8000.sh
+      break
+      ;;
   esac
 done
+export PATH=$PATH;$Tracking/build/bin
 
 PS3='please choose what you want to do: '
 options=("compile code" "run g++ version" "run intel version" "run mpi version" "run nvcc version" "run nvc++ version" "profile code" "get c++ standard" "Quit")

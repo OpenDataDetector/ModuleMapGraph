@@ -15,6 +15,8 @@
 #include <CUDA_graph_creator>
 #include <colors>
 #include <cuda_profiler_api.h>
+typedef int mytype;
+
 
 //-------------------------------
 int main (int argc, char* argv[])

@@ -49,7 +49,7 @@ int main (int argc, char* argv[])
   std::cout << red << "Build Graphs on GPU" << reset;
   std::cout << red << "-------------------" << reset;
 
-  CUDA_graph_creator<data_type1> my_graph (vm);
+  CUDA_graph_creator<data_type1, uint32_t> my_graph (vm);
 
   end = clock();
   std::cout << "graph build cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;

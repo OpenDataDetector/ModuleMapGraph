@@ -35,23 +35,15 @@
 #include <CUDA_geometric_cuts>
 
 
-//=========================================
-template <class T> class CUDA_graph_creator
-//=========================================
+//=====================================================
+template <class T, class Tint> class CUDA_graph_creator
+//=====================================================
 {
   private:
     // CPU data
     std::string _events_dir, _output_dir, _module_map_dir;
     bool _true_graph, _save_graph_graphml, _save_graph_npz, _save_graph_pyg, _save_graph_csv;
     bool _strip_hit_pair, _extra_features;
-    T _min_pt, _max_pt;
-    long unsigned int _min_N_hits;
-    bool _phi_slice;
-    T _phi_slice_cut1;
-    T _phi_slice_cut2;
-    bool _eta_region;
-    T _eta_cut1;
-    T _eta_cut2;
 
     // GPU data
 

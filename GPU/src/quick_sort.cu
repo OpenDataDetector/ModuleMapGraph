@@ -6,39 +6,41 @@
  * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-//-----------------------------------
-__device__ void swap (int &a, int &b)
-//-----------------------------------
+//-------------------------------------
+template <class Tint>
+__device__ void swap_int (Tint &a, Tint &b)
+//-------------------------------------
 {
   if (a == b) return;
-  int t = a;
+  Tint t = a;
   a = b;
   b = t;
 }
 
-//----------------------------------------------------------------------------
-__device__ void quick_sort (int *M2_SP, int *sorted_M2_SP, int start, int end)
-//----------------------------------------------------------------------------
+//--------------------------------------------------------------------------------
+template <class Tint>
+__device__ void quick_sort (Tint *M2_SP, Tint *sorted_M2_SP, Tint start, Tint end)
+//--------------------------------------------------------------------------------
 {
   if (start > end) return;
 
   // select the lefttmost element as pivot
-  int pivot = M2_SP[sorted_M2_SP[start]];
-  int low = start;
-  int high = start;
+  Tint pivot = M2_SP[sorted_M2_SP[start]];
+  Tint low = start;
+  Tint high = start;
 
   // traverse each element of the array
   // compare them with the pivot
-  for (int j=start+1; j<end; j++) {
-    int SP2 = M2_SP[sorted_M2_SP[j]];
+  for (Tint j=start+1; j<end; j++) {
+    Tint SP2 = M2_SP[sorted_M2_SP[j]];
     // if element smaller than pivot is found swap it with the greater element pointed by i
     if (SP2 < pivot) {
-      swap (sorted_M2_SP[j], sorted_M2_SP[++high]);
-      swap (sorted_M2_SP[high], sorted_M2_SP[low++]);
+      swap_int (sorted_M2_SP[j], sorted_M2_SP[++high]);
+      swap_int (sorted_M2_SP[high], sorted_M2_SP[low++]);
     }
     else
       if (SP2 == pivot)
-        swap (sorted_M2_SP[++high], sorted_M2_SP[j]);
+        swap_int (sorted_M2_SP[++high], sorted_M2_SP[j]);
   }
 
   if (low == start && high == end) return;

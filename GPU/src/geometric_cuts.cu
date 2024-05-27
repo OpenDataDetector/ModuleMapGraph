@@ -91,13 +91,13 @@ __device__ T Diff_dzdr (T *R, T *z, const int& it1, const int& it2, const int& i
     return diff_dzdr;
 }
 
-//-------------------------------------------------------------------------------------------------------------------------------
-template <class T>
+//----------------------------------------------------------------------------------------------------------------------------------
+template <class T, class Tint>
 __global__ void doublet_cuts (int nb_doublets, int *modules1, int *modules2, T *R, T *z, T *eta, T *phi,
                               T *z0_min, T *z0_max, T *deta_min, T *deta_max,
                               T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max,
-                              int *indices, T pi, T max, int *M1_SP, int *M2_SP, int* sorted_M2_SP, int *nb_edges, int max_edges)
-//-------------------------------------------------------------------------------------------------------------------------------
+                              int *indices, T pi, T max, Tint *M1_SP, Tint *M2_SP, Tint* sorted_M2_SP, int *nb_edges, int max_edges)
+//----------------------------------------------------------------------------------------------------------------------------------
 {
   // loop over module1 SP
   int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -105,8 +105,8 @@ __global__ void doublet_cuts (int nb_doublets, int *modules1, int *modules2, T *
 
   int module1 = modules1[i];
   int module2 = modules2[i];
-  int shift = i * max_edges;
-  int edges = shift;
+  Tint shift = i * max_edges;
+  Tint edges = shift;
 
   for (int k = indices[module1]; k < indices[module1+1]; k++) {
     T phi_SP1 = phi[k];
@@ -131,22 +131,22 @@ __global__ void doublet_cuts (int nb_doublets, int *modules1, int *modules2, T *
   nb_edges[i] = edges-shift;
   if (!nb_edges[i]) return;
 
-  for (int p=shift; p<edges; p++)
+  for (Tint p=shift; p<edges; p++)
     sorted_M2_SP[p] = p;
 
   quick_sort (M2_SP, sorted_M2_SP, shift, edges);
 }
 
-//---------------------------------------------------------------------------------------------------------------------------------------------------
-template <class T>
+//------------------------------------------------------------------------------------------------------------------------------------------------------
+template <class T, class Tint>
 __global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules23_map, T *x, T *y, T *z, T *R, T *eta, T *phi,
                               T *MD12_z0_min, T *MD12_z0_max, T *MD12_deta_min, T *MD12_deta_max,
                               T *MD12_phi_slope_min, T *MD12_phi_slope_max, T *MD12_dphi_min, T *MD12_dphi_max,
                               T *MD23_z0_min, T *MD23_z0_max, T *MD23_deta_min, T *MD23_deta_max,
                               T *MD23_phi_slope_min, T *MD23_phi_slope_max, T *MD23_dphi_min, T *MD23_dphi_max,
                               T *diff_dydx_min, T *diff_dydx_max, T *diff_dzdr_min, T *diff_dzdr_max,
-                              T pi, T max, int *M1_SP, int *M2_SP, int* sorted_M2_SP, int* edge_indices, int max_edges, int *vertices, int *edge_tag)
-//---------------------------------------------------------------------------------------------------------------------------------------------------
+                              T pi, T max, Tint *M1_SP, Tint *M2_SP, Tint* sorted_M2_SP, int* edge_indices, int max_edges, int *vertices, int *edge_tag)
+//------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= nb_triplets) return;

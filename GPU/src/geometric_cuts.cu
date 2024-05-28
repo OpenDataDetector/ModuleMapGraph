@@ -6,11 +6,10 @@
  * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
-//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-__device__ void hits_geometric_cuts (const T& R1, const T& R2, const T& z1, const T z2, const T& eta1, const T& eta2, const T& phi1, const T& phi2,
-                                     const data_type2& pi, const T& max, T& z0, T& phi_slope, T& deta, T& dphi)
-//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+__device__ void hits_geometric_cuts (const T& R1, const T& R2, const T& z1, const T z2, const T& eta1, const T& eta2, const T& phi1, const T& phi2, const data_type2& pi, const T& max, T& z0, T& phi_slope, T& deta, T& dphi)
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   T dr = R2 - R1;
   T dz = z2 - z1;
@@ -30,12 +29,10 @@ __device__ void hits_geometric_cuts (const T& R1, const T& R2, const T& z1, cons
   }
 }
 
-//---------------------------------------------------------------------------------------------------------
-template <class T>
-__device__ bool apply_geometric_cuts (int i, const T& z0, const T& phi_slope, const T& deta, const T& dphi,
-                                      T *z0_min, T *z0_max, T *deta_min, T *deta_max,
-                                      T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max)
-//---------------------------------------------------------------------------------------------------------
+//------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+template <class T, class Tint>
+__device__ bool apply_geometric_cuts (Tint i, const T& z0, const T& phi_slope, const T& deta, const T& dphi, T *z0_min, T *z0_max, T *deta_min, T *deta_max, T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max)
+//------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   bool accept = (z0_min[i] <= z0) * (dphi_min[i] <= dphi) * (phi_slope_min[i] <= phi_slope) * (deta_min[i] <= deta);
   accept *= (z0 <= z0_max[i]) * (dphi <= dphi_max[i]) * (phi_slope <= phi_slope_max[i]) * (deta <= deta_max[i]);
@@ -43,10 +40,10 @@ __device__ bool apply_geometric_cuts (int i, const T& z0, const T& phi_slope, co
   return accept;
 }
 
-//----------------------------------------------------------------------------------------------
-template <class T>
-__device__ T Diff_dydx (T *x, T *y, T *z, const int& it1, const int& it2, const int& it3, T max)
-//----------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------
+template <class T, class Tint>
+__device__ T Diff_dydx (T *x, T *y, T *z, const Tint& it1, const Tint& it2, const Tint& it3, T max)
+//-------------------------------------------------------------------------------------------------
 {
   T dy_12 = y[it2] - y[it1];
   T dy_23 = y[it2] - y[it3];
@@ -67,10 +64,10 @@ __device__ T Diff_dydx (T *x, T *y, T *z, const int& it1, const int& it2, const 
     return diff_dydx;
 }
 
-//----------------------------------------------------------------------------------------
-template <class T>
-__device__ T Diff_dzdr (T *R, T *z, const int& it1, const int& it2, const int& it3, T max)
-//----------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------
+template <class T, class Tint>
+__device__ T Diff_dzdr (T *R, T *z, const Tint& it1, const Tint& it2, const Tint& it3, T max)
+//-------------------------------------------------------------------------------------------
 {
   T dz_12 = z[it2] - z[it1];
   T dz_23 = z[it3] - z[it2];
@@ -91,16 +88,16 @@ __device__ T Diff_dzdr (T *R, T *z, const int& it1, const int& it2, const int& i
     return diff_dzdr;
 }
 
-//----------------------------------------------------------------------------------------------------------------------------------
+//------------------------------------------------------------------------------------------------------------------------------------
 template <class T, class Tint>
 __global__ void doublet_cuts (int nb_doublets, int *modules1, int *modules2, T *R, T *z, T *eta, T *phi,
                               T *z0_min, T *z0_max, T *deta_min, T *deta_max,
                               T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max,
-                              int *indices, T pi, T max, Tint *M1_SP, Tint *M2_SP, Tint* sorted_M2_SP, int *nb_edges, int max_edges)
-//----------------------------------------------------------------------------------------------------------------------------------
+                              int *indices, T pi, T max, Tint *M1_SP, Tint *M2_SP, Tint* sorted_M2_SP, Tint *nb_edges, Tint max_edges)
+//------------------------------------------------------------------------------------------------------------------------------------
 {
   // loop over module1 SP
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  Tint i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= nb_doublets) return;
 
   int module1 = modules1[i];
@@ -137,7 +134,7 @@ __global__ void doublet_cuts (int nb_doublets, int *modules1, int *modules2, T *
   quick_sort (M2_SP, sorted_M2_SP, shift, edges);
 }
 
-//------------------------------------------------------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T, class Tint>
 __global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules23_map, T *x, T *y, T *z, T *R, T *eta, T *phi,
                               T *MD12_z0_min, T *MD12_z0_max, T *MD12_deta_min, T *MD12_deta_max,
@@ -145,10 +142,10 @@ __global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules2
                               T *MD23_z0_min, T *MD23_z0_max, T *MD23_deta_min, T *MD23_deta_max,
                               T *MD23_phi_slope_min, T *MD23_phi_slope_max, T *MD23_dphi_min, T *MD23_dphi_max,
                               T *diff_dydx_min, T *diff_dydx_max, T *diff_dzdr_min, T *diff_dzdr_max,
-                              T pi, T max, Tint *M1_SP, Tint *M2_SP, Tint* sorted_M2_SP, int* edge_indices, int max_edges, int *vertices, int *edge_tag)
-//------------------------------------------------------------------------------------------------------------------------------------------------------
+                              T pi, T max, Tint *M1_SP, Tint *M2_SP, Tint* sorted_M2_SP, Tint* edge_indices, Tint max_edges, int *vertices, bool *edge_tag)
+//---------------------------------------------------------------------------------------------------------------------------------------------------------
 {
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  Tint i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= nb_triplets) return;
 
   int module12 = modules12_map[i];
@@ -171,8 +168,8 @@ __global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules2
   int ind23 = shift23 + nb_hits_M23;
   for (int k=shift12; k<=last12; k++) {
     int p = sorted_M2_SP[k];
-    int SP1 = M1_SP[p];
-    int SP2 = M2_SP[p];
+    Tint SP1 = M1_SP[p];
+    Tint SP2 = M2_SP[p];
     bool next_ind = false;
     if (k < last12) next_ind = (SP2 != (M2_SP[sorted_M2_SP[k+1]]));
 
@@ -185,7 +182,7 @@ __global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules2
 
     bool new_elt = false;
     for (; l<ind23 && SP2 == M1_SP[l]; l++) {
-      int SP3 = M2_SP[l];
+      Tint SP3 = M2_SP[l];
       hits_geometric_cuts<T> (R[SP2], R[SP3], z[SP2], z[SP3], eta[SP2], eta[SP3], phi[SP2], phi[SP3], pi, max, z0, phi_slope, deta, dphi);
       if (!apply_geometric_cuts (i, z0, phi_slope, deta, dphi, MD23_z0_min, MD23_z0_max, MD23_deta_min, MD23_deta_max, MD23_phi_slope_min, MD23_phi_slope_max, MD23_dphi_min, MD23_dphi_max)) continue;
 

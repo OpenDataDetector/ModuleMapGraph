@@ -20,16 +20,17 @@ int ELEMENTS_PER_BLOCK = THREADS_PER_BLOCK * 2;
   #define CONFLICT_FREE_OFFSET(n) ((n) >> LOG_NUM_BANKS)
 #endif 
 
-//---------------------------------------------------------------------------------
-__global__ void prescan_large (int *output, int *input, int n, int size, int *sums)
-//---------------------------------------------------------------------------------
+//------------------------------------------------------------------------------------
+template <class Tint>
+__global__ void prescan_large (Tint *output, Tint *input, int n, int size, Tint *sums)
+//------------------------------------------------------------------------------------
 {
 	extern __shared__ int temp[];
 
 	int blockID = blockIdx.x;
 	int threadID = threadIdx.x;
 	int blockOffset = blockID * n;
-	int partial_sum;
+	Tint partial_sum;
 //	if (threadID > size) return;
 
 	int ai = threadID;
@@ -66,7 +67,7 @@ __global__ void prescan_large (int *output, int *input, int n, int size, int *su
 			int bi = offset * (2 * threadID + 2) - 1;
 			ai += CONFLICT_FREE_OFFSET (ai);
 			bi += CONFLICT_FREE_OFFSET (bi);
-			int t = temp[ai];
+			Tint t = temp[ai];
 			temp[ai] = temp[bi];
 			temp[bi] += t;
 		}
@@ -85,9 +86,10 @@ __global__ void prescan_large (int *output, int *input, int n, int size, int *su
 	}
 }
 
-//-------------------------------------------------------------
-__global__ void add (int *output, int length, int *n, int size)
-//-------------------------------------------------------------
+//---------------------------------------------------------------
+template <class Tint>
+__global__ void add (Tint *output, int length, Tint *n, int size)
+//---------------------------------------------------------------
 {
 	int blockID = blockIdx.x;
 	int threadID = threadIdx.x;
@@ -97,22 +99,23 @@ __global__ void add (int *output, int length, int *n, int size)
 	output[blockOffset + threadID] += n[blockID];
 }
 
-//----------------------------------------------------
-void scan (int *output, int *input, int blocks, int n)
-//----------------------------------------------------
+//------------------------------------------------------
+template <class Tint>
+void scan (Tint *output, Tint *input, int blocks, int n)
+//------------------------------------------------------
 {
-  int *sums;
+  Tint *sums;
   int nb_sums = (n + blocks - 1) / blocks;
 	std::cout << "nb sums = " << nb_sums << std::endl;
-  cudaMalloc (&sums, nb_sums * sizeof(int));
+  cudaMalloc (&sums, nb_sums * sizeof(Tint));
 
   prescan_large<<<nb_sums, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (output, input, THREADS_PER_BLOCK, n, sums);
 
-  int *cumulative_sums;
-  int n_sums = n / blocks;
+  Tint *cumulative_sums;
+  Tint n_sums = n / blocks;
 
 	if (!n_sums) return;
-  cudaMalloc (&cumulative_sums, (n_sums+1) * sizeof(int));
+  cudaMalloc (&cumulative_sums, (n_sums+1) * sizeof(Tint));
 	scan (cumulative_sums, sums, blocks, n_sums);
 	add<<<n_sums+1,blocks>>> (output, blocks, cumulative_sums, n);
 

@@ -63,16 +63,16 @@ template <class T>
 CUDA_module_map_doublet<T>::~CUDA_module_map_doublet ()
 //-----------------------------------------------------
 {
-  cudaFree (_cuda_module1);
-  cudaFree (_cuda_module2);
-  cudaFree (_cuda_z0_min);
-  cudaFree (_cuda_z0_max);
-  cudaFree (_cuda_dphi_min);
-  cudaFree (_cuda_dphi_max);
-  cudaFree (_cuda_phi_slope_min);
-  cudaFree (_cuda_phi_slope_max);
-  cudaFree (_cuda_deta_min);
   cudaFree (_cuda_deta_max);
+  cudaFree (_cuda_deta_min);
+  cudaFree (_cuda_phi_slope_max);
+  cudaFree (_cuda_phi_slope_min);
+  cudaFree (_cuda_dphi_max);
+  cudaFree (_cuda_dphi_min);
+  cudaFree (_cuda_z0_max);
+  cudaFree (_cuda_z0_min);
+  cudaFree (_cuda_module2);
+  cudaFree (_cuda_module1);
 }
 
 //-----------------------------------------------------------------------------------------------

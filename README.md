@@ -64,7 +64,7 @@ cd run
 cd my_output_dir
 mv feature_store_*/*.root . # to have the small Module Map files in the same directory to merge them
 cd ..
-../build/mpi/bin/ModuleMapFileMerger.exe --input-dir=my_output_dir --output-module-map=my_big_module_map_name
+../build/g++/bin/ModuleMapFileMerger.exe --input-dir=my_output_dir --output-module-map=my_big_module_map_name
 ```
 
 

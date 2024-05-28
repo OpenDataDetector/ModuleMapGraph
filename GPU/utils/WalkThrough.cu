@@ -46,7 +46,7 @@ int main (int argc, char* argv[])
   std::cout << red << "-------------------" << reset;
 
   start = clock();
-  CUDA_walkthrough<data_type1> MM_graph (vm);
+  CUDA_walkthrough<data_type1,uint32_t> MM_graph (vm);
   end = clock();
 
   std::cout << "walk through cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;

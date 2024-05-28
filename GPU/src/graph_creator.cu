@@ -31,8 +31,8 @@ __global__ void count_doublet_edges (Tint nb_doublets, Tint *edge_indices, bool 
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T, class Tint>
-__global__ void reduce_edges (Tint nb_doublets, Tint *M1_SP, Tint *M2_SP, Tint *reduced_M1_SP, Tint *reduced_M2_SP, bool *edge_tag, Tint* edge_indices, Tint *reduced_edge_indices, Tint max_edges,
-                              T *R, T *z, T *eta, T *phi, T *reduced_dR, T *reduced_dz, T *reduced_deta, T *reduced_dphi, T pi)
+__global__ void reduce_edges (int nb_doublets, Tint *M1_SP, Tint *M2_SP, Tint *reduced_M1_SP, Tint *reduced_M2_SP, bool *edge_tag, Tint* edge_indices, Tint *reduced_edge_indices, Tint max_edges,
+                              T *R, T *z, T *eta, T *phi, T *reduced_dR, T *reduced_dz, T *reduced_deta, T *reduced_dphi, data_type2 pi)
 //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   Tint i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -91,14 +91,14 @@ CUDA_graph_creator<T,Tint>::CUDA_graph_creator (boost::program_options::variable
   cudaMemGetInfo(&f, &t);
   std::cout << "CUDA infos: free memory " << f/pow(1024,3) << " Go / " << t/pow(1024,3) << "Go" << std::endl;
 
-  module_map_triplet<T> module_map_triplet;
+  module_map_triplet<T,Tint> module_map_triplet;
   module_map_triplet.read_TTree(_module_map_dir.c_str());
   if (!module_map_triplet)
     throw std::runtime_error("Cannot retrieve ModuleMap from " + _module_map_dir);
 
-  _cuda_module_map_doublet = CUDA_module_map_doublet<T> (module_map_triplet);
+  _cuda_module_map_doublet = CUDA_module_map_doublet<T,Tint> (module_map_triplet);
   _cuda_module_map_doublet.HostToDevice();
-  _cuda_module_map_triplet = CUDA_module_map_triplet<T> (module_map_triplet);
+  _cuda_module_map_triplet = CUDA_module_map_triplet<T,Tint> (module_map_triplet);
   _cuda_module_map_triplet.HostToDevice();
 
   std::cout << "# of modules = " << module_map_triplet.module_map().size() << std::endl;
@@ -198,7 +198,7 @@ void CUDA_graph_creator<T,Tint>::build (std::string hits_filename, std::string p
   else
     throw std::invalid_argument("unknow extension for particles file: " + particles_filename);
 
-  CUDA_TTree_hits<T> cuda_TThits (TThits, _cuda_module_map_doublet.module_map());
+  CUDA_TTree_hits<T,Tint> cuda_TThits (TThits, _cuda_module_map_doublet.module_map());
   graph<T> G;
   ///  graph_true<T> G_true;
   std::cout << "start GPU" << std::endl;
@@ -301,6 +301,15 @@ void CUDA_graph_creator<T,Tint>::build (std::string hits_filename, std::string p
   start_reduction = clock();
 
 // use stream compaction here
+  Tint *cuda_edge_sum;
+  cudaMalloc (&cuda_edge_sum, (nb_doublet_edges+1) * sizeof(Tint));
+  scan (cuda_edge_sum, cuda_edge_tag, blocks, nb_doublet_edges);
+
+  Tint *cuda_edge_triplet_sum;
+  Tint nb_triplet_edges;
+  cudaMemcpy (&nb_triplet_edges, &(cuda_edge_triplet_sum[nb_doublet_edges]), sizeof(Tint), cudaMemcpyDeviceToHost);
+  cudaMalloc (&cuda_edge_triplet_sum, (nb_triplet_edges+1) * sizeof(bool));
+
   std::vector<Tint> reduced_edge_indices (nb_doublets+1);
   Tint* cuda_reduced_edge_indices;
   cudaMalloc (&cuda_reduced_edge_indices, (nb_doublets+1) * sizeof(Tint));
@@ -308,7 +317,6 @@ void CUDA_graph_creator<T,Tint>::build (std::string hits_filename, std::string p
 
   grid_dim = ((nb_doublets + block_dim.x - 1) / block_dim.x);
   count_doublet_edges<<<grid_dim,block_dim>>> (nb_doublets, cuda_edge_indices, cuda_edge_tag, cuda_reduced_edge_indices);
-//  scan (cuda_reduced_edge_indices, cuda_edge_tag, blocks, nb_doublets);
 
   cudaMemcpy (reduced_edge_indices.data(), cuda_reduced_edge_indices, (nb_doublets+1) * sizeof(Tint), cudaMemcpyDeviceToHost);
   reduced_edge_indices[0] = 0;
@@ -340,7 +348,7 @@ void CUDA_graph_creator<T,Tint>::build (std::string hits_filename, std::string p
   cudaMalloc (&cuda_reduced_deta, nb_connected_edges * sizeof(T));
   cudaMalloc (&cuda_reduced_dphi, nb_connected_edges * sizeof(T));
 
-  reduce_edges<T><<<grid_dim,block_dim>>> (edge_tag.size(), cuda_M1_hits, cuda_M2_hits, cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_edge_tag, cuda_edge_indices, cuda_reduced_edge_indices, max_edges,
+  reduce_edges<<<grid_dim,block_dim>>> (edge_tag.size(), cuda_M1_hits, cuda_M2_hits, cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_edge_tag, cuda_edge_indices, cuda_reduced_edge_indices, max_edges,
                                         cuda_TThits.cuda_R(), cuda_TThits.cuda_z(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi(), cuda_reduced_dR, cuda_reduced_dz, cuda_reduced_deta, cuda_reduced_dphi, TMath::Pi());
 
   cudaDeviceSynchronize();

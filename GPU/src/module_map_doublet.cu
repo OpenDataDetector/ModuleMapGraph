@@ -11,14 +11,14 @@
 
 //=====Private methods for cuda module map doublet======================================
 
-//---------------------------------------------------
-template <class T>
-void CUDA_module_map_doublet<T>::allocate_doublets ()
-//---------------------------------------------------
+//--------------------------------------------------------
+template <class T, class Tint>
+void CUDA_module_map_doublet<T,Tint>::allocate_doublets ()
+//--------------------------------------------------------
 {
   std::cout << "memory allocation on GPU" << std::endl;
-  cudaMalloc (&_cuda_module1, _nb_doublets * sizeof(int));
-  cudaMalloc (&_cuda_module2, _nb_doublets * sizeof(int));
+  cudaMalloc (&_cuda_module1, _nb_doublets * sizeof(Tint));
+  cudaMalloc (&_cuda_module2, _nb_doublets * sizeof(Tint));
   // GPU memory allocation
   cudaMalloc (&_cuda_z0_min, _nb_doublets * sizeof(T));
   cudaMalloc (&_cuda_z0_max, _nb_doublets * sizeof(T));
@@ -33,15 +33,15 @@ void CUDA_module_map_doublet<T>::allocate_doublets ()
 //=====Public methods for cuda module map triplet=======================================
 
 
-//------------------------------------------------------------------------------
-template <class T>
-CUDA_module_map_doublet<T>::CUDA_module_map_doublet (module_map_triplet<T>& MMT)
-//------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------
+template <class T, class Tint>
+CUDA_module_map_doublet<T,Tint>::CUDA_module_map_doublet (module_map_triplet<T,Tint>& MMT)
+//----------------------------------------------------------------------------------------
 {
   _nb_doublets = MMT.map_doublet().size();
   _module_map = MMT.module_map();
 
-  for (std::pair<std::vector<uint64_t>, int> pairs : MMT.map_pairs ()) {
+  for (std::pair<std::vector<uint64_t>, Tint> pairs : MMT.map_pairs ()) {
     _module1.push_back (_module_map.find (pairs.first[0]) -> second);
     _module2.push_back (_module_map.find (pairs.first[1]) -> second);
   }
@@ -58,10 +58,10 @@ CUDA_module_map_doublet<T>::CUDA_module_map_doublet (module_map_triplet<T>& MMT)
   }
 }
 
-//-----------------------------------------------------
-template <class T>
-CUDA_module_map_doublet<T>::~CUDA_module_map_doublet ()
-//-----------------------------------------------------
+//----------------------------------------------------------
+template <class T, class Tint>
+CUDA_module_map_doublet<T,Tint>::~CUDA_module_map_doublet ()
+//----------------------------------------------------------
 {
   cudaFree (_cuda_deta_max);
   cudaFree (_cuda_deta_min);
@@ -75,10 +75,10 @@ CUDA_module_map_doublet<T>::~CUDA_module_map_doublet ()
   cudaFree (_cuda_module1);
 }
 
-//-----------------------------------------------------------------------------------------------
-template <class T>
-void CUDA_module_map_doublet<T>::build_doublets (module_map_triplet<T>& MMT, std::string modules)
-//-----------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------
+template <class T, class Tint>
+void CUDA_module_map_doublet<T,Tint>::build_doublets (module_map_triplet<T,Tint>& MMT, std::string modules)
+//---------------------------------------------------------------------------------------------------------
 {
   _nb_doublets = MMT.size();
   _module_map = MMT.module_map();
@@ -108,16 +108,15 @@ void CUDA_module_map_doublet<T>::build_doublets (module_map_triplet<T>& MMT, std
   }
 }
 
-//---------------------------------------------
-template <class T>
-void CUDA_module_map_doublet<T>::HostToDevice ()
-//----------------------------------------------
+//---------------------------------------------------
+template <class T, class Tint>
+void CUDA_module_map_doublet<T,Tint>::HostToDevice ()
+//---------------------------------------------------
 {
   allocate_doublets();
   // send module map doublets data to GPU
-  std::cout << "sending data to GPU" << std::endl;
-  cudaMemcpy (_cuda_module1, _module1.data(), _nb_doublets * sizeof(int), cudaMemcpyHostToDevice);
-  cudaMemcpy (_cuda_module2, _module2.data(), _nb_doublets * sizeof(int), cudaMemcpyHostToDevice);
+  cudaMemcpy (_cuda_module1, _module1.data(), _nb_doublets * sizeof(Tint), cudaMemcpyHostToDevice);
+  cudaMemcpy (_cuda_module2, _module2.data(), _nb_doublets * sizeof(Tint), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_z0_min, _z0_min.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_z0_max, _z0_max.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_dphi_min, _dphi_min.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice);
@@ -126,5 +125,4 @@ void CUDA_module_map_doublet<T>::HostToDevice ()
   cudaMemcpy (_cuda_phi_slope_max, _phi_slope_max.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_deta_min, _deta_min.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_deta_max, _deta_max.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice);
-std::cout << "done" << std::endl;
 }

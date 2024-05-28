@@ -29,9 +29,9 @@
 #include <hits>
 
 
-//=============================================================
-template <class T> class CUDA_TTree_hits : public TTree_hits<T>
-//=============================================================
+//=========================================================================
+template <class T, class Tint> class CUDA_TTree_hits : public TTree_hits<T>
+//=========================================================================
 {
   using TTree_hits<T>::_size;
   using TTree_hits<T>::_position;
@@ -59,7 +59,7 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
   public:
 //    CUDA_TTree_hits () {}
     CUDA_TTree_hits (bool true_graph, bool extra_features): TTree_hits<T> (true_graph, extra_features) {}
-    CUDA_TTree_hits (TTree_hits<T>&, const std::multimap<uint64_t,int>&);
+    CUDA_TTree_hits (TTree_hits<T>&, const std::multimap<uint64_t,Tint>&);
 //    TTree_hits (hits<T>&);  // cast conversion to hits
     ~CUDA_TTree_hits ();
 

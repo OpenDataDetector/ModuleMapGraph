@@ -16,10 +16,10 @@
 //=====Public methods for module map triplet============================================
 
 
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------------
-template <class T>
-module_map_triplet<T>::module_map_triplet (boost::program_options::variables_map& po_vm, const std::string& hits_filenames, const std::string& particles_filenames)
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+template <class T, class Tint>
+module_map_triplet<T,Tint>::module_map_triplet (boost::program_options::variables_map& po_vm, const std::string& hits_filenames, const std::string& particles_filenames)
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   std::string events_path = po_vm["input-dir"].as<std::string> () + "/";
 //  output_dir = po_vm["output-dir"].as<std::string> ();
@@ -30,12 +30,6 @@ module_map_triplet<T>::module_map_triplet (boost::program_options::variables_map
   int min_N_hits = po_vm["min-nhits"].as<long unsigned int> ();
   T min_pt = po_vm["min-pt-cut"].as<T> ();
   T max_pt = po_vm["max-pt-cut"].as<T> ();
-//  _phi_slice = po_vm["phi-slice"].as<bool> ();
-//  _phi_slice_cut1 = po_vm["cut1-phi-slice"].as<T> ();
-//  _phi_slice_cut2 = po_vm["cut2-phi-slice"].as<T> ();
-//  _eta_region = po_vm["eta-region"].as<bool> ();
-//  _eta_cut1 = po_vm["cut1-eta"].as<T> ();
-//  _eta_cut2 = po_vm["cut2-eta"].as<T> ();
   _strip_hit_pair = po_vm["strip-hit-pair"].as<bool> ();
 
 //  if (module_map_dir.empty()) throw std::invalid_argument ("Missing Module Map");
@@ -100,10 +94,10 @@ module_map_triplet<T>::module_map_triplet (boost::program_options::variables_map
 }
 
 
-//--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-template <class T>
-void module_map_triplet<T>::add_event_triplets (const std::string& path, const std::string& hits_filename, const std::string& particles_filename, const int& min_N_hits, const T& min_pt, const T& max_pt)
-//--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+template <class T, class Tint>
+void module_map_triplet<T,Tint>::add_event_triplets (const std::string& path, const std::string& hits_filename, const std::string& particles_filename, const int& min_N_hits, const T& min_pt, const T& max_pt)
+//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   // load event hits
   hits<T> hit_pts;  // define in class data ?
@@ -287,28 +281,28 @@ bool operator += (const module_triplet<T>& mt)
 */
 
 
-//---------------------------------------------------------------------------------------
-template <class Tf>
-bool operator == (const module_map_triplet<Tf>& mmt1, const module_map_triplet<Tf>& mmt2)
-//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------
+template <class Tf, class Tfint>
+bool operator == (const module_map_triplet<Tf,Tfint>& mmt1, const module_map_triplet<Tf,Tfint>& mmt2)
+//---------------------------------------------------------------------------------------------------
 {
   return (mmt1._module_map_triplet == mmt2._module_map_triplet);
 }
 
 
-//---------------------------------------------------------------------------------------
-template <class Tf>
-bool operator != (const module_map_triplet<Tf>& mmt1, const module_map_triplet<Tf>& mmt2)
-//---------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------
+template <class Tf, class Tfint>
+bool operator != (const module_map_triplet<Tf,Tfint>& mmt1, const module_map_triplet<Tf,Tfint>& mmt2)
+//---------------------------------------------------------------------------------------------------
 {
   return !(mmt1 == mmt2);
 }
 
 
 //------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-template <class T>
+template <class T, class Tint>
 //bool module_map_triplet<T>::add_triplet_occurence (const std::vector<uint64_t>& triplet, const TTree_hits<T>& TThits, const TTree_particles<T>& TTp, const geometric_cuts<T>& cuts12, const geometric_cuts<T>& cuts23, const T& diff_dzdr, const T& diff_dydx)
-bool module_map_triplet<T>::add_triplet_occurence (const std::vector<uint64_t>& triplet, const TTree_hits<T>& TThits, const TTree_particles<T>& TTp, const geometric_cuts<T>& cuts12, const geometric_cuts<T>& cuts23, const T& diff_dzdr, const T& diff_dydx, int it1, int it2, int it3)
+bool module_map_triplet<T,Tint>::add_triplet_occurence (const std::vector<uint64_t>& triplet, const TTree_hits<T>& TThits, const TTree_particles<T>& TTp, const geometric_cuts<T>& cuts12, const geometric_cuts<T>& cuts23, const T& diff_dzdr, const T& diff_dydx, int it1, int it2, int it3)
 //------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   bool new_particle = true;
@@ -413,10 +407,10 @@ bool module_map_triplet<T>::add_triplet_occurence (const std::vector<uint64_t>& 
 }
 
 
-//-------------------------------------------------------------------------------
-template <class T>
-void module_map_triplet<T>::merge (const module_map_triplet<T>& ModuleMapTriplet)
-//-------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------
+template <class T, class Tint>
+void module_map_triplet<T,Tint>::merge (const module_map_triplet<T,Tint>& ModuleMapTriplet)
+//-----------------------------------------------------------------------------------------
 {
   // Loop on all entries of the module map in input
   for (const std::pair<std::vector<uint64_t>, module_triplet<T>> MM_entry : ModuleMapTriplet._module_map_triplet)
@@ -457,10 +451,10 @@ void module_map_triplet<T>::merge (const module_map_triplet<T>& ModuleMapTriplet
 }
 
 
-//---------------------------------
-template <class T>
-void module_map_triplet<T>::sort ()
-//---------------------------------
+//--------------------------------------
+template <class T, class Tint>
+void module_map_triplet<T,Tint>::sort ()
+//--------------------------------------
 {
   std::multimap <std::vector<uint64_t>, unsigned int> ModulesTriplets_to_keep;
   std::multimap <std::vector<uint64_t>, module_triplet<T>> sorted_module_map_triplet = _module_map_triplet;
@@ -555,10 +549,10 @@ void module_map_triplet<T>::remove_cycles()
 }
 */
 //
-//----------------------------------------------------
-template <class T>
-void module_map_triplet<T>::remove_unique_occurence ()
-//----------------------------------------------------
+//---------------------------------------------------------
+template <class T, class Tint>
+void module_map_triplet<T,Tint>::remove_unique_occurence ()
+//---------------------------------------------------------
 {
   int deleted = 0;
   for (std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, module_triplet<T>>> it=_module_map_triplet.begin(); it!=_module_map_triplet.end(); it++) {
@@ -577,10 +571,10 @@ void module_map_triplet<T>::remove_unique_occurence ()
 }
 
 
-//------------------------------------------
-template <class T>
-void module_map_triplet<T>::remove_cycles ()
-//------------------------------------------
+//-----------------------------------------------
+template <class T, class Tint>
+void module_map_triplet<T,Tint>::remove_cycles ()
+//-----------------------------------------------
 {
 //  std::multimap <std::vector<uint64_t>, unsigned int> ModulesTriplets_to_keep;
 //  std::multimap <std::vector<uint64_t>, module_triplet<T>> sorted_module_map_triplet = _module_map_triplet;
@@ -715,10 +709,10 @@ void module_map_triplet<T>::remove_cycles()
 */
 
 
-//-------------------------------------------------------------------------------
-template <class T>
-void module_map_triplet<T>::save_txt (std::string MM_output, const int precision)
-//-------------------------------------------------------------------------------
+//------------------------------------------------------------------------------------
+template <class T, class Tint>
+void module_map_triplet<T,Tint>::save_txt (std::string MM_output, const int precision)
+//------------------------------------------------------------------------------------
 {
   std::ofstream file ((MM_output+".triplets.txt").c_str(), std::ios::out);
   assert (!file.fail());
@@ -753,10 +747,10 @@ void module_map_triplet<T>::save_txt (std::string MM_output, const int precision
 }
 
 
-//------------------------------------------------------------
-template <class T>
-void module_map_triplet<T>::save_TTree (std::string MM_output)
-//------------------------------------------------------------
+//-----------------------------------------------------------------
+template <class T, class Tint>
+void module_map_triplet<T,Tint>::save_TTree (std::string MM_output)
+//-----------------------------------------------------------------
 {
   clock_t start, end;
   start = clock();
@@ -825,10 +819,10 @@ void module_map_triplet<T>::save_TTree (std::string MM_output)
 }
 
 
-//-----------------------------------------------------------
-template <class T>
-void module_map_triplet<T>::read_TTree (std::string MM_input)
-//-----------------------------------------------------------
+//----------------------------------------------------------------
+template <class T, class Tint>
+void module_map_triplet<T,Tint>::read_TTree (std::string MM_input)
+//----------------------------------------------------------------
 {
   clock_t start, end;
   start = clock();
@@ -892,7 +886,7 @@ void module_map_triplet<T>::read_TTree (std::string MM_input)
   }
 
   loop=0;
-  for (std::multimap<uint64_t,int>::iterator it = _module_map.begin(); it != _module_map.end(); ++it, loop++)
+  for (typename std::multimap<uint64_t,Tint>::iterator it = _module_map.begin(); it != _module_map.end(); ++it, loop++)
     it->second = loop;
 
   std::cout << red << "# modules in MM = " << _module_map.size() << reset;

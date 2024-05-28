@@ -90,7 +90,7 @@ __device__ T Diff_dzdr (T *R, T *z, const Tint& it1, const Tint& it2, const Tint
 
 //------------------------------------------------------------------------------------------------------------------------------------
 template <class T, class Tint>
-__global__ void doublet_cuts (int nb_doublets, int *modules1, int *modules2, T *R, T *z, T *eta, T *phi,
+__global__ void doublet_cuts (int nb_doublets, Tint *modules1, Tint *modules2, T *R, T *z, T *eta, T *phi,
                               T *z0_min, T *z0_max, T *deta_min, T *deta_max,
                               T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max,
                               int *indices, T pi, T max, Tint *M1_SP, Tint *M2_SP, Tint* sorted_M2_SP, Tint *nb_edges, Tint max_edges)
@@ -136,7 +136,7 @@ __global__ void doublet_cuts (int nb_doublets, int *modules1, int *modules2, T *
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T, class Tint>
-__global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules23_map, T *x, T *y, T *z, T *R, T *eta, T *phi,
+__global__ void triplet_cuts (int nb_triplets, Tint *modules12_map, Tint *modules23_map, T *x, T *y, T *z, T *R, T *eta, T *phi,
                               T *MD12_z0_min, T *MD12_z0_max, T *MD12_deta_min, T *MD12_deta_max,
                               T *MD12_phi_slope_min, T *MD12_phi_slope_max, T *MD12_dphi_min, T *MD12_dphi_max,
                               T *MD23_z0_min, T *MD23_z0_max, T *MD23_deta_min, T *MD23_deta_max,

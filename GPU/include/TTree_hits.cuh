@@ -48,6 +48,7 @@ template <class T, class Tint> class CUDA_TTree_hits : public TTree_hits<T>
     std::vector<int> _hit_indice; // indices for pts: _indice_first+1 -> indice_last
     std::vector<int> _vertices;
     std::vector<T> _R, _eta, _phi;
+    int _max_vertices;
 
     //---------
     // GPU data
@@ -86,4 +87,5 @@ template <class T, class Tint> class CUDA_TTree_hits : public TTree_hits<T>
     inline T* cuda_phi () {return _cuda_phi;}
     inline int* cuda_hit_indice () {return _cuda_hit_indice;}
     inline int* cuda_vertices () {return _cuda_vertices;}
+    inline int max_vertices_per_module () {return _max_vertices;}
 };

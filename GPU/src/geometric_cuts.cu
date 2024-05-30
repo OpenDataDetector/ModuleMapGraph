@@ -88,13 +88,13 @@ __device__ T Diff_dzdr (T *R, T *z, const Tint& it1, const Tint& it2, const Tint
     return diff_dzdr;
 }
 
-//------------------------------------------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------
 template <class T, class Tint>
 __global__ void doublet_cuts (int nb_doublets, Tint *modules1, Tint *modules2, T *R, T *z, T *eta, T *phi,
                               T *z0_min, T *z0_max, T *deta_min, T *deta_max,
                               T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max,
-                              int *indices, T pi, T max, Tint *M1_SP, Tint *M2_SP, Tint* sorted_M2_SP, Tint *nb_edges, Tint max_edges)
-//------------------------------------------------------------------------------------------------------------------------------------
+                              int *indices, T pi, T max, Tint *M1_SP, Tint *M2_SP, Tint *nb_edges, Tint max_edges)
+//----------------------------------------------------------------------------------------------------------------
 {
   // loop over module1 SP
   Tint i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -126,12 +126,6 @@ __global__ void doublet_cuts (int nb_doublets, Tint *modules1, Tint *modules2, T
 //  nb_edges[i+1] = edges-shift;
 //  if (!nb_edges[i+1]) return;
   nb_edges[i] = edges-shift;
-  if (!nb_edges[i]) return;
-
-  for (Tint p=shift; p<edges; p++)
-    sorted_M2_SP[p] = p;
-
-  quick_sort (M2_SP, sorted_M2_SP, shift, edges);
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -157,17 +151,15 @@ __global__ void triplet_cuts (int nb_triplets, Tint *modules12_map, Tint *module
   bool hits_on_modules = nb_hits_M12 * nb_hits_M23;
   if (!hits_on_modules) return;
 
-  int shift12 = module12 * max_edges;
-  int shift23 = module23 * max_edges;
+  int shift12 = edge_indices[module12];
+  int shift23 = edge_indices[module23];
 
-  int edge_shift12 = edge_indices[module12] - shift12;
-  int edge_shift23 = edge_indices[module23] - shift23;
-
-  int q = shift23;
   int last12 = shift12 + nb_hits_M12 - 1;
   int ind23 = shift23 + nb_hits_M23;
+
   for (int k=shift12; k<=last12; k++) {
     int p = sorted_M2_SP[k];
+
     Tint SP1 = M1_SP[p];
     Tint SP2 = M2_SP[p];
     bool next_ind = false;
@@ -177,11 +169,12 @@ __global__ void triplet_cuts (int nb_triplets, Tint *modules12_map, Tint *module
     hits_geometric_cuts<T> (R[SP1], R[SP2], z[SP1], z[SP2], eta[SP1], eta[SP2], phi[SP1], phi[SP2], pi, max, z0, phi_slope, deta, dphi);
     if (!apply_geometric_cuts (i, z0, phi_slope, deta, dphi, MD12_z0_min, MD12_z0_max, MD12_deta_min, MD12_deta_max, MD12_phi_slope_min, MD12_phi_slope_max, MD12_dphi_min, MD12_dphi_max)) continue;
 
-    int l = q;
+    int l = shift23;
     for (; l<ind23 && SP2 != M1_SP[l]; l++); // search first hit indice on M23_1 = M12_2
 
     bool new_elt = false;
     for (; l<ind23 && SP2 == M1_SP[l]; l++) {
+//      Tint SP3 = M2_SP[l];
       Tint SP3 = M2_SP[l];
       hits_geometric_cuts<T> (R[SP2], R[SP3], z[SP2], z[SP3], eta[SP2], eta[SP3], phi[SP2], phi[SP3], pi, max, z0, phi_slope, deta, dphi);
       if (!apply_geometric_cuts (i, z0, phi_slope, deta, dphi, MD23_z0_min, MD23_z0_max, MD23_deta_min, MD23_deta_max, MD23_phi_slope_min, MD23_phi_slope_max, MD23_dphi_min, MD23_dphi_max)) continue;
@@ -193,9 +186,9 @@ __global__ void triplet_cuts (int nb_triplets, Tint *modules12_map, Tint *module
       if (! ((diff_dzdr >= diff_dzdr_min[i]) * (diff_dzdr <= diff_dzdr_max[i]))) continue;
 
       vertices[SP1] = vertices[SP2] = vertices[SP3] = true;
-      edge_tag[edge_shift12+p] = edge_tag[edge_shift23+l] = true;
+      edge_tag[p] = edge_tag[l] = true;
       new_elt = true;
     }
-    if (next_ind && new_elt) q = l;
+    if (next_ind && new_elt) shift23 = l;
   }
 }

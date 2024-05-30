@@ -32,6 +32,7 @@
 #include <strip_module_DB>
 #include <CUDA_quick_sort>
 #include <CUDA_prescan>
+#include <CUDA_stream_compaction>
 #include <CUDA_geometric_cuts>
 
 

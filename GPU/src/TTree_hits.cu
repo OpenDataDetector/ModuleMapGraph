@@ -72,8 +72,11 @@ CUDA_TTree_hits<T,Tint>::CUDA_TTree_hits (TTree_hits<T>& TThits, const std::mult
   }
 
   _hit_indice.push_back (0);
-  for (int i=0; i<nb_hits.size(); i++)
+  _max_vertices = 0;
+  for (int i=0; i<nb_hits.size(); i++) {
     _hit_indice.push_back (_hit_indice[i] + nb_hits[i]);
+    if (_max_vertices < nb_hits[i]) _max_vertices = nb_hits[i];
+  }
 
   _vertices = std::vector<int> (_size, false);
   cudaMalloc (&_cuda_hit_indice, _hit_indice.size() * sizeof(int));

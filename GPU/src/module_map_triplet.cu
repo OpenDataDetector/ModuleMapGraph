@@ -11,27 +11,27 @@
 
 //=====Private methods for cuda module map triplet======================================
 
-//--------------------------------------------------------
-template <class T, class Tint>
-void CUDA_module_map_triplet<T,Tint>::allocate_triplets ()
-//--------------------------------------------------------
+//---------------------------------------------------
+template <class T>
+void CUDA_module_map_triplet<T>::allocate_triplets ()
+//---------------------------------------------------
 {
   cudaMalloc (&_cuda_diff_dydx_min, _nb_triplets * sizeof(T));
   cudaMalloc (&_cuda_diff_dydx_max, _nb_triplets * sizeof(T));
   cudaMalloc (&_cuda_diff_dzdr_min, _nb_triplets * sizeof(T));
   cudaMalloc (&_cuda_diff_dzdr_max, _nb_triplets * sizeof(T));
-  cudaMalloc (&_cuda_MD12_map, _nb_triplets * sizeof(Tint));
-  cudaMalloc (&_cuda_MD23_map, _nb_triplets * sizeof(Tint));
+  cudaMalloc (&_cuda_MD12_map, _nb_triplets * sizeof(int));
+  cudaMalloc (&_cuda_MD23_map, _nb_triplets * sizeof(int));
 }
 
 
 //=====Public methods for cuda module map triplet=======================================
 
 
-//----------------------------------------------------------------------------------------
-template <class T, class Tint>
-CUDA_module_map_triplet<T,Tint>::CUDA_module_map_triplet (module_map_triplet<T,Tint>& MMT)
-//----------------------------------------------------------------------------------------
+//------------------------------------------------------------------------------
+template <class T>
+CUDA_module_map_triplet<T>::CUDA_module_map_triplet (module_map_triplet<T>& MMT)
+//------------------------------------------------------------------------------
 {
   _nb_triplets = MMT.map_triplet().size();
 
@@ -49,10 +49,10 @@ CUDA_module_map_triplet<T,Tint>::CUDA_module_map_triplet (module_map_triplet<T,T
   }
 }
 
-//----------------------------------------------------------
-template <class T, class Tint>
-CUDA_module_map_triplet<T,Tint>::~CUDA_module_map_triplet ()
-//----------------------------------------------------------
+//-----------------------------------------------------
+template <class T>
+CUDA_module_map_triplet<T>::~CUDA_module_map_triplet ()
+//-----------------------------------------------------
 {
   cudaFree (_cuda_MD23_map);
   cudaFree (_cuda_MD12_map);
@@ -62,18 +62,18 @@ CUDA_module_map_triplet<T,Tint>::~CUDA_module_map_triplet ()
   cudaFree (_cuda_diff_dydx_min);
 }
 
-//---------------------------------------------------
-template <class T, class Tint>
-void CUDA_module_map_triplet<T,Tint>::HostToDevice ()
-//---------------------------------------------------
+//----------------------------------------------
+template <class T>
+void CUDA_module_map_triplet<T>::HostToDevice ()
+//----------------------------------------------
 {
   allocate_triplets();
   // send module map doublets data to GPU
   std::cout << "sending data to GPU" << std::endl;
   _MD12.HostToDevice();
   _MD23.HostToDevice();
-  cudaMemcpy (_cuda_MD12_map, _MD12_map.data(), _nb_triplets * sizeof(Tint), cudaMemcpyHostToDevice);
-  cudaMemcpy (_cuda_MD23_map, _MD23_map.data(), _nb_triplets * sizeof(Tint), cudaMemcpyHostToDevice);
+  cudaMemcpy (_cuda_MD12_map, _MD12_map.data(), _nb_triplets * sizeof(int), cudaMemcpyHostToDevice);
+  cudaMemcpy (_cuda_MD23_map, _MD23_map.data(), _nb_triplets * sizeof(int), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_diff_dydx_min, _diff_dydx_min.data(), _nb_triplets * sizeof(T), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_diff_dydx_max, _diff_dydx_max.data(), _nb_triplets * sizeof(T), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_diff_dzdr_min, _diff_dzdr_min.data(), _nb_triplets * sizeof(T), cudaMemcpyHostToDevice);

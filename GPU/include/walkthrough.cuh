@@ -19,9 +19,9 @@
 #include <CUDA_prescan>
 #include <CUDA_stream_compaction>
 
-//===================================================
-template <class T, class Tint> class CUDA_walkthrough
-//===================================================
+//=======================================
+template <class T> class CUDA_walkthrough
+//=======================================
 {
   private:
     int _size;
@@ -31,8 +31,8 @@ template <class T, class Tint> class CUDA_walkthrough
 
     // GPU data
 
-    CUDA_module_map_doublet<T,Tint> _cuda_module_map_doublet;
-    CUDA_module_map_triplet<T,Tint> _cuda_module_map_triplet;
+    CUDA_module_map_doublet<T> _cuda_module_map_doublet;
+    CUDA_module_map_triplet<T> _cuda_module_map_triplet;
 
     void read_event (const std::string&);
 

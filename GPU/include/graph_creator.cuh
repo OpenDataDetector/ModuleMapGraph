@@ -36,9 +36,9 @@
 #include <CUDA_geometric_cuts>
 
 
-//=====================================================
-template <class T, class Tint> class CUDA_graph_creator
-//=====================================================
+//=========================================
+template <class T> class CUDA_graph_creator
+//=========================================
 {
   private:
     // CPU data
@@ -49,8 +49,8 @@ template <class T, class Tint> class CUDA_graph_creator
     // GPU data
 
     strip_module_DB<data_type2> _strip_module_DB;
-    CUDA_module_map_doublet<T,Tint> _cuda_module_map_doublet;
-    CUDA_module_map_triplet<T,Tint> _cuda_module_map_triplet;
+    CUDA_module_map_doublet<T> _cuda_module_map_doublet;
+    CUDA_module_map_triplet<T> _cuda_module_map_triplet;
 
 
   public:

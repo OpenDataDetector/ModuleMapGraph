@@ -62,10 +62,10 @@ __global__ void select_edges (int size, int nb_vertices, int* ivertex, int* over
 //=====CPU functions for walk through========================================
 
 
-//---------------------------------------------------------------------------------------
-template <class T, class Tint>
-CUDA_walkthrough<T,Tint>::CUDA_walkthrough (boost::program_options::variables_map &po_vm)
-//---------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------
+template <class T>
+CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po_vm)
+//----------------------------------------------------------------------------------
 {
   _events_dir = po_vm["input-dir"].as<std::string>() + "/";
   _output_dir = po_vm["output-dir"].as<std::string>();
@@ -109,14 +109,14 @@ CUDA_walkthrough<T,Tint>::CUDA_walkthrough (boost::program_options::variables_ma
 
   e_file.close();
 
-  module_map_triplet<T,Tint> module_map_triplet;
+  module_map_triplet<T> module_map_triplet;
   module_map_triplet.read_TTree(_module_map_dir.c_str());
   if (!module_map_triplet)
     throw std::runtime_error("Cannot retrieve ModuleMap from " + _module_map_dir);
 
-  _cuda_module_map_doublet = CUDA_module_map_doublet<T,Tint> (module_map_triplet);
+  _cuda_module_map_doublet = CUDA_module_map_doublet<T> (module_map_triplet);
   _cuda_module_map_doublet.HostToDevice();
-  _cuda_module_map_triplet = CUDA_module_map_triplet<T,Tint> (module_map_triplet);
+  _cuda_module_map_triplet = CUDA_module_map_triplet<T> (module_map_triplet);
   _cuda_module_map_triplet.HostToDevice();
 
 
@@ -124,10 +124,10 @@ CUDA_walkthrough<T,Tint>::CUDA_walkthrough (boost::program_options::variables_ma
 }
 
 
-//----------------------------------------------------------------------------------
-template <class T, class Tint>
-void CUDA_walkthrough<T,Tint>::incoming_vertex (const CUDA_graph<T>& G)
-//----------------------------------------------------------------------------------
+//----------------------------------------------------------------
+template <class T>
+void CUDA_walkthrough<T>::incoming_vertex (const CUDA_graph<T>& G)
+//----------------------------------------------------------------
 {
   clock_t start, end;
   clock_t start_cut, end_cut;

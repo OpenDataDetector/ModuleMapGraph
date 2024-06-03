@@ -25,7 +25,7 @@ template <class Tint, class Tintbool>
 __global__ void prescan_large (Tint *output, Tintbool *input, int n, int size, Tint *sums)
 //----------------------------------------------------------------------------------------
 {
-	extern __shared__ Tint temp[];
+	extern __shared__ int temp[];
 
 	int blockID = blockIdx.x;
 	int threadID = threadIdx.x;

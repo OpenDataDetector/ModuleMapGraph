@@ -50,32 +50,6 @@ __global__ void init_sorted_vector (T* vector, int size)
     vector[i] = i;
 }
 
-
-//--------------------------------------------------------------------------------------------------------------------
-template <class Tint>
-__global__ void count_doublet_edges (Tint nb_doublets, Tint *edge_indices_sum, Tint *edge_tag_sum, Tint nb_edges, Tint* reduced_edge_indices)
-//--------------------------------------------------------------------------------------------------------------------
-{
-  Tint i = blockIdx.x * blockDim.x + threadIdx.x;
-  if (i >= nb_doublets-1) return;
-
-  if (!i) printf ("nb edges = %d vs edge_indice %d  vs tag sum %d\n", nb_edges, edge_indices_sum[nb_doublets], edge_tag_sum[edge_indices_sum[nb_doublets]]);
-//  reduced_edge_indices[i] = edge_tag_sum[edge_indices_sum[i+1]-1] - edge_tag_sum[edge_indices_sum[i]-1];
-}
-
-//--------------------------------------------------------------------------------------------------------------------
-template <class Tint>
-__global__ void count_doublet_edges (Tint nb_doublets, Tint *edge_indices, bool *edge_tag, Tint* reduced_edge_indices)
-//--------------------------------------------------------------------------------------------------------------------
-{
-  Tint i = blockIdx.x * blockDim.x + threadIdx.x;
-  Tint nb_edges = 0;
-
-  for (Tint k = edge_indices[i]; k<edge_indices[i+1]; k++)
-    nb_edges += edge_tag[k];
-  reduced_edge_indices[i+1] = nb_edges;
-}
-
 //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T, class Tint>
 __global__ void reduce_edges (int nb_doublets, Tint *M1_SP, Tint *M2_SP, Tint *reduced_M1_SP, Tint *reduced_M2_SP, bool *edge_tag, Tint* edge_indices, Tint *reduced_edge_indices, Tint max_edges,
@@ -101,6 +75,39 @@ __global__ void reduce_edges (int nb_doublets, Tint *M1_SP, Tint *M2_SP, Tint *r
       else if (reduced_dphi[p] < -pi) reduced_dphi[p] += (T) 2 * pi;
       p++;
     }
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+template <class T, class Tint>
+__global__ void vertices_features (int nb_edges, Tint *M_SP, T *R, T *z, T *eta, T *phi, T *reduced_R, T *reduced_z, T *reduced_eta, T *reduced_phi)
+//--------------------------------------------------------------------------------------------------------------------------------------------------
+{
+  Tint i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= nb_edges) return;
+
+  Tint SP = M_SP[i];
+  reduced_R[i] = SP;
+  reduced_z[i] = z[SP];
+  reduced_eta[i] = eta[SP];
+  reduced_phi[i] = phi[SP];
+}
+
+//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+template <class T, class Tint>
+__global__ void edge_features (int nb_edges, Tint *M1_SP, Tint *M2_SP, T *R, T *z, T *eta, T *phi, T *reduced_dR, T *reduced_dz, T *reduced_deta, T *reduced_dphi, data_type2 pi)
+//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+{
+  Tint i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= nb_edges) return;
+
+  Tint SP1 = M1_SP[i];
+  Tint SP2 = M2_SP[i];
+  reduced_dR[i] = R[SP2] - R[SP1];
+  reduced_dz[i] = z[SP2] - z[SP1];
+  reduced_deta[i] = eta[SP1] - eta[SP2];
+  reduced_dphi[i] = phi[SP2] - phi[SP1];
+  if (reduced_dphi[i] > pi) reduced_dphi[i] -= (T) 2 * pi;
+  else if (reduced_dphi[i] < -pi) reduced_dphi[i] += (T) 2 * pi;
 }
 
 //=====Private methods for graph creator=====================================
@@ -318,18 +325,18 @@ void CUDA_graph_creator<T,Tint>::build (std::string hits_filename, std::string p
   Tint nb_doublet_edges;
   cudaMemcpy (&nb_doublet_edges, &(cuda_edges_sum[nb_doublets]), sizeof(Tint), cudaMemcpyDeviceToHost);
 
-  Tint *reduced_cuda_M1_hits, *reduced_cuda_M2_hits;
-  cudaMalloc (&reduced_cuda_M1_hits, nb_doublet_edges * sizeof(Tint));
-  cudaMalloc (&reduced_cuda_M2_hits, nb_doublet_edges * sizeof(Tint));
-  compact_stream<<<grid_dim,block_dim>>> (reduced_cuda_M1_hits, cuda_M1_hits, cuda_edges_sum, max_edges, nb_doublets);
-  compact_stream<<<grid_dim,block_dim>>> (reduced_cuda_M2_hits, cuda_M2_hits, cuda_edges_sum, max_edges, nb_doublets);
+  Tint *cuda_reduced_M1_hits, *cuda_reduced_M2_hits;
+  cudaMalloc (&cuda_reduced_M1_hits, nb_doublet_edges * sizeof(Tint));
+  cudaMalloc (&cuda_reduced_M2_hits, nb_doublet_edges * sizeof(Tint));
+  compact_stream<<<grid_dim,block_dim>>> (cuda_reduced_M1_hits, cuda_M1_hits, cuda_edges_sum, max_edges, nb_doublets);
+  compact_stream<<<grid_dim,block_dim>>> (cuda_reduced_M2_hits, cuda_M2_hits, cuda_edges_sum, max_edges, nb_doublets);
 
   Tint *cuda_sorted_M2_hits;
   cudaMalloc (&cuda_sorted_M2_hits, nb_doublet_edges * sizeof(Tint));
   grid_dim = ((nb_doublet_edges + block_dim.x - 1) / block_dim.x);
   init_sorted_vector<<<grid_dim,block_dim>>> (cuda_sorted_M2_hits, nb_doublet_edges);
   grid_dim = ((nb_doublets + block_dim.x - 1) / block_dim.x);
-  partial_quick_sort<<<grid_dim,block_dim>>> (reduced_cuda_M2_hits, cuda_sorted_M2_hits, cuda_edges_sum, nb_doublets);
+  partial_quick_sort<<<grid_dim,block_dim>>> (cuda_reduced_M2_hits, cuda_sorted_M2_hits, cuda_edges_sum, nb_doublets);
 
   end_sum = clock();
 
@@ -352,8 +359,7 @@ void CUDA_graph_creator<T,Tint>::build (std::string hits_filename, std::string p
                                           _cuda_module_map_triplet.module23().cuda_z0_min(), _cuda_module_map_triplet.module23().cuda_z0_max(), _cuda_module_map_triplet.module23().cuda_deta_min(), _cuda_module_map_triplet.module23().cuda_deta_max(),
                                           _cuda_module_map_triplet.module23().cuda_phi_slope_min(), _cuda_module_map_triplet.module23().cuda_phi_slope_max(), _cuda_module_map_triplet.module23().cuda_dphi_min(), _cuda_module_map_triplet.module23().cuda_dphi_max(),
                                           _cuda_module_map_triplet.cuda_diff_dydx_min(), _cuda_module_map_triplet.cuda_diff_dydx_max(), _cuda_module_map_triplet.cuda_diff_dzdr_min(), _cuda_module_map_triplet.cuda_diff_dzdr_max(),
-                                          TMath::Pi(), std::numeric_limits<T>::max(), reduced_cuda_M1_hits, reduced_cuda_M2_hits, cuda_sorted_M2_hits, cuda_edges_sum, max_edges, cuda_TThits.cuda_vertices(), cuda_edge_tag);
-//                                          TMath::Pi(), std::numeric_limits<T>::max(), cuda_M1_hits, reduced_cuda_M1_hits, cuda_M2_hits, cuda_sorted_M2_hits, cuda_sorted_hits, cuda_edges_sum, max_edges, cuda_TThits.cuda_vertices(), cuda_edge_tag);
+                                          TMath::Pi(), std::numeric_limits<T>::max(), cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_sorted_M2_hits, cuda_edges_sum, max_edges, cuda_TThits.cuda_vertices(), cuda_edge_tag);
 
   cudaDeviceSynchronize();
   end_triplets = clock();
@@ -364,62 +370,54 @@ void CUDA_graph_creator<T,Tint>::build (std::string hits_filename, std::string p
 
   start_reduction = clock();
 
-//  Tint *cuda_edge_sum;
-//  cudaMalloc (&cuda_edge_sum, (nb_doublet_edges+1) * sizeof(Tint));
-//  scan (cuda_edge_sum, cuda_edge_tag, blocks, nb_doublet_edges);
-//  Tint* cuda_indices_sum;
-//  cudaMalloc (&cuda_indices_sum, (nb_doublets+1) * sizeof(Tint));
-//  scan (cuda_indices_sum, cuda_edges_sum, blocks, nb_doublets);
+  int nb_hits = cuda_TThits.size();
+  int *cuda_graph_vertices_sum;
+  cudaMalloc (&cuda_graph_vertices_sum, (nb_hits+1) * sizeof(int));
+  scan (cuda_graph_vertices_sum, cuda_TThits.cuda_vertices(), blocks, nb_hits);
+  int nb_graph_hits;
+  cudaMemcpy (&nb_graph_hits, &(cuda_graph_vertices_sum[nb_hits]), sizeof(int), cudaMemcpyDeviceToHost);
 
-//  Tint *cuda_edge_doublet_sum;
-//  Tint nb_doublet_edges_alive;
-//  cudaMemcpy (&nb_doublet_edges_alive, &(cuda_edge_doublet_sum[nb_doublet_edges]), sizeof(Tint), cudaMemcpyDeviceToHost);
-//  cudaMalloc (&cuda_edge_doublet_sum, (nb_doublet_edges_alive+1) * sizeof(bool));
-//  grid_dim = ((nb_doublets + block_dim.x - 1) / block_dim.x);
-//  count_doublet_edges<<<grid_dim,block_dim>>> (nb_doublets, cuda_edge_sum, cuda_indices_sum, nb_doublet_edges_alive, cuda_edge_doublet_sum); //cuda_edge_doublet_sum -> cuda_reduced_edge_indices -> cuda_edges_sum
+  uint64_t *cuda_graph_hitsID;
+  T *cuda_graph_R, *cuda_graph_z, *cuda_graph_eta, *cuda_graph_phi;
+  cudaMalloc (&cuda_graph_hitsID, nb_graph_hits * sizeof(uint64_t));
+  cudaMalloc (&cuda_graph_R, nb_graph_hits * sizeof(T));
+  cudaMalloc (&cuda_graph_z, nb_graph_hits * sizeof(T));
+  cudaMalloc (&cuda_graph_eta, nb_graph_hits * sizeof(T));
+  cudaMalloc (&cuda_graph_phi, nb_graph_hits * sizeof(T));
+  grid_dim = ((nb_hits + block_dim.x - 1) / block_dim.x);
+  compact_stream<<<grid_dim,block_dim>>> (cuda_graph_hitsID, cuda_TThits.cuda_hit_id(), cuda_TThits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
+  compact_stream<<<grid_dim,block_dim>>> (cuda_graph_R, cuda_TThits.cuda_R(), cuda_TThits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
+  compact_stream<<<grid_dim,block_dim>>> (cuda_graph_z, cuda_TThits.cuda_z(), cuda_TThits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
+  compact_stream<<<grid_dim,block_dim>>> (cuda_graph_eta, cuda_TThits.cuda_eta(), cuda_TThits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
+  compact_stream<<<grid_dim,block_dim>>> (cuda_graph_phi, cuda_TThits.cuda_phi(), cuda_TThits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
 
-  std::vector<Tint> reduced_edge_indices (nb_doublets+1);
+  std::vector<uint64_t> hitsID (nb_graph_hits);
+  cudaMemcpy (hitsID.data(), cuda_graph_hitsID, nb_graph_hits * sizeof(uint64_t), cudaMemcpyDeviceToHost);
+
+  Tint *cuda_graph_edges_sum;
+  cudaMalloc (&cuda_graph_edges_sum, (nb_doublet_edges+1) * sizeof(Tint));
+  scan (cuda_graph_edges_sum, cuda_edge_tag, blocks, nb_doublet_edges);
+  Tint nb_graph_edges;
+
+  cudaMemcpy (&nb_graph_edges, &(cuda_graph_edges_sum[nb_doublet_edges]), sizeof(Tint), cudaMemcpyDeviceToHost);
+  Tint *cuda_graph_M1_hits, *cuda_graph_M2_hits;
+  cudaMalloc (&cuda_graph_M1_hits, nb_graph_edges * sizeof(Tint));
+  cudaMalloc (&cuda_graph_M2_hits, nb_graph_edges * sizeof(Tint));
+  grid_dim = ((nb_doublet_edges + block_dim.x - 1) / block_dim.x);
+  compact_stream<<<grid_dim,block_dim>>> (cuda_graph_M1_hits, cuda_reduced_M1_hits, cuda_edge_tag, cuda_graph_edges_sum, nb_doublet_edges);
+  compact_stream<<<grid_dim,block_dim>>> (cuda_graph_M2_hits, cuda_reduced_M2_hits, cuda_edge_tag, cuda_graph_edges_sum, nb_doublet_edges);
+
+  T *cuda_reduced_dR, *cuda_reduced_dz, *cuda_reduced_deta, *cuda_reduced_dphi;
+  cudaMalloc (&cuda_reduced_dR, nb_graph_edges * sizeof(T));
+  cudaMalloc (&cuda_reduced_dz, nb_graph_edges * sizeof(T));
+  cudaMalloc (&cuda_reduced_deta, nb_graph_edges * sizeof(T));
+  cudaMalloc (&cuda_reduced_dphi, nb_graph_edges * sizeof(T));
+  grid_dim = ((nb_graph_edges + block_dim.x - 1) / block_dim.x);
+  edge_features<<<grid_dim,block_dim>>> (nb_graph_edges, cuda_graph_M1_hits, cuda_graph_M2_hits, cuda_TThits.cuda_R(), cuda_TThits.cuda_z(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi(), cuda_reduced_dR, cuda_reduced_dz, cuda_reduced_deta, cuda_reduced_dphi, TMath::Pi());
+
   Tint* cuda_reduced_edge_indices;
   cudaMalloc (&cuda_reduced_edge_indices, (nb_doublets+1) * sizeof(Tint));
   cudaMemcpy (cuda_TThits.vertices().data(), cuda_TThits.cuda_vertices(), cuda_TThits.size() * sizeof(Tint), cudaMemcpyDeviceToHost);
-
-  grid_dim = ((nb_doublets + block_dim.x - 1) / block_dim.x);
-  count_doublet_edges<<<grid_dim,block_dim>>> (nb_doublets, cuda_edges_sum, cuda_edge_tag, cuda_reduced_edge_indices);
-
-  cudaMemcpy (reduced_edge_indices.data(), cuda_reduced_edge_indices, (nb_doublets+1) * sizeof(Tint), cudaMemcpyDeviceToHost);
-  reduced_edge_indices[0] = 0;
-
-  // build graph vertices
-  Tint nb_vertices = 0;
-  for (Tint i=0; i<cuda_TThits.size(); i++)
-    if (cuda_TThits.vertices()[i]) {
-      cuda_TThits.vertices()[i] = nb_vertices;
-      nb_vertices++;
-      _hit_id.push_back (cuda_TThits.hit_id(i));
-    }
-
-  cuda_TThits.DeviceToHost();
-
-  for (Tint i=1; i<=nb_doublets; i++) {
-    reduced_edge_indices[i] += reduced_edge_indices[i-1];
-    // test here GPU vs CPU
-  }
-
-  cudaMemcpy (cuda_reduced_edge_indices, reduced_edge_indices.data(), (nb_doublets+1) * sizeof(Tint), cudaMemcpyHostToDevice);
-
-  Tint nb_connected_edges = reduced_edge_indices[nb_doublets];
-  Tint *cuda_reduced_M1_hits, *cuda_reduced_M2_hits;
-  T *cuda_reduced_dR, *cuda_reduced_dz, *cuda_reduced_deta, *cuda_reduced_dphi;
-  _dR = _dz = _deta = _dphi = std::vector<T> (nb_connected_edges);
-  cudaMalloc (&cuda_reduced_M1_hits, nb_connected_edges * sizeof(Tint));
-  cudaMalloc (&cuda_reduced_M2_hits, nb_connected_edges * sizeof(Tint));
-  cudaMalloc (&cuda_reduced_dR, nb_connected_edges * sizeof(T));
-  cudaMalloc (&cuda_reduced_dz, nb_connected_edges * sizeof(T));
-  cudaMalloc (&cuda_reduced_deta, nb_connected_edges * sizeof(T));
-  cudaMalloc (&cuda_reduced_dphi, nb_connected_edges * sizeof(T));
-
-  reduce_edges<<<grid_dim,block_dim>>> (edge_tag.size(), cuda_M1_hits, cuda_M2_hits, cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_edge_tag, cuda_edges_sum, cuda_reduced_edge_indices, max_edges,
-                                        cuda_TThits.cuda_R(), cuda_TThits.cuda_z(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi(), cuda_reduced_dR, cuda_reduced_dz, cuda_reduced_deta, cuda_reduced_dphi, TMath::Pi());
 
   cudaDeviceSynchronize();
   end_reduction = clock();
@@ -429,14 +427,20 @@ void CUDA_graph_creator<T,Tint>::build (std::string hits_filename, std::string p
   // --------------------
 
   start_memcpy = clock();
-  _M1_hits = std::vector<Tint> (nb_connected_edges);
-  _M2_hits = std::vector<Tint> (nb_connected_edges);
-  cudaMemcpy (_M1_hits.data(), cuda_reduced_M1_hits, nb_connected_edges * sizeof(Tint), cudaMemcpyDeviceToHost);
-  cudaMemcpy (_M2_hits.data(), cuda_reduced_M2_hits, nb_connected_edges * sizeof(Tint), cudaMemcpyDeviceToHost);
-  cudaMemcpy (_dR.data(), cuda_reduced_dR, nb_connected_edges * sizeof(T), cudaMemcpyDeviceToHost);
-  cudaMemcpy (_dz.data(), cuda_reduced_dz, nb_connected_edges * sizeof(T), cudaMemcpyDeviceToHost);
-  cudaMemcpy (_deta.data(), cuda_reduced_deta, nb_connected_edges * sizeof(T), cudaMemcpyDeviceToHost);
-  cudaMemcpy (_dphi.data(), cuda_reduced_dphi, nb_connected_edges * sizeof(T), cudaMemcpyDeviceToHost);
+  std::vector<Tint> graph_M1_hits(nb_graph_edges), graph_M2_hits(nb_graph_edges);
+  std::vector<T> graph_R(nb_graph_hits), graph_z(nb_graph_hits), graph_eta(nb_graph_hits), graph_phi(nb_graph_hits);
+  std::vector<T> graph_dR(nb_graph_edges), graph_dz(nb_graph_edges), graph_deta(nb_graph_edges), graph_dphi(nb_graph_edges);
+  cudaMemcpy (graph_M1_hits.data(), cuda_graph_M1_hits, nb_graph_edges * sizeof(Tint), cudaMemcpyDeviceToHost);
+  cudaMemcpy (graph_M2_hits.data(), cuda_graph_M2_hits, nb_graph_edges * sizeof(Tint), cudaMemcpyDeviceToHost);
+  cudaMemcpy (graph_R.data(), cuda_graph_R, nb_graph_hits * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (graph_z.data(), cuda_graph_z, nb_graph_hits * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (graph_eta.data(), cuda_graph_eta, nb_graph_hits * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (graph_phi.data(), cuda_graph_phi, nb_graph_hits * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (graph_dR.data(), cuda_reduced_dR, nb_graph_edges * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (graph_dz.data(), cuda_reduced_dz, nb_graph_edges * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (graph_deta.data(), cuda_reduced_dz, nb_graph_edges * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (graph_dphi.data(), cuda_reduced_dz, nb_graph_edges * sizeof(T), cudaMemcpyDeviceToHost);
+
   cudaDeviceSynchronize();
   end_memcpy = clock();
 
@@ -450,9 +454,10 @@ void CUDA_graph_creator<T,Tint>::build (std::string hits_filename, std::string p
   cudaFree (cuda_reduced_deta);
   cudaFree (cuda_reduced_dz);
   cudaFree (cuda_reduced_dR);
-  cudaFree (cuda_reduced_M2_hits);
-  cudaFree (cuda_reduced_M1_hits);
-  cudaFree (cuda_reduced_edge_indices);
+  cudaFree (cuda_graph_M2_hits);
+  cudaFree (cuda_graph_M1_hits);
+  cudaFree (cuda_graph_edges_sum);
+  cudaFree (cuda_graph_vertices_sum);
   cudaFree (cuda_edge_tag);
   cudaFree (cuda_sorted_M2_hits);
   cudaFree (cuda_reduced_M2_hits);
@@ -473,21 +478,19 @@ void CUDA_graph_creator<T,Tint>::build (std::string hits_filename, std::string p
       std::cout << red << "ERROR: element " << i << " increase max edges value to (at least) " << nb_edges[i] << reset;
     }
 
-  for (Tint i=0; i<_hit_id.size(); i++) {
-    cuda_TThits.get(_hit_id[i]);
-    G.add_vertex (cuda_TThits.hit_id(), cuda_TThits.R(), cuda_TThits.z(), cuda_TThits.eta(), cuda_TThits.phi());
-  }
+  for (Tint i=0; i<nb_graph_hits; i++)
+    G.add_vertex (hitsID[i], graph_R[i], graph_z[i], graph_eta[i], graph_phi[i]);
 
-  for (Tint i=0; i<nb_connected_edges; i++) {
-    edge<T> edg (_deta[i], _dphi[i], _dR[i], _dz[i]);
-    G.add_edge (cuda_TThits.vertices()[_M1_hits[i]], cuda_TThits.vertices()[_M2_hits[i]], edg);
+  for (Tint i=0; i<nb_graph_edges; i++) {
+    edge<T> edg (graph_deta[i], graph_dphi[i], graph_dR[i], graph_dz[i]);
+    G.add_edge (cuda_TThits.vertices()[graph_M1_hits[i]], cuda_TThits.vertices()[graph_M2_hits[i]], edg);
   }
 
   std::cout << "nb vertices = " << cuda_TThits.size() << std::endl;
-  std::cout << "nb nodes = " << _hit_id.size() << std::endl;
+  std::cout << "nb nodes = " << hitsID.size() << std::endl;
   std::cout << "max vertices per module = " << cuda_TThits.max_vertices_per_module() << std::endl;
   std::cout << "nb edges after MD cuts = " << nb_doublet_edges << std::endl;
-  std::cout << "nb edges after MT cuts = " << nb_connected_edges << std::endl;
+  std::cout << "nb edges after MT cuts = " << nb_graph_edges << std::endl;
 
   end = clock ();
 
@@ -518,7 +521,7 @@ _save_graph_graphml = false; // delete this
   outfile.open("excel-data.txt", std::ios_base::app);
 
   outfile << (long double)(end_free - start) / CLOCKS_PER_SEC << ","
-            <<  nb_connected_edges << ","
+            <<  nb_graph_edges << ","
             << _hit_id.size() << ","
             << (long double)(end_cpy - start_cpy) / CLOCKS_PER_SEC << ","
             << (long double)(end_deco - start_deco) / CLOCKS_PER_SEC << ","

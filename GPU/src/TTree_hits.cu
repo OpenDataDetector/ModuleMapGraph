@@ -47,6 +47,7 @@ CUDA_TTree_hits<T,Tint>::CUDA_TTree_hits (TTree_hits<T>& TThits, const std::mult
   _size = TThits.size();
   _position = 0;
 
+  cudaMalloc (&_cuda_hit_id, _size * sizeof(uint64_t));
   cudaMalloc (&_cuda_x, _size * sizeof(T));
   cudaMalloc (&_cuda_y, _size * sizeof(T));
   cudaMalloc (&_cuda_z, _size * sizeof(T));
@@ -96,6 +97,7 @@ CUDA_TTree_hits<T,Tint>::~CUDA_TTree_hits ()
   cudaFree (_cuda_z);
   cudaFree (_cuda_y);
   cudaFree (_cuda_x);
+  cudaFree (_cuda_hit_id);
 }
 
 
@@ -116,6 +118,7 @@ void CUDA_TTree_hits<T,Tint>::HostToDevice ()
 //-------------------------------------------
 {
   assert (_vertices.size() && _size>0);
+  cudaMemcpy (_cuda_hit_id, _hit_id.data(), _size * sizeof(uint64_t), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_x, _x.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_y, _y.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_z, _z.data(), _size * sizeof(T), cudaMemcpyHostToDevice);

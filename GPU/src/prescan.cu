@@ -20,17 +20,17 @@ int ELEMENTS_PER_BLOCK = THREADS_PER_BLOCK * 2;
   #define CONFLICT_FREE_OFFSET(n) ((n) >> LOG_NUM_BANKS)
 #endif 
 
-//----------------------------------------------------------------------------------------
-template <class Tint, class Tintbool>
-__global__ void prescan_large (Tint *output, Tintbool *input, int n, int size, Tint *sums)
-//----------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------
+template <class Tintbool>
+__global__ void prescan_large (int *output, Tintbool *input, int n, int size, int *sums)
+//--------------------------------------------------------------------------------------
 {
 	extern __shared__ int temp[];
 
 	int blockID = blockIdx.x;
 	int threadID = threadIdx.x;
 	int blockOffset = blockID * n;
-	Tint partial_sum;
+	int partial_sum;
 //	if (threadID > size) return;
 
 	int ai = threadID;
@@ -67,7 +67,7 @@ __global__ void prescan_large (Tint *output, Tintbool *input, int n, int size, T
 			int bi = offset * (2 * threadID + 2) - 1;
 			ai += CONFLICT_FREE_OFFSET (ai);
 			bi += CONFLICT_FREE_OFFSET (bi);
-			Tint t = temp[ai];
+			int t = temp[ai];
 			temp[ai] = temp[bi];
 			temp[bi] += t;
 		}
@@ -86,10 +86,9 @@ __global__ void prescan_large (Tint *output, Tintbool *input, int n, int size, T
 	}
 }
 
-//---------------------------------------------------------------
-template <class Tint>
-__global__ void add (Tint *output, int length, Tint *n, int size)
-//---------------------------------------------------------------
+//-------------------------------------------------------------
+__global__ void add (int *output, int length, int *n, int size)
+//-------------------------------------------------------------
 {
 	int blockID = blockIdx.x;
 	int threadID = threadIdx.x;
@@ -99,22 +98,22 @@ __global__ void add (Tint *output, int length, Tint *n, int size)
 	output[blockOffset + threadID] += n[blockID];
 }
 
-//----------------------------------------------------------
-template <class Tint, class Tintbool>
-void scan (Tint *output, Tintbool *input, int blocks, int n)
-//----------------------------------------------------------
+//---------------------------------------------------------
+template <class Tintbool>
+void scan (int *output, Tintbool *input, int blocks, int n)
+//---------------------------------------------------------
 {
-  Tint *sums;
+  int *sums;
   int nb_sums = (n + blocks - 1) / blocks;
-  cudaMalloc (&sums, nb_sums * sizeof(Tint));
+  cudaMalloc (&sums, nb_sums * sizeof(int));
 
   prescan_large<<<nb_sums, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (output, input, THREADS_PER_BLOCK, n, sums);
 
-  Tint *cumulative_sums;
-  Tint n_sums = n / blocks;
+  int *cumulative_sums;
+  int n_sums = n / blocks;
 
 	if (!n_sums) return;
-  cudaMalloc (&cumulative_sums, (n_sums+1) * sizeof(Tint));
+  cudaMalloc (&cumulative_sums, (n_sums+1) * sizeof(int));
 	scan (cumulative_sums, sums, blocks, n_sums);
 	add<<<n_sums+1,blocks>>> (output, blocks, cumulative_sums, n);
 

@@ -282,8 +282,6 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
 
   int nb_doublets = _cuda_module_map_doublet.size();
   int *cuda_M1_hits, *cuda_M2_hits;
-  bool *mask;
-  int *mask_sum;
   cudaMalloc (&cuda_M1_hits, nb_doublets * max_edges * sizeof(int));
   cudaMalloc (&cuda_M2_hits, nb_doublets * max_edges * sizeof(int));
 
@@ -316,7 +314,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   cudaMalloc (&cuda_edges_sum, (nb_doublets+1) * sizeof(int));
   scan (cuda_edges_sum, cuda_nb_edges, blocks, nb_doublets);
 
-  int nb_doublet_edges;
+  int nb_doublet_edges = 0;
   cudaMemcpy (&nb_doublet_edges, &(cuda_edges_sum[nb_doublets]), sizeof(int), cudaMemcpyDeviceToHost);
 
   int *cuda_reduced_M1_hits, *cuda_reduced_M2_hits;

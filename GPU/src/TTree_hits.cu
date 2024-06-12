@@ -47,6 +47,7 @@ CUDA_TTree_hits<T>::CUDA_TTree_hits (TTree_hits<T>& TThits, const std::multimap<
   _size = TThits.size();
   _position = 0;
 
+  cudaMalloc (&_cuda_hit_id, _size * sizeof(uint64_t));
   cudaMalloc (&_cuda_x, _size * sizeof(T));
   cudaMalloc (&_cuda_y, _size * sizeof(T));
   cudaMalloc (&_cuda_z, _size * sizeof(T));
@@ -93,6 +94,7 @@ CUDA_TTree_hits<T>::~CUDA_TTree_hits ()
   cudaFree (_cuda_z);
   cudaFree (_cuda_y);
   cudaFree (_cuda_x);
+  cudaFree (_cuda_hit_id);
 }
 
 
@@ -113,23 +115,10 @@ void CUDA_TTree_hits<T>::HostToDevice ()
 //--------------------------------------
 {
   assert (_vertices.size() && _size>0);
+  cudaMemcpy (_cuda_hit_id, _hit_id.data(), _size * sizeof(uint64_t), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_x, _x.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_y, _y.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_z, _z.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_hit_indice, _hit_indice.data(), _hit_indice.size() * sizeof (int), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_vertices, _vertices.data(), _size * sizeof (int), cudaMemcpyHostToDevice);
-}
-
-// debug function - to delete
-//--------------------------------------
-template <class T>
-void CUDA_TTree_hits<T>::HostToDevice2 ()
-//--------------------------------------
-{
-  assert (_vertices.size());
-//  cudaMemcpy (_cuda_x, _x.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
-//  cudaMemcpy (_cuda_y, _y.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
-  cudaMemcpy (_cuda_z, _z.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
-//  cudaMemcpy (_cuda_hit_indice, _hit_indice.data(), _hit_indice.size() * sizeof (int), cudaMemcpyHostToDevice);
-//  cudaMemcpy (_cuda_vertices, _vertices.data(), _size * sizeof (int), cudaMemcpyHostToDevice);
 }

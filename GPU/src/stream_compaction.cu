@@ -24,7 +24,7 @@ __global__ void compact_stream (T *output, T *input, int *mask_sum, int step, in
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   int shift = i * step;
-  if (i > size) return;
+  if (i >= size) return;
 
   for (int k=mask_sum[i]; k<mask_sum[i+1]; k++, shift++)
     output[k] = input[shift];

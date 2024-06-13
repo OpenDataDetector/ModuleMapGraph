@@ -10,6 +10,11 @@
 
 //=====GPU functions for graph creator=======================================
 
+__global__ void print_value (int* vector, int pos)
+{
+  printf ("%d \n", vector[pos]);
+}
+
 __global__ void print (int* vector, int size)
 {
   for (int i=0; i<size; i++)
@@ -269,6 +274,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   int *cuda_edge_sum;
   cudaMalloc (&cuda_edge_sum, (nb_doublets+1) * sizeof(int));
   scan (cuda_edge_sum, cuda_nb_edges, blocks, nb_doublets);
+  print_value <<<1,1>>> (cuda_edge_sum, nb_doublets);
 
   //---------------------------------------------
   // reduce nb of hits and sort by hid id M2 hits
@@ -276,6 +282,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
 
   int nb_doublet_edges;
   cudaMemcpy (&nb_doublet_edges, &(cuda_edge_sum[nb_doublets]), sizeof(int), cudaMemcpyDeviceToHost);
+  std::cout << "nb hits after doublet cuts = " << nb_doublet_edges << std::endl;
 
   int *cuda_reduced_M1_hits, *cuda_reduced_M2_hits;
   cudaMalloc (&cuda_reduced_M1_hits, nb_doublet_edges * sizeof(int));
@@ -311,7 +318,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
                                           _cuda_module_map_triplet.module23().cuda_z0_min(), _cuda_module_map_triplet.module23().cuda_z0_max(), _cuda_module_map_triplet.module23().cuda_deta_min(), _cuda_module_map_triplet.module23().cuda_deta_max(),
                                           _cuda_module_map_triplet.module23().cuda_phi_slope_min(), _cuda_module_map_triplet.module23().cuda_phi_slope_max(), _cuda_module_map_triplet.module23().cuda_dphi_min(), _cuda_module_map_triplet.module23().cuda_dphi_max(),
                                           _cuda_module_map_triplet.cuda_diff_dydx_min(), _cuda_module_map_triplet.cuda_diff_dydx_max(), _cuda_module_map_triplet.cuda_diff_dzdr_min(), _cuda_module_map_triplet.cuda_diff_dzdr_max(),
-                                          TMath::Pi(), std::numeric_limits<T>::max(), cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_sorted_M2_hits, cuda_edge_sum, max_edges, cuda_TThits.cuda_vertices(), cuda_edge_tag);
+                                          TMath::Pi(), std::numeric_limits<T>::max(), cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_sorted_M2_hits, cuda_edge_sum, cuda_TThits.cuda_vertices(), cuda_edge_tag);
 
   cudaDeviceSynchronize();
   end_triplets = clock();
@@ -433,12 +440,13 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   cudaFree (cuda_graph_M2_hits);
   cudaFree (cuda_graph_M1_hits);
   cudaFree (cuda_reduced_edge_indices);
+  cudaFree (cuda_graph_edges_sum);
 
-  cudaFree (cuda_graph_hitsID);
-  cudaFree (cuda_graph_R);
-  cudaFree (cuda_graph_z);
-  cudaFree (cuda_graph_eta);
   cudaFree (cuda_graph_phi);
+  cudaFree (cuda_graph_eta);
+  cudaFree (cuda_graph_z);
+  cudaFree (cuda_graph_R);
+  cudaFree (cuda_graph_hitsID);
 
   cudaFree (cuda_graph_vertices_sum);
   cudaFree (cuda_edge_tag);

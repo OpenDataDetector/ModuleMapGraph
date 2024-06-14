@@ -401,13 +401,9 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
       _hit_id.push_back (cuda_TThits.hit_id(i));
       step++;
     }
+    // use a scan fct (or get the sum value of vertices from another variable)
 
   cuda_TThits.DeviceToHost();
-
-  for (int i=1; i<=nb_doublets; i++)
-    reduced_edge_indices[i] += reduced_edge_indices[i-1];
-
-  cudaMemcpy (cuda_reduced_edge_indices, reduced_edge_indices.data(), (nb_doublets+1) * sizeof(int), cudaMemcpyHostToDevice);
 
   cudaDeviceSynchronize();
   end_reduction = clock();
@@ -518,8 +514,8 @@ _save_graph_graphml = false; // delete this
   outfile.open("excel-data.txt", std::ios_base::app);
 
   outfile << (long double)(end_free - start) / CLOCKS_PER_SEC << ","
-            <<  nb_graph_edges << ","
-            << _hit_id.size() << ","
+            << nb_graph_edges << ","
+            << nb_graph_hits << ","
             << (long double)(end_cpy - start_cpy) / CLOCKS_PER_SEC << ","
             << (long double)(end_deco - start_deco) / CLOCKS_PER_SEC << ","
             << (long double)(end_alloc - start_alloc) / CLOCKS_PER_SEC << ","

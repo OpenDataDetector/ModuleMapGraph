@@ -73,7 +73,7 @@ __global__ void reduce_edges (int nb_doublets, int *M1_SP, int *M2_SP, int *redu
 
 //---------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-__global__ void edge_features (T *dR, T *dz, T *deta, T *dphi, int *M1_SP, int *M2_SP, T *R, T *z, T *eta, T *phi, data_type2 pi, int nb_edges)
+__global__ void edge_features (T *dR, T *dz, T *deta, T *dphi, int *M1_SP, int *M2_SP, T *R, T *z, T *eta, T *phi, T pi, int nb_edges)
 //---------------------------------------------------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -468,15 +468,17 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   cudaMemcpy (phi.data(), cuda_graph_phi, nb_graph_hits * sizeof(T), cudaMemcpyDeviceToHost);
 
   std::vector<int> M1_hits (nb_graph_edges), M2_hits (nb_graph_edges);
+  std::vector<T> dR(nb_graph_edges), dz(nb_graph_edges), deta(nb_graph_edges), dphi(nb_graph_edges);
   _M1_hits = std::vector<int> (nb_connected_edges);
   _M2_hits = std::vector<int> (nb_connected_edges);
-//  cudaMemcpy (_M1_hits.data(), cuda_graph_M1_hits_, nb_connected_edges * sizeof(int), cudaMemcpyDeviceToHost);
-  cudaMemcpy (_M1_hits.data(), cuda_graph_M1_hits, nb_graph_edges * sizeof(int), cudaMemcpyDeviceToHost);
-  cudaMemcpy (_M2_hits.data(), cuda_graph_M2_hits, nb_graph_edges * sizeof(int), cudaMemcpyDeviceToHost);
-  cudaMemcpy (_dR.data(), cuda_reduced_dR_, nb_connected_edges * sizeof(T), cudaMemcpyDeviceToHost);
-  cudaMemcpy (_dz.data(), cuda_reduced_dz_, nb_connected_edges * sizeof(T), cudaMemcpyDeviceToHost);
-  cudaMemcpy (_deta.data(), cuda_reduced_deta_, nb_connected_edges * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (M1_hits.data(), cuda_graph_M1_hits, nb_graph_edges * sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpy (M2_hits.data(), cuda_graph_M2_hits, nb_graph_edges * sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpy (dR.data(), cuda_graph_dR, nb_graph_edges * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (dz.data(), cuda_graph_dz, nb_graph_edges * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (deta.data(), cuda_graph_deta, nb_graph_edges * sizeof(T), cudaMemcpyDeviceToHost);
   cudaMemcpy (_dphi.data(), cuda_reduced_dphi_, nb_connected_edges * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (dphi.data(), cuda_graph_dphi, nb_graph_edges * sizeof(T), cudaMemcpyDeviceToHost);
+
   cudaDeviceSynchronize();
   end_memcpy = clock();
 
@@ -540,8 +542,8 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
     G.add_vertex (hitsID[i], R[i], z[i], eta[i], phi[i]);
 
   for (int i=0; i<nb_connected_edges; i++) {
-    edge<T> edg (_deta[i], _dphi[i], _dR[i], _dz[i]);
-    G.add_edge (cuda_TThits.vertices()[_M1_hits[i]], cuda_TThits.vertices()[_M2_hits[i]], edg);
+    edge<T> edg (deta[i], dphi[i], dR[i], dz[i]);
+    G.add_edge (cuda_TThits.vertices()[M1_hits[i]], cuda_TThits.vertices()[M2_hits[i]], edg);
   }
 
   std::cout << "nb nodes = " << nb_graph_hits << std::endl;

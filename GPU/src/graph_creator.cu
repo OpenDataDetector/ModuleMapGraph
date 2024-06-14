@@ -399,7 +399,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   cudaMalloc (&cuda_graph_deta, nb_graph_edges * sizeof(T));
   cudaMalloc (&cuda_graph_dphi, nb_graph_edges * sizeof(T));
   grid_dim = ((nb_graph_edges + block_dim.x - 1) / block_dim.x);
-//  edge_features<<<grid_dim,block_dim>>> (cuda_graph_dR, cuda_graph_dz, cuda_graph_deta, cuda_graph_dphi, cuda_graph_M1_hits, cuda_graph_M2_hits, cuda_TThits.cuda_R(), cuda_TThits.cuda_z(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi(), TMath::Pi(), nb_graph_edges);
+  edge_features<<<grid_dim,block_dim>>> (cuda_graph_dR, cuda_graph_dz, cuda_graph_deta, cuda_graph_dphi, cuda_graph_M1_hits, cuda_graph_M2_hits, cuda_TThits.cuda_R(), cuda_TThits.cuda_z(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi(), TMath::Pi(), nb_graph_edges);
 // use reduced values of R, z, eta, phi instead of TThits.xxx
 
 
@@ -470,9 +470,9 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   std::vector<int> M1_hits (nb_graph_edges), M2_hits (nb_graph_edges);
   _M1_hits = std::vector<int> (nb_connected_edges);
   _M2_hits = std::vector<int> (nb_connected_edges);
-  cudaMemcpy (_M1_hits.data(), cuda_graph_M1_hits_, nb_connected_edges * sizeof(int), cudaMemcpyDeviceToHost);
-  cudaMemcpy (_M1_hits.data(), cuda_graph_M1_hits_, nb_connected_edges * sizeof(int), cudaMemcpyDeviceToHost);
-  cudaMemcpy (_M2_hits.data(), cuda_graph_M2_hits_, nb_connected_edges * sizeof(int), cudaMemcpyDeviceToHost);
+//  cudaMemcpy (_M1_hits.data(), cuda_graph_M1_hits_, nb_connected_edges * sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpy (_M1_hits.data(), cuda_graph_M1_hits, nb_graph_edges * sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpy (_M2_hits.data(), cuda_graph_M2_hits, nb_graph_edges * sizeof(int), cudaMemcpyDeviceToHost);
   cudaMemcpy (_dR.data(), cuda_reduced_dR_, nb_connected_edges * sizeof(T), cudaMemcpyDeviceToHost);
   cudaMemcpy (_dz.data(), cuda_reduced_dz_, nb_connected_edges * sizeof(T), cudaMemcpyDeviceToHost);
   cudaMemcpy (_deta.data(), cuda_reduced_deta_, nb_connected_edges * sizeof(T), cudaMemcpyDeviceToHost);

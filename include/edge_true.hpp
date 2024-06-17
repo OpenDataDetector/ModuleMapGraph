@@ -34,7 +34,7 @@ template <class T> class edge_true
     edge_true (const int&, const T&, const int&, const int&);
     ~edge_true () {}
 
-    edge_true<T>& operator = (const edge_true<T>&);
+    // edge_true<T>& operator = (const edge_true<T>&);
 
     inline int& is_segment_true () {return _is_segment_true;}
     inline T& pT () {return _pt_particle;}

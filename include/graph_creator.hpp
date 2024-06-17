@@ -7,12 +7,15 @@
  * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
+#pragma once
+
 #ifndef __cplusplus
 #error Must use C++ for the type graph creator
 #endif
 
 #include <colors>
 #include <string>
+#include <optional>
 #include <iostream>
 #include <filesystem>
 #include <boost/program_options.hpp>
@@ -64,10 +67,22 @@ template <class T> class graph_creator
 
     module_map_triplet<T> _module_map_triplet;
 
+    clock_t start, end;
+    clock_t start_main, end_main;
+    clock_t start_doublets, end_doublets;
+    clock_t start_triplets, end_triplets;
 
   public:
     graph_creator (boost::program_options::variables_map&);
+    graph_creator (const std::string &module_map_dir, std::size_t _min_N_hits,
+                  std::pair<T,T> pt_cut, std::optional<std::pair<T,T>> phi_slice,
+                  std::optional<std::pair<T,T>>eta_cut, bool strip_hit_pair, bool extra_features);
+
     ~graph_creator () {}
 
     void build (std::string, std::string);
+
+    std::tuple<graph<T>, graph_true<T>> build_impl (TTree_hits<T> &hits,
+                                                    TTree_particles<T> &particles,
+                                                    const std::string &event_id, bool do_print);
 };

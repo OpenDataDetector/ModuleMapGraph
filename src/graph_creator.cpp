@@ -77,14 +77,27 @@ graph_creator<T>::graph_creator (boost::program_options::variables_map& po_vm)
 
   h_file.close();
   p_file.close();
+}
 
-/*
-  std::string _module_map_dir_output = "/sps/l2it/collard/MMTriplet_3hits_ptCut300MeV_events_0kto1_woutOverlapSP_particleInfo.out.root";
-  _module_map_triplet.save_TTree (_module_map_dir_output);
-  module_map_triplet<T> m_modMap2;
-  m_modMap2.read_TTree (_module_map_dir_output);
-  if (_module_map_triplet == m_modMap2) std::cout << "OK !!!!! YUPI" << std::endl;
-*/
+
+template <class T>
+graph_creator<T>::graph_creator (const std::string &module_map_dir, std::size_t min_N_hits,
+                                 std::pair<T,T> pt_cut, std::optional<std::pair<T,T>> phi_slice,
+                                 std::optional<std::pair<T,T>>eta_cut, bool strip_hit_pair, bool extra_features) :
+  _module_map_dir(module_map_dir), _min_N_hits(min_N_hits), _strip_hit_pair(strip_hit_pair), _extra_features(extra_features)
+{
+  _min_pt = pt_cut.first;
+  _max_pt = pt_cut.second;
+
+  if(phi_slice) {
+    _phi_slice_cut1 = phi_slice->first;
+    _phi_slice_cut2 = phi_slice->second;
+  }
+
+  if(eta_cut) {
+    _eta_cut1 = eta_cut->first;
+    _eta_cut2 = eta_cut->second;
+  }
 }
 
 
@@ -93,11 +106,6 @@ template <class T>
 void graph_creator<T>::build (std::string hits_filename, std::string particles_filename)
 //--------------------------------------------------------------------------------------
 {
-  clock_t start, end;
-  clock_t start_main, end_main;
-  clock_t start_doublets, end_doublets;
-  clock_t start_triplets, end_triplets;
-
   start_main = start = clock();
 
   std::string event_id = extract_event_id(hits_filename);
@@ -132,31 +140,64 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
     TTp.read (_events_dir + particles_filename);
   else throw std::invalid_argument ("unknow extension for particles file: " + particles_filename);
 
-//  using HitGraphContainer = boost::unordered::iterator_detail::iterator<boost::unordered::detail::ptr_node <std::pair<const uint64_t, int> > >;
+  auto [G, G_true] = build_impl(TThits, TTp, event_id, true);
+
+  if (_save_graph_graphml) {
+    std::cout << "writing output in directory " << _output_dir << std::endl;
+    std::cout << "event id = " << event_id << std::endl;
+    G.save (event_id, _output_dir, _extra_features);
+    if (_true_graph) G_true.save (event_id, _output_dir);
+  }
+
+  if (_save_graph_npz) {
+    G.save_npz (event_id, _output_dir, _extra_features);
+    if (_true_graph) G_true.save_npz (event_id, _output_dir);
+  }
+
+  if (_save_graph_pyg) {
+    G.save_pyg (event_id, _output_dir, _extra_features);
+    //if (_true_graph) G_true.save_pyg (event_id, _output_dir);
+  }
+
+  if (_save_graph_csv) {
+    G.save_csv (event_id, _output_dir, _extra_features);
+//    if (_true_graph) G_true.save_csv (event_id, _output_dir);
+  }
+
+  end_main = clock();
+  std::cout << "cpu time for GraphCreatorWriterModuleTriplet: " << (long double)(end_main-start_main)/CLOCKS_PER_SEC << std::endl;
+}
+
+template <class T>
+std::tuple<graph<T>, graph_true<T>> graph_creator<T>::build_impl(TTree_hits<T> &TThits, TTree_particles<T> &TTp, const std::string &event_id, bool do_print) {
   using HitGraphContainer = boost::unordered::unordered_map<long unsigned int, int>::iterator;
 
   hits_infos<T> HitsInfos (TThits, TTp);
 
-  graph<T> G;
-  graph_true<T> G_true;
+  // Haven't figured out move semantics for return yet
+  std::tuple<graph<T>, graph_true<T>> ret;
+  graph<T> &G = std::get<0>(ret);
+  graph_true<T> &G_true = std::get<1>(ret);
 
- //check purpose
+  //check purpose
   int true_edges_number = 0;
 
   //map hit-node to not add multiple time the same node
   mapB hit_to_node;
   uint32_t edges = 0;
 
-int nb_connexions = 0;
-int nb_kills = 0;
-int nb_pass = 0;
-int nb_triplets = 0;
+  int nb_connexions = 0;
+  int nb_kills = 0;
+  int nb_pass = 0;
+  int nb_triplets = 0;
 
   int MMD_size = _module_map_triplet.map_doublet().size();
 
-  std::vector<int> M1_SP[MMD_size], M2_SP[MMD_size];
-  std::vector<bool> vertex [MMD_size];
-//  std::vector<geometric_cuts<T>> cuts[MMD_size];
+  std::vector<std::vector<int>> M1_SP, M2_SP;
+  std::vector<std::vector<bool>> vertex;
+  M1_SP.resize(MMD_size);
+  M2_SP.resize(MMD_size);
+  vertex.resize(MMD_size);
 
   // ---------------------------------------------
   // loop over module doublets to kill connections
@@ -176,13 +217,12 @@ int nb_triplets = 0;
     for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> SPi_mod1 = hits1.first; SPi_mod1 != hits1.second; SPi_mod1++) {
       int SP1 = SPi_mod1->second;
       TThits.get (SP1);
-      uint64_t SP1_hitID = TThits.hit_id();
 
       T phi_SP1 = TThits.Phi();
       T eta_SP1 = TThits.Eta();
 
       if (_phi_slice && (phi_SP1 > _phi_slice_cut2 || phi_SP1 < _phi_slice_cut1)) continue;
-     	if (_eta_region && (eta_SP1 > _eta_cut2 || eta_SP1 < _eta_cut1)) continue;
+      if (_eta_region && (eta_SP1 > _eta_cut2 || eta_SP1 < _eta_cut1)) continue;
 
       // loop over module2 SP
       for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> SPi_mod2 = hits2.first; SPi_mod2 != hits2.second; SPi_mod2++) {
@@ -190,7 +230,7 @@ int nb_triplets = 0;
         int SP2 = SPi_mod2->second;
         TThits.get (SP2);
         T phi_SP2 = TThits.Phi();
-		    T eta_SP2 = TThits.Eta();
+        T eta_SP2 = TThits.Eta();
 
         if (_phi_slice && (phi_SP2 > _phi_slice_cut2 || phi_SP2 < _phi_slice_cut1)) continue;
         if (_eta_region && (eta_SP2 > _eta_cut2 || eta_SP2 < _eta_cut1)) continue;
@@ -203,20 +243,22 @@ int nb_triplets = 0;
         M1_SP[nb_elements].push_back (SP1);
         M2_SP[nb_elements].push_back (SP2);
         vertex[nb_elements].push_back (false);
-//        cuts[ModuleDoublet.second].push_back (cuts);
       }
     }
       nb_elements++;
   }
 
   end_doublets = clock();
-  std::cout << "cpu time for doublets loop: " << (long double)(end_doublets-start_doublets)/CLOCKS_PER_SEC << std::endl;
-  std::cout << green << "nb connexions = " << nb_connexions << reset;
-  nb_kills = nb_connexions - nb_pass;
-  std::cout << "nb pass = " << nb_pass << std::endl;
-  std::cout << red << "nb kills = " << nb_kills << reset;
-  std::cout << blue << "% kills = " << 100. * (T) nb_kills / (T) nb_connexions << reset;
-  std::cout << blue << "% pass = " << 100. * (T) nb_pass / (T) nb_connexions << reset;
+
+  if( do_print ) {
+    std::cout << "cpu time for doublets loop: " << (long double)(end_doublets-start_doublets)/CLOCKS_PER_SEC << std::endl;
+    std::cout << green << "nb connexions = " << nb_connexions << reset;
+    nb_kills = nb_connexions - nb_pass;
+    std::cout << "nb pass = " << nb_pass << std::endl;
+    std::cout << red << "nb kills = " << nb_kills << reset;
+    std::cout << blue << "% kills = " << 100. * (T) nb_kills / (T) nb_connexions << reset;
+    std::cout << blue << "% pass = " << 100. * (T) nb_pass / (T) nb_connexions << reset;
+  }
 
   nb_connexions = nb_pass = nb_kills = 0;
 
@@ -226,15 +268,9 @@ int nb_triplets = 0;
 
   start_triplets = clock();
   for (std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, module_triplet<T>>> it3 = _module_map_triplet.map_triplet().begin(); it3 != _module_map_triplet.map_triplet().end(); it3++) {
-//  for (std::pair<std::vector<uint64_t>, module_triplet<T,U>> ModuleTriplet : _module_map_triplet.map_triplet()) {
 
     std::vector<uint64_t> modules12 = {it3->first[0], it3->first[1]};
     std::vector<uint64_t> modules23 = {it3->first[1], it3->first[2]};
-//    std::vector<uint64_t> modules12 {ModuleTriplet.first[0], ModuleTriplet.first[1]};
-//    std::vector<uint64_t> modules23 {ModuleTriplet.first[1], ModuleTriplet.first[2]};
-
-///    std::pair<std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, std::vector<int>>>, std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, std::vector<int>>>> hits_M1_M2 = hit_pair_survivors.equal_range (modules12);
-///    std::pair<std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, std::vector<int>>>, std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, std::vector<int>>>> hits_M2_M3 = hit_pair_survivors.equal_range (modules23);
 
     int ind12 = _module_map_triplet.map_pairs().find(modules12)->second;
     int ind23 = _module_map_triplet.map_pairs().find(modules23)->second;
@@ -242,10 +278,6 @@ int nb_triplets = 0;
     std::vector<int> hitsM2_M1_M2 = M2_SP[ind12];
     std::vector<int> hitsM2_M2_M3 = M1_SP[ind23];
     std::vector<int> hits_M3 = M2_SP[ind23];
-//    std::vector<int> hits_M2;
-
-//    std::vector<int> hits_M3 = M2_SP[MMD.find(modules23)->second];
-//    std::vector<int> hits_M2;
 
     if (hitsM2_M1_M2.size() && hitsM2_M2_M3.size()) {
       std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> v_hits;
@@ -260,9 +292,6 @@ int nb_triplets = 0;
         geometric_cuts<T> cuts_bc (TThits, SP1, SP2);
         if (it3->second.modules12().cuts(cuts_bc)) continue;
 
-//        T dr_bc = TThits.R(SP2) - TThits.R(SP1);
-//        T dz_bc = TThits.z(SP2) - TThits.z(SP1);
-
         // look for common hits on M2 module between M1-M2 and M2-M3
         for (int j = it - hitsM2_M2_M3.begin(); j<hits_M3.size() && hitsM2_M2_M3[j]==SP2; j++) {
           if (vertex[ind12][i] * vertex[ind23][j]) continue;
@@ -274,38 +303,36 @@ int nb_triplets = 0;
 
           // cuts on dy_dx and dy_dz
           T diff_dydx = Diff_dydx (TThits, SP1, SP2, SP3);
-//            if (diff_dydx < ModuleTriplet.second.diff_dydx_min()  ||  diff_dydx > ModuleTriplet.second.diff_dydx_max()) continue;
           if (diff_dydx < it3->second.diff_dydx_min()  ||  diff_dydx > it3->second.diff_dydx_max()) continue;
 
           T diff_dzdr = Diff_dzdr (TThits, SP1, SP2, SP3);
-//  		      if ((diff_dzdr < ModuleTriplet.second.diff_dzdr_min()) || (diff_dzdr > ModuleTriplet.second.diff_dzdr_max())) continue;
-		      if ((diff_dzdr < it3->second.diff_dzdr_min()) || (diff_dzdr > it3->second.diff_dzdr_max())) continue;
+          if ((diff_dzdr < it3->second.diff_dzdr_min()) || (diff_dzdr > it3->second.diff_dzdr_max())) continue;
 
 nb_triplets++;
 
- 		      /////Graph creation
-  	      /// 2 edges to add: bottom -> central and central -> top  
+          /////Graph creation
+          /// 2 edges to add: bottom -> central and central -> top
           /// 3 nodes to add: v1 -> v2 -> v3
- 		      ///////////////////////////////////////////////////////
+          ///////////////////////////////////////////////////////
           ///////////////////CENTRAL TO TOP//////////////////////
           ///////////////////////////////////////////////////////
 
- 		      //----------------------
+          //----------------------
           // Graph creation: nodes
           //----------------------
           // So far, I did not find a way to check if a node already exist based on the hit_id feature
- 		      // So I had to map the node vertex id to the hit id
+          // So I had to map the node vertex id to the hit id
 
           TThits.get (SP2);
- 		      vertex_type<T> v2;
+          vertex_type<T> v2;
           HitGraphContainer hit2_in_graph = hit_to_node.find (TThits.hit_id());
 
           if (hit2_in_graph == hit_to_node.end()) {
-          	v2 = G.add_node (TThits);
-  	        G_true.add_node (TThits);
+            v2 = G.add_node (TThits);
+            G_true.add_node (TThits);
             hit_to_node.insert (std::pair<uint64_t,vertex_type<T>> (TThits.hit_id(), v2));
           }
- 		      else
+          else
             v2 = hit2_in_graph->second;
 
           TThits.get (SP3);
@@ -393,121 +420,36 @@ nb_triplets++;
     }
   }
 
-/*
-
-		    /*
-		    cout << "begin scoring" << endl;
-                    /// Seeder scoring 
-
-                    float Rcentrale = R(x_centralSP, y_centralSP);
-
-                    float Ri    = 1./Rcentrale          ;
-                    float ax    = x_centralSP*Ri           ;
-                    float ay    = y_centralSP*Ri ;
-
-
-                    float dxt  = t_hits.x-x_centralSP   ;
-                    float dyt  = t_hits.y-y_centralSP   ;
-                    float xt   = dxt*ax+dyt*ay ;
-                    float yt   = dyt*ax-dxt*ay ;
-                    float dxyt = xt*xt+yt*yt     ;
-                    float r2t  = 1./dxyt      ;
-                    float Ut   = xt*r2t        ;
-                    float Vt   = yt*r2t        ;
-
-                    float dxb  = b_hits.x-x_centralSP   ;
-                    float dyb  = b_hits.y-y_centralSP   ;
-                    float xb   = dxb*ax+dyb*ay ;
-                    float yb   = dyb*ax-dxb*ay ;
-                    float dxyb = xb*xb+yb*yb     ;
-                    float r2b  = 1./dxyb      ;
-                    float Ub   = xb*r2b        ;
-                    float Vb   = yb*r2b        ;
-
-                    float A   = (Vt-Vb)/ (Ut - Ub);
-                    float B   = Vb-A*Ub;
-
-                    float d0 = std::abs((A-B*Rcentrale)*Rcentrale);
-                    float Q = 100. * d0 + (std::abs(b_hits.z0) - float(vector_top_links.size()) * 100.);
-		    cout << "end scoring" << endl;
-                 
-
-                    if (G_true[boost::edge(v1, v2, G_true).first].is_segment_true == 1 && G_true[boost::edge(v2, v3, G_true).first].is_segment_true == 1){
-                        th1d_seederScore_true->Fill(Q);
-                        triplets_score_trueEdges.push_back(Q);
-                    }else{
-                        th1d_seederScore_false->Fill(Q);
-                        triplets_score_fakeEdges.push_back(Q);
-                    }
-	
-        //std::cout<<"\n true edges scores"<<std::endl;
-        //for(auto& score : triplets_score_trueEdges) std::cout<<score<<std::endl;
-
-        //std::cout<<"fake edges scores"<<std::endl;
-        //for(auto& score : triplets_score_fakeEdges) std::cout<<score<<std::endl;
-    	}  // endif loop_edges
-      */
-  
   end_triplets = clock();
-  std::cout << "There are " << nb_triplets << " triplets" << std::endl;
 
-  std::cout << cyan << "cpu time for doublets selection (loop only - no i/o): " << (long double)(end_doublets - start_doublets)/CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time for triplets selection (loop only - no i/o): " << (long double)(end_triplets-start_triplets)/CLOCKS_PER_SEC << reset;
-  std::cout << magenta << "cpu time for global selection (loop only - no i/o): " << (long double)(end_triplets-start_doublets)/CLOCKS_PER_SEC << reset;
+  if( do_print ) {
+    std::cout << event_id << " " << std::setprecision(20) << edges << std::endl;
+
+    std::cout << "There are " << nb_triplets << " triplets" << std::endl;
+    std::cout << cyan << "cpu time for doublets selection (loop only - no i/o): " << (long double)(end_doublets - start_doublets)/CLOCKS_PER_SEC << reset;
+    std::cout << cyan << "cpu time for triplets selection (loop only - no i/o): " << (long double)(end_triplets-start_triplets)/CLOCKS_PER_SEC << reset;
+    std::cout << magenta << "cpu time for global selection (loop only - no i/o): " << (long double)(end_triplets-start_doublets)/CLOCKS_PER_SEC << reset;
 
     std::cout << event_id << " " << "There are " << G.num_edges() << " edges" << std::endl;
-// to do
+    // to do
     std::cout << event_id << " " << "There are " << true_edges_number << " true edges" << std::endl;
     std::cout << event_id << " " << "There are " << G.num_vertices() << " nodes" << std::endl;
 
-  std::cout << green << "nb connexions = " << nb_connexions << reset;
-  nb_kills = nb_connexions - nb_pass;
-  std::cout << "nb pass = " << nb_pass << std::endl;
-  std::cout << red << "nb kills = " << nb_kills << reset;
-  std::cout << blue << "% kills = " << 100. * (T) nb_kills / (T) nb_connexions << reset;
-  std::cout << blue << "% pass = " << 100. * (T) nb_pass / (T) nb_connexions << reset;
+    std::cout << green << "nb connexions = " << nb_connexions << reset;
+    nb_kills = nb_connexions - nb_pass;
+    std::cout << "nb pass = " << nb_pass << std::endl;
+    std::cout << red << "nb kills = " << nb_kills << reset;
+    std::cout << blue << "% kills = " << 100. * (T) nb_kills / (T) nb_connexions << reset;
+    std::cout << blue << "% pass = " << 100. * (T) nb_pass / (T) nb_connexions << reset;
 
-  std::cout << green << "nb connexions = " << nb_connexions << reset;
-  nb_kills = nb_connexions - nb_pass;
-  std::cout << "nb pass = " << nb_pass << std::endl;
-  std::cout << red << "nb kills = " << nb_kills << reset;
-  std::cout << blue << "% kills = " << 100. * (T) nb_kills / (T) nb_connexions << reset;
-  std::cout << blue << "% pass = " << 100. * (T) nb_pass / (T) nb_connexions << reset;
-
-    /*
-    string out = "/sps/l2it/crougier/GitLab/GNN4ITkTeam/l2it_acts/ACTS/out/test_seederScoring.root";
-    TFile* rootFile = TFile::Open(out.c_str(), "RECREATE");
-    rootFile->cd();
-    th1d_seederScore_true->Write();
-    th1d_seederScore_false->Write();
-    rootFile->Close();
-    */
-
-  std::cout << event_id << " " << std::setprecision(20) << edges << std::endl;
-
-  if (_save_graph_graphml) {
-    std::cout << "writing output in directory " << _output_dir << std::endl;
-    std::cout << "event id = " << event_id << std::endl;
-    G.save (event_id, _output_dir, _extra_features);
-    if (_true_graph) G_true.save (event_id, _output_dir);
+    std::cout << green << "nb connexions = " << nb_connexions << reset;
+    nb_kills = nb_connexions - nb_pass;
+    std::cout << "nb pass = " << nb_pass << std::endl;
+    std::cout << red << "nb kills = " << nb_kills << reset;
+    std::cout << blue << "% kills = " << 100. * (T) nb_kills / (T) nb_connexions << reset;
+    std::cout << blue << "% pass = " << 100. * (T) nb_pass / (T) nb_connexions << reset;
   }
 
-  if (_save_graph_npz) {
-    G.save_npz (event_id, _output_dir, _extra_features);
-    if (_true_graph) G_true.save_npz (event_id, _output_dir);
-  }
-
-  if (_save_graph_pyg) {
-    G.save_pyg (event_id, _output_dir, _extra_features);
-    //if (_true_graph) G_true.save_pyg (event_id, _output_dir);
-  }
-
-  if (_save_graph_csv) {
-    G.save_csv (event_id, _output_dir, _extra_features);
-//    if (_true_graph) G_true.save_csv (event_id, _output_dir);
-  }
-
-  end_main = clock();
-  std::cout << "cpu time for GraphCreatorWriterModuleTriplet: " << (long double)(end_main-start_main)/CLOCKS_PER_SEC << std::endl;
+  return ret;
 }
 

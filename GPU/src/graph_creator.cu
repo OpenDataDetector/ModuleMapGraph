@@ -46,7 +46,7 @@ __global__ void count_doublet_edges (int nb_doublets, int *edge_indices, int *ed
 
 //---------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-__global__ void edge_features (T *dR, T *dz, T *deta, T *dphi, int *M1_SP, int *M2_SP, T *R, T *z, T *eta, T *phi, data_type2 pi, int nb_edges)
+__global__ void edge_features (T *dR, T *dz, T *deta, T *dphi, int *M1_SP, int *M2_SP, int* vertices_sum, T *R, T *z, T *eta, T *phi, data_type2 pi, int nb_edges)
 //---------------------------------------------------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -60,6 +60,8 @@ __global__ void edge_features (T *dR, T *dz, T *deta, T *dphi, int *M1_SP, int *
   dphi[i] = phi[SP2] - phi[SP1];
   if (dphi[i] > pi) dphi[i] -= (T) 2 * pi;
   else if (dphi[i] < -pi) dphi[i] += (T) 2 * pi;
+  M1_SP[i] = vertices_sum[SP1];
+  M2_SP[i] = vertices_sum[SP2];
 }
 
 //=====Private methods for graph creator=====================================
@@ -163,7 +165,6 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   clock_t start_memcpy, end_memcpy;
   start_main = start = clock();
 
-  std::vector<uint64_t> _hit_id;
   std::vector<T> _R, _z, _eta, _phi;
   std::vector<T> _dR, _dz, _deta, _dphi;
   std::vector<int> _M1_hits, _M2_hits; // edges hit M1 -> M2
@@ -328,6 +329,8 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   scan (cuda_graph_vertices_sum, cuda_TThits.cuda_vertices(), blocks, nb_hits);
   int nb_graph_hits;
   cudaMemcpy (&nb_graph_hits, &(cuda_graph_vertices_sum[nb_hits]), sizeof(int), cudaMemcpyDeviceToHost);
+//  std::vector<int> graph_vertices_sum (nb_hits+1);
+//  cudaMemcpy (graph_vertices_sum.data(), cuda_graph_vertices_sum, (nb_hits+1) * sizeof(int), cudaMemcpyDeviceToHost);
 
   std::cout << "nb hits after triplet cuts = " << nb_graph_hits << std::endl;
 
@@ -372,12 +375,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   cudaMalloc (&cuda_graph_deta, nb_graph_edges * sizeof(T));
   cudaMalloc (&cuda_graph_dphi, nb_graph_edges * sizeof(T));
   grid_dim = ((nb_graph_edges + block_dim.x - 1) / block_dim.x);
-  edge_features<<<grid_dim,block_dim>>> (cuda_graph_dR, cuda_graph_dz, cuda_graph_deta, cuda_graph_dphi, cuda_graph_M1_hits, cuda_graph_M2_hits, cuda_TThits.cuda_R(), cuda_TThits.cuda_z(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi(), TMath::Pi(), nb_graph_edges);
-// use reduced values of R, z, eta, phi instead of TThits.xxx
-
-
-
-
+  edge_features<<<grid_dim,block_dim>>> (cuda_graph_dR, cuda_graph_dz, cuda_graph_deta, cuda_graph_dphi, cuda_graph_M1_hits, cuda_graph_M2_hits, cuda_graph_vertices_sum, cuda_TThits.cuda_R(), cuda_TThits.cuda_z(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi(), TMath::Pi(), nb_graph_edges);
 
 
   std::vector<int> reduced_edge_indices (nb_doublets+1);
@@ -392,18 +390,15 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   reduced_edge_indices[0] = 0;
 
   // build graph vertices
-  int step = 0;
-  int nb_vertices = 0;
-  for (int i=0; i<cuda_TThits.size(); i++)
-    if (cuda_TThits.vertices()[i]) {
-      cuda_TThits.vertices()[i] = nb_vertices;
-      nb_vertices++;
-      _hit_id.push_back (cuda_TThits.hit_id(i));
-      step++;
-    }
+//  int nb_vertices = 0;
+//  for (int i=0; i<cuda_TThits.size(); i++)
+//    if (cuda_TThits.vertices()[i]) {
+//      cuda_TThits.vertices()[i] = nb_vertices;
+//      nb_vertices++;
+//    }
     // use a scan fct (or get the sum value of vertices from another variable)
 
-  cuda_TThits.DeviceToHost();
+//  cuda_TThits.DeviceToHost();
 
   cudaDeviceSynchronize();
   end_reduction = clock();
@@ -479,7 +474,9 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
 
   for (int i=0; i<nb_graph_edges; i++) {
     edge<T> edg (deta[i], dphi[i], dR[i], dz[i]);
-    G.add_edge (cuda_TThits.vertices()[M1_hits[i]], cuda_TThits.vertices()[M2_hits[i]], edg);
+//    G.add_edge (cuda_TThits.vertices()[M1_hits[i]], cuda_TThits.vertices()[M2_hits[i]], edg);
+    G.add_edge (M1_hits[i], M2_hits[i], edg);
+//    G.add_edge (graph_vertices_sum[M1_hits[i]], graph_vertices_sum[M2_hits[i]], edg);
   }
 
   std::cout << "nb nodes = " << nb_graph_hits << std::endl;

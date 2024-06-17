@@ -103,7 +103,6 @@ void scan (int *output, int *input, int blocks, int n)
 {
   int *sums;
   int nb_sums = (n + blocks - 1) / blocks;
-	std::cout << "nb sums = " << nb_sums << std::endl;
   cudaMalloc (&sums, nb_sums * sizeof(int));
 
   prescan_large<<<nb_sums, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (output, input, THREADS_PER_BLOCK, n, sums);

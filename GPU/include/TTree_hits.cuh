@@ -54,6 +54,7 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
     //---------
     T *_cuda_x, *_cuda_y, *_cuda_z;
     T *_cuda_R, *_cuda_eta, *_cuda_phi;
+    uint64_t *_cuda_hit_id;
     int *_cuda_hit_indice, *_cuda_vertices;
 
   public:
@@ -77,7 +78,7 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
     void DeviceToHost ();
 
     void HostToDevice();
-    void HostToDevice2();
+    inline uint64_t* cuda_hit_id () {return _cuda_hit_id;}
     inline T* cuda_x () {return _cuda_x;}
     inline T* cuda_y () {return _cuda_y;}
     inline T* cuda_z () {return _cuda_z;}

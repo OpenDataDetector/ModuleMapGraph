@@ -12,14 +12,9 @@ add_library (
 # TODO change infrastructure such that we can install in subdirectories of include
 target_include_directories(GPU PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-    $<INSTALL_INTERFACE:>
-)
-target_include_directories(GPU PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/headers>
-    $<INSTALL_INTERFACE:>
-)
-target_include_directories(GPU PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
+    $<INSTALL_INTERFACE:include>
 )
 
 target_link_libraries(GPU CPU_deps Boost::python Boost::numpy Python::Python Python::NumPy)
@@ -48,3 +43,11 @@ install(
   COMPONENT GPU
   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 )
+install(
+  DIRECTORY headers/
+  COMPONENT GPU
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(
+  DIRECTORY src/
+  COMPONENT GPU
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})

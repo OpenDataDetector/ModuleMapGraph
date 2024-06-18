@@ -27,12 +27,17 @@ find_dependency(ROOT @root_version@
     COMPONENTS Core Geom GenVector Hist Tree TreePlayer
 )
 
+find_dependency(Torch REQUIRED)
+
 find_dependency(Python COMPONENTS Interpreter Development NumPy)
 
 if( @USE_MPI@ )
     find_dependency(MPI)
 endif()
 
+if( @USE_CUDA@ )
+    enable_language(CUDA)
+endif()
 
 ###############
 # Get targets #

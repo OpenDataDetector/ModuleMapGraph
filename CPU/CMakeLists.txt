@@ -6,14 +6,9 @@ add_library(CPU_deps INTERFACE)
 # TODO change infrastructure such that we can install in subdirectories of include
 target_include_directories(CPU_deps INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-    $<INSTALL_INTERFACE:>
-)
-target_include_directories(CPU_deps INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/headers>
-    $<INSTALL_INTERFACE:>
-)
-target_include_directories(CPU_deps INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
+    $<INSTALL_INTERFACE:include>
 )
 
 target_compile_options (CPU_deps INTERFACE -O3)
@@ -24,9 +19,6 @@ target_link_libraries(CPU_deps INTERFACE
     Boost::program_options
     ${TORCH_LIBRARIES}
 )
-
-
-#include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../simula+/)
 
 add_library(
 GraphCreator SHARED
@@ -148,6 +140,7 @@ target_link_libraries(Graph PUBLIC CPU_deps Boost::python Boost::numpy Python::P
 add_library(CPU INTERFACE)
 target_link_libraries(CPU INTERFACE Hits Particles ModuleMap Graph)
 
+
 # ===============
 # CPU Executables
 # ===============
@@ -181,6 +174,14 @@ install(
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(
-  DIRECTORY include
+  DIRECTORY include/
+  COMPONENT CPU
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(
+  DIRECTORY headers/
+  COMPONENT CPU
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(
+  DIRECTORY src/
   COMPONENT CPU
   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})

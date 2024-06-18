@@ -45,3 +45,13 @@ __device__ void quick_sort (int *M2_SP, int *sorted_M2_SP, int start, int end)
   quick_sort (M2_SP, sorted_M2_SP, start, low);
   quick_sort (M2_SP, sorted_M2_SP, high+1, end);
 }
+
+//---------------------------------------------------------------------------------------
+__global__ void partial_quick_sort (int *sorted_vector, int *vector, int *mask, int size)
+//---------------------------------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= size || mask[i] == mask[i+1]) return;
+
+  quick_sort (vector, sorted_vector, mask[i], mask[i+1]);
+}

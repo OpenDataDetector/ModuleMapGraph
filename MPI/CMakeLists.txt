@@ -1,8 +1,6 @@
-message ("Compiling MPI libraries")
+message (STATUS "Compiling MPI libraries")
 
 find_package(MPI REQUIRED)
-
-message(WARNING "Found MPI CXX? ${MPI_CXX_FOUND}")
 
 add_library (
     MPI SHARED
@@ -14,14 +12,35 @@ add_library (
 
 target_link_libraries(MPI PUBLIC CPU_deps MPI::MPI_CXX)
 
-target_include_directories(MPI PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/headers/)
-target_include_directories(MPI PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include/)
-target_include_directories(MPI PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/)
+# TODO change infrastructure such that we can install in subdirectories of include
+target_include_directories(MPI PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/headers>
+    $<INSTALL_INTERFACE:>
+)
+target_include_directories(MPI PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
+)
+
 
 add_executable (ModuleMapCreator.mpi.exe utils/ModuleMapCreator.mpi.cpp)
 add_executable (ModuleMapScheduler.exe utils/ModuleMapScheduler.cpp)
 add_executable (ModuleMapReschedule.exe utils/ModuleMapReschedule.cpp)
 
+
 target_link_libraries (ModuleMapCreator.mpi.exe Hits Particles GraphCreator ModuleMap MPI CPU_deps MPI::MPI_CXX)
 target_link_libraries (ModuleMapScheduler.exe MPI::MPI_CXX CPU_deps)
 target_link_libraries (ModuleMapReschedule.exe MPI::MPI_CXX CPU_deps)
+
+
+### Install
+install(
+  TARGETS
+  MPI
+  ModuleMapCreator.mpi.exe ModuleMapScheduler.exe ModuleMapReschedule.exe
+  EXPORT GraphModuleMapMPI
+  LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(
+  EXPORT GraphModuleMapMPI
+  DESTINATION share/cmake/GraphModuleMap
+)

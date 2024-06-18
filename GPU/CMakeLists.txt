@@ -18,7 +18,9 @@ target_include_directories(GPU PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/headers>
     $<INSTALL_INTERFACE:>
 )
-target_include_directories(GPU PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>)
+target_include_directories(GPU PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
+)
 
 target_link_libraries(GPU CPU_deps Boost::python Boost::numpy Python::Python Python::NumPy)
 
@@ -46,5 +48,5 @@ install(
   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 install(
   EXPORT GraphModuleMapGPU
-  DESTINATION share/cmake/GraphModuleMapGPU
+  DESTINATION share/cmake/GraphModuleMap
 )

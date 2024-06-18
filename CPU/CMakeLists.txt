@@ -12,7 +12,9 @@ target_include_directories(CPU_deps INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/headers>
     $<INSTALL_INTERFACE:>
 )
-target_include_directories(CPU_deps INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>)
+target_include_directories(CPU_deps INTERFACE
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
+)
 
 target_compile_options (CPU_deps INTERFACE -O3)
 target_compile_features (CPU_deps INTERFACE cxx_std_17)
@@ -174,5 +176,5 @@ install(
   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 install(
   EXPORT GraphModuleMapCPU
-  DESTINATION share/cmake/GraphModuleMapCPU
+  DESTINATION share/cmake/GraphModuleMap
 )

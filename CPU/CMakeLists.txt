@@ -143,6 +143,11 @@ headers/strip_module_DB
 
 target_link_libraries(Graph PUBLIC CPU_deps Boost::python Boost::numpy Python::Python Python::NumPy)
 
+# This library allows conveiently adding all the sublibraries as one target
+# TODO maybe refactor them into one actual shared library?
+add_library(CPU INTERFACE)
+target_link_libraries(CPU INTERFACE Hits Particles ModuleMap Graph)
+
 # ===============
 # CPU Executables
 # ===============
@@ -162,19 +167,20 @@ target_link_libraries (ModuleMapFileMerger.exe CPU_deps)
 target_link_libraries (ModuleMapCyclesCleaner.exe CPU_deps)
 target_link_libraries (ModuleMapRoot2Txt.exe CPU_deps)
 
+# =======
+# Install
+# =======
 
-### Install
 install(
   TARGETS
-  CPU_deps GraphCreator Hits Graph Particles
-  c++.vs.exe ModuleMapCreator.exe GraphBuilder.exe converter.exe ModuleMapFileMerger.exe ModuleMapCyclesCleaner.exe ModuleMapRoot2Txt.exe
-  EXPORT GraphModuleMapCPU
+    CPU CPU_deps GraphCreator Hits Graph Particles ModuleMap
+    c++.vs.exe ModuleMapCreator.exe GraphBuilder.exe converter.exe
+    ModuleMapFileMerger.exe ModuleMapCyclesCleaner.exe ModuleMapRoot2Txt.exe
+  EXPORT ModuleMapGraph
+  COMPONENT CPU
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(
-  DIRECTORY include/
+  DIRECTORY include
+  COMPONENT CPU
   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-install(
-  EXPORT GraphModuleMapCPU
-  DESTINATION share/cmake/GraphModuleMap
-)

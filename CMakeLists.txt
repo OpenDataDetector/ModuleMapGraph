@@ -54,3 +54,35 @@ endif()
 if(${USE_CUDA})
   add_subdirectory(GPU)
 endif()
+
+
+
+# ===================
+# Handle installation
+# ===================
+
+set(CMAKE_INSTALL_CMAKEDIR "${CMAKE_INSTALL_LIBDIR}/cmake/ModuleMapGraph")
+
+# This file is used in the installation process to find the dependencies
+include(CMakePackageConfigHelpers)
+configure_package_config_file(
+  cmake/ModuleMapGraphConfig.cmake.in
+  ${CMAKE_BINARY_DIR}/ModuleMapGraphConfig.cmake
+  INSTALL_DESTINATION ${CMAKE_INSTALL_CMAKEDIR}
+  PATH_VARS
+    CMAKE_INSTALL_INCLUDEDIR CMAKE_INSTALL_LIBDIR
+    CMAKE_INSTALL_BINDIR CMAKE_INSTALL_CMAKEDIR
+)
+
+install(
+  FILES ${CMAKE_BINARY_DIR}/ModuleMapGraphConfig.cmake
+  DESTINATION ${CMAKE_INSTALL_CMAKEDIR}
+)
+
+# Finally install the target
+install(
+  EXPORT ModuleMapGraph
+  NAMESPACE ModuleMapGraph::
+  FILE ModuleMapGraphConfig-targets.cmake
+  DESTINATION ${CMAKE_INSTALL_CMAKEDIR}
+)

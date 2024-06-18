@@ -34,13 +34,9 @@ target_link_libraries (ModuleMapReschedule.exe MPI::MPI_CXX CPU_deps)
 
 ### Install
 install(
-  TARGETS
-  MPI
-  ModuleMapCreator.mpi.exe ModuleMapScheduler.exe ModuleMapReschedule.exe
-  EXPORT GraphModuleMapMPI
+  TARGETS MPI ModuleMapCreator.mpi.exe ModuleMapScheduler.exe ModuleMapReschedule.exe
+  EXPORT ModuleMapGraph
+  COMPONENT MPI
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(
-  EXPORT GraphModuleMapMPI
-  DESTINATION share/cmake/GraphModuleMap
+  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )

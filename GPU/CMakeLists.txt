@@ -37,16 +37,14 @@ target_link_libraries (GraphBuilder.cu.exe Hits GraphCreator GPU)
 
 ### Install
 install(
-  TARGETS
-  GPU
-  GraphBuilder.cu.exe
-  EXPORT GraphModuleMapGPU
+  TARGETS GPU GraphBuilder.cu.exe
+  EXPORT ModuleMapGraph
+  COMPONENT GPU
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+)
 install(
   DIRECTORY include/
-  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-install(
-  EXPORT GraphModuleMapGPU
-  DESTINATION share/cmake/GraphModuleMap
+  COMPONENT GPU
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 )

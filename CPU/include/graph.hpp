@@ -38,6 +38,7 @@ template <class T> class graph
     graph () {}
     ~graph () {}
 
+    const graph_type<T> &graph_impl() const { return G; }
     void create (const TTree_hits<T>&, int, std::vector<int>*, std::vector<int>*, std::vector<int>&, std::vector<bool>*);
     vertex_type<T> add_node (const TTree_hits<T>&);
     vertex_type<T> add_vertex (const uint64_t&, const T&, const T&, const T&, const T&);

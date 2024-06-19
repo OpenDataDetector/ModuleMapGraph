@@ -171,9 +171,6 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 template <class T>
 std::tuple<graph<T>, graph_true<T>> graph_creator<T>::build_impl(TTree_hits<T> &TThits, TTree_particles<T> &TTp, const std::string &event_id, bool do_print) {
   using HitGraphContainer = boost::unordered::unordered_map<long unsigned int, int>::iterator;
-
-  hits_infos<T> HitsInfos (TThits, TTp);
-
   // Haven't figured out move semantics for return yet
   std::tuple<graph<T>, graph_true<T>> ret;
   graph<T> &G = std::get<0>(ret);
@@ -363,6 +360,7 @@ nb_triplets++;
           }
 
           if (_true_graph) {
+            hits_infos<T> HitsInfos (TThits, TTp);
             v_hits = HitsInfos.particleID_equal_range (TThits.particle_ID (SP2));
             if (!G_true.get_edge (v2, v3).second)
               G_true.add_edge (v2, v3, true_edges_number, _min_pt, _min_N_hits, SP2, SP3, v_hits, TThits, TTp);

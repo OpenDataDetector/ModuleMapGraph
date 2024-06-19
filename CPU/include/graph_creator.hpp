@@ -32,6 +32,8 @@
 #include <strip_hit_pair>
 #include <strip_module_DB>
 
+#include <optional>
+
 //#include "Acts/Utilities/Logger.hpp"
 // #include "ModuleMapCreatorWriter.hpp"
 // #include "GraphCreatorWriter.hpp"

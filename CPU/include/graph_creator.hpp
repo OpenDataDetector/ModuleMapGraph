@@ -83,7 +83,7 @@ template <class T> class graph_creator
 
     ~graph_creator () {}
 
-    const auto &module_map_triplet() const { return _module_map_triplet; }
+    const auto &get_module_map_triplet() const { return _module_map_triplet; }
 
     void build (std::string, std::string);
 

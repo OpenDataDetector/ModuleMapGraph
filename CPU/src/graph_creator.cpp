@@ -83,21 +83,34 @@ graph_creator<T>::graph_creator (boost::program_options::variables_map& po_vm)
 template <class T>
 graph_creator<T>::graph_creator (const std::string &module_map_dir, std::size_t min_N_hits,
                                  std::pair<T,T> pt_cut, std::optional<std::pair<T,T>> phi_slice,
-                                 std::optional<std::pair<T,T>>eta_cut, bool strip_hit_pair, bool extra_features) :
+                                 std::optional<std::pair<T,T>>eta_cut, bool extra_features, bool strip_hit_pair,  std::string input_strip_modules) :
   _module_map_dir(module_map_dir), _min_N_hits(min_N_hits), _strip_hit_pair(strip_hit_pair), _extra_features(extra_features)
 {
   _min_pt = pt_cut.first;
   _max_pt = pt_cut.second;
 
+  _phi_slice = phi_slice.has_value();
   if(phi_slice) {
     _phi_slice_cut1 = phi_slice->first;
     _phi_slice_cut2 = phi_slice->second;
   }
 
+  _eta_region = eta_cut.has_value();
   if(eta_cut) {
     _eta_cut1 = eta_cut->first;
     _eta_cut2 = eta_cut->second;
   }
+
+  if (_strip_hit_pair) {
+    _strip_module_DB = strip_module_DB<data_type2>(input_strip_modules);
+    _extra_features = true;
+  }
+
+  if (_module_map_dir.empty()) throw std::invalid_argument ("Missing Module Map");
+
+  _module_map_triplet.read_TTree (_module_map_dir.c_str());
+  if (!_module_map_triplet) throw std::runtime_error ("Cannot retrieve ModuleMap from " + _module_map_dir);
+
 }
 
 

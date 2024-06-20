@@ -86,6 +86,6 @@ template <class T> class hit
     inline T R () const {return sqrt(_x*_x + _y*_y);}
     inline T norm () const {return sqrt(_x*_x + _y*_y + _z*_z);}
 
-    void save_csv(std::ofstream&);
+    void save_csv(std::ostream&);
     bool read_csv(const std::map<std::string,int>&, std::ifstream&);
 };

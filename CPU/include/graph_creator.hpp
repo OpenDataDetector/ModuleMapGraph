@@ -77,10 +77,13 @@ template <class T> class graph_creator
   public:
     graph_creator (boost::program_options::variables_map&);
     graph_creator (const std::string &module_map_dir, std::size_t _min_N_hits,
-                  std::pair<T,T> pt_cut, std::optional<std::pair<T,T>> phi_slice,
-                  std::optional<std::pair<T,T>>eta_cut, bool strip_hit_pair, bool extra_features);
+                   std::pair<T,T> pt_cut, std::optional<std::pair<T,T>> phi_slice = std::nullopt,
+                   std::optional<std::pair<T,T>> eta_cut = std::nullopt, bool extra_features = false,
+                   bool strip_hit_pair = false, std::string input_strip_modules = "");
 
     ~graph_creator () {}
+
+    const auto &module_map_triplet() const { return _module_map_triplet; }
 
     void build (std::string, std::string);
 

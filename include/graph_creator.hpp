@@ -49,7 +49,7 @@ template <class T> class graph_creator
 //====================================
 {
   private:
-    std::string _events_dir, _output_dir, _module_map_dir;
+    std::string _events_dir, _event_filename_pattern, _output_dir, _module_map_dir;
     bool _true_graph, _save_graph_graphml, _save_graph_npz, _save_graph_pyg, _save_graph_csv;
     bool _strip_hit_pair, _extra_features;
     T _min_pt, _max_pt;

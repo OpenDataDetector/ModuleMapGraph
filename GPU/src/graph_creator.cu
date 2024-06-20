@@ -428,9 +428,10 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   // check max_edges is correctly calibratedls
   std::vector<int> nb_edges (nb_doublets);
   cudaMemcpy (nb_edges.data(), cuda_nb_edges, nb_doublets * sizeof(int), cudaMemcpyDeviceToHost);
-  for (int i=1; i<nb_doublets; i++)
-    if (nb_edges[i] >= max_edges) {
-      std::cout << red << "ERROR: element " << i << " increase max edges value to (at least) " << nb_edges[i] << reset;
+  for (int i=0; i<nb_doublets; i++)
+    if (nb_edges[i] >= max_edges-2) {
+      std::cout << red << "ERROR: element " << i << " increase max edges value - actual value is over " << nb_edges[i] << reset;
+      exit(0);
     }
 
   for (int i=0; i<nb_graph_hits; i++)
@@ -486,7 +487,7 @@ _save_graph_graphml = false; // delete this
             << (long double)(end_reduction - start_reduction) / CLOCKS_PER_SEC << ","
             << (long double)(end_memcpy - start_memcpy) / CLOCKS_PER_SEC << ","
             << (long double)(end_free - start_free) / CLOCKS_PER_SEC << ","
-            << (double)(total_memory - free_memory)/pow(1024,3)
+            << (total_memory - free_memory)/pow(1024,3)
             << std::endl;
   outfile.close();
 

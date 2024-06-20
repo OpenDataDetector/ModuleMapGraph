@@ -15,6 +15,7 @@ graph_creator<T>::graph_creator (boost::program_options::variables_map& po_vm)
 //----------------------------------------------------------------------------
 {
   _events_dir = po_vm["input-dir"].as<std::string> () + "/";
+  _event_filename_pattern = po_vm["input-filename-pattern"].as<std::string> ();
   _output_dir = po_vm["output-dir"].as<std::string> ();
   _true_graph = po_vm["give-true-graph"].as<bool> ();
   _module_map_dir = po_vm["input-module-map"].template as<std::string> ();
@@ -46,14 +47,14 @@ graph_creator<T>::graph_creator (boost::program_options::variables_map& po_vm)
 
   // log all hits events filenames
   std::string log_hits_filenames = "events-hits.txt";
-  std::string cmd_hits = "ls " + _events_dir + "|grep event |grep hits.* > " + log_hits_filenames;
+  std::string cmd_hits = "ls " + _events_dir + "|grep " + _event_filename_pattern + " |grep hits.* > " + log_hits_filenames;
   system (cmd_hits.c_str());
   cmd_hits = "ls " + _events_dir + "|grep event |grep truth.* >> " + log_hits_filenames;
   system (cmd_hits.c_str());
 
   // log all particles events filenames
   std::string log_particles_filenames = "events-particles.txt";
-  std::string cmd_particles = "ls " + _events_dir + "|grep event |grep particles.* > " + log_particles_filenames;
+  std::string cmd_particles = "ls " + _events_dir + "|grep " + _event_filename_pattern + " |grep particles.* > " + log_particles_filenames;
   system (cmd_particles.c_str());
 
   // open files containing events filenames

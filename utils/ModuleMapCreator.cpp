@@ -49,10 +49,11 @@ int main (int argc, char* argv[])
   if (vm.empty()) return EXIT_FAILURE;
 
   std::string events_path = vm["input-dir"].as<std::string>() + "/";
+  std::string event_filename_pattern = vm["input-filename-pattern"].as<std::string> ();
 
   // log all particles events filenames
   std::string log_particles_filenames = "events-particles.txt";
-  std::string cmd_particles = "ls " + events_path + "|grep event |grep particles.csv > " + log_particles_filenames;
+  std::string cmd_particles = "ls " + events_path + "|grep " + event_filename_pattern + " |grep particles.csv > " + log_particles_filenames;
   system (cmd_particles.c_str());
   // open log file
   std::ifstream p_file (log_particles_filenames);
@@ -60,9 +61,9 @@ int main (int argc, char* argv[])
 
   // log all hits events filenames
   std::string log_hits_filenames = "events-hits.txt";
-  std::string cmd_hits = "ls " + events_path + "|grep event |grep hits.csv > " + log_hits_filenames;
+  std::string cmd_hits = "ls " + events_path + "|grep " + event_filename_pattern + " |grep hits.csv > " + log_hits_filenames;
   system (cmd_hits.c_str());
-  cmd_hits = "ls " + events_path + "|grep event |grep truth.csv >> " + log_hits_filenames;
+  cmd_hits = "ls " + events_path + "|grep " + event_filename_pattern + " |grep truth.csv >> " + log_hits_filenames;
   system (cmd_hits.c_str());
   // open log file  
   std::ifstream h_file (log_hits_filenames);

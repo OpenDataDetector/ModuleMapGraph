@@ -4,7 +4,8 @@ build-job:
   stage: build
   script:
     - echo "g++ compilation"
-    - sh scripts/compile.g++.sh
+    - source configure.cpu.sh
+    - source scripts/compile.g++.sh
 
 test-job1:
   stage: test

@@ -1,7 +1,10 @@
+image: gcc
+
 build-job:
   stage: build
   script:
-    - echo "Hello, $GITLAB_USER_LOGIN!"
+    - echo "g++ compilation"
+    - sh scripts/compile.g++.sh
 
 test-job1:
   stage: test

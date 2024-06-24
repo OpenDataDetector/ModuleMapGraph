@@ -4,7 +4,8 @@ build-job:
   stage: build
   script:
     - echo "g++ compilation"
-    - source configure.cpu.sh
+    - apt-get update --yes
+    - apt-get install --yes cmake
     - source scripts/compile.g++.sh
 
 test-job1:

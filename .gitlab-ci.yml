@@ -6,8 +6,8 @@ build-job:
     - echo "g++ compilation"
     - apt-get update --yes
     - apt-get install --yes cmake
-    - apt-get install --yes libboost-all-dev
     - apt-get install --yes gfortran
+    - apt-get install --yes libboost-all-dev
     - source scripts/compile.g++.sh
 
 test-job1:

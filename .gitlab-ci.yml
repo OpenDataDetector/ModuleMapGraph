@@ -6,7 +6,7 @@ build-job:
     - echo "g++ compilation"
     - apt-get update --yes
     - apt-get install --yes cmake
-    - apt-get install build-essential g++ python3-dev autotools-dev libicu-dev libbz2-dev 
+    - apt-get install --yes build-essential g++ python3-dev autotools-dev libicu-dev libbz2-dev 
     - apt-get install --yes libboost-all-dev
     - source scripts/compile.g++.sh
 

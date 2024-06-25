@@ -4,11 +4,13 @@ build-job:
   stage: build
   script:
     - echo "g++ compilation"
-    - apt-get update --yes
-    - apt-get install --yes cmake
-    - apt-get install --yes build-essential g++ python3-dev autotools-dev libicu-dev libbz2-dev 
-    - apt-get install --yes libboost-all-dev
-    - source scripts/compile.g++.sh
+    - ls /cvmfs
+    - source configure.cpu.sh
+#    - apt-get update --yes
+#    - apt-get install --yes cmake
+#    - apt-get install --yes build-essential g++ python3-dev autotools-dev libicu-dev libbz2-dev 
+#    - apt-get install --yes libboost-all-dev
+#    - source scripts/compile.g++.sh
 
 test-job1:
   stage: test

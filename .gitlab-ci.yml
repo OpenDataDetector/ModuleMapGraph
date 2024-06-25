@@ -9,7 +9,7 @@ build-job:
     - wget https://ecsft.cern.ch/dist/cvmfs/cvmfs-release/cvmfs-release-latest_all.deb
     - dpkg -i cvmfs-release-latest_all.deb
     - apt-get update
-    - apt-get install cvmfs
+    - apt-get install --yes cvmfs
     - mkdir /cvmfs
     - mkdir /cvmfs/atlas.cern.ch
     - mount -t cvmfs atlas.cern.ch /cvmfs/atlas.cern.ch

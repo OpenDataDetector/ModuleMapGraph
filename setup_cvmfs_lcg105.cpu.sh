@@ -13,7 +13,7 @@ else
     else
       if command -v lsb_release &> /dev/null
       then
-        sys=el9
+        lcg_os=el9
       fi
     if [[ -z sys ]]; then
       echo "Unsupported system" 1>&2

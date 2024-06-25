@@ -4,8 +4,12 @@
 if test -e /etc/centos-release && grep 'CentOS Linux release 7' /etc/centos-release; then
   lcg_os=centos7
 else 
-  if test -e /etc/redhat-release && grep 'Red Hat Enterprise Linux release 9.3' /etc/redhat-release; then
-    lcg_os=el9
+#  if test -e /etc/redhat-release && grep 'Red Hat Enterprise Linux release 9.3' /etc/redhat-release; then
+  if [[ -f /etc/redhat-release ]]; then
+    if grep -q 'Red Hat Enterprise Linux release 9' /etc/redhat-release ]]; then
+      echo -e RHEL found
+      lcg_os=el9
+     fi
   else
     echo "Unsupported system" 1>&2
     return

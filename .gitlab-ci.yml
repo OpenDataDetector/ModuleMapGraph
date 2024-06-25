@@ -5,6 +5,7 @@ build-job:
   script:
     - echo "g++ compilation"
     - apt-get update --yes
+    - apt-get install --yes lsb-release
 #    - apt-get install --yes nfs-common
     - mkdir /cvmfs
     - mkdir /cvmfs/atlas.cern.ch

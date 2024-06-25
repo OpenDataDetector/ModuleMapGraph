@@ -14,6 +14,7 @@ build-job:
     - mkdir /cvmfs/atlas.cern.ch
 #    - service autofs start
 #    - apt-get install --yes cvmfs-config-egi cvmfs cvmfs-x509-helper
+    - docker run --rm -it aperloff/cms-cvmfs-docker:latest
     - mount -t cvmfs atlas.cern.ch /cvmfs/atlas.cern.ch
     - source configure.cpu.sh
 #    - apt-get install --yes cmake

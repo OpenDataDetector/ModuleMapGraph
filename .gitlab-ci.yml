@@ -4,9 +4,9 @@ build-job:
   stage: build
   script:
     - echo "g++ compilation"
-    - apt-get install nfs-kernel-server
+    - apt-get update --yes
+    - apt-get install --yes nfs-kernel-server
     - source configure.cpu.sh
-#    - apt-get update --yes
 #    - apt-get install --yes cmake
 #    - apt-get install --yes build-essential g++ python3-dev autotools-dev libicu-dev libbz2-dev 
 #    - apt-get install --yes libboost-all-dev

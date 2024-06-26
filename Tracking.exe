@@ -57,7 +57,7 @@ select opt in "${options[@]}"; do
       source $Tracking_path/scripts/profile.sh
       ;;
     "CI CPU")
-      source $Tracking_path/CI/CPU/scripts/CI.sh
+      source $Tracking_path/CI/CPU/scripts/run.CI.cpu.sh
       ;;
     "get c++ standard")
       echo -en "\033[33mC++ standard: "

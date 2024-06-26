@@ -49,9 +49,14 @@ template <class T> class edge
     void barrel_strip_hit (const TTree_hits<T>&, const int&, const int&, strip_module_DB<data_type2>&);
 
     T& dEta () {return _dEta;}
+    const T dEta () const {return _dEta;}
     T& dPhi () {return _dPhi;}
+    const T dPhi () const {return _dPhi;}
     T& dr () {return _dr;}
+    const T dr () const {return _dr;}
     T& dz () {return _dz;}
+    const T dz () const {return _dz;}
+
     const T& new_hit_in_x () {return _new_hit_in_x;}
     const T& new_hit_in_y () {return _new_hit_in_y;}
     const T& new_hit_in_z () {return _new_hit_in_z;}

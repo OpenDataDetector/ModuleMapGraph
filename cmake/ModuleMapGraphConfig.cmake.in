@@ -85,6 +85,6 @@ if( ModuleMapGraph_MPI_LIBRARY IN_LIST ModuleMapGraph_REQUESTED_LIBS )
     find_dependency(MPI)
 endif()
 
-if( ModuleMapGraph_GPU_LIBRARY )
+if( ModuleMapGraph_GPU_LIBRARY IN_LIST ModuleMapGraph_REQUESTED_LIBS )
     enable_language(CUDA)
 endif()

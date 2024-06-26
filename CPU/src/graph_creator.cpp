@@ -86,6 +86,7 @@ graph_creator<T>::graph_creator (const std::string &module_map_dir, std::size_t 
                                  std::optional<std::pair<T,T>>eta_cut, bool extra_features, bool strip_hit_pair,  std::string input_strip_modules) :
   _module_map_dir(module_map_dir), _min_N_hits(min_N_hits), _strip_hit_pair(strip_hit_pair), _extra_features(extra_features)
 {
+  _true_graph = false;
   _min_pt = pt_cut.first;
   _max_pt = pt_cut.second;
 
@@ -110,7 +111,6 @@ graph_creator<T>::graph_creator (const std::string &module_map_dir, std::size_t 
 
   _module_map_triplet.read_TTree (_module_map_dir.c_str());
   if (!_module_map_triplet) throw std::runtime_error ("Cannot retrieve ModuleMap from " + _module_map_dir);
-
 }
 
 

@@ -39,6 +39,17 @@ __global__ void init_value (T* vector, T value, int size)
     vector[i] = value;
 }
 
+//-------------------------------------------------
+template <class T>
+__global__ void umask (T* umask, T* mask, int size)
+//-------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+
+  if (i < size)
+    umask[i] = !mask[i];
+}
+
 //-----------------------------------------------------------------
 template <class T>
 __global__ void edge_cuts (int size, T* weights, T cut, int* edges)
@@ -51,7 +62,7 @@ __global__ void edge_cuts (int size, T* weights, T cut, int* edges)
 }
 
 //------------------------------------------------------------------------------------
-__global__ void first_vertex (int size, int* ivertex, int* overtex, int* first_vertex)
+__global__ void first_vertex (int size, int* ivertex, int* overtex, bool* first_vertex)
 //------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -60,7 +71,7 @@ __global__ void first_vertex (int size, int* ivertex, int* overtex, int* first_v
   if (i >= size || j >= size) return;
 
   if (ivertex[i] == overtex[j])
-    first_vertex[i] = 0;
+    first_vertex[i] = false;
 }
 
 //-----------------------------------------------------------------------
@@ -232,9 +243,9 @@ void CUDA_walkthrough<T>::incoming_vertex (const CUDA_graph<T>& G)
   int size = (nb_edges + blocks - 1) / blocks;
   grid_dim = size;
   std::cout << "size for 1st vertices = " << size << std::endl;
-  int* cuda_first_vertex_mask;
-  cudaMalloc (&cuda_first_vertex_mask, nb_edges * sizeof(int));
-  init_value<int><<<grid_dim,block_dim>>> (cuda_first_vertex_mask, 1, nb_edges);
+  bool *cuda_first_vertex_mask;
+  cudaMalloc (&cuda_first_vertex_mask, nb_edges * sizeof(bool));
+  init_value<<<grid_dim,block_dim>>> (cuda_first_vertex_mask, true, nb_edges);
   dim3 block_dim_2d (blocks, blocks);
   dim3 grid_dim_2d (size, size);
   first_vertex<<<grid_dim_2d,block_dim_2d>>> (nb_edges, reduced_vertices_in, reduced_vertices_out, cuda_first_vertex_mask);

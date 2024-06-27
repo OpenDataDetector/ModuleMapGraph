@@ -9,6 +9,12 @@
 #include "walkthrough.cuh"
 
 
+__global__ void print (int* vector, int size)
+{
+  for (int i=0; i<size; i++)
+    printf ("%d ", vector[i]);
+}
+
 //=====GPU functions for walk through========================================
 
 __global__ void get ()
@@ -17,6 +23,7 @@ __global__ void get ()
   int j = blockIdx.y * blockDim.y + threadIdx.y;
 
 //  if (i>2 || j>2) return;
+//if (i) return;
 
   printf ("%d,%d \n", i, j);
 }
@@ -32,6 +39,17 @@ __global__ void init_value (T* vector, T value, int size)
     vector[i] = value;
 }
 
+//-------------------------------------------------
+template <class T>
+__global__ void umask (T* umask, T* mask, int size)
+//-------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+
+  if (i < size)
+    umask[i] = !mask[i];
+}
+
 //-----------------------------------------------------------------
 template <class T>
 __global__ void edge_cuts (int size, T* weights, T cut, int* edges)
@@ -44,7 +62,7 @@ __global__ void edge_cuts (int size, T* weights, T cut, int* edges)
 }
 
 //------------------------------------------------------------------------------------
-__global__ void first_vertex (int size, int* ivertex, int* overtex, int* first_vertex)
+__global__ void first_vertex (int size, int* ivertex, int* overtex, bool* first_vertex)
 //------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -53,7 +71,7 @@ __global__ void first_vertex (int size, int* ivertex, int* overtex, int* first_v
   if (i >= size || j >= size) return;
 
   if (ivertex[i] == overtex[j])
-    first_vertex[i] = 0;
+    first_vertex[i] = false;
 }
 
 //-----------------------------------------------------------------------
@@ -77,6 +95,7 @@ template <class T>
 CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po_vm)
 //----------------------------------------------------------------------------------
 {
+  _blocks = po_vm["gpu-nb-blocks"].as<int>();
   _events_dir = po_vm["input-dir"].as<std::string>() + "/";
   _output_dir = po_vm["output-dir"].as<std::string>();
   _module_map_dir = po_vm["input-module-map"].template as<std::string>();
@@ -149,13 +168,13 @@ void CUDA_walkthrough<T>::incoming_vertex (const CUDA_graph<T>& G)
   clock_t start_first_vertex, end_first_vertex;
   start = clock();
 
-dim3 bd (5,5);
-int sz = (10 + bd.x - 1) / bd.x;
-dim3 gd = (sz,sz);
-get<<<gd,bd>>> ();
+//dim3 bd (32,32);
+//int sz = (10 + bd.x - 1) / bd.x + 1;
+//dim3 gd (sz,sz);
+//std::cout << "sz = " << sz << " / grid dim = " << gd.x << "," << gd.y << " / block dim = " << bd.x << "," << bd.y << std::endl;
+//get<<<gd,bd>>> ();
 
-  int blocks = 512;
-  dim3 block_dim = blocks;
+  dim3 block_dim = _blocks;
   dim3 grid_dim = ((G.edges() + block_dim.x - 1) / block_dim.x);
 
   // -------------------
@@ -181,7 +200,7 @@ get<<<gd,bd>>> ();
   clock_t start_scan = clock();
   int *cuda_edge_sum;
   cudaMalloc (&cuda_edge_sum, (G.edges() + 1) * sizeof(int));
-  scan (cuda_edge_sum, cuda_edge_indices, blocks, G.edges());
+  scan (cuda_edge_sum, cuda_edge_indices, _blocks, G.edges());
   int nb_edges;
   cudaMemcpy (&nb_edges, &(cuda_edge_sum[G.edges()]), sizeof(int), cudaMemcpyDeviceToHost);
 
@@ -220,19 +239,20 @@ get<<<gd,bd>>> ();
 
   start_first_vertex = clock();
 
+  int blocks = sqrt (2 * _blocks);
   int size = (nb_edges + blocks - 1) / blocks;
   grid_dim = size;
-  int* cuda_first_vertex_mask;
-  cudaMalloc (&cuda_first_vertex_mask, nb_edges * sizeof(int));
-  init_value<int><<<grid_dim,block_dim>>> (cuda_first_vertex_mask, 1, nb_edges);
+  std::cout << "size for 1st vertices = " << size << std::endl;
+  bool *cuda_first_vertex_mask;
+  cudaMalloc (&cuda_first_vertex_mask, nb_edges * sizeof(bool));
+  init_value<<<grid_dim,block_dim>>> (cuda_first_vertex_mask, true, nb_edges);
   dim3 block_dim_2d (blocks, blocks);
   dim3 grid_dim_2d (size, size);
-  std::cout << "nbedges = " << nb_edges << std::endl;
   first_vertex<<<grid_dim_2d,block_dim_2d>>> (nb_edges, reduced_vertices_in, reduced_vertices_out, cuda_first_vertex_mask);
 
   int *cuda_first_vertex_sum;
   cudaMalloc (&cuda_first_vertex_sum, (nb_edges+1) * sizeof(int));
-  scan (cuda_first_vertex_sum, cuda_first_vertex_mask, blocks, nb_edges);
+  scan (cuda_first_vertex_sum, cuda_first_vertex_mask, _blocks, nb_edges);
   int nb_first_vertices;
   cudaMemcpy (&nb_first_vertices, &(cuda_first_vertex_sum[nb_edges]), sizeof(int), cudaMemcpyDeviceToHost);
 
@@ -241,6 +261,7 @@ get<<<gd,bd>>> ();
 //  grid_dim = ((nb_first_vertices + block_dim.x - 1) / block_dim.x);
   compact_stream<<<grid_dim,block_dim>>> (cuda_reduced_first_vertex, reduced_vertices_in, cuda_first_vertex_mask, cuda_first_vertex_sum, nb_edges);
 
+//  print <<<1,1>>> (cuda_reduced_first_vertex, nb_first_vertices);
   cudaDeviceSynchronize();
   end_first_vertex = clock();
 
@@ -263,13 +284,7 @@ get<<<gd,bd>>> ();
   std::cout << "nb vertices = " << nb_edges << std::endl;
   std::cout << magenta << "first vertex: " << (long double)(end_first_vertex - start_first_vertex)/CLOCKS_PER_SEC << reset;
 
-  std::vector<int> cpu_first_vertex (nb_first_vertices);
-  cudaMemcpy (cpu_first_vertex.data(), cuda_reduced_first_vertex, nb_first_vertices * sizeof(int), cudaMemcpyDeviceToHost);
   cudaDeviceSynchronize();
-  //  for (int i=0; i<nb_first_vertices; i++) {
-  for (int i=0; i<10; i++) {
-    std::cout << "i = " << i << " : " << cpu_first_vertex[i] << std::endl;
-  }
 
   std::cout << "# first vertex = " << nb_first_vertices << std::endl;
   //std::cout << "nb of edges = " << G.edges() << std::endl;

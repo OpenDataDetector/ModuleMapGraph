@@ -38,6 +38,9 @@ class common_options
     common_options (boost::program_options::options_description&);
     ~common_options () {}
 
+    /// Add hardware options
+    void add_hardware_options (boost::program_options::options_description&);
+
     /// Add sequencer options, e.g. number of events.
     void add_sequencer_options (boost::program_options::options_description&);
 

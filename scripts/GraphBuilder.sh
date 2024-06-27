@@ -1,7 +1,8 @@
 GraphBuilder.exe \
-    --input-dir=2024events \ # 100events \ # 100events events.Jan.J001 \
-    --input-filename-pattern=ttbar_uncorr_pu200_v5_event \ #  ModuleMap.90k \
-    --input-module-map=/sps/atlas/a/avallier/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24/module_maps/v5/ModuleMap_rel24_ttbar_v5_89809evts \
+    --gpu-nb-blocks=512 \
+    --input-dir=100events \ # 100events events.Jan.J001 \
+    --input-filename-pattern=event \
+    --input-module-map=ModuleMap.90k \
     --input-strip-modules=stripModules_v00_2023-06-07.root \
     --strip-hit-pair=False \
     --output-dir=OUTPUT_DIR_GEN \

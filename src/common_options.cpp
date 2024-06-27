@@ -25,6 +25,14 @@ common_options::common_options (boost::program_options::options_description& opt
 }
 
 
+//------------------------------------------------------------------------------------------
+void common_options::add_hardware_options (boost::program_options::options_description& opt)
+//------------------------------------------------------------------------------------------
+{ // sequencer options
+  opt.add_options() ("gpu-nb-blocks", boost::program_options::value<int>(), "Total number of blocks on graphical card (see GPU hardware specifications)");
+}
+
+
 //-------------------------------------------------------------------------------------------
 void common_options::add_sequencer_options (boost::program_options::options_description& opt)
 //-------------------------------------------------------------------------------------------

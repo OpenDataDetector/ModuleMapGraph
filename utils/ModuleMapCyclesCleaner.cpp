@@ -6,8 +6,10 @@
 #include <module_map_triplet>
 
 
-int main(int argc, char* argv[]){
-
+//-------------------------------
+int main (int argc, char* argv[])
+//-------------------------------
+{
   clock_t start, end;
   start = clock ();
 

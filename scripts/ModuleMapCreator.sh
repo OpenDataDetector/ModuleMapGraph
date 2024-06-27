@@ -2,7 +2,7 @@ rm OUTPUT_DIR_GEN/*
 ModuleMapCreator.exe \
     --input-dir=events.Jan \
     --input-filename-pattern=event \
-    --output-module-map=ModuleMap \
+    --output-module-map=ModuleMap.2024.20evts \
     --output-dir=OUTPUT_DIR_GEN \
     --give-true-graph=True \
     --save-graph-on-disk-graphml=True \

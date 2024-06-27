@@ -30,6 +30,7 @@ template <class T> class CUDA_walkthrough
     int* _edge_range;
 
     // GPU data
+    int _blocks;
 
     CUDA_module_map_doublet<T> _cuda_module_map_doublet;
     CUDA_module_map_triplet<T> _cuda_module_map_triplet;

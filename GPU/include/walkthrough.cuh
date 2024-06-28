@@ -17,6 +17,7 @@
 #include <CUDA_module_map_doublet>
 #include <CUDA_module_map_triplet>
 #include <CUDA_prescan>
+#include <CUDA_mask>
 #include <CUDA_stream_compaction>
 
 //=======================================

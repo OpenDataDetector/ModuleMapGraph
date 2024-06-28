@@ -39,17 +39,6 @@ __global__ void init_value (T* vector, T value, int size)
     vector[i] = value;
 }
 
-//--------------------------------------------------------
-template <class T>
-__global__ void reverse_mask (T* umask, T* mask, int size)
-//--------------------------------------------------------
-{
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
-
-  if (i < size)
-    umask[i] = !mask[i];
-}
-
 //-----------------------------------------------------------------
 template <class T>
 __global__ void edge_cuts (int size, T* weights, T cut, int* edges)
@@ -61,17 +50,19 @@ __global__ void edge_cuts (int size, T* weights, T cut, int* edges)
   edges[i] = (weights[i] > cut);
 }
 
-//-------------------------------------------------------------------------------------
-__global__ void first_vertex (bool* first_vertex, int* ivertex, int* overtex, int size)
-//-------------------------------------------------------------------------------------
+//------------------------------------------------------------------------------------------------------
+__global__ void end_vertex (bool* first_vertex, bool* last_vertex, int* ivertex, int* overtex, int size)
+//------------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   int j = blockIdx.y * blockDim.y + threadIdx.y;
 
   if (i >= size || j >= size) return;
 
-  if (ivertex[i] == overtex[j])
+  if (ivertex[i] == overtex[j]) {
     first_vertex[i] = false;
+    last_vertex[j] = false;
+  }
 }
 
 //-------------------------------------------------------------------------------------------------------------------
@@ -196,7 +187,7 @@ void CUDA_walkthrough<T>::incoming_vertex (const CUDA_graph<T>& G)
   clock_t start, end;
   clock_t start_cut, end_cut;
   clock_t start_stream_reduction, end_stream_reduction;
-  clock_t start_first_vertex, end_first_vertex;
+  clock_t start_end_vertex, end_end_vertex;
   clock_t start_last_vertex, end_last_vertex;
   clock_t start_second_vertex, end_second_vertex;
   start = clock();
@@ -260,26 +251,43 @@ void CUDA_walkthrough<T>::incoming_vertex (const CUDA_graph<T>& G)
   end_stream_reduction = clock();
 
   // ---------------------
-  // look for 1st vertices
+  // look for end vertices
   // ---------------------
 
-  start_first_vertex = clock();
+  start_end_vertex = clock();
 
   int blocks = sqrt (2 * _blocks);
   int size = (nb_edges + blocks - 1) / blocks;
   grid_dim = size;
-  bool *cuda_first_vertex_mask;
+  bool *cuda_first_vertex_mask, *cuda_last_vertex_mask;
   cudaMalloc (&cuda_first_vertex_mask, nb_edges * sizeof(bool));
+  cudaMalloc (&cuda_last_vertex_mask, nb_edges * sizeof(bool));
   init_value<<<grid_dim,block_dim>>> (cuda_first_vertex_mask, true, nb_edges);
+  init_value<<<grid_dim,block_dim>>> (cuda_last_vertex_mask, true, nb_edges);
   dim3 block_dim_2d (blocks, blocks);
   dim3 grid_dim_2d (size, size);
-  first_vertex<<<grid_dim_2d,block_dim_2d>>> (cuda_first_vertex_mask, reduced_vertices_in, reduced_vertices_out, nb_edges);
+  end_vertex<<<grid_dim_2d,block_dim_2d>>> (cuda_first_vertex_mask, cuda_last_vertex_mask, reduced_vertices_in, reduced_vertices_out, nb_edges);
 
-  int *cuda_first_vertex_mask_sum;
+  bool *cuda_end_vertex_mask;
+  cudaMalloc (&cuda_end_vertex_mask, nb_edges * sizeof(int));
+  merge_masks<<<grid_dim,block_dim>>> (cuda_end_vertex_mask, cuda_first_vertex_mask, cuda_last_vertex_mask, nb_edges);
+
+  int *cuda_end_vertex_mask_sum;
+  cudaMalloc (&cuda_end_vertex_mask_sum, (nb_edges+1) * sizeof(int));
+  scan (cuda_end_vertex_mask_sum, cuda_end_vertex_mask, _blocks, nb_edges);
+  int nb_end_vertices;
+  cudaMemcpy (&nb_end_vertices, &(cuda_end_vertex_mask_sum[nb_edges]), sizeof(int), cudaMemcpyDeviceToHost);
+
+
+
+  int *cuda_first_vertex_mask_sum, *cuda_last_vertex_mask_sum;
   cudaMalloc (&cuda_first_vertex_mask_sum, (nb_edges+1) * sizeof(int));
+  cudaMalloc (&cuda_last_vertex_mask_sum, (nb_edges+1) * sizeof(int));
   scan (cuda_first_vertex_mask_sum, cuda_first_vertex_mask, _blocks, nb_edges);
-  int nb_first_vertices;
+  scan (cuda_last_vertex_mask_sum, cuda_last_vertex_mask, _blocks, nb_edges);
+  int nb_first_vertices, nb_last_vertices;
   cudaMemcpy (&nb_first_vertices, &(cuda_first_vertex_mask_sum[nb_edges]), sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpy (&nb_last_vertices, &(cuda_last_vertex_mask_sum[nb_edges]), sizeof(int), cudaMemcpyDeviceToHost);
 
   int *cuda_first_edge_in, *cuda_first_edge_out;
   cudaMalloc (&cuda_first_edge_in, nb_first_vertices * sizeof(int));
@@ -306,13 +314,13 @@ void CUDA_walkthrough<T>::incoming_vertex (const CUDA_graph<T>& G)
   compact_stream<<<grid_dim,block_dim>>> (cuda_other_vertex_out, reduced_vertices_out, cuda_other_vertex_mask, cuda_other_vertex_mask_sum, nb_edges);
 
   cudaDeviceSynchronize();
-  end_first_vertex = clock();
+  end_end_vertex = clock();
 
 
   // ----------------------
   // look for last vertices
   // ----------------------
-
+/*
   start_last_vertex = clock();
 
   bool *cuda_last_vertex_mask;
@@ -333,7 +341,7 @@ void CUDA_walkthrough<T>::incoming_vertex (const CUDA_graph<T>& G)
 
   cudaDeviceSynchronize();
   end_last_vertex = clock();
-
+*/
 
   // ---------------------
   // look for 2nd vertices
@@ -375,7 +383,9 @@ void CUDA_walkthrough<T>::incoming_vertex (const CUDA_graph<T>& G)
   cudaFree (cuda_other_vertex_mask);
   cudaFree (cuda_first_edge_out);
   cudaFree (cuda_first_edge_in);
+  cudaFree (cuda_last_vertex_mask_sum);
   cudaFree (cuda_first_vertex_mask_sum);
+  cudaFree (cuda_last_vertex_mask);
   cudaFree (cuda_first_vertex_mask);
   cudaFree (reduced_weights);
   cudaFree (reduced_vertices_out);
@@ -392,12 +402,13 @@ void CUDA_walkthrough<T>::incoming_vertex (const CUDA_graph<T>& G)
   std::cout << "# first vertices = " << nb_first_vertices << std::endl;
   std::cout << "# other vertices = " << nb_other_vertices << std::endl;
   std::cout << "# last vertices = " << nb_last_vertices << std::endl;
+  std::cout << "# end vertices = " << nb_end_vertices << std::endl;
 //  std::cout << "# second vertices = " << nb_second_vertices << std::endl;
 
   std::cout << magenta << "edge cuts: " << (long double)(end_cut-start_cut)/CLOCKS_PER_SEC << reset;
   std::cout << magenta << "scan: " << (long double)(end_scan-start_scan)/CLOCKS_PER_SEC << reset;
   std::cout << magenta << "stream reduction: " << (long double)(end_stream_reduction-start_stream_reduction)/CLOCKS_PER_SEC << reset;
-  std::cout << magenta << "first vertex: " << (long double)(end_first_vertex - start_first_vertex)/CLOCKS_PER_SEC << reset;
+  std::cout << magenta << "end vertex: " << (long double)(end_end_vertex - start_end_vertex)/CLOCKS_PER_SEC << reset;
   std::cout << magenta << "last vertex: " << (long double)(end_last_vertex - start_last_vertex)/CLOCKS_PER_SEC << reset;
   std::cout << magenta << "second vertex: " << (long double)(end_second_vertex - start_second_vertex)/CLOCKS_PER_SEC << reset;
   //std::cout << "nb of edges = " << G.edges() << std::endl;

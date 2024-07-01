@@ -10,8 +10,12 @@
 #exit on error
 #set -e
 
-#delete log directory data
-rm $Tracking_path/log/* || true
+# Creat log directory, or delete data inside
+if [[ ! -d "$Tracking_path/log" ]]; then
+    mkdir "$Tracking_path/log"
+else
+    rm "$Tracking_path/log/*"
+fi
 
 echo -e
 echo  -e "\033[33;34mPlease wait, Module Map tests in progress on the CTD2023 dataset ...\033[0m"

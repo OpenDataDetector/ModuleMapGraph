@@ -11,7 +11,7 @@ build-job:
     #- apt-get update
     #- apt-get install --yes cvmfs
     #- apt-get install --yes libfuse2
-    - mkdir /cvmfs/atlas.cern.ch
+    - mkdir -p /cvmfs/atlas.cern.ch
     #- docker run -it -v /cvmfs/sft.cern.ch:/cvmfs/sft.cern.ch ubuntu
 #    - service autofs start
 #    - apt-get install --yes cvmfs-config-egi cvmfs cvmfs-x509-helper

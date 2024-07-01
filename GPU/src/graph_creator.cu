@@ -21,17 +21,6 @@ __global__ void print (int* vector, int size)
     printf ("%d ", vector[i]);
 }
 
-//-----------------------------------------------
-template <class T>
-__global__ void init_vector (T* vector, int size)
-//-----------------------------------------------
-{
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
-
-  if (i < size)
-    vector[i] = i;
-}
-
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
 __global__ void edge_features (T *dR, T *dz, T *deta, T *dphi, int *M1_SP, int *M2_SP, int* vertices_sum, T *R, T *z, T *eta, T *phi, data_type2 pi, int nb_edges)

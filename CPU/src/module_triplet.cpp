@@ -9,6 +9,8 @@
 
 #include "module_triplet.hpp"
 
+#include <cmath>
+
 //----------------------------------
 template <class T>
 module_triplet<T>::module_triplet ()
@@ -124,22 +126,22 @@ template <class T>
 bool module_triplet<T>::add_occurence (const geometric_cuts<T>& cuts12, const geometric_cuts<T>& cuts23, const T& diff_dzdr, const T& diff_dydx)
 //----------------------------------------------------------------------------------------------------------------------------------------------
 {
-  if (isnan (diff_dydx)) {
+  if (std::isnan (diff_dydx)) {
     std::cout << "Error : diff_dydx Not A Number , you cannot add the link to the module map." << std::endl;
     return false;
   }
 
-  if (isnan (diff_dzdr)) {
+  if (std::isnan (diff_dzdr)) {
     std::cout << "Error : diff_dzdr Not A Number , you cannot add the link to the module map." << std::endl;
     return false;
   }
 
-  if (isinf (diff_dzdr)) {
+  if (std::isinf (diff_dzdr)) {
     std::cout << "Error : diff_dzdr is infinite , you cannot add the link to the module map." << std::endl;
     return false;
   }
 
-  if (isinf(diff_dydx)) {
+  if (std::isinf(diff_dydx)) {
     std::cout << "Error : diff_dydx is infinite , you cannot add the link to the module map." << std::endl;
     return false;
   }

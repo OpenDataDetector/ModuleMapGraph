@@ -9,6 +9,7 @@
 
 #include "geometric_cuts.hpp"
 
+#include <cmath>
 
 //---------------------------------------------------------------------
 template<class T>
@@ -134,42 +135,42 @@ template<class T>
 bool geometric_cuts<T>::check_cut_values () const
 //-----------------------------------------------
 {
-  if (isnan (_z0)) {
+  if (std::isnan (_z0)) {
     std::cout << "Error: z0 Not A Number, you cannot add the link to the module map." << std::endl;
     return false;
   }
 
-  if (isnan (_dphi)) {
+  if (std::isnan (_dphi)) {
     std::cout << "Error: dphi Not A Number, you cannot add the link to the module map." << std::endl;
     return false;
   }
 
-  if (isnan (_phi_slope)) {
+  if (std::isnan (_phi_slope)) {
     std::cout << "Error: phi_slope Not A Number, you cannot add the link to the module map." << std::endl;
     return false;
   }
 
-  if (isnan(_deta)) {
+  if (std::isnan(_deta)) {
     std::cout << "Error: deta Not A Number, you cannot add the link to the module map." << std::endl;
     return false;
   }
 
-  if (isinf (_z0)) {
+  if (std::isinf (_z0)) {
     std::cout << "Error: z0 is infinite, you cannot add the link to the module map. " << std::endl;
     return false;
   }
 
-  if (isinf (_dphi)) {
+  if (std::isinf (_dphi)) {
     std::cout << "Error: dphi is infinite, you cannot add the link to the module map." << std::endl;
     return false;
   }
 
-  if (isinf (_phi_slope)) {
+  if (std::isinf (_phi_slope)) {
     std::cout << "Error: phi_slope is infinite, you cannot add the link to the module map." << std::endl;
     return false;
   }
 
-  if (isinf(_deta)) {
+  if (std::isinf(_deta)) {
     std::cout << "Error: deta is infinite, you cannot add the link to the module map." << std::endl;
     return false;
   }

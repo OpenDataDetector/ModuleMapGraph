@@ -11,7 +11,7 @@ elif test -e /etc/redhat-release && grep 'Linux release 9' /etc/redhat-release; 
 else
   echo "Unsupported system" 1>&2
   return
-# fi
+fi
 
 # if test -e /etc/centos-release && grep 'CentOS Linux release 7' /etc/centos-release; then
 #   lcg_os=centos7
@@ -42,5 +42,5 @@ echo -e setup location: $lcg_view
 
 source ${lcg_view}/setup.sh
 # extra variables required to build acts
-export DD4hep_DIR=${lcg_view}
+#export DD4hep_DIR=${lcg_view}
 

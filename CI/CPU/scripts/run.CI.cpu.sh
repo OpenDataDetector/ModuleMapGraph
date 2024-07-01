@@ -9,6 +9,7 @@
 
 #exit on error
 #set -e
+ln -sf $Tracking_path/build/g++/bin $Tracking_path/build
 
 #delete log directory data
 rm $Tracking_path/log/* || true

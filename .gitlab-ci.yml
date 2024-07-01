@@ -4,14 +4,14 @@ build-job:
   stage: build
   script:
     - echo "g++ compilation"
-    - apt-get update --yes
-    - apt-get install --yes lsb-release
-    - wget https://ecsft.cern.ch/dist/cvmfs/cvmfs-release/cvmfs-release-latest_all.deb
-    - dpkg -i cvmfs-release-latest_all.deb
-    - apt-get update
-    - apt-get install --yes cvmfs
-    - apt-get install --yes libfuse2
-    - mkdir /cvmfs/atlas.cern.ch
+    #- apt-get update --yes
+    #- apt-get install --yes lsb-release
+    #- wget https://ecsft.cern.ch/dist/cvmfs/cvmfs-release/cvmfs-release-latest_all.deb
+    #- dpkg -i cvmfs-release-latest_all.deb
+    #- apt-get update
+    #- apt-get install --yes cvmfs
+    #- apt-get install --yes libfuse2
+    #- mkdir /cvmfs/atlas.cern.ch
     - docker run -it -v /cvmfs/sft.cern.ch:/cvmfs/sft.cern.ch ubuntu
 #    - service autofs start
 #    - apt-get install --yes cvmfs-config-egi cvmfs cvmfs-x509-helper

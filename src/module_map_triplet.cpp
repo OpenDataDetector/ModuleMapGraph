@@ -742,11 +742,11 @@ void module_map_triplet<T>::save_txt (std::string MM_output, const int precision
   file = std::ofstream ((MM_output+".doublets.txt").c_str(), std::ios::out);
   assert (!file.fail());
   for (std::pair <const std::vector<uint64_t>, module_doublet<T> >& MMentry : _module_map_doublet) {
-    file << MMentry.first[0] << " " << MMentry.first[1] << " ";
-    file << MMentry.second.z0_max() << " " << MMentry.second.z0_min() << " ";
-    file << MMentry.second.dphi_max() << " " << MMentry.second.dphi_min() << " ";
-    file << MMentry.second.phi_slope_max() << " " << MMentry.second.phi_slope_min() << " ";
-    file << MMentry.second.deta_max() << " " << MMentry.second.deta_min() << " ";
+    file << std::setprecision(precision) << MMentry.first[0] << " " << std::setprecision(precision) << MMentry.first[1] << " ";
+    file << std::setprecision(precision) << MMentry.second.z0_max() << " " << std::setprecision(precision) << MMentry.second.z0_min() << " ";
+    file << std::setprecision(precision) << MMentry.second.dphi_max() << " " << std::setprecision(precision) << MMentry.second.dphi_min() << " ";
+    file << std::setprecision(precision) << MMentry.second.phi_slope_max() << " " << std::setprecision(precision) << MMentry.second.phi_slope_min() << " ";
+    file << std::setprecision(precision) << MMentry.second.deta_max() << " " << std::setprecision(precision) << MMentry.second.deta_min() << " ";
     file << std::endl;
   }
   file.close();

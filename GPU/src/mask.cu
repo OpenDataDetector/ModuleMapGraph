@@ -27,3 +27,14 @@ __global__ void merge_masks (T* merged_mask, T* mask1, T* mask2, int size)
   if (i < size)
     merged_mask[i] = mask1[i] || mask2[i];
 }
+
+//-------------------------------------------------------
+template <class T>
+__global__ void tag_mask (T* mask, int* vector, int size)
+//-------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+
+  if (i < size)
+    mask[vector[i]] = true;  
+}

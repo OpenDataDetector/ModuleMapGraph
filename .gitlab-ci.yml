@@ -1,21 +1,26 @@
-image: gcc
+#image: gitlab-registry.cern.ch/ci-tools/ci-worker:cc7
 
 build-job:
+  tags:
+    # Make you job be executed in a shared runner that has CVMFS mounted
+    - cvmfs
+
   stage: build
   script:
     - echo "g++ compilation"
-    - apt-get update --yes
-    - apt-get install --yes lsb-release
-    - wget https://ecsft.cern.ch/dist/cvmfs/cvmfs-release/cvmfs-release-latest_all.deb
-    - dpkg -i cvmfs-release-latest_all.deb
-    - apt-get update
-    - apt-get install --yes cvmfs
-    - apt-get install --yes libfuse2
-    - mkdir /cvmfs/atlas.cern.ch
-    - docker run -it -v /cvmfs/sft.cern.ch:/cvmfs/sft.cern.ch ubuntu
+    - ls /cvmfs/sft.cern.ch/
+    #- apt-get update --yes
+    #- apt-get install --yes lsb-release
+    #- wget https://ecsft.cern.ch/dist/cvmfs/cvmfs-release/cvmfs-release-latest_all.deb
+    #- dpkg -i cvmfs-release-latest_all.deb
+    #- apt-get update
+    #- apt-get install --yes cvmfs
+    #- apt-get install --yes libfuse2
+    #- mkdir -p /cvmfs/atlas.cern.ch
+    #- docker run -it -v /cvmfs/sft.cern.ch:/cvmfs/sft.cern.ch ubuntu
 #    - service autofs start
 #    - apt-get install --yes cvmfs-config-egi cvmfs cvmfs-x509-helper
-    - mount -t cvmfs atlas.cern.ch /cvmfs/atlas.cern.ch
+    #- mount -t cvmfs atlas.cern.ch /cvmfs/atlas.cern.ch
     - source configure.cpu.sh
 #    - apt-get install --yes cmake
 #    - apt-get install --yes build-essential g++ python3-dev autotools-dev libicu-dev libbz2-dev 

@@ -155,8 +155,11 @@ int nb_triplets = 0;
 
   int MMD_size = _module_map_triplet.map_doublet().size();
 
-  std::vector<int> M1_SP[MMD_size], M2_SP[MMD_size];
-  std::vector<bool> vertex [MMD_size];
+  std::vector<int> *M1_SP, *M2_SP;
+  std::vector<bool> *vertex;
+  M1_SP = new std::vector<int> [MMD_size];
+  M2_SP = new std::vector<int> [MMD_size];
+  vertex = new std::vector<bool> [MMD_size];
 //  std::vector<geometric_cuts<T>> cuts[MMD_size];
 
   // ---------------------------------------------
@@ -393,6 +396,10 @@ nb_triplets++;
       }
     }
   }
+
+  delete [] M1_SP;
+  delete [] M2_SP;
+  delete [] vertex;
 
 /*
 

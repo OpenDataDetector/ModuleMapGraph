@@ -26,12 +26,17 @@ build-job:
 #    - apt-get install --yes build-essential g++ python3-dev autotools-dev libicu-dev libbz2-dev 
 #    - apt-get install --yes libboost-all-dev
     - source scripts/compile.g++.sh
+    - echo 'TEST ls in eos'
     - ls /eos/
+    - echo 'TEST ls in GNN4ITk eos'
+    - ls /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk
+    - GraphBuilder.exe --help
 
-# test-job1:
-#   stage: test
-#   script:
-#     - echo "This job tests something"
+test-job1:
+  stage: test
+  script:
+    - echo "This job tests something"
+    - GraphBuilder.exe --help
 
 # test-job2:
 #   stage: test

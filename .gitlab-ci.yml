@@ -26,6 +26,7 @@ build-job:
 #    - apt-get install --yes build-essential g++ python3-dev autotools-dev libicu-dev libbz2-dev 
 #    - apt-get install --yes libboost-all-dev
     - source scripts/compile.g++.sh
+    - ls /eos/
 
 # test-job1:
 #   stage: test

@@ -15,7 +15,7 @@ ln -sf $Tracking_path/build/g++/bin $Tracking_path/build
 if [[ ! -d "$Tracking_path/log" ]]; then
     mkdir "$Tracking_path/log"
 else
-    rm "$Tracking_path/log/*"
+    [ "$(ls -A ${Tracking_path}/log)" ] && rm "$Tracking_path/log/*"
 fi
 
 rm $Tracking_path/log/* || true

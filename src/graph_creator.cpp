@@ -109,8 +109,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
   ID << event_id;
   int eventID = 0;
   ID >> eventID;
-  std::cout<<"DEBUG event_id="<<event_id<<std::endl;
-
+  
   // load event hits
   hits<T> hit_pts (_true_graph, _extra_features);  // define in class data ?
   TTree_hits<T> TThits (_true_graph, _extra_features);
@@ -156,9 +155,12 @@ int nb_pass = 0;
 int nb_triplets = 0;
 
   int MMD_size = _module_map_triplet.map_doublet().size();
-std::cout<<"DEBUG MMD_size="<<MMD_size<<std::endl;
-  std::vector<int> M1_SP[MMD_size], M2_SP[MMD_size];
-  std::vector<bool> vertex [MMD_size];
+
+  std::vector<int> *M1_SP, *M2_SP;
+  std::vector<bool> *vertex;
+  M1_SP = new std::vector<int> [MMD_size];
+  M2_SP = new std::vector<int> [MMD_size];
+  vertex = new std::vector<bool> [MMD_size];
 //  std::vector<geometric_cuts<T>> cuts[MMD_size];
 
   // ---------------------------------------------
@@ -180,7 +182,6 @@ std::cout<<"DEBUG MMD_size="<<MMD_size<<std::endl;
       int SP1 = SPi_mod1->second;
       TThits.get (SP1);
       uint64_t SP1_hitID = TThits.hit_id();
-      std::cout<<"DEBUG SP1_hitID="<<SP1_hitID<<std::endl;
       T phi_SP1 = TThits.Phi();
       T eta_SP1 = TThits.Eta();
 
@@ -192,7 +193,6 @@ std::cout<<"DEBUG MMD_size="<<MMD_size<<std::endl;
         nb_connexions++;
         int SP2 = SPi_mod2->second;
         TThits.get (SP2);
-        std::cout<<"DEBUG SP2="<<SP2<<std::endl;
         T phi_SP2 = TThits.Phi();
 		    T eta_SP2 = TThits.Eta();
 
@@ -396,6 +396,10 @@ nb_triplets++;
       }
     }
   }
+
+  delete [] M1_SP;
+  delete [] M2_SP;
+  delete [] vertex;
 
 /*
 

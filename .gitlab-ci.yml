@@ -28,9 +28,9 @@ build-job:
     - source scripts/compile.g++.sh
     - echo 'TEST ls in eos'
     - ls /eos/
-    - echo 'TEST ls in GNN4ITk eos'
-    - ls /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk
     - GraphBuilder.exe --help
+    # - echo 'TEST ls in GNN4ITk eos'
+    # - ls /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk
 
 test-job1:
   stage: test

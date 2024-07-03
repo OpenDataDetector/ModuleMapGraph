@@ -70,9 +70,9 @@ graph_creator<T>::graph_creator (boost::program_options::variables_map& po_vm)
 
   int i=0;
   for (; !h_file.eof() && !p_file.eof(); i++) {
-    std::cout<<"COUCOU"<<std::endl;
+    
     build (hits_filename, particles_filename);
-    std::cout<<"POUET"<<std::endl; 
+    
     h_file >> hits_filename;
     p_file >> particles_filename;
   }

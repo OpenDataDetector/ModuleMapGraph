@@ -6,25 +6,35 @@ build-job:
     - cvmfs
 
   stage: build
-  script:
+  before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
+  script:
     - echo "g++ compilation"
     - source configure.cpu.sh
     - source scripts/compile.g++.sh
-    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI/data.2023 CI/CPU/data.2023
-    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI/data.2024 CI/CPU/data.2024
-    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI/MM2023 CI/CPU/MM2023
-    #- GraphBuilder.exe --help
+      #- GraphBuilder.exe --help
     # - echo 'TEST ls in GNN4ITk eos'
     #- ls /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk
-    - source CI/CPU/scripts/run.CI.cpu.sh
+    #- source CI/CPU/scripts/run.CI.cpu.sh
+  artifacts:
+    paths:
+      - build
+    expire_in: 60 minutes
+    
 
 test-job1:
   stage: test
+  before_script:
+    # Need to have acces to eos, so login with gnn4itk service account
+    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
   script:
-    - echo "This job tests something"
-    - GraphBuilder.exe --help
+    - echo "g++ CI"
+    - source configure.cpu.sh
+    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI/data.2023 CI/CPU/data.2023
+    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI/data.2024 CI/CPU/data.2024
+    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI/MM2023 CI/CPU/MM2023
+    - source CI/CPU/scripts/run.CI.cpu.sh
 
 # test-job2:
 #   stage: test

@@ -7,6 +7,8 @@ build-job:
 
   stage: build
   script:
+    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
+    - klist
     - echo "g++ compilation"
     - source configure.cpu.sh
     #- source scripts/compile.g++.sh

@@ -70,9 +70,8 @@ graph_creator<T>::graph_creator (boost::program_options::variables_map& po_vm)
 
   int i=0;
   for (; !h_file.eof() && !p_file.eof(); i++) {
-    
     build (hits_filename, particles_filename);
-    
+
     h_file >> hits_filename;
     p_file >> particles_filename;
   }
@@ -182,6 +181,7 @@ int nb_triplets = 0;
       int SP1 = SPi_mod1->second;
       TThits.get (SP1);
       uint64_t SP1_hitID = TThits.hit_id();
+      
       T phi_SP1 = TThits.Phi();
       T eta_SP1 = TThits.Eta();
 

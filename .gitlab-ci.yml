@@ -9,16 +9,16 @@ build-job:
   script:
     - echo "g++ compilation"
     - source configure.cpu.sh
-    - source scripts/compile.g++.sh
+    #- source scripts/compile.g++.sh
     #- echo 'TEST ls in eos'
     #- ls /eos/
     - echo "${USER}"
     - echo "${KRB_PASSWORD}"
     - echo "${KRB_USERNAME}"
     - echo "${KRB_PASSWORD}"
-    - GraphBuilder.exe --help
+    #- GraphBuilder.exe --help
     # - echo 'TEST ls in GNN4ITk eos'
-    # - ls /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk
+    - ls /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk
 
 test-job1:
   stage: test

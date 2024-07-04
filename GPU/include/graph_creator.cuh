@@ -55,6 +55,7 @@ template <class T> class CUDA_graph_creator
     T _eta_cut2;
 
     // GPU data
+    int _blocks;
 
     strip_module_DB<data_type2> _strip_module_DB;
     CUDA_module_map_doublet<T> _cuda_module_map_doublet;

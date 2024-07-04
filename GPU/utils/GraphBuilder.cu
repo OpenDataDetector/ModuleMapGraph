@@ -28,6 +28,7 @@ int main (int argc, char* argv[])
 
   boost::program_options::options_description desc;
   common_options my_common_options (desc);
+  my_common_options.add_hardware_options (desc);
   my_common_options.add_sequencer_options (desc);
   // Options::addGeometryOptions (desc);
   //Options::addMaterialOptions (desc);

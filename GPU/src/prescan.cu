@@ -21,7 +21,8 @@ int ELEMENTS_PER_BLOCK = THREADS_PER_BLOCK * 2;
 #endif 
 
 //---------------------------------------------------------------------------------
-__global__ void prescan_large (int *output, int *input, int n, int size, int *sums)
+template <class I>
+__global__ void prescan_large (int *output, I *input, int n, int size, int *sums)
 //---------------------------------------------------------------------------------
 {
 	extern __shared__ int temp[];
@@ -98,7 +99,8 @@ __global__ void add (int *output, int length, int *n, int size)
 }
 
 //----------------------------------------------------
-void scan (int *output, int *input, int blocks, int n)
+template <class I>
+void scan (int *output, I *input, int blocks, int n)
 //----------------------------------------------------
 {
   int *sums;

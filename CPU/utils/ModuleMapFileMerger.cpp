@@ -73,7 +73,8 @@ int main (int argc, char* argv[])
     FullModuleMap.merge (PartialModuleMap);
   }
 
-  std::string output_filename = MM_input_dir + "/" + vm["output-module-map"].as<std::string>();
+//  std::string output_filename = MM_input_dir + "/" + vm["output-module-map"].as<std::string>();
+  std::string output_filename = vm["output-module-map"].as<std::string>();
   if (restart_step) output_filename += "-" + std::to_string(restart_step) + "-" + std::to_string(end_step);
 
   FullModuleMap.save_TTree (output_filename);

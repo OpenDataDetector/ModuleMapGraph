@@ -21,17 +21,6 @@ __global__ void print (int* vector, int size)
     printf ("%d ", vector[i]);
 }
 
-//-----------------------------------------------
-template <class T>
-__global__ void init_vector (T* vector, int size)
-//-----------------------------------------------
-{
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
-
-  if (i < size)
-    vector[i] = i;
-}
-
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
 __global__ void edge_features (T *dR, T *dz, T *deta, T *dphi, int *M1_SP, int *M2_SP, int* vertices_sum, T *R, T *z, T *eta, T *phi, data_type2 pi, int nb_edges)
@@ -61,6 +50,7 @@ template <class T>
 CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map &po_vm)
 //--------------------------------------------------------------------------------------
 {
+  _blocks = po_vm["gpu-nb-blocks"].as<int>();
   _events_dir = po_vm["input-dir"].as<std::string>() + "/";
   _output_dir = po_vm["output-dir"].as<std::string>();
   _true_graph = po_vm["give-true-graph"].as<bool>();
@@ -197,8 +187,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   cudaDeviceSynchronize ();
   start = clock();
 
-  int blocks = 512;
-  dim3 block_dim = blocks;
+  dim3 block_dim = _blocks;
   int max_edges = 3000;
 
   // ----------------
@@ -253,7 +242,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
 
   int *cuda_edge_sum;
   cudaMalloc (&cuda_edge_sum, (nb_doublets+1) * sizeof(int));
-  scan (cuda_edge_sum, cuda_nb_edges, blocks, nb_doublets);
+  scan (cuda_edge_sum, cuda_nb_edges, _blocks, nb_doublets);
 
   //---------------------------------------------
   // reduce nb of hits and sort by hid id M2 hits
@@ -312,7 +301,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   int nb_hits = cuda_TThits.size();
   int *cuda_graph_vertices_sum;
   cudaMalloc (&cuda_graph_vertices_sum, (nb_hits+1) * sizeof(int));
-  scan (cuda_graph_vertices_sum, cuda_TThits.cuda_vertices(), blocks, nb_hits);
+  scan (cuda_graph_vertices_sum, cuda_TThits.cuda_vertices(), _blocks, nb_hits);
   int nb_graph_hits;
   cudaMemcpy (&nb_graph_hits, &(cuda_graph_vertices_sum[nb_hits]), sizeof(int), cudaMemcpyDeviceToHost);
 
@@ -339,7 +328,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
 
   int *cuda_graph_edges_sum;
   cudaMalloc (&cuda_graph_edges_sum, (nb_doublet_edges+1) * sizeof(int));
-  scan (cuda_graph_edges_sum, cuda_edge_tag, blocks, nb_doublet_edges);
+  scan (cuda_graph_edges_sum, cuda_edge_tag, _blocks, nb_doublet_edges);
   int nb_graph_edges;
 
   cudaMemcpy (&nb_graph_edges, &(cuda_graph_edges_sum[nb_doublet_edges]), sizeof(int), cudaMemcpyDeviceToHost);
@@ -428,9 +417,10 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   // check max_edges is correctly calibratedls
   std::vector<int> nb_edges (nb_doublets);
   cudaMemcpy (nb_edges.data(), cuda_nb_edges, nb_doublets * sizeof(int), cudaMemcpyDeviceToHost);
-  for (int i=1; i<nb_doublets; i++)
-    if (nb_edges[i] >= max_edges) {
-      std::cout << red << "ERROR: element " << i << " increase max edges value to (at least) " << nb_edges[i] << reset;
+  for (int i=0; i<nb_doublets; i++)
+    if (nb_edges[i] >= max_edges-2) {
+      std::cout << red << "ERROR: element " << i << " increase max edges value - actual value is over " << nb_edges[i] << reset;
+      exit(0);
     }
 
   for (int i=0; i<nb_graph_hits; i++)
@@ -486,7 +476,7 @@ _save_graph_graphml = false; // delete this
             << (long double)(end_reduction - start_reduction) / CLOCKS_PER_SEC << ","
             << (long double)(end_memcpy - start_memcpy) / CLOCKS_PER_SEC << ","
             << (long double)(end_free - start_free) / CLOCKS_PER_SEC << ","
-            << (double)(total_memory - free_memory)/pow(1024,3)
+            << (total_memory - free_memory)/pow(1024,3)
             << std::endl;
   outfile.close();
 

@@ -6,6 +6,17 @@
  * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
+//-----------------------------------------------
+template <class T>
+__global__ void init_vector (T* vector, int size)
+//-----------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+
+  if (i < size)
+    vector[i] = i;
+}
+
 //-----------------------------------
 __device__ void swap (int &a, int &b)
 //-----------------------------------

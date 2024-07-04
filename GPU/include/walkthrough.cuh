@@ -16,7 +16,9 @@
 #include <CUDA_graph>
 #include <CUDA_module_map_doublet>
 #include <CUDA_module_map_triplet>
+#include <CUDA_quick_sort>
 #include <CUDA_prescan>
+#include <CUDA_mask>
 #include <CUDA_stream_compaction>
 
 //=======================================
@@ -30,6 +32,7 @@ template <class T> class CUDA_walkthrough
     int* _edge_range;
 
     // GPU data
+    int _blocks;
 
     CUDA_module_map_doublet<T> _cuda_module_map_doublet;
     CUDA_module_map_triplet<T> _cuda_module_map_triplet;

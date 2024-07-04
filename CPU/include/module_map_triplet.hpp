@@ -87,7 +87,7 @@ template <class T> class module_map_triplet : public TObject
     void remove_unique_occurence ();
     void remove_cycles ();
 
-    void save_txt (std::string, const int prec=16);
+    void save_txt (std::string, const int=16);
     void save_TTree (std::string);
     void read_TTree (std::string);
 };

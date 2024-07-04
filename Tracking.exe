@@ -10,8 +10,7 @@
 echo -e '\033[31mWelcome to the Tracking program\033[0m'
 
 PS3='please choose a platform: '
-options=("CPU" "GPU" "RTX8000")
-source configure.sh
+options=("CPU" "GPU" "RTX8000" "None")
 select opt in "${options[@]}"; do
   case $opt in
     "CPU")
@@ -26,12 +25,17 @@ select opt in "${options[@]}"; do
       source configure.RTX8000.sh
       break
       ;;
+    "None")
+      break
+      ;;
   esac
 done
-export PATH=$PATH;$Tracking/build/bin
+[[ ! -d $Tracking_path/build ]] && mkdir $Tracking_path/build
+[[ ! -d $Tracking_path/build/bin ]] && mkdir $Tracking_path/build/bin
+export PATH=$PATH:$Tracking_path/build/bin
 
 PS3='please choose what you want to do: '
-options=("compile code" "run g++ version" "run intel version" "run mpi version" "run nvcc version" "run nvc++ version" "profile code" "get c++ standard" "Quit")
+options=("compile code" "run g++ version" "run intel version" "run mpi version" "run nvcc version" "run nvc++ version" "profile code" "CI CPU" "get c++ standard" "Quit")
 select opt in "${options[@]}"; do
   case $opt in
     "compile code")
@@ -54,6 +58,9 @@ select opt in "${options[@]}"; do
       ;;
     "profile code")
       source $Tracking_path/scripts/profile.sh
+      ;;
+    "CI CPU")
+      source $Tracking_path/CI/CPU/scripts/run.CI.cpu.sh
       ;;
     "get c++ standard")
       echo -en "\033[33mC++ standard: "

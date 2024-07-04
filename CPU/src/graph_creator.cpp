@@ -16,6 +16,7 @@ graph_creator<T>::graph_creator (boost::program_options::variables_map& po_vm)
 //----------------------------------------------------------------------------
 {
   _events_dir = po_vm["input-dir"].as<std::string> () + "/";
+  _event_filename_pattern = po_vm["input-filename-pattern"].as<std::string> ();
   _output_dir = po_vm["output-dir"].as<std::string> ();
   _true_graph = po_vm["give-true-graph"].as<bool> ();
   _module_map_dir = po_vm["input-module-map"].template as<std::string> ();
@@ -47,14 +48,14 @@ graph_creator<T>::graph_creator (boost::program_options::variables_map& po_vm)
 
   // log all hits events filenames
   std::string log_hits_filenames = "events-hits.txt";
-  std::string cmd_hits = "ls " + _events_dir + "|grep event |grep hits.* > " + log_hits_filenames;
+  std::string cmd_hits = "ls " + _events_dir + "|grep " + _event_filename_pattern + " |grep hits.* > " + log_hits_filenames;
   system (cmd_hits.c_str());
   cmd_hits = "ls " + _events_dir + "|grep event |grep truth.* >> " + log_hits_filenames;
   system (cmd_hits.c_str());
 
   // log all particles events filenames
   std::string log_particles_filenames = "events-particles.txt";
-  std::string cmd_particles = "ls " + _events_dir + "|grep event |grep particles.* > " + log_particles_filenames;
+  std::string cmd_particles = "ls " + _events_dir + "|grep " + _event_filename_pattern + " |grep particles.* > " + log_particles_filenames;
   system (cmd_particles.c_str());
 
   // open files containing events filenames
@@ -203,11 +204,12 @@ std::tuple<graph<T>, graph_true<T>> graph_creator<T>::build_impl(TTree_hits<T> &
 
   int MMD_size = _module_map_triplet.map_doublet().size();
 
-  std::vector<std::vector<int>> M1_SP, M2_SP;
-  std::vector<std::vector<bool>> vertex;
-  M1_SP.resize(MMD_size);
-  M2_SP.resize(MMD_size);
-  vertex.resize(MMD_size);
+  std::vector<int> *M1_SP, *M2_SP;
+  std::vector<bool> *vertex;
+  M1_SP = new std::vector<int> [MMD_size];
+  M2_SP = new std::vector<int> [MMD_size];
+  vertex = new std::vector<bool> [MMD_size];
+//  std::vector<geometric_cuts<T>> cuts[MMD_size];
 
   // ---------------------------------------------
   // loop over module doublets to kill connections
@@ -431,6 +433,65 @@ nb_triplets++;
     }
   }
 
+  delete [] M1_SP;
+  delete [] M2_SP;
+  delete [] vertex;
+
+/*
+
+		    /*
+		    cout << "begin scoring" << endl;
+                    /// Seeder scoring 
+
+                    float Rcentrale = R(x_centralSP, y_centralSP);
+
+                    float Ri    = 1./Rcentrale          ;
+                    float ax    = x_centralSP*Ri           ;
+                    float ay    = y_centralSP*Ri ;
+
+
+                    float dxt  = t_hits.x-x_centralSP   ;
+                    float dyt  = t_hits.y-y_centralSP   ;
+                    float xt   = dxt*ax+dyt*ay ;
+                    float yt   = dyt*ax-dxt*ay ;
+                    float dxyt = xt*xt+yt*yt     ;
+                    float r2t  = 1./dxyt      ;
+                    float Ut   = xt*r2t        ;
+                    float Vt   = yt*r2t        ;
+
+                    float dxb  = b_hits.x-x_centralSP   ;
+                    float dyb  = b_hits.y-y_centralSP   ;
+                    float xb   = dxb*ax+dyb*ay ;
+                    float yb   = dyb*ax-dxb*ay ;
+                    float dxyb = xb*xb+yb*yb     ;
+                    float r2b  = 1./dxyb      ;
+                    float Ub   = xb*r2b        ;
+                    float Vb   = yb*r2b        ;
+
+                    float A   = (Vt-Vb)/ (Ut - Ub);
+                    float B   = Vb-A*Ub;
+
+                    float d0 = std::abs((A-B*Rcentrale)*Rcentrale);
+                    float Q = 100. * d0 + (std::abs(b_hits.z0) - float(vector_top_links.size()) * 100.);
+		    cout << "end scoring" << endl;
+                 
+
+                    if (G_true[boost::edge(v1, v2, G_true).first].is_segment_true == 1 && G_true[boost::edge(v2, v3, G_true).first].is_segment_true == 1){
+                        th1d_seederScore_true->Fill(Q);
+                        triplets_score_trueEdges.push_back(Q);
+                    }else{
+                        th1d_seederScore_false->Fill(Q);
+                        triplets_score_fakeEdges.push_back(Q);
+                    }
+	
+        //std::cout<<"\n true edges scores"<<std::endl;
+        //for(auto& score : triplets_score_trueEdges) std::cout<<score<<std::endl;
+
+        //std::cout<<"fake edges scores"<<std::endl;
+        //for(auto& score : triplets_score_fakeEdges) std::cout<<score<<std::endl;
+    	}  // endif loop_edges
+      */
+  
   end_triplets = clock();
 
   if( do_print ) {

@@ -39,4 +39,5 @@ template <class T> class CUDA_graph
     inline int* vertices_in () const {return _ivertex;}
     inline int* vertices_out () const {return _overtex;}
     inline T* weights () const {return _weight;}
+    inline int* hit_id () const {return _vertex;}
 };

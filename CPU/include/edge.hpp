@@ -57,17 +57,17 @@ template <class T> class edge
     T& dz () {return _dz;}
     const T dz () const {return _dz;}
 
-    const T& new_hit_in_x () {return _new_hit_in_x;}
-    const T& new_hit_in_y () {return _new_hit_in_y;}
-    const T& new_hit_in_z () {return _new_hit_in_z;}
-    const T& new_hit_out_x () {return _new_hit_out_x;}
-    const T& new_hit_out_y () {return _new_hit_out_y;}
-    const T& new_hit_out_z () {return _new_hit_out_z;}
-    const bool& pass_strip_range () {return _pass_strip_range;}
-    const T& new_dEta () {return _new_dEta;}
-    const T& new_dPhi () {return _new_dPhi;}
-    const T& new_dr () {return _new_dr;}
-    const T& new_dz () {return _new_dz;}
-    const T& new_phi_slope () {return _new_PhiSlope;}
-    const T& new_r_phi_slope () {return _new_rPhiSlope;}
+    const T& new_hit_in_x () const {return _new_hit_in_x;}
+    const T& new_hit_in_y () const {return _new_hit_in_y;}
+    const T& new_hit_in_z () const {return _new_hit_in_z;}
+    const T& new_hit_out_x () const {return _new_hit_out_x;}
+    const T& new_hit_out_y () const {return _new_hit_out_y;}
+    const T& new_hit_out_z () const {return _new_hit_out_z;}
+    const bool& pass_strip_range () const {return _pass_strip_range;}
+    const T& new_dEta () const {return _new_dEta;}
+    const T& new_dPhi () const {return _new_dPhi;}
+    const T& new_dr () const {return _new_dr;}
+    const T& new_dz () const {return _new_dz;}
+    const T& new_phi_slope () const {return _new_PhiSlope;}
+    const T& new_r_phi_slope () const {return _new_rPhiSlope;}
 };

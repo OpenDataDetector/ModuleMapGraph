@@ -108,7 +108,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
   ID << event_id;
   int eventID = 0;
   ID >> eventID;
-
+  
   // load event hits
   hits<T> hit_pts (_true_graph, _extra_features);  // define in class data ?
   TTree_hits<T> TThits (_true_graph, _extra_features);
@@ -181,7 +181,7 @@ int nb_triplets = 0;
       int SP1 = SPi_mod1->second;
       TThits.get (SP1);
       uint64_t SP1_hitID = TThits.hit_id();
-
+      
       T phi_SP1 = TThits.Phi();
       T eta_SP1 = TThits.Eta();
 

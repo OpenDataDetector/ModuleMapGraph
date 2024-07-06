@@ -14,8 +14,6 @@ ln -sf $Tracking_path/build/g++/bin $Tracking_path/build
 # Creat log directory, or delete data inside
 if [[ ! -d "$Tracking_path/log" ]]; then
     mkdir "$Tracking_path/log"
-else
-    rm "$Tracking_path/log/*"
 fi
 
 rm $Tracking_path/log/* || true

@@ -19,7 +19,7 @@ template <class T> class graph;
 template <class T> class vertex
 //=============================
 {
-  template<class Tf> friend void graph<Tf>::save (const std::string&, const std::string&, const bool&);
+  friend void graph<T>::save (const std::string&, const std::string&, const bool&);
 
   protected:
     T _r;

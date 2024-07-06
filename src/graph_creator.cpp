@@ -8,6 +8,7 @@
  ***************************************************************/
 
 #include "graph_creator.hpp"
+#include "event_id.hpp"
 
 //----------------------------------------------------------------------------
 template <class T>
@@ -100,8 +101,8 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
   start_main = start = clock();
 
-  std::string event_id = boost::regex_replace (hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
-  if (event_id != boost::regex_replace (particles_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1")))
+  std::string event_id = extract_event_id(hits_filename);
+  if (event_id != extract_event_id(particles_filename))
     throw std::invalid_argument ("hits and particules file are not part of the same event");
   std::stringstream ID;
   ID << event_id;
@@ -467,6 +468,13 @@ nb_triplets++;
 // to do
     std::cout << event_id << " " << "There are " << true_edges_number << " true edges" << std::endl;
     std::cout << event_id << " " << "There are " << G.num_vertices() << " nodes" << std::endl;
+
+  std::cout << green << "nb connexions = " << nb_connexions << reset;
+  nb_kills = nb_connexions - nb_pass;
+  std::cout << "nb pass = " << nb_pass << std::endl;
+  std::cout << red << "nb kills = " << nb_kills << reset;
+  std::cout << blue << "% kills = " << 100. * (T) nb_kills / (T) nb_connexions << reset;
+  std::cout << blue << "% pass = " << 100. * (T) nb_pass / (T) nb_connexions << reset;
 
   std::cout << green << "nb connexions = " << nb_connexions << reset;
   nb_kills = nb_connexions - nb_pass;

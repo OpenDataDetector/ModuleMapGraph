@@ -31,7 +31,6 @@ select opt in "${options[@]}"; do
   esac
 done
 [[ ! -d $Tracking_path/build ]] && mkdir $Tracking_path/build
-[[ ! -d $Tracking_path/build/bin ]] && mkdir $Tracking_path/build/bin
 export PATH=$PATH:$Tracking_path/build/bin
 
 PS3='please choose what you want to do: '

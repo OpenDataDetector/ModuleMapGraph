@@ -11,8 +11,8 @@ build-job:
   script:
     - echo "g++ compilation"
     - source configure.cpu.sh
-    - source scripts/compile.g++.sh
-    - ln -sf $Tracking_path/build/g++/bin $Tracking_path/build
+    - source CPU/scripts/compile.g++.sh
+    - ln -sf $Tracking_path/CPU/build/g++/bin $Tracking_path/build
   artifacts:
     paths:
       - build

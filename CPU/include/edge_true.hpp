@@ -21,7 +21,7 @@ template <class T> class graph_true;
 template <class T> class edge_true
 //================================
 {
-  template<class Tf> friend void graph_true<Tf>::save (const std::string&, const std::string&);
+  friend void graph_true<T>::save (const std::string&, const std::string&);
 
   private:
     int _is_segment_true;

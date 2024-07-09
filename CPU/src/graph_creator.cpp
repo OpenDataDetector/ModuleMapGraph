@@ -160,6 +160,7 @@ int nb_triplets = 0;
   M1_SP = new std::vector<int> [MMD_size];
   M2_SP = new std::vector<int> [MMD_size];
   vertex = new std::vector<bool> [MMD_size];
+
 //  std::vector<geometric_cuts<T>> cuts[MMD_size];
 
   // ---------------------------------------------
@@ -333,7 +334,7 @@ nb_triplets++;
 
           //HERE MODIF
           if (!G.get_edge(v2,v3).second) {
-            edge<T> edg (cuts_ct.d_eta(), cuts_ct.d_phi(), dr_ct, dz_ct);
+            edge<T> edg (cuts_ct.d_eta(), cuts_ct.d_phi(), dr_ct, dz_ct, cuts_ct.phi_slope(), cuts_ct.r_phi_slope());
             if (_strip_hit_pair)
               edg.barrel_strip_hit (TThits, SP2, SP3, _strip_module_DB);
             G.add_edge (v2, v3, edg);
@@ -379,7 +380,7 @@ nb_triplets++;
 
           // HERE MODIF
           if (!G.get_edge (v1, v2).second) {
-            edge<T> edg (cuts_bc.d_eta(), cuts_bc.d_phi(), dr_bc, dz_bc);
+            edge<T> edg (cuts_bc.d_eta(), cuts_bc.d_phi(), dr_bc, dz_bc, cuts_bc.phi_slope(), cuts_bc.r_phi_slope());
             if (_strip_hit_pair)
               edg.barrel_strip_hit (TThits, SP2, SP1, _strip_module_DB);
             G.add_edge (v1, v2, edg);

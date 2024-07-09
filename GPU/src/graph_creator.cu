@@ -21,16 +21,17 @@ __global__ void print (int* vector, int size)
     printf ("%d ", vector[i]);
 }
 
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-__global__ void edge_features (T *dR, T *dz, T *deta, T *dphi, int *M1_SP, int *M2_SP, int* vertices_sum, T *R, T *z, T *eta, T *phi, data_type2 pi, int nb_edges)
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+__global__ void edge_features (T *dR, T *dz, T *deta, T *dphi, T *phi_slope, T *r_phi_slope, int *M1_SP, int *M2_SP, int* vertices_sum, T *R, T *z, T *eta, T *phi, data_type2 pi, T max, int nb_edges)
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= nb_edges) return;
 
   int SP1 = M1_SP[i];
   int SP2 = M2_SP[i];
+  T r_sum = 0.5 * (R[SP1] + R[SP2]);
   dR[i] = R[SP2] - R[SP1];
   dz[i] = z[SP2] - z[SP1];
   deta[i] = eta[SP1] - eta[SP2];
@@ -39,6 +40,15 @@ __global__ void edge_features (T *dR, T *dz, T *deta, T *dphi, int *M1_SP, int *
   else if (dphi[i] < -pi) dphi[i] += (T) 2 * pi;
   M1_SP[i] = vertices_sum[SP1];
   M2_SP[i] = vertices_sum[SP2];
+
+  if (dR) {
+    phi_slope[i] = dphi[i] / dR[i];
+    r_phi_slope[i] = r_sum * phi_slope[i];
+  }
+  else {
+    phi_slope[i] = (dphi[i] < 0) ? -max : max;
+    r_phi_slope[i] = (dphi[i] < 0) ? -max : max;
+  }
 }
 
 //=====Private methods for graph creator=====================================
@@ -342,13 +352,15 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   compact_stream<<<grid_dim,block_dim>>> (cuda_graph_M1_hits, cuda_reduced_M1_hits, cuda_edge_tag, cuda_graph_edges_sum, nb_doublet_edges);
   compact_stream<<<grid_dim,block_dim>>> (cuda_graph_M2_hits, cuda_reduced_M2_hits, cuda_edge_tag, cuda_graph_edges_sum, nb_doublet_edges);
 
-  T *cuda_graph_dR, *cuda_graph_dz, *cuda_graph_deta, *cuda_graph_dphi;
+  T *cuda_graph_dR, *cuda_graph_dz, *cuda_graph_deta, *cuda_graph_dphi, *cuda_graph_phi_slope, *cuda_graph_r_phi_slope;
   cudaMalloc (&cuda_graph_dR, nb_graph_edges * sizeof(T));
   cudaMalloc (&cuda_graph_dz, nb_graph_edges * sizeof(T));
   cudaMalloc (&cuda_graph_deta, nb_graph_edges * sizeof(T));
   cudaMalloc (&cuda_graph_dphi, nb_graph_edges * sizeof(T));
+  cudaMalloc (&cuda_graph_phi_slope, nb_graph_edges * sizeof(T));
+  cudaMalloc (&cuda_graph_r_phi_slope, nb_graph_edges * sizeof(T));
   grid_dim = ((nb_graph_edges + block_dim.x - 1) / block_dim.x);
-  edge_features<<<grid_dim,block_dim>>> (cuda_graph_dR, cuda_graph_dz, cuda_graph_deta, cuda_graph_dphi, cuda_graph_M1_hits, cuda_graph_M2_hits, cuda_graph_vertices_sum, cuda_TThits.cuda_R(), cuda_TThits.cuda_z(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi(), TMath::Pi(), nb_graph_edges);
+  edge_features<<<grid_dim,block_dim>>> (cuda_graph_dR, cuda_graph_dz, cuda_graph_deta, cuda_graph_dphi, cuda_graph_phi_slope, cuda_graph_r_phi_slope, cuda_graph_M1_hits, cuda_graph_M2_hits, cuda_graph_vertices_sum, cuda_TThits.cuda_R(), cuda_TThits.cuda_z(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi(), TMath::Pi(), std::numeric_limits<T>::max(), nb_graph_edges);
 
   cudaDeviceSynchronize();
   end_reduction = clock();
@@ -360,12 +372,14 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   start_memcpy = clock();
 
   std::vector<uint64_t> hitsID (nb_graph_hits);
-  std::vector<T> R(nb_graph_hits), z(nb_graph_hits), eta(nb_graph_hits), phi(nb_graph_hits);
+  std::vector<T> R(nb_graph_hits), z(nb_graph_hits), eta(nb_graph_hits), phi(nb_graph_hits), phi_slope(nb_graph_hits), r_phi_slope(nb_graph_hits);
   cudaMemcpy (hitsID.data(), cuda_graph_hitsID, nb_graph_hits * sizeof(uint64_t), cudaMemcpyDeviceToHost);
   cudaMemcpy (R.data(), cuda_graph_R, nb_graph_hits * sizeof(T), cudaMemcpyDeviceToHost);
   cudaMemcpy (z.data(), cuda_graph_z, nb_graph_hits * sizeof(T), cudaMemcpyDeviceToHost);
   cudaMemcpy (eta.data(), cuda_graph_eta, nb_graph_hits * sizeof(T), cudaMemcpyDeviceToHost);
   cudaMemcpy (phi.data(), cuda_graph_phi, nb_graph_hits * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (phi_slope.data(), cuda_graph_phi_slope, nb_graph_hits * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (r_phi_slope.data(), cuda_graph_r_phi_slope, nb_graph_hits * sizeof(T), cudaMemcpyDeviceToHost);
 
   std::vector<int> M1_hits (nb_graph_edges), M2_hits (nb_graph_edges);
   std::vector<T> dR(nb_graph_edges), dz(nb_graph_edges), deta(nb_graph_edges), dphi(nb_graph_edges);
@@ -396,6 +410,8 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   cudaFree (cuda_graph_M2_hits);
   cudaFree (cuda_graph_M1_hits);
   cudaFree (cuda_graph_edges_sum);
+  cudaFree (cuda_graph_r_phi_slope);
+  cudaFree (cuda_graph_phi_slope);
   cudaFree (cuda_graph_phi);
   cudaFree (cuda_graph_eta);
   cudaFree (cuda_graph_z);
@@ -427,7 +443,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
     G.add_vertex (hitsID[i], R[i], z[i], eta[i], phi[i]);
 
   for (int i=0; i<nb_graph_edges; i++) {
-    edge<T> edg (deta[i], dphi[i], dR[i], dz[i]);
+    edge<T> edg (deta[i], dphi[i], dR[i], dz[i], phi_slope[i], r_phi_slope[i]);
 //    G.add_edge (cuda_TThits.vertices()[M1_hits[i]], cuda_TThits.vertices()[M2_hits[i]], edg);
     G.add_edge (M1_hits[i], M2_hits[i], edg);
 //    G.add_edge (graph_vertices_sum[M1_hits[i]], graph_vertices_sum[M2_hits[i]], edg);

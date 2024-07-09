@@ -12,12 +12,13 @@ build-job:
     - echo "g++ compilation"
     - source configure.cpu.sh
     - source CPU/scripts/compile.g++.sh
-    - ln -sf $Tracking_path/CPU/build/g++/bin $Tracking_path/build
+    - ln -sf $Tracking_path/CPU/build/g++/bin bin
+    - mv bin $Tracking_path/build/
   artifacts:
     paths:
       - build
     expire_in: 60 minutes
-    
+
 
 ModuleMap_2023:
   tags:

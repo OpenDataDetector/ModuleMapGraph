@@ -34,6 +34,8 @@ ModuleMap_2023:
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI/data.2023 CI/CPU/data.2023
     - mkdir "$Tracking_path/log"
     - echo  -e "\033[33;34mPlease wait, Module Map tests in progress on the CTD2023 dataset ...\033[0m"
+    - echo -e $pwd
+    - echo -e ls build
     - source $Tracking_path/CI/CPU/scripts/ModuleMap-2023.CI.sh
 
 ModuleMap_2024:

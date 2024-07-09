@@ -573,7 +573,6 @@ void module_map_triplet<T>::remove_unique_occurence ()
     }
   }
   std::cout << "nb deleted triplets = " << deleted << std::endl;
-
 }
 
 

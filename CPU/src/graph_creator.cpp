@@ -129,7 +129,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
   ID << event_id;
   int eventID = 0;
   ID >> eventID;
-
+  
   // load event hits
   hits<T> hit_pts (_true_graph, _extra_features);  // define in class data ?
   TTree_hits<T> TThits (_true_graph, _extra_features);
@@ -209,6 +209,7 @@ std::tuple<graph<T>, graph_true<T>> graph_creator<T>::build_impl(TTree_hits<T> &
   M1_SP = new std::vector<int> [MMD_size];
   M2_SP = new std::vector<int> [MMD_size];
   vertex = new std::vector<bool> [MMD_size];
+
 //  std::vector<geometric_cuts<T>> cuts[MMD_size];
 
   // ---------------------------------------------
@@ -230,6 +231,7 @@ std::tuple<graph<T>, graph_true<T>> graph_creator<T>::build_impl(TTree_hits<T> &
       int SP1 = SPi_mod1->second;
       TThits.get (SP1);
 
+      uint64_t SP1_hitID = TThits.hit_id();
       T phi_SP1 = TThits.Phi();
       T eta_SP1 = TThits.Eta();
 
@@ -310,6 +312,7 @@ std::tuple<graph<T>, graph_true<T>> graph_creator<T>::build_impl(TTree_hits<T> &
           int SP3 = hits_M3[j];
           nb_connexions++;
 
+
           geometric_cuts<T> cuts_ct (TThits, SP2, SP3);
           if (it3->second.modules23().cuts(cuts_ct)) continue;
 
@@ -368,7 +371,7 @@ nb_triplets++;
 
           //HERE MODIF
           if (!G.get_edge(v2,v3).second) {
-            edge<T> edg (cuts_ct.d_eta(), cuts_ct.d_phi(), dr_ct, dz_ct);
+            edge<T> edg (cuts_ct.d_eta(), cuts_ct.d_phi(), dr_ct, dz_ct, cuts_ct.phi_slope());
             if (_strip_hit_pair)
               edg.barrel_strip_hit (TThits, SP2, SP3, _strip_module_DB);
             G.add_edge (v2, v3, edg);
@@ -415,7 +418,7 @@ nb_triplets++;
 
           // HERE MODIF
           if (!G.get_edge (v1, v2).second) {
-            edge<T> edg (cuts_bc.d_eta(), cuts_bc.d_phi(), dr_bc, dz_bc);
+            edge<T> edg (cuts_bc.d_eta(), cuts_bc.d_phi(), dr_bc, dz_bc, cuts_bc.phi_slope());
             if (_strip_hit_pair)
               edg.barrel_strip_hit (TThits, SP2, SP1, _strip_module_DB);
             G.add_edge (v1, v2, edg);

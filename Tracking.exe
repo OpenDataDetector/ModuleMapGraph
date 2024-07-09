@@ -31,7 +31,6 @@ select opt in "${options[@]}"; do
   esac
 done
 [[ ! -d $Tracking_path/build ]] && mkdir $Tracking_path/build
-[[ ! -d $Tracking_path/build/bin ]] && mkdir $Tracking_path/build/bin
 export PATH=$PATH:$Tracking_path/build/bin
 
 PS3='please choose what you want to do: '
@@ -42,10 +41,10 @@ select opt in "${options[@]}"; do
       source $Tracking_path/scripts/compile.sh
       ;;
     "run g++ version")
-      source $Tracking_path/scripts/run.g++-programs.sh
+      source $Tracking_path/CPU/scripts/run.g++-programs.sh
       ;;
     "run intel version")
-      source $Tracking_path/scripts/run.intel-programs.sh
+      source $Tracking_path/CPU/scripts/run.intel-programs.sh
       ;;
     "run mpi version")
       source $Tracking_path/MPI/scripts/run.mpi-programs.sh

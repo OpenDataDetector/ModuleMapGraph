@@ -2,16 +2,16 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
- * copyright © 2022,2023 Centre National de la Recherche Scientifique
- * copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "edge.hpp"
 
 //--------------------------------------------------------------------
 template <class T>
-edge<T>::edge (const T& deta, const T& dphi, const T& dr, const T& dz)
+edge<T>::edge (const T& deta, const T& dphi, const T& dr, const T& dz, const T& phi_slope)
 //--------------------------------------------------------------------
 {
   _extra_features = false;
@@ -19,6 +19,7 @@ edge<T>::edge (const T& deta, const T& dphi, const T& dr, const T& dz)
   _dPhi = dphi;
   _dr = dr;
   _dz = dz;
+  _phi_slope = phi_slope;
 }
 
 //---------------------------------------------
@@ -30,6 +31,7 @@ edge<T>& edge<T>::operator = (const edge<T>& e)
   _dPhi = e._dPhi;
   _dr = e._dr;
   _dz = e._dz;
+  _phi_slope = e._phi_slope;
   _new_hit_in_x = e._new_hit_in_x;
   _new_hit_in_y = e._new_hit_in_y;
   _new_hit_in_z = e._new_hit_in_z;

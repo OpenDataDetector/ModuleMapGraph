@@ -10,7 +10,7 @@
 mkdir $Tracking_path/log
 ln -sf $Tracking_path/build/g++/bin $Tracking_path/build
 PS3='please choose a program to profile: '
-programs=("Module Map Creator" "Module Map File Merger" "Graph Builder" "Graph Builder (GPU nvprof)" "Graph Builder (GPU nvc)" "Root Converter" "Return to main menu")
+programs=("Module Map Creator" "Module Map File Merger" "Graph Builder" "Graph Builder (GPU nvprof)" "Graph Builder (GPU nvc)" "Graph Builder (GPU nsys)" "Root Converter" "Return to main menu")
 select opt in "${programs[@]}"; do
   case $opt in
     "Module Map Creator")
@@ -32,6 +32,10 @@ select opt in "${programs[@]}"; do
     "Graph Builder (GPU nvc)")
       ln -sf $Tracking_path/build/nvcc/bin $Tracking_path/build/
       /usr/local/cuda-12.1/bin/ncu ./build/bin/GraphBuilder.exe --input-dir=1event --input-module-map=ModuleMap.90k --input-strip-modules=stripModules_v00_2023-06-07.root --strip-hit-pair=False --output-dir=OUTPUT_DIR_GEN --give-true-graph=True --save-graph-on-disk-graphml=True --save-graph-on-disk-npz=True --save-graph-on-disk-pyg=True --save-graph-on-disk-csv=True --min-pt-cut=1 --min-nhits=3 --phi-slice=False --cut1-phi-slice=0. --cut2-phi-slice=0. --eta-region=False --cut1-eta=0. --cut2-eta=0.
+      ;;
+   "Graph Builder (GPU nsys)")
+      ln -sf $Tracking_path/build/nvcc/bin $Tracking_path/build/
+      /usr/local/cuda-12.1/bin/nsys profile ./build/bin/GraphBuilder.exe --input-dir=1event --input-module-map=ModuleMap.90k --input-strip-modules=stripModules_v00_2023-06-07.root --strip-hit-pair=False --output-dir=OUTPUT_DIR_GEN --give-true-graph=True --save-graph-on-disk-graphml=True --save-graph-on-disk-npz=True --save-graph-on-disk-pyg=True --save-graph-on-disk-csv=True --min-pt-cut=1 --min-nhits=3 --phi-slice=False --cut1-phi-slice=0. --cut2-phi-slice=0. --eta-region=False --cut1-eta=0. --cut2-eta=0.
       ;;
     "Root Converter")
       gprof $Tracking_path/GPU/scripts/root_converter.sh > RootConverter.gprof

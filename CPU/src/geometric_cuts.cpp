@@ -36,6 +36,7 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<V>& TThits, const int& it1, 
 //  char hardware2 = (TThits.hardware() == "PIXEL") ? 1 : 2;
 
   T dr   = R2 - R1;
+  T R = 0.5 * (R1 + R2);
 
 //  strip_hit_pair pair ();
 //  pair.reconstruction();
@@ -55,11 +56,13 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<V>& TThits, const int& it1, 
 
   if (dr) {
     _phi_slope = _dphi / dr;
+    _r_phi_slope = R * _phi_slope;
     _z0 = z1 - R1 * dz / dr;
   }
   else {
     _z0 = (dz>=0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
     _phi_slope = _dphi * std::numeric_limits<T>::max();
+    _r_phi_slope = _dphi * std::numeric_limits<T>::max();
 //      _z0 = TMath::Sign(std::numeric_limits<T>::max(), dz);
       // if dr==0 but dphi non null : put float highest value 
       // if dr==0 && dphi == 0 : put 0 (phi do not change) 

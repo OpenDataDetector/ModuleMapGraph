@@ -11,7 +11,7 @@ cmake_policy(SET CMP0115 NEW)
 include(GNUInstallDirs)
 
 # Setup compile options
-option(USE_MPI OFF "Build MPI version")
+option(USE_MPI ON "Build MPI version")
 option(USE_CUDA OFF "Build CUDA version")
 
 # minimal dependency versions. they are defined here in a single place so

@@ -7,7 +7,7 @@
 #* copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
 #***************************************************************/
 
-ln -sf $Tracking_path/build/mpi/CPU bin 
+ln -sf $Tracking_path/build/mpi/MPI bin 
 mv bin $Tracking_path/build/
 PS3='please choose a program to execute: '
 programs=("Module Map Creator" "Module Map Scheduler (slurm)" "Module Map Reschedule (slurm)" "Return to main menu")

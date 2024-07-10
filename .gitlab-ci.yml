@@ -13,6 +13,8 @@ build-job:
     - source configure.cpu.sh
     - source CPU/scripts/compile.g++.sh
     - ln -sf $Tracking_path/CPU/build/g++/CPU $Tracking_path/build/bin
+    - ls -ltr $Tracking_path/build/bin
+    - echo $PATH
   artifacts:
     paths:
       - build
@@ -32,6 +34,8 @@ ModuleMap_2023:
     - source configure.cpu.sh
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI/data.2023 CI/CPU/data.2023
     - mkdir "$Tracking_path/log"
+    - ls -ltr $Tracking_path/build/bin
+    - echo $PATH
     - echo  -e "\033[33;34mPlease wait, Module Map tests in progress on the CTD2023 dataset ...\033[0m"
     - source $Tracking_path/CI/CPU/scripts/ModuleMap-2023.CI.sh
 

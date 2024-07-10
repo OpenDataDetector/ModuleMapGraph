@@ -1,6 +1,6 @@
 image: gitlab-registry.cern.ch/ci-tools/ci-worker:cc7
 
-build-job:
+build-cpu-g++:
   tags:
     # Make you job be executed in a shared runner that has CVMFS mounted
     - cvmfs
@@ -17,7 +17,7 @@ build-job:
     paths:
       - build
     expire_in: 60 minutes
-    
+
 
 ModuleMap_2023:
   tags:
@@ -51,7 +51,7 @@ ModuleMap_2024:
     - echo  -e "\033[33;34mPlease wait, Module Map tests in progress on the 2024 dataset ...\033[0m"
     - source $Tracking_path/CI/CPU/scripts/ModuleMap-2024.CI.sh
 
-GraphBuild_2023:
+GraphBuild_2023_cpu_g++:
   tags:
     # Make you job be executed in a shared runner that has CVMFS mounted
     - cvmfs

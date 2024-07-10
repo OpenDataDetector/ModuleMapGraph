@@ -148,6 +148,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   clock_t start_doublets, end_doublets;
   clock_t start_sum, end_sum;
   clock_t start_reduction, end_reduction;
+  clock_t start_geocuts, end_geocuts;
   clock_t start_triplets, end_triplets;
   clock_t start_free, end_free;
   clock_t start_memcpy, end_memcpy;
@@ -277,11 +278,28 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
 
   end_sum = clock();
 
+  // -----------------------------
+  // build doublets geometric cuts
+  // -----------------------------
+
+  start_geocuts = clock();
+
+  T *cuda_z0, *cuda_phi_slope, *cuda_deta, *cuda_dphi;
+  cudaMalloc (&cuda_z0, nb_doublet_edges * sizeof(T));
+  cudaMalloc (&cuda_phi_slope, nb_doublet_edges * sizeof(T));
+  cudaMalloc (&cuda_deta, nb_doublet_edges * sizeof(T));
+  cudaMalloc (&cuda_dphi, nb_doublet_edges * sizeof(T));
+  geometric_cuts<<<grid_dim,block_dim>>> (cuda_z0, cuda_phi_slope, cuda_deta, cuda_dphi, cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_TThits.cuda_z(), cuda_TThits.cuda_R(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi(), TMath::Pi(), std::numeric_limits<T>::max(), nb_doublets);
+// free mem at the end
+
   int *cuda_edge_tag;
   std::vector<int> edge_tag (nb_doublet_edges);
   cudaMalloc (&cuda_edge_tag, nb_doublet_edges * sizeof(int));
   cudaMemset (cuda_edge_tag, 0, nb_doublet_edges * sizeof(int));
   print_value <<<1,1>>> (cuda_edge_sum, nb_doublets);
+
+  cudaDeviceSynchronize();
+  end_geocuts = clock();
 
   // -------------------------
   // loop over module triplets
@@ -461,6 +479,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   std::cout << cyan << "cpu time for memory allocation: " << (long double)(end_alloc - start_alloc) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for doublets selection: " << (long double)(end_doublets - start_doublets) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for sum edges: " << (long double)(end_sum - start_sum) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for geometric cuts (dounlets only): " << (long double)(end_geocuts - start_geocuts) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for triplets selection: " << (long double)(end_triplets - start_triplets) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for reduction: " << (long double)(end_reduction - start_reduction) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time to copy data from device to host: " << (long double)(end_memcpy - start_memcpy) / CLOCKS_PER_SEC << reset;

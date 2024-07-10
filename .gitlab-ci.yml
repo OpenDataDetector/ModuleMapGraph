@@ -12,7 +12,7 @@ build-job:
     - echo "g++ compilation"
     - source configure.cpu.sh
     - source CPU/scripts/compile.g++.sh
-    - ln -sf $Tracking_path/CPU/build/g++/bin $Tracking_path/build
+    - ln -sf $Tracking_path/CPU/build/g++/CPU $Tracking_path/build/bin
   artifacts:
     paths:
       - build

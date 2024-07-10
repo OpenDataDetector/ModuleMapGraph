@@ -9,8 +9,7 @@
 
 #exit on error
 #set -e
-ln -sf $Tracking_path/build/g++/CPU bin
-mv bin $Tracking_path/build/
+ln -sf $Tracking_path/build/g++/CPU $Tracking_path/build/bin
 
 # Creat log directory, or delete data inside
 if [[ ! -d "$Tracking_path/log" ]]; then

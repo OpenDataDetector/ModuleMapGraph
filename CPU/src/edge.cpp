@@ -9,10 +9,10 @@
 
 #include "edge.hpp"
 
-//--------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------------
 template <class T>
-edge<T>::edge (const T& deta, const T& dphi, const T& dr, const T& dz, const T& phi_slope)
-//--------------------------------------------------------------------
+edge<T>::edge (const T& deta, const T& dphi, const T& dr, const T& dz, const T& phi_slope, const T& r_phi_slope)
+//--------------------------------------------------------------------------------------------------------------
 {
   _extra_features = false;
   _dEta = deta;
@@ -20,6 +20,7 @@ edge<T>::edge (const T& deta, const T& dphi, const T& dr, const T& dz, const T& 
   _dr = dr;
   _dz = dz;
   _phi_slope = phi_slope;
+  _r_phi_slope = r_phi_slope;
 }
 
 //---------------------------------------------
@@ -32,6 +33,7 @@ edge<T>& edge<T>::operator = (const edge<T>& e)
   _dr = e._dr;
   _dz = e._dz;
   _phi_slope = e._phi_slope;
+  _r_phi_slope = e._r_phi_slope;
   _new_hit_in_x = e._new_hit_in_x;
   _new_hit_in_y = e._new_hit_in_y;
   _new_hit_in_z = e._new_hit_in_z;

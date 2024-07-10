@@ -289,7 +289,8 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   cudaMalloc (&cuda_phi_slope, nb_doublet_edges * sizeof(T));
   cudaMalloc (&cuda_deta, nb_doublet_edges * sizeof(T));
   cudaMalloc (&cuda_dphi, nb_doublet_edges * sizeof(T));
-  geometric_cuts<<<grid_dim,block_dim>>> (cuda_z0, cuda_phi_slope, cuda_deta, cuda_dphi, cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_TThits.cuda_z(), cuda_TThits.cuda_R(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi(), TMath::Pi(), std::numeric_limits<T>::max(), nb_doublets);
+  grid_dim = ((nb_doublet_edges + block_dim.x - 1) / block_dim.x);
+  hits_geometric_cuts<<<grid_dim,block_dim>>> (cuda_z0, cuda_phi_slope, cuda_deta, cuda_dphi, cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_TThits.cuda_R(), cuda_TThits.cuda_z(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi(), TMath::Pi(), std::numeric_limits<T>::max(), nb_doublet_edges);
 // free mem at the end
 
   int *cuda_edge_tag;
@@ -309,7 +310,8 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   int nb_triplets = _cuda_module_map_triplet.size();
   grid_dim = ((nb_triplets + block_dim.x - 1) / block_dim.x);
 
-  triplet_cuts<T><<<grid_dim,block_dim>>> (nb_triplets, _cuda_module_map_triplet.cuda_module12_map(), _cuda_module_map_triplet.cuda_module23_map(), cuda_TThits.cuda_x(), cuda_TThits.cuda_y(), cuda_TThits.cuda_z(), cuda_TThits.cuda_R(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi(),
+  triplet_cuts<T><<<grid_dim,block_dim>>> (nb_triplets, _cuda_module_map_triplet.cuda_module12_map(), _cuda_module_map_triplet.cuda_module23_map(), cuda_TThits.cuda_x(), cuda_TThits.cuda_y(), cuda_TThits.cuda_z(), cuda_TThits.cuda_R(),
+                                          cuda_z0, cuda_phi_slope, cuda_deta, cuda_dphi,
                                           _cuda_module_map_triplet.module12().cuda_z0_min(), _cuda_module_map_triplet.module12().cuda_z0_max(), _cuda_module_map_triplet.module12().cuda_deta_min(), _cuda_module_map_triplet.module12().cuda_deta_max(),
                                           _cuda_module_map_triplet.module12().cuda_phi_slope_min(), _cuda_module_map_triplet.module12().cuda_phi_slope_max(), _cuda_module_map_triplet.module12().cuda_dphi_min(), _cuda_module_map_triplet.module12().cuda_dphi_max(),
                                           _cuda_module_map_triplet.module23().cuda_z0_min(), _cuda_module_map_triplet.module23().cuda_z0_max(), _cuda_module_map_triplet.module23().cuda_deta_min(), _cuda_module_map_triplet.module23().cuda_deta_max(),
@@ -437,6 +439,10 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   cudaFree (cuda_graph_hitsID);
   cudaFree (cuda_graph_vertices_sum);
   cudaFree (cuda_edge_tag);
+  cudaFree (cuda_dphi);
+  cudaFree (cuda_deta);
+  cudaFree (cuda_phi_slope);
+  cudaFree (cuda_z0);
   cudaFree (cuda_sorted_M2_hits);
   cudaFree (cuda_reduced_M2_hits);
   cudaFree (cuda_reduced_M1_hits);
@@ -479,7 +485,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   std::cout << cyan << "cpu time for memory allocation: " << (long double)(end_alloc - start_alloc) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for doublets selection: " << (long double)(end_doublets - start_doublets) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for sum edges: " << (long double)(end_sum - start_sum) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time for geometric cuts (dounlets only): " << (long double)(end_geocuts - start_geocuts) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for geometric cuts (doublets only): " << (long double)(end_geocuts - start_geocuts) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for triplets selection: " << (long double)(end_triplets - start_triplets) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for reduction: " << (long double)(end_reduction - start_reduction) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time to copy data from device to host: " << (long double)(end_memcpy - start_memcpy) / CLOCKS_PER_SEC << reset;

@@ -8,7 +8,7 @@
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-__global__ void hits_geometric_cuts (T *z0, T *phi_slope, T *deta, T *dphi, T *SPi, T *SPo, T *R, T *z, T *eta, T *phi, data_type2& pi, T& max, int nb_doublets)
+__global__ void hits_geometric_cuts (T *z0, T *phi_slope, T *deta, T *dphi, int *SPi, int *SPo, T *R, T *z, T *eta, T *phi, data_type2 pi, T max, int nb_doublets)
 //--------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -23,22 +23,23 @@ __global__ void hits_geometric_cuts (T *z0, T *phi_slope, T *deta, T *dphi, T *S
 
   T dr = R2 - R1;
   T dz = z2 - z1;
-  deta = eta[SP1] - eta[SP2];
-  dphi = phi[SP2] - phi[SP1];
+  deta[i] = eta[SP1] - eta[SP2];
+  T dphi_loc = phi[SP2] - phi[SP1];
 
-  if (dphi > pi) dphi -= (data_type2) 2 * pi;
-  else if (dphi < -pi) dphi += (data_type2) 2 * pi;
+  if (dphi_loc > pi) dphi_loc -= (data_type2) 2 * pi;
+  else if (dphi_loc < -pi) dphi_loc += (data_type2) 2 * pi;
 
   if (dr) {
-    phi_slope = dphi / dr;
-    z0 = z1 - R1 * dz / dr;
+    phi_slope[i] = dphi_loc / dr;
+    z0[i] = z1 - R1 * dz / dr;
   }
   else {
-    z0 = (dz < 0) ? -max : max;
-    phi_slope = (dphi < 0) ? -max : max;
+    z0[i] = (dz < 0) ? -max : max;
+    phi_slope[i] = (dphi_loc < 0) ? -max : max;
   }
-}
 
+  dphi[i] = dphi_loc;
+}
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
@@ -162,7 +163,8 @@ __global__ void doublet_cuts (int nb_doublets, int *modules1, int *modules2, T *
 
 //---------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-__global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules23_map, T *x, T *y, T *z, T *R, T *eta, T *phi,
+__global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules23_map, T *x, T *y, T *z, T *R,
+                              T *z0, T *phi_slope, T *deta, T *dphi,
                               T *MD12_z0_min, T *MD12_z0_max, T *MD12_deta_min, T *MD12_deta_max,
                               T *MD12_phi_slope_min, T *MD12_phi_slope_max, T *MD12_dphi_min, T *MD12_dphi_max,
                               T *MD23_z0_min, T *MD23_z0_max, T *MD23_deta_min, T *MD23_deta_max,
@@ -195,9 +197,7 @@ __global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules2
     bool next_ind = false;
     if (k < last12) next_ind = (SP2 != (M2_SP[sorted_M2_SP[k+1]]));
 
-    T z0, phi_slope, deta, dphi;
-    hits_geometric_cuts<T> (R[SP1], R[SP2], z[SP1], z[SP2], eta[SP1], eta[SP2], phi[SP1], phi[SP2], pi, max, z0, phi_slope, deta, dphi);
-    if (!apply_geometric_cuts (i, z0, phi_slope, deta, dphi, MD12_z0_min, MD12_z0_max, MD12_deta_min, MD12_deta_max, MD12_phi_slope_min, MD12_phi_slope_max, MD12_dphi_min, MD12_dphi_max)) continue;
+    if (!apply_geometric_cuts (i, z0[p], phi_slope[p], deta[p], dphi[p], MD12_z0_min, MD12_z0_max, MD12_deta_min, MD12_deta_max, MD12_phi_slope_min, MD12_phi_slope_max, MD12_dphi_min, MD12_dphi_max)) continue;
 
     int l = shift23;
     for (; l<ind23 && SP2 != M1_SP[l]; l++); // search first hit indice on M23_1 = M12_2
@@ -205,8 +205,7 @@ __global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules2
     bool new_elt = false;
     for (; l<ind23 && SP2 == M1_SP[l]; l++) {
       int SP3 = M2_SP[l];
-      hits_geometric_cuts<T> (R[SP2], R[SP3], z[SP2], z[SP3], eta[SP2], eta[SP3], phi[SP2], phi[SP3], pi, max, z0, phi_slope, deta, dphi);
-      if (!apply_geometric_cuts (i, z0, phi_slope, deta, dphi, MD23_z0_min, MD23_z0_max, MD23_deta_min, MD23_deta_max, MD23_phi_slope_min, MD23_phi_slope_max, MD23_dphi_min, MD23_dphi_max)) continue;
+      if (!apply_geometric_cuts (i, z0[l], phi_slope[l], deta[l], dphi[l], MD23_z0_min, MD23_z0_max, MD23_deta_min, MD23_deta_max, MD23_phi_slope_min, MD23_phi_slope_max, MD23_dphi_min, MD23_dphi_max)) continue;
 
       T diff_dydx = Diff_dydx (x, y, z, SP1, SP2, SP3, max);
       if (!((diff_dydx >= diff_dydx_min[i]) * (diff_dydx <= diff_dydx_max[i]))) continue;

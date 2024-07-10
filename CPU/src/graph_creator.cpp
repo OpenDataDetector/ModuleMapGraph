@@ -108,7 +108,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
   ID << event_id;
   int eventID = 0;
   ID >> eventID;
-
+  
   // load event hits
   hits<T> hit_pts (_true_graph, _extra_features);  // define in class data ?
   TTree_hits<T> TThits (_true_graph, _extra_features);
@@ -182,7 +182,7 @@ int nb_triplets = 0;
       int SP1 = SPi_mod1->second;
       TThits.get (SP1);
       uint64_t SP1_hitID = TThits.hit_id();
-
+      
       T phi_SP1 = TThits.Phi();
       T eta_SP1 = TThits.Eta();
 
@@ -334,7 +334,7 @@ nb_triplets++;
 
           //HERE MODIF
           if (!G.get_edge(v2,v3).second) {
-            edge<T> edg (cuts_ct.d_eta(), cuts_ct.d_phi(), dr_ct, dz_ct, cuts_ct.phi_slope());
+            edge<T> edg (cuts_ct.d_eta(), cuts_ct.d_phi(), dr_ct, dz_ct, cuts_ct.phi_slope(), cuts_ct.r_phi_slope());
             if (_strip_hit_pair)
               edg.barrel_strip_hit (TThits, SP2, SP3, _strip_module_DB);
             G.add_edge (v2, v3, edg);
@@ -380,7 +380,7 @@ nb_triplets++;
 
           // HERE MODIF
           if (!G.get_edge (v1, v2).second) {
-            edge<T> edg (cuts_bc.d_eta(), cuts_bc.d_phi(), dr_bc, dz_bc, cuts_bc.phi_slope());
+            edge<T> edg (cuts_bc.d_eta(), cuts_bc.d_phi(), dr_bc, dz_bc, cuts_bc.phi_slope(), cuts_bc.r_phi_slope());
             if (_strip_hit_pair)
               edg.barrel_strip_hit (TThits, SP2, SP1, _strip_module_DB);
             G.add_edge (v1, v2, edg);

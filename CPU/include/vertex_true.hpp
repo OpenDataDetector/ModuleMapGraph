@@ -19,7 +19,7 @@ template <class T> class graph_true;
 template <class T> class vertex_true : public vertex<T>
 //=====================================================
 {
-  template<class Tf> friend void graph_true<Tf>::save (const std::string&, const std::string&);
+  friend void graph_true<T>::save (const std::string&, const std::string&);
 
   protected:
     T _pt_particle;

@@ -107,6 +107,7 @@ void graph<T>::save (const std::string& event_id, const std::string& output_dir,
   dp.property ("dr", boost::get (&edge<T>::_dr, G));
   dp.property ("dz", boost::get (&edge<T>::_dz, G));
   dp.property ("phi_slope", boost::get (&edge<T>::_phi_slope, G));
+  dp.property ("r_phi_slope", boost::get (&edge<T>::_r_phi_slope, G));
   if (extra_features) {
     dp.property ("new_hit_in_position_x", boost::get (&edge<T>::_new_hit_in_x, G));
     dp.property ("new_hit_in_position_y", boost::get (&edge<T>::_new_hit_in_y, G));
@@ -115,7 +116,6 @@ void graph<T>::save (const std::string& event_id, const std::string& output_dir,
     dp.property ("new_hit_out_position_y", boost::get (&edge<T>::_new_hit_out_y, G));
     dp.property ("new_hit_out_position_z", boost::get (&edge<T>::_new_hit_out_z, G));
     dp.property ("pass_strip_range", boost::get (&edge<T>::_pass_strip_range, G));
-
     dp.property ("new_dEta", boost::get (&edge<T>::_new_dEta, G));
     dp.property ("new_dPhi", boost::get (&edge<T>::_new_dPhi, G));
     dp.property ("new_dr", boost::get (&edge<T>::_new_dr, G));
@@ -182,19 +182,19 @@ void graph<T>::save_npz (const std::string& event_id, const std::string& output_
   // edge features / senders and receivers
   //--------------------------------------
   int nb_edges = boost::num_edges (G);
-  boost::tuple <T, T, T, T, T> *edge_feat = new boost::tuple <T, T, T, T, T> [nb_edges];
+  boost::tuple <T, T, T, T, T, T> *edge_feat = new boost::tuple <T, T, T, T, T, T> [nb_edges];
   int* senders = new int [nb_edges];
   int* receivers = new int [nb_edges];
   ind = 0;
   edge_iterator<T> ei, ei_end;
 
   for (boost::tie(ei, ei_end) = boost::edges(G); ei != ei_end; ++ei, ind++) {
-    edge_feat[ind] = boost::tuple <T, T, T, T, T> (G[*ei].dEta(), G[*ei].dPhi(), G[*ei].dr(), G[*ei].dz(), G[*ei].phi_slope());
+    edge_feat[ind] = boost::tuple <T, T, T, T, T, T> (G[*ei].dEta(), G[*ei].dPhi(), G[*ei].dr(), G[*ei].dz(), G[*ei].phi_slope(), G[*ei].r_phi_slope());
     receivers[ind] = boost::target (*ei, G);
     senders[ind] = boost::source (*ei, G);
   }
 
-  boost::python::numpy::ndarray nd_edges = boost::python::numpy::from_data (edge_feat, dtype, boost::python::make_tuple (nb_edges, 5), boost::python::make_tuple (5*sizeof(T), sizeof(T)), boost::python::object());
+  boost::python::numpy::ndarray nd_edges = boost::python::numpy::from_data (edge_feat, dtype, boost::python::make_tuple (nb_edges, 6), boost::python::make_tuple (6*sizeof(T), sizeof(T)), boost::python::object());
   boost::python::numpy::dtype dtype2 = boost::python::numpy::dtype::get_builtin<int>();
   boost::python::numpy::ndarray nd_receivers = boost::python::numpy::from_data (receivers, dtype2, boost::python::make_tuple (nb_edges), boost::python::make_tuple (sizeof(int)), boost::python::object());
   boost::python::numpy::ndarray nd_senders = boost::python::numpy::from_data (senders, dtype2, boost::python::make_tuple (nb_edges), boost::python::make_tuple (sizeof(int)), boost::python::object());

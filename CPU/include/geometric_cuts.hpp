@@ -23,6 +23,7 @@ template <class T> class geometric_cuts
     T _z0;
     T _dphi;
     T _phi_slope;
+    T _r_phi_slope;
     T _deta;
 
   public:
@@ -41,6 +42,7 @@ template <class T> class geometric_cuts
     inline const T& z0 () const {return _z0;}
     inline const T& d_phi () const {return _dphi;}
     inline const T& phi_slope () const {return _phi_slope;}
+    inline const T& r_phi_slope () const {return _r_phi_slope;}
     inline const T& d_eta () const {return _deta;}
 
     inline T& z0 () {return _z0;}

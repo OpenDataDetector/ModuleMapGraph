@@ -4,45 +4,77 @@ build-job:
   tags:
     # Make you job be executed in a shared runner that has CVMFS mounted
     - cvmfs
-
   stage: build
+  before_script:
+    # Need to have acces to eos, so login with gnn4itk service account
+    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
   script:
     - echo "g++ compilation"
-    - ls /cvmfs/sft.cern.ch/
-    #- apt-get update --yes
-    #- apt-get install --yes lsb-release
-    #- wget https://ecsft.cern.ch/dist/cvmfs/cvmfs-release/cvmfs-release-latest_all.deb
-    #- dpkg -i cvmfs-release-latest_all.deb
-    #- apt-get update
-    #- apt-get install --yes cvmfs
-    #- apt-get install --yes libfuse2
-    #- mkdir -p /cvmfs/atlas.cern.ch
-    #- docker run -it -v /cvmfs/sft.cern.ch:/cvmfs/sft.cern.ch ubuntu
-#    - service autofs start
-#    - apt-get install --yes cvmfs-config-egi cvmfs cvmfs-x509-helper
-    #- mount -t cvmfs atlas.cern.ch /cvmfs/atlas.cern.ch
     - source configure.cpu.sh
-#    - apt-get install --yes cmake
-#    - apt-get install --yes build-essential g++ python3-dev autotools-dev libicu-dev libbz2-dev 
-#    - apt-get install --yes libboost-all-dev
-#    - source scripts/compile.g++.sh
+    - source CPU/scripts/compile.g++.sh
+    - ln -sf $Tracking_path/CPU/build/g++/bin bin
+    - mv bin $Tracking_path/build/
+  artifacts:
+    paths:
+      - build
+    expire_in: 60 minutes
 
-test-job1:
+
+ModuleMap_2023:
+  tags:
+    # Make you job be executed in a shared runner that has CVMFS mounted
+    - cvmfs
   stage: test
+  before_script:
+    # Need to have acces to eos, so login with gnn4itk service account
+    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
   script:
-    - echo "This job tests something"
+    - echo "g++ CI"
+    - source configure.cpu.sh
+    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI/data.2023 CI/CPU/data.2023
+    - mkdir "$Tracking_path/log"
+    - echo  -e "\033[33;34mPlease wait, Module Map tests in progress on the CTD2023 dataset ...\033[0m"
+    - echo -e "$(pwd)"
+    - echo -e "$(ls build)"
+    - source $Tracking_path/CI/CPU/scripts/ModuleMap-2023.CI.sh
 
-test-job2:
+ModuleMap_2024:
+  tags:
+    # Make you job be executed in a shared runner that has CVMFS mounted
+    - cvmfs
   stage: test
+  before_script:
+    # Need to have acces to eos, so login with gnn4itk service account
+    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
   script:
-    - echo "This job tests something, but takes more time than test-job1."
-    - echo "After the echo commands complete, it runs the sleep command for 20 seconds"
-    - echo "which simulates a test that runs 20 seconds longer than test-job1"
-    - sleep 20
+    - echo "g++ CI"
+    - source configure.cpu.sh
+    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI/data.2024 CI/CPU/data.2024
+    - mkdir "$Tracking_path/log"
+    - echo  -e "\033[33;34mPlease wait, Module Map tests in progress on the 2024 dataset ...\033[0m"
+    - source $Tracking_path/CI/CPU/scripts/ModuleMap-2024.CI.sh
 
-deploy-prod:
-  stage: deploy
+GraphBuild_2023:
+  tags:
+    # Make you job be executed in a shared runner that has CVMFS mounted
+    - cvmfs
+  stage: test
+  before_script:
+    # Need to have acces to eos, so login with gnn4itk service account
+    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
   script:
-    - echo "This job deploys something from the $CI_COMMIT_BRANCH branch."
-  environment: production
+    - echo "g++ CI"
+    - source configure.cpu.sh
+    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI/data.2023 CI/CPU/data.2023
+    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI/MM2023 CI/CPU/MM2023
+    - mkdir "$Tracking_path/log"
+    - echo  -e "\033[33;34mPlease wait, Graph Builder tests in progress on the CTD2023 dataset ...\033[0m"
+    - source $Tracking_path/CI/CPU/scripts/GraphBuilder-2023.CI.sh
+
+
+# deploy-prod:
+#   stage: deploy
+#   script:
+#     - echo "This job deploys something from the $CI_COMMIT_BRANCH branch."
+#   environment: production
 

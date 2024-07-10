@@ -6,6 +6,40 @@
  * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
+//--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+template <class T>
+__global__ void hits_geometric_cuts (T *z0, T *phi_slope, T *deta, T *dphi, T *SPi, T *SPo, T *R, T *z, T *eta, T *phi, data_type2& pi, T& max, int nb_doublets)
+//--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= nb_doublets) return;
+
+  int SP1 = SPi[i];
+  int SP2 = SPo[i];
+  T R1 = R[SP1];
+  T R2 = R[SP2];
+  T z1 = z[SP1];
+  T z2 = z[SP2];
+
+  T dr = R2 - R1;
+  T dz = z2 - z1;
+  deta = eta[SP1] - eta[SP2];
+  dphi = phi[SP2] - phi[SP1];
+
+  if (dphi > pi) dphi -= (data_type2) 2 * pi;
+  else if (dphi < -pi) dphi += (data_type2) 2 * pi;
+
+  if (dr) {
+    phi_slope = dphi / dr;
+    z0 = z1 - R1 * dz / dr;
+  }
+  else {
+    z0 = (dz < 0) ? -max : max;
+    phi_slope = (dphi < 0) ? -max : max;
+  }
+}
+
+
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
 __device__ void hits_geometric_cuts (const T& R1, const T& R2, const T& z1, const T z2, const T& eta1, const T& eta2, const T& phi1, const T& phi2, const data_type2& pi, const T& max, T& z0, T& phi_slope, T& deta, T& dphi)

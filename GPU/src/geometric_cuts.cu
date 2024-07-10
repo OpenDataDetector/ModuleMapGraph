@@ -25,9 +25,10 @@ __global__ void hits_geometric_cuts (T *z0, T *phi_slope, T *deta, T *dphi, int 
   T dz = z2 - z1;
   deta[i] = eta[SP1] - eta[SP2];
   T dphi_loc = phi[SP2] - phi[SP1];
+  T pipi = (data_type2) 2 * pi;
 
-  if (dphi_loc > pi) dphi_loc -= (data_type2) 2 * pi;
-  else if (dphi_loc < -pi) dphi_loc += (data_type2) 2 * pi;
+  if (dphi_loc > pi) dphi_loc -= pipi;
+  else if (dphi_loc < -pi) dphi_loc += pipi;
 
   if (dr) {
     phi_slope[i] = dphi_loc / dr;

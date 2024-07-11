@@ -79,5 +79,4 @@ void CUDA_module_map_triplet<T>::HostToDevice ()
   cudaMemcpy (_cuda_diff_dzdr_min, _diff_dzdr_min.data(), _nb_triplets * sizeof(T), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_diff_dzdr_max, _diff_dzdr_max.data(), _nb_triplets * sizeof(T), cudaMemcpyHostToDevice);
   std::cout << "done" << std::endl;
-
 }

@@ -395,6 +395,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   cudaMemcpy (r_phi_slope.data(), cuda_graph_r_phi_slope, nb_graph_hits * sizeof(T), cudaMemcpyDeviceToHost);
 
   std::vector<int> M1_hits (nb_graph_edges), M2_hits (nb_graph_edges);
+
   std::vector<T> dR(nb_graph_edges), dz(nb_graph_edges), deta(nb_graph_edges), dphi(nb_graph_edges);
   cudaMemcpy (M1_hits.data(), cuda_graph_M1_hits, nb_graph_edges * sizeof(int), cudaMemcpyDeviceToHost);
   cudaMemcpy (M2_hits.data(), cuda_graph_M2_hits, nb_graph_edges * sizeof(int), cudaMemcpyDeviceToHost);
@@ -410,21 +411,35 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   size_t free_memory, total_memory;
   cudaMemGetInfo (&free_memory, &total_memory);
 
+/*
+  //----------------------------------------------------------------------------------
+  // check max_edges is correctly calibrated - comment this part for performance tests
+  // do not move this test - must be executed before cudaFree
+  std::vector<int> nb_edges (nb_doublets);
+  cudaMemcpy (nb_edges.data(), cuda_nb_edges, nb_doublets * sizeof(int), cudaMemcpyDeviceToHost);
+  for (int i=0; i<nb_doublets; i++)
+    if (nb_edges[i] >= max_edges-2) {
+      std::cout << red << "ERROR: element " << i << " increase max edges value - actual value is over " << nb_edges[i] << reset;
+      exit(0);
+    }
+  //----------------------------------------------------------------------------------
+*/
+
   //-------------------
   // free memory on GPU
   //-------------------
 
   start_free = clock();
 
-  cudaFree (cuda_graph_dphi);
-  cudaFree (cuda_graph_deta);
+  cudaFree (cuda_graph_r_phi_slope);
   cudaFree (cuda_graph_dz);
   cudaFree (cuda_graph_dR);
+  cudaFree (cuda_graph_phi_slope);
+  cudaFree (cuda_graph_dphi);
+  cudaFree (cuda_graph_deta);
   cudaFree (cuda_graph_M2_hits);
   cudaFree (cuda_graph_M1_hits);
   cudaFree (cuda_graph_edges_sum);
-  cudaFree (cuda_graph_r_phi_slope);
-  cudaFree (cuda_graph_phi_slope);
   cudaFree (cuda_graph_phi);
   cudaFree (cuda_graph_eta);
   cudaFree (cuda_graph_z);
@@ -446,15 +461,6 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
 
   cudaDeviceSynchronize();
   end_free = clock();
-
-  // check max_edges is correctly calibratedls
-  std::vector<int> nb_edges (nb_doublets);
-  cudaMemcpy (nb_edges.data(), cuda_nb_edges, nb_doublets * sizeof(int), cudaMemcpyDeviceToHost);
-  for (int i=0; i<nb_doublets; i++)
-    if (nb_edges[i] >= max_edges-2) {
-      std::cout << red << "ERROR: element " << i << " increase max edges value - actual value is over " << nb_edges[i] << reset;
-      exit(0);
-    }
 
   for (int i=0; i<nb_graph_hits; i++)
     G.add_vertex (hitsID[i], R[i], z[i], eta[i], phi[i]);
@@ -510,14 +516,9 @@ _save_graph_graphml = false; // delete this
             << (long double)(end_reduction - start_reduction) / CLOCKS_PER_SEC << ","
             << (long double)(end_memcpy - start_memcpy) / CLOCKS_PER_SEC << ","
             << (long double)(end_free - start_free) / CLOCKS_PER_SEC << ","
-            << (total_memory - free_memory)/pow(1024,3)
+//            << (total_memory - free_memory)/pow(1024,3)
             << std::endl;
   outfile.close();
-
-
-
-
-
 
 /*
       if (_save_graph_npz) {
@@ -535,7 +536,6 @@ _save_graph_graphml = false; // delete this
     G.save_csv (event_id, _output_dir, _extra_features);
     //        if (_true_graph) G_true.save (event_id, _output_dir);
   }
-
 
   end_main = clock();
   std::cout << "cpu time for GraphCreatorWriterModuleTriplet: " << (long double)(end_main - start_main) / CLOCKS_PER_SEC << std::endl;

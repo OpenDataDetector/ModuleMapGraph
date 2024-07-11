@@ -86,7 +86,7 @@ __device__ T Diff_dydx (T *x, T *y, T *z, const int& it1, const int& it2, const 
   T dx_12 = x[it1] - x[it2];
   T dx_23 = x[it2] - x[it3];
 
-  T diff_dydx;
+  T diff_dydx = 0;
 
   if (dx_12 && dx_23)
     diff_dydx = (dy_12 / dx_12) - (dy_23 / dx_23);
@@ -94,8 +94,6 @@ __device__ T Diff_dydx (T *x, T *y, T *z, const int& it1, const int& it2, const 
     diff_dydx = (dy_12 * dx_12 > 0) ? max : -max;
   else if (dx_23)
     diff_dydx = (dy_23 * dx_23 < 0) ? max : -max;
-  else
-    diff_dydx = 0;
 
     return diff_dydx;
 }
@@ -110,7 +108,7 @@ __device__ T Diff_dzdr (T *R, T *z, const int& it1, const int& it2, const int& i
   T dr_12 = R[it2] - R[it1];
   T dr_23 = R[it3] - R[it2];
 
-  T diff_dzdr;
+  T diff_dzdr = 0;
 
   if (dr_12 && dr_23)
     diff_dzdr = (dz_12 / dr_12) - (dz_23 / dr_23);
@@ -118,8 +116,6 @@ __device__ T Diff_dzdr (T *R, T *z, const int& it1, const int& it2, const int& i
     diff_dzdr = (dz_12 * dr_12 >= 0) ? max : -max;
   else if (dr_23)
     diff_dzdr = (dz_23 * dr_23 < 0) ? max : -max;
-  else
-    diff_dzdr = 0;
 
     return diff_dzdr;
 }
@@ -214,10 +210,10 @@ __global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules2
       T diff_dzdr = Diff_dzdr (R, z, SP1, SP2, SP3, max);
       if (! ((diff_dzdr >= diff_dzdr_min[i]) * (diff_dzdr <= diff_dzdr_max[i]))) continue;
 
-      vertices[SP1] = vertices[SP2] = vertices[SP3] = true;
-      edge_tag[p] = edge_tag[l] = true;
+      vertices[SP3] = edge_tag[l] = true;
       new_elt = true;
     }
+    if (new_elt) edge_tag[p] = vertices[SP1] = vertices[SP2] = true;
     if (next_ind && new_elt) shift23 = l;
   }
 }

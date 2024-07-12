@@ -294,6 +294,9 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   cudaDeviceSynchronize();
   end_geocuts = clock();
 
+  cudaDeviceSynchronize();
+  end_geocuts = clock();
+
   // -------------------------
   // loop over module triplets
   // -------------------------

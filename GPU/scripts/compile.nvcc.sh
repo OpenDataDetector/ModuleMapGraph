@@ -10,7 +10,7 @@
 #nvcc -o tester device.o host.o
 BIN=build/nvcc/bin
 mkdir $BIN
-Tracking_path=/sps/l2it/collard/Tracking
+# Tracking_path=/sps/l2it/collard/Tracking
 #nvcc -std=c++11 -o ${BIN}/memoryscheduler.o -c ${PWD}/GPU/src/memoryscheduler.cu -DTHRUST_IGNORE_DEPRECATED_CPP_DIALECT -DCUB_IGNORE_DEPRECATED_CPP_DIALECT
 #nvcc -std=c++11 -o ${BIN}/datatypes.o -c ${PWD}/GPU/src/datatypes.cu -DTHRUST_IGNORE_DEPRECATED_CPP_DIALECT -DCUB_IGNORE_DEPRECATED_CPP_DIALECT
 #nvcc -std=c++11 -o ${BIN}/triplet_finder.o -c ${PWD}/GPU/src/triplet_finder.cu -DTHRUST_IGNORE_DEPRECATED_CPP_DIALECT -DCUB_IGNORE_DEPRECATED_CPP_DIALECT

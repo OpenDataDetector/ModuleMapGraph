@@ -386,12 +386,14 @@ nb_triplets++;
             G.add_edge (v1, v2, edg);
           }
 
-          if (_true_graph)
-            if (!G_true.get_edge(v1, v2).second)
+          if (_true_graph) {
+            if (!G_true.get_edge(v1, v2).second) {
               G_true.add_edge (v1, v2, true_edges_number, _min_pt, _min_N_hits, SP1, SP2, v_hits, TThits, TTp);
-            else if (!G_true[G_true.get_edge (v1, v2).first].is_segment_true()) // the edge exist already. As there are shared hits, let's check if the edge is a true one
+            } else if (!G_true[G_true.get_edge (v1, v2).first].is_segment_true()) { // the edge exist already. As there are shared hits, let's check if the edge is a true one
               G_true.modify_flag (v1, v2, true_edges_number, _min_pt, _min_N_hits, SP1, SP2, v_hits, TThits, TTp);
-    nb_pass++;
+            }
+          }
+          nb_pass++;
           vertex[ind12][i] = vertex[ind23][j] = true;
         }
       }
@@ -401,8 +403,6 @@ nb_triplets++;
   delete [] M1_SP;
   delete [] M2_SP;
   delete [] vertex;
-
-/*
 
 		    /*
 		    cout << "begin scoring" << endl;

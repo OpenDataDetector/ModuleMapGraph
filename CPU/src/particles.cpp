@@ -127,6 +127,7 @@ std::ostream& operator << (std::ostream& s, const particles<Tf>& p)
   s << "particle ID = " << p.particle_id[0] << endl;
   s << "subevent = " << p.subevent[1] << endl;
   s << "barcode = " << p.barcode[1] << endl;
+*/
 /*
     std::vector<int> N_SP; //on different modules, e.g split SPs = 1
     std::vector<int> pdgID;

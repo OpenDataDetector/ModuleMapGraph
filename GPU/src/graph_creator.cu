@@ -372,6 +372,28 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   compact_stream<<<grid_dim,block_dim>>> (cuda_graph_R, cuda_TThits.cuda_R(), cuda_TThits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
   compact_stream<<<grid_dim,block_dim>>> (cuda_graph_z, cuda_TThits.cuda_z(), cuda_TThits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
 
+  //----------------
+  // edges reduction
+  //----------------
+
+  int *cuda_graph_edges_sum;
+  cudaMalloc (&cuda_graph_edges_sum, (nb_doublet_edges+1) * sizeof(int));
+  scan (cuda_graph_edges_sum, cuda_edge_tag, _blocks, nb_doublet_edges);
+  int nb_graph_edges;
+
+  cudaMemcpy (&nb_graph_edges, &(cuda_graph_edges_sum[nb_doublet_edges]), sizeof(int), cudaMemcpyDeviceToHost);
+
+  int *cuda_graph_M1_hits, *cuda_graph_M2_hits;
+  // Warning: declared but never referenced
+  // T *cuda_reduced_dR, *cuda_reduced_dz, *cuda_reduced_deta, *cuda_reduced_dphi;
+  cudaMalloc (&cuda_graph_M1_hits, nb_graph_edges * sizeof(int));
+  cudaMalloc (&cuda_graph_M2_hits, nb_graph_edges * sizeof(int));
+
+  grid_dim = ((nb_doublet_edges + block_dim.x - 1) / block_dim.x);
+  compact_stream<<<grid_dim,block_dim>>> (cuda_graph_M1_hits, cuda_reduced_M1_hits, cuda_edge_tag, cuda_graph_edges_sum, nb_doublet_edges);
+  compact_stream<<<grid_dim,block_dim>>> (cuda_graph_M2_hits, cuda_reduced_M2_hits, cuda_edge_tag, cuda_graph_edges_sum, nb_doublet_edges);
+
+  T *cuda_graph_dR, *cuda_graph_dz, *cuda_graph_deta, *cuda_graph_dphi, *cuda_graph_phi_slope, *cuda_graph_r_phi_slope;
   cudaMalloc (&cuda_graph_dR, nb_graph_edges * sizeof(T));
   cudaMalloc (&cuda_graph_dz, nb_graph_edges * sizeof(T));
   cudaMalloc (&cuda_graph_r_phi_slope, nb_graph_edges * sizeof(T));

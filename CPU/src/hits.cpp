@@ -35,7 +35,7 @@ hits<T>::hits (TTree_hits<T>& TTh)
   for (int i=0; i<TTh.size(); i++)
     { TTh.get(i);
       uint64_t module = TTh.module_ID();
-      if (_extra_features = TTh.extra_features())
+      if (_extra_features == TTh.extra_features())
         ht = hit<T> (TTh.hit_id(), TTh.x(), TTh.y(), TTh.z(), TTh.particle_ID(), TTh.module_ID(), TTh.hardware(), TTh.barrel_endcap(), TTh.particle_ID1(), TTh.particle_ID2(),
                    TTh.layer_disk(), TTh.eta_module(), TTh.phi_module(), TTh.cluster1_x(), TTh.cluster1_y(), TTh.cluster1_z(), TTh.cluster2_x(), TTh.cluster2_y(), TTh.cluster2_z());
       else
@@ -142,6 +142,7 @@ std::ostream& operator << (std::ostream& s, const hits<Tf>& ht)
   s << "particle ID = " << p.particle_id[0] << endl;
   s << "subevent = " << p.subevent[1] << endl;
   s << "barcode = " << p.barcode[1] << endl;
+*/
 /*
     vector<int> N_SP; //on different modules, e.g split SPs = 1
     vector<int> pdgID;

@@ -199,7 +199,6 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
   _cuda_module_map_triplet = CUDA_module_map_triplet<T> (module_map_triplet);
   _cuda_module_map_triplet.HostToDevice();
 
-
   std::cout << "# of modules = " << module_map_triplet.module_map().size() << std::endl;
 }
 
@@ -427,9 +426,7 @@ void CUDA_walkthrough<T>::incoming_vertex (const CUDA_graph<T>& G)
   int size_vtx1 = (nb_first_vertices + blocks_2d - 1) / blocks_2d;
   dim3 grid_dim_2d_vtx2 (size_vtx1, size_vtxo);
   bool *cuda_second_vertex_mask;
-  int *cuda_edge_source_location;
   cudaMalloc (&cuda_second_vertex_mask, nb_other_vertices * sizeof(bool));
-  // FAUX !!!! plusieurs connexions par noeud
   next_vertex<<<grid_dim_2d_vtx2,block_dim_2d>>> (cuda_second_vertex_mask, cuda_first_edge_out, cuda_other_vertex_in, nb_first_vertices, nb_other_vertices);
 
   int *cuda_second_vertex_mask_sum;
@@ -438,9 +435,41 @@ void CUDA_walkthrough<T>::incoming_vertex (const CUDA_graph<T>& G)
   int nb_second_vertices;
   cudaMemcpy (&nb_second_vertices, &(cuda_second_vertex_mask_sum[nb_other_vertices]), sizeof(int), cudaMemcpyDeviceToHost);
 
+  int *cuda_second_edge_in, *cuda_second_edge_out;
+  cudaMalloc (&cuda_second_edge_in, nb_second_vertices * sizeof(int));
+  cudaMalloc (&cuda_second_edge_out, nb_second_vertices * sizeof(int));
+  compact_stream<<<grid_dim,block_dim>>> (cuda_second_edge_in, cuda_other_vertex_in, cuda_second_vertex_mask, cuda_second_vertex_mask_sum, nb_other_vertices);
+  compact_stream<<<grid_dim,block_dim>>> (cuda_second_edge_out, cuda_other_vertex_out, cuda_second_vertex_mask, cuda_second_vertex_mask_sum, nb_other_vertices);
 
   cudaDeviceSynchronize();
   end_second_vertex = clock();
+
+  nb_other_vertices -= nb_second_vertices;
+
+  // ---------------------
+  // look for 3rd vertices
+  // ---------------------
+
+  start_second_vertex = clock();
+
+  size_vtxo = (nb_other_vertices + blocks_2d - 1) / blocks_2d;
+  size_vtx1 = (nb_first_vertices + blocks_2d - 1) / blocks_2d;
+  grid_dim_2d_vtx2 (size_vtx1, size_vtxo);
+  bool *cuda_third_vertex_mask;
+  cudaMalloc (&cuda_third_vertex_mask, nb_other_vertices * sizeof(bool));
+  next_vertex<<<grid_dim_2d_vtx2,block_dim_2d>>> (cuda_third_vertex_mask, cuda_second_edge_out, cuda_other_vertex_in, nb_second_vertices, nb_other_vertices);
+
+  int *cuda_second_vertex_mask_sum;
+  cudaMalloc (&cuda_second_vertex_mask_sum, (nb_other_vertices+1) * sizeof(int));
+  scan (cuda_second_vertex_mask_sum, cuda_second_vertex_mask, _blocks, nb_other_vertices);
+  int nb_second_vertices;
+  cudaMemcpy (&nb_second_vertices, &(cuda_second_vertex_mask_sum[nb_other_vertices]), sizeof(int), cudaMemcpyDeviceToHost);
+
+  cudaDeviceSynchronize();
+  end_second_vertex = clock();
+
+  nb_other_vertices -= nb_second_vertices;
+
 
   // get memory info
   size_t free_memory, total_memory;

@@ -7,8 +7,8 @@
 #* copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
 #***************************************************************/
 
-ln -sf $Tracking_path/build/intel/CPU bin
-mv bin $Tracking_path/build/
+[[ -d build/bin ]] && rm build/bin
+ln -sf $Tracking_path/build/intel/CPU $Tracking_path/build/bin
 PS3='please choose a program to execute: '
 programs=("Module Map Creator" "Module Map Creator (slurm)" "Module Map File Merger" "Graph Builder" "Graph Builder (slurm)" "Root Converter" "Return to main menu")
 select opt in "${programs[@]}"; do

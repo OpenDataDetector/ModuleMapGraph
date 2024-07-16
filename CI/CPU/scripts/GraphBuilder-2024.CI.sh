@@ -61,4 +61,3 @@ done
 error_status=$(diff -q $Tracking_path/log/event000000020_TARGET.txt $Tracking_path/CI/CPU/data.$year/graphs$year-2/event000000020_TARGET.txt)
 echo -n "graph true event #10:"
 [[ $error_status == "" ]] && echo -e "\033[1;32m OK \033[1;0m" || echo -e "\033[1;31m Failed \033[1;m"
-

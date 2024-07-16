@@ -264,7 +264,11 @@ void graph<T>::save_pyg (const std::string& event_id, const std::string& output_
 {
 //  torch::FloatTensor tensor = torch::rand({2, 3});
   torch::Tensor tensor = torch::rand({2, 3});
+  auto a_accessor = a.accessor<float, 2>();
+  a_accessor[0][0] = 0;
   std::cout << "TENSOR = "<< tensor << std::endl;
+  PyObject *THPVariable_Wrap (at::Tensor t);
+//  py::dict target;
 
 //  torch::jit::script::Module tensors = torch::jit::load("x.pth");
 //    c10::IValue iv = tensors.attr("x");

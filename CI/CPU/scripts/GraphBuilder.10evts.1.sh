@@ -1,7 +1,7 @@
 GraphBuilder.exe \
-    --input-dir=$Tracking_path/CI/CPU/data.$year/events$year-1 \
+    --input-dir=$Tracking_path/CI/events/events$year-1 \
     --input-filename-pattern=event \
-    --input-module-map=$Tracking_path/CI/CPU/MM2023/ModuleMap.90k \
+    --input-module-map=$Tracking_path/CI/MM2023/ModuleMap.90k \
     --strip-hit-pair=False \
     --output-dir=$Tracking_path/log \
     --give-true-graph=True \

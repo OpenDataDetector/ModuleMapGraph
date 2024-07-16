@@ -9,6 +9,7 @@
 
 #exit on error
 #set -e
+[[ -d build/bin ]] && rm build/bin
 ln -sf $Tracking_path/build/g++/CPU $Tracking_path/build/bin
 
 # Creat log directory, or delete data inside

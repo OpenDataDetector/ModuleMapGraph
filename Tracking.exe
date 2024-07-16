@@ -34,7 +34,7 @@ done
 export PATH=$PATH:$Tracking_path/build/bin
 
 PS3='please choose what you want to do: '
-options=("compile code" "run g++ version" "run intel version" "run mpi version" "run nvcc version" "run nvc++ version" "profile code" "CI CPU" "get c++ standard" "Quit")
+options=("compile code" "run g++ version" "run intel version" "run mpi version" "run nvcc version" "run nvc++ version" "profile code" "CI CPU" "CI GPU" "get c++ standard" "Quit")
 select opt in "${options[@]}"; do
   case $opt in
     "compile code")
@@ -60,6 +60,9 @@ select opt in "${options[@]}"; do
       ;;
     "CI CPU")
       source $Tracking_path/CI/CPU/scripts/run.CI.cpu.sh
+      ;;
+    "CI GPU")
+      source $Tracking_path/CI/GPU/scripts/run.CI.gpu.sh
       ;;
     "get c++ standard")
       echo -en "\033[33mC++ standard: "

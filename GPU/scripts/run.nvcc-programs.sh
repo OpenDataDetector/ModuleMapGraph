@@ -8,8 +8,8 @@
 #***************************************************************/
 
 source $Tracking_path/configure.RTX8000.sh
-ln -sf $Tracking_path/build/nvcc/bin bin
-mv bin $Tracking_path/build/
+[[ -d build/bin ]] && rm build/bin
+ln -sf $Tracking_path/build/nvcc/bin $Tracking_path/build/bin
 PS3='please choose a program to execute: '
 programs=("Graph Builder" "Graph Builder (slurm)" "Walk Through" "Return to main menu")
 select opt in "${programs[@]}"; do

@@ -262,12 +262,36 @@ template <class T>
 void graph<T>::save_pyg (const std::string& event_id, const std::string& output_dir, const bool& strip_hit_pair)
 //--------------------------------------------------------------------------------------------------------------
 {
-//  torch::FloatTensor tensor = torch::rand({2, 3});
-  torch::Tensor tensor = torch::rand({2, 3});
-  auto a_accessor = a.accessor<float, 2>();
-  a_accessor[0][0] = 0;
-  std::cout << "TENSOR = "<< tensor << std::endl;
-  PyObject *THPVariable_Wrap (at::Tensor t);
+  int nb_nodes = boost::num_vertices (G);
+
+  int nb_edges = boost::num_edges (G);
+  torch::Tensor edges = torch::empty({2,nb_edges}, torch::dtype(torch::kInt32));
+  torch::Tensor hits_id = torch::empty({2,nb_edges}, torch::dtype(torch::kInt64));
+  torch::Tensor deta = torch::empty({nb_edges});
+  torch::Tensor dphi = torch::empty({nb_edges});
+  int ind = 0;
+  edge_iterator<T> ei, ei_end;
+
+  for (boost::tie(ei, ei_end) = boost::edges(G); ei != ei_end; ++ei, ind++) {
+    vertex_type<T> source = boost::source (*ei, G);
+    vertex_type<T> target = boost::target (*ei, G);
+    edges.accessor<int, 2>()[0][ind] = source;
+    edges.accessor<int, 2>()[1][ind] = target;
+    hits_id.accessor<int64_t, 2>()[0][ind] = G[source].hit_id();
+    hits_id.accessor<int64_t, 2>()[1][ind] = G[target].hit_id();
+    deta.accessor<float, 1>()[ind] = G[*ei].dEta();
+    dphi.accessor<float, 1>()[ind] = G[*ei].dPhi();
+    //, G[*ei].dr(), G[*ei].dz(), G[*ei].phi_slope(), G[*ei].r_phi_slope());
+  }
+
+//  torch::List<torch::Tensor> x;
+//  x.push_back (edges);
+//  x.push_back (deta);
+//  torch::FloatTensor ftensor = torch::rand({2, 3});
+//  torch::Tensor tensor = torch::rand({2, 3});
+//  auto a_accessor = a.accessor<float, 2>();
+//  a_accessor[0][0] = 0;
+//  PyObject *THPVariable_Wrap (at::Tensor t);
 //  py::dict target;
 
 //  torch::jit::script::Module tensors = torch::jit::load("x.pth");
@@ -275,8 +299,10 @@ void graph<T>::save_pyg (const std::string& event_id, const std::string& output_
 //    torch::Tensor ts = iv.toTensor();
 //    std::cout << ts;  torch::jit::save("x.pyg");
 
-  torch::jit::script::Module model;
-  torch::save (tensor, "cppSavedJitModule.pt");
+//  torch::jit::script::Module model;
+  torch::save ({edges, hits_id, deta, dphi}, "cppSavedJitModule.pt");
+  exit(0);
+//  torch::save (x, "graph.pt");
 //  try {
 //    model = torch::jit::load("event000000002.pyg");
 //  } catch (const c10::Error &e) {

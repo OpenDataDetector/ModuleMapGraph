@@ -262,26 +262,52 @@ template <class T>
 void graph<T>::save_pyg (const std::string& event_id, const std::string& output_dir, const bool& strip_hit_pair)
 //--------------------------------------------------------------------------------------------------------------
 {
-  int nb_nodes = boost::num_vertices (G);
+  std::string filename="/event" + event_id + ".pt";
+  std::string path_SaveGraphs = output_dir + filename;
 
+  // convert nodes
+  int nb_nodes = boost::num_vertices (G);
+  torch::Tensor hit_id = torch::empty({nb_nodes}, torch::dtype(torch::kInt64));
+  torch::Tensor r = torch::empty({nb_nodes});
+  torch::Tensor z = torch::empty({nb_nodes});
+  torch::Tensor phi = torch::empty({nb_nodes});
+  int ind = 0;
+  vertex_iterator<T> vi, vi_end;
+
+  for (boost::tie (vi, vi_end) = boost::vertices(G); vi != vi_end; ++vi) {
+    hit_id.accessor<int64_t,1>()[ind] = G[*vi].hit_id();
+    r.accessor<float,1>()[ind] = G[*vi].r();
+    z.accessor<float,1>()[ind] = G[*vi].z();
+    phi.accessor<float,1>()[ind] = G[*vi].phi();
+  }
+//    vertices.insert (std::pair<uint64_t, std::vector<T>> (G[*vi].hit_id(), {G[*vi].r(), G[*vi].z(), G[*vi].phi()}));
+
+  // convert edges
   int nb_edges = boost::num_edges (G);
   torch::Tensor edges = torch::empty({2,nb_edges}, torch::dtype(torch::kInt32));
   torch::Tensor hits_id = torch::empty({2,nb_edges}, torch::dtype(torch::kInt64));
   torch::Tensor deta = torch::empty({nb_edges});
   torch::Tensor dphi = torch::empty({nb_edges});
-  int ind = 0;
+  torch::Tensor dr = torch::empty({nb_edges});
+  torch::Tensor dz = torch::empty({nb_edges});
+  torch::Tensor phi_slope = torch::empty({nb_edges});
+  torch::Tensor r_phi_slope = torch::empty({nb_edges});
+  ind = 0;
   edge_iterator<T> ei, ei_end;
 
   for (boost::tie(ei, ei_end) = boost::edges(G); ei != ei_end; ++ei, ind++) {
     vertex_type<T> source = boost::source (*ei, G);
     vertex_type<T> target = boost::target (*ei, G);
-    edges.accessor<int, 2>()[0][ind] = source;
-    edges.accessor<int, 2>()[1][ind] = target;
-    hits_id.accessor<int64_t, 2>()[0][ind] = G[source].hit_id();
-    hits_id.accessor<int64_t, 2>()[1][ind] = G[target].hit_id();
-    deta.accessor<float, 1>()[ind] = G[*ei].dEta();
-    dphi.accessor<float, 1>()[ind] = G[*ei].dPhi();
-    //, G[*ei].dr(), G[*ei].dz(), G[*ei].phi_slope(), G[*ei].r_phi_slope());
+    edges.accessor<int,2>()[0][ind] = source;
+    edges.accessor<int,2>()[1][ind] = target;
+    hits_id.accessor<int64_t,2>()[0][ind] = G[source].hit_id();
+    hits_id.accessor<int64_t,2>()[1][ind] = G[target].hit_id();
+    deta.accessor<float,1>()[ind] = G[*ei].dEta();
+    dphi.accessor<float,1>()[ind] = G[*ei].dPhi();
+    dr.accessor<float,1>()[ind] = G[*ei].dr();
+    dz.accessor<float,1>()[ind] = G[*ei].dz();
+    phi_slope.accessor<float,1>()[ind] = G[*ei].phi_slope();
+    r_phi_slope.accessor<float,1>()[ind] = G[*ei].r_phi_slope();
   }
 
 //  torch::List<torch::Tensor> x;
@@ -300,7 +326,7 @@ void graph<T>::save_pyg (const std::string& event_id, const std::string& output_
 //    std::cout << ts;  torch::jit::save("x.pyg");
 
 //  torch::jit::script::Module model;
-  torch::save ({edges, hits_id, deta, dphi}, "cppSavedJitModule.pt");
+  torch::save ({hit_id, r, z, phi, edges, hits_id, deta, dphi, dr, dz, phi_slope, r_phi_slope}, path_SaveGraphs);
   exit(0);
 //  torch::save (x, "graph.pt");
 //  try {

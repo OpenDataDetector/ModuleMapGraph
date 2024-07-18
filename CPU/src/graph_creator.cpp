@@ -101,14 +101,16 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 
   start_main = start = clock();
 
-  std::string event_id = extract_event_id(hits_filename);
-  if (event_id != extract_event_id(particles_filename))
+  std::string hits_ext = hits_filename.substr (_event_filename_pattern.length());
+  std::string event_id = extract_event_id(hits_ext);
+  std::string particles_ext = particles_filename.substr (_event_filename_pattern.length());
+  if (event_id != extract_event_id(particles_ext))
     throw std::invalid_argument ("hits and particules file are not part of the same event");
   std::stringstream ID;
   ID << event_id;
   int eventID = 0;
   ID >> eventID;
-  
+
   // load event hits
   hits<T> hit_pts (_true_graph, _extra_features);  // define in class data ?
   TTree_hits<T> TThits (_true_graph, _extra_features);

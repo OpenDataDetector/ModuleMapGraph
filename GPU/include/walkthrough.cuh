@@ -26,10 +26,12 @@ template <class T> class CUDA_walkthrough
 //=======================================
 {
   private:
-    int _size;
+    int _nb_edges;
     std::string _events_dir, _output_dir, _module_map_dir;
     int * _first_vertex;
     int* _edge_range;
+    int *_edge_source, *_edge_target;
+    T* _weights;
 
     // GPU data
     int _blocks;
@@ -43,5 +45,7 @@ template <class T> class CUDA_walkthrough
     CUDA_walkthrough (boost::program_options::variables_map&);
     ~CUDA_walkthrough () {}
 
+    void weight_cuts (const CUDA_graph<T>&, T);
+    void end_vertices (const CUDA_graph<T>&);
     void incoming_vertex (const CUDA_graph<T>&);
 };

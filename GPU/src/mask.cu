@@ -6,6 +6,36 @@
  * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
+#include "mask.cuh"
+
+//-----------------------------
+CUDA_mask::CUDA_mask (int size)
+//-----------------------------
+{
+  _size = size;
+  cudaMalloc (&_cuda_mask, size * sizeof(bool));
+  cudaMalloc (&_cuda_mask_sum, (size+1) * sizeof(int));
+}
+
+//----------------------
+CUDA_mask::~CUDA_mask ()
+//----------------------
+{
+  cudaFree (_cuda_mask_sum);
+  cudaFree (_cuda_mask);
+}
+
+//------------------------------
+int CUDA_mask::scan (int blocks)
+//------------------------------
+{
+  int size;
+  ::scan (_cuda_mask_sum, _cuda_mask, blocks, _size);
+  _cuda_sum_size = &_cuda_mask_sum[_size];
+  cudaMemcpy (&size, _cuda_sum_size, sizeof(int), cudaMemcpyDeviceToHost);
+  return size;
+}
+
 //--------------------------------------------------------
 template <class T>
 __global__ void reverse_mask (T* umask, T* mask, int size)

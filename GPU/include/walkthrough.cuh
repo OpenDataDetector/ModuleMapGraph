@@ -20,6 +20,7 @@
 #include <CUDA_prescan>
 #include <CUDA_mask>
 #include <CUDA_stream_compaction>
+#include <CUDA_edges>
 
 //=======================================
 template <class T> class CUDA_walkthrough
@@ -27,12 +28,11 @@ template <class T> class CUDA_walkthrough
 {
   private:
     CUDA_graph<T> *_G;
+    CUDA_edges<T> *_edges;
     int _nb_edges;
     std::string _events_dir, _output_dir, _module_map_dir;
     int * _first_edge_source, *_first_edge_target;
     int *_edge_range;
-    int *_edge_source, *_edge_target;
-    T* _weights;
 
     // GPU data
     int _blocks;

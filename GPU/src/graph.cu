@@ -95,16 +95,14 @@ CUDA_graph<T>::CUDA_graph (const std::string& events_dir, const std::string& ver
 std::cout << "nb vertices = " << _vertices_size << std::endl;
 std::cout << "nb edges = " << _edges_size << std::endl;
   // copy data to device
+  _edges = new CUDA_edges<T> (_edges_size);
   cudaMalloc (&_vertex, _vertices_size * sizeof(int));
-  cudaMalloc (&_ivertex, _edges_size * sizeof(int));
-  cudaMalloc (&_overtex, _edges_size * sizeof(int));
   cudaMalloc (&_sorted_overtex, _edges_size * sizeof(int));
-  cudaMalloc (&_weight, _edges_size * sizeof(int));
   cudaMemcpy (_vertex, vertex.data(), _vertices_size * sizeof(int), cudaMemcpyHostToDevice);
-  cudaMemcpy (_ivertex, input_vertex.data(), _edges_size * sizeof(int), cudaMemcpyHostToDevice);
-  cudaMemcpy (_overtex, output_vertex.data(), _edges_size * sizeof(int), cudaMemcpyHostToDevice);
+  cudaMemcpy ((*_edges).source(), input_vertex.data(), _edges_size * sizeof(int), cudaMemcpyHostToDevice);
+  cudaMemcpy ((*_edges).target(), output_vertex.data(), _edges_size * sizeof(int), cudaMemcpyHostToDevice);
   cudaMemcpy (_sorted_overtex, sorted_output_vertices_edges.data(), _edges_size * sizeof(int), cudaMemcpyHostToDevice);
-  cudaMemcpy (_weight, weight.data(), _edges_size * sizeof(T), cudaMemcpyHostToDevice);
+  cudaMemcpy ((*_edges).weight(), weight.data(), _edges_size * sizeof(T), cudaMemcpyHostToDevice);
 }
 
 //---------------------------
@@ -112,11 +110,9 @@ template <class T>
 CUDA_graph<T>::~CUDA_graph ()
 //---------------------------
 {
-  cudaFree (_weight);
   cudaFree (_sorted_overtex);
-  cudaFree (_overtex);
-  cudaFree (_ivertex);
   cudaFree (_vertex);
+  delete _edges;
   _end = clock();
 
   std::cout << blue << "1 event walk through cpu time : " << (long double)(_end-_start)/CLOCKS_PER_SEC << std::endl;

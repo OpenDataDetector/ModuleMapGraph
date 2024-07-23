@@ -253,6 +253,7 @@ CUDA_walkthrough<T>::~CUDA_walkthrough ()
 //---------------------------------------
 {
   delete _G;
+  delete _edges;
 }
 
 
@@ -262,24 +263,13 @@ template <class T>
 void CUDA_walkthrough<T>::weight_cuts (T cut_value)
 //--------------------------------------------------------------
 {
-  clock_t start_cut, end_cut;
-  start_cut = clock();
-  dim3 grid_dim = (((*_G).edges() + _blocks - 1) / _blocks);
-  start_cut = clock();
+  dim3 grid_dim = (((*_G).size() + _blocks - 1) / _blocks);
 
-  clock_t start, end;
-  CUDA_mask mask((*_G).edges());
-  edge_cuts<<<grid_dim,_blocks>>> ((*_G).edges(), (*_G).weights(), cut_value, mask.cuda_mask());
+  CUDA_mask mask((*_G).size());
+  edge_cuts<<<grid_dim,_blocks>>> ((*_G).size(), (*_G).weights(), cut_value, mask.cuda_mask());
+
   _nb_edges = mask.scan (_blocks);
-
-  cudaMalloc (&_edge_source, _nb_edges * sizeof(int));
-  compact_stream<int><<<grid_dim,_blocks>>> (_edge_source, (*_G).vertices_in(), mask.cuda_mask(), mask.cuda_mask_sum(), (*_G).edges());
-
-  cudaMalloc (&_edge_target, _nb_edges * sizeof(int));
-  compact_stream<int><<<grid_dim,_blocks>>> (_edge_target, (*_G).vertices_out(), mask.cuda_mask(), mask.cuda_mask_sum(), (*_G).edges());
-
-  cudaMalloc (&_weights, _nb_edges * sizeof(T));
-  compact_stream<T><<<grid_dim,_blocks>>> (_weights, (*_G).weights(), mask.cuda_mask(), mask.cuda_mask_sum(), (*_G).edges());
+  _edges = new CUDA_edges<T> ((*_G).edges(), mask, _blocks);
 }
 
 
@@ -298,7 +288,7 @@ void CUDA_walkthrough<T>::end_vertices (int& nb_first_vertices, int *cuda_first_
   int size_2d = (_nb_edges + blocks_2d - 1) / blocks_2d;
   dim3 block_dim_2d (blocks_2d, blocks_2d);
   dim3 grid_dim_2d (size_2d, size_2d);
-  end_vertex<<<grid_dim_2d,block_dim_2d>>> (cuda_first_vertex_mask.cuda_mask(), cuda_last_vertex_mask.cuda_mask(), _edge_source, _edge_target, _nb_edges);
+  end_vertex<<<grid_dim_2d,block_dim_2d>>> (cuda_first_vertex_mask.cuda_mask(), cuda_last_vertex_mask.cuda_mask(), (*_edges).source(), (*_edges).target(), _nb_edges);
 
   //----------------------------------
   // merge first and last vertex masks
@@ -316,8 +306,8 @@ void CUDA_walkthrough<T>::end_vertices (int& nb_first_vertices, int *cuda_first_
   int *cuda_other_vertex_in, *cuda_other_vertex_out;
   cudaMalloc (&cuda_other_vertex_in, nb_other_vertices * sizeof(int));
   cudaMalloc (&cuda_other_vertex_out, nb_other_vertices * sizeof(int));
-  compact_stream<<<grid_dim,_blocks>>> (cuda_other_vertex_in, _edge_source, cuda_other_vertex_mask.cuda_mask(), cuda_other_vertex_mask.cuda_mask_sum(), _nb_edges);
-  compact_stream<<<grid_dim,_blocks>>> (cuda_other_vertex_out, _edge_target, cuda_other_vertex_mask.cuda_mask(), cuda_other_vertex_mask.cuda_mask_sum(), _nb_edges);
+  compact_stream<<<grid_dim,_blocks>>> (cuda_other_vertex_in, (*_edges).source(), cuda_other_vertex_mask.cuda_mask(), cuda_other_vertex_mask.cuda_mask_sum(), _nb_edges);
+  compact_stream<<<grid_dim,_blocks>>> (cuda_other_vertex_out, (*_edges).target(), cuda_other_vertex_mask.cuda_mask(), cuda_other_vertex_mask.cuda_mask_sum(), _nb_edges);
 
   //-------------------
   // reduce hit_id list
@@ -348,25 +338,25 @@ void CUDA_walkthrough<T>::end_vertices (int& nb_first_vertices, int *cuda_first_
   cudaMalloc (&cuda_first_edge_in, nb_first_vertices * sizeof(int));
   cudaMalloc (&cuda_first_edge_out, nb_first_vertices * sizeof(int));
   cudaMalloc (&cuda_first_weights, nb_first_vertices * sizeof(int));
-  compact_stream<<<grid_dim,_blocks>>> (cuda_first_edge_in, _edge_source, cuda_first_vertex_mask.cuda_mask(), cuda_first_vertex_mask.cuda_mask_sum(), _nb_edges);
-  compact_stream<<<grid_dim,_blocks>>> (cuda_first_edge_out, _edge_target, cuda_first_vertex_mask.cuda_mask(), cuda_first_vertex_mask.cuda_mask_sum(), _nb_edges);
-  compact_stream<<<grid_dim,_blocks>>> (cuda_first_weights, _weights, cuda_first_vertex_mask.cuda_mask(), cuda_first_vertex_mask.cuda_mask_sum(), _nb_edges);
+  compact_stream<<<grid_dim,_blocks>>> (cuda_first_edge_in, (*_edges).source(), cuda_first_vertex_mask.cuda_mask(), cuda_first_vertex_mask.cuda_mask_sum(), _nb_edges);
+  compact_stream<<<grid_dim,_blocks>>> (cuda_first_edge_out, (*_edges).target(), cuda_first_vertex_mask.cuda_mask(), cuda_first_vertex_mask.cuda_mask_sum(), _nb_edges);
+  compact_stream<<<grid_dim,_blocks>>> (cuda_first_weights, (*_edges).weight(), cuda_first_vertex_mask.cuda_mask(), cuda_first_vertex_mask.cuda_mask_sum(), _nb_edges);
 
   int *cuda_last_edge_in, *cuda_last_edge_out;
   cudaMalloc (&cuda_last_edge_in, nb_last_vertices * sizeof(int));
   cudaMalloc (&cuda_last_edge_out, nb_last_vertices * sizeof(int));
-  compact_stream<<<grid_dim,_blocks>>> (cuda_last_edge_in, _edge_source, cuda_last_vertex_mask.cuda_mask(), cuda_last_vertex_mask.cuda_mask_sum(), _nb_edges);
-  compact_stream<<<grid_dim,_blocks>>> (cuda_last_edge_out, _edge_target, cuda_last_vertex_mask.cuda_mask(), cuda_last_vertex_mask.cuda_mask_sum(), _nb_edges);
+  compact_stream<<<grid_dim,_blocks>>> (cuda_last_edge_in, (*_edges).source(), cuda_last_vertex_mask.cuda_mask(), cuda_last_vertex_mask.cuda_mask_sum(), _nb_edges);
+  compact_stream<<<grid_dim,_blocks>>> (cuda_last_edge_out, (*_edges).target(), cuda_last_vertex_mask.cuda_mask(), cuda_last_vertex_mask.cuda_mask_sum(), _nb_edges);
   std::cout << blue << "nb 1st vertices = " << nb_first_vertices << reset;
   std::cout << "# other vertices = " << nb_other_vertices << std::endl;
   std::cout << "# hits in = " << nb_hitsID_in << std::endl;
   std::cout << "# last vertices = " << nb_last_vertices << std::endl;
   std::cout << "# end vertices = " << nb_end_vertices << std::endl;
   _nb_edges = nb_other_vertices;
-  cudaFree (_edge_source);
-  _edge_source = cuda_other_vertex_in;
-  cudaFree (_edge_target);
-  _edge_target = cuda_other_vertex_out;
+  cudaFree ((*_edges).source());
+  (*_edges).set_source(cuda_other_vertex_in);
+  cudaFree ((*_edges).target());
+  (*_edges).set_target(cuda_other_vertex_out);
   std::cout << "nb edges = " << _nb_edges << std::endl;
   _first_edge_target = cuda_first_edge_out;
 
@@ -403,7 +393,7 @@ void CUDA_walkthrough<T>::kill_dead_end_vertices (int& nb_first_vertices, int *c
   dim3 grid_kill (sizei, sizeo);
 //  kill_dead_end_connexions<<<grid_kill,block_dim_2d>>> (cuda_dead_end_mask.cuda_mask(), cuda_other_vertex_in, cuda_first_edge_out, nb_other_vertices, nb_first_vertices);
 //  kill_dead_end_connexions<<<grid_kill,block_dim_2d>>> (cuda_dead_end_mask, cuda_other_vertex_in, cuda_first_edge_out, nb_other_vertices, nb_first_vertices);
-  kill_dead_end_connexions<<<grid_kill,block_dim_2d>>> (cuda_dead_end_mask.cuda_mask(), _nb_edges, _edge_source, nb_first_vertices, _first_edge_target);
+  kill_dead_end_connexions<<<grid_kill,block_dim_2d>>> (cuda_dead_end_mask.cuda_mask(), _nb_edges, (*_edges).source(), nb_first_vertices, _first_edge_target);
 
 std::cout << std::endl;
   int nb_not_dead_end_vertices = cuda_dead_end_mask.scan (_blocks);

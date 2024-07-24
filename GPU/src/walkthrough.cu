@@ -392,26 +392,9 @@ void CUDA_walkthrough<T>::next_edges (CUDA_edges<T>& cuda_next_edges, CUDA_edges
   CUDA_mask cuda_next_vertex_mask (nb_vertices);
   cudaMemset (cuda_next_vertex_mask.cuda_mask(), false, nb_vertices * sizeof(bool));
   next_vertex<<<grid_dim_2d_vtx2,block_dim_2d>>> (cuda_next_vertex_mask.cuda_mask(), cuda_prev_edges.target(), (*_edges).source(), nb_prev_vertices, nb_vertices);
-//  next_vertex<<<grid_dim_2d_vtx2,block_dim_2d>>> (cuda_second_vertex_mask, cuda_first_edge_out, cuda_other_vertex_in, nb_first_vertices, nb_other_vertices);
-//  bool *next_vertex, int* ivertex, int* overtex, int isize, int osize)
-
-//  int *cuda_next_vertex_mask_sum;
-//  cudaMalloc (&cuda_next_vertex_mask_sum, (nb_vertices+1) * sizeof(int));
-//  scan (cuda_next_vertex_mask_sum, cuda_next_vertex_mask.cuda_mask(), _blocks, nb_vertices);
-//  int nb_second_vertices;
-//  cudaMemcpy (&nb_second_vertices, &(cuda_next_vertex_mask_sum[nb_vertices]), sizeof(int), cudaMemcpyDeviceToHost);
 
   cuda_next_edges.build (_edges, cuda_next_vertex_mask, _blocks);
-
-//  int *cuda_second_edge_in, *cuda_second_edge_out;
-//  cudaMalloc (&cuda_second_edge_in, nb_second_vertices * sizeof(int));
-//  cudaMalloc (&cuda_second_edge_out, nb_second_vertices * sizeof(int));
-//  compact_stream<<<grid_dim,block_dim>>> (cuda_second_edge_in, cuda_other_vertex_in, cuda_second_vertex_mask, cuda_second_vertex_mask_sum, nb_other_vertices);
-//  compact_stream<<<grid_dim,block_dim>>> (cuda_second_edge_out, cuda_other_vertex_out, cuda_second_vertex_mask, cuda_second_vertex_mask_sum, nb_other_vertices);
-
-//  std::cout << "# next vertices = " << nb_second_vertices << std::endl;
   std::cout << "# next vertices = " << cuda_next_edges.size() << std::endl;
-//  nb_other_vertices -= nb_second_vertices;
 }
 
 

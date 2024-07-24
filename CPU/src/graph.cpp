@@ -327,7 +327,6 @@ void graph<T>::save_pyg (const std::string& event_id, const std::string& output_
 
 //  torch::jit::script::Module model;
   torch::save ({hit_id, r, z, phi, edges, hits_id, deta, dphi, dr, dz, phi_slope, r_phi_slope}, path_SaveGraphs);
-  exit(0);
 //  torch::save (x, "graph.pt");
 //  try {
 //    model = torch::jit::load("event000000002.pyg");

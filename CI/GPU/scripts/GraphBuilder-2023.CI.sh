@@ -18,7 +18,7 @@ GREEN='\033[1;32m'
 NC='\033[0m' # No Color
 
 # test on a first dataset of 10 events
-source $Tracking_path/CI/CPU/scripts/GraphBuilder.10evts.1.sh 1>/dev/null
+source $Tracking_path/CI/GPU/scripts/GraphBuilder.10evts.1.sh 1>/dev/null
 
 # graph 10 events
 for i in {1..9}
@@ -42,7 +42,7 @@ error_status=$(diff -q $Tracking_path/log/event000000010_TARGET.txt $Tracking_pa
 echo -n "graph true event #10:"
 [[ $error_status == "" ]] && echo -e "${GREEN} OK ${NC}" || echo -e "${RED} Failed ${NC}"
 
-source $Tracking_path/CI/CPU/scripts/GraphBuilder.10evts.2.sh 1>/dev/null
+source $Tracking_path/CI/GPU/scripts/GraphBuilder.10evts.2.sh 1>/dev/null
 
 # graph 10 events
 for i in {11..20}

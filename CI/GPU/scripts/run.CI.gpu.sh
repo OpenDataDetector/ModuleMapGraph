@@ -9,18 +9,15 @@
 
 #exit on error
 #set -e
-[[ -d build/bin ]] && rm build/bin
+[[ -d $Tracking_path/build/bin ]] && rm $Tracking_path/build/bin
 ln -sf $Tracking_path/build/nvcc/bin $Tracking_path/build/bin
 
-# Creat log directory, or delete data inside
-if [[ ! -d "$Tracking_path/log" ]]; then
-    mkdir "$Tracking_path/log"
+# Create log directory, or delete data inside
+if [[ -d "$Tracking_path/log" ]]; then
+    rm -Rf $Tracking_path/log
 fi
+mkdir $Tracking_path/log
 
-rm $Tracking_path/log/* || true
-echo -e
-
-rm $Tracking_path/log/* || true
 echo  -e "\033[33;34mPlease wait, Graph Builder tests in progress on the CTD2023 dataset ...\033[0m"
 source $Tracking_path/CI/GPU/scripts/GraphBuilder-2023.CI.sh
 

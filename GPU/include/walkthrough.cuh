@@ -29,9 +29,7 @@ template <class T> class CUDA_walkthrough
   private:
     CUDA_graph<T> *_G;
     CUDA_edges<T> *_edges;
-    int _nb_edges;
     std::string _events_dir, _output_dir, _module_map_dir;
-    int * _first_edge_source, *_first_edge_target;
     int *_edge_range;
 
     // GPU data
@@ -47,7 +45,8 @@ template <class T> class CUDA_walkthrough
     ~CUDA_walkthrough ();
 
     void weight_cuts (T);
-    void end_vertices (int&, int*, int*);
-    void kill_dead_end_vertices (int&, int*, int*);
+    void end_vertices (CUDA_edges<T>&, CUDA_edges<T>&);
+    void kill_dead_end_vertices (CUDA_edges<T>&);
     void incoming_vertex (const CUDA_graph<T>&);
+    void next_edges (CUDA_edges<T>&, CUDA_edges<T>&);
 };

@@ -222,9 +222,9 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
     weight_cuts (0.01);
     CUDA_edges<T> cuda_first_edges, cuda_second_edges, cuda_last_edges;
     end_vertices (cuda_first_edges, cuda_last_edges);
-    kill_dead_end_vertices (cuda_first_edges);
+    kill_dead_end_vertices (cuda_first_edges, *_edges);
     next_edges (cuda_second_edges, cuda_first_edges);
-    kill_dead_end_vertices (cuda_second_edges);
+    kill_dead_end_vertices (cuda_second_edges, *_edges);
     end = clock ();
     std::cout << red << "walkthrough cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << reset;
     std::cout << "-----------------------------------------------------------------------------------" << std::endl;
@@ -340,15 +340,15 @@ void CUDA_walkthrough<T>::end_vertices (CUDA_edges<T>& cuda_first_edges, CUDA_ed
 }
 
 
-//--------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------
 // extract end vertices (first and last)
 template <class T>
-void CUDA_walkthrough<T>::kill_dead_end_vertices (CUDA_edges<T>& cuda_first_edges)
-//--------------------------------------------------------------------------------
+void CUDA_walkthrough<T>::kill_dead_end_vertices (CUDA_edges<T>& cuda_edge_source, CUDA_edges<T>& cuda_edge_target)
+//-----------------------------------------------------------------------------------------------------------------
 {
-  int nb_edges = (*_edges).size();
+  int nb_edges = cuda_edge_target.size();
   std::cout << "nb edges = " << nb_edges << std::endl;
-  int nb_first_vertices = cuda_first_edges.size();
+  int nb_first_vertices = cuda_edge_source.size();
   CUDA_mask cuda_dead_end_mask (nb_first_vertices);
   cudaMemset (cuda_dead_end_mask.cuda_mask(), false, nb_first_vertices * sizeof(bool));
   int blocks_2d = sqrt (2 * _blocks);
@@ -357,8 +357,8 @@ void CUDA_walkthrough<T>::kill_dead_end_vertices (CUDA_edges<T>& cuda_first_edge
   int sizei = (nb_edges + blocks_2d - 1) / blocks_2d;
   dim3 grid_kill (sizei, sizeo);
 
-  not_dead_end_connections<<<grid_kill,block_dim_2d>>> (cuda_dead_end_mask.cuda_mask(), nb_edges, (*_edges).source(), nb_first_vertices, cuda_first_edges.target());
-  cuda_first_edges.reduce (cuda_dead_end_mask, _blocks);
+  not_dead_end_connections<<<grid_kill,block_dim_2d>>> (cuda_dead_end_mask.cuda_mask(), nb_edges, cuda_edge_target.source(), nb_first_vertices, cuda_edge_source.target());
+  cuda_edge_source.reduce (cuda_dead_end_mask, _blocks);
 
   // filter edges with low probability
 /*
@@ -368,7 +368,7 @@ void CUDA_walkthrough<T>::kill_dead_end_vertices (CUDA_edges<T>& cuda_first_edge
   dim3 grid_dim = (nb_first_vertices + _blocks - 1) / _blocks;
 //  grid_dim = (G.vertices() + _blocks - 1) / _blocks;
 */
-  std::cout << blue << "nb of unkilled vertices (dead end cuts) = " << cuda_first_edges.size() << reset;
+  std::cout << blue << "nb of unkilled vertices (dead end cuts) = " << cuda_edge_source.size() << reset;
 
   // get memory info
   size_t free_memory, total_memory;

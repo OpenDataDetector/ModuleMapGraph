@@ -46,7 +46,7 @@ template <class T> class CUDA_walkthrough
 
     void weight_cuts (T);
     void end_vertices (CUDA_edges<T>&, CUDA_edges<T>&);
-    void kill_dead_end_vertices (CUDA_edges<T>&);
+    void kill_dead_end_vertices (CUDA_edges<T>&, CUDA_edges<T>&);
     void incoming_vertex (const CUDA_graph<T>&);
     void next_edges (CUDA_edges<T>&, CUDA_edges<T>&);
 };

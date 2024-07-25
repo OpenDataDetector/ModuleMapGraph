@@ -63,7 +63,7 @@ GraphBuild_2023_cpu_g++:
     - echo "g++ CI"
     - source configure.cpu.sh
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI/data.2023 CI/CPU/data.2023
-    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI/MM2023 CI/CPU/MM2023
+    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI/MM2023 CI/MM2023
     - mkdir "$Tracking_path/log"
     - echo  -e "\033[33;34mPlease wait, Graph Builder tests in progress on the CTD2023 dataset ...\033[0m"
     - source $Tracking_path/CI/CPU/scripts/GraphBuilder-2023.CI.sh

@@ -224,6 +224,7 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
     end_vertices (cuda_first_edges, cuda_last_edges);
     kill_dead_end_vertices (cuda_first_edges);
     next_edges (cuda_second_edges, cuda_first_edges);
+    kill_dead_end_vertices (cuda_second_edges);
     end = clock ();
     std::cout << red << "walkthrough cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << reset;
     std::cout << "-----------------------------------------------------------------------------------" << std::endl;
@@ -367,7 +368,7 @@ void CUDA_walkthrough<T>::kill_dead_end_vertices (CUDA_edges<T>& cuda_first_edge
   dim3 grid_dim = (nb_first_vertices + _blocks - 1) / _blocks;
 //  grid_dim = (G.vertices() + _blocks - 1) / _blocks;
 */
-  std::cout << blue << "nb 1st vertices (dead end cuts) = " << cuda_first_edges.size() << reset;
+  std::cout << blue << "nb of unkilled vertices (dead end cuts) = " << cuda_first_edges.size() << reset;
 
   // get memory info
   size_t free_memory, total_memory;

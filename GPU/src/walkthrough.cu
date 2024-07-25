@@ -220,11 +220,16 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
 
     start = clock();
     weight_cuts (0.01);
-    CUDA_edges<T> cuda_first_edges, cuda_second_edges, cuda_last_edges;
+    CUDA_edges<T> cuda_first_edges, cuda_second_edges, cuda_third_edges, cuda_last_edges;
     end_vertices (cuda_first_edges, cuda_last_edges);
     kill_dead_end_vertices (cuda_first_edges, *_edges);
     next_edges (cuda_second_edges, cuda_first_edges);
     kill_dead_end_vertices (cuda_second_edges, *_edges);
+    next_edges (cuda_third_edges, cuda_second_edges);
+    kill_dead_end_vertices (cuda_third_edges, *_edges);
+
+    kill_dead_end_vertices (cuda_second_edges, cuda_third_edges);
+    kill_dead_end_vertices (cuda_first_edges, cuda_second_edges);
     end = clock ();
     std::cout << red << "walkthrough cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << reset;
     std::cout << "-----------------------------------------------------------------------------------" << std::endl;

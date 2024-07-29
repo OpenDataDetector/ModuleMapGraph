@@ -27,34 +27,34 @@ __device__ void swap (int &a, int &b)
   b = t;
 }
 
-//----------------------------------------------------------------------------
-__device__ void quick_sort (int *M2_SP, int *sorted_M2_SP, int start, int end)
-//----------------------------------------------------------------------------
+//----------------------------------------------------------------------
+__device__ void quick_sort (int *sorted_SP, int *SP, int start, int end)
+//----------------------------------------------------------------------
 {
   if (start > end) return;
 
   // select the lefttmost element as pivot
-  int pivot = M2_SP[sorted_M2_SP[start]];
+  int pivot = SP[sorted_SP[start]];
   int low = start;
   int high = start;
 
   // traverse each element of the array
   // compare them with the pivot
   for (int j=start+1; j<end; j++) {
-    int SP2 = M2_SP[sorted_M2_SP[j]];
+    int SP2 = SP[sorted_SP[j]];
     // if element smaller than pivot is found swap it with the greater element pointed by i
     if (SP2 < pivot) {
-      swap (sorted_M2_SP[j], sorted_M2_SP[++high]);
-      swap (sorted_M2_SP[high], sorted_M2_SP[low++]);
+      swap (sorted_SP[j], sorted_SP[++high]);
+      swap (sorted_SP[high], sorted_SP[low++]);
     }
     else
       if (SP2 == pivot)
-        swap (sorted_M2_SP[++high], sorted_M2_SP[j]);
+        swap (sorted_SP[++high], sorted_SP[j]);
   }
 
   if (low == start && high == end) return;
-  quick_sort (M2_SP, sorted_M2_SP, start, low);
-  quick_sort (M2_SP, sorted_M2_SP, high+1, end);
+  quick_sort (sorted_SP, SP, start, low);
+  quick_sort (sorted_SP, SP, high+1, end);
 }
 
 //---------------------------------------------------------------------------------------
@@ -64,5 +64,12 @@ __global__ void partial_quick_sort (int *sorted_vector, int *vector, int *mask, 
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= size || mask[i] == mask[i+1]) return;
 
-  quick_sort (vector, sorted_vector, mask[i], mask[i+1]);
+  quick_sort (sorted_vector, vector, mask[i], mask[i+1]);
+}
+
+//--------------------------------------------------------------------
+__global__ void quick_sort (int *sorted_vector, int *vector, int size)
+//--------------------------------------------------------------------
+{
+  quick_sort (sorted_vector, vector, 0, size-1);
 }

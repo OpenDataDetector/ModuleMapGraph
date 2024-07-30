@@ -25,6 +25,14 @@ __global__ void print (T* vector, int* mask, int size)
     printf ("\n");
 }
 
+template <class T>
+__global__ void print (int *v1, int *v2, T *v3, int *pos, bool *mask, int size)
+{
+  for (int i=0; i<size; i++)
+    if (mask[i])
+      printf ("i = %d / source = %d target = %d weight = %f \n", i, v1[pos[i]], v2[pos[i]], v3[pos[i]]);
+}
+
 //=====GPU functions for walk through========================================
 
 __global__ void get ()
@@ -179,15 +187,18 @@ __global__ void edge_filter (bool *filter, int *vertex, T* weights, T ratio, int
   if (weights[j] > ratio * weights[i]) filter[i] = false;
 }
 
-//---------------------------------------------------------------------
-__global__ void duplicates (bool *filter, int *vertex, int nb_vertices)
-//---------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+__global__ void duplicates (bool *mask, int *vertex, int* pos, int nb_vertices)
+//-----------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
-  int j = blockIdx.y * blockDim.y + threadIdx.y;
-  if ((i >= nb_vertices) || (j >= nb_vertices) || (vertex[i] != vertex[j])) return;
+  if (i+1 >= nb_vertices) return;
 
-  filter[i] = false;
+//  mask[pos[i]] = mask[pos[i+1]] = (vertex[pos[i]] == vertex[pos[i+1]]);
+  if (vertex[pos[i]] == vertex[pos[i+1]]) {
+    mask[i] = true;
+    mask[i+1] = true;
+  }
 }
 
 //=====CPU functions for walk through========================================
@@ -203,6 +214,8 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
   _events_dir = po_vm["input-dir"].as<std::string>() + "/";
   _output_dir = po_vm["output-dir"].as<std::string>();
   _module_map_dir = po_vm["input-module-map"].template as<std::string>();
+  _weights_cut = po_vm["walkthrough-weights-cut"].as<T>();
+  _min_hits = po_vm["walkthrough-min-hits"].as<int>();
 
   size_t f, t;
   cudaDeviceReset();
@@ -240,42 +253,93 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
     e_file >> edges_filename;
 
     start = clock();
-    weight_cuts (0.01);
-    CUDA_edges<T> cuda_first_edges, cuda_second_edges, cuda_third_edges, cuda_last_edges;
-    first_edges (cuda_first_edges);
-//    layers (cuda_first_edges);
+    weight_cuts (_weights_cut);
+    CUDA_edges<T> cuda_first_edges, cuda_second_edges, cuda_third_edges, cuda_fourth_edges, cuda_fifth_edges, cuda_last_edges;
+    CUDA_edges<T> *edge_layers;
+    edge_layers = new CUDA_edges<T> [30];
+    first_edges (edge_layers[0]);
+//    end_edges (cuda_first_edges, cuda_last_edges);
+    int nb_layers = layers (edge_layers);
+    print<<<1,1>>> (edge_layers[22].source(), 2);
+    print<<<1,1>>> (edge_layers[21].target(), 2);
+    print<<<1,1>>> (edge_layers[21].source(), 2);
+    print<<<1,1>>> (edge_layers[20].target(), 16);
 
+
+/*
     next_edges (cuda_second_edges, cuda_first_edges);
     next_edges (cuda_third_edges, cuda_second_edges);
+//    next_edges (cuda_fourth_edges, cuda_third_edges);
+//    next_edges (cuda_fifth_edges, cuda_fourth_edges);
+//    kill_dead_end_vertices (cuda_fifth_edges, *_edges); // 4 hits min for trace reconstruction
+//    kill_dead_end_vertices (cuda_fourth_edges, *_edges); // 4 hits min for trace reconstruction
     kill_dead_end_vertices (cuda_third_edges, *_edges); // 4 hits min for trace reconstruction
     kill_dead_end_vertices (cuda_second_edges, cuda_third_edges);
     kill_dead_end_vertices (cuda_first_edges, cuda_second_edges);
 
+    int nb_first_edges = cuda_first_edges.size();
     int* cuda_sorted_first_edges;
-    cudaMalloc (&cuda_sorted_first_edges, cuda_first_edges.size() * sizeof(int));
-    dim3 grid_dim = ((cuda_first_edges.size() + _blocks - 1) / _blocks);
-    init_vector<<<grid_dim,_blocks>>> (cuda_sorted_first_edges, cuda_first_edges.size());
-    quick_sort<<<1,1>>> (cuda_sorted_first_edges, cuda_first_edges.source(), cuda_first_edges.size());
+    cudaMalloc (&cuda_sorted_first_edges, nb_first_edges * sizeof(int));
+    dim3 grid_dim = ((nb_first_edges + _blocks - 1) / _blocks);
+    init_vector<<<grid_dim,_blocks>>> (cuda_sorted_first_edges, nb_first_edges);
+    quick_sort<<<1,1>>> (cuda_sorted_first_edges, cuda_first_edges.target(), nb_first_edges);
+
+    CUDA_mask first_edge_duplicates (nb_first_edges);
+    init_value<<<grid_dim,_blocks>>> (first_edge_duplicates.cuda_mask(), false, nb_first_edges);
+    grid_dim = ((nb_first_edges + _blocks - 2) / _blocks);
+    duplicates<<<grid_dim,_blocks>>> (first_edge_duplicates.cuda_mask(), cuda_first_edges.target(), cuda_sorted_first_edges, nb_first_edges);
+    int nb_first_edge_duplicates = first_edge_duplicates.scan (_blocks);
+    print<<<1,1>>> (cuda_first_edges.source(), cuda_first_edges.target(), cuda_first_edges.weight(), cuda_sorted_first_edges, first_edge_duplicates.cuda_mask(), nb_first_edges);
+*/
+
+
+/*
+    int nb_first_edges = cuda_first_edges.size();
+    int* cuda_sorted_first_edges;
+    cudaMalloc (&cuda_sorted_first_edges, nb_first_edges * sizeof(int));
+    dim3 grid_dim = ((nb_first_edges + _blocks - 1) / _blocks);
+    init_vector<<<grid_dim,_blocks>>> (cuda_sorted_first_edges, nb_first_edges);
+    quick_sort<<<1,1>>> (cuda_sorted_first_edges, cuda_first_edges.source(), nb_first_edges);
+
+    CUDA_mask first_edge_duplicates (nb_first_edges);
+    init_value<<<grid_dim,_blocks>>> (first_edge_duplicates.cuda_mask(), false, nb_first_edges);
+    grid_dim = ((nb_first_edges + _blocks - 2) / _blocks);
+    duplicates<<<grid_dim,_blocks>>> (first_edge_duplicates.cuda_mask(), cuda_first_edges.source(), cuda_sorted_first_edges, nb_first_edges);
+    int nb_first_edge_duplicates = first_edge_duplicates.scan (_blocks);
+    print<<<1,1>>> (cuda_first_edges.source(), cuda_first_edges.target(), cuda_first_edges.weight(), cuda_sorted_first_edges, first_edge_duplicates.cuda_mask(), nb_first_edges);
+*/
+
+
 
 // do not delete last level of edges (except to kill tacks for less that 3/4 edges)
 // may check before apply kill that level is not found in last vertices ?
 //when no more connexion is found kill vertices between last but one vertices and last vertices
 ///    kill_dead_end_vertices (cuda_second_edges, cuda_third_edges);
 ///    kill_dead_end_vertices (cuda_first_edges, cuda_second_edges);
-  std::cout << red << "1st edges = " << cuda_first_edges.size() << reset;
-  std::cout << red << "2nd edges = " << cuda_second_edges.size() << reset;
-  std::cout << red << "3rd edges = " << cuda_third_edges.size() << reset;
+//  std::cout << red << "1st edges = " << cuda_first_edges.size() << reset;
+//  std::cout << red << "2nd edges = " << cuda_second_edges.size() << reset;
+//  std::cout << red << "3rd edges = " << cuda_third_edges.size() << reset;
+//  std::cout << red << "4th edges = " << cuda_fourth_edges.size() << reset;
+//  std::cout << red << "5th edges = " << cuda_fifth_edges.size() << reset;
     end = clock ();
     std::cout << red << "walkthrough cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << reset;
     std::cout << "-----------------------------------------------------------------------------------" << std::endl;
 //    CUDA_graph<T> G(_events_dir, vertices_filename, edges_filename);
 //    incoming_vertex(G);
     std::cout << "end step" << std::endl;
-    print<<<1,1>>> (cuda_first_edges.source(), cuda_sorted_first_edges, 100);
-    print<<<1,1>>> (cuda_first_edges.target(), cuda_sorted_first_edges, 100);
+    std::cout << "nb layers = " << nb_layers << std::endl;
+//    std::cout << "nb duplicates = " << nb_first_edge_duplicates << std::endl;
+//    print<<<1,1>>> (cuda_first_edges.source(), cuda_sorted_first_edges, 100);
+//    print<<<1,1>>> (cuda_first_edges.target(), cuda_sorted_first_edges, 100);
+//    print<<<1,1>>> (first_edge_duplicates.cuda_mask(), cuda_sorted_first_edges, 100);
   }
 
   e_file.close();
+
+  // get memory info
+  size_t free_memory, total_memory;
+  cudaMemGetInfo (&free_memory, &total_memory);
+  std::cout << blue << "CUDA infos: used memory " << (total_memory - free_memory)/pow(1024,3) << " Go / " << total_memory/pow(1024,3) << "Go" << reset;
 
   module_map_triplet<T> module_map_triplet;
   module_map_triplet.read_TTree(_module_map_dir.c_str());
@@ -355,11 +419,13 @@ void CUDA_walkthrough<T>::first_edges (CUDA_edges<T>& cuda_first_edges)
 
   std::cout << "nb edges = " << (*_edges).size() << std::endl;
 }
-//------------------------------------------------------------------------------------------------------
+
+
+//---------------------------------------------------------------------------------------------------
 // extract end vertices (first and last)
 template <class T>
-void CUDA_walkthrough<T>::end_vertices (CUDA_edges<T>& cuda_first_edges, CUDA_edges<T>& cuda_last_edges)
-//------------------------------------------------------------------------------------------------------
+void CUDA_walkthrough<T>::end_edges (CUDA_edges<T>& cuda_first_edges, CUDA_edges<T>& cuda_last_edges)
+//---------------------------------------------------------------------------------------------------
 {
   int nb_edges = (*_edges).size();
   dim3 grid_dim = (nb_edges + _blocks - 1) / _blocks;
@@ -481,18 +547,17 @@ void CUDA_walkthrough<T>::next_edges (CUDA_edges<T>& cuda_next_edges, CUDA_edges
 }
 
 
-//---------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------
 // extract end vertices (first and last)
 template <class T>
-void CUDA_walkthrough<T>::layers (CUDA_edges<T>& previous_layer)
-//---------------------------------------------------------------------------------------------------
+int CUDA_walkthrough<T>::layers (CUDA_edges<T> *edge_layers, int step)
+//--------------------------------------------------------------------
 {
-  CUDA_edges<T> new_layer;
-  next_edges (new_layer, previous_layer);
-  std::cout << yellow << " layer size = " << new_layer.size() << reset;
-  kill_dead_end_vertices (new_layer, *_edges);
-  std::cout << cyan << " layer size = " << new_layer.size() << reset;
-  if (new_layer.size()) layers (new_layer);
+  step++;
+  next_edges (edge_layers[step], edge_layers[step-1]);
+  std::cout << cyan << " layer size = " << edge_layers[step].size() << reset;
+  if (edge_layers[step].size()) step = layers (edge_layers, step);
+  return step;
 }
 
 
@@ -739,7 +804,7 @@ void CUDA_walkthrough<T>::incoming_vertex (const CUDA_graph<T>& G)
   // ---------------------
   // look for 2nd vertices
   // ---------------------
-
+/*
   start_second_vertex = clock();
 
   int size_vtxo = (nb_other_vertices + blocks_2d - 1) / blocks_2d;
@@ -766,7 +831,7 @@ void CUDA_walkthrough<T>::incoming_vertex (const CUDA_graph<T>& G)
 
   std::cout << "# second vertices = " << nb_second_vertices << std::endl;
   nb_other_vertices -= nb_second_vertices;
-
+*/
   // ---------------------
   // look for 3rd vertices
   // ---------------------
@@ -838,7 +903,7 @@ void CUDA_walkthrough<T>::incoming_vertex (const CUDA_graph<T>& G)
   std::cout << "# last vertices = " << nb_last_vertices << std::endl;
   std::cout << "# end vertices = " << nb_end_vertices << std::endl;
   std::cout << "# vertices after kill on dead end vertices = " << nb_first_vertices - nb_not_dead_end_vertices << " / " << nb_first_vertices << std::endl;
-  std::cout << "# second vertices = " << nb_second_vertices << std::endl;
+//  std::cout << "# second vertices = " << nb_second_vertices << std::endl;
 
   std::cout << magenta << "edge cuts: " << (long double)(end_cut-start_cut)/CLOCKS_PER_SEC << reset;
   std::cout << magenta << "scan: " << (long double)(end_scan-start_scan)/CLOCKS_PER_SEC << reset;

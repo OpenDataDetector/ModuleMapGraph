@@ -72,10 +72,10 @@ void CUDA_edges<T>::build (CUDA_edges<T>* edges, CUDA_mask& mask, int blocks)
   compact_stream<T><<<grid_dim,blocks>>> (_edge_weight, (*edges)._edge_weight, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
 }
 
-//---------------------------------------------------------------------------
+//------------------------------------------------------
 template <class T>
 void CUDA_edges<T>::reduce (CUDA_mask& mask, int blocks)
-//---------------------------------------------------------------------------
+//------------------------------------------------------
 {
   assert (_nb_edges);
 

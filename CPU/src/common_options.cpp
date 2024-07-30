@@ -237,6 +237,14 @@ boost::program_options::variables_map common_options::parse (const boost::progra
 }
 
 
+//---------------------------------------------------------------------------------------------
+void common_options::add_walkthrough_options (boost::program_options::options_description& opt)
+//---------------------------------------------------------------------------------------------
+{
+  opt.add_options() ("walkthrough-weights-cut", boost::program_options::value<float>()->default_value(0.), "weight min value for edges cut");
+  opt.add_options() ("walkthrough-min-hits", boost::program_options::value<int>()->default_value(7), "min hits in a trace");
+}
+
 /*
 Acts::Logging::Level common_options::read_log_level (const boost::program_options::variables_map& vm)
 {

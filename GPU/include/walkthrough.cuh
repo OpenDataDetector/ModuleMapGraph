@@ -52,5 +52,4 @@ template <class T> class CUDA_walkthrough
     void kill_dead_end_vertices (CUDA_edges<T>&, CUDA_edges<T>&);
     void next_edges (CUDA_edges<T>&, CUDA_edges<T>&);
     int layers (CUDA_edges<T>*, int=0);
-    void incoming_vertex (const CUDA_graph<T>&);
 };

@@ -167,7 +167,7 @@ __global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules2
                               T *MD23_z0_min, T *MD23_z0_max, T *MD23_deta_min, T *MD23_deta_max,
                               T *MD23_phi_slope_min, T *MD23_phi_slope_max, T *MD23_dphi_min, T *MD23_dphi_max,
                               T *diff_dydx_min, T *diff_dydx_max, T *diff_dzdr_min, T *diff_dzdr_max,
-                              T pi, T max, int *M1_SP, int *M2_SP, int* sorted_M2_SP, int* edge_indices, int *vertices, int *edge_tag)
+                              T pi, T max, int *M1_SP, int *M2_SP, int* sorted_M2_SP, int* edge_indices, int *vertices, bool *edge_tag)
 //---------------------------------------------------------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;

@@ -28,14 +28,18 @@
 #include <TTree_particles>
 #include <hits_infos>
 #include <graph>
+#include <vertex>
+#include <edge>
 //#include <graph_true>
 #include <strip_hit_pair>
 #include <strip_module_DB>
 #include <CUDA_quick_sort>
 #include <CUDA_prescan>
+#include <CUDA_mask>
 #include <CUDA_stream_compaction>
 #include <CUDA_geometric_cuts>
 
+typedef boost::unordered_map<uint64_t,int> mapB;
 
 //=========================================
 template <class T> class CUDA_graph_creator

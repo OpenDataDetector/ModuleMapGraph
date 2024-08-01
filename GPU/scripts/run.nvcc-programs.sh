@@ -10,6 +10,8 @@
 source $Tracking_path/configure.RTX8000.sh
 [[ -d build/bin ]] && rm build/bin
 ln -sf $Tracking_path/build/nvcc/bin $Tracking_path/build/bin
+[[ -d OUTPUT_DIR_GEN ]] && rm -Rf OUTPUT_DIR_GEN
+mkdir OUTPUT_DIR_GEN
 PS3='please choose a program to execute: '
 programs=("Graph Builder" "Graph Builder (slurm)" "Walk Through" "Return to main menu")
 select opt in "${programs[@]}"; do

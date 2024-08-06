@@ -33,6 +33,7 @@ template <class T> class CUDA_edges
     void build (CUDA_edges<T>*, CUDA_mask&, int);
     void reduce (CUDA_mask&, int);
     void tag_edges (int, int=0);
+    void cut_new_edges (CUDA_edges<T>&, int);
     void sort (CUDA_mask&, CUDA_edges<T>, int);
 
     inline int size () {return _nb_edges;}

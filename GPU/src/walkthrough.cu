@@ -265,6 +265,7 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
 //    edge_layers[22].tag_edges(_blocks);
 
   for (int i=nb_layers-2; i>=0; i--) {
+    if (i+1 < _min_hits) edge_layers[i].cut_new_edges(edge_layers[i+1], _blocks);
     connect_edges (edge_layers[i], edge_layers[i+1], _blocks);
   }
 

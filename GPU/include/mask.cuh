@@ -31,8 +31,9 @@ class CUDA_mask
     ~CUDA_mask ();
 
     int scan (int);
-    inline int size () {return _size;}
+    void reverse (int);
 
+    inline int size () {return _size;}
     inline bool* cuda_mask () {return _cuda_mask;}
     inline int* cuda_mask_sum () {return _cuda_mask_sum;}
     inline const int* cuda_mask_sum_size () {return _cuda_sum_size;}

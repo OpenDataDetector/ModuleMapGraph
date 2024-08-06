@@ -20,6 +20,8 @@ template <class T> class CUDA_edges
   private:
     int _nb_edges;
     int *_edge_source, *_edge_target;
+    int *_layer_tags;
+    int _tag;
     T *_edge_weight;
 
   public:
@@ -30,11 +32,19 @@ template <class T> class CUDA_edges
 
     void build (CUDA_edges<T>*, CUDA_mask&, int);
     void reduce (CUDA_mask&, int);
+    void tag_edges (int, int=0);
+    void sort (CUDA_mask&, CUDA_edges<T>, int);
+
     inline int size () {return _nb_edges;}
     inline int* source () {return _edge_source;}
     inline int* target () {return _edge_target;}
     inline T* weight () {return _edge_weight;}
+    inline int* tags () {return _layer_tags;}
+    inline int layer_tag () {return _tag;}
     inline void set_source (int* source) {_edge_source = source;}
     inline void set_target (int* target) {_edge_target = target;}
 //    void compact (CUDA_edges<T>&, CUDA_mask&);
+
+    template <class> friend void connect_edges (CUDA_edges<T>&, CUDA_edges<T>&, int);
+    template <class> friend void select_edges (CUDA_edges<T>&, CUDA_edges<T>&, int);
 };

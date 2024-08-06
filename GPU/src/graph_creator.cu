@@ -36,7 +36,6 @@ __global__ void edge_features (T *dR, T *dz, T *r_phi_slope, int *M1_SP, int *M2
   dz[i] = z[SP2] - z[SP1];
   M1_SP[i] = vertices_sum[SP1];
   M2_SP[i] = vertices_sum[SP2];
-  if (!i) printf ("M1 = %d M2 = %d \n", M1_SP[i], M2_SP[i]);
 
   if (dR)
     r_phi_slope[i] = r_sum * phi_slope[i];
@@ -461,9 +460,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
     vertex_type<T> v1 = G.add_vertex (hitsID[i], R[i], z[i], eta[i], phi[i]);
 
   for (int i=0; i<nb_graph_edges; i++) {
-    if (!M1_hits[i] && !M2_hits[i]) {std::cout << red << "ERROR @ i = " << i << reset; break;}
     edge<T> edg (deta[i], dphi[i], dR[i], dz[i], phi_slope[i], r_phi_slope[i]);
-//    if (!G.get_edge(v1,v2).second)
     G.add_edge (M1_hits[i], M2_hits[i], edg);
   }
 

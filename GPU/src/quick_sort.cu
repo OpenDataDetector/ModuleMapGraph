@@ -17,6 +17,17 @@ __global__ void init_vector (T* vector, int size)
     vector[i] = i;
 }
 
+//-----------------------------------------------
+template <class T>
+__global__ void sort (T* sorted_vector, T* vector, int* pos, int size)
+//-----------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+
+  if (i < size)
+    sorted_vector[i] = vector[pos[i]];
+}
+
 //-----------------------------------
 __device__ void swap (int &a, int &b)
 //-----------------------------------
@@ -72,4 +83,18 @@ __global__ void quick_sort (int *sorted_vector, int *vector, int size)
 //--------------------------------------------------------------------
 {
   quick_sort (sorted_vector, vector, 0, size-1);
+}
+
+
+//----------------------------------------------------------------
+void order (int* sorted_vector, int *vector, int size, int blocks)
+//----------------------------------------------------------------
+{
+  int *sorted_positions;
+  cudaMalloc (&sorted_positions, size * sizeof(int));
+  dim3 grid_dim = ((size + blocks - 1) / blocks);
+  init_vector<<<grid_dim,blocks>>> (sorted_vector, size);
+  quick_sort<<<1,1>>> (sorted_positions, vector, size);
+  sort<<<grid_dim,blocks>>> (sorted_vector, vector, sorted_positions, size);
+  cudaFree (sorted_positions);
 }

@@ -8,6 +8,58 @@
 
 #include "mask.cuh"
 
+
+//=====GPU functions for mask================================================
+
+//----------------------------------------------
+// do not call this function directly for mask objects - use the "reverse" method
+template <class T>
+__global__ void reverse_mask (T* mask, int size)
+//----------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= size) return;
+
+  T value = mask[i];
+  mask[i] = !value;
+}
+
+//--------------------------------------------------------
+template <class T>
+__global__ void reverse_mask (T* rmask, T* mask, int size)
+//--------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+
+  if (i < size)
+    rmask[i] = !mask[i];
+}
+
+//------------------------------------------------------------------------
+template <class T>
+__global__ void merge_masks (T* merged_mask, T* mask1, T* mask2, int size)
+//------------------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+
+  if (i < size)
+    merged_mask[i] = mask1[i] || mask2[i];
+}
+
+//-------------------------------------------------------
+template <class T>
+__global__ void tag_mask (T* mask, int* vector, int size)
+//-------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+
+  if (i < size)
+    mask[vector[i]] = true;  
+}
+
+
+//=====GPU functions for mask================================================
+
 //-----------------------------
 CUDA_mask::CUDA_mask (int size)
 //-----------------------------
@@ -36,35 +88,10 @@ int CUDA_mask::scan (int blocks)
   return size;
 }
 
-//--------------------------------------------------------
-template <class T>
-__global__ void reverse_mask (T* umask, T* mask, int size)
-//--------------------------------------------------------
+//----------------------------------
+void CUDA_mask::reverse (int blocks)
+//----------------------------------
 {
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
-
-  if (i < size)
-    umask[i] = !mask[i];
-}
-
-//------------------------------------------------------------------------
-template <class T>
-__global__ void merge_masks (T* merged_mask, T* mask1, T* mask2, int size)
-//------------------------------------------------------------------------
-{
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
-
-  if (i < size)
-    merged_mask[i] = mask1[i] || mask2[i];
-}
-
-//-------------------------------------------------------
-template <class T>
-__global__ void tag_mask (T* mask, int* vector, int size)
-//-------------------------------------------------------
-{
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
-
-  if (i < size)
-    mask[vector[i]] = true;  
+  dim3 grid_dim = (_size + blocks - 1) / blocks;
+  reverse_mask<<<grid_dim,blocks>>> (_cuda_mask, _size);
 }

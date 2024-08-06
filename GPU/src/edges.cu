@@ -64,13 +64,15 @@ __global__ void duplicate_vertices (bool *mask, int *vertex, T* weight, int nb_v
   if (i >= nb_vertices || i >= j) return;
   if (vertex[i] != vertex[j]) return;
 
-  int k = (weight[i] > weight[j]) ? i : j;
+  int k = (weight[i] < weight[j]) ? i : j;
   mask[k] = false;
 }
 
 
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
 __global__ void update_weigths (int nb_source_edges, int *source_layer_target_vertices, T* source_layer_weights, int nb_target_edges, int *target_layer_source_vertices, T *target_layer_weights)
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   int j = blockIdx.y * blockDim.y + threadIdx.y;
@@ -276,6 +278,27 @@ template <class T>
 void select_edges (CUDA_edges<T>& source_edges_layer, CUDA_edges<T>& target_edges_layer, int blocks)
 //---------------------------------------------------------------------------------------------------
 {
+  int blocks_2D = sqrt (2 * blocks);
+  dim3 block_dim_2D (blocks_2D, blocks_2D);
+  int nb_source_edges = source_edges_layer.size();
+  int nb_target_edges = target_edges_layer.size();
+  int size_source = (nb_source_edges + blocks_2D - 1) / blocks_2D;
+  int size_target = (nb_target_edges + blocks_2D - 1) / blocks_2D;
+  dim3 grid_dim_2D (size_source, size_source);
+  dim3 grid_dim ((nb_source_edges + blocks - 1) / blocks);
+  std::cout << "nb sources = " << nb_source_edges << std::endl;
+  print<<<1,1>>> (source_edges_layer.weight(), nb_source_edges);
+
+  CUDA_mask duplicate_edges (nb_source_edges);
+  init_vector<<<grid_dim,blocks>>> (duplicate_edges.cuda_mask(), true, nb_source_edges);
+  duplicate_vertices<<<grid_dim_2D,block_dim_2D>>> (duplicate_edges.cuda_mask(), source_edges_layer.target(), source_edges_layer.weight(), nb_source_edges);
+  print<<<1,1>>> (duplicate_edges.cuda_mask(), nb_source_edges);
+  source_edges_layer.reduce (duplicate_edges, blocks);
+  nb_source_edges = source_edges_layer.size();
+  print<<<1,1>>> (duplicate_edges.cuda_mask(), nb_source_edges);
+  print<<<1,1>>> (source_edges_layer.target(), nb_source_edges);
+  print<<<1,1>>> (source_edges_layer.weight(), nb_source_edges);
+  std::cout << "nb sources = " << nb_source_edges << std::endl;
 }
 
 

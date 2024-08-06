@@ -268,13 +268,9 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
     connect_edges (edge_layers[i], edge_layers[i+1], _blocks);
   }
 
-//  for (int i=0; i<nb_layers-2; i>=0; i--) {
-//    select_edges (edge_layers[i], edge_layers[i+1], _blocks);
-//  }
-
-  select_edges (edge_layers[17], edge_layers[18], _blocks);
-  select_edges (edge_layers[18], edge_layers[19], _blocks);
-  select_edges (edge_layers[19], edge_layers[20], _blocks);
+  for (int i=0; i<nb_layers-2; i++) {
+    select_edges (edge_layers[i], edge_layers[i+1], _blocks);
+  }
 
 //    connect_edges (edge_layers[18], edge_layers[19], _blocks);
 //    std::cout << std::endl;

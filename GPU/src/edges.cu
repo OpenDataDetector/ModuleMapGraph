@@ -286,19 +286,12 @@ void select_edges (CUDA_edges<T>& source_edges_layer, CUDA_edges<T>& target_edge
   int size_target = (nb_target_edges + blocks_2D - 1) / blocks_2D;
   dim3 grid_dim_2D (size_source, size_source);
   dim3 grid_dim ((nb_source_edges + blocks - 1) / blocks);
-  std::cout << "nb sources = " << nb_source_edges << std::endl;
-  print<<<1,1>>> (source_edges_layer.weight(), nb_source_edges);
 
   CUDA_mask duplicate_edges (nb_source_edges);
   init_vector<<<grid_dim,blocks>>> (duplicate_edges.cuda_mask(), true, nb_source_edges);
   duplicate_vertices<<<grid_dim_2D,block_dim_2D>>> (duplicate_edges.cuda_mask(), source_edges_layer.target(), source_edges_layer.weight(), nb_source_edges);
-  print<<<1,1>>> (duplicate_edges.cuda_mask(), nb_source_edges);
   source_edges_layer.reduce (duplicate_edges, blocks);
   nb_source_edges = source_edges_layer.size();
-  print<<<1,1>>> (duplicate_edges.cuda_mask(), nb_source_edges);
-  print<<<1,1>>> (source_edges_layer.target(), nb_source_edges);
-  print<<<1,1>>> (source_edges_layer.weight(), nb_source_edges);
-  std::cout << "nb sources = " << nb_source_edges << std::endl;
 }
 
 

@@ -33,6 +33,7 @@ template <class T> class CUDA_walkthrough
     int *_edge_range;
     T _weights_cut;
     int _min_hits;
+    T _factor;
 
     // GPU data
     int _blocks;

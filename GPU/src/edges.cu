@@ -108,9 +108,16 @@ __global__ void unset_multiple_sources (bool *source_mask, int nb_source_edges, 
 
   if (mask[i] || mask[j]) return;
   if (i >= nb_source_edges || j >= nb_target_edges) return;
+  if (SourceLayer_target_edges[i] != TargetLayer_source_edges[j]) return;
 
   int sum = 0;
-  int target_vertex = SourceLayer_target_edges[i];
+  int SL_target_vertex = SourceLayer_target_edges[i];
+  int SL_input_vertex = 0;
+  for (int k=i+1; k< nb_source_edges; k++) {
+    if (SL_target_vertex == SourceLayer_target_edges[k];
+
+  for (int l=j; l < nb_target_edges; l++)
+
   for (int j=0; j<nb_source_vertices && sum < 2; j++) {
     sum += (target_vertex == TargetLayer_source_edges[j]);
   if (sum > 1) printf ("found multiple value for edge %d, %d \n", target_vertex, TargetLayer_source_edges[j]);

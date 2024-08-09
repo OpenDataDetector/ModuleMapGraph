@@ -78,8 +78,9 @@ __global__ void duplicate_vertices (bool *mask, int *vertex, T* weight, int nb_v
   if (i >= nb_vertices || i >= j) return;
   if (vertex[i] != vertex[j]) return;
 
-  int k = (weight[i] < weight[j]) ? i : j;
-  mask[k] = false;
+//  int k = (weight[i] < weight[j]) ? i : j;
+//  mask[k] = false;
+  mask[i] = mask[j] = false;
 }
 
 

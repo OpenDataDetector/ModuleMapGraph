@@ -395,10 +395,9 @@ void CUDA_edges<T>::connect_edges (CUDA_edges<T>& next_layer, T factor, int bloc
   print<<<1,1>>> (next_layer._edge_source, next_layer._nb_edges);
   print<<<1,1>>> (_edge_target, _nb_edges);
   print<<<1,1>>> (_edge_source, _nb_edges);
-  print<<<1,1>>> (next_layer_duplicate_edges.cuda_mask(), next_layer._nb_edges);
+//  print<<<1,1>>> (next_layer_duplicate_edges.cuda_mask(), next_layer._nb_edges);
   print<<<1,1>>> (duplicate_edges.cuda_mask(), _nb_edges);
   std::cout << reset;
-
 // end deletion
 
   duplicate_vertices<<<grid_dim_2D,block_dim_2D>>> (_edge_source, _edge_weight, _edge_tag, factor, _nb_edges);

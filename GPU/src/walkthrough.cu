@@ -266,9 +266,9 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
 
   edge_layers[nb_layers-1].tag_edges (_blocks);
 
-  _factor = 2;
-//  for (int i=nb_layers-2; i>=0; i--) {
-  for (int i=nb_layers-2; i>=18; i--) {
+  _factor = 1;
+  for (int i=nb_layers-2; i>=0; i--) {
+//  for (int i=nb_layers-2; i>=18; i--) {
     if (i+1 < _min_hits) edge_layers[i].cut_new_edges(edge_layers[i+1], _blocks);
     std::cout << green << "layer " << i << reset;
     sort (edge_layers[i], edge_layers[i+1]);
@@ -671,7 +671,7 @@ int CUDA_walkthrough<T>::layers (CUDA_edges<T> *edge_layers, int step)
 {
   step++;
   next_edges (edge_layers[step], edge_layers[step-1]);
-  std::cout << cyan << " layer # " << step << " size = " << edge_layers[step-1].size() << reset;
+  std::cout << cyan << " layer # " << step-1 << " size = " << edge_layers[step-1].size() << reset;
   if (edge_layers[step].size()) step = layers (edge_layers, step);
 
   return step;

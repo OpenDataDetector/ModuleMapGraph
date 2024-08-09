@@ -78,9 +78,8 @@ __global__ void duplicate_vertices (bool *mask, int *vertex, T* weight, int nb_v
   if (i >= nb_vertices || i >= j) return;
   if (vertex[i] != vertex[j]) return;
 
-//  int k = (weight[i] < weight[j]) ? i : j;
-//  mask[k] = false;
-  mask[i] = mask[j] = false;
+  int k = (weight[i] < weight[j]) ? i : j;
+  mask[k] = false;
 }
 
 
@@ -99,25 +98,16 @@ __global__ void duplicate_vertices (int *vertex, T* weight, int *tag, T factor, 
 }
 
 
-//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-__global__ void unset_multiple_sources (bool *source_mask, int nb_source_edges, int *SourceLayer_source_edges, int *SourceLayer_target_edges, bool* target_mask, int nb_target_edges, int *TargetLayer_source_edges, int *TargetLayer_target_edges)
-//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+__global__ void unset_multiple_sources (bool *duplicate_mask, int nb_target_vertices, int *SourceLayer_target_edges, int nb_source_vertices, int *TargetLayer_source_edges)
+//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
-  int j = blockIdx.y * blockDim.y + threadIdx.y;
 
-  if (mask[i] || mask[j]) return;
-  if (i >= nb_source_edges || j >= nb_target_edges) return;
-  if (SourceLayer_target_edges[i] != TargetLayer_source_edges[j]) return;
+  if (i >= nb_target_vertices || duplicate_mask[i]) return;
 
   int sum = 0;
-  int SL_target_vertex = SourceLayer_target_edges[i];
-  int SL_input_vertex = 0;
-  for (int k=i+1; k< nb_source_edges; k++) {
-    if (SL_target_vertex == SourceLayer_target_edges[k];
-
-  for (int l=j; l < nb_target_edges; l++)
-
+  int target_vertex = SourceLayer_target_edges[i];
   for (int j=0; j<nb_source_vertices && sum < 2; j++) {
     sum += (target_vertex == TargetLayer_source_edges[j]);
   if (sum > 1) printf ("found multiple value for edge %d, %d \n", target_vertex, TargetLayer_source_edges[j]);

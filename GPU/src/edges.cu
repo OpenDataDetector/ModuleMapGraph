@@ -377,17 +377,25 @@ void CUDA_edges<T>::connect_edges (CUDA_edges<T>& next_layer, T factor, int bloc
 {
   int blocks_2D = sqrt (2 * blocks);
   dim3 block_dim_2D (blocks_2D, blocks_2D);
-  int size = (_nb_edges + blocks_2D - 1) / blocks_2D;
-  dim3 grid_dim_2D (size, size);
 
 // to delete
-  dim3 grid_dim ((_nb_edges + blocks - 1) / blocks);
+  dim3 grid_dim ((next_layer._nb_edges + blocks - 1) / blocks);
+  int size = (next_layer._nb_edges + blocks_2D - 1) / blocks_2D;
+  dim3 grid_dim_2D (size, size);
+  CUDA_mask next_layer_duplicate_edges (next_layer._nb_edges);
+  init_vector<<<grid_dim,blocks>>> (next_layer_duplicate_edges.cuda_mask(), true, next_layer._nb_edges);
+  duplicate_vertices<<<grid_dim_2D,block_dim_2D>>> (next_layer_duplicate_edges.cuda_mask(), next_layer._edge_source, next_layer._edge_weight, next_layer._nb_edges);
+
+  grid_dim = ((_nb_edges + blocks - 1) / blocks);
+  size = (_nb_edges + blocks_2D - 1) / blocks_2D;
+  grid_dim_2D = (size, size);
   CUDA_mask duplicate_edges (_nb_edges);
   init_vector<<<grid_dim,blocks>>> (duplicate_edges.cuda_mask(), true, _nb_edges);
   duplicate_vertices<<<grid_dim_2D,block_dim_2D>>> (duplicate_edges.cuda_mask(), _edge_source, _edge_weight, _nb_edges);
   print<<<1,1>>> (next_layer._edge_source, next_layer._nb_edges);
   print<<<1,1>>> (_edge_target, _nb_edges);
   print<<<1,1>>> (_edge_source, _nb_edges);
+  print<<<1,1>>> (next_layer.duplicate_edges.cuda_mask(), next_layer._nb_edges);
   print<<<1,1>>> (duplicate_edges.cuda_mask(), _nb_edges);
   std::cout << reset;
 

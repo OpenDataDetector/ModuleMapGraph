@@ -31,6 +31,7 @@ ModuleMap_2023:
     - echo "g++ CI"
     - source configure.cpu.sh
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/data.2023 CI/CPU/data.2023
+    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/MM2023 CI/CPU/MM2023
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/events CI/events
     - mkdir "$Tracking_path/log"
     - echo  -e "\033[33;34mPlease wait, Module Map tests in progress on the CTD2023 dataset ...\033[0m"
@@ -64,7 +65,7 @@ GraphBuild_2023_cpu_g++:
   script:
     - echo "g++ CI"
     - source configure.cpu.sh
-    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/CPU CI/CPU
+    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/CPU/data.2023 CI/CPU/data.2023
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/MM2023 CI/CPU/MM2023
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/events CI/events
     - mkdir "$Tracking_path/log"

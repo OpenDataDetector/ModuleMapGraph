@@ -99,13 +99,15 @@ __global__ void duplicate_vertices (int *vertex, T* weight, int *tag, T factor, 
 }
 
 
-//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-__global__ void unset_multiple_sources (bool *duplicate_mask, int nb_target_vertices, int *SourceLayer_target_edges, int nb_source_vertices, int *TargetLayer_source_edges)
-//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+__global__ void unset_multiple_sources (bool *source_mask, int nb_source_edges, int *SourceLayer_source_edges, int *SourceLayer_target_edges, bool* target_mask, int nb_target_edges, int *TargetLayer_source_edges, int *TargetLayer_target_edges)
+//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
+  int j = blockIdx.y * blockDim.y + threadIdx.y;
 
-  if (i >= nb_target_vertices || duplicate_mask[i]) return;
+  if (mask[i] || mask[j]) return;
+  if (i >= nb_source_edges || j >= nb_target_edges) return;
 
   int sum = 0;
   int target_vertex = SourceLayer_target_edges[i];

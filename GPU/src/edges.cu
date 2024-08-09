@@ -231,7 +231,7 @@ CUDA_edges<T>::CUDA_edges (int n)
   cudaMalloc (&_edge_target, _nb_edges * sizeof(int));
   cudaMalloc (&_edge_weight, _nb_edges * sizeof(T));
   cudaMalloc (&_edge_tag, _nb_edges * sizeof(int));
-  cudaMemset (&_edge_tag, 0, _nb_edges * sizeof(int));
+  cudaMemset (_edge_tag, 0, _nb_edges * sizeof(int));
 }
 
 

@@ -267,8 +267,9 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
   edge_layers[nb_layers-1].tag_edges (_blocks);
 
   _factor = 1;
-  for (int i=nb_layers-2; i>=0; i--) {
-//  for (int i=nb_layers-2; i>=18; i--) {
+  int max_tracks = 2500;
+//  for (int i=nb_layers-2; i>=0; i--) {
+  for (int i=nb_layers-2; i>=18; i--) {
     if (i+1 < _min_hits) edge_layers[i].cut_new_edges(edge_layers[i+1], _blocks);
     std::cout << green << "layer " << i << reset;
     sort (edge_layers[i], edge_layers[i+1]);
@@ -279,6 +280,12 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
 
   for (int i=0; i<nb_layers; i++) {
     edge_layers[i].select_edges (_blocks);
+  }
+
+  _tracks = new CUDA_tracks (max_tracks, nb_layers);
+
+  for (int i=nb_layers-1; i>=18; i--) {
+    (*_tracks).add (edge_layers[i], _blocks);
   }
 
 //    connect_edges (edge_layers[18], edge_layers[19], _blocks);
@@ -458,6 +465,7 @@ std::cout << green << "edge classification after sort" << reset;
   cudaMemGetInfo (&free_memory, &total_memory);
   std::cout << blue << "CUDA infos: used memory " << (total_memory - free_memory)/pow(1024,3) << " Go / " << total_memory/pow(1024,3) << "Go" << reset;
 
+  (*_tracks).save (_blocks);
   module_map_triplet<T> module_map_triplet;
   module_map_triplet.read_TTree(_module_map_dir.c_str());
   if (!module_map_triplet)

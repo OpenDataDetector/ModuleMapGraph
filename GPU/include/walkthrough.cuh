@@ -21,6 +21,7 @@
 #include <CUDA_mask>
 #include <CUDA_stream_compaction>
 #include <CUDA_edges>
+#include <CUDA_tracks>
 
 //=======================================
 template <class T> class CUDA_walkthrough
@@ -34,6 +35,7 @@ template <class T> class CUDA_walkthrough
     T _weights_cut;
     int _min_hits;
     T _factor;
+    CUDA_tracks *_tracks;
 
     // GPU data
     int _blocks;

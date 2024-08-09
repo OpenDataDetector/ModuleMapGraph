@@ -78,8 +78,9 @@ __global__ void duplicate_vertices (bool *mask, int *vertex, T* weight, int nb_v
   if (i >= nb_vertices || i >= j) return;
   if (vertex[i] != vertex[j]) return;
 
-  int k = (weight[i] < weight[j]) ? i : j;
-  mask[k] = false;
+//  int k = (weight[i] < weight[j]) ? i : j;
+//  mask[k] = false;
+  mask[i] = mask[j] = false;
 }
 
 
@@ -395,7 +396,7 @@ void CUDA_edges<T>::connect_edges (CUDA_edges<T>& next_layer, T factor, int bloc
   print<<<1,1>>> (next_layer._edge_source, next_layer._nb_edges);
   print<<<1,1>>> (_edge_target, _nb_edges);
   print<<<1,1>>> (_edge_source, _nb_edges);
-  print<<<1,1>>> (next_layer.duplicate_edges.cuda_mask(), next_layer._nb_edges);
+  print<<<1,1>>> (next_layer_duplicate_edges.cuda_mask(), next_layer._nb_edges);
   print<<<1,1>>> (duplicate_edges.cuda_mask(), _nb_edges);
   std::cout << reset;
 

@@ -15,8 +15,8 @@ __global__ void print_tracks (int *nb_hits, int *hits, int max_tracks, int max_h
   for (int i=0; i<max_tracks; i++)
     if (nb_hits[i]) {
       printf ("track # %d:", i);
-      for (int j=0; j<=nb_hits[i]; j++)
-        printf (" %d,", hits[(i+1)*max_hits - nb_hits[i] - 1 + j]);
+      for (int j=0; j<nb_hits[i]; j++)
+        printf (" %d,", hits[(i+1) * max_hits - nb_hits[i] + j]);
       printf ("\n");
     }
 }
@@ -32,10 +32,10 @@ __global__ void add_hits (int *nb_hits, int *hits, int layer_size, int *source_v
   if (tag) {
     int n = nb_hits[tag-1];
     if (!n) {
-      hits[tag*max_hits-n] = source_vertex[i];
+      hits[tag*max_hits-1] = target_vertex[i];
       nb_hits[tag-1]++;
     }
-    hits[tag*max_hits-nb_hits[tag-1]] = target_vertex[i];
+    hits[tag*max_hits-nb_hits[tag-1]-1] = source_vertex[i];
     nb_hits[tag-1]++;
   }
 }

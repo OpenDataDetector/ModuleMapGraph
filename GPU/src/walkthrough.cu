@@ -265,6 +265,8 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
 //    print<<<1,1>>> (edge_layers[19].source(), 35);
 
   edge_layers[nb_layers-1].tag_edges (_blocks);
+  print<<<1,1>>> (edge_layers[nb_layers-1].target(), edge_layers[nb_layers-1].size());
+  print<<<1,1>>> (edge_layers[nb_layers-1].source(), edge_layers[nb_layers-1].size());
 
   _factor = 1;
   int max_tracks = 2500;

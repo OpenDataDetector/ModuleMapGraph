@@ -12,8 +12,11 @@
 
 #include <string>
 #include <iostream>
+#include <fstream>
+#include <sstream>
 #include <boost/regex.hpp>
 #include <colors>
+#include <CUDA_edges>
 
 //=================================
 template <class T> class CUDA_graph
@@ -22,8 +25,8 @@ template <class T> class CUDA_graph
   private:
     int _vertices_size, _edges_size;
     int *_vertex;
-    int *_ivertex, *_overtex, *_sorted_overtex;
-    T *_weight;
+    int *_sorted_overtex;
+    CUDA_edges<T> *_edges;
     clock_t _start, _end;
 
   public:
@@ -31,13 +34,14 @@ template <class T> class CUDA_graph
     CUDA_graph (const std::string&, const std::string&, const std::string&);
     ~CUDA_graph ();
 
-    __device__ inline int* ivertex () {return _ivertex;}
-    __device__ inline int* overtex () {return _overtex;}
+    __device__ inline int* ivertex () {return (*_edges).source();}
+    __device__ inline int* overtex () {return (*_edges).target();}
 
+    inline CUDA_edges<T>* edges () const {return _edges;}
     inline int vertices () const {return _vertices_size;}
-    inline int edges () const {return _edges_size;}
-    inline int* vertices_in () const {return _ivertex;}
-    inline int* vertices_out () const {return _overtex;}
-    inline T* weights () const {return _weight;}
+    inline int size () const {return (*_edges).size();}
+    inline int* vertices_in () const {return (*_edges).source();}
+    inline int* vertices_out () const {return (*_edges).target();}
+    inline T* weights () const {return (*_edges).weight();}
     inline int* hit_id () const {return _vertex;}
 };

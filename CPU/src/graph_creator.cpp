@@ -122,14 +122,16 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 {
   start_main = start = clock();
 
-  std::string event_id = extract_event_id(hits_filename);
-  if (event_id != extract_event_id(particles_filename))
+  std::string hits_ext = hits_filename.substr (_event_filename_pattern.length());
+  std::string event_id = extract_event_id(hits_ext);
+  std::string particles_ext = particles_filename.substr (_event_filename_pattern.length());
+  if (event_id != extract_event_id(particles_ext))
     throw std::invalid_argument ("hits and particules file are not part of the same event");
   std::stringstream ID;
   ID << event_id;
   int eventID = 0;
   ID >> eventID;
-  
+
   // load event hits
   hits<T> hit_pts (_true_graph, _extra_features);  // define in class data ?
   TTree_hits<T> TThits (_true_graph, _extra_features);
@@ -424,12 +426,14 @@ nb_triplets++;
             G.add_edge (v1, v2, edg);
           }
 
-          if (_true_graph)
-            if (!G_true.get_edge(v1, v2).second)
+          if (_true_graph) {
+            if (!G_true.get_edge(v1, v2).second) {
               G_true.add_edge (v1, v2, true_edges_number, _min_pt, _min_N_hits, SP1, SP2, v_hits, TThits, TTp);
-            else if (!G_true[G_true.get_edge (v1, v2).first].is_segment_true()) // the edge exist already. As there are shared hits, let's check if the edge is a true one
+            } else if (!G_true[G_true.get_edge (v1, v2).first].is_segment_true()) { // the edge exist already. As there are shared hits, let's check if the edge is a true one
               G_true.modify_flag (v1, v2, true_edges_number, _min_pt, _min_N_hits, SP1, SP2, v_hits, TThits, TTp);
-    nb_pass++;
+            }
+          }
+          nb_pass++;
           vertex[ind12][i] = vertex[ind23][j] = true;
         }
       }
@@ -439,8 +443,6 @@ nb_triplets++;
   delete [] M1_SP;
   delete [] M2_SP;
   delete [] vertex;
-
-/*
 
 		    /*
 		    cout << "begin scoring" << endl;

@@ -14,7 +14,7 @@
 export year=2024
 
 # test on a first dataset of 10 events
-source $Tracking_path/CI/CPU/scripts/GraphBuilder.10evts.1.sh # 1>/dev/null
+source $Tracking_path/CI/scripts/GraphBuilder.10evts.1.sh # 1>/dev/null
 
 # graph 10 events
 for i in {1..9}
@@ -38,7 +38,7 @@ error_status=$(diff -q $Tracking_path/log/event000000010_TARGET.txt $Tracking_pa
 echo -n "graph true event #10:"
 [[ $error_status == "" ]] && echo -e "\033[1;32m OK \033[1;0m" || echo -e "\033[1;31m Failed \033[1;m"
 
-#source $Tracking_path/CI/CPU/scripts/GraphBuilder.10evts.2.sh 1>/dev/null
+source $Tracking_path/CI/scripts/GraphBuilder.10evts.2.sh 1>/dev/null
 
 # graph 10 events
 for i in {11..20}

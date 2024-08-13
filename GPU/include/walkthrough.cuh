@@ -20,16 +20,20 @@
 #include <CUDA_prescan>
 #include <CUDA_mask>
 #include <CUDA_stream_compaction>
+#include <CUDA_edges>
 
 //=======================================
 template <class T> class CUDA_walkthrough
 //=======================================
 {
   private:
-    int _size;
+    CUDA_graph<T> *_G;
+    CUDA_edges<T> *_edges, *_edge_layer_new_edges, *_edge_layer_old_edges;
     std::string _events_dir, _output_dir, _module_map_dir;
-    int * _first_vertex;
-    int* _edge_range;
+    int *_edge_range;
+    T _weights_cut;
+    int _min_hits;
+    T _factor;
 
     // GPU data
     int _blocks;
@@ -41,7 +45,13 @@ template <class T> class CUDA_walkthrough
 
   public:
     CUDA_walkthrough (boost::program_options::variables_map&);
-    ~CUDA_walkthrough () {}
+    ~CUDA_walkthrough ();
 
-    void incoming_vertex (const CUDA_graph<T>&);
+    void weight_cuts (T);
+    void first_edges (CUDA_edges<T>&);
+    void end_edges (CUDA_edges<T>&, CUDA_edges<T>&);
+    void kill_dead_end_vertices (CUDA_edges<T>&, CUDA_edges<T>&);
+    void next_edges (CUDA_edges<T>&, CUDA_edges<T>&);
+    int layers (CUDA_edges<T>*, int=0);
+    void sort (CUDA_edges<T>&, CUDA_edges<T>&);
 };

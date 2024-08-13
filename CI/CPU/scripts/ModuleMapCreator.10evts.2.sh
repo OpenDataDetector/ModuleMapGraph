@@ -1,5 +1,5 @@
 ModuleMapCreator.exe \
-    --input-dir=CI/CPU/data.$year/events$year-2 \
+    --input-dir=CI/events/events$year-2 \
     --input-filename-pattern=event \
     --output-module-map=$Tracking_path/log/ModuleMap.$year.10evts.2 \
     --output-dir=OUTPUT_DIR_GEN \

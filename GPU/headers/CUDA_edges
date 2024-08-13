@@ -1,0 +1,5 @@
+#ifndef TRACKING_CUDA_EDGES
+#define TRACKING_CUDA_EDGES
+#include "edges.cu"
+#endif
+

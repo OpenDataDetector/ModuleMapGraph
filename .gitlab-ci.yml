@@ -1,6 +1,6 @@
 image: gitlab-registry.cern.ch/ci-tools/ci-worker:cc7
 
-build-job:
+build-cpu-g++:
   tags:
     # Make you job be executed in a shared runner that has CVMFS mounted
     - cvmfs
@@ -12,8 +12,7 @@ build-job:
     - echo "g++ compilation"
     - source configure.cpu.sh
     - source CPU/scripts/compile.g++.sh
-    - ln -sf $Tracking_path/CPU/build/g++/bin bin
-    - mv bin $Tracking_path/build/
+    - ln -s $Tracking_path/build/g++/CPU $Tracking_path/build/bin
   artifacts:
     paths:
       - build
@@ -31,11 +30,10 @@ ModuleMap_2023:
   script:
     - echo "g++ CI"
     - source configure.cpu.sh
-    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI/data.2023 CI/CPU/data.2023
+    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/CPU/data.2023 CI/CPU/data.2023
+    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/events CI/events
     - mkdir "$Tracking_path/log"
     - echo  -e "\033[33;34mPlease wait, Module Map tests in progress on the CTD2023 dataset ...\033[0m"
-    - echo -e "$(pwd)"
-    - echo -e "$(ls build)"
     - source $Tracking_path/CI/CPU/scripts/ModuleMap-2023.CI.sh
 
 ModuleMap_2024:
@@ -49,12 +47,13 @@ ModuleMap_2024:
   script:
     - echo "g++ CI"
     - source configure.cpu.sh
-    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI/data.2024 CI/CPU/data.2024
+    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/CPU/data.2024 CI/CPU/data.2024
+    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/events CI/events
     - mkdir "$Tracking_path/log"
     - echo  -e "\033[33;34mPlease wait, Module Map tests in progress on the 2024 dataset ...\033[0m"
     - source $Tracking_path/CI/CPU/scripts/ModuleMap-2024.CI.sh
 
-GraphBuild_2023:
+GraphBuild_2023_cpu_g++:
   tags:
     # Make you job be executed in a shared runner that has CVMFS mounted
     - cvmfs
@@ -65,8 +64,9 @@ GraphBuild_2023:
   script:
     - echo "g++ CI"
     - source configure.cpu.sh
-    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI/data.2023 CI/CPU/data.2023
-    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI/MM2023 CI/CPU/MM2023
+    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/CPU/data.2023 CI/CPU/data.2023
+    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/MM2023 CI/MM2023
+    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/events CI/events
     - mkdir "$Tracking_path/log"
     - echo  -e "\033[33;34mPlease wait, Graph Builder tests in progress on the CTD2023 dataset ...\033[0m"
     - source $Tracking_path/CI/CPU/scripts/GraphBuilder-2023.CI.sh

@@ -8,6 +8,7 @@
  ***************************************************************/
 
 #include "module_triplet.hpp"
+#include <cmath>
 
 #include <cmath>
 

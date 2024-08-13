@@ -40,7 +40,8 @@ template <class T> class CUDA_edges
     void cut_new_edges (CUDA_edges<T>&, int);
     void update_weights (CUDA_edges<T>&, int);
     void merge_edges (CUDA_edges<T>&, CUDA_edges<T>&, int);
-    void untag_edges (T, int);
+    void untag_duplicate_sources (T, int);
+    void untag_duplicate_targets (T, int);
 
     inline int size () {return _nb_edges;}
     inline int* source () {return _edge_source;}

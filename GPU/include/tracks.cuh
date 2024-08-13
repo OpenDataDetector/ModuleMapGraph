@@ -29,5 +29,6 @@ class CUDA_tracks
     ~CUDA_tracks ();
 
     template <class T> void add (CUDA_edges<T>&, int);
-    void save (int);
+    template <class T> void reverse_add (CUDA_edges<T>&, int);
+    void save (int, std::string&);
 };

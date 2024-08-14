@@ -19,7 +19,7 @@ option(WITH_PYTORCH_EXPORT OFF "Add methods to export to pytorch *.pyg")
 # minimal dependency versions. they are defined here in a single place so
 # they can be easily upgraded, although they might not be used if the
 # dependency is included via `add_subdirectory(...)`.
-set (boost_version 1.82)
+set (boost_version 1.75)
 set (root_version 6.28)
 
 # Set C++ standard
@@ -34,7 +34,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 # NOTE we use boost::filesystem instead of std::filesystem since the later
 # is not uniformly supported even on compilers that nominally support C++17
-find_package (Boost ${boost_version} REQUIRED COMPONENTS filesystem program_options unit_test_framework graph)
+find_package (Boost ${boost_version} REQUIRED COMPONENTS filesystem program_options unit_test_framework graph regex)
 find_package(ROOT ${root_version} REQUIRED CONFIG COMPONENTS Core Geom GenVector Hist Tree TreePlayer)
 find_package(Threads)
 

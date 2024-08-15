@@ -132,7 +132,7 @@ CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map
 
 
 template <class T>
-CUDA_graph_creator<T>::CUDA_graph_creator (int device, const std::string &module_map_dir, std::size_t min_N_hits,
+CUDA_graph_creator<T>::CUDA_graph_creator (int blocks, int device, const std::string &module_map_dir, std::size_t min_N_hits,
                                            std::pair<T,T> pt_cut, std::optional<std::pair<T,T>> phi_slice,
                                            std::optional<std::pair<T,T>>eta_cut, bool extra_features, bool strip_hit_pair,  std::string input_strip_modules) :
   _module_map_dir(module_map_dir), _min_N_hits(min_N_hits), _strip_hit_pair(strip_hit_pair), _extra_features(extra_features)
@@ -157,6 +157,11 @@ CUDA_graph_creator<T>::CUDA_graph_creator (int device, const std::string &module
     _strip_module_DB = strip_module_DB<data_type2>(input_strip_modules);
     _extra_features = true;
   }
+
+  if( blocks <= 0 ) {
+    throw std::invalid_argument("number of CUDA blocks must be positive");
+  }
+  _blocks = blocks;
 
   size_t f, t;
   cudaDeviceReset();

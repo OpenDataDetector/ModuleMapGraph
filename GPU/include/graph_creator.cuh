@@ -87,7 +87,7 @@ template <class T> class CUDA_graph_creator
 
     CUDA_graph_creator (boost::program_options::variables_map&);
 
-    CUDA_graph_creator (int device, const std::string &module_map_dir, std::size_t min_N_hits,
+    CUDA_graph_creator (int blocks, int device, const std::string &module_map_dir, std::size_t min_N_hits,
                         std::pair<T,T> pt_cut, std::optional<std::pair<T,T>> phi_slice = std::nullopt,
                         std::optional<std::pair<T,T>> eta_cut = std::nullopt, bool extra_features = false,
                         bool strip_hit_pair = false, std::string input_strip_modules = "");

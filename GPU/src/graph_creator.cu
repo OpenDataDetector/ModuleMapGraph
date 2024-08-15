@@ -498,24 +498,24 @@ graph<T> CUDA_graph_creator<T>::build_impl(TTree_hits<T>& hits, graph_building_s
   stats.start_memcpy = clock();
 
   std::vector<uint64_t> hitsID (nb_graph_hits);
-  std::vector<T> R(nb_graph_hits), z(nb_graph_hits), eta(nb_graph_hits), phi(nb_graph_hits), phi_slope(nb_graph_hits), r_phi_slope(nb_graph_hits);
+  std::vector<T> R(nb_graph_hits), z(nb_graph_hits), eta(nb_graph_hits), phi(nb_graph_hits);
   cudaMemcpy (hitsID.data(), cuda_graph_hitsID, nb_graph_hits * sizeof(uint64_t), cudaMemcpyDeviceToHost);
   cudaMemcpy (R.data(), cuda_graph_R, nb_graph_hits * sizeof(T), cudaMemcpyDeviceToHost);
   cudaMemcpy (z.data(), cuda_graph_z, nb_graph_hits * sizeof(T), cudaMemcpyDeviceToHost);
   cudaMemcpy (eta.data(), cuda_graph_eta, nb_graph_hits * sizeof(T), cudaMemcpyDeviceToHost);
   cudaMemcpy (phi.data(), cuda_graph_phi, nb_graph_hits * sizeof(T), cudaMemcpyDeviceToHost);
-  cudaMemcpy (phi_slope.data(), cuda_graph_phi_slope, nb_graph_hits * sizeof(T), cudaMemcpyDeviceToHost);
-  cudaMemcpy (r_phi_slope.data(), cuda_graph_r_phi_slope, nb_graph_hits * sizeof(T), cudaMemcpyDeviceToHost);
 
   std::vector<int> M1_hits (nb_graph_edges), M2_hits (nb_graph_edges);
 
-  std::vector<T> dR(nb_graph_edges), dz(nb_graph_edges), deta(nb_graph_edges), dphi(nb_graph_edges);
+  std::vector<T> dR(nb_graph_edges), dz(nb_graph_edges), deta(nb_graph_edges), dphi(nb_graph_edges), phi_slope(nb_graph_edges), r_phi_slope(nb_graph_edges);
   cudaMemcpy (M1_hits.data(), cuda_graph_M1_hits, nb_graph_edges * sizeof(int), cudaMemcpyDeviceToHost);
   cudaMemcpy (M2_hits.data(), cuda_graph_M2_hits, nb_graph_edges * sizeof(int), cudaMemcpyDeviceToHost);
   cudaMemcpy (dR.data(), cuda_graph_dR, nb_graph_edges * sizeof(T), cudaMemcpyDeviceToHost);
   cudaMemcpy (dz.data(), cuda_graph_dz, nb_graph_edges * sizeof(T), cudaMemcpyDeviceToHost);
   cudaMemcpy (deta.data(), cuda_graph_deta, nb_graph_edges * sizeof(T), cudaMemcpyDeviceToHost);
   cudaMemcpy (dphi.data(), cuda_graph_dphi, nb_graph_edges * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (phi_slope.data(), cuda_graph_phi_slope, nb_graph_edges * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (r_phi_slope.data(), cuda_graph_r_phi_slope, nb_graph_edges * sizeof(T), cudaMemcpyDeviceToHost);
 
   cudaDeviceSynchronize();
   stats.end_memcpy = clock();

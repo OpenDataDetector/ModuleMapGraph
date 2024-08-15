@@ -8,6 +8,8 @@
 
 #include "module_map_triplet.cuh"
 
+#include <cuda_runtime_api.h>
+#include <cuda.h>
 
 //=====Private methods for cuda module map triplet======================================
 

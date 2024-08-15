@@ -8,6 +8,9 @@
 
 #include "graph_creator.cuh"
 
+#include <cuda_runtime_api.h>
+#include <cuda.h>
+
 //=====GPU functions for graph creator=======================================
 
 __global__ void print_value (int* vector, int pos)

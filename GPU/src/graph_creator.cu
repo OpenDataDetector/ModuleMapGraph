@@ -127,24 +127,62 @@ CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map
   p_file.close();
 }
 
+
+template <class T>
+CUDA_graph_creator<T>::CUDA_graph_creator (int device, const std::string &module_map_dir, std::size_t min_N_hits,
+                                           std::pair<T,T> pt_cut, std::optional<std::pair<T,T>> phi_slice,
+                                           std::optional<std::pair<T,T>>eta_cut, bool extra_features, bool strip_hit_pair,  std::string input_strip_modules) :
+  _module_map_dir(module_map_dir), _min_N_hits(min_N_hits), _strip_hit_pair(strip_hit_pair), _extra_features(extra_features)
+{
+  _true_graph = false;
+  _min_pt = pt_cut.first;
+  _max_pt = pt_cut.second;
+
+  _phi_slice = phi_slice.has_value();
+  if(phi_slice) {
+    _phi_slice_cut1 = phi_slice->first;
+    _phi_slice_cut2 = phi_slice->second;
+  }
+
+  _eta_region = eta_cut.has_value();
+  if(eta_cut) {
+    _eta_cut1 = eta_cut->first;
+    _eta_cut2 = eta_cut->second;
+  }
+
+  if (_strip_hit_pair) {
+    _strip_module_DB = strip_module_DB<data_type2>(input_strip_modules);
+    _extra_features = true;
+  }
+
+  size_t f, t;
+  cudaDeviceReset();
+  cudaSetDevice(device);
+  cudaMemGetInfo(&f, &t);
+  std::cout << "CUDA infos: free memory " << f/pow(1024,3) << " Go / " << t/pow(1024,3) << "Go" << std::endl;
+
+  if (_module_map_dir.empty()) throw std::invalid_argument ("Missing Module Map");
+
+  module_map_triplet<T> module_map_triplet;
+  module_map_triplet.read_TTree(_module_map_dir.c_str());
+  if (!module_map_triplet)
+    throw std::runtime_error("Cannot retrieve ModuleMap from " + _module_map_dir);
+
+  _cuda_module_map_doublet = CUDA_module_map_doublet<T> (module_map_triplet);
+  _cuda_module_map_doublet.HostToDevice();
+  _cuda_module_map_triplet = CUDA_module_map_triplet<T> (module_map_triplet);
+  _cuda_module_map_triplet.HostToDevice();
+
+  std::cout << "# of modules = " << module_map_triplet.module_map().size() << std::endl;
+}
+
 //-------------------------------------------------------------------------------------------
 template <class T>
 void CUDA_graph_creator<T>::build (std::string hits_filename, std::string particles_filename)
 //-------------------------------------------------------------------------------------------
 {
-  clock_t start, end;
-  clock_t start_main, end_main;
-  clock_t start_cpy, end_cpy;
-  clock_t start_alloc, end_alloc;
-  clock_t start_deco, end_deco;
-  clock_t start_doublets, end_doublets;
-  clock_t start_sum, end_sum;
-  clock_t start_reduction, end_reduction;
-  clock_t start_geocuts, end_geocuts;
-  clock_t start_triplets, end_triplets;
-  clock_t start_free, end_free;
-  clock_t start_memcpy, end_memcpy;
-  start_main = start = clock();
+  graph_building_stats stats;
+  stats.start_main = stats.start = clock();
 
   std::vector<T> _R, _z, _eta, _phi;
   std::vector<T> _dR, _dz, _deta, _dphi;
@@ -184,11 +222,86 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   else
     throw std::invalid_argument("unknow extension for particles file: " + particles_filename);
 
-  CUDA_TTree_hits<T> cuda_TThits (TThits, _cuda_module_map_doublet.module_map());
+  auto G = build_impl(TThits, stats, false);
+
+  stats.end = clock ();
+
+  std::cout << "nb nodes = " << stats.nb_graph_hits << std::endl;
+  std::cout << "nb edges after MD cuts = " << stats.nb_doublet_edges << std::endl;
+  std::cout << "nb edges after MT cuts = " << stats.nb_graph_edges << std::endl;
+
+  std::cout << "cpu time for doublets loop: " << (long double)(stats.end_doublets - stats.start_doublets) / CLOCKS_PER_SEC << std::endl;
+  std::cout << cyan << "cpu time for hits copy to GPU memory: " << (long double)(stats.end_cpy - stats.start_cpy) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for hits decorations: " << (long double)(stats.end_deco - stats.start_deco) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for memory allocation: " << (long double)(stats.end_alloc - stats.start_alloc) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for doublets selection: " << (long double)(stats.end_doublets - stats.start_doublets) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for sum edges: " << (long double)(stats.end_sum - stats.start_sum) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for geometric cuts (doublets only): " << (long double)(stats.end_geocuts - stats.start_geocuts) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for triplets selection: " << (long double)(stats.end_triplets - stats.start_triplets) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for reduction: " << (long double)(stats.end_reduction - stats.start_reduction) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time to copy data from device to host: " << (long double)(stats.end_memcpy - stats.start_memcpy) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time to free memory: " << (long double)(stats.end_free - stats.start_free) / CLOCKS_PER_SEC << reset;
+  std::cout << red << "cpu time for event processing (loop only - no i/o - no graphml): " << (long double)(stats.end_free - stats.start) / CLOCKS_PER_SEC << reset;
+  std::cout << magenta << "cpu time for global selection (graphml construction): " << (long double)(stats.end - stats.start) / CLOCKS_PER_SEC << reset;
+  std::cout << blue << "CUDA infos: used memory " << (stats.total_memory - stats.free_memory)/pow(1024,3) << " Go / " << stats.total_memory/pow(1024,3) << "Go" << reset;
+
+_save_graph_graphml = false; // delete this
+  if (_save_graph_graphml) {
+    std::cout << "writing output in directory " << _output_dir << std::endl;
+    std::cout << "event id = " << event_id << std::endl;
+    G.save (event_id, _output_dir, _extra_features);
+//        if (_true_graph) G_true.save (event_id, _output_dir);
+  }
+
+  std::ofstream outfile;
+  outfile.open("excel-data.txt", std::ios_base::app);
+
+  outfile << (long double)(stats.end_free - stats.start) / CLOCKS_PER_SEC << ","
+            << stats.nb_graph_edges << ","
+            << stats.nb_graph_hits << ","
+            << (long double)(stats.end_cpy - stats.start_cpy) / CLOCKS_PER_SEC << ","
+            << (long double)(stats.end_deco - stats.start_deco) / CLOCKS_PER_SEC << ","
+            << (long double)(stats.end_alloc - stats.start_alloc) / CLOCKS_PER_SEC << ","
+            << (long double)(stats.end_doublets - stats.start_doublets) / CLOCKS_PER_SEC << ","
+            << (long double)(stats.end_sum - stats.start_sum) / CLOCKS_PER_SEC << ","
+            << (long double)(stats.end_triplets - stats.start_triplets) / CLOCKS_PER_SEC << ","
+            << (long double)(stats.end_reduction - stats.start_reduction) / CLOCKS_PER_SEC << ","
+            << (long double)(stats.end_memcpy - stats.start_memcpy) / CLOCKS_PER_SEC << ","
+            << (long double)(stats.end_free - stats.start_free) / CLOCKS_PER_SEC << ","
+//            << (total_memory - free_memory)/pow(1024,3)
+            << std::endl;
+  outfile.close();
+
+/*
+      if (_save_graph_npz) {
+        G.save_npz (event_id, _output_dir, _extra_features);
+        if (_true_graph) G_true.save_npz (event_id, _output_dir);
+      }
+
+      if (_save_graph_pyg) {
+        G.save_pyg (event_id, _output_dir, _extra_features);
+        //if (_true_graph) G_true.save_pyg (event_id, _output_dir);
+      }
+  */
+
+  if (_save_graph_csv) {
+    G.save_csv (event_id, _output_dir, _extra_features);
+    //        if (_true_graph) G_true.save (event_id, _output_dir);
+  }
+
+  stats.end_main = clock();
+  std::cout << "cpu time for GraphCreatorWriterModuleTriplet: " << (long double)(stats.end_main - stats.start_main) / CLOCKS_PER_SEC << std::endl;
+}
+
+
+template<typename T>
+graph<T> CUDA_graph_creator<T>::build_impl(TTree_hits<T>& hits, graph_building_stats &stats, bool do_print)
+{
+  CUDA_TTree_hits<T> cuda_TThits (hits, _cuda_module_map_doublet.module_map());
   graph<T> G;
 
   cudaDeviceSynchronize ();
-  start = clock();
+  stats.start = clock();
 
   dim3 block_dim = _blocks;
   int max_edges = 3000;
@@ -197,24 +310,24 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   // copy hits to GPU
   //-----------------
 
-  start_cpy = clock ();
+  stats.start_cpy = clock ();
   cuda_TThits.HostToDevice();
-  end_cpy = clock ();
+  stats.end_cpy = clock ();
 
   // ------------------------------
   // compute hits decoration values
   // ------------------------------
 
-  start_deco = clock ();
+  stats.start_deco = clock ();
   dim3 grid_dim = ((cuda_TThits.size() + block_dim.x - 1) / block_dim.x);
   TTree_hits_constants<<<grid_dim,block_dim>>> (cuda_TThits.size(), cuda_TThits.cuda_x(), cuda_TThits.cuda_y(), cuda_TThits.cuda_z(), cuda_TThits.cuda_R(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi());
   cudaDeviceSynchronize ();
-  end_deco = clock ();
+  stats.end_deco = clock ();
 
   // ----------------------------------
   // memory allocation for hits + edges
   // ----------------------------------
-  start_alloc = clock ();
+  stats.start_alloc = clock ();
   int nb_doublets = _cuda_module_map_doublet.size();
   int *cuda_M1_hits, *cuda_M2_hits;
   cudaMalloc (&cuda_M1_hits, nb_doublets * max_edges * sizeof(int));
@@ -222,13 +335,13 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
 
   int *cuda_nb_edges;
   cudaMalloc (&cuda_nb_edges, nb_doublets * sizeof(int));
-  end_alloc = clock ();
+  stats.end_alloc = clock ();
 
   // ---------------------------------------------
   // loop over module doublets to kill connections
   // ---------------------------------------------
 
-  start_doublets = clock();
+  stats.start_doublets = clock();
   grid_dim = ((nb_doublets + block_dim.x - 1) / block_dim.x);
   doublet_cuts<T><<<grid_dim,block_dim>>> (nb_doublets, _cuda_module_map_doublet.cuda_module1(), _cuda_module_map_doublet.cuda_module2(), cuda_TThits.cuda_R(), cuda_TThits.cuda_z(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi(),
                                           _cuda_module_map_doublet.cuda_z0_min(), _cuda_module_map_doublet.cuda_z0_max(), _cuda_module_map_doublet.cuda_deta_min(), _cuda_module_map_doublet.cuda_deta_max(),
@@ -236,13 +349,13 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
                                           cuda_TThits.cuda_hit_indice(), TMath::Pi(), std::numeric_limits<T>::max(), cuda_M1_hits, cuda_M2_hits, cuda_nb_edges, max_edges);
 
   cudaDeviceSynchronize ();
-  end_doublets = clock();
+  stats.end_doublets = clock();
 
   //----------------
   // sum nb of edges
   //----------------
 
-  start_sum = clock();
+  stats.start_sum = clock();
 
   int *cuda_edge_sum;
   cudaMalloc (&cuda_edge_sum, (nb_doublets+1) * sizeof(int));
@@ -252,7 +365,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   // reduce nb of hits and sort by hid id M2 hits
   //---------------------------------------------
 
-  int nb_doublet_edges;
+  int &nb_doublet_edges = stats.nb_doublet_edges;
   cudaMemcpy (&nb_doublet_edges, &(cuda_edge_sum[nb_doublets]), sizeof(int), cudaMemcpyDeviceToHost);
 //  std::cout << "nb hits after doublet cuts = " << nb_doublet_edges << std::endl;
 
@@ -269,13 +382,13 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   grid_dim = ((nb_doublets + block_dim.x - 1) / block_dim.x);
   partial_quick_sort<<<grid_dim,block_dim>>> (cuda_sorted_M2_hits, cuda_reduced_M2_hits, cuda_edge_sum, nb_doublets);
 
-  end_sum = clock();
+  stats.end_sum = clock();
 
   // -----------------------------
   // build doublets geometric cuts
   // -----------------------------
 
-  start_geocuts = clock();
+  stats.start_geocuts = clock();
 
   T *cuda_z0, *cuda_phi_slope, *cuda_deta, *cuda_dphi;
   cudaMalloc (&cuda_z0, nb_doublet_edges * sizeof(T));
@@ -290,16 +403,16 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   cudaMemset (cuda_edge_tag.cuda_mask(), 0, nb_doublet_edges * sizeof(int));
 
   cudaDeviceSynchronize();
-  end_geocuts = clock();
+  stats.end_geocuts = clock();
 
   cudaDeviceSynchronize();
-  end_geocuts = clock();
+  stats.end_geocuts = clock();
 
   // -------------------------
   // loop over module triplets
   // -------------------------
 
-  start_triplets = clock();
+  stats.start_triplets = clock();
   int nb_triplets = _cuda_module_map_triplet.size();
   grid_dim = ((nb_triplets + block_dim.x - 1) / block_dim.x);
   cudaMemset (cuda_TThits.cuda_vertices(), 0, cuda_TThits.size() * sizeof(int));
@@ -314,15 +427,16 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
                                           TMath::Pi(), std::numeric_limits<T>::max(), cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_sorted_M2_hits, cuda_edge_sum, cuda_TThits.cuda_vertices(), cuda_edge_tag.cuda_mask());
 
   cudaDeviceSynchronize();
-  end_triplets = clock();
+  stats.end_triplets = clock();
 
   //----------------
   // edges reduction
   //----------------
 
-  start_reduction = clock();
+  stats.start_reduction = clock();
 
-  int nb_graph_edges = cuda_edge_tag.scan (_blocks);
+  stats.nb_graph_edges = cuda_edge_tag.scan (_blocks);
+  int &nb_graph_edges = stats.nb_graph_edges;
 
   int *cuda_graph_M1_hits, *cuda_graph_M2_hits;
   T *cuda_reduced_dR, *cuda_reduced_dz, *cuda_reduced_deta, *cuda_reduced_dphi;
@@ -348,7 +462,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   int *cuda_graph_vertices_sum;
   cudaMalloc (&cuda_graph_vertices_sum, (nb_hits+1) * sizeof(int));
   scan (cuda_graph_vertices_sum, cuda_TThits.cuda_vertices(), _blocks, nb_hits);
-  int nb_graph_hits;
+  int &nb_graph_hits = stats.nb_graph_hits;
   cudaMemcpy (&nb_graph_hits, &(cuda_graph_vertices_sum[nb_hits]), sizeof(int), cudaMemcpyDeviceToHost);
 
   uint64_t *cuda_graph_hitsID;
@@ -372,13 +486,13 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   edge_features<<<grid_dim,_blocks>>> (cuda_graph_dR, cuda_graph_dz, cuda_graph_r_phi_slope, cuda_graph_M1_hits, cuda_graph_M2_hits, cuda_graph_vertices_sum, cuda_TThits.cuda_R(), cuda_TThits.cuda_z(), cuda_graph_phi_slope, TMath::Pi(), std::numeric_limits<T>::max(), nb_graph_edges);
 
   cudaDeviceSynchronize();
-  end_reduction = clock();
+  stats.end_reduction = clock();
 
   // --------------------
   // copy data GPU -> CPU
   // --------------------
 
-  start_memcpy = clock();
+  stats.start_memcpy = clock();
 
   std::vector<uint64_t> hitsID (nb_graph_hits);
   std::vector<T> R(nb_graph_hits), z(nb_graph_hits), eta(nb_graph_hits), phi(nb_graph_hits), phi_slope(nb_graph_hits), r_phi_slope(nb_graph_hits);
@@ -401,7 +515,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   cudaMemcpy (dphi.data(), cuda_graph_dphi, nb_graph_edges * sizeof(T), cudaMemcpyDeviceToHost);
 
   cudaDeviceSynchronize();
-  end_memcpy = clock();
+  stats.end_memcpy = clock();
 
   // get memory info
   size_t free_memory, total_memory;
@@ -425,7 +539,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   // free memory on GPU
   //-------------------
 
-  start_free = clock();
+  stats.start_free = clock();
 
   cudaFree (cuda_graph_r_phi_slope);
   cudaFree (cuda_graph_dz);
@@ -454,7 +568,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   cudaFree (cuda_M1_hits);
 
   cudaDeviceSynchronize();
-  end_free = clock();
+  stats.end_free = clock();
 
   for (int i=0; i<nb_graph_hits; i++)
     vertex_type<T> v1 = G.add_vertex (hitsID[i], R[i], z[i], eta[i], phi[i]);
@@ -464,71 +578,5 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
     G.add_edge (M1_hits[i], M2_hits[i], edg);
   }
 
-  std::cout << "nb nodes = " << nb_graph_hits << std::endl;
-  std::cout << "nb edges after MD cuts = " << nb_doublet_edges << std::endl;
-  std::cout << "nb edges after MT cuts = " << nb_graph_edges << std::endl;
-
-  end = clock ();
-
-  std::cout << "cpu time for doublets loop: " << (long double)(end_doublets - start_doublets) / CLOCKS_PER_SEC << std::endl;
-  std::cout << cyan << "cpu time for hits copy to GPU memory: " << (long double)(end_cpy - start_cpy) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time for hits decorations: " << (long double)(end_deco - start_deco) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time for memory allocation: " << (long double)(end_alloc - start_alloc) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time for doublets selection: " << (long double)(end_doublets - start_doublets) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time for sum edges: " << (long double)(end_sum - start_sum) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time for geometric cuts (doublets only): " << (long double)(end_geocuts - start_geocuts) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time for triplets selection: " << (long double)(end_triplets - start_triplets) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time for reduction: " << (long double)(end_reduction - start_reduction) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time to copy data from device to host: " << (long double)(end_memcpy - start_memcpy) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time to free memory: " << (long double)(end_free - start_free) / CLOCKS_PER_SEC << reset;
-  std::cout << red << "cpu time for event processing (loop only - no i/o - no graphml): " << (long double)(end_free - start) / CLOCKS_PER_SEC << reset;
-  std::cout << magenta << "cpu time for global selection (graphml construction): " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
-  std::cout << blue << "CUDA infos: used memory " << (total_memory - free_memory)/pow(1024,3) << " Go / " << total_memory/pow(1024,3) << "Go" << reset;
-
-_save_graph_graphml = false; // delete this
-  if (_save_graph_graphml) {
-    std::cout << "writing output in directory " << _output_dir << std::endl;
-    std::cout << "event id = " << event_id << std::endl;
-    G.save (event_id, _output_dir, _extra_features);
-//        if (_true_graph) G_true.save (event_id, _output_dir);
-  }
-
-  std::ofstream outfile;
-  outfile.open("excel-data.txt", std::ios_base::app);
-
-  outfile << (long double)(end_free - start) / CLOCKS_PER_SEC << ","
-            << nb_graph_edges << ","
-            << nb_graph_hits << ","
-            << (long double)(end_cpy - start_cpy) / CLOCKS_PER_SEC << ","
-            << (long double)(end_deco - start_deco) / CLOCKS_PER_SEC << ","
-            << (long double)(end_alloc - start_alloc) / CLOCKS_PER_SEC << ","
-            << (long double)(end_doublets - start_doublets) / CLOCKS_PER_SEC << ","
-            << (long double)(end_sum - start_sum) / CLOCKS_PER_SEC << ","
-            << (long double)(end_triplets - start_triplets) / CLOCKS_PER_SEC << ","
-            << (long double)(end_reduction - start_reduction) / CLOCKS_PER_SEC << ","
-            << (long double)(end_memcpy - start_memcpy) / CLOCKS_PER_SEC << ","
-            << (long double)(end_free - start_free) / CLOCKS_PER_SEC << ","
-//            << (total_memory - free_memory)/pow(1024,3)
-            << std::endl;
-  outfile.close();
-
-/*
-      if (_save_graph_npz) {
-        G.save_npz (event_id, _output_dir, _extra_features);
-        if (_true_graph) G_true.save_npz (event_id, _output_dir);
-      }
-
-      if (_save_graph_pyg) {
-        G.save_pyg (event_id, _output_dir, _extra_features);
-        //if (_true_graph) G_true.save_pyg (event_id, _output_dir);
-      }
-  */
-
-  if (_save_graph_csv) {
-    G.save_csv (event_id, _output_dir, _extra_features);
-    //        if (_true_graph) G_true.save (event_id, _output_dir);
-  }
-
-  end_main = clock();
-  std::cout << "cpu time for GraphCreatorWriterModuleTriplet: " << (long double)(end_main - start_main) / CLOCKS_PER_SEC << std::endl;
+  return G;
 }

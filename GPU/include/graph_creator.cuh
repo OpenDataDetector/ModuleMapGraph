@@ -68,9 +68,35 @@ template <class T> class CUDA_graph_creator
 
 
   public:
+    struct graph_building_stats {
+      int nb_doublet_edges, nb_graph_edges, nb_graph_hits;
+      int total_memory, free_memory;
+      clock_t start, end;
+      clock_t start_main, end_main;
+      clock_t start_cpy, end_cpy;
+      clock_t start_alloc, end_alloc;
+      clock_t start_deco, end_deco;
+      clock_t start_doublets, end_doublets;
+      clock_t start_sum, end_sum;
+      clock_t start_reduction, end_reduction;
+      clock_t start_geocuts, end_geocuts;
+      clock_t start_triplets, end_triplets;
+      clock_t start_free, end_free;
+      clock_t start_memcpy, end_memcpy;
+    };
+
     CUDA_graph_creator (boost::program_options::variables_map&);
+
+    CUDA_graph_creator (int device, const std::string &module_map_dir, std::size_t min_N_hits,
+                        std::pair<T,T> pt_cut, std::optional<std::pair<T,T>> phi_slice = std::nullopt,
+                        std::optional<std::pair<T,T>> eta_cut = std::nullopt, bool extra_features = false,
+                        bool strip_hit_pair = false, std::string input_strip_modules = "");
+
     ~CUDA_graph_creator () {}
 
     void build (std::string, std::string);
+
+    graph<T> build_impl (TTree_hits<T> &hits, graph_building_stats &stats, bool do_print);
+
     void save_csv (std::string = "");
 };

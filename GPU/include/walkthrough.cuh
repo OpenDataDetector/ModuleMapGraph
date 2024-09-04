@@ -21,6 +21,7 @@
 #include <CUDA_mask>
 #include <CUDA_stream_compaction>
 #include <CUDA_edges>
+#include <CUDA_tracks>
 
 //=======================================
 template <class T> class CUDA_walkthrough
@@ -28,12 +29,15 @@ template <class T> class CUDA_walkthrough
 {
   private:
     CUDA_graph<T> *_G;
+    int _nb_layers;
+    CUDA_edges<T> *_edge_layers;
     CUDA_edges<T> *_edges, *_edge_layer_new_edges, *_edge_layer_old_edges;
     std::string _events_dir, _output_dir, _module_map_dir;
     int *_edge_range;
     T _weights_cut;
     int _min_hits;
     T _factor;
+    CUDA_tracks *_tracks;
 
     // GPU data
     int _blocks;
@@ -53,5 +57,6 @@ template <class T> class CUDA_walkthrough
     void kill_dead_end_vertices (CUDA_edges<T>&, CUDA_edges<T>&);
     void next_edges (CUDA_edges<T>&, CUDA_edges<T>&);
     int layers (CUDA_edges<T>*, int=0);
+    void layers_duplicate_edges (CUDA_edges<T>*, int);
     void sort (CUDA_edges<T>&, CUDA_edges<T>&);
 };

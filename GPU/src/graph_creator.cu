@@ -313,13 +313,16 @@ _save_graph_graphml = false; // delete this
   std::cout << "cpu time for GraphCreatorWriterModuleTriplet: " << (long double)(stats.end_main - stats.start_main) / CLOCKS_PER_SEC << std::endl;
 }
 
+#if 0
 #define CUDA_PRINTV(ptr, size) \
 	std::cout << #ptr << ": "; \
   cudaDeviceSynchronize(); \
 	print<<<1,1>>>(ptr, size); \
   cudaDeviceSynchronize(); \
 	std::cout << std::endl; 
-
+#else
+#define CUDA_PRINTV(ptr, size) /*nothing*/
+#endif
 
 inline void gpuAssert(cudaError_t code, const char *file, int line)
 {
@@ -332,7 +335,8 @@ inline void gpuAssert(cudaError_t code, const char *file, int line)
 	 }
    cudaDeviceSynchronize();
 }
-#if 1
+
+#if 0
 #define gpuErrchk(ans) { gpuAssert((ans), __FILE__, __LINE__); }
 #else 
 #define gpuErrchk(ans) /*nothing*/
@@ -349,7 +353,7 @@ graph<T> CUDA_graph_creator<T>::build_impl(TTree_hits<T>& hits, graph_building_s
 	
 	std::size_t stack_size;
 	cudaDeviceGetLimit(&stack_size, cudaLimitStackSize);
-	std::cout << "stack_size: " << stack_size << std::endl;
+	//std::cout << "stack_size: " << stack_size << std::endl;
 	
 	if ( auto env = std::getenv("MMG_STACK_FACTOR"); env != nullptr ) {
 	  auto f = std::atoi(env);
@@ -357,14 +361,14 @@ graph<T> CUDA_graph_creator<T>::build_impl(TTree_hits<T>& hits, graph_building_s
 		
 	std::size_t nstack_size;
 	cudaDeviceGetLimit(&nstack_size, cudaLimitStackSize);
-	std::cout << "new = stack_size: " << nstack_size << std::endl;
+	//std::cout << "new = stack_size: " << nstack_size << std::endl;
 	}
   
 	stats.start = clock();
 
   dim3 block_dim = _blocks;
   int max_edges = 3000;
-	std::cout << "block_dim " << block_dim.x << " " << block_dim.y << " " << block_dim.z << std::endl;
+	//std::cout << "block_dim " << block_dim.x << " " << block_dim.y << " " << block_dim.z << std::endl;
   // ----------------
   // copy hits to GPU
   //-----------------
@@ -379,7 +383,7 @@ graph<T> CUDA_graph_creator<T>::build_impl(TTree_hits<T>& hits, graph_building_s
 
   stats.start_deco = clock ();
   dim3 grid_dim = ((cuda_TThits.size() + block_dim.x - 1) / block_dim.x);
-  std::cout << "grid dim " << grid_dim.x << "," << grid_dim.y << "," << grid_dim.z << std::endl;
+  //std::cout << "grid dim " << grid_dim.x << "," << grid_dim.y << "," << grid_dim.z << std::endl;
 	TTree_hits_constants<<<grid_dim,block_dim>>> (cuda_TThits.size(), cuda_TThits.cuda_x(), cuda_TThits.cuda_y(), cuda_TThits.cuda_z(), cuda_TThits.cuda_R(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi());
   cudaDeviceSynchronize ();
   stats.end_deco = clock ();
@@ -429,7 +433,7 @@ graph<T> CUDA_graph_creator<T>::build_impl(TTree_hits<T>& hits, graph_building_s
 
   int &nb_doublet_edges = stats.nb_doublet_edges;
   cudaMemcpy (&nb_doublet_edges, &(cuda_edge_sum[nb_doublets]), sizeof(int), cudaMemcpyDeviceToHost);
-  std::cout << "nb hits after doublet cuts = " << nb_doublet_edges << std::endl;
+  //std::cout << "nb hits after doublet cuts = " << nb_doublet_edges << std::endl;
 
   int *cuda_reduced_M1_hits, *cuda_reduced_M2_hits;
   cudaMalloc (&cuda_reduced_M1_hits, nb_doublet_edges * sizeof(int));
@@ -499,7 +503,7 @@ graph<T> CUDA_graph_creator<T>::build_impl(TTree_hits<T>& hits, graph_building_s
   stats.start_reduction = clock();
 
   stats.nb_graph_edges = cuda_edge_tag.scan (_blocks);
-  std::cout << "nb_graph_edges " << stats.nb_graph_edges << std::endl;
+  //std::cout << "nb_graph_edges " << stats.nb_graph_edges << std::endl;
 	int &nb_graph_edges = stats.nb_graph_edges;
 
   int *cuda_graph_M1_hits, *cuda_graph_M2_hits;
@@ -558,8 +562,8 @@ graph<T> CUDA_graph_creator<T>::build_impl(TTree_hits<T>& hits, graph_building_s
 
   stats.start_memcpy = clock();
 
-	std::cout << "nb_graph_edges: " << nb_graph_edges << std::endl;
-	std::cout << "nb_graph_hits: " << nb_graph_hits << std::endl;
+	//std::cout << "nb_graph_edges: " << nb_graph_edges << std::endl;
+	//std::cout << "nb_graph_hits: " << nb_graph_hits << std::endl;
   
 	std::vector<uint64_t> hitsID (nb_graph_hits);
   std::vector<T> R(nb_graph_hits), z(nb_graph_hits), eta(nb_graph_hits), phi(nb_graph_hits);
@@ -645,6 +649,8 @@ graph<T> CUDA_graph_creator<T>::build_impl(TTree_hits<T>& hits, graph_building_s
     edge<T> edg (deta[i], dphi[i], dR[i], dz[i], phi_slope[i], r_phi_slope[i]);
     G.add_edge (M1_hits[i], M2_hits[i], edg);
   }
+
+	lastError = cudaGetLastError();
 
   return G;
 }

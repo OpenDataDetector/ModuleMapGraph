@@ -30,6 +30,9 @@ add_executable (GraphBuilder.cu.exe utils/GraphBuilder.cu)
 
 target_link_libraries (GraphBuilder.cu.exe Hits GraphCreator GPU)
 
+add_executable (GraphBuilderTest.cu.exe utils/GraphBuilderTest.cu)
+target_link_libraries(GraphBuilderTest.cu.exe GraphCreator GPU)
+
 ### Install
 install(
   TARGETS GPU GraphBuilder.cu.exe

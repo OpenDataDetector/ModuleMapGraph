@@ -69,8 +69,8 @@ template <class T> class CUDA_graph_creator
 
   public:
     struct graph_building_stats {
-      int nb_doublet_edges, nb_graph_edges, nb_graph_hits;
-      int total_memory, free_memory;
+      int nb_doublet_edges = 0, nb_graph_edges = 0, nb_graph_hits = 0;
+      int total_memory = 0, free_memory = 0;
       clock_t start, end;
       clock_t start_main, end_main;
       clock_t start_cpy, end_cpy;

@@ -11,6 +11,8 @@
 #include <cuda_runtime_api.h>
 #include <cuda.h>
 
+#include <algorithm>
+#include <sstream>
 //=====GPU functions for graph creator=======================================
 
 __global__ void print_value (int* vector, int pos)
@@ -18,10 +20,20 @@ __global__ void print_value (int* vector, int pos)
   printf ("vector value at %d = %d \n", pos, vector[pos]);
 }
 
+
+__global__ void print (bool* vector, int size)
+{
+  for (int i=0; i<size; i++)
+    printf ("%d ", vector[i]);
+}
 __global__ void print (int* vector, int size)
 {
   for (int i=0; i<size; i++)
     printf ("%d ", vector[i]);
+}
+__global__ void print (float *vector, int size) {
+  for (int i=0; i<size; ++i) 
+		printf("%f ", vector[i]);
 }
 
 //-------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -301,19 +313,58 @@ _save_graph_graphml = false; // delete this
   std::cout << "cpu time for GraphCreatorWriterModuleTriplet: " << (long double)(stats.end_main - stats.start_main) / CLOCKS_PER_SEC << std::endl;
 }
 
+#define CUDA_PRINTV(ptr, size) \
+	std::cout << #ptr << ": "; \
+  cudaDeviceSynchronize(); \
+	print<<<1,1>>>(ptr, size); \
+  cudaDeviceSynchronize(); \
+	std::cout << std::endl; 
+
+
+inline void gpuAssert(cudaError_t code, const char *file, int line)
+{
+   if (code != cudaSuccess) 
+   {
+	 		std::stringstream ss;
+			ss << "CUDA error: " << cudaGetErrorString(code) << ", " << file << ":" << line;
+   		//throw std::runtime_error(ss.str());
+	 		std::cout << ss.str() << std::endl;
+	 }
+   cudaDeviceSynchronize();
+}
+#if 1
+#define gpuErrchk(ans) { gpuAssert((ans), __FILE__, __LINE__); }
+#else 
+#define gpuErrchk(ans) /*nothing*/
+#endif
 
 template<typename T>
 graph<T> CUDA_graph_creator<T>::build_impl(TTree_hits<T>& hits, graph_building_stats &stats, bool do_print)
 {
   CUDA_TTree_hits<T> cuda_TThits (hits, _cuda_module_map_doublet.module_map());
   graph<T> G;
+	auto lastError = cudaGetLastError();
 
   cudaDeviceSynchronize ();
-  stats.start = clock();
+	
+	std::size_t stack_size;
+	cudaDeviceGetLimit(&stack_size, cudaLimitStackSize);
+	std::cout << "stack_size: " << stack_size << std::endl;
+	
+	if ( auto env = std::getenv("MMG_STACK_FACTOR"); env != nullptr ) {
+	  auto f = std::atoi(env);
+		cudaDeviceSetLimit(cudaLimitStackSize, f*stack_size);
+		
+	std::size_t nstack_size;
+	cudaDeviceGetLimit(&nstack_size, cudaLimitStackSize);
+	std::cout << "new = stack_size: " << nstack_size << std::endl;
+	}
+  
+	stats.start = clock();
 
   dim3 block_dim = _blocks;
   int max_edges = 3000;
-
+	std::cout << "block_dim " << block_dim.x << " " << block_dim.y << " " << block_dim.z << std::endl;
   // ----------------
   // copy hits to GPU
   //-----------------
@@ -328,7 +379,8 @@ graph<T> CUDA_graph_creator<T>::build_impl(TTree_hits<T>& hits, graph_building_s
 
   stats.start_deco = clock ();
   dim3 grid_dim = ((cuda_TThits.size() + block_dim.x - 1) / block_dim.x);
-  TTree_hits_constants<<<grid_dim,block_dim>>> (cuda_TThits.size(), cuda_TThits.cuda_x(), cuda_TThits.cuda_y(), cuda_TThits.cuda_z(), cuda_TThits.cuda_R(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi());
+  std::cout << "grid dim " << grid_dim.x << "," << grid_dim.y << "," << grid_dim.z << std::endl;
+	TTree_hits_constants<<<grid_dim,block_dim>>> (cuda_TThits.size(), cuda_TThits.cuda_x(), cuda_TThits.cuda_y(), cuda_TThits.cuda_z(), cuda_TThits.cuda_R(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi());
   cudaDeviceSynchronize ();
   stats.end_deco = clock ();
 
@@ -356,9 +408,11 @@ graph<T> CUDA_graph_creator<T>::build_impl(TTree_hits<T>& hits, graph_building_s
                                           _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
                                           cuda_TThits.cuda_hit_indice(), TMath::Pi(), std::numeric_limits<T>::max(), cuda_M1_hits, cuda_M2_hits, cuda_nb_edges, max_edges);
 
+  gpuErrchk( cudaGetLastError() );
   cudaDeviceSynchronize ();
   stats.end_doublets = clock();
-
+	CUDA_PRINTV(cuda_nb_edges, 10)
+	CUDA_PRINTV(cuda_M1_hits, 10)
   //----------------
   // sum nb of edges
   //----------------
@@ -375,7 +429,7 @@ graph<T> CUDA_graph_creator<T>::build_impl(TTree_hits<T>& hits, graph_building_s
 
   int &nb_doublet_edges = stats.nb_doublet_edges;
   cudaMemcpy (&nb_doublet_edges, &(cuda_edge_sum[nb_doublets]), sizeof(int), cudaMemcpyDeviceToHost);
-//  std::cout << "nb hits after doublet cuts = " << nb_doublet_edges << std::endl;
+  std::cout << "nb hits after doublet cuts = " << nb_doublet_edges << std::endl;
 
   int *cuda_reduced_M1_hits, *cuda_reduced_M2_hits;
   cudaMalloc (&cuda_reduced_M1_hits, nb_doublet_edges * sizeof(int));
@@ -389,7 +443,7 @@ graph<T> CUDA_graph_creator<T>::build_impl(TTree_hits<T>& hits, graph_building_s
   init_vector<<<grid_dim,block_dim>>> (cuda_sorted_M2_hits, nb_doublet_edges);
   grid_dim = ((nb_doublets + block_dim.x - 1) / block_dim.x);
   partial_quick_sort<<<grid_dim,block_dim>>> (cuda_sorted_M2_hits, cuda_reduced_M2_hits, cuda_edge_sum, nb_doublets);
-
+  gpuErrchk( cudaPeekAtLastError() );
   stats.end_sum = clock();
 
   // -----------------------------
@@ -419,7 +473,7 @@ graph<T> CUDA_graph_creator<T>::build_impl(TTree_hits<T>& hits, graph_building_s
   // -------------------------
   // loop over module triplets
   // -------------------------
-
+  CUDA_PRINTV(cuda_sorted_M2_hits, 10)
   stats.start_triplets = clock();
   int nb_triplets = _cuda_module_map_triplet.size();
   grid_dim = ((nb_triplets + block_dim.x - 1) / block_dim.x);
@@ -433,7 +487,8 @@ graph<T> CUDA_graph_creator<T>::build_impl(TTree_hits<T>& hits, graph_building_s
                                           _cuda_module_map_triplet.module23().cuda_phi_slope_min(), _cuda_module_map_triplet.module23().cuda_phi_slope_max(), _cuda_module_map_triplet.module23().cuda_dphi_min(), _cuda_module_map_triplet.module23().cuda_dphi_max(),
                                           _cuda_module_map_triplet.cuda_diff_dydx_min(), _cuda_module_map_triplet.cuda_diff_dydx_max(), _cuda_module_map_triplet.cuda_diff_dzdr_min(), _cuda_module_map_triplet.cuda_diff_dzdr_max(),
                                           TMath::Pi(), std::numeric_limits<T>::max(), cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_sorted_M2_hits, cuda_edge_sum, cuda_TThits.cuda_vertices(), cuda_edge_tag.cuda_mask());
-
+  CUDA_PRINTV(cuda_edge_tag.cuda_mask(), 20)
+  gpuErrchk( cudaPeekAtLastError() );
   cudaDeviceSynchronize();
   stats.end_triplets = clock();
 
@@ -444,7 +499,8 @@ graph<T> CUDA_graph_creator<T>::build_impl(TTree_hits<T>& hits, graph_building_s
   stats.start_reduction = clock();
 
   stats.nb_graph_edges = cuda_edge_tag.scan (_blocks);
-  int &nb_graph_edges = stats.nb_graph_edges;
+  std::cout << "nb_graph_edges " << stats.nb_graph_edges << std::endl;
+	int &nb_graph_edges = stats.nb_graph_edges;
 
   int *cuda_graph_M1_hits, *cuda_graph_M2_hits;
   T *cuda_reduced_dR, *cuda_reduced_dz, *cuda_reduced_deta, *cuda_reduced_dphi;
@@ -502,7 +558,10 @@ graph<T> CUDA_graph_creator<T>::build_impl(TTree_hits<T>& hits, graph_building_s
 
   stats.start_memcpy = clock();
 
-  std::vector<uint64_t> hitsID (nb_graph_hits);
+	std::cout << "nb_graph_edges: " << nb_graph_edges << std::endl;
+	std::cout << "nb_graph_hits: " << nb_graph_hits << std::endl;
+  
+	std::vector<uint64_t> hitsID (nb_graph_hits);
   std::vector<T> R(nb_graph_hits), z(nb_graph_hits), eta(nb_graph_hits), phi(nb_graph_hits);
   cudaMemcpy (hitsID.data(), cuda_graph_hitsID, nb_graph_hits * sizeof(uint64_t), cudaMemcpyDeviceToHost);
   cudaMemcpy (R.data(), cuda_graph_R, nb_graph_hits * sizeof(T), cudaMemcpyDeviceToHost);
@@ -524,6 +583,7 @@ graph<T> CUDA_graph_creator<T>::build_impl(TTree_hits<T>& hits, graph_building_s
 
   cudaDeviceSynchronize();
   stats.end_memcpy = clock();
+
 
   // get memory info
   size_t free_memory, total_memory;

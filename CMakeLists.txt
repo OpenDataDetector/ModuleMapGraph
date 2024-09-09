@@ -13,6 +13,8 @@ include(GNUInstallDirs)
 # Setup compile options
 option(USE_MPI OFF "Build MPI version")
 option(USE_CUDA OFF "Build CUDA version")
+option(WITH_NUMPY_EXPORT OFF "Add methods to export to numpy *.npz")
+option(WITH_PYTORCH_EXPORT OFF "Add methods to export to pytorch *.pyg")
 
 # minimal dependency versions. they are defined here in a single place so
 # they can be easily upgraded, although they might not be used if the
@@ -32,13 +34,20 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 # NOTE we use boost::filesystem instead of std::filesystem since the later
 # is not uniformly supported even on compilers that nominally support C++17
-find_package (Boost ${boost_version} REQUIRED CONFIG COMPONENTS filesystem program_options unit_test_framework graph python numpy)
-
+find_package (Boost ${boost_version} REQUIRED COMPONENTS filesystem program_options unit_test_framework graph)
 find_package(ROOT ${root_version} REQUIRED CONFIG COMPONENTS Core Geom GenVector Hist Tree TreePlayer)
-
 find_package(Threads)
 
-find_package(Python COMPONENTS Interpreter Development NumPy)
+if(WITH_NUMPY_EXPORT)
+  message(STATUS "Compile with numpy export enabled")
+  find_package (Boost ${boost_version} REQUIRED COMPONENTS python numpy)
+  find_package(Python COMPONENTS Interpreter Development NumPy)
+endif()
+
+if(WITH_PYTORCH_EXPORT)
+  message(STATUS "Compile with pytorch export enabled")
+  find_package(Torch REQUIRED)
+endif()
 
 
 #####################

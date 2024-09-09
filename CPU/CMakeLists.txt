@@ -1,4 +1,4 @@
-find_package(Torch REQUIRED)
+message(STATUS "Compile CPU libraries")
 
 # Set this up to propagate options to libraries
 add_library(CPU_deps INTERFACE)
@@ -17,7 +17,6 @@ target_compile_features (CPU_deps INTERFACE cxx_std_17)
 target_link_libraries(CPU_deps INTERFACE
     ROOT::Core ROOT::Tree
     Boost::program_options
-    ${TORCH_LIBRARIES}
 )
 
 add_library(
@@ -133,7 +132,17 @@ headers/strip_hit_pair
 headers/strip_module_DB
 )
 
-target_link_libraries(Graph PUBLIC CPU_deps Boost::python Boost::numpy Python::Python Python::NumPy)
+target_link_libraries(Graph PUBLIC CPU_deps)
+
+if(WITH_NUMPY_EXPORT)
+  target_compile_definitions(Graph PUBLIC WITH_NUMPY_EXPORT)
+  target_link_libraries(Graph PUBLIC Boost::python Boost::numpy Python::Python Python::NumPy)
+endif()
+
+if(WITH_PYTORCH_EXPORT)
+  target_compile_definitions(Graph PUBLIC WITH_PYTORCH_EXPORT)
+  target_link_libraries(Graph PUBLIC ${TORCH_LIBRARIES})
+endif()
 
 # This library allows conveiently adding all the sublibraries as one target
 # TODO maybe refactor them into one actual shared library?

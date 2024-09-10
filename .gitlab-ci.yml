@@ -36,6 +36,15 @@ ModuleMap_2023:
     - echo  -e "\033[33;34mPlease wait, Module Map tests in progress on the CTD2023 dataset ...\033[0m"
     - source $Tracking_path/CI/CPU/scripts/ModuleMap-2023.CI.sh
 
+ModuleMap_2023-gpu:
+  tags:
+    - k8s-cvmfs
+    - k8s-gpu
+  stage: test
+  script:
+    - nvidia-smi
+  expire_in: 5 minutes
+
 ModuleMap_2024:
   tags:
     # Make you job be executed in a shared runner that has CVMFS mounted

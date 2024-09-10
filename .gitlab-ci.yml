@@ -56,7 +56,6 @@ ModuleMap_2023:
 
 ModuleMap_2023-gpu:
   tags:
-    - k8s-cvmfs
     - k8s-gpu
   stage: test
   script:

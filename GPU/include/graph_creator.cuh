@@ -73,6 +73,7 @@ template <class T> class CUDA_graph_creator
       int total_memory = 0, free_memory = 0;
       clock_t start, end;
       clock_t start_main, end_main;
+      clock_t start_cpy_host_host, end_cpy_host_host;
       clock_t start_cpy, end_cpy;
       clock_t start_alloc, end_alloc;
       clock_t start_deco, end_deco;

@@ -29,11 +29,17 @@ build-gpu:
   script:
     - echo "CUDA compilation"
     - source setup_cvmfs_lcg.gpu.sh
-    - cmake -S . -B build_gpu -D USE_CUDA=ON -D CMAKE_CXX_STANDARD=17 -D WITH_PYTORCH_EXPORT=OFF -D WITH_NUMPY_EXPORT=OFF
-    - cmake --build build_gpu --
+    > 
+      cmake -S . -B build_gpu 
+        -D USE_CUDA=ON
+        -D CMAKE_CXX_STANDARD=17
+        -D WITH_PYTORCH_EXPORT=OFF
+        -D WITH_NUMPY_EXPORT=OFF
+        -D CMAKE_INSTALL_PREFIX=install_gpu
+    - cmake --build build_gpu -- install
   artifacts:
     paths:
-      - build_gpu
+      - install_gpu
     expire_in: 60 minutes
 
 
@@ -54,13 +60,16 @@ ModuleMap_2023:
     - echo  -e "\033[33;34mPlease wait, Module Map tests in progress on the CTD2023 dataset ...\033[0m"
     - source $Tracking_path/CI/CPU/scripts/ModuleMap-2023.CI.sh
 
-ModuleMap_2023-gpu:
+ModuleMap_2023_gpu:
   tags:
     - k8s-gpu
   stage: test
   script:
     - nvidia-smi
-    - ls build_gpu
+    - source setup_cvmfs_lcg.gpu.sh
+    - export PATH=$PWD/install_gpu/bin:$PATH
+    - export LD_LIBRARY_PATH=$PWD/install_gpu/lib64:$LD_LIBRARY_PATH
+    - source CI/GPU/scripts/ModuleMap-2023.CI.sh
 
 ModuleMap_2024:
   tags:

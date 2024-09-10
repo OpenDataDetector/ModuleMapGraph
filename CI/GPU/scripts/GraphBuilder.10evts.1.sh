@@ -1,4 +1,4 @@
-GraphBuilder.exe \
+GraphBuilder.cu.exe \
     --gpu-nb-blocks=512 \
     --input-dir=$Tracking_path/CI/events/events$year-1 \
     --input-filename-pattern=event \

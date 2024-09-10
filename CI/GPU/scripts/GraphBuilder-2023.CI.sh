@@ -7,8 +7,8 @@
 #* copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
 #***************************************************************/
 
-#exit on error
-#set -e
+exit on error
+set -e
 
 # CTD2023 dataset
 export year=2023

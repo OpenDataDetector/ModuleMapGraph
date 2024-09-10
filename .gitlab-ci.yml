@@ -68,7 +68,7 @@ ModuleMap_2023_gpu:
     - source setup_cvmfs_lcg.gpu.sh
     - export PATH=$PWD/install_gpu/bin:$PATH
     - export LD_LIBRARY_PATH=$PWD/install_gpu/lib64:$LD_LIBRARY_PATH
-    - source CI/GPU/scripts/ModuleMap-2023.CI.sh
+    - source CI/GPU/scripts/GraphBuilder-2023.CI.sh
 
 ModuleMap_2024:
   tags:

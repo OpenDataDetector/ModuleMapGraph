@@ -69,6 +69,7 @@ ModuleMap_2023_gpu:
     - export PATH=$PWD/install_gpu/bin:$PATH
     - export LD_LIBRARY_PATH=$PWD/install_gpu/lib64:$LD_LIBRARY_PATH
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/GPU/data.2023 CI/GPU/data.2023
+    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/MM2023 CI/MM2023
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/events CI/events
     - export Tracking_path="."
     - mkdir "$Tracking_path/log"

@@ -63,6 +63,9 @@ ModuleMap_2023_gpu:
   tags:
     - k8s-gpu
   stage: test
+  before_script:
+    # Need to have acces to eos, so login with gnn4itk service account
+    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
   script:
     - nvidia-smi
     - source setup_cvmfs_lcg.gpu.sh

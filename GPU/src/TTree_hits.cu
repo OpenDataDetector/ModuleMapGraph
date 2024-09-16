@@ -58,14 +58,24 @@ CUDA_TTree_hits<T>::CUDA_TTree_hits (TTree_hits<T>& TThits, const std::multimap<
   cudaMalloc (&_cuda_vertices, _size * sizeof(int));
   _R = _eta = _phi = std::vector<T> (_size);
 
+  _x.reserve(_size);
+  _y.reserve(_size);
+  _z.reserve(_size);
+  _hit_id.reserve(_size);
+
+  // Use this vector as a vector<bool> to check if a hit id was encountered before
+  // Is much faster than linear search on the _hit_id vector itself
+  std::vector<std::uint8_t> check_unique_hit_id(_size, 0);
+
   std::vector<int> nb_hits (module_map.size(), 0);
   for (std::pair<uint64_t, int> map : TThits.hits_map()) {
-    std::_Rb_tree_const_iterator<std::pair<const uint64_t, int>> it = module_map.find (map.first);
+    const auto it = module_map.find (map.first);
     if (it != module_map.end()) {
       int hit_location = map.second;
-      if (std::find (_hit_id.begin(), _hit_id.end(), TThits.hit_id(hit_location)) == _hit_id.end()) {
+      if( check_unique_hit_id[TThits.hit_id(hit_location)] == 0) {
+        check_unique_hit_id[TThits.hit_id(hit_location)] = 1;
         nb_hits[it->second] += 1;
-        _hit_id.push_back (TThits.hit_id (hit_location));
+        _hit_id.push_back(TThits.hit_id(hit_location));
         _x.push_back (TThits.x (hit_location));
         _y.push_back (TThits.y (hit_location));
         _z.push_back (TThits.z (hit_location));

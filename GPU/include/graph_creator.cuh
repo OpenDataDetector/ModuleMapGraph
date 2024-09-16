@@ -59,6 +59,8 @@ template <class T> class CUDA_graph_creator
     T _eta_cut1;
     T _eta_cut2;
 
+    const int _max_edges = 3000;
+
     // GPU data
     int _blocks;
 

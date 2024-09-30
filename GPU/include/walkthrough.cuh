@@ -32,7 +32,7 @@ template <class T> class CUDA_walkthrough
     int _nb_layers;
     CUDA_edges<T> *_edge_layers;
     CUDA_edges<T> *_edges, *_edge_layer_new_edges, *_edge_layer_old_edges;
-    std::string _events_dir, _output_dir, _module_map_dir;
+    std::string _events_dir, _event_filename_pattern, _output_dir, _module_map_dir;
     int *_edge_range;
     T _weights_cut;
     int _min_hits;
@@ -54,7 +54,6 @@ template <class T> class CUDA_walkthrough
     void weight_cuts (T);
     void first_edges (CUDA_edges<T>&);
     void end_edges (CUDA_edges<T>&, CUDA_edges<T>&);
-    void kill_dead_end_vertices (CUDA_edges<T>&, CUDA_edges<T>&);
     void next_edges (CUDA_edges<T>&, CUDA_edges<T>&);
     int layers (CUDA_edges<T>*, int=0);
     void layers_duplicate_edges (CUDA_edges<T>*, int);

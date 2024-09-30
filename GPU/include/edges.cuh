@@ -34,9 +34,7 @@ template <class T> class CUDA_edges
     void reduce (CUDA_mask&, int);
     void tag_edges (int, int=0);
     void tag_edges (CUDA_edges<T>&, int);
-    void connect_edges (CUDA_edges<T>&, int);
     void connect_edges (CUDA_edges<T>&, T, int);
-    void select_edges (int);
     void cut_new_edges (CUDA_edges<T>&, int);
     void update_weights (CUDA_edges<T>&, int);
     void merge_edges (CUDA_edges<T>&, CUDA_edges<T>&, int);

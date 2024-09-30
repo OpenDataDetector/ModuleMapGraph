@@ -50,3 +50,4 @@ select opt in "${programs[@]}"; do
   esac
   REPLY=
 done
+

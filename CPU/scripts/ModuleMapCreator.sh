@@ -3,6 +3,8 @@ ModuleMapCreator.exe \
     --input-dir=events.Jan \
     --input-filename-pattern=event \
     --output-module-map=ModuleMap.2024.20evts \
+    --output-root=true \
+    --output-txt=true \
     --output-dir=OUTPUT_DIR_GEN \
     --give-true-graph=True \
     --save-graph-on-disk-graphml=True \
@@ -15,3 +17,6 @@ ModuleMapCreator.exe \
     --eta-region=False \
     --cut1-eta=0. \
     --cut2-eta=0. \
+    --dr-selection= \
+    --nan2zero=true \
+    --closest-to-vertex=true \

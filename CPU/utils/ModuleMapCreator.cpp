@@ -38,7 +38,7 @@ int main (int argc, char* argv[])
   //Options::addMaterialOptions (desc);
   my_common_options.add_input_options (desc);
   //  Options::addGraphCreationOptions (desc);
-  my_common_options.add_output_options (desc, output_format::Root);
+  my_common_options.add_output_options (desc);
   my_common_options.add_graph_options<data_type1> (desc);
 
 //  my_common_options.read_sequencer_config (vm)
@@ -98,8 +98,9 @@ int main (int argc, char* argv[])
   cmd_root_hits = "ls " + events_path + "|grep event |grep truth.csv >> " + root_hits_filenames;
   system (cmd_root_hits.c_str());
   module_map_triplet<data_type1> my_module_map (vm, root_hits_filenames, root_particles_filenames);
-  my_module_map.save_TTree (vm["output-module-map"].as<std::string>());
-  my_module_map.save_txt (vm["output-module-map"].as<std::string>());
+
+  if (vm["output-root"].as<bool>()) my_module_map.save_TTree (vm["output-module-map"].as<std::string>());
+  if (vm["output-txt"].as<bool>()) my_module_map.save_txt (vm["output-module-map"].as<std::string>());
 
   if( vm["input-module-map"].as<std::string>() != "" ){
     module_map_triplet<data_type1> charline_module_map;

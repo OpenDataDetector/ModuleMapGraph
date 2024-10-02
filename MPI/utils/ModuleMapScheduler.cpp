@@ -26,17 +26,19 @@ int main (int argc, char* argv[])
 
   my_common_options.add_sequencer_options (desc);
   my_common_options.add_input_options (desc);
+  my_common_options.add_output_options (desc, output_format::Root);
 
   boost::program_options::variables_map vm = my_common_options.parse (desc, argc, argv);
   if (vm.empty()) return EXIT_FAILURE;
 
   std::string events_path = vm["input-dir"].as<std::string>() + "/";
+  std::string log_path = vm["output-dir"].as<std::string>() + "/";
 
   int restart_step = vm["restart-from"].as<int>();
   int end_step = vm["end-at"].as<int>();
   assert (restart_step >= 0  &&  (!end_step || end_step >= restart_step));
 
-  if (!restart_step) {
+  if (vm["download-from-grid"].as<bool>() && !restart_step) {
     std::string cmd_grid_dir = "rfdir " + vm["grid-input-dir"].as<std::string>() + "/ > grid.files.txt";
     system (cmd_grid_dir.c_str());
     system ("awk 'NF>1{print $NF}' grid.files.txt > grid.filenames.txt");
@@ -52,7 +54,7 @@ int main (int argc, char* argv[])
   int step = 0;
   std::string name;
   for (event_files >> name; !event_files.eof(); event_files >> name) {
-    std::string log_dir = events_path + "log." + name;
+    std::string log_dir = log_path + "log." + name;
 
     if (++step < restart_step && restart_step) continue;
 

@@ -11,4 +11,3 @@ GraphBuilder.exe \
     --save-graph-on-disk-csv=True \
     --min-pt-cut=1 \
     --min-nhits=3 \
-

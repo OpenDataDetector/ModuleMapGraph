@@ -67,13 +67,21 @@ void common_options::add_input_options (boost::program_options::options_descript
 void common_options::add_output_options (boost::program_options::options_description& opt)
 //----------------------------------------------------------------------------------------
 {
+  opt.add_options() ("output-dir", boost::program_options::value<std::string>()->default_value(""), "Output directory location.");
+}
+
+
+//--------------------------------------------------------------------------------------------
+void common_options::add_module_map_options (boost::program_options::options_description& opt)
+//--------------------------------------------------------------------------------------------
+{
   // Add specific options for this example
-  opt.add_options() ("output-dir", boost::program_options::value<std::string>()->default_value(""), "Output directory location.")
-                    ("output-root", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.root' output file(s).")
-                    ("output-csv", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.csv' output file(s).")
-                    ("output-obj", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.obj' ouput file(s).")
-                    ("output-json", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.json' ouput file(s).")
-                    ("output-txt", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.txt' ouput file(s).");
+  
+  opt.add_options() ("save-module-map-on-disk-root", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.root' output file(s).")
+//                    ("output-csv", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.csv' output file(s).")
+//                    ("output-obj", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.obj' ouput file(s).")
+//                    ("output-json", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.json' ouput file(s).")
+                    ("save-module-map-on-disk-txt", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.txt' ouput file(s).");
 }
 
 

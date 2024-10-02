@@ -1,9 +1,9 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2023 COLLARD Christophe
- * copyright © 2023 Centre National de la Recherche Scientifique
- * copyright © 2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2023,2024 COLLARD Christophe
+ * copyright © 2023,2024 Centre National de la Recherche Scientifique
+ * copyright © 2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include <time.h>
@@ -26,7 +26,8 @@ int main (int argc, char* argv[])
 
   my_common_options.add_sequencer_options (desc);
   my_common_options.add_input_options (desc);
-  my_common_options.add_output_options (desc, output_format::Root);
+  my_common_options.add_output_options (desc);
+  my_common_options.add_module_map_options (desc);
 
   boost::program_options::variables_map vm = my_common_options.parse (desc, argc, argv);
   if (vm.empty()) return EXIT_FAILURE;

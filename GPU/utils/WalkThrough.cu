@@ -32,7 +32,7 @@ int main (int argc, char* argv[])
   //Options::addMaterialOptions (desc);
   my_common_options.add_input_options (desc);
   //  Options::addGraphCreationOptions (desc);
-  my_common_options.add_output_options (desc, output_format::Root);
+  my_common_options.add_output_options (desc);
   my_common_options.add_graph_options<data_type1> (desc);
   my_common_options.add_walkthrough_options (desc);
 

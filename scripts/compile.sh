@@ -8,7 +8,7 @@
 #***************************************************************/
 
 PS3='please choose a compiler: '
-compilers=("g++" "g++ & gprof" "intel icpc" "mpic++" "nvcc" "nvc++" "Clean" "Return to main menu")
+compilers=("g++" "g++ & gprof" "clang++" "intel icpc" "mpic++" "nvcc" "nvc++" "Clean" "Return to main menu")
 select opt in "${compilers[@]}"; do
   case $opt in
     "g++")
@@ -16,6 +16,9 @@ select opt in "${compilers[@]}"; do
       ;;
     "g++ & gprof")
       source $Tracking_path/CPU/scripts/compile.g++.gprof.sh
+      ;;
+    "clang++")
+      source $Tracking_path/CPU/scripts/compile.clang++.sh
       ;;
     "intel icpc")
       source $Tracking_path/CPU/scripts/compile.intel.sh

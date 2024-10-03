@@ -26,6 +26,16 @@ target_compile_features (GPU INTERFACE cxx_std_17)
 # target_compile_features (GraphCreator INTERFACE cxx_std_17)
 # target_compile_options (GraphCreator INTERFACE -O3 -D_GLIBCXX_USE_CXX11_ABI=1 -ltorch_cpu -lc10)
 
+if(WITH_NUMPY_EXPORT)
+  target_compile_definitions(Graph PUBLIC WITH_NUMPY_EXPORT)
+  target_link_libraries(Graph PUBLIC Boost::python Boost::numpy Python::Python Python::NumPy)
+endif()
+
+if(WITH_PYTORCH_EXPORT)
+  target_compile_definitions(Graph PUBLIC WITH_PYTORCH_EXPORT)
+  target_link_libraries(Graph PUBLIC ${TORCH_LIBRARIES})
+endif()
+
 add_executable (GraphBuilder.cu.exe utils/GraphBuilder.cu)
 
 target_link_libraries (GraphBuilder.cu.exe Hits GraphCreator GPU)

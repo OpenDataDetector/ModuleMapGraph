@@ -86,6 +86,7 @@ int main (int argc, char* argv[])
   //////////////////////
 
   start = clock();
+  system ("pwd");
   std::string root_particles_filenames = "root-events-particles.txt";
   std::string cmd_root_particles = "ls " + events_path + "|grep event |grep particles.root > " + root_particles_filenames;
   system (cmd_root_particles.c_str());

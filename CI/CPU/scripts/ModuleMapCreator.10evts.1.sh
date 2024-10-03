@@ -1,5 +1,5 @@
 ModuleMapCreator.exe \
-    --input-dir=$Tracking_path/CI/events/events$year-1 \
+    --input-dir=CI/events/events$year-1 \
     --input-filename-pattern=event \
     --output-module-map=$Tracking_path/log/ModuleMap.$year.10evts.1 \
     --save-module-map-on-disk-root=true \

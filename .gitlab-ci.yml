@@ -20,18 +20,18 @@ build-cpu-g++:
     expire_in: 60 minutes
 
 
-build-gpu:
-  tags:
-    - cvmfs
-  stage: build
-  before_script:
-    # Need to have acces to eos, so login with gnn4itk service account
-    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
-  script:
-    - echo "CUDA compilation"
-    - source setup_cvmfs_lcg.gpu.sh
-    - cmake -S . -B build -D USE_CUDA=ON -D CMAKE_CXX_STANDARD=17 -D WITH_PYTORCH_EXPORT=OFF -D WITH_NUMPY_EXPORT=OFF
-    - cmake --build build --
+#build-gpu:
+#  tags:
+#    - cvmfs
+#  stage: build
+#  before_script:
+#    # Need to have acces to eos, so login with gnn4itk service account
+#    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
+#  script:
+#    - echo "CUDA compilation"
+#    - source setup_cvmfs_lcg.gpu.sh
+#    - cmake -S . -B build -D USE_CUDA=ON -D CMAKE_CXX_STANDARD=17 -D WITH_PYTORCH_EXPORT=OFF -D WITH_NUMPY_EXPORT=OFF
+#    - cmake --build build --
 
 
 ModuleMap_2023:

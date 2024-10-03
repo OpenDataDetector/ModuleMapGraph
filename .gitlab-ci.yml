@@ -1,23 +1,23 @@
 
 image: gitlab-registry.cern.ch/ci-tools/ci-worker:cc7
 
-#build-cpu-g++:
-#  tags:
-#    # Make you job be executed in a shared runner that has CVMFS mounted
-#    - cvmfs
-#  stage: build
-#  before_script:
-#    # Need to have acces to eos, so login with gnn4itk service account
-#    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
-#  script:
-#    - echo "g++ compilation"
-#    - source configure.cpu.sh
-#    - source CPU/scripts/compile.g++.sh
-#    - ln -s $Tracking_path/build/g++/CPU $Tracking_path/build/bin
-#  artifacts:
-#    paths:
-#      - build
-#    expire_in: 60 minutes
+build-cpu-g++:
+  tags:
+    # Make you job be executed in a shared runner that has CVMFS mounted
+    - cvmfs
+  stage: build
+  before_script:
+    # Need to have acces to eos, so login with gnn4itk service account
+    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
+  script:
+    - echo "g++ compilation"
+    - source configure.cpu.sh
+    - source CPU/scripts/compile.g++.sh
+    - ln -s $Tracking_path/build/g++/CPU $Tracking_path/build/bin
+  artifacts:
+    paths:
+      - build
+    expire_in: 60 minutes
 
 
 #build-gpu:

@@ -17,7 +17,7 @@ target_include_directories(GPU PUBLIC
     $<INSTALL_INTERFACE:include>
 )
 
-target_link_libraries(GPU CPU_deps Boost::python Boost::numpy Python::Python Python::NumPy)
+target_link_libraries(GPU CPU_deps)
 
 target_compile_options (GPU INTERFACE -O3)
 target_compile_features (GPU INTERFACE cxx_std_17)

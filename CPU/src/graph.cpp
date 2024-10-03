@@ -9,6 +9,15 @@
 
 #include "graph.hpp"
 
+#ifdef WITH_NUMPY_EXPORT
+#include <boost/python/numpy.hpp>
+#include <Python.h>
+#endif
+
+#ifdef WITH_PYTORCH_EXPORT
+#include <torch/torch.h>
+#endif
+
 //-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
 void graph<T>::create (const TTree_hits<T>& TThits, int MMD_size, std::vector<int>* M1_SP, std::vector<int>* M2_SP, std::vector<int>& hit2vertex, std::vector<bool>* edges)
@@ -149,6 +158,7 @@ void graph<T>::save (const std::string& event_id, const std::string& output_dir,
 }
 
 
+#ifdef WITH_NUMPY_EXPORT
 //--------------------------------------------------------------------------------------------------------------
 template <class T>
 void graph<T>::save_npz (const std::string& event_id, const std::string& output_dir, const bool& strip_hit_pair)
@@ -256,7 +266,9 @@ void graph<T>::save_npz (const std::string& event_id, const std::string& output_
   delete [] senders;
   delete[] receivers;
 }
+#endif
 
+#ifdef WITH_PYTORCH_EXPORT
 //--------------------------------------------------------------------------------------------------------------
 template <class T>
 void graph<T>::save_pyg (const std::string& event_id, const std::string& output_dir, const bool& strip_hit_pair)
@@ -354,6 +366,7 @@ void graph<T>::save_pyg (const std::string& event_id, const std::string& output_
 //  auto out = model.forward(inputs).toTensor();
 //  std::cout << "output tensor shape: " << out.sizes() << std::endl;
 }
+#endif
 
 //--------------------------------------------------------------------------------------------------------------
 template <class T>

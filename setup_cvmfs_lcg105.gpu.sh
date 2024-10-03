@@ -1,23 +1,24 @@
 #!/bin/sh -i
-# setup appropriate LCG 105 release via cvmfs
+# setup appropriate LCG release via cvmfs
 
 if test -e /etc/centos-release && grep 'CentOS Linux release 7' /etc/centos-release; then
   lcg_os=centos7
-else 
-  if test -e /etc/redhat-release && grep 'Red Hat Enterprise Linux release 9.3' /etc/redhat-release; then
-    lcg_os=el9
-  else
-    echo "Unsupported system" 1>&2
-    return
-  fi
+elif test -e /etc/centos-release && grep 'CentOS Stream release 8' /etc/centos-release; then
+  lcg_os=centos8
+# not centos. Check for RHEL
+elif test -e /etc/redhat-release && grep 'Linux release 9' /etc/redhat-release; then
+  lcg_os=el9
+else
+  echo "Unsupported system" 1>&2
+  return
 fi
 
-lcg_release=LCG_105_a
+lcg_release=LCG_105a
 lcg_compiler=gcc11-opt
 lcg_platform=x86_64-${lcg_os}-${lcg_compiler}
-lcg_view=/cvmfs/sft.cern.ch/lcg/views/${lcg_release}/${lcg_platform}
-echo -e setup location: $lcg_view
 
+lcg_view=/cvmfs/sft.cern.ch/lcg/views/${lcg_release}/${lcg_platform}
 source ${lcg_view}/setup.sh
-# extra variables required to build acts
-export DD4hep_DIR=${lcg_view}
+
+lcg_view_cuda=/cvmfs/sft.cern.ch/lcg/views/${lcg_release}_cuda/${lcg_platform}
+source ${lcg_view_cuda}/setup.sh

@@ -9,15 +9,6 @@
 
 #include "graph.hpp"
 
-#ifdef WITH_NUMPY_EXPORT
-#include <boost/python/numpy.hpp>
-#include <Python.h>
-#endif
-
-#ifdef WITH_PYTORCH_EXPORT
-#include <torch/torch.h>
-#endif
-
 //-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
 void graph<T>::create (const TTree_hits<T>& TThits, int MMD_size, std::vector<int>* M1_SP, std::vector<int>* M2_SP, std::vector<int>& hit2vertex, std::vector<bool>* edges)

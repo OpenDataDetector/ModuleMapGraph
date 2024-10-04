@@ -49,7 +49,7 @@ void common_options::add_input_options (boost::program_options::options_descript
 {
   // Add specific options for this example
   opt.add_options() ("input-dir", boost::program_options::value<std::string>()->default_value(""), "Input directory location.")
-                    ("input-filename-pattern", boost::program_options::value<std::string>()->default_value(""), "Input filename pattern (common to all files).")
+                    ("input-filename-pattern", boost::program_options::value<std::string>()->default_value("event"), "Input filename pattern (common to all files).")
                     ("download-from-grid", boost::program_options::value<bool>()->default_value(false), "Download data from grid.")
                     ("grid-input-dir", boost::program_options::value<std::string>()->default_value(""), "Input directory location on the grid.")
                     ("input-files", boost::program_options::value<std::vector<std::string>>(), "Input files, can occur multiple times.")

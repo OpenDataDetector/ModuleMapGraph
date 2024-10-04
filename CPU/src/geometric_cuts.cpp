@@ -77,6 +77,59 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<V>& TThits, const int& it1, 
 }
 
 
+//---------------------------------------------------------------------------------------
+template <class T>
+T Diff_dydx (const TTree_hits<T>& TThits, const int& it1, const int& it2, const int& it3)
+//---------------------------------------------------------------------------------------
+{
+//////////////////////////////////////////
+// warning : recalculate the MM and then the nb of edges
+// !!!!!!!!!! typo dy_12 = y1 - y2 !!!!!!
+//////////////////////////////////////////
+  T dy_12 = TThits.y(it2) - TThits.y(it1);
+  T dy_23 = TThits.y(it2) - TThits.y(it3);
+  T dx_12 = TThits.x(it1) - TThits.x(it2);
+  T dx_23 = TThits.x(it2) - TThits.x(it3);
+
+  T diff_dydx;
+  if (dx_12 && dx_23)
+    diff_dydx = (dy_12 / dx_12) - (dy_23 / dx_23);
+  else if (dx_12)
+    diff_dydx = ((dy_12 / dx_12) >= 0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
+  else if (dx_23)
+    diff_dydx = ((-dy_23 / dx_23) >= 0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
+  else
+    diff_dydx = 0;
+
+    return diff_dydx;
+}
+
+
+//----------------------------------------------------------------------------------------
+template <class T>
+ T Diff_dzdr (const TTree_hits<T>& TThits, const int& it1, const int& it2, const int& it3)
+//----------------------------------------------------------------------------------------
+{
+  T dz_12 = TThits.z(it2) - TThits.z(it1);
+  T dz_23 = TThits.z(it3) - TThits.z(it2);
+  T dr_12 = TThits.R(it2) - TThits.R(it1);
+  T dr_23 = TThits.R(it3) - TThits.R(it2);
+
+  T diff_dzdr;
+
+  if (dr_12 && dr_23)
+    diff_dzdr = (dz_12 / dr_12) - (dz_23 / dr_23);
+  else if (dr_12)
+    diff_dzdr = ((dz_12 / dr_12) >= 0 )? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
+  else if (dr_23)
+    diff_dzdr = ((-dz_23 / dr_23) >= 0 )? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
+  else
+    diff_dzdr = 0;
+
+    return diff_dzdr;
+}
+
+
 //------------------------------------------------------------------------------------------------------------
 template <class T>
 void geometric_cuts<T>::branch (TTree* treeGeometricCuts, const std::string& modules, const std::string& name)

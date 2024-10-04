@@ -546,60 +546,7 @@ T TTree_hits<T>::Phi_cluster2 (int i) const
 }
 
 
-//-----------------------------------------------------------------------------------------
-template <class Tf>
-Tf Diff_dydx (const TTree_hits<Tf>& TThits, const int& it1, const int& it2, const int& it3)
-//-----------------------------------------------------------------------------------------
-{
-//////////////////////////////////////////
-// warning : recalculate the MM and then the nb of edges
-// !!!!!!!!!! typo dy_12 = y1 - y2 !!!!!!
-//////////////////////////////////////////
-  Tf dy_12 = TThits._y[it2] - TThits._y[it1];
-  Tf dy_23 = TThits._y[it2] - TThits._y[it3];
-  Tf dx_12 = TThits._x[it1] - TThits._x[it2];
-  Tf dx_23 = TThits._x[it2] - TThits._x[it3];
-
-  Tf diff_dydx;
-  if (dx_12 && dx_23)
-    diff_dydx = (dy_12 / dx_12) - (dy_23 / dx_23);
-  else if (dx_12)
-    diff_dydx = ((dy_12 / dx_12) >= 0) ? std::numeric_limits<Tf>::max() : -std::numeric_limits<Tf>::max();
-  else if (dx_23)
-    diff_dydx = ((-dy_23 / dx_23) >= 0) ? std::numeric_limits<Tf>::max() : -std::numeric_limits<Tf>::max();
-  else
-    diff_dydx = 0;
-
-    return diff_dydx;
-}
-
-
-//------------------------------------------------------------------------------------------
-template <class Tf>
- Tf Diff_dzdr (const TTree_hits<Tf>& TThits, const int& it1, const int& it2, const int& it3)
-//------------------------------------------------------------------------------------------
-{
-  Tf dz_12 = TThits._z[it2] - TThits._z[it1];
-  Tf dz_23 = TThits._z[it3] - TThits._z[it2];
-  Tf dr_12 = TThits._R[it2] - TThits._R[it1];
-  Tf dr_23 = TThits._R[it3] - TThits._R[it2];
-
-  Tf diff_dzdr;
-
-  if (dr_12 && dr_23)
-    diff_dzdr = (dz_12 / dr_12) - (dz_23 / dr_23);
-  else if (dr_12)
-    diff_dzdr = ((dz_12 / dr_12) >= 0 )? std::numeric_limits<Tf>::max() : -std::numeric_limits<Tf>::max();
-  else if (dr_23)
-    diff_dzdr = ((-dz_23 / dr_23) >= 0 )? std::numeric_limits<Tf>::max() : -std::numeric_limits<Tf>::max();
-  else
-    diff_dzdr = 0;
-
-    return diff_dzdr;
-}
-
-
-//--//--------------------------------------------------------------------------------
+//------------------------------------------------------------------------------------
 template<class Tf>
 int define_region (const TTree_hits<Tf>& TThits, const int& source, const int& target)
 //------------------------------------------------------------------------------------

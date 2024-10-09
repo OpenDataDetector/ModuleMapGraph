@@ -1,0 +1,5 @@
+#ifndef TRACKING_CUDA_VECTORS
+#define TRACKING_CUDA_VECTORS
+#include "vectors.cu"
+#endif
+

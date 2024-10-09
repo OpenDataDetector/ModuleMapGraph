@@ -17,6 +17,34 @@
 #include <cuda_profiler_api.h>
 typedef int mytype;
 
+#if 0
+#define CUDA_PRINTV(ptr, size) \
+	std::cout << #ptr << ": "; \
+  cudaDeviceSynchronize(); \
+	print<<<1,1>>>(ptr, size); \
+  cudaDeviceSynchronize(); \
+	std::cout << std::endl; 
+#else
+#define CUDA_PRINTV(ptr, size) /*nothing*/
+#endif
+
+inline void gpuAssert(cudaError_t code, const char *file, int line)
+{
+   if (code != cudaSuccess) 
+   {
+	 		std::stringstream ss;
+			ss << "CUDA error: " << cudaGetErrorString(code) << ", " << file << ":" << line;
+   		//throw std::runtime_error(ss.str());
+	 		std::cout << ss.str() << std::endl;
+	 }
+   cudaDeviceSynchronize();
+}
+
+#if 1
+#define GPU_ERROR_CHECK(ans) { gpuAssert((ans), __FILE__, __LINE__); }
+#else 
+#define GPU_ERROR_CHECK(ans) /*nothing*/
+#endif
 
 //-------------------------------
 int main (int argc, char* argv[])
@@ -60,5 +88,6 @@ int main (int argc, char* argv[])
   int sec = time - 60 * min;
   std::cout << green << "graph build cpu time : " << min << "'" << sec << "\"" << reset;
 
+  GPU_ERROR_CHECK (cudaGetLastError());
   return 0;
 };

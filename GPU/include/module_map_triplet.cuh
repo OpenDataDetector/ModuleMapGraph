@@ -69,6 +69,7 @@ template <class T> class CUDA_module_map_triplet
     CUDA_module_map_triplet (module_map_triplet<T>&);
     ~CUDA_module_map_triplet ();
 
+    void init (module_map_triplet<T>&);
 //    inline int nb_doublets () const {return _nb_doublets;}
 //    inline int nb_triplets () const {return _nb_triplets;}
     inline int size () const {return _nb_triplets;}

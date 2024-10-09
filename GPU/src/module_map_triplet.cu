@@ -33,6 +33,27 @@ template <class T>
 CUDA_module_map_triplet<T>::CUDA_module_map_triplet (module_map_triplet<T>& MMT)
 //------------------------------------------------------------------------------
 {
+  init (MMT);
+}
+
+//-----------------------------------------------------
+template <class T>
+CUDA_module_map_triplet<T>::~CUDA_module_map_triplet ()
+//-----------------------------------------------------
+{
+  cudaFree (_cuda_diff_dydx_min);
+  cudaFree (_cuda_diff_dydx_max);
+  cudaFree (_cuda_diff_dzdr_min);
+  cudaFree (_cuda_diff_dzdr_max);
+  cudaFree (_cuda_MD12_map);
+  cudaFree (_cuda_MD23_map);
+}
+
+//----------------------------------------------------------------
+template <class T>
+void CUDA_module_map_triplet<T>::init (module_map_triplet<T>& MMT)
+//----------------------------------------------------------------
+{
   _nb_triplets = MMT.map_triplet().size();
 
   _MD12.build_doublets (MMT, "12");
@@ -47,19 +68,6 @@ CUDA_module_map_triplet<T>::CUDA_module_map_triplet (module_map_triplet<T>& MMT)
     _diff_dzdr_max.push_back (it3->second.diff_dzdr_max());
     _occurence.push_back (it3->second.occurence());
   }
-}
-
-//-----------------------------------------------------
-template <class T>
-CUDA_module_map_triplet<T>::~CUDA_module_map_triplet ()
-//-----------------------------------------------------
-{
-  cudaFree (_cuda_diff_dydx_min);
-  cudaFree (_cuda_diff_dydx_max);
-  cudaFree (_cuda_diff_dzdr_min);
-  cudaFree (_cuda_diff_dzdr_max);
-  cudaFree (_cuda_MD12_map);
-  cudaFree (_cuda_MD23_map);
 }
 
 //----------------------------------------------

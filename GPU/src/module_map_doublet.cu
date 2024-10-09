@@ -38,6 +38,31 @@ template <class T>
 CUDA_module_map_doublet<T>::CUDA_module_map_doublet (module_map_triplet<T>& MMT)
 //------------------------------------------------------------------------------
 {
+  init (MMT);
+}
+
+//-----------------------------------------------------
+template <class T>
+CUDA_module_map_doublet<T>::~CUDA_module_map_doublet ()
+//-----------------------------------------------------
+{
+  cudaFree (_cuda_module1);
+  cudaFree (_cuda_module2);
+  cudaFree (_cuda_z0_min);
+  cudaFree (_cuda_z0_max);
+  cudaFree (_cuda_dphi_min);
+  cudaFree (_cuda_dphi_max);
+  cudaFree (_cuda_phi_slope_min);
+  cudaFree (_cuda_phi_slope_max);
+  cudaFree (_cuda_deta_min);
+  cudaFree (_cuda_deta_max);
+}
+
+//----------------------------------------------------------------
+template <class T>
+void CUDA_module_map_doublet<T>::init (module_map_triplet<T>& MMT)
+//----------------------------------------------------------------
+{
   _nb_doublets = MMT.map_doublet().size();
   _module_map = MMT.module_map();
 
@@ -56,23 +81,6 @@ CUDA_module_map_doublet<T>::CUDA_module_map_doublet (module_map_triplet<T>& MMT)
     _deta_min.push_back (it2->second.deta_min());
     _deta_max.push_back (it2->second.deta_max());
   }
-}
-
-//-----------------------------------------------------
-template <class T>
-CUDA_module_map_doublet<T>::~CUDA_module_map_doublet ()
-//-----------------------------------------------------
-{
-  cudaFree (_cuda_module1);
-  cudaFree (_cuda_module2);
-  cudaFree (_cuda_z0_min);
-  cudaFree (_cuda_z0_max);
-  cudaFree (_cuda_dphi_min);
-  cudaFree (_cuda_dphi_max);
-  cudaFree (_cuda_phi_slope_min);
-  cudaFree (_cuda_phi_slope_max);
-  cudaFree (_cuda_deta_min);
-  cudaFree (_cuda_deta_max);
 }
 
 //-----------------------------------------------------------------------------------------------

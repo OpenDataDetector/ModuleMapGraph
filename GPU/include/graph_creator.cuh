@@ -66,11 +66,12 @@ template <class T> class CUDA_graph_creator
     CUDA_module_map_doublet<T> _cuda_module_map_doublet;
     CUDA_module_map_triplet<T> _cuda_module_map_triplet;
 
+    bool read_events (CUDA_TTree_hits<T>&, int, std::ifstream&);
 
   public:
     CUDA_graph_creator (boost::program_options::variables_map&);
     ~CUDA_graph_creator () {}
 
-    void build (std::string, std::string);
+    void build (CUDA_TTree_hits<T>&, int);
     void save_csv (std::string = "");
 };

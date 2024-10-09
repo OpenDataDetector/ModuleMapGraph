@@ -39,7 +39,8 @@ void common_options::add_sequencer_options (boost::program_options::options_desc
 { // sequencer options
   opt.add_options() ("events,n", boost::program_options::value<size_t>(), "The number of events to process. If not given, all " "available events will be processed.")
                     ("skip", boost::program_options::value<size_t>()->default_value(0), "The number of events to skip")
-                    ("jobs,j", boost::program_options::value<int>()->default_value(-1), "Number of parallel jobs, negative for automatic.");
+                    ("jobs,j", boost::program_options::value<int>()->default_value(-1), "Number of parallel jobs, negative for automatic.")
+                    ("gpu-nb-events", boost::program_options::value<int>(), "N number of events to be processed together on GPU device.");
 }
 
 

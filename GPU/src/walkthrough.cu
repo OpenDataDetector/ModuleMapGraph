@@ -166,21 +166,24 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
   e_file >> edges_filename;
 
   for (; !e_file.eof() && !v_file.eof();) {
-//    std::cout << "vertices filename = " << vertices_filename << std::endl;
+    std::cout << "vertices filename = " << vertices_filename << std::endl;
     std::cout << "edges filename = " << edges_filename << std::endl;
     _G = new CUDA_graph<T> (_events_dir, vertices_filename, edges_filename);
     e_file >> edges_filename;
+    v_file >> vertices_filename;
 
     start = clock();
     weight_cuts (_weights_cut);
     CUDA_edges<T> cuda_first_edges, cuda_second_edges, cuda_third_edges, cuda_fourth_edges, cuda_fifth_edges, cuda_last_edges;
     CUDA_edges<T> *edge_layers;
-    edge_layers = new CUDA_edges<T> [30];
+    edge_layers = new CUDA_edges<T> [30]; // up to 30 layers of hits
     _edge_layer_new_edges = new CUDA_edges<T> [30];
     _edge_layer_old_edges = new CUDA_edges<T> [30];
+    std::cout << red << "calling 1st edges" << reset;
     first_edges (edge_layers[0]);
+    std::cout << red << "end calling 1st edges" << reset;
     int nb_layers = layers (edge_layers);
-//    std::cout << "nb layers = " << nb_layers << std::endl;
+    std::cout << "nb layers = " << nb_layers << std::endl;
 
     edge_layers[nb_layers-1].tag_edges (_blocks);
 
@@ -270,6 +273,7 @@ void CUDA_walkthrough<T>::first_edges (CUDA_edges<T>& cuda_first_edges)
   dim3 grid_dim = (nb_edges + _blocks - 1) / _blocks;
   CUDA_mask cuda_first_vertex_mask(nb_edges);
   init_value<<<grid_dim,_blocks>>> (cuda_first_vertex_mask.cuda_mask(), true, nb_edges);
+  std::cout << "nb total edges before selection = " << nb_edges << std::endl;
 
   int blocks_2d = sqrt (2 * _blocks);
   int size_2d = (nb_edges + blocks_2d - 1) / blocks_2d;
@@ -298,6 +302,7 @@ void CUDA_walkthrough<T>::first_edges (CUDA_edges<T>& cuda_first_edges)
   (*_edges).reduce (cuda_other_vertex_mask, _blocks);
 
   std::cout << "nb edges = " << (*_edges).size() << std::endl;
+  std::cout << "end 1st edges" << std::endl;
 }
 
 
@@ -397,7 +402,7 @@ int CUDA_walkthrough<T>::layers (CUDA_edges<T> *edge_layers, int step)
 {
   step++;
   next_edges (edge_layers[step], edge_layers[step-1]);
-//  std::cout << cyan << " layer # " << step-1 << " size = " << edge_layers[step-1].size() << reset;
+  std::cout << cyan << " layer # " << step-1 << " size = " << edge_layers[step-1].size() << reset;
   if (edge_layers[step].size()) step = layers (edge_layers, step);
 
   return step;

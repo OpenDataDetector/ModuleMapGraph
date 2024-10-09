@@ -95,7 +95,7 @@ __device__ T Diff_dydx (T *x, T *y, T *z, const int& it1, const int& it2, const 
   else if (dx_23)
     diff_dydx = (dy_23 * dx_23 < 0) ? max : -max;
 
-    return diff_dydx;
+  return diff_dydx;
 }
 
 //----------------------------------------------------------------------------------------
@@ -117,7 +117,7 @@ __device__ T Diff_dzdr (T *R, T *z, const int& it1, const int& it2, const int& i
   else if (dr_23)
     diff_dzdr = (dz_23 * dr_23 < 0) ? max : -max;
 
-    return diff_dzdr;
+  return diff_dzdr;
 }
 
 //------------------------------------------------------------------------------------------------------------

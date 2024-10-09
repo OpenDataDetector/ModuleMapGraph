@@ -45,6 +45,8 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
     //---------
     // CPU data
     //---------
+    std::vector<int> _events_size;
+    std::vector<std::string> _events_ID;
     std::vector<int> _hit_indice; // indices for pts: _indice_first+1 -> indice_last
     std::vector<int> _vertices;
     std::vector<T> _R, _eta, _phi;
@@ -56,9 +58,10 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
     T *_cuda_R, *_cuda_eta, *_cuda_phi;
     uint64_t *_cuda_hit_id;
     int *_cuda_hit_indice, *_cuda_vertices;
+    int *_cuda_event_size;
 
   public:
-//    CUDA_TTree_hits () {}
+    CUDA_TTree_hits ();
     CUDA_TTree_hits (bool true_graph, bool extra_features): TTree_hits<T> (true_graph, extra_features) {}
     CUDA_TTree_hits (TTree_hits<T>&, const std::multimap<uint64_t,int>&);
 //    TTree_hits (hits<T>&);  // cast conversion to hits
@@ -67,6 +70,8 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
 //    inline void build_R () {std::transform (std::execution::par_unseq, std::begin(_x), std::end(_x), std::begin(_y), std::begin(_R), [](data_type2 xi, data_type2 yi) {return sqrt (xi * xi + yi * yi);});}
 
     void initialize (const std::multimap<uint64_t,int>&);
+    void add_event (std::string&, TTree_hits<T>&, const std::multimap<uint64_t,int>&);
+    inline std::string event_id () {return _events_ID[0];} // change value [0] if multiple id
     inline T R (int i) {return _R[i];}
     inline T eta (int i) const {return _eta[i];}
     inline T phi (int i) const {return _phi[i];}

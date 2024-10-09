@@ -43,7 +43,61 @@ __global__ void edge_features (T *dR, T *dz, T *r_phi_slope, int *M1_SP, int *M2
     r_phi_slope[i] = phi_slope[i];
 }
 
+
 //=====Private methods for graph creator=====================================
+
+//----------------------------------------------------------------------------------------------------------------
+template <class T>
+bool CUDA_graph_creator<T>::read_events (CUDA_TTree_hits<T>& cuda_TThits, int nb_events, std::ifstream& hits_file)
+//----------------------------------------------------------------------------------------------------------------
+{
+  std::string hits_filename;
+
+  for (int i=0; i<nb_events; i++) {
+    hits_file >> hits_filename;
+    if (hits_file.eof()) return i;
+    std::string event_id = boost::regex_replace(hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
+//  if (event_id != boost::regex_replace(particles_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1")))
+//    throw std::invalid_argument("hits and particules file are not part of the same event");
+
+    std::cout << green << "event location " << _events_dir + hits_filename << reset;
+
+  // load event hits
+    hits<T> hit_pts(_true_graph, _extra_features);
+    TTree_hits<T> TThits (_true_graph, _extra_features);
+    std::filesystem::path hits_path = hits_filename;
+    if (hits_path.extension() == ".csv") {
+      hit_pts.read_csv (_events_dir, hits_filename);
+      TThits = hit_pts;
+    }
+    else if (hits_path.extension() == ".root")
+      TThits.read (_events_dir + hits_filename);
+    else
+      throw std::invalid_argument("unknow extension for hit file: " + hits_filename);
+
+/*
+  // load event particles
+  particles<T> p;
+  TTree_particles<T> TTp;
+  std::filesystem::path particles_path = particles_filename;
+  if (particles_path.extension() == ".csv")
+  {
+    p.read_csv(_events_dir, particles_filename);
+    TTp = p;
+  }
+  else if (particles_path.extension() == ".root")
+    TTp.read(_events_dir + particles_filename);
+  else
+    throw std::invalid_argument("unknow extension for particles file: " + particles_filename);
+*/
+
+//  CUDA_TTree_hits<T> cuda_TThits (TThits, _cuda_module_map_doublet.module_map());
+    cuda_TThits.add_event (event_id, TThits, _cuda_module_map_doublet.module_map());
+  }
+
+  return true;
+}
+
 
 //=====Public methods for graph creator======================================
 
@@ -64,8 +118,7 @@ CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map
   _strip_hit_pair = po_vm["strip-hit-pair"].as<bool>();
   _extra_features = po_vm["extra-features"].as<bool>();
 
-  if (_strip_hit_pair)
-  {
+  if (_strip_hit_pair) {
     _strip_module_DB = strip_module_DB<data_type2>(po_vm["input-strip-modules"].as<std::string>());
     _extra_features = true;
   }
@@ -84,9 +137,9 @@ CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map
   if (!module_map_triplet)
     throw std::runtime_error("Cannot retrieve ModuleMap from " + _module_map_dir);
 
-  _cuda_module_map_doublet = CUDA_module_map_doublet<T> (module_map_triplet);
+  _cuda_module_map_doublet.init (module_map_triplet);
   _cuda_module_map_doublet.HostToDevice();
-  _cuda_module_map_triplet = CUDA_module_map_triplet<T> (module_map_triplet);
+  _cuda_module_map_triplet.init (module_map_triplet);
   _cuda_module_map_triplet.HostToDevice();
 
   std::cout << "# of modules = " << module_map_triplet.module_map().size() << std::endl;
@@ -112,25 +165,30 @@ CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map
     throw std::invalid_argument("Cannot open file " + log_particles_filenames);
 
   std::string hits_filename, particles_filename;
-  h_file >> hits_filename;
-  p_file >> particles_filename;
+//  h_file >> hits_filename;
+//  p_file >> particles_filename;
+
+  int nb_events = po_vm["gpu-nb-events"].as<int>();
 
   for (; !h_file.eof() && !p_file.eof();)
   {
-    build (hits_filename, particles_filename);
+    CUDA_TTree_hits<T> cuda_TThits;
+    bool files = read_events (cuda_TThits, nb_events, h_file);
+    if (files) build (cuda_TThits, nb_events);
 
-    h_file >> hits_filename;
-    p_file >> particles_filename;
+//    h_file >> hits_filename;
+//    p_file >> particles_filename;
   }
 
   h_file.close();
   p_file.close();
 }
 
-//-------------------------------------------------------------------------------------------
+
+//--------------------------------------------------------------------------------
 template <class T>
-void CUDA_graph_creator<T>::build (std::string hits_filename, std::string particles_filename)
-//-------------------------------------------------------------------------------------------
+void CUDA_graph_creator<T>::build (CUDA_TTree_hits<T>& cuda_TThits, int nb_events)
+//--------------------------------------------------------------------------------
 {
   clock_t start, end;
   clock_t start_main, end_main;
@@ -150,43 +208,9 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
   std::vector<T> _dR, _dz, _deta, _dphi;
   std::vector<int> _M1_hits, _M2_hits; // edges hit M1 -> M2
 
-  std::string event_id = boost::regex_replace(hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
-  if (event_id != boost::regex_replace(particles_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1")))
-    throw std::invalid_argument("hits and particules file are not part of the same event");
-
-  std::cout << green << "event location " << _events_dir + hits_filename << reset;
-
-  // load event hits
-  hits<T> hit_pts(_true_graph, _extra_features);
-  TTree_hits<T> TThits (_true_graph, _extra_features);
-  std::filesystem::path hits_path = hits_filename;
-  if (hits_path.extension() == ".csv")
-  {
-    hit_pts.read_csv (_events_dir, hits_filename);
-    TThits = hit_pts;
-  }
-  else if (hits_path.extension() == ".root")
-    TThits.read (_events_dir + hits_filename);
-  else
-    throw std::invalid_argument("unknow extension for hit file: " + hits_filename);
-
-  // load event particles
-  particles<T> p;
-  TTree_particles<T> TTp;
-  std::filesystem::path particles_path = particles_filename;
-  if (particles_path.extension() == ".csv")
-  {
-    p.read_csv(_events_dir, particles_filename);
-    TTp = p;
-  }
-  else if (particles_path.extension() == ".root")
-    TTp.read(_events_dir + particles_filename);
-  else
-    throw std::invalid_argument("unknow extension for particles file: " + particles_filename);
-
-  CUDA_TTree_hits<T> cuda_TThits (TThits, _cuda_module_map_doublet.module_map());
   graph<T> G;
 
+  std::cout << magenta << "TTree hits size = " << cuda_TThits.size() << reset;
   cudaDeviceSynchronize ();
   start = clock();
 
@@ -287,7 +311,7 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
 // free mem at the end
 
   CUDA_mask cuda_edge_tag (nb_doublet_edges);
-  cudaMemset (cuda_edge_tag.cuda_mask(), 0, nb_doublet_edges * sizeof(int));
+  cudaMemset (cuda_edge_tag.cuda_mask(), 0, nb_doublet_edges * sizeof(bool));
 
   cudaDeviceSynchronize();
   end_geocuts = clock();
@@ -488,8 +512,8 @@ void CUDA_graph_creator<T>::build (std::string hits_filename, std::string partic
 _save_graph_graphml = false; // delete this
   if (_save_graph_graphml) {
     std::cout << "writing output in directory " << _output_dir << std::endl;
-    std::cout << "event id = " << event_id << std::endl;
-    G.save (event_id, _output_dir, _extra_features);
+    std::cout << "event id = " << cuda_TThits.event_id() << std::endl;
+    G.save (cuda_TThits.event_id(), _output_dir, _extra_features);
 //        if (_true_graph) G_true.save (event_id, _output_dir);
   }
 
@@ -525,7 +549,7 @@ _save_graph_graphml = false; // delete this
   */
 
   if (_save_graph_csv) {
-    G.save_csv (event_id, _output_dir, _extra_features);
+    G.save_csv (cuda_TThits.event_id(), _output_dir, _extra_features);
     //        if (_true_graph) G_true.save (event_id, _output_dir);
   }
 

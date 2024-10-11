@@ -146,7 +146,7 @@ bool operator != (const hit<Tf>& ht1, const hit<Tf>& ht2)
 
 //-----------------------------------------
 template <class T>
-void hit<T>::save_csv (std::ofstream& file)
+void hit<T>::save_csv (std::ostream& file)
 //-----------------------------------------
 {
   std::string delim = ",";

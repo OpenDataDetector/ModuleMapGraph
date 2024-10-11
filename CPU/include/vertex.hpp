@@ -54,4 +54,5 @@ template <class T> class vertex
     T& z_cluster2 () {return _z_cluster2;}
     T& eta_cluster2 () {return _eta_cluster2;}
     int& hit_id () {return _hit_id;}
+    int hit_id () const {return _hit_id;}
 };

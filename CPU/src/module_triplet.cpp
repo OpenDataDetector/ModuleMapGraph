@@ -10,8 +10,6 @@
 #include "module_triplet.hpp"
 #include <cmath>
 
-#include <cmath>
-
 //----------------------------------
 template <class T>
 module_triplet<T>::module_triplet ()

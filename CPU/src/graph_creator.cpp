@@ -120,7 +120,8 @@ template <class T>
 void graph_creator<T>::build (std::string hits_filename, std::string particles_filename)
 //--------------------------------------------------------------------------------------
 {
-  start_main = start = clock();
+  clocks_t clocks;
+  clocks.start_main = clocks.start = clock();
 
   std::string hits_ext = hits_filename.substr (_event_filename_pattern.length());
   std::string event_id = extract_event_id(hits_ext);
@@ -156,7 +157,7 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
     TTp.read (_events_dir + particles_filename);
   else throw std::invalid_argument ("unknow extension for particles file: " + particles_filename);
 
-  auto [G, G_true] = build_impl(TThits, TTp, event_id, true);
+  auto [G, G_true] = build_impl(TThits, TTp, event_id, clocks, true);
 
   if (_save_graph_graphml) {
     std::cout << "writing output in directory " << _output_dir << std::endl;
@@ -188,12 +189,12 @@ void graph_creator<T>::build (std::string hits_filename, std::string particles_f
 //    if (_true_graph) G_true.save_csv (event_id, _output_dir);
   }
 
-  end_main = clock();
-  std::cout << "cpu time for GraphCreatorWriterModuleTriplet: " << (long double)(end_main-start_main)/CLOCKS_PER_SEC << std::endl;
+  clocks.end_main = clock();
+  std::cout << "cpu time for GraphCreatorWriterModuleTriplet: " << (long double)(clocks.end_main-clocks.start_main)/CLOCKS_PER_SEC << std::endl;
 }
 
 template <class T>
-std::tuple<graph<T>, graph_true<T>> graph_creator<T>::build_impl(TTree_hits<T> &TThits, TTree_particles<T> &TTp, const std::string &event_id, bool do_print) {
+std::tuple<graph<T>, graph_true<T>> graph_creator<T>::build_impl(TTree_hits<T> &TThits, TTree_particles<T> &TTp, const std::string &event_id, clocks_t &clocks, bool do_print) {
   using HitGraphContainer = boost::unordered::unordered_map<long unsigned int, int>::iterator;
   // Haven't figured out move semantics for return yet
   std::tuple<graph<T>, graph_true<T>> ret;
@@ -228,20 +229,19 @@ std::tuple<graph<T>, graph_true<T>> graph_creator<T>::build_impl(TTree_hits<T> &
 
   int nb_elements = 0;
 
-  start_doublets = clock();
-  for (std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, module_doublet<T>>> it2 = _module_map_triplet.map_doublet().begin(); it2 != _module_map_triplet.map_doublet().end(); it2++) {
+  clocks.start_doublets = clock();
+  for (auto it2 = _module_map_triplet.map_doublet().begin(); it2 != _module_map_triplet.map_doublet().end(); it2++) {
 
     uint64_t module1 = it2->first[0];
     uint64_t module2 = it2->first[1];
-    std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> hits1 = TThits.moduleID_equal_range (module1);
-    std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> hits2 = TThits.moduleID_equal_range (module2);
+    auto hits1 = TThits.moduleID_equal_range (module1);
+    auto hits2 = TThits.moduleID_equal_range (module2);
 
     //loop over module1 SP
-    for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> SPi_mod1 = hits1.first; SPi_mod1 != hits1.second; SPi_mod1++) {
+    for (auto SPi_mod1 = hits1.first; SPi_mod1 != hits1.second; SPi_mod1++) {
       int SP1 = SPi_mod1->second;
       TThits.get (SP1);
 
-      uint64_t SP1_hitID = TThits.hit_id();
       T phi_SP1 = TThits.Phi();
       T eta_SP1 = TThits.Eta();
 
@@ -249,7 +249,7 @@ std::tuple<graph<T>, graph_true<T>> graph_creator<T>::build_impl(TTree_hits<T> &
       if (_eta_region && (eta_SP1 > _eta_cut2 || eta_SP1 < _eta_cut1)) continue;
 
       // loop over module2 SP
-      for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> SPi_mod2 = hits2.first; SPi_mod2 != hits2.second; SPi_mod2++) {
+      for (auto SPi_mod2 = hits2.first; SPi_mod2 != hits2.second; SPi_mod2++) {
         nb_connexions++;
         int SP2 = SPi_mod2->second;
         TThits.get (SP2);
@@ -272,10 +272,10 @@ std::tuple<graph<T>, graph_true<T>> graph_creator<T>::build_impl(TTree_hits<T> &
       nb_elements++;
   }
 
-  end_doublets = clock();
+  clocks.end_doublets = clock();
 
   if( do_print ) {
-    std::cout << "cpu time for doublets loop: " << (long double)(end_doublets-start_doublets)/CLOCKS_PER_SEC << std::endl;
+    std::cout << "cpu time for doublets loop: " << (long double)(clocks.end_doublets-clocks.start_doublets)/CLOCKS_PER_SEC << std::endl;
     std::cout << green << "nb connexions = " << nb_connexions << reset;
     nb_kills = nb_connexions - nb_pass;
     std::cout << "nb pass = " << nb_pass << std::endl;
@@ -290,8 +290,8 @@ std::tuple<graph<T>, graph_true<T>> graph_creator<T>::build_impl(TTree_hits<T> &
   // loop over module triplets
   // -------------------------
 
-  start_triplets = clock();
-  for (std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, module_triplet<T>>> it3 = _module_map_triplet.map_triplet().begin(); it3 != _module_map_triplet.map_triplet().end(); it3++) {
+  clocks.start_triplets = clock();
+  for (auto it3 = _module_map_triplet.map_triplet().begin(); it3 != _module_map_triplet.map_triplet().end(); it3++) {
 
     std::vector<uint64_t> modules12 = {it3->first[0], it3->first[1]};
     std::vector<uint64_t> modules23 = {it3->first[1], it3->first[2]};
@@ -505,15 +505,15 @@ nb_triplets++;
     	}  // endif loop_edges
       */
   
-  end_triplets = clock();
+  clocks.end_triplets = clock();
 
   if( do_print ) {
     std::cout << event_id << " " << std::setprecision(20) << edges << std::endl;
 
     std::cout << "There are " << nb_triplets << " triplets" << std::endl;
-    std::cout << cyan << "cpu time for doublets selection (loop only - no i/o): " << (long double)(end_doublets - start_doublets)/CLOCKS_PER_SEC << reset;
-    std::cout << cyan << "cpu time for triplets selection (loop only - no i/o): " << (long double)(end_triplets-start_triplets)/CLOCKS_PER_SEC << reset;
-    std::cout << magenta << "cpu time for global selection (loop only - no i/o): " << (long double)(end_triplets-start_doublets)/CLOCKS_PER_SEC << reset;
+    std::cout << cyan << "cpu time for doublets selection (loop only - no i/o): " << (long double)(clocks.end_doublets - clocks.start_doublets)/CLOCKS_PER_SEC << reset;
+    std::cout << cyan << "cpu time for triplets selection (loop only - no i/o): " << (long double)(clocks.end_triplets-clocks.start_triplets)/CLOCKS_PER_SEC << reset;
+    std::cout << magenta << "cpu time for global selection (loop only - no i/o): " << (long double)(clocks.end_triplets-clocks.start_doublets)/CLOCKS_PER_SEC << reset;
 
     std::cout << event_id << " " << "There are " << G.num_edges() << " edges" << std::endl;
     // to do

@@ -32,8 +32,6 @@
 #include <strip_hit_pair>
 #include <strip_module_DB>
 
-#include <optional>
-
 //#include "Acts/Utilities/Logger.hpp"
 // #include "ModuleMapCreatorWriter.hpp"
 // #include "GraphCreatorWriter.hpp"
@@ -69,12 +67,14 @@ template <class T> class graph_creator
 
     module_map_triplet<T> _module_map_triplet;
 
-    clock_t start, end;
-    clock_t start_main, end_main;
-    clock_t start_doublets, end_doublets;
-    clock_t start_triplets, end_triplets;
-
   public:
+    struct clocks_t {
+      clock_t start, end;
+      clock_t start_main, end_main;
+      clock_t start_doublets, end_doublets;
+      clock_t start_triplets, end_triplets;
+    };
+
     graph_creator (boost::program_options::variables_map&);
     graph_creator (const std::string &module_map_dir, std::size_t _min_N_hits,
                    std::pair<T,T> pt_cut, std::optional<std::pair<T,T>> phi_slice = std::nullopt,
@@ -89,5 +89,7 @@ template <class T> class graph_creator
 
     std::tuple<graph<T>, graph_true<T>> build_impl (TTree_hits<T> &hits,
                                                     TTree_particles<T> &particles,
-                                                    const std::string &event_id, bool do_print);
+                                                    const std::string &event_id,
+                                                    clocks_t &clocks,
+                                                    bool do_print);
 };

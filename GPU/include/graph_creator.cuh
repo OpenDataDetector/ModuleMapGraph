@@ -59,6 +59,9 @@ template <class T> class CUDA_graph_creator
     T _eta_cut1;
     T _eta_cut2;
 
+
+    const int _max_edges = 3000;
+
     // GPU data
     int _blocks;
 
@@ -69,9 +72,70 @@ template <class T> class CUDA_graph_creator
     bool read_events (CUDA_TTree_hits<T>&, int, std::ifstream&);
 
   public:
+    struct statistics_t {
+      clock_t start, end;
+      clock_t start_main, end_main;
+      clock_t start_cpy, end_cpy;
+      clock_t start_alloc, end_alloc;
+      clock_t start_deco, end_deco;
+      clock_t start_doublets, end_doublets;
+      clock_t start_sum, end_sum;
+      clock_t start_reduction, end_reduction;
+      clock_t start_geocuts, end_geocuts;
+      clock_t start_triplets, end_triplets;
+      clock_t start_free, end_free;
+      clock_t start_memcpy, end_memcpy;
+
+      int nb_doublet_edges{};
+    };
+
+    struct input_hit_data_t {
+      std::size_t nb_graph_hits{};
+      int *cuda_hit_indices = nullptr;
+      std::size_t *cuda_hit_id = nullptr;
+      T *cuda_x = nullptr;
+      T *cuda_y = nullptr;
+      T *cuda_z = nullptr;
+      T *cuda_R = nullptr;
+      T *cuda_eta = nullptr;
+      T *cuda_phi = nullptr;
+    };
+
+    struct output_hit_data_t {
+      std::size_t nb_graph_hits{};
+      std::size_t *cuda_graph_hitsID = nullptr;
+      T *cuda_graph_R = nullptr;
+      T *cuda_graph_z = nullptr;
+      T *cuda_graph_phi = nullptr;
+      T *cuda_graph_eta = nullptr;
+      T *cuda_graph_phi_slope = nullptr;
+      T *cuda_graph_r_phi_slope = nullptr;
+    };
+
+    struct edge_data_t {
+      std::size_t nb_graph_edges{};
+      int *cuda_graph_M1_hits = nullptr;
+      int *cuda_graph_M2_hits = nullptr;
+      T *cuda_graph_dR = nullptr;
+      T *cuda_graph_dz = nullptr;
+      T *cuda_graph_deta = nullptr;
+      T *cuda_graph_dphi = nullptr;
+      T *cuda_graph_r_phi_slope = nullptr;
+      T *cuda_graph_phi_slope = nullptr;
+    };
+
     CUDA_graph_creator (boost::program_options::variables_map&);
     ~CUDA_graph_creator () {}
 
+    CUDA_graph_creator (int blocks, int device, const std::string &module_map_dir,
+                        std::size_t min_N_hits, std::pair<T,T> pt_cut,
+                        std::optional<std::pair<T,T>> phi_slice = std::nullopt,
+                        std::optional<std::pair<T,T>> eta_cut = std::nullopt, bool extra_features = false, bool strip_hit_pair = false,
+                        std::string input_strip_modules = "");
+
     void build (CUDA_TTree_hits<T>&, int);
+
+    std::pair<edge_data_t, output_hit_data_t> build_implementation(input_hit_data_t node_data, statistics_t &stats);
+
     void save_csv (std::string = "");
 };

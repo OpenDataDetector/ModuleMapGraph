@@ -38,6 +38,7 @@
 #include <CUDA_mask>
 #include <CUDA_stream_compaction>
 #include <CUDA_geometric_cuts>
+#include <CUDA_error_check>
 
 typedef boost::unordered_map<uint64_t,int> mapB;
 
@@ -61,17 +62,20 @@ template <class T> class CUDA_graph_creator
 
     // GPU data
     int _blocks;
+    int *_cuda_nb_edges, *_cuda_edge_sum, *_cuda_module1_hits, *_cuda_module2_hits;
 
+    // CPU and GPU data (mix objects)
     strip_module_DB<data_type2> _strip_module_DB;
+    int _nb_doublets, _event_id;
     CUDA_module_map_doublet<T> _cuda_module_map_doublet;
     CUDA_module_map_triplet<T> _cuda_module_map_triplet;
 
-    bool read_events (CUDA_TTree_hits<T>&, int, std::ifstream&);
+    bool read_events (CUDA_TTree_hits<T>*, int, std::ifstream&);
 
   public:
     CUDA_graph_creator (boost::program_options::variables_map&);
-    ~CUDA_graph_creator () {}
+    ~CUDA_graph_creator ();
 
-    void build (CUDA_TTree_hits<T>&, int);
+    void build (CUDA_TTree_hits<T>&);//, int*, int*, int*);
     void save_csv (std::string = "");
 };

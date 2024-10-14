@@ -754,6 +754,7 @@ void TTree_hits<T>::save (const std::string& filename)
   treeEventHits -> Write ();
   RootFile -> Close (); // also deletes TTree if not already deleted
   std::cout << "hits root file written in " << filename << std::endl;
+  delete [] treeEventHits;
 }
 
 

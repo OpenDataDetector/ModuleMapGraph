@@ -36,17 +36,18 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
   using TTree_hits<T>::_size;
   using TTree_hits<T>::_position;
   using TTree_hits<T>::_x, TTree_hits<T>::_y, TTree_hits<T>::_z;
-  using TTree_hits<T>::_true_graph, TTree_hits<T>::_extra_features;
+//  using TTree_hits<T>::_true_graph, TTree_hits<T>::_extra_features;
   using TTree_hits<T>::_hit_id;
 //  using TTree_hits<T>::_R, TTree_hits<T>::_eta, TTree_hits<T>::_phi;
-  using TTree_hits<T>::_moduleID_TTreeHits_map;
+//  using TTree_hits<T>::_moduleID_TTreeHits_map;
 
   private:
     //---------
     // CPU data
     //---------
-    std::vector<int> _events_size;
-    std::vector<std::string> _events_ID;
+    int _nb_events;
+    std::vector<int> _event_nb_modules;
+    std::string _event_ID;
     std::vector<int> _hit_indice; // indices for pts: _indice_first+1 -> indice_last
     std::vector<int> _vertices;
     std::vector<T> _R, _eta, _phi;
@@ -58,7 +59,7 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
     T *_cuda_R, *_cuda_eta, *_cuda_phi;
     uint64_t *_cuda_hit_id;
     int *_cuda_hit_indice, *_cuda_vertices;
-    int *_cuda_event_size;
+    int *_cuda_event_nb_modules;
 
   public:
     CUDA_TTree_hits ();
@@ -71,7 +72,8 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
 
     void initialize (const std::multimap<uint64_t,int>&);
     void add_event (std::string&, TTree_hits<T>&, const std::multimap<uint64_t,int>&);
-    inline std::string event_id () {return _events_ID[0];} // change value [0] if multiple id
+    int nb_events () {return _nb_events;}
+    inline std::string event_id () {return _event_ID;} // change value [0] if multiple id
     inline T R (int i) {return _R[i];}
     inline T eta (int i) const {return _eta[i];}
     inline T phi (int i) const {return _phi[i];}
@@ -83,6 +85,7 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
     void DeviceToHost ();
 
     void HostToDevice();
+    inline int* cuda_event_nb_modules () {return _cuda_event_nb_modules;}
     inline uint64_t* cuda_hit_id () {return _cuda_hit_id;}
     inline T* cuda_x () {return _cuda_x;}
     inline T* cuda_y () {return _cuda_y;}

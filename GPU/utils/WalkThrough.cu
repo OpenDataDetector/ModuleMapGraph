@@ -15,6 +15,7 @@
 #include <CUDA_walkthrough>
 #include <colors>
 #include <cuda_profiler_api.h>
+#include <CUDA_error_check>
 
 //-------------------------------
 int main (int argc, char* argv[])
@@ -58,5 +59,6 @@ int main (int argc, char* argv[])
   int sec = time - 60 * min;
   std::cout << green << "walk through cpu time : " << min << "'" << sec << "\"" << reset;
 
+  GPU_ERROR_CHECK (cudaGetLastError());
   return 0;
 };

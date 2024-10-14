@@ -46,7 +46,6 @@ CUDA_TTree_hits<T>::CUDA_TTree_hits ()
 //------------------------------------
 {
   _size = _position = 0;
-  _hit_indice.push_back (0);
 }
 
 
@@ -78,8 +77,6 @@ CUDA_TTree_hits<T>::CUDA_TTree_hits (TTree_hits<T>& TThits, const std::multimap<
 
   for (int i=0; i<nb_hits.size(); i++)
     _hit_indice.push_back (_hit_indice[i] + nb_hits[i]);
-
-  _vertices = std::vector<int> (_size, false);
 }
 
 
@@ -97,7 +94,7 @@ CUDA_TTree_hits<T>::~CUDA_TTree_hits ()
   cudaFree (_cuda_y);
   cudaFree (_cuda_x);
   cudaFree (_cuda_hit_id);
-  cudaFree (_cuda_event_size);
+  cudaFree (_cuda_event_nb_modules);
 }
 
 //------------------------------------------------------------------------------------------------------------------------------
@@ -105,37 +102,32 @@ template <class T>
 void CUDA_TTree_hits<T>::add_event (std::string& event_id, TTree_hits<T>& TThits, const std::multimap<uint64_t,int>& module_map)
 //------------------------------------------------------------------------------------------------------------------------------
 {
-  _size += TThits.size();
-  _events_size.push_back (TThits.size());
-  _events_ID.push_back (event_id);
+  assert (! _size);
 
-  std::vector<T> x, y, z;
-  std::vector<uint64_t> hit_id;
+  _size = TThits.size();
+  _hit_indice.push_back (0);
+  _event_ID = event_id;
+
   std::vector<int> nb_hits (module_map.size(), 0);
   for (std::pair<uint64_t, int> map : TThits.hits_map()) {
     std::_Rb_tree_const_iterator<std::pair<const uint64_t, int>> it = module_map.find (map.first);
     if (it != module_map.end()) {
       int hit_location = map.second;
-      if (std::find (hit_id.begin(), hit_id.end(), TThits.hit_id(hit_location)) == hit_id.end()) {
+      if (std::find (_hit_id.begin(), _hit_id.end(), TThits.hit_id(hit_location)) == _hit_id.end()) {
         nb_hits[it->second] += 1;
-        hit_id.push_back (TThits.hit_id (hit_location));
-        x.push_back (TThits.x (hit_location));
-        y.push_back (TThits.y (hit_location));
-        z.push_back (TThits.z (hit_location));
+        _hit_id.push_back (TThits.hit_id (hit_location));
+        _x.push_back (TThits.x (hit_location));
+        _y.push_back (TThits.y (hit_location));
+        _z.push_back (TThits.z (hit_location));
       }
     }
   }
 
-  _hit_id.insert (_hit_id.end(), hit_id.begin(), hit_id.end());
-  _x.insert (_x.end(), x.begin(), x.end());
-  _y.insert (_y.end(), y.begin(), y.end());
-  _z.insert (_z.end(), z.begin(), z.end());
-  int pos = _hit_indice.size()-1;
   for (int i=0; i<nb_hits.size(); i++)
-    _hit_indice.push_back (_hit_indice[pos+i] + nb_hits[i]);
+    _hit_indice.push_back (_hit_indice[i] + nb_hits[i]);
 
   std::cout << magenta << "nb hits = " << _hit_indice [_hit_indice.size()-1] << reset;
-  _vertices = std::vector<int> (_size, false);
+  std::cout << "nb modules = " << nb_hits.size() << std::endl;
 }
 
 //--------------------------------------
@@ -155,8 +147,9 @@ template <class T>
 void CUDA_TTree_hits<T>::HostToDevice ()
 //--------------------------------------
 {
-  assert (_vertices.size() && _size>0);
-  cudaMalloc (&_cuda_event_size, _events_size.size() * sizeof(int));
+  assert (_size>0);
+  _vertices = std::vector<int> (_size, false);
+  cudaMalloc (&_cuda_event_nb_modules, _event_nb_modules.size() * sizeof(int));
   cudaMalloc (&_cuda_hit_id, _size * sizeof(uint64_t));
   cudaMalloc (&_cuda_x, _size * sizeof(T));
   cudaMalloc (&_cuda_y, _size * sizeof(T));
@@ -167,7 +160,7 @@ void CUDA_TTree_hits<T>::HostToDevice ()
   cudaMalloc (&_cuda_vertices, _size * sizeof(int));
   cudaMalloc (&_cuda_hit_indice, _hit_indice.size() * sizeof(int));
 
-//  cudaMemcpy (_cuda_event_size, _events_size.data(), _hit_indice.size() * sizeof(int), cudaMemcpyHostToDevice);
+  cudaMemcpy (_cuda_event_nb_modules, _event_nb_modules.data(), _event_nb_modules.size() * sizeof(int), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_hit_id, _hit_id.data(), _size * sizeof(uint64_t), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_x, _x.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_y, _y.data(), _size * sizeof(T), cudaMemcpyHostToDevice);

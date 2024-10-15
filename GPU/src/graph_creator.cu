@@ -76,9 +76,7 @@ bool CUDA_graph_creator<T>::read_events (CUDA_TTree_hits<T>* cuda_TThits, int nb
       throw std::invalid_argument("unknow extension for hit file: " + hits_filename);
 
 //  CUDA_TTree_hits<T> cuda_TThits (TThits, _cuda_module_map_doublet.module_map());
-std::cout << "adding event" << std::endl;
     cuda_TThits[i].add_event (event_id, TThits, _cuda_module_map_doublet.module_map());
-    std::cout << "event " << i << " added" << std::endl;
   }
 
   return true;
@@ -267,40 +265,30 @@ void CUDA_graph_creator<T>::build (CUDA_TTree_hits<T>& cuda_TThits)//, int *cuda
 
   start_sum = clock();
 
-GPU_ERROR_CHECK (cudaGetLastError());
 //  int *cuda_edge_sum;
 //  cudaMalloc (&cuda_edge_sum, (_nb_doublets+1) * sizeof(int));
-GPU_ERROR_CHECK (cudaGetLastError());
   scan (_cuda_edge_sum, _cuda_nb_edges, _blocks, _nb_doublets);
-GPU_ERROR_CHECK (cudaGetLastError());
 
   //---------------------------------------------
   // reduce nb of hits and sort by hid id M2 hits
   //---------------------------------------------
 
   int nb_doublet_edges;
-GPU_ERROR_CHECK (cudaGetLastError());
   cudaMemcpy (&nb_doublet_edges, &(_cuda_edge_sum[_nb_doublets]), sizeof(int), cudaMemcpyDeviceToHost);
-GPU_ERROR_CHECK (cudaGetLastError());
 //  std::cout << "nb hits after doublet cuts = " << nb_doublet_edges << std::endl;
 
   int *cuda_reduced_M1_hits, *cuda_reduced_M2_hits;
   cudaMalloc (&cuda_reduced_M1_hits, nb_doublet_edges * sizeof(int));
   cudaMalloc (&cuda_reduced_M2_hits, nb_doublet_edges * sizeof(int));
-GPU_ERROR_CHECK (cudaGetLastError());
   compact_stream<<<grid_dim,block_dim>>> (cuda_reduced_M1_hits, _cuda_module1_hits, _cuda_edge_sum, max_edges, _nb_doublets);
-GPU_ERROR_CHECK (cudaGetLastError());
   compact_stream<<<grid_dim,block_dim>>> (cuda_reduced_M2_hits, _cuda_module2_hits, _cuda_edge_sum, max_edges, _nb_doublets);
 
   int *cuda_sorted_M2_hits;
   cudaMalloc (&cuda_sorted_M2_hits, nb_doublet_edges * sizeof(int));
   grid_dim = ((nb_doublet_edges + block_dim.x - 1) / block_dim.x);
-GPU_ERROR_CHECK (cudaGetLastError());
   init_vector<<<grid_dim,block_dim>>> (cuda_sorted_M2_hits, nb_doublet_edges);
   grid_dim = ((_nb_doublets + block_dim.x - 1) / block_dim.x);
-GPU_ERROR_CHECK (cudaGetLastError());
   partial_quick_sort<<<grid_dim,block_dim>>> (cuda_sorted_M2_hits, cuda_reduced_M2_hits, _cuda_edge_sum, _nb_doublets);
-GPU_ERROR_CHECK (cudaGetLastError());
 
   end_sum = clock();
 

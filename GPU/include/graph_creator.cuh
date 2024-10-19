@@ -138,4 +138,7 @@ template <class T> class CUDA_graph_creator
     std::pair<edge_data_t, output_hit_data_t> build_implementation(input_hit_data_t node_data, statistics_t &stats);
 
     void save_csv (std::string = "");
+
+    const CUDA_module_map_doublet<T> &get_module_map_doublet() const { return _cuda_module_map_doublet; }
+    const CUDA_module_map_triplet<T> &get_module_map_triplet() const { return _cuda_module_map_triplet; }
 };

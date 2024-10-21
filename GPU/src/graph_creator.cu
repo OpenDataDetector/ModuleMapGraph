@@ -783,6 +783,9 @@ void CUDA_graph_creator<T>::build (CUDA_TTree_hits<T>* cuda_TThits, int nb_event
     }
   //----------------------------------------------------------------------------------
 */
+  std::cout << "nb nodes = " << nb_graph_hits << std::endl;
+  std::cout << "nb edges after MD cuts = " << nb_doublet_edges << std::endl;
+  std::cout << "nb edges after MT cuts = " << nb_graph_edges << std::endl;
 
     //-------------------
     // free memory on GPU

@@ -812,6 +812,9 @@ void CUDA_graph_creator<T>::build (CUDA_TTree_hits<T>* cuda_TThits, int nb_event
     cudaFree (cuda_sorted_M2_hits);
     cudaFree (cuda_reduced_M2_hits);
     cudaFree (cuda_reduced_M1_hits);
+    end = clock ();
+    std::cout << red << "average cpu time for global selection (graphml construction): " << (long double)(end - start) / CLOCKS_PER_SEC / (event+1) << reset;
+
   }
 
   cudaDeviceSynchronize();

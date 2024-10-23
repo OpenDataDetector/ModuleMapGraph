@@ -1,0 +1,56 @@
+import numpy as np
+import ctypes
+from ctypes import *
+
+# extract GraphBuilder function pointer in the shared object GraphBuilder.so
+def get_GraphBuilder():
+    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/boost/1.84.0/lib/libboost_program_options.so.1.84.0', mode=ctypes.RTLD_GLOBAL)
+    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/root/6.28.12/lib/libCore.so.6.28', mode=ctypes.RTLD_GLOBAL)
+    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/root/6.28.12/lib/libTree.so.6.28', mode=ctypes.RTLD_GLOBAL)
+    dll = ctypes.CDLL('./build/lib/GraphBuilder.so', mode=ctypes.RTLD_GLOBAL)
+    func = dll.GraphBuilder
+    func.argtypes = [c_int, POINTER(c_char_p)]
+    return func
+
+# create __GraphBuilder function with get_GraphBuilder()
+__GraphBuilder = get_GraphBuilder()
+
+# convenient python wrapper for __cuda_sum
+# it does all job with types convertation
+# from python ones to C++ ones
+
+def GraphBuilder(argc, argv):
+#def GraphBuilder(argc):
+#    argv_p = argv.ctypes.data_as(POINTER(c_char_p))
+    __GraphBuilder(argc, argv)
+
+# testing, sum of two arrays of ones and output head part of resulting array
+if __name__ == '__main__':
+    size=int(1024*1024)
+    options = (c_char_p * 21) (
+      b'--gpu-nb-blocks=512',
+      b'--gpu-nb-events=20',
+      b'--input-dir=100events',
+      b'--input-filename-pattern=event',
+      b'--input-module-map=ModuleMap.90k',
+      b'--input-strip-modules=stripModules_v00_2023-06-07.root',
+      b'--strip-hit-pair=False',
+      b'--output-dir=OUTPUT_DIR_GEN',
+      b'--give-true-graph=True',
+      b'--save-graph-on-disk-graphml=True',
+      b'--save-graph-on-disk-npz=True',
+      b'--save-graph-on-disk-pyg=True',
+      b'--save-graph-on-disk-csv=True',
+      b'--min-pt-cut=1',
+      b'--min-nhits=3',
+      b'--phi-slice=False',
+      b'--cut1-phi-slice=0.',
+      b'--cut2-phi-slice=0.',
+      b'--eta-region=False',
+      b'--cut1-eta=0.',
+      b'--cut2-eta=0.')
+
+    print ("hello world")
+    GraphBuilder (len(options), options)
+#    GraphBuilder (1, options)
+#    GraphBuilder (len(options), options)

@@ -31,7 +31,7 @@ template <class T> class CUDA_walkthrough
     CUDA_graph<T> *_G;
     int _nb_layers;
     CUDA_edges<T> *_edge_layers;
-    CUDA_edges<T> *_edges, *_edge_layer_new_edges, *_edge_layer_old_edges;
+    CUDA_edges<T> *_edges;
     std::string _events_dir, _event_filename_pattern, _output_dir, _module_map_dir;
     int *_edge_range;
     T _weights_cut;

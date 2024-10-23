@@ -191,6 +191,7 @@ void CUDA_edges<T>::build (CUDA_edges<T>* edges, CUDA_mask& mask, int blocks)
   dim3 grid_dim = (((*edges)._nb_edges + blocks - 1) / blocks);
 
   _nb_edges = mask.scan (blocks);
+  std::cout << magenta << "building edges = " << _nb_edges <<reset;
   _tag = (*edges)._tag;
   cudaMalloc (&_edge_source, _nb_edges * sizeof(int));
   cudaMalloc (&_edge_target, _nb_edges * sizeof(int));

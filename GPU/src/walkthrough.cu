@@ -26,7 +26,7 @@ __global__ void print (int *v1, int *v2, T *v3, int *pos, bool *mask, int size)
 }
 
 template <class T>
-__global__ void print (T* vector, int size, char* txt)
+__global__ void print (T* vector, int size, char* txt="")
 {
   for (int i=0; i<size; i++)
     printf ("\033[31m%d ", vector[i]);
@@ -172,13 +172,11 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
     e_file >> edges_filename;
     v_file >> vertices_filename;
 
+//    if (vertices_filename == "event005000913.pyg_scores.csv") exit(0);
     start = clock();
     weight_cuts (_weights_cut);
-    CUDA_edges<T> cuda_first_edges, cuda_second_edges, cuda_third_edges, cuda_fourth_edges, cuda_fifth_edges, cuda_last_edges;
     CUDA_edges<T> *edge_layers;
     edge_layers = new CUDA_edges<T> [30]; // up to 30 layers of hits
-    _edge_layer_new_edges = new CUDA_edges<T> [30];
-    _edge_layer_old_edges = new CUDA_edges<T> [30];
     std::cout << red << "calling 1st edges" << reset;
     first_edges (edge_layers[0]);
     std::cout << red << "end calling 1st edges" << reset;
@@ -401,8 +399,10 @@ int CUDA_walkthrough<T>::layers (CUDA_edges<T> *edge_layers, int step)
 //--------------------------------------------------------------------
 {
   step++;
+  std::cout << "calling next edges" << std::endl;
   next_edges (edge_layers[step], edge_layers[step-1]);
   std::cout << cyan << " layer # " << step-1 << " size = " << edge_layers[step-1].size() << reset;
+  std::cout << yellow << edge_layers[step-1].size() << " -> " << edge_layers[step].size() << reset;
   if (edge_layers[step].size()) step = layers (edge_layers, step);
 
   return step;

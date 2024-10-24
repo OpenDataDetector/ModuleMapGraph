@@ -27,7 +27,8 @@ def GraphBuilder(argc, argv):
 # testing, sum of two arrays of ones and output head part of resulting array
 if __name__ == '__main__':
     size=int(1024*1024)
-    options = (c_char_p * 21) (
+    options = (c_char_p * 22) (
+      b'GraphBuilder.exe',
       b'--gpu-nb-blocks=512',
       b'--gpu-nb-events=20',
       b'--input-dir=100events',
@@ -50,7 +51,4 @@ if __name__ == '__main__':
       b'--cut1-eta=0.',
       b'--cut2-eta=0.')
 
-    print ("hello world")
     GraphBuilder (len(options), options)
-#    GraphBuilder (1, options)
-#    GraphBuilder (len(options), options)

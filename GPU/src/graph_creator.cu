@@ -59,20 +59,17 @@ int CUDA_graph_creator<T>::read_events (CUDA_TTree_hits<T>* cuda_TThits, int nb_
     if (hits_file.eof()) continue;
     events++;
     std::string event_id = boost::regex_replace(hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
-//  if (event_id != boost::regex_replace(particles_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1")))
-//    throw std::invalid_argument("hits and particules file are not part of the same event");
-
     std::cout << green << "event location " << _events_dir + hits_filename << reset;
 
   // load event hits
     hits<T> hit_pts(_true_graph, _extra_features);
     TTree_hits<T> TThits (_true_graph, _extra_features);
-    std::filesystem::path hits_path = hits_filename;
-    if (hits_path.extension() == ".csv") {
+    std::string file_extension = hits_filename.substr (hits_filename.length() - 4, hits_filename.length());
+    if (file_extension == ".csv" ) {
       hit_pts.read_csv (_events_dir, hits_filename);
       TThits = hit_pts;
     }
-    else if (hits_path.extension() == ".root")
+    else if (file_extension == ".root")
       TThits.read (_events_dir + hits_filename);
     else
       throw std::invalid_argument("unknow extension for hit file: " + hits_filename);

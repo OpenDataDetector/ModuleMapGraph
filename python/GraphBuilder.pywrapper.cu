@@ -32,10 +32,6 @@ int GraphBuilder (int argc, char* argv[])
   clock_t start, end;
 
   start = clock();
-  std::cout << "it works !!!!" << std::endl;
-  std::cout << "argc = " << argc << std::endl;
-  for(int i = 0; i < argc; ++i)
-    printf("%s\n", argv[i]);
 
   boost::program_options::options_description desc;
   common_options my_common_options (desc);

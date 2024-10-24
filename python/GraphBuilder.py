@@ -4,8 +4,6 @@ from ctypes import *
 
 # extract GraphBuilder function pointer in the shared object GraphBuilder.so
 def get_GraphBuilder():
-# uncomment @NERSC
-#    dll = ctypes.CDLL('/usr/lib/x86_64-linux-gnu/libboost_program_options.so', mode=ctypes.RTLD_GLOBAL)
 # comment following lines @NERSC
     dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/boost/1.84.0/lib/libboost_program_options.so.1.84.0', mode=ctypes.RTLD_GLOBAL)
     dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/root/6.28.12/lib/libCore.so.6.28', mode=ctypes.RTLD_GLOBAL)
@@ -34,7 +32,7 @@ if __name__ == '__main__':
     options = (c_char_p * 22) (
       b'GraphBuilder.exe',
       b'--gpu-nb-blocks=512',
-      b'--gpu-nb-events=20',
+      b'--gpu-nb-events=2',
       b'--input-dir=100events',
       b'--input-filename-pattern=event',
       b'--input-module-map=ModuleMap.90k',

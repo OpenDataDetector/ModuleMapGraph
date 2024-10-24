@@ -20,3 +20,4 @@ ccenv boost 1.84.0
 export PATH=$PATH:/pbs/software/centos-8-x86_64/boost/1.84.0/lib/cmake/Boost-1.84.0:/pbs/software/centos-8-x86_64/root/6.28.12:/pbs/software/centos-8-x86_64/root/6.28.12/share/root/cmake:/pbs/software/centos-8-x86_64/root/6.28.12/share/root/cmake/modules:/pbs/software/centos-8-x86_64/root/6.28.12/bin/
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/pbs/software/centos-8-x86_64/root/6.28.12/lib/:/pbs/software/centos-8-x86_64/boost/1.84.0/lib
 export VDT_INCLUDE_DIR=/pbs/software/centos-8-x86_64/root/6.28.12/include/root
+export HPC=CC

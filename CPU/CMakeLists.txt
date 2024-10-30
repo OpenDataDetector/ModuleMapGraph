@@ -17,6 +17,7 @@ target_compile_features (CPU_deps INTERFACE cxx_std_17)
 target_link_libraries(CPU_deps INTERFACE
     ROOT::Core ROOT::Tree
     Boost::program_options
+    Boost::regex
 )
 
 add_library(

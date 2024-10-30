@@ -32,7 +32,7 @@ if __name__ == '__main__':
     options = (c_char_p * 22) (
       b'GraphBuilder.exe',
       b'--gpu-nb-blocks=512',
-      b'--gpu-nb-events=2',
+      b'--gpu-nb-events=1',
       b'--input-dir=100events',
       b'--input-filename-pattern=event',
       b'--input-module-map=ModuleMap.90k',

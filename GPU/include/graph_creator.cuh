@@ -69,7 +69,7 @@ template <class T> class CUDA_graph_creator
     CUDA_module_map_doublet<T> _cuda_module_map_doublet;
     CUDA_module_map_triplet<T> _cuda_module_map_triplet;
 
-    void init_options (boost::program_options::variables_map&);
+    void get_program_options (boost::program_options::variables_map&);
     int read_events (CUDA_TTree_hits<T>*, int, std::ifstream&);
 
   public:

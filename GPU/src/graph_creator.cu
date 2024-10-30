@@ -48,7 +48,7 @@ __global__ void edge_features (T *dR, T *dz, T *r_phi_slope, int *M1_SP, int *M2
 
 //--------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_graph_creator<T>::get_program_options (boost::program_options::variables_map &po_vm)
+void CUDA_graph_creator<T>::get_program_options (boost::program_options::variables_map& po_vm)
 //--------------------------------------------------------------------------------------------
 {
   _blocks = po_vm["gpu-nb-blocks"].as<int>();

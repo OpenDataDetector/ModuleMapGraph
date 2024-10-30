@@ -70,16 +70,19 @@ unset(ModuleMapGraph_REQUESTED_LIBS)
 include(CMakeFindDependencyMacro)
 
 find_dependency(Boost @boost_version@
-    COMPONENTS filesystem program_options unit_test_framework graph python numpy
-)
+    COMPONENTS filesystem program_options unit_test_framework graph regex)
 
 find_dependency(ROOT @root_version@
     COMPONENTS Core Geom GenVector Hist Tree TreePlayer
 )
 
-find_dependency(Torch REQUIRED)
-
-find_dependency(Python COMPONENTS Interpreter Development NumPy)
+if(@WITH_NUMPY_EXPORT@)
+    find_dependency(Boost @boost_version@ COMPONENTS python numpy)
+    find_dependency(Python COMPONENTS Interpreter Development NumPy)
+endif()
+if(@WITH_PYTORCH_EXPORT@)
+    find_dependency(Torch REQUIRED)
+endif()
 
 if( ModuleMapGraph_MPI_LIBRARY IN_LIST ModuleMapGraph_REQUESTED_LIBS )
     find_dependency(MPI)

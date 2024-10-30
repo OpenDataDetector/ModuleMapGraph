@@ -46,6 +46,30 @@ __global__ void edge_features (T *dR, T *dz, T *r_phi_slope, int *M1_SP, int *M2
 
 //=====Private methods for graph creator=====================================
 
+//--------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_graph_creator<T>::get_program_options (boost::program_options::variables_map& po_vm)
+//--------------------------------------------------------------------------------------------
+{
+  _blocks = po_vm["gpu-nb-blocks"].as<int>();
+  _events_dir = po_vm["input-dir"].as<std::string>() + "/";
+  _output_dir = po_vm["output-dir"].as<std::string>();
+  _true_graph = po_vm["give-true-graph"].as<bool>();
+  _module_map_dir = po_vm["input-module-map"].template as<std::string>();
+  _save_graph_graphml = po_vm["save-graph-on-disk-graphml"].as<bool>();
+  _save_graph_npz = po_vm["save-graph-on-disk-npz"].as<bool>();
+  _save_graph_pyg = po_vm["save-graph-on-disk-pyg"].as<bool>();
+  _save_graph_csv = po_vm["save-graph-on-disk-csv"].as<bool>();
+  _strip_hit_pair = po_vm["strip-hit-pair"].as<bool>();
+  _extra_features = po_vm["extra-features"].as<bool>();
+
+  if (_strip_hit_pair) {
+    _strip_module_DB = strip_module_DB<data_type2>(po_vm["input-strip-modules"].as<std::string>());
+    _extra_features = true;
+  }
+}
+
+
 //---------------------------------------------------------------------------------------------------------------
 template <class T>
 int CUDA_graph_creator<T>::read_events (CUDA_TTree_hits<T>* cuda_TThits, int nb_events, std::ifstream& hits_file)
@@ -128,23 +152,7 @@ template <class T>
 CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map &po_vm)
 //--------------------------------------------------------------------------------------
 {
-  _blocks = po_vm["gpu-nb-blocks"].as<int>();
-  _events_dir = po_vm["input-dir"].as<std::string>() + "/";
-  _output_dir = po_vm["output-dir"].as<std::string>();
-  _true_graph = po_vm["give-true-graph"].as<bool>();
-  _module_map_dir = po_vm["input-module-map"].template as<std::string>();
-  _save_graph_graphml = po_vm["save-graph-on-disk-graphml"].as<bool>();
-  _save_graph_npz = po_vm["save-graph-on-disk-npz"].as<bool>();
-  _save_graph_pyg = po_vm["save-graph-on-disk-pyg"].as<bool>();
-  _save_graph_csv = po_vm["save-graph-on-disk-csv"].as<bool>();
-  _strip_hit_pair = po_vm["strip-hit-pair"].as<bool>();
-  _extra_features = po_vm["extra-features"].as<bool>();
-
-  if (_strip_hit_pair) {
-    _strip_module_DB = strip_module_DB<data_type2>(po_vm["input-strip-modules"].as<std::string>());
-    _extra_features = true;
-  }
-
+  get_program_options (po_vm);
   int device = 1;
   initialize(device);
 
@@ -841,7 +849,6 @@ void CUDA_graph_creator<T>::build (CUDA_TTree_hits<T>* cuda_TThits, int nb_event
     cudaFree (cuda_reduced_M1_hits);
     end = clock ();
     std::cout << red << "average cpu time for global selection (graphml construction): " << (long double)(end - start) / CLOCKS_PER_SEC / (event+1) << reset;
-
   }
 
   cudaDeviceSynchronize();

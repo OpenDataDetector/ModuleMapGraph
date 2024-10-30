@@ -81,6 +81,46 @@ int CUDA_graph_creator<T>::read_events (CUDA_TTree_hits<T>* cuda_TThits, int nb_
   return events;
 }
 
+
+//---------------------------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_graph_creator<T>::initialize(int device)
+//---------------------------------------------------------------------------------------------------------------
+{
+  if (_module_map_dir.empty())
+    throw std::invalid_argument ("Missing Module Map");
+
+  size_t f, t;
+  cudaDeviceReset();
+  cudaSetDevice(device);
+  cudaMemGetInfo(&f, &t);
+  std::cout << "CUDA infos: free memory " << f/pow(1024,3) << " Go / " << t/pow(1024,3) << "Go" << std::endl;
+
+  module_map_triplet<T> module_map_triplet;
+  module_map_triplet.read_TTree(_module_map_dir.c_str());
+  if (!module_map_triplet)
+    throw std::runtime_error("Cannot retrieve ModuleMap from " + _module_map_dir);
+
+  _cuda_module_map_doublet.init (module_map_triplet);
+  _cuda_module_map_doublet.HostToDevice();
+  _cuda_module_map_triplet.init (module_map_triplet);
+  _cuda_module_map_triplet.HostToDevice();
+
+  std::cout << "# of modules = " << module_map_triplet.module_map().size() << std::endl;
+
+  clock_t start_alloc, end_alloc;
+  start_alloc = clock ();
+  _nb_doublets = _cuda_module_map_doublet.size();
+  int event_max_edges = 3000;
+  cudaMalloc (&_cuda_nb_edges, _nb_doublets * sizeof(int));
+  cudaMalloc (&_cuda_edge_sum, (_nb_doublets+1) * sizeof(int));
+  cudaMalloc (&_cuda_module1_hits, _nb_doublets * event_max_edges * sizeof(int));
+  cudaMalloc (&_cuda_module2_hits, _nb_doublets * event_max_edges * sizeof(int));
+  end_alloc = clock ();
+  std::cout << cyan << "cpu time for memory allocation: " << (long double)(end_alloc - start_alloc) / CLOCKS_PER_SEC << reset;
+}
+
+
 //=====Public methods for graph creator======================================
 
 //--------------------------------------------------------------------------------------
@@ -105,26 +145,8 @@ CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map
     _extra_features = true;
   }
 
-  if (_module_map_dir.empty())
-    throw std::invalid_argument ("Missing Module Map");
-
-  size_t f, t;
-  cudaDeviceReset();
-  cudaSetDevice(1);
-  cudaMemGetInfo(&f, &t);
-  std::cout << "CUDA infos: free memory " << f/pow(1024,3) << " Go / " << t/pow(1024,3) << "Go" << std::endl;
-
-  module_map_triplet<T> module_map_triplet;
-  module_map_triplet.read_TTree(_module_map_dir.c_str());
-  if (!module_map_triplet)
-    throw std::runtime_error("Cannot retrieve ModuleMap from " + _module_map_dir);
-
-  _cuda_module_map_doublet.init (module_map_triplet);
-  _cuda_module_map_doublet.HostToDevice();
-  _cuda_module_map_triplet.init (module_map_triplet);
-  _cuda_module_map_triplet.HostToDevice();
-
-  std::cout << "# of modules = " << module_map_triplet.module_map().size() << std::endl;
+  int device = 1;
+  initialize(device);
 
   // log all hits events filenames
   std::string log_hits_filenames = "events-hits.txt";
@@ -150,17 +172,6 @@ CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map
 //  h_file >> hits_filename;
 //  p_file >> particles_filename;
 
-  clock_t start_alloc, end_alloc;
-  start_alloc = clock ();
-  _nb_doublets = _cuda_module_map_doublet.size();
-  int event_max_edges = 3000;
-  cudaMalloc (&_cuda_nb_edges, _nb_doublets * sizeof(int));
-  cudaMalloc (&_cuda_edge_sum, (_nb_doublets+1) * sizeof(int));
-  cudaMalloc (&_cuda_module1_hits, _nb_doublets * event_max_edges * sizeof(int));
-  cudaMalloc (&_cuda_module2_hits, _nb_doublets * event_max_edges * sizeof(int));
-  end_alloc = clock ();
-  std::cout << cyan << "cpu time for memory allocation: " << (long double)(end_alloc - start_alloc) / CLOCKS_PER_SEC << reset;
-
   clock_t start_loop, end_loop;
   int nb_events = po_vm["gpu-nb-events"].as<int>();
   for (; !h_file.eof() && !p_file.eof();)
@@ -182,6 +193,25 @@ CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map
 
   h_file.close();
   p_file.close();
+}
+
+//--------------------------------------------------------------------------------------
+template <class T>
+CUDA_graph_creator<T>::CUDA_graph_creator (int blocks, int device, const std::string &module_map_dir)
+//--------------------------------------------------------------------------------------
+{
+  _blocks = blocks;
+  _module_map_dir = module_map_dir;
+
+  _true_graph = false;
+  _save_graph_graphml = false;
+  _save_graph_npz = false;
+  _save_graph_pyg = false;
+  _save_graph_csv = false;
+  _strip_hit_pair = false;
+  _extra_features = false;
+
+  initialize(device);
 }
 
 //-------------------------------------------

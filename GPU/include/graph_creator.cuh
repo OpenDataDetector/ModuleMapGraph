@@ -70,9 +70,12 @@ template <class T> class CUDA_graph_creator
     CUDA_module_map_triplet<T> _cuda_module_map_triplet;
 
     int read_events (CUDA_TTree_hits<T>*, int, std::ifstream&);
+    void initialize(int device);
 
   public:
     CUDA_graph_creator (boost::program_options::variables_map&);
+    CUDA_graph_creator (int blocks, int device, const std::string &module_map_dir);
+
     ~CUDA_graph_creator ();
 
     void build (CUDA_TTree_hits<T>&);

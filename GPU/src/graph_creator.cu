@@ -453,7 +453,7 @@ graph<T> CUDA_graph_creator<T>::build_impl(TTree_hits<T>& hits, graph_building_s
 // free mem at the end
 
   CUDA_mask cuda_edge_tag (nb_doublet_edges);
-  GPU_ERROR_CHECK(cudaMemset (cuda_edge_tag.cuda_mask(), 0, nb_doublet_edges * sizeof(int)));
+  GPU_ERROR_CHECK(cudaMemset (cuda_edge_tag.cuda_mask(), 0, nb_doublet_edges * sizeof(bool)));
 
   cudaDeviceSynchronize();
   stats.end_geocuts = clock();

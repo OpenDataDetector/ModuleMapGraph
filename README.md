@@ -1,4 +1,6 @@
-# Standalone C++ code to Compute a Module Map and to build Graph from it
+# Standalone C++ and CUDA code to Compute a Module Map and to build Graph from it
+
+[[_TOC_]]
 
 ## Compilation
 
@@ -21,17 +23,30 @@ Then choose the compiler, recommended are `g++` (option 1) for small statistics 
 please choose a compiler:
 ```
 
+
 ## Build a Module Map
 
 ### With g++ compiler 
 
-[Instructions to be written]
+If from a new session, first configure the package
+```console
+source configure.cpu.sh
+```
+
+Run the module map computation on `.csv` files saved in MY_DATA_DIR 
+```console
+mkdir run
+cd run
+../build/g++/bin/ModuleMapCreator.exe --input-dir=MY_DATA_DIR --output-module-map=MyNiceModuleMap --min-pt-cut=1. --min-nhits=3
+```
+This will produce two output files `MyNiceModuleMap.triplets.root` and `MyNiceModuleMap.doublets.root`, corresponding to a module map computed for particles with p<sub>T</sub> > 1GeV, leaving at least 3 hits.
+
 
 ### With MPI compiler and slurm
 
 If from a new session, first configure the package
 ```console
-source configure.sh
+source configure.cpu.sh
 ````
 We assume the input `.csv` files (hits and truth particles) are stored in different batches in subfolders inside a main directory. For instance:
  ```
@@ -67,8 +82,46 @@ cd ..
 ../build/mpi/bin/ModuleMapFileMerger.exe --input-dir=my_output_dir --output-module-map=my_big_module_map_name
 ```
 
+## Build Graphs with a Module Map
+
+### With C++
+
+:construction: _Instructions to be written_
+
+### With CUDA
+
+:construction: _Instructions to be written_
 
 
+## Run CI tests 
+
+:construction: _Instructions in writing_
+
+To launch all the CI tests, either use the main `Tracking.exe` script:
+
+```console
+[user@host]$ ./Tracking.exe
+Welcome to the Tracking program
+1) CPU
+2) GPU
+3) RTX8000
+please choose a platform: 1
+CentOS Linux release 7.9.2009 (Core)
+setup location: /cvmfs/sft.cern.ch/lcg/views/LCG_105/x86_64-centos7-gcc12-opt
+installation path: /pbs/home/a/avallier/itk/GNN4ITkTeam/ModuleMapGraph
+1) compile code	        5) run nvcc version    9) get c++ standard
+2) run g++ version      6) run nvc++ version  10) Quit
+3) run intel version    7) profile code
+4) run mpi version      8) CI CPU
+please choose what you want to do: 8
+```
+
+Or simply run
+```bash
+$Tracking_path/CI/CPU/scripts/run.CI.cpu.sh
+```
+
+<!---
 | :warning:  Below the instructions are most probably not up-to date   |
 |----------------------------------------------------------------------|
 
@@ -103,3 +156,4 @@ Each event should include 2 files, one called hits or truth in root or csv forma
 * to use slurm define parameters in files 'MPI/scripts/ModuleMapScheduler.sh'and in 'slurm/ModuleMapScheduler.slurm'
 * to re-schedule missed events during computation define parameters in 'MPI/scripts/ModuleMapScheduler.sh' and in 'slurm/ModuleMapScheduler.slurm'
 
+-->

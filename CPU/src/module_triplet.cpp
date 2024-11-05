@@ -20,6 +20,10 @@ module_triplet<T>::module_triplet ()
   _diff_dzdr_max = -999;
   _diff_dydx_min = 999;
   _diff_dydx_max = -999;
+  _diff_dzdr_sum = 0;
+  _diff_dzdr_sum_squares = 0;
+  _diff_dydx_sum = 0;
+  _diff_dydx_sum_squares = 0;
 }
 
 
@@ -37,6 +41,13 @@ module_triplet<T>::module_triplet (const geometric_cuts<T>& cuts12, const geomet
 //  _MD23 = module_doublet<double> (cuts23);
   _diff_dzdr_min = _diff_dzdr_max = diff_dzdr;
   _diff_dydx_min = _diff_dydx_max = diff_dydx;
+
+  _diff_dzdr_sum = diff_dzdr;
+  _diff_dydx_sum = diff_dydx;
+
+  _diff_dzdr_sum_squares = diff_dzdr*diff_dzdr;
+  _diff_dydx_sum_squares = diff_dydx*diff_dydx;
+
   _occurence = 1;
 }
 
@@ -93,6 +104,10 @@ void module_triplet<T>::branch (TTree* treeModuleTriplets)
   treeModuleTriplets -> Branch ("diff_dzdr_min", &_diff_dzdr_min);
   treeModuleTriplets -> Branch ("diff_dydx_max", &_diff_dydx_max);
   treeModuleTriplets -> Branch ("diff_dydx_min", &_diff_dydx_min);
+  treeModuleTriplets -> Branch ("diff_dzdr_sum", &_diff_dzdr_sum);
+  treeModuleTriplets -> Branch ("diff_dzdr_sumSq", &_diff_dzdr_sum_squares);
+  treeModuleTriplets -> Branch ("diff_dydx_sum", &_diff_dydx_sum);
+  treeModuleTriplets -> Branch ("diff_dydx_sumSq", &_diff_dydx_sum_squares);
 }
 
 
@@ -108,6 +123,16 @@ void module_triplet<T>::set_branch_address (TTree* treeModuleTriplets)
   treeModuleTriplets -> SetBranchAddress ("diff_dzdr_min", &_diff_dzdr_min);
   treeModuleTriplets -> SetBranchAddress ("diff_dydx_max", &_diff_dydx_max);
   treeModuleTriplets -> SetBranchAddress ("diff_dydx_min", &_diff_dydx_min);
+
+  // For backward compatibility, if sum and sumSq branches are not present
+  // do not try to read them
+  TObjArray* branches = treeModuleTriplets->GetListOfBranches();
+  if (branches->FindObject("diff_dzdr_sum")) {
+    treeModuleTriplets -> SetBranchAddress ("diff_dzdr_sum", &_diff_dzdr_sum);
+    treeModuleTriplets -> SetBranchAddress ("diff_dzdr_sumSq", &_diff_dzdr_sum_squares);
+    treeModuleTriplets -> SetBranchAddress ("diff_dydx_sum", &_diff_dydx_sum);
+    treeModuleTriplets -> SetBranchAddress ("diff_dydx_sumSq", &_diff_dydx_sum_squares);
+  }
 }
 
 
@@ -151,6 +176,11 @@ bool module_triplet<T>::add_occurence (const geometric_cuts<T>& cuts12, const ge
   if (_diff_dydx_max < diff_dydx) _diff_dydx_max = diff_dydx;
   if (_diff_dydx_min > diff_dydx) _diff_dydx_min = diff_dydx;
 
+  _diff_dzdr_sum += diff_dzdr;
+  _diff_dzdr_sum_squares += diff_dzdr * diff_dzdr;
+  _diff_dydx_sum += diff_dydx;
+  _diff_dydx_sum_squares += diff_dydx * diff_dydx;
+
   _MD12.add_occurence (cuts12);
   _MD23.add_occurence (cuts23);
 
@@ -160,10 +190,10 @@ bool module_triplet<T>::add_occurence (const geometric_cuts<T>& cuts12, const ge
 }
 
 
-//----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
 template <class T>
-void module_triplet<T>::add_occurence (const module_triplet<T>& ModuleTriplet)
-//----------------------------------------------------------------------------
+void module_triplet<T>::add_occurences (const module_triplet<T>& ModuleTriplet)
+//-----------------------------------------------------------------------------
 {
   if (_diff_dzdr_max < ModuleTriplet._diff_dzdr_max) _diff_dzdr_max = ModuleTriplet._diff_dzdr_max;
   if (_diff_dzdr_min > ModuleTriplet._diff_dzdr_min) _diff_dzdr_min = ModuleTriplet._diff_dzdr_min;
@@ -171,8 +201,13 @@ void module_triplet<T>::add_occurence (const module_triplet<T>& ModuleTriplet)
   if (_diff_dydx_max < ModuleTriplet._diff_dydx_max) _diff_dydx_max = ModuleTriplet._diff_dydx_max;
   if (_diff_dydx_min > ModuleTriplet._diff_dydx_min) _diff_dydx_min = ModuleTriplet._diff_dydx_min;
 
-  _MD12.add_occurence (ModuleTriplet.modules12());
-  _MD23.add_occurence (ModuleTriplet.modules23());
+  _diff_dzdr_sum += ModuleTriplet._diff_dzdr_sum;
+  _diff_dzdr_sum_squares += ModuleTriplet._diff_dzdr_sum_squares;
+  _diff_dydx_sum += ModuleTriplet._diff_dydx_sum;
+  _diff_dydx_sum_squares += ModuleTriplet._diff_dydx_sum_squares;
+
+  _MD12.add_occurences (ModuleTriplet.modules12());
+  _MD23.add_occurences (ModuleTriplet.modules23());
 
   _occurence += ModuleTriplet._occurence;
 }

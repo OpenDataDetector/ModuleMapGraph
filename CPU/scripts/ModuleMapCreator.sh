@@ -17,6 +17,3 @@ ModuleMapCreator.exe \
     --eta-region=False \
     --cut1-eta=0. \
     --cut2-eta=0. \
-    --dr-selection= \
-    --nan2zero=true \
-    --closest-to-vertex=true \

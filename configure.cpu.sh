@@ -2,6 +2,7 @@
 source setup_cvmfs_lcg.cpu.sh
 export Tracking_path=$(pwd)
 export PATH=$PATH:$Tracking_path/build/bin
+[[ ! -d $Tracking_path/build ]] && mkdir $Tracking_path/build
 #export CUDA_HOME=/usr/local/cuda-12
 echo -e 'installation path:' $Tracking_path
 #export PATH=$PATH:/sps/l2it/collard/cmake-3.28.2/build/Bootstrap.cmk/

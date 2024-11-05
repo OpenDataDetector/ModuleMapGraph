@@ -1,7 +1,7 @@
 build-cpu-g++:
   tags:
     # Make you job be executed in a shared runner that has CVMFS mounted
-    - k8s-cvmfs #cvmfs
+    - k8s-cvmfs
   stage: build
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account

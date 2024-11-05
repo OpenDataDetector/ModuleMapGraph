@@ -32,12 +32,16 @@
 #include <edge>
 #include <iterator>
 
+enum DRselector {ALL_dr=-1, POS_dr=0, STRICTPOS_dr=1};
+
 //==========================================================
 template <class T> class module_map_triplet : public TObject
 //==========================================================
 {
   private:
     bool _strip_hit_pair;
+    bool _closest_to_vertex;
+    bool _nan2zero;
     // event nb / modules triplet nb (ex: 1,2,3) / module_triplet
     // std::multimap <std::pair<int, std::vector<uint64_t>, module_triplet<T,U>> _module_map_triplet;
     TTree_particles<T> _ModMap_particles;
@@ -55,10 +59,12 @@ template <class T> class module_map_triplet : public TObject
     std::multimap <std::vector<uint64_t>, std::vector<T>> _modules_particlesKey; // probasbly useless ?
     std::multimap <std::vector<T>, int> _particlesSPECS_TTp_link;
 
+    DRselector _dr_selector;
+
     void add_event_triplets (const std::string&, const std::string&, const std::string&, const int&, const T&, const T&);
 
   public:
-    module_map_triplet () {} //p = new _Rb_tree_iterator <pair <const vector<long long unsigned int>, module_triplet<float> > >;}
+    module_map_triplet () {_dr_selector=ALL_dr; _nan2zero=false;} //p = new _Rb_tree_iterator <pair <const vector<long long unsigned int>, module_triplet<float> > >;}
     module_map_triplet (boost::program_options::variables_map&, const std::string&, const std::string&);
     ~module_map_triplet () {} //delete p;}
 

@@ -5,9 +5,12 @@ from ctypes import *
 # extract GraphBuilder function pointer in the shared object GraphBuilder.so
 def get_GraphBuilder():
 # comment following lines @NERSC
-    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/boost/1.84.0/lib/libboost_program_options.so.1.84.0', mode=ctypes.RTLD_GLOBAL)
-    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/root/6.28.12/lib/libCore.so.6.28', mode=ctypes.RTLD_GLOBAL)
-    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/root/6.28.12/lib/libTree.so.6.28', mode=ctypes.RTLD_GLOBAL)
+#    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/python/3.11.9/lib/libpython3.11.so.1.0', mode=ctypes.RTLD_GLOBAL)
+    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/boost/1.84.0/lib/libboost_program_options.so', mode=ctypes.RTLD_GLOBAL)
+    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/boost/1.84.0/lib/libboost_python39.so', mode=ctypes.RTLD_GLOBAL)
+    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/boost/boost_1_84_0/stage/lib/libboost_numpy39.so', mode=ctypes.RTLD_GLOBAL)
+    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/root/6.28.12/lib/libCore.so', mode=ctypes.RTLD_GLOBAL)
+    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/root/6.28.12/lib/libTree.so', mode=ctypes.RTLD_GLOBAL)
 # end of comment @NERSC
     dll = ctypes.CDLL('./build/lib/GraphBuilder.so', mode=ctypes.RTLD_GLOBAL)
     func = dll.GraphBuilder

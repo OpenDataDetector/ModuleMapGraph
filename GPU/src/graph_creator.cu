@@ -70,10 +70,10 @@ void CUDA_graph_creator<T>::get_program_options (boost::program_options::variabl
 }
 
 
-//---------------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-int CUDA_graph_creator<T>::read_events (CUDA_TTree_hits<T>* cuda_TThits, int nb_events, std::ifstream& hits_file)
-//---------------------------------------------------------------------------------------------------------------
+int CUDA_graph_creator<T>::read_events (CUDA_TTree_hits<T>* cuda_TThits, int nb_events, std::ifstream& hits_file, const std::string& pattern)
+//-------------------------------------------------------------------------------------------------------------------------------------------
 {
   std::string hits_filename;
   int events = 0;
@@ -82,8 +82,10 @@ int CUDA_graph_creator<T>::read_events (CUDA_TTree_hits<T>* cuda_TThits, int nb_
     hits_file >> hits_filename;
     if (hits_file.eof()) continue;
     events++;
-    std::string event_id = boost::regex_replace(hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
+//    std::string event_id = boost::regex_replace (hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
+    std::string event_id = extract_event_id(hits_filename, pattern);
     std::cout << green << "event location " << _events_dir + hits_filename << reset;
+    std::cout << "Event ID = " << event_id << std::endl;
 
   // load event hits
     hits<T> hit_pts(_true_graph, _extra_features);
@@ -106,10 +108,10 @@ int CUDA_graph_creator<T>::read_events (CUDA_TTree_hits<T>* cuda_TThits, int nb_
 }
 
 
-//---------------------------------------------------------------------------------------------------------------
+//-------------------------------------------------
 template <class T>
-void CUDA_graph_creator<T>::initialize(int device)
-//---------------------------------------------------------------------------------------------------------------
+void CUDA_graph_creator<T>::initialize (int device)
+//-------------------------------------------------
 {
   if (_module_map_dir.empty())
     throw std::invalid_argument ("Missing Module Map");
@@ -177,6 +179,7 @@ CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map
     throw std::invalid_argument("Cannot open file " + log_particles_filenames);
 
   std::string hits_filename, particles_filename;
+  std::string pattern = po_vm["input-filename-pattern"].as<std::string>();
 //  h_file >> hits_filename;
 //  p_file >> particles_filename;
 
@@ -186,9 +189,9 @@ CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map
   {
     CUDA_TTree_hits<T> *cuda_TThits;
     cuda_TThits = new CUDA_TTree_hits<T> [nb_events];
-    int nb_read_events = read_events (cuda_TThits, nb_events, h_file);
+    int nb_read_events = read_events (cuda_TThits, nb_events, h_file, pattern);
     start_loop = clock();
-//    for (int event=0; event<nb_read_events; event++)
+    for (int event=0; event<nb_read_events; event++);
 //      build (cuda_TThits[event]);//, cuda_module1_hits, cuda_module2_hits, cuda_nb_edges);
     build (cuda_TThits, nb_read_events);
     delete [] cuda_TThits;
@@ -203,10 +206,10 @@ CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map
   p_file.close();
 }
 
-//--------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------
 template <class T>
 CUDA_graph_creator<T>::CUDA_graph_creator (int blocks, int device, const std::string &module_map_dir)
-//--------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------
 {
   _blocks = blocks;
   _module_map_dir = module_map_dir;
@@ -219,7 +222,7 @@ CUDA_graph_creator<T>::CUDA_graph_creator (int blocks, int device, const std::st
   _strip_hit_pair = false;
   _extra_features = false;
 
-  initialize(device);
+  initialize (device);
 }
 
 //-------------------------------------------
@@ -536,7 +539,7 @@ void CUDA_graph_creator<T>::build (CUDA_TTree_hits<T>& cuda_TThits)//, int *cuda
   std::cout << magenta << "cpu time for global selection (graphml construction): " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
   std::cout << blue << "CUDA infos: used memory " << (total_memory - free_memory)/pow(1024,3) << " Go / " << total_memory/pow(1024,3) << "Go" << reset;
 
-_save_graph_graphml = false; // delete this
+//_save_graph_graphml = false; // delete this
   if (_save_graph_graphml) {
     std::cout << "writing output in directory " << _output_dir << std::endl;
     std::cout << "event id = " << cuda_TThits.event_id() << std::endl;
@@ -563,12 +566,12 @@ _save_graph_graphml = false; // delete this
             << std::endl;
   outfile.close();
 
-/*
-      if (_save_graph_npz) {
-        G.save_npz (event_id, _output_dir, _extra_features);
-        if (_true_graph) G_true.save_npz (event_id, _output_dir);
-      }
+  if (_save_graph_npz) {
+    G.save_npz (cuda_TThits.event_id(), _output_dir, _extra_features);
+//    if (_true_graph) G_true.save_npz (event_id, _output_dir);
+  }
 
+/*
       if (_save_graph_pyg) {
         G.save_pyg (event_id, _output_dir, _extra_features);
         //if (_true_graph) G_true.save_pyg (event_id, _output_dir);
@@ -880,10 +883,11 @@ _save_graph_graphml = false; // delete this
   //        if (_true_graph) G_true.save (event_id, _output_dir);
     }
 
-//    if (_save_graph_npz) {
-//      G.save_npz (cuda_TThits[event].event_id(), _output_dir, _extra_features);
+    if (_save_graph_npz) {
+      std::cout << "saving npz file" << std::endl;
+      G.save_npz (cuda_TThits[event].event_id(), _output_dir, _extra_features);
 //      if (_true_graph) G_true.save_npz (event_id, _output_dir);
-//    }
+    }
 
 //    if (_save_graph_pyg) {
 //      G.save_pyg (cuda_TThits[event].event_id(), _output_dir, _extra_features);
@@ -891,6 +895,7 @@ _save_graph_graphml = false; // delete this
 //    }
 
     if (_save_graph_csv) {
+      std::cout << "saving csv file" << std::endl;
       G.save_csv (cuda_TThits[event].event_id(), _output_dir, _extra_features);
       //        if (_true_graph) G_true.save (event_id, _output_dir);
     }

@@ -20,6 +20,7 @@
 #include <module_map_triplet>
 #include <CUDA_module_map_doublet>
 #include <CUDA_module_map_triplet>
+#include "event_id.cpp"
 #include <hits>
 #include <particles>
 #include <TTree_hits>
@@ -70,8 +71,8 @@ template <class T> class CUDA_graph_creator
     CUDA_module_map_triplet<T> _cuda_module_map_triplet;
 
     void get_program_options (boost::program_options::variables_map&);
-    int read_events (CUDA_TTree_hits<T>*, int, std::ifstream&);
-    void initialize(int device);
+    int read_events (CUDA_TTree_hits<T>*, int, std::ifstream&, const std::string&);
+    void initialize (int device);
 
   public:
     CUDA_graph_creator (boost::program_options::variables_map&);

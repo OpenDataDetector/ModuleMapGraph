@@ -6,7 +6,7 @@ export PATH=$PATH:$Tracking_path/build/bin
 echo -e 'installation path:' $Tracking_path
 [[ ! -d $Tracking_path/build ]] && mkdir $Tracking_path/build
 export PATH=$PATH:$Tracking_path/build/bin
-export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/pbs/software/centos-8-x86_64/boost/1.84.0-p/lib/
+export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/pbs/software/centos-8-x86_64/boost/1.84.0/lib/
 #export PATH=$PATH:/sps/l2it/collard/cmake-3.28.2/build/Bootstrap.cmk/
 #export PATH=$PATH:/sps/l2it/collard/boost/boost_1_84_0/
 module load Production/cmake/3.25.0

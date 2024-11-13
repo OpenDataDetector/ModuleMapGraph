@@ -38,6 +38,7 @@
 #include <CUDA_mask>
 #include <CUDA_stream_compaction>
 #include <CUDA_geometric_cuts>
+#include <CUDA_nodes>
 #include <CUDA_error_check>
 
 typedef boost::unordered_map<uint64_t,int> mapB;

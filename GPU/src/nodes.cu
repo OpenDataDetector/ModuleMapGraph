@@ -1,0 +1,59 @@
+/***************************************************************
+ * Tracking project library - L2IT
+ * Trace reconstruction in LHC
+ * copyright © 2024 COLLARD Christophe
+ * copyright © 2024 Centre National de la Recherche Scientifique
+ * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ ***************************************************************/
+
+#include "nodes.cuh"
+
+//=====GPU functions for nodes===============================================
+
+
+//=====CPU functions for nodes===============================================
+
+//---------------------------
+template <class T>
+CUDA_nodes<T>::~CUDA_nodes ()
+//---------------------------
+{
+  if (_nb_nodes) {
+//    cudaFree (_cuda_x);
+//    cudaFree (_cuda_y);
+    cudaFree (_cuda_z);
+    cudaFree (_cuda_R);
+    cudaFree (_cuda_eta);
+    cudaFree (_cuda_phi);
+    cudaFree (_cuda_hit_id);
+  }
+}
+
+//------------------------------------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_nodes<T>::reduce (CUDA_TTree_hits<T>& cuda_TThits, int* cuda_graph_vertices_sum, int nb_nodes, int blocks)
+//------------------------------------------------------------------------------------------------------------------------
+{
+  assert (!_nb_nodes);
+  _nb_nodes = nb_nodes;
+  int nb_hits = cuda_TThits.size();
+//  int *cuda_graph_vertices_sum;
+//  cudaMalloc (&cuda_graph_vertices_sum, (_nb_hits+1) * sizeof(int));
+//  scan (cuda_graph_vertices_sum, cuda_TThits.cuda_vertices(), blocks, _nb_hits);
+//  int nb_graph_hits;
+//  cudaMemcpy (&nb_graph_hits, &(cuda_graph_vertices_sum[_nb_hits]), sizeof(int), cudaMemcpyDeviceToHost);
+
+  cudaMalloc (&_cuda_hit_id, _nb_nodes * sizeof(uint64_t));
+  cudaMalloc (&_cuda_R, _nb_nodes * sizeof(T));
+  cudaMalloc (&_cuda_z, _nb_nodes * sizeof(T));
+  cudaMalloc (&_cuda_eta, _nb_nodes * sizeof(T));
+  cudaMalloc (&_cuda_phi, _nb_nodes * sizeof(T));
+
+  int grid_dim = ((nb_hits + blocks - 1) / blocks);
+  compact_stream<<<grid_dim,blocks>>> (_cuda_hit_id, cuda_TThits.cuda_hit_id(), cuda_TThits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
+  compact_stream<<<grid_dim,blocks>>> (_cuda_R, cuda_TThits.cuda_R(), cuda_TThits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
+  compact_stream<<<grid_dim,blocks>>> (_cuda_z, cuda_TThits.cuda_z(), cuda_TThits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
+  compact_stream<<<grid_dim,blocks>>> (_cuda_eta, cuda_TThits.cuda_eta(), cuda_TThits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
+  compact_stream<<<grid_dim,blocks>>> (_cuda_phi, cuda_TThits.cuda_phi(), cuda_TThits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
+
+}

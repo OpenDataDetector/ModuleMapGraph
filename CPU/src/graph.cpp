@@ -162,6 +162,7 @@ void graph<T>::save_npz (const std::string& event_id, const std::string& output_
   // node features
   //--------------
   int nb_nodes = boost::num_vertices (G);
+
   boost::python::numpy::dtype dtype = boost::python::numpy::dtype::get_builtin<T>();
   boost::tuple <T, T, T, T> *node_feat = new boost::tuple <T, T, T, T> [nb_nodes];
   boost::tuple <T, T, T, T> *node_cluster1_feat = new boost::tuple <T, T, T, T> [nb_nodes];

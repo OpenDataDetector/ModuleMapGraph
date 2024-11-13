@@ -883,11 +883,13 @@ _save_graph_graphml = false; // delete this
   //        if (_true_graph) G_true.save (event_id, _output_dir);
     }
 
+#ifdef WITH_NUMPY_EXPORT
     if (_save_graph_npz) {
       std::cout << "saving npz file" << std::endl;
       G.save_npz (cuda_TThits[event].event_id(), _output_dir, _extra_features);
 //      if (_true_graph) G_true.save_npz (event_id, _output_dir);
     }
+#endif
 
 //    if (_save_graph_pyg) {
 //      G.save_pyg (cuda_TThits[event].event_id(), _output_dir, _extra_features);

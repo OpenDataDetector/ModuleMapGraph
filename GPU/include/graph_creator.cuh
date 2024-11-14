@@ -82,6 +82,6 @@ template <class T> class CUDA_graph_creator
     ~CUDA_graph_creator ();
 
     void build (CUDA_TTree_hits<T>&);
-    void build (CUDA_TTree_hits<T>*, int);//, int*, int*, int*);
+    void build (CUDA_nodes<T>&, CUDA_TTree_hits<T>*, int);//, int*, int*, int*);
     void save_csv (std::string = "");
 };

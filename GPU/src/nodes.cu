@@ -55,5 +55,4 @@ void CUDA_nodes<T>::reduce (CUDA_TTree_hits<T>& cuda_TThits, int* cuda_graph_ver
   compact_stream<<<grid_dim,blocks>>> (_cuda_z, cuda_TThits.cuda_z(), cuda_TThits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
   compact_stream<<<grid_dim,blocks>>> (_cuda_eta, cuda_TThits.cuda_eta(), cuda_TThits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
   compact_stream<<<grid_dim,blocks>>> (_cuda_phi, cuda_TThits.cuda_phi(), cuda_TThits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
-
 }

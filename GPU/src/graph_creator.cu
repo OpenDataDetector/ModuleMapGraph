@@ -191,9 +191,10 @@ CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map
     cuda_TThits = new CUDA_TTree_hits<T> [nb_events];
     int nb_read_events = read_events (cuda_TThits, nb_events, h_file, pattern);
     start_loop = clock();
-    for (int event=0; event<nb_read_events; event++)
-      build (cuda_TThits[event]);//, cuda_module1_hits, cuda_module2_hits, cuda_nb_edges);
-//    build (cuda_TThits, nb_read_events);
+//    for (int event=0; event<nb_read_events; event++)
+//      build (cuda_TThits[event]);//, cuda_module1_hits, cuda_module2_hits, cuda_nb_edges);
+    CUDA_nodes<T> nodes;
+    build (nodes, cuda_TThits, nb_read_events);
     delete [] cuda_TThits;
     end_loop = clock();
     std::cout << cyan << "cpu time for " << nb_events << " events: " << (long double)(end_loop - start_loop) / CLOCKS_PER_SEC << reset;
@@ -605,7 +606,7 @@ void CUDA_graph_creator<T>::build (CUDA_TTree_hits<T>& cuda_TThits)//, int *cuda
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_graph_creator<T>::build (CUDA_TTree_hits<T>* cuda_TThits, int nb_events)//, int *cuda_module1_hits, int *cuda_module2_hits, int *cuda_nb_edges)
+void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_TTree_hits<T>* cuda_TThits, int nb_events)//, int *cuda_module1_hits, int *cuda_module2_hits, int *cuda_nb_edges)
 //----------------------------------------------------------------------------------------------------------------------------------------------------
 {
   clock_t start, end;
@@ -765,7 +766,9 @@ void CUDA_graph_creator<T>::build (CUDA_TTree_hits<T>* cuda_TThits, int nb_event
     int nb_graph_hits;
     cudaMemcpy (&nb_graph_hits, &(cuda_graph_vertices_sum[nb_hits]), sizeof(int), cudaMemcpyDeviceToHost);
     graph_hits.push_back (nb_graph_hits);
+    nodes.reduce (cuda_TThits[event], cuda_graph_vertices_sum, nb_graph_hits, _blocks);
 
+/*
     uint64_t *cuda_graph_hitsID;
     T *cuda_graph_R, *cuda_graph_z, *cuda_graph_eta, *cuda_graph_phi;
     cudaMalloc (&cuda_graph_hitsID, nb_graph_hits * sizeof(uint64_t));
@@ -780,6 +783,7 @@ void CUDA_graph_creator<T>::build (CUDA_TTree_hits<T>* cuda_TThits, int nb_event
     compact_stream<<<grid_dim,block_dim>>> (cuda_graph_z, cuda_TThits[event].cuda_z(), cuda_TThits[event].cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
     compact_stream<<<grid_dim,block_dim>>> (cuda_graph_eta, cuda_TThits[event].cuda_eta(), cuda_TThits[event].cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
     compact_stream<<<grid_dim,block_dim>>> (cuda_graph_phi, cuda_TThits[event].cuda_phi(), cuda_TThits[event].cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
+*/
 
     cudaMalloc (&cuda_graph_dR, nb_graph_edges * sizeof(T));
     cudaMalloc (&cuda_graph_dz, nb_graph_edges * sizeof(T));
@@ -794,6 +798,18 @@ void CUDA_graph_creator<T>::build (CUDA_TTree_hits<T>* cuda_TThits, int nb_event
 //    std::vector<uint64_t> hitsID (nb_graph_hits);
 //    std::vector<T> R(nb_graph_hits), z(nb_graph_hits), eta(nb_graph_hits), phi(nb_graph_hits), phi_slope(nb_graph_hits), r_phi_slope(nb_graph_hits);
     hitsID[event].reserve (nb_graph_hits);
+    cudaMemcpy (hitsID[event].data(), nodes.cuda_hitID(), nb_graph_hits * sizeof(uint64_t), cudaMemcpyDeviceToHost);
+    R[event].reserve (nb_graph_hits);
+    cudaMemcpy (R[event].data(), nodes.cuda_R(), nb_graph_hits * sizeof(T), cudaMemcpyDeviceToHost);
+    z[event].reserve (nb_graph_hits);
+    cudaMemcpy (z[event].data(), nodes.cuda_z(), nb_graph_hits * sizeof(T), cudaMemcpyDeviceToHost);
+    eta[event].reserve (nb_graph_hits);
+    cudaMemcpy (eta[event].data(), nodes.cuda_eta(), nb_graph_hits * sizeof(T), cudaMemcpyDeviceToHost);
+    phi[event].reserve (nb_graph_hits);
+    cudaMemcpy (phi[event].data(), nodes.cuda_phi(), nb_graph_hits * sizeof(T), cudaMemcpyDeviceToHost);
+
+/*
+    hitsID[event].reserve (nb_graph_hits);
     cudaMemcpy (hitsID[event].data(), cuda_graph_hitsID, nb_graph_hits * sizeof(uint64_t), cudaMemcpyDeviceToHost);
     R[event].reserve (nb_graph_hits);
     cudaMemcpy (R[event].data(), cuda_graph_R, nb_graph_hits * sizeof(T), cudaMemcpyDeviceToHost);
@@ -803,6 +819,7 @@ void CUDA_graph_creator<T>::build (CUDA_TTree_hits<T>* cuda_TThits, int nb_event
     cudaMemcpy (eta[event].data(), cuda_graph_eta, nb_graph_hits * sizeof(T), cudaMemcpyDeviceToHost);
     phi[event].reserve (nb_graph_hits);
     cudaMemcpy (phi[event].data(), cuda_graph_phi, nb_graph_hits * sizeof(T), cudaMemcpyDeviceToHost);
+*/
 
 //    std::vector<int> M1_hits (nb_graph_edges), M2_hits (nb_graph_edges);
     M1_hits[event].reserve (nb_graph_edges);
@@ -853,11 +870,11 @@ void CUDA_graph_creator<T>::build (CUDA_TTree_hits<T>* cuda_TThits, int nb_event
     cudaFree (cuda_graph_deta);
     cudaFree (cuda_graph_M2_hits);
     cudaFree (cuda_graph_M1_hits);
-    cudaFree (cuda_graph_phi);
-    cudaFree (cuda_graph_eta);
-    cudaFree (cuda_graph_z);
-    cudaFree (cuda_graph_R);
-    cudaFree (cuda_graph_hitsID);
+//    cudaFree (cuda_graph_phi);
+//    cudaFree (cuda_graph_eta);
+//    cudaFree (cuda_graph_z);
+//    cudaFree (cuda_graph_R);
+//    cudaFree (cuda_graph_hitsID);
     cudaFree (cuda_graph_vertices_sum);
     cudaFree (cuda_dphi);
     cudaFree (cuda_deta);

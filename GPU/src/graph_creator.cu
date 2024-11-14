@@ -183,10 +183,18 @@ CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map
 //  h_file >> hits_filename;
 //  p_file >> particles_filename;
 
+  std::string log_nb_events = "events_nb.txt";
+  std::string cmd_nb_events = "wc -l " + log_hits_filenames + " > " + log_nb_events;
+  system (cmd_nb_events.c_str());
+  std::ifstream e_file (log_nb_events);
+  e_file >> _nb_events;
+  std::cout << "nb events = " << _nb_events << std::endl;
+  e_file.close();
+
   clock_t start_loop, end_loop;
-  int nb_events = po_vm["gpu-nb-events"].as<int>();
   for (; !h_file.eof() && !p_file.eof();)
   {
+    int nb_events = po_vm["gpu-nb-events"].as<int>();
     CUDA_TTree_hits<T> *cuda_TThits;
     cuda_TThits = new CUDA_TTree_hits<T> [nb_events];
     int nb_read_events = read_events (cuda_TThits, nb_events, h_file, pattern);
@@ -231,6 +239,7 @@ template <class T>
 CUDA_graph_creator<T>::~CUDA_graph_creator ()
 //-------------------------------------------
 {
+  delete _cuda_TThits;
   cudaFree (_cuda_module2_hits);
   cudaFree (_cuda_module1_hits);
   cudaFree (_cuda_nb_edges);

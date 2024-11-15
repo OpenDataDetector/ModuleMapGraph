@@ -80,10 +80,10 @@ template <class T> class CUDA_graph_creator
   public:
     CUDA_graph_creator (boost::program_options::variables_map&);
     CUDA_graph_creator (int blocks, int device, const std::string &module_map_dir);
-
     ~CUDA_graph_creator ();
 
-    void build (CUDA_TTree_hits<T>&);
-    void build (CUDA_nodes<T>&, CUDA_TTree_hits<T>*, int);//, int*, int*, int*);
+    inline int nb_events () {return _nb_events;}
+    void build (CUDA_nodes<T>&, CUDA_TTree_hits<T>&);
+    void build (CUDA_nodes<T>&, int);//, int*, int*, int*);
     void save_csv (std::string = "");
 };

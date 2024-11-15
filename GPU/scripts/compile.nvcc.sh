@@ -9,6 +9,7 @@
 #nvcc -O3 -c device.cu
 #nvcc -std=c++17 -O3 -c host.cpp
 #nvcc -o tester device.o host.o
+[[ ! -d $Tracking_path/build/nvcc ]] && mkdir $Tracking_path/build/nvcc
 BIN=build/nvcc/bin
 LIB=build/nvcc/lib
 mkdir $BIN

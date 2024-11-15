@@ -13,6 +13,7 @@
 #include <common_options>
 #include <parameters>
 #include <CUDA_graph_creator>
+#include <CUDA_nodes>
 #include <colors>
 #include <cuda_profiler_api.h>
 #include <CUDA_error_check>
@@ -50,6 +51,9 @@ int main (int argc, char* argv[])
   std::cout << red << "-------------------" << reset;
 
   CUDA_graph_creator<data_type1> my_graph (vm);
+  CUDA_nodes<data_type1> *nodes = new CUDA_nodes<data_type1> [my_graph.nb_events()];
+//  for (int i=0; i<my_graph.nb_events(); i++)
+//    my_graph.build (nodes[i], i);
 
   end = clock();
   std::cout << "graph build cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;

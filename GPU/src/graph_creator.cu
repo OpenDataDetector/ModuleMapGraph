@@ -195,15 +195,13 @@ CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map
   for (; !h_file.eof() && !p_file.eof();)
   {
     int nb_events = po_vm["gpu-nb-events"].as<int>();
-    CUDA_TTree_hits<T> *cuda_TThits;
-    cuda_TThits = new CUDA_TTree_hits<T> [nb_events];
-    int nb_read_events = read_events (cuda_TThits, nb_events, h_file, pattern);
+    _cuda_TThits = new CUDA_TTree_hits<T> [nb_events];
+    int nb_read_events = read_events (_cuda_TThits, nb_events, h_file, pattern);
     start_loop = clock();
 //    for (int event=0; event<nb_read_events; event++)
 //      build (cuda_TThits[event]);//, cuda_module1_hits, cuda_module2_hits, cuda_nb_edges);
     CUDA_nodes<T> nodes;
-    build (nodes, cuda_TThits, nb_read_events);
-    delete [] cuda_TThits;
+    build (nodes, _cuda_TThits, nb_read_events);
     end_loop = clock();
     std::cout << cyan << "cpu time for " << nb_events << " events: " << (long double)(end_loop - start_loop) / CLOCKS_PER_SEC << reset;
 
@@ -239,7 +237,7 @@ template <class T>
 CUDA_graph_creator<T>::~CUDA_graph_creator ()
 //-------------------------------------------
 {
-  delete _cuda_TThits;
+  delete [] _cuda_TThits;
   cudaFree (_cuda_module2_hits);
   cudaFree (_cuda_module1_hits);
   cudaFree (_cuda_nb_edges);

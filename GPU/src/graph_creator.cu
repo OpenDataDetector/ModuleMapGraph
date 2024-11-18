@@ -200,7 +200,7 @@ CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map
     start_loop = clock();
     CUDA_nodes<T> nodes;
     for (int event=0; event<nb_read_events; event++)
-      build (nodes, _cuda_TThits[event]); // REPLACE _cuda_TThits[event] by event
+      build (nodes, event, _cuda_TThits[event]); // REPLACE _cuda_TThits[event] by event
 //    build (nodes, nb_read_events);
     end_loop = clock();
     std::cout << cyan << "cpu time for " << nb_events << " events: " << (long double)(end_loop - start_loop) / CLOCKS_PER_SEC << reset;
@@ -246,7 +246,7 @@ CUDA_graph_creator<T>::~CUDA_graph_creator ()
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_TTree_hits<T>& cuda_TThits)//, int *cuda_module1_hits, int *cuda_module2_hits, int *cuda_nb_edges)
+void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, int event, CUDA_TTree_hits<T>& cuda_TThits)//, int *cuda_module1_hits, int *cuda_module2_hits, int *cuda_nb_edges)
 //----------------------------------------------------------------------------------------------------------------------------------------------------
 {
   clock_t start, end;
@@ -276,7 +276,7 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_TTree_hits<T>& cud
   //-----------------
 
   start_cpy = clock ();
-  cuda_TThits.HostToDevice();
+  _cuda_TThits[event].HostToDevice();
   end_cpy = clock ();
 
   // ------------------------------
@@ -284,8 +284,8 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_TTree_hits<T>& cud
   // ------------------------------
 
   start_deco = clock ();
-  dim3 grid_dim = ((cuda_TThits.size() + block_dim.x - 1) / block_dim.x);
-  TTree_hits_constants<<<grid_dim,block_dim>>> (cuda_TThits.size(), cuda_TThits.cuda_x(), cuda_TThits.cuda_y(), cuda_TThits.cuda_z(), cuda_TThits.cuda_R(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi());
+  dim3 grid_dim = ((_cuda_TThits[event].size() + block_dim.x - 1) / block_dim.x);
+  TTree_hits_constants<<<grid_dim,block_dim>>> (_cuda_TThits[event].size(), _cuda_TThits[event].cuda_x(), _cuda_TThits[event].cuda_y(), _cuda_TThits[event].cuda_z(), _cuda_TThits[event].cuda_R(), _cuda_TThits[event].cuda_eta(), _cuda_TThits[event].cuda_phi());
   cudaDeviceSynchronize ();
   end_deco = clock ();
 
@@ -299,10 +299,10 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_TTree_hits<T>& cud
 
   start_doublets = clock();
   grid_dim = ((_nb_doublets + block_dim.x - 1) / block_dim.x);
-  doublet_cuts<T><<<grid_dim,block_dim>>> (_nb_doublets, _cuda_module_map_doublet.cuda_module1(), _cuda_module_map_doublet.cuda_module2(), cuda_TThits.cuda_R(), cuda_TThits.cuda_z(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi(),
+  doublet_cuts<T><<<grid_dim,block_dim>>> (_nb_doublets, _cuda_module_map_doublet.cuda_module1(), _cuda_module_map_doublet.cuda_module2(), _cuda_TThits[event].cuda_R(), _cuda_TThits[event].cuda_z(), _cuda_TThits[event].cuda_eta(), _cuda_TThits[event].cuda_phi(),
                                           _cuda_module_map_doublet.cuda_z0_min(), _cuda_module_map_doublet.cuda_z0_max(), _cuda_module_map_doublet.cuda_deta_min(), _cuda_module_map_doublet.cuda_deta_max(),
                                           _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
-                                          cuda_TThits.cuda_hit_indice(), TMath::Pi(), std::numeric_limits<T>::max(), _cuda_module1_hits, _cuda_module2_hits, _cuda_nb_edges, max_edges);
+                                          _cuda_TThits[event].cuda_hit_indice(), TMath::Pi(), std::numeric_limits<T>::max(), _cuda_module1_hits, _cuda_module2_hits, _cuda_nb_edges, max_edges);
 
   cudaDeviceSynchronize ();
   end_doublets = clock();
@@ -348,7 +348,7 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_TTree_hits<T>& cud
   cudaMalloc (&cuda_deta, nb_doublet_edges * sizeof(T));
   cudaMalloc (&cuda_dphi, nb_doublet_edges * sizeof(T));
   grid_dim = ((nb_doublet_edges + block_dim.x - 1) / block_dim.x);
-  hits_geometric_cuts<<<grid_dim,block_dim>>> (cuda_z0, cuda_phi_slope, cuda_deta, cuda_dphi, cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_TThits.cuda_R(), cuda_TThits.cuda_z(), cuda_TThits.cuda_eta(), cuda_TThits.cuda_phi(), TMath::Pi(), std::numeric_limits<T>::max(), nb_doublet_edges);
+  hits_geometric_cuts<<<grid_dim,block_dim>>> (cuda_z0, cuda_phi_slope, cuda_deta, cuda_dphi, cuda_reduced_M1_hits, cuda_reduced_M2_hits, _cuda_TThits[event].cuda_R(), _cuda_TThits[event].cuda_z(), _cuda_TThits[event].cuda_eta(), _cuda_TThits[event].cuda_phi(), TMath::Pi(), std::numeric_limits<T>::max(), nb_doublet_edges);
 
   CUDA_mask cuda_edge_tag (nb_doublet_edges);
   cudaMemset (cuda_edge_tag.cuda_mask(), 0, nb_doublet_edges * sizeof(bool));
@@ -366,16 +366,16 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_TTree_hits<T>& cud
   start_triplets = clock();
   int nb_triplets = _cuda_module_map_triplet.size();
   grid_dim = ((nb_triplets + block_dim.x - 1) / block_dim.x);
-  cudaMemset (cuda_TThits.cuda_vertices(), 0, cuda_TThits.size() * sizeof(int));
+  cudaMemset (_cuda_TThits[event].cuda_vertices(), 0, _cuda_TThits[event].size() * sizeof(int));
 
-  triplet_cuts<T><<<grid_dim,block_dim>>> (nb_triplets, _cuda_module_map_triplet.cuda_module12_map(), _cuda_module_map_triplet.cuda_module23_map(), cuda_TThits.cuda_x(), cuda_TThits.cuda_y(), cuda_TThits.cuda_z(), cuda_TThits.cuda_R(),
+  triplet_cuts<T><<<grid_dim,block_dim>>> (nb_triplets, _cuda_module_map_triplet.cuda_module12_map(), _cuda_module_map_triplet.cuda_module23_map(), _cuda_TThits[event].cuda_x(), _cuda_TThits[event].cuda_y(), _cuda_TThits[event].cuda_z(), _cuda_TThits[event].cuda_R(),
                                           cuda_z0, cuda_phi_slope, cuda_deta, cuda_dphi,
                                           _cuda_module_map_triplet.module12().cuda_z0_min(), _cuda_module_map_triplet.module12().cuda_z0_max(), _cuda_module_map_triplet.module12().cuda_deta_min(), _cuda_module_map_triplet.module12().cuda_deta_max(),
                                           _cuda_module_map_triplet.module12().cuda_phi_slope_min(), _cuda_module_map_triplet.module12().cuda_phi_slope_max(), _cuda_module_map_triplet.module12().cuda_dphi_min(), _cuda_module_map_triplet.module12().cuda_dphi_max(),
                                           _cuda_module_map_triplet.module23().cuda_z0_min(), _cuda_module_map_triplet.module23().cuda_z0_max(), _cuda_module_map_triplet.module23().cuda_deta_min(), _cuda_module_map_triplet.module23().cuda_deta_max(),
                                           _cuda_module_map_triplet.module23().cuda_phi_slope_min(), _cuda_module_map_triplet.module23().cuda_phi_slope_max(), _cuda_module_map_triplet.module23().cuda_dphi_min(), _cuda_module_map_triplet.module23().cuda_dphi_max(),
                                           _cuda_module_map_triplet.cuda_diff_dydx_min(), _cuda_module_map_triplet.cuda_diff_dydx_max(), _cuda_module_map_triplet.cuda_diff_dzdr_min(), _cuda_module_map_triplet.cuda_diff_dzdr_max(),
-                                          TMath::Pi(), std::numeric_limits<T>::max(), cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_sorted_M2_hits, _cuda_edge_sum, cuda_TThits.cuda_vertices(), cuda_edge_tag.cuda_mask());
+                                          TMath::Pi(), std::numeric_limits<T>::max(), cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_sorted_M2_hits, _cuda_edge_sum, _cuda_TThits[event].cuda_vertices(), cuda_edge_tag.cuda_mask());
 
   cudaDeviceSynchronize();
   end_triplets = clock();
@@ -408,14 +408,14 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_TTree_hits<T>& cud
   // nodes reduction
   //----------------
 
-  int nb_hits = cuda_TThits.size();
+  int nb_hits = _cuda_TThits[event].size();
   int *cuda_graph_vertices_sum;
   cudaMalloc (&cuda_graph_vertices_sum, (nb_hits+1) * sizeof(int));
-  scan (cuda_graph_vertices_sum, cuda_TThits.cuda_vertices(), _blocks, nb_hits);
+  scan (cuda_graph_vertices_sum, _cuda_TThits[event].cuda_vertices(), _blocks, nb_hits);
   int nb_graph_hits;
   cudaMemcpy (&nb_graph_hits, &(cuda_graph_vertices_sum[nb_hits]), sizeof(int), cudaMemcpyDeviceToHost);
 
-  nodes.reduce (cuda_TThits, cuda_graph_vertices_sum, nb_graph_hits, _blocks);
+  nodes.reduce (_cuda_TThits[event], cuda_graph_vertices_sum, nb_graph_hits, _blocks);
 
 /*
   uint64_t *cuda_graph_hitsID;
@@ -438,7 +438,7 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_TTree_hits<T>& cud
   cudaMalloc (&cuda_graph_dz, nb_graph_edges * sizeof(T));
   cudaMalloc (&cuda_graph_r_phi_slope, nb_graph_edges * sizeof(T));
   grid_dim = ((nb_graph_edges + block_dim.x - 1) / block_dim.x);
-  edge_features<<<grid_dim,_blocks>>> (cuda_graph_dR, cuda_graph_dz, cuda_graph_r_phi_slope, cuda_graph_M1_hits, cuda_graph_M2_hits, cuda_graph_vertices_sum, cuda_TThits.cuda_R(), cuda_TThits.cuda_z(), cuda_graph_phi_slope, TMath::Pi(), std::numeric_limits<T>::max(), nb_graph_edges);
+  edge_features<<<grid_dim,_blocks>>> (cuda_graph_dR, cuda_graph_dz, cuda_graph_r_phi_slope, cuda_graph_M1_hits, cuda_graph_M2_hits, cuda_graph_vertices_sum, _cuda_TThits[event].cuda_R(), _cuda_TThits[event].cuda_z(), cuda_graph_phi_slope, TMath::Pi(), std::numeric_limits<T>::max(), nb_graph_edges);
 
   cudaDeviceSynchronize();
   end_reduction = clock();
@@ -562,8 +562,8 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_TTree_hits<T>& cud
 //_save_graph_graphml = false; // delete this
   if (_save_graph_graphml) {
     std::cout << "writing output in directory " << _output_dir << std::endl;
-    std::cout << "event id = " << cuda_TThits.event_id() << std::endl;
-    G.save (cuda_TThits.event_id(), _output_dir, _extra_features);
+    std::cout << "event id = " << _cuda_TThits[event].event_id() << std::endl;
+    G.save (_cuda_TThits[event].event_id(), _output_dir, _extra_features);
 //        if (_true_graph) G_true.save (event_id, _output_dir);
   }
 
@@ -588,7 +588,7 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_TTree_hits<T>& cud
 
 #ifdef WITH_NUMPY_EXPORT
   if (_save_graph_npz) {
-    G.save_npz (cuda_TThits.event_id(), _output_dir, _extra_features);
+    G.save_npz (_cuda_TThits[event].event_id(), _output_dir, _extra_features);
 //    if (_true_graph) G_true.save_npz (event_id, _output_dir);
   }
 #endif
@@ -601,7 +601,7 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_TTree_hits<T>& cud
   */
 
   if (_save_graph_csv) {
-    G.save_csv (cuda_TThits.event_id(), _output_dir, _extra_features);
+    G.save_csv (_cuda_TThits[event].event_id(), _output_dir, _extra_features);
     //        if (_true_graph) G_true.save (event_id, _output_dir);
   }
 

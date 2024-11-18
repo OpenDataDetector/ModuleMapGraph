@@ -36,6 +36,22 @@ build-gpu:
     - cmake -S . -B build -D USE_CUDA=ON -D CMAKE_CXX_STANDARD=17 -D WITH_PYTORCH_EXPORT=OFF -D WITH_NUMPY_EXPORT=OFF
     - cmake --build build --
 
+Compilation:
+  tags:
+    - k8s-cvmfs
+  stage: test
+  before_script:
+    # Need to have acces to eos, so login with gnn4itk service account
+    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
+    - yum install -y which # needed for LCG setup
+    - yum install -y R # needed for LCG setup
+    - yum install -y mesa-libGL # needed for LCG setup
+  script:
+    - echo "g++ compilation"
+    - source $Tracking_path/CPU/scripts/compile.g++.sh
+    - [[ -f $Tracking/build/bin/GraphBuilder.exe ]];
+    - [[ -f $Tracking/build/g++/CPU/GraphBuilder.exe ]];
+
 
 ModuleMap_2023:
   tags:
@@ -76,22 +92,6 @@ ModuleMap_2024:
     - mkdir "$Tracking_path/log"
     - echo  -e "\033[33;34mPlease wait, Module Map tests in progress on the 2024 dataset ...\033[0m"
     - source $Tracking_path/CI/CPU/scripts/ModuleMap.CI.sh 2024
-
-Compilation:
-  tags:
-    - k8s-cvmfs
-  stage: test compilation
-  before_script:
-    # Need to have acces to eos, so login with gnn4itk service account
-    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
-    - yum install -y which # needed for LCG setup
-    - yum install -y R # needed for LCG setup
-    - yum install -y mesa-libGL # needed for LCG setup
-  script:
-    - echo "g++ compilation"
-    - source $Tracking_path/CPU/scripts/compile.g++.sh
-    - [[ -f $Tracking/build/bin/GraphBuilder.exe ]];
-    - [[ -f $Tracking/build/g++/CPU/GraphBuilder.exe ]];
 
 GraphBuild_2023_cpu_g++:
   tags:

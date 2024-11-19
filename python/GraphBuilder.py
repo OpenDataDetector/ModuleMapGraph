@@ -1,3 +1,11 @@
+#/***************************************************************
+# * Tracking project library - L2IT
+# * Trace reconstruction in LHC
+# * copyright © 2024 COLLARD Christophe
+# * copyright © 2024 Centre National de la Recherche Scientifique
+# * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+# ***************************************************************/
+
 import numpy as np
 import ctypes
 from ctypes import *
@@ -15,6 +23,7 @@ def get_GraphBuilder():
     dll = ctypes.CDLL('./build/lib/GraphBuilder.so', mode=ctypes.RTLD_GLOBAL)
     func = dll.GraphBuilder
     func.argtypes = [c_int, POINTER(c_char_p)]
+    func.restype = ctypes.c_int
     return func
 
 # create __GraphBuilder function with get_GraphBuilder()
@@ -24,10 +33,10 @@ __GraphBuilder = get_GraphBuilder()
 # it does all job with types convertation
 # from python ones to C++ ones
 
-def GraphBuilder(argc, argv):
+def GraphBuilder (argc, argv):
 #def GraphBuilder(argc):
 #    argv_p = argv.ctypes.data_as(POINTER(c_char_p))
-    __GraphBuilder(argc, argv)
+    return __GraphBuilder (argc, argv)
 
 # testing, sum of two arrays of ones and output head part of resulting array
 if __name__ == '__main__':
@@ -36,7 +45,7 @@ if __name__ == '__main__':
       b'GraphBuilder.exe',
       b'--gpu-nb-blocks=512',
       b'--gpu-nb-events=1',
-      b'--input-dir=1events',
+      b'--input-dir=1event',
       b'--input-filename-pattern=event',
       b'--input-module-map=ModuleMap.90k',
       b'--input-strip-modules=stripModules_v00_2023-06-07.root',
@@ -56,4 +65,5 @@ if __name__ == '__main__':
       b'--cut1-eta=0.',
       b'--cut2-eta=0.')
 
-    GraphBuilder (len(options), options)
+    nb_nodes = GraphBuilder (len(options), options)
+    print ("nb nodes = ", nb_nodes)

@@ -95,7 +95,10 @@
 			"stop_token": "cpp",
 			"codecvt": "cpp",
 			"charconv": "cpp",
-			"execution": "cpp"
+			"execution": "cpp",
+			"span": "cpp",
+			"format": "cpp",
+			"text_encoding": "cpp"
 		},
 		"workbench.editor.closeOnFileDelete": false,
 		"debug.saveBeforeStart": "none",

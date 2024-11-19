@@ -45,7 +45,6 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
     //---------
     // CPU data
     //---------
-    int _nb_events;
     std::vector<int> _event_nb_modules;
     std::string _event_ID;
     std::vector<int> _hit_indice; // indices for pts: _indice_first+1 -> indice_last
@@ -55,6 +54,7 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
     //---------
     // GPU data
     //---------
+    bool _gpu_mem_allocated;
     T *_cuda_x, *_cuda_y, *_cuda_z;
     T *_cuda_R, *_cuda_eta, *_cuda_phi;
     uint64_t *_cuda_hit_id;
@@ -72,7 +72,6 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
 
     void initialize (const std::multimap<uint64_t,int>&);
     void add_event (std::string&, TTree_hits<T>&, const std::multimap<uint64_t,int>&);
-    int nb_events () {return _nb_events;}
     inline std::string event_id () {return _event_ID;} // change value [0] if multiple id
     inline T R (int i) {return _R[i];}
     inline T eta (int i) const {return _eta[i];}
@@ -85,6 +84,7 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
     void DeviceToHost ();
 
     void HostToDevice();
+    void cudaFree();
     inline int* cuda_event_nb_modules () {return _cuda_event_nb_modules;}
     inline uint64_t* cuda_hit_id () {return _cuda_hit_id;}
     inline T* cuda_x () {return _cuda_x;}

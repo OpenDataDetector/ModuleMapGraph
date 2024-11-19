@@ -35,6 +35,7 @@ __global__ void TTree_hits_constants (int nb_hits, T* x, T* y, T* z, T* cuda_R, 
   cuda_phi[i] = atan2 (yi, xi);
 }
 
+
 //=====Private methods for TTree hits========================================
 
 //=====Public methods for TTree hits=========================================
@@ -46,6 +47,7 @@ CUDA_TTree_hits<T>::CUDA_TTree_hits ()
 //------------------------------------
 {
   _size = _position = 0;
+  _gpu_mem_allocated = false;
 }
 
 
@@ -57,6 +59,7 @@ CUDA_TTree_hits<T>::CUDA_TTree_hits (TTree_hits<T>& TThits, const std::multimap<
   _size = TThits.size();
   _position = 0;
   _hit_indice.push_back (0);
+  _gpu_mem_allocated = false;
 
 //  _R = _eta = _phi = std::vector<T> (_size);
 
@@ -85,16 +88,7 @@ template <class T>
 CUDA_TTree_hits<T>::~CUDA_TTree_hits ()
 //-------------------------------------
 {
-  cudaFree (_cuda_hit_indice);
-  cudaFree (_cuda_vertices);
-  cudaFree (_cuda_phi);
-  cudaFree (_cuda_eta);
-  cudaFree (_cuda_R);
-  cudaFree (_cuda_z);
-  cudaFree (_cuda_y);
-  cudaFree (_cuda_x);
-  cudaFree (_cuda_hit_id);
-  cudaFree (_cuda_event_nb_modules);
+  cudaFree ();
 }
 
 //------------------------------------------------------------------------------------------------------------------------------
@@ -135,6 +129,7 @@ template <class T>
 void CUDA_TTree_hits<T>::DeviceToHost ()
 //--------------------------------------
 {
+  assert (_gpu_mem_allocated);
   _R = _eta = _phi = std::vector<T> (_size);
   cudaMemcpy (_R.data(), _cuda_R, _size * sizeof(T), cudaMemcpyDeviceToHost);
   cudaMemcpy (_eta.data(), _cuda_eta, _size * sizeof(T), cudaMemcpyDeviceToHost);
@@ -149,6 +144,7 @@ void CUDA_TTree_hits<T>::HostToDevice ()
 {
   assert (_size>0);
   _vertices = std::vector<int> (_size, false);
+  _gpu_mem_allocated = true;
   cudaMalloc (&_cuda_event_nb_modules, _event_nb_modules.size() * sizeof(int));
   cudaMalloc (&_cuda_hit_id, _size * sizeof(uint64_t));
   cudaMalloc (&_cuda_x, _size * sizeof(T));
@@ -167,4 +163,25 @@ void CUDA_TTree_hits<T>::HostToDevice ()
   cudaMemcpy (_cuda_z, _z.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_hit_indice, _hit_indice.data(), _hit_indice.size() * sizeof (int), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_vertices, _vertices.data(), _size * sizeof (int), cudaMemcpyHostToDevice);
+}
+
+
+//----------------------------------
+template <class T>
+void CUDA_TTree_hits<T>::cudaFree ()
+//----------------------------------
+{
+  if (_gpu_mem_allocated) {
+    ::cudaFree (_cuda_hit_indice);
+    ::cudaFree (_cuda_vertices);
+    ::cudaFree (_cuda_phi);
+    ::cudaFree (_cuda_eta);
+    ::cudaFree (_cuda_R);
+    ::cudaFree (_cuda_z);
+    ::cudaFree (_cuda_y);
+    ::cudaFree (_cuda_x);
+    ::cudaFree (_cuda_hit_id);
+    ::cudaFree (_cuda_event_nb_modules);
+    _gpu_mem_allocated = false;
+  }
 }

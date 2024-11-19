@@ -74,7 +74,7 @@ template <class T> class CUDA_graph_creator
     CUDA_module_map_triplet<T> _cuda_module_map_triplet;
 
     void get_program_options (boost::program_options::variables_map&);
-    int read_events (CUDA_TTree_hits<T>*, int, std::ifstream&, const std::string&);
+    int read_events (int, std::ifstream&, std::ifstream&, const std::string&);
     void initialize (int device);
 
   public:
@@ -83,7 +83,7 @@ template <class T> class CUDA_graph_creator
     ~CUDA_graph_creator ();
 
     inline int nb_events () {return _nb_events;}
-    void build (CUDA_nodes<T>&, int, CUDA_TTree_hits<T>&);
-    void build (CUDA_nodes<T>&, int);//, int*, int*, int*);
+    void build (CUDA_nodes<T>&, int);
+    void build_all (CUDA_nodes<T>&, int);//, int*, int*, int*);
     void save_csv (std::string = "");
 };

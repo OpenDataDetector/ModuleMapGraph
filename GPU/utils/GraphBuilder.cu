@@ -52,9 +52,10 @@ int main (int argc, char* argv[])
 
   CUDA_graph_creator<data_type1> my_graph (vm);
   CUDA_nodes<data_type1> *nodes = new CUDA_nodes<data_type1> [my_graph.nb_events()];
-//  for (int i=0; i<my_graph.nb_events(); i++)
-//    my_graph.build (nodes[i], i);
+  for (int i=0; i<my_graph.nb_events(); i++)
+    my_graph.build (nodes[i], i);
 
+  delete [] nodes;
   end = clock();
   std::cout << "graph build cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
   std::cout << "end read file" << std::endl;

@@ -70,20 +70,19 @@ void CUDA_graph_creator<T>::get_program_options (boost::program_options::variabl
 }
 
 
-//-------------------------------------------------------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------------
 template <class T>
-int CUDA_graph_creator<T>::read_events (int nb_events, std::ifstream& hits_file, std::ifstream& particles_file, const std::string& pattern)
-//-------------------------------------------------------------------------------------------------------------------------------------------
+void CUDA_graph_creator<T>::read_events (std::ifstream& hits_file, std::ifstream& particles_file, const std::string& pattern)
+//---------------------------------------------------------------------------------------------------------------------------
 {
   std::string hits_filename, particles_filename;
-  int events = 0;
 
   for (int i=0; !hits_file.eof() && !particles_file.eof(); i++) {
 //  for (int i=0; i<nb_events; i++) {
     hits_file >> hits_filename;
     particles_file >> particles_filename;
     if (hits_file.eof() || particles_file.eof()) continue;
-    events++;
+
 //    std::string event_id = boost::regex_replace (hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
     std::string event_id = extract_event_id(hits_filename, pattern);
     std::cout << green << "event location " << _events_dir + hits_filename << reset;
@@ -102,11 +101,8 @@ int CUDA_graph_creator<T>::read_events (int nb_events, std::ifstream& hits_file,
     else
       throw std::invalid_argument("unknow extension for hit file: " + hits_filename);
 
-//  CUDA_TTree_hits<T> cuda_TThits (TThits, _cuda_module_map_doublet.module_map());
     _cuda_TThits[i].add_event (event_id, TThits, _cuda_module_map_doublet.module_map());
   }
-
-  return events;
 }
 
 
@@ -182,8 +178,6 @@ CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map
 
   std::string hits_filename, particles_filename;
   std::string pattern = po_vm["input-filename-pattern"].as<std::string>();
-//  h_file >> hits_filename;
-//  p_file >> particles_filename;
 
   std::string log_nb_events = "events_nb.txt";
   std::string cmd_nb_events = "wc -l " + log_hits_filenames + " > " + log_nb_events;
@@ -194,22 +188,11 @@ CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map
   e_file.close();
 
   clock_t start_loop, end_loop;
+  start_loop = clock();
   _cuda_TThits = new CUDA_TTree_hits<T> [_nb_events];
-//  for (; !h_file.eof() && !p_file.eof();)
-//  {
-  int nb_events = po_vm["gpu-nb-events"].as<int>();
-  int nb_read_events = read_events (nb_events, h_file, p_file, pattern);
-    start_loop = clock();
-//    CUDA_nodes<T> nodes;
-//    for (int event=0; event<nb_read_events; event++)
-//      build (nodes, event, _cuda_TThits[event]); // REPLACE _cuda_TThits[event] by event
-//    build (nodes, nb_read_events);
-    end_loop = clock();
-    std::cout << cyan << "cpu time for " << nb_events << " events: " << (long double)(end_loop - start_loop) / CLOCKS_PER_SEC << reset;
-
-//    h_file >> hits_filename;
-//    p_file >> particles_filename;
-//  }
+  read_events (h_file, p_file, pattern);
+  end_loop = clock();
+  std::cout << cyan << "cpu time for " << _nb_events << " events: " << (long double)(end_loop - start_loop) / CLOCKS_PER_SEC << reset;
 
   h_file.close();
   p_file.close();

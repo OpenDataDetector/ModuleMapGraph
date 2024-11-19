@@ -11,10 +11,12 @@
 #include <time.h>
 #include <iostream>
 #include <string>
+#include <Python.h>
 #include <boost/program_options.hpp>
 #include <common_options>
 #include <parameters>
 #include <CUDA_graph_creator>
+#include <CUDA_nodes>
 #include <colors>
 #include <cuda_profiler_api.h>
 #include <CUDA_error_check>
@@ -23,9 +25,15 @@
 
 extern "C" {
 
+typedef struct {
+    PyObject_HEAD
+    CUDA_nodes<float> *ptrNodes;
+} PyNodes;
+
+//CUDA_nodes<data_type1> *nodes = new CUDA_nodes<data_type1> [500];//my_graph.nb_events()];
+
 //---------------------------------------
 int GraphBuilder (int argc, char* argv[])
-//int GraphBuilder (int argc)
 //---------------------------------------
 {
   clock_t start, end;

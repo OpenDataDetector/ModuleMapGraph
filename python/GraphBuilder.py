@@ -36,7 +36,7 @@ if __name__ == '__main__':
       b'GraphBuilder.exe',
       b'--gpu-nb-blocks=512',
       b'--gpu-nb-events=1',
-      b'--input-dir=100events',
+      b'--input-dir=1events',
       b'--input-filename-pattern=event',
       b'--input-module-map=ModuleMap.90k',
       b'--input-strip-modules=stripModules_v00_2023-06-07.root',

@@ -66,4 +66,4 @@ if __name__ == '__main__':
       b'--cut2-eta=0.')
 
     nb_nodes = GraphBuilder (len(options), options)
-    print ("nb nodes = ", nb_nodes)
+    print ("nb events = ", nb_nodes)

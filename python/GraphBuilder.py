@@ -10,8 +10,10 @@ import numpy as np
 import ctypes
 from ctypes import *
 
-# extract GraphBuilder function pointer in the shared object GraphBuilder.so
-def get_GraphBuilder():
+# extract GraphBuilder function pointers in the shared object GraphBuilder.so
+#--------------------
+def __GraphBuilder():
+#--------------------
 # comment following lines @NERSC
 #    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/python/3.11.9/lib/libpython3.11.so.1.0', mode=ctypes.RTLD_GLOBAL)
     dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/boost/1.84.0/lib/libboost_program_options.so', mode=ctypes.RTLD_GLOBAL)
@@ -21,22 +23,51 @@ def get_GraphBuilder():
     dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/root/6.28.12/lib/libTree.so', mode=ctypes.RTLD_GLOBAL)
 # end of comment @NERSC
     dll = ctypes.CDLL('./build/lib/GraphBuilder.so', mode=ctypes.RTLD_GLOBAL)
-    func = dll.GraphBuilder
-    func.argtypes = [c_int, POINTER(c_char_p)]
-    func.restype = ctypes.c_int
-    return func
+    constructor = dll.GraphBuilder
+    constructor.argtypes = [c_int, POINTER(c_char_p)]
+    constructor.restype = ctypes.c_int
+    return constructor
+
+#------------------------------
+def __GraphBuilderDestructor():
+#------------------------------
+# comment following lines @NERSC
+#    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/python/3.11.9/lib/libpython3.11.so.1.0', mode=ctypes.RTLD_GLOBAL)
+    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/boost/1.84.0/lib/libboost_program_options.so', mode=ctypes.RTLD_GLOBAL)
+    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/boost/1.84.0/lib/libboost_python39.so', mode=ctypes.RTLD_GLOBAL)
+    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/boost/boost_1_84_0/stage/lib/libboost_numpy39.so', mode=ctypes.RTLD_GLOBAL)
+    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/root/6.28.12/lib/libCore.so', mode=ctypes.RTLD_GLOBAL)
+    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/root/6.28.12/lib/libTree.so', mode=ctypes.RTLD_GLOBAL)
+# end of comment @NERSC
+    dll = ctypes.CDLL('./build/lib/GraphBuilder.so', mode=ctypes.RTLD_GLOBAL)
+    constructor = dll.GraphBuilderDestructor
+    constructor.argtypes = None
+    return constructor
+
+#------------------------------
+def __GraphBuilderBuildEvent():
+#------------------------------
+# comment following lines @NERSC
+#    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/python/3.11.9/lib/libpython3.11.so.1.0', mode=ctypes.RTLD_GLOBAL)
+    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/boost/1.84.0/lib/libboost_program_options.so', mode=ctypes.RTLD_GLOBAL)
+    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/boost/1.84.0/lib/libboost_python39.so', mode=ctypes.RTLD_GLOBAL)
+    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/boost/boost_1_84_0/stage/lib/libboost_numpy39.so', mode=ctypes.RTLD_GLOBAL)
+    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/root/6.28.12/lib/libCore.so', mode=ctypes.RTLD_GLOBAL)
+    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/root/6.28.12/lib/libTree.so', mode=ctypes.RTLD_GLOBAL)
+# end of comment @NERSC
+    dll = ctypes.CDLL('./build/lib/GraphBuilder.so', mode=ctypes.RTLD_GLOBAL)
+    build_event = dll.GraphBuilderBuildEvent
+    build_event.argtypes = [c_int]
+    return build_event
 
 # create __GraphBuilder function with get_GraphBuilder()
-__GraphBuilder = get_GraphBuilder()
+GraphBuilder = __GraphBuilder()
+GraphBuilderDestructor = __GraphBuilderDestructor()
+GraphBuilderBuildEvent = __GraphBuilderBuildEvent()
 
 # convenient python wrapper for __cuda_sum
 # it does all job with types convertation
 # from python ones to C++ ones
-
-def GraphBuilder (argc, argv):
-#def GraphBuilder(argc):
-#    argv_p = argv.ctypes.data_as(POINTER(c_char_p))
-    return __GraphBuilder (argc, argv)
 
 # testing, sum of two arrays of ones and output head part of resulting array
 if __name__ == '__main__':
@@ -65,5 +96,8 @@ if __name__ == '__main__':
       b'--cut1-eta=0.',
       b'--cut2-eta=0.')
 
-    nb_nodes = GraphBuilder (len(options), options)
-    print ("nb events = ", nb_nodes)
+    nb_events = GraphBuilder (len(options), options)
+    print ("nb events = ", nb_events)
+    for event in range(nb_events):
+        GraphBuilderBuildEvent (event);
+    GraphBuilderDestructor()

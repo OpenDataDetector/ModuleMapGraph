@@ -23,13 +23,16 @@
 
 extern "C" {
 
-CUDA_graph_creator<data_type1> *my_graph;
-CUDA_nodes<data_type1> *nodes;
+  int _nb_events = 0;
+  CUDA_graph_creator<data_type1> *_graph;
+  CUDA_nodes<data_type1> *_nodes;
+
 
 //---------------------------------------
 int GraphBuilder (int argc, char* argv[])
 //---------------------------------------
 {
+  assert (!_nb_events);
   clock_t start, end;
 
   start = clock();
@@ -58,11 +61,11 @@ int GraphBuilder (int argc, char* argv[])
   std::cout << red << "Build Graphs on GPU" << reset;
   std::cout << red << "-------------------" << reset;
 
-  my_graph = new CUDA_graph_creator<data_type1> (vm);
-//  CUDA_nodes<data_type1> *nodes = new CUDA_nodes<data_type1> [my_graph.nb_events()];
-  nodes = new CUDA_nodes<data_type1> [(*my_graph).nb_events()];
-  for (int i=0; i<(*my_graph).nb_events(); i++)
-    (*my_graph).build (nodes[i], i);
+  _graph = new CUDA_graph_creator<data_type1> (vm);
+  _nb_events = (*_graph).nb_events();
+  _nodes = new CUDA_nodes<data_type1> [_nb_events];
+//  for (int i=0; i<(*_graph).nb_events(); i++)
+//    (*_graph).build (_nodes[i], i);
 
   end = clock();
   std::cout << "graph build cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
@@ -72,7 +75,29 @@ int GraphBuilder (int argc, char* argv[])
   int sec = time - 60 * min;
   std::cout << green << "graph build cpu time : " << min << "'" << sec << "\"" << reset;
 
-  return (*my_graph).nb_events();
-};
+//  return (*_graph).nb_events();
+  return _nb_events;
+}
+
+
+//----------------------------
+void GraphBuilderDestructor ()
+//----------------------------
+{
+  if (_nb_events) {
+    std::cout << "call destructor" << std::endl;
+    delete _graph;
+    delete [] _nodes;
+  }
+}
+
+
+//-------------------------------------
+void GraphBuilderBuildEvent (int event)
+//-------------------------------------
+{
+  std::cout << "Building event # " << event << std::endl;
+  (*_graph).build (_nodes[event], event);
+}
 
 }

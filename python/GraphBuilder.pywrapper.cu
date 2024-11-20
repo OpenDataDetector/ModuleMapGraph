@@ -97,6 +97,7 @@ void GraphBuilderBuildEvent (int event)
 //-------------------------------------
 {
   std::cout << "Building event # " << event << std::endl;
+  assert (event >=0 && event < _nb_events);
   (*_graph).build (_nodes[event], event);
 }
 
@@ -107,6 +108,15 @@ void GraphBuilderBuildAllEvents ()
 {
   for (int i=0; i<(*_graph).nb_events(); i++)
     (*_graph).build (_nodes[i], i);
+}
+
+
+//------------------------------------
+data_type1* GraphBuilder_R (int event)
+//------------------------------------
+{
+  assert (event >=0 && event < _nb_events);
+  return _nodes[event].cuda_R();
 }
 
 }

@@ -60,10 +60,27 @@ def __GraphBuilderBuildEvent():
     build_event.argtypes = [c_int]
     return build_event
 
+#----------------------------------
+def __GraphBuilderBuildAllEvents():
+#----------------------------------
+# comment following lines @NERSC
+#    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/python/3.11.9/lib/libpython3.11.so.1.0', mode=ctypes.RTLD_GLOBAL)
+    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/boost/1.84.0/lib/libboost_program_options.so', mode=ctypes.RTLD_GLOBAL)
+    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/boost/1.84.0/lib/libboost_python39.so', mode=ctypes.RTLD_GLOBAL)
+    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/boost/boost_1_84_0/stage/lib/libboost_numpy39.so', mode=ctypes.RTLD_GLOBAL)
+    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/root/6.28.12/lib/libCore.so', mode=ctypes.RTLD_GLOBAL)
+    dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/root/6.28.12/lib/libTree.so', mode=ctypes.RTLD_GLOBAL)
+# end of comment @NERSC
+    dll = ctypes.CDLL('./build/lib/GraphBuilder.so', mode=ctypes.RTLD_GLOBAL)
+    build_all_events = dll.GraphBuilderBuildAllEvents
+    build_all_events.argtypes = None
+    return build_all_events
+
 # create __GraphBuilder function with get_GraphBuilder()
 GraphBuilder = __GraphBuilder()
 GraphBuilderDestructor = __GraphBuilderDestructor()
 GraphBuilderBuildEvent = __GraphBuilderBuildEvent()
+GraphBuilderBuildAllEvents = __GraphBuilderBuildAllEvents()
 
 # convenient python wrapper for __cuda_sum
 # it does all job with types convertation
@@ -98,6 +115,7 @@ if __name__ == '__main__':
 
     nb_events = GraphBuilder (len(options), options)
     print ("nb events = ", nb_events)
-    for event in range(nb_events):
-        GraphBuilderBuildEvent (event);
+#    for event in range(nb_events):
+#        GraphBuilderBuildEvent (event)
+    GraphBuilderBuildAllEvents ()
     GraphBuilderDestructor()

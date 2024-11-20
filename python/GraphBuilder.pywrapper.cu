@@ -100,4 +100,13 @@ void GraphBuilderBuildEvent (int event)
   (*_graph).build (_nodes[event], event);
 }
 
+
+//--------------------------------
+void GraphBuilderBuildAllEvents ()
+//--------------------------------
+{
+  for (int i=0; i<(*_graph).nb_events(); i++)
+    (*_graph).build (_nodes[i], i);
+}
+
 }

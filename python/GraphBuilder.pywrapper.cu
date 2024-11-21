@@ -92,13 +92,15 @@ void GraphBuilderDestructor ()
 }
 
 
-//-------------------------------------
-void GraphBuilderBuildEvent (int event)
-//-------------------------------------
+//------------------------------------
+int GraphBuilderBuildEvent (int event)
+//------------------------------------
 {
   std::cout << "Building event # " << event << std::endl;
   assert (event >=0 && event < _nb_events);
   (*_graph).build (_nodes[event], event);
+
+  return _nodes[event].nb_nodes();
 }
 
 
@@ -116,7 +118,21 @@ data_type1* GraphBuilder_R (int event)
 //------------------------------------
 {
   assert (event >=0 && event < _nb_events);
+
   return _nodes[event].cuda_R();
+}
+
+
+// copy R GPU->CPU and sent it to python wrapper (temporary function / directly copy the pointer to GPU card)
+//-----------------------------------------------
+void GraphBuilder_Rcpu (data_type1* R, int event)
+//-----------------------------------------------
+{
+  assert (event >=0 && event < _nb_events);
+
+  int nb_nodes = _nodes[event].nb_nodes();
+  cudaMemcpy (R, _nodes[event].cuda_R(), nb_nodes * sizeof(data_type1), cudaMemcpyDeviceToHost);
+  cudaDeviceSynchronize();
 }
 
 }

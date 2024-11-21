@@ -105,5 +105,7 @@ template <class T> class CUDA_graph_creator
     CUDA_graph_creator (int, int, const std::string&);
     ~CUDA_graph_creator ();
 
+    auto &get_module_map_doublet() { return _cuda_module_map_doublet; }
+
     CUDA_edge_data<T> build (CUDA_hit_data<T> input_hits, int *cuda_hit_indice);
 };

@@ -39,6 +39,7 @@
 #include <CUDA_stream_compaction>
 #include <CUDA_geometric_cuts>
 #include <CUDA_nodes>
+#include <CUDA_edges>
 #include <CUDA_error_check>
 
 typedef boost::unordered_map<uint64_t,int> mapB;
@@ -83,7 +84,7 @@ template <class T> class CUDA_graph_creator
     ~CUDA_graph_creator ();
 
     inline int nb_events () {return _nb_events;}
-    void build (CUDA_nodes<T>&, int);
+    void build (CUDA_nodes<T>&, CUDA_edges<T>&, int);
     void build_all (CUDA_nodes<T>&, int);//, int*, int*, int*);
     void save_csv (std::string = "");
 };

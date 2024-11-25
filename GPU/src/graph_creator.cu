@@ -10,6 +10,7 @@
 
 //=====GPU functions for graph creator=======================================
 
+/*
 __global__ void print_value (int* vector, int pos)
 {
   printf ("vector value at %d = %d \n", pos, vector[pos]);
@@ -20,6 +21,7 @@ __global__ void print (int* vector, int size)
   for (int i=0; i<size; i++)
     printf ("%d ", vector[i]);
 }
+*/
 
 //-------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
@@ -231,7 +233,7 @@ CUDA_graph_creator<T>::~CUDA_graph_creator ()
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, int event)//, int *cuda_module1_hits, int *cuda_module2_hits, int *cuda_nb_edges)
+void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, int event)//, int *cuda_module1_hits, int *cuda_module2_hits, int *cuda_nb_edges)
 //----------------------------------------------------------------------------------------------------------------------------------------------------
 {
   clock_t start, end;

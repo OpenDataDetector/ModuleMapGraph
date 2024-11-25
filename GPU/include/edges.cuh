@@ -20,6 +20,7 @@ template <class T> class CUDA_edges
   private:
     int _nb_edges;
     int *_edge_source, *_edge_target;
+    T *_dR, *_dz, *_deta, *_dphi, *_phi_slope, *_r_phi_slope;
     int *_edge_tag;
     int _tag;
     T *_edge_weight;
@@ -30,6 +31,7 @@ template <class T> class CUDA_edges
     CUDA_edges (CUDA_edges<T>*, CUDA_mask&, int);
     ~CUDA_edges ();
 
+    void cudaMalloc (int);
     void build (CUDA_edges<T>*, CUDA_mask&, int);
     void reduce (CUDA_mask&, int);
     void tag_edges (int, int=0);
@@ -44,6 +46,12 @@ template <class T> class CUDA_edges
     inline int size () {return _nb_edges;}
     inline int* source () {return _edge_source;}
     inline int* target () {return _edge_target;}
+    inline T* dR () {return _dR;}
+    inline T* dz () {return _dz;}
+    inline T* deta () {return _deta;}
+    inline T* dphi () {return _dphi;}
+    inline T* phi_slope () {return _phi_slope;}
+    inline T* r_phi_slope () {return _r_phi_slope;}
     inline T* weight () {return _edge_weight;}
     inline int* tags () {return _edge_tag;}
     inline int layer_tag () {return _tag;}

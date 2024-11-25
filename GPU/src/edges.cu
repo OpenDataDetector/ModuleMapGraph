@@ -176,10 +176,34 @@ CUDA_edges<T>::~CUDA_edges ()
 {
   if (_nb_edges) {
     cudaFree (_edge_weight);
+    cudaFree (_r_phi_slope);
+    cudaFree (_phi_slope);
+    cudaFree (_dphi);
+    cudaFree (_deta);
+    cudaFree (_dz);
+    cudaFree (_dR);
     cudaFree (_edge_target);
     cudaFree (_edge_source);
     cudaFree (_edge_tag);
   }
+}
+
+
+//-------------------------------------------
+template <class T>
+void CUDA_edges<T>::cudaMalloc (int nb_edges)
+//-------------------------------------------
+{
+  _nb_edges = nb_edges;
+  cudaMalloc (&_edge_source, _nb_edges * sizeof(int));
+  cudaMalloc (&_edge_target, _nb_edges * sizeof(int));
+  cudaMalloc (&_dR, nb_edges * sizeof(T));
+  cudaMalloc (&_dz, nb_edges * sizeof(T));
+  cudaMalloc (&_deta, nb_edges * sizeof(T));
+  cudaMalloc (&_dphi, nb_edges * sizeof(T));
+  cudaMalloc (&_phi_slope, nb_edges * sizeof(T));
+  cudaMalloc (&_r_phi_slope, nb_edges * sizeof(T));
+
 }
 
 

@@ -15,6 +15,8 @@
 #include <common_options>
 #include <parameters>
 #include <CUDA_graph_creator>
+#include <CUDA_nodes>
+#include <CUDA_edges>
 #include <colors>
 #include <cuda_profiler_api.h>
 #include <CUDA_error_check>
@@ -26,6 +28,7 @@ extern "C" {
   int _nb_events = 0;
   CUDA_graph_creator<data_type1> *_graph;
   CUDA_nodes<data_type1> *_nodes;
+  CUDA_edges<data_type1> *_edges;
 
 
 //---------------------------------------
@@ -64,6 +67,7 @@ int GraphBuilder (int argc, char* argv[])
   _graph = new CUDA_graph_creator<data_type1> (vm);
   _nb_events = (*_graph).nb_events();
   _nodes = new CUDA_nodes<data_type1> [_nb_events];
+  _edges = new CUDA_edges<data_type1> [_nb_events];
 //  for (int i=0; i<(*_graph).nb_events(); i++)
 //    (*_graph).build (_nodes[i], i);
 
@@ -88,6 +92,7 @@ void GraphBuilderDestructor ()
     std::cout << "call destructor" << std::endl;
     delete _graph;
     delete [] _nodes;
+    delete [] _edges;
   }
 }
 
@@ -98,7 +103,7 @@ int GraphBuilderBuildEvent (int event)
 {
   std::cout << "Building event # " << event << std::endl;
   assert (event >=0 && event < _nb_events);
-  (*_graph).build (_nodes[event], event);
+  (*_graph).build (_nodes[event], _edges[event], event);
 
   return _nodes[event].nb_nodes();
 }
@@ -109,7 +114,7 @@ void GraphBuilderBuildAllEvents ()
 //--------------------------------
 {
   for (int i=0; i<(*_graph).nb_events(); i++)
-    (*_graph).build (_nodes[i], i);
+    (*_graph).build (_nodes[i], _edges[i], i);
 }
 
 
@@ -124,14 +129,62 @@ data_type1* GraphBuilder_R (int event)
 
 
 // copy R GPU->CPU and sent it to python wrapper (temporary function / directly copy the pointer to GPU card)
-//-----------------------------------------------
-void GraphBuilder_Rcpu (data_type1* R, int event)
-//-----------------------------------------------
+//------------------------------------------------------
+void GraphBuilder_hitID_cpu (uint64_t* hitID, int event)
+//------------------------------------------------------
+{
+  assert (event >=0 && event < _nb_events);
+ 
+  int nb_nodes = _nodes[event].nb_nodes();
+  cudaMemcpy (hitID, _nodes[event].cuda_hitID(), nb_nodes * sizeof(uint64_t), cudaMemcpyDeviceToHost);
+  cudaDeviceSynchronize();
+}
+
+
+//------------------------------------------------
+void GraphBuilder_R_cpu (data_type1* R, int event)
+//------------------------------------------------
 {
   assert (event >=0 && event < _nb_events);
 
   int nb_nodes = _nodes[event].nb_nodes();
   cudaMemcpy (R, _nodes[event].cuda_R(), nb_nodes * sizeof(data_type1), cudaMemcpyDeviceToHost);
+  cudaDeviceSynchronize();
+}
+
+
+//------------------------------------------------
+void GraphBuilder_z_cpu (data_type1* z, int event)
+//------------------------------------------------
+{
+  assert (event >=0 && event < _nb_events);
+
+  int nb_nodes = _nodes[event].nb_nodes();
+  cudaMemcpy (z, _nodes[event].cuda_z(), nb_nodes * sizeof(data_type1), cudaMemcpyDeviceToHost);
+  cudaDeviceSynchronize();
+}
+
+
+//----------------------------------------------------
+void GraphBuilder_eta_cpu (data_type1* eta, int event)
+//----------------------------------------------------
+{
+  assert (event >=0 && event < _nb_events);
+
+  int nb_nodes = _nodes[event].nb_nodes();
+  cudaMemcpy (eta, _nodes[event].cuda_eta(), nb_nodes * sizeof(data_type1), cudaMemcpyDeviceToHost);
+  cudaDeviceSynchronize();
+}
+
+
+//----------------------------------------------------
+void GraphBuilder_phi_cpu (data_type1* phi, int event)
+//----------------------------------------------------
+{
+  assert (event >=0 && event < _nb_events);
+
+  int nb_nodes = _nodes[event].nb_nodes();
+  cudaMemcpy (phi, _nodes[event].cuda_phi(), nb_nodes * sizeof(data_type1), cudaMemcpyDeviceToHost);
   cudaDeviceSynchronize();
 }
 

@@ -52,8 +52,9 @@ int main (int argc, char* argv[])
 
   CUDA_graph_creator<data_type1> my_graph (vm);
   CUDA_nodes<data_type1> *nodes = new CUDA_nodes<data_type1> [my_graph.nb_events()];
+  CUDA_edges<data_type1> *edges = new CUDA_edges<data_type1> [my_graph.nb_events()];
   for (int i=0; i<my_graph.nb_events(); i++)
-    my_graph.build (nodes[i], i);
+    my_graph.build (nodes[i], edges[i], i);
 
   delete [] nodes;
   end = clock();

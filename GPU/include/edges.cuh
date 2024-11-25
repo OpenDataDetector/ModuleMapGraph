@@ -31,7 +31,7 @@ template <class T> class CUDA_edges
     CUDA_edges (CUDA_edges<T>*, CUDA_mask&, int);
     ~CUDA_edges ();
 
-    void cudaMalloc (int);
+    void reduce (int*, int*, T*, T*, T*, CUDA_mask&, int);
     void build (CUDA_edges<T>*, CUDA_mask&, int);
     void reduce (CUDA_mask&, int);
     void tag_edges (int, int=0);

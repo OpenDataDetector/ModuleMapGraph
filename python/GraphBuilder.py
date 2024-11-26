@@ -19,105 +19,39 @@ from cupy.cuda.memory import MemoryPointer, UnownedMemory
 # extract GraphBuilder function pointers in the shared object GraphBuilder.so
 
 # comment following lines @NERSC
-dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/boost/1.84.0/lib/libboost_program_options.so', mode=ctypes.RTLD_GLOBAL)
-dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/boost/1.84.0/lib/libboost_python39.so', mode=ctypes.RTLD_GLOBAL)
-dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/boost/boost_1_84_0/stage/lib/libboost_numpy39.so', mode=ctypes.RTLD_GLOBAL)
-dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/root/6.28.12/lib/libCore.so', mode=ctypes.RTLD_GLOBAL)
-dll = ctypes.CDLL('/pbs/software/centos-8-x86_64/root/6.28.12/lib/libTree.so', mode=ctypes.RTLD_GLOBAL)
+GraphBuilder = ctypes.CDLL ('/pbs/software/centos-8-x86_64/boost/1.84.0/lib/libboost_program_options.so', mode=ctypes.RTLD_GLOBAL)
+GraphBuilder = ctypes.CDLL ('/pbs/software/centos-8-x86_64/boost/1.84.0/lib/libboost_python39.so', mode=ctypes.RTLD_GLOBAL)
+GraphBuilder = ctypes.CDLL ('/pbs/software/centos-8-x86_64/boost/boost_1_84_0/stage/lib/libboost_numpy39.so', mode=ctypes.RTLD_GLOBAL)
+GraphBuilder = ctypes.CDLL ('/pbs/software/centos-8-x86_64/root/6.28.12/lib/libCore.so', mode=ctypes.RTLD_GLOBAL)
+GraphBuilder = ctypes.CDLL ('/pbs/software/centos-8-x86_64/root/6.28.12/lib/libTree.so', mode=ctypes.RTLD_GLOBAL)
 # end of comment @NERSC
-dll = ctypes.CDLL('./build/lib/GraphBuilder.so', mode=ctypes.RTLD_GLOBAL)
+GraphBuilder = ctypes.CDLL ('./build/lib/GraphBuilder.so', mode=ctypes.RTLD_GLOBAL)
 
-
-#--------------------
-def __GraphBuilder():
-#--------------------
-    constructor = dll.GraphBuilder
-    constructor.argtypes = [c_int, POINTER(c_char_p)]
-    constructor.restype = ctypes.c_int
-    return constructor
-
-#------------------------------
-def __GraphBuilderDestructor():
-#------------------------------
-    constructor = dll.GraphBuilderDestructor
-    constructor.argtypes = None
-    return constructor
-
-#------------------------------
-def __GraphBuilderBuildEvent():
-#------------------------------
-    build_event = dll.GraphBuilderBuildEvent
-    build_event.argtypes = [ctypes.c_int]
-    build_event.restype = ctypes.c_int
-    return build_event
 
 #----------------------------------
 def __GraphBuilderBuildAllEvents():
 #----------------------------------
-    build_all_events = dll.GraphBuilderBuildAllEvents
+    build_all_events = GraphBuilder.GraphBuilderBuildAllEvents
     build_all_events.argtypes = None
     return build_all_events
 
+#------
+# nodes
+#------
+
 #----------------------
-def __GraphBuilder_R():
+#def __GraphBuilder_R():
 #----------------------
-    R = dll.GraphBuilder_R
-    R.argtypes = [c_int]
+#    R = GraphBuilder.GraphBuilder_R
+#    R.argtypes = [c_int]
 #    R.restype = c_void_p
-    R.restype = POINTER (ctypes.c_float)
-    return R
+#    R.restype = POINTER (ctypes.c_float)
+#    return R
 
-#------------------------------
-def __GraphBuilder_hitID_cpu():
-#------------------------------
-    hitID = dll.GraphBuilder_hitID_cpu
-    hitID.argtypes = [POINTER(ctypes.c_uint64), ctypes.c_int]
-    hitID.restype = None
-    return hitID
-
-#--------------------------
-def __GraphBuilder_R_cpu():
-#--------------------------
-    R = dll.GraphBuilder_R_cpu
-    R.argtypes = [POINTER(ctypes.c_float), ctypes.c_int]
-    R.restype = None
-    return R
-
-#--------------------------
-def __GraphBuilder_z_cpu():
-#--------------------------
-    z = dll.GraphBuilder_z_cpu
-    z.argtypes = [POINTER(ctypes.c_float), ctypes.c_int]
-    z.restype = None
-    return z
-
-#----------------------------
-def __GraphBuilder_eta_cpu():
-#----------------------------
-    eta = dll.GraphBuilder_eta_cpu
-    eta.argtypes = [POINTER(ctypes.c_float), ctypes.c_int]
-    eta.restype = None
-    return eta
-
-#----------------------------
-def __GraphBuilder_phi_cpu():
-#----------------------------
-    phi = dll.GraphBuilder_phi_cpu
-    phi.argtypes = [POINTER(ctypes.c_float), ctypes.c_int]
-    phi.restype = None
-    return phi
 
 # create __GraphBuilder function with get_GraphBuilder()
-GraphBuilder = __GraphBuilder()
-GraphBuilderDestructor = __GraphBuilderDestructor()
-GraphBuilderBuildEvent = __GraphBuilderBuildEvent()
 GraphBuilderBuildAllEvents = __GraphBuilderBuildAllEvents()
-GraphBuilder_R = __GraphBuilder_R()
-GraphBuilder_hitID_cpu = __GraphBuilder_hitID_cpu()
-GraphBuilder_R_cpu = __GraphBuilder_R_cpu()
-GraphBuilder_z_cpu = __GraphBuilder_z_cpu()
-GraphBuilder_eta_cpu = __GraphBuilder_eta_cpu()
-GraphBuilder_phi_cpu = __GraphBuilder_phi_cpu()
+#GraphBuilder_R = __GraphBuilder_R()
 
 # convenient python wrapper for __cuda_sum
 # it does all job with types convertation
@@ -184,23 +118,36 @@ if __name__ == '__main__':
       b'--cut1-eta=0.',
       b'--cut2-eta=0.')
 
-    nb_events = GraphBuilder (len(options), options)
+    nb_events = GraphBuilder.GraphBuilder (len(options), options)
     print ("nb events = ", nb_events)
 
     event = 0
     devID = 1
     cupy.cuda.Device(devID)
-    nb_nodes = GraphBuilderBuildEvent (event)
+    GraphBuilder.build_event (event)
+    nb_nodes = GraphBuilder.nb_nodes (event)
+    nb_edges = GraphBuilder.nb_edges (event)
     print ("nb nodes = ", nb_nodes)
     shape = (nb_nodes,1)
-    R = GraphBuilder_R (0)
+    R = GraphBuilder.R (event)
+
 #    Rgpu = cuda.array () #torch.zeros (nb_nodes,device='cuda') #torch.cuda.FloatTensor(2,1)
 #    pu = ctypes.cast(Rgpu.data_ptr(), ctypes.POINTER(ctypes.c_float))
 #    pu = GraphBuilder_R (0)
 
+    v_gpu = cupy.empty (nb_nodes, dtype=cupy.float32)
+#    float_gpu_ptr = ctypes.cast (v_gpu.data_ptr(), ctypes.POINTER(ctypes.c_uint64))
+    v_gpu = R
+    v_cpu = cupy.asnumpy (v_gpu)
+    print ("v cpu = ", v_cpu)
+
 #    puCuPy = pDevice2CuPyArray (addressof(pu), nb_nodes, cupy.float32, devID)
-    R_gpu = as_gpu_vector (addressof(R), nb_nodes, cupy.float32, devID)
+    R_gpu = as_gpu_vector (R, nb_nodes, cupy.float32, devID)
+    R_reshaped = cupy.reshape (R_gpu, nb_nodes, 'C')
+#    R_gpu_cpu = cupy.asnumpy (R_gpu[0])
     print ("translation to CPU: ", type(R_gpu))
+    print ("R_gpu shape = ", R_gpu.shape)
+    print ("R_gpu reshaped = ", R_reshaped.shape)
 #    punp = x_cpu = puCuPy.cupy.ndarray.get()
     #punp = cupy.asnumpy(puCuPy)
     print ("device = ", cupy.cuda.runtime.getDevice)
@@ -210,7 +157,6 @@ if __name__ == '__main__':
     x_gpu1 = cupy.array([2, 3, 5])
     x_cpu = cupy.asnumpy(x_gpu1)
     print ("x cpu = ", x_cpu)
-    print ("end print")
 #    puCuPy.get_device()
 #    puTorch = torch.from_dlpack(puCuPy)
 #    capsule = torch.utils.dlpack.to_dlpack(puCuPy)
@@ -223,29 +169,67 @@ if __name__ == '__main__':
 #tensor.detach().cpu().numpy()
 
     hitID = torch.empty (nb_nodes, dtype=torch.uint64)
-    q = ctypes.cast (hitID.data_ptr(), ctypes.POINTER(ctypes.c_uint64))
-    GraphBuilder_hitID_cpu (q, event)
-    hitID_py = as_vector (q, nb_nodes, torch.int64)
-    print (hitID_py)
+    uint64_ptr = ctypes.cast (hitID.data_ptr(), ctypes.POINTER(ctypes.c_uint64))
+    GraphBuilder.hitID_cpu (uint64_ptr, event)
+    hitID_py = as_vector (uint64_ptr, nb_nodes, torch.int64)
+    print ("hitsID =", hitID_py)
 
     v = torch.empty (nb_nodes, dtype=torch.float)
-    p = ctypes.cast (v.data_ptr(), ctypes.POINTER(ctypes.c_float))
+    float_ptr = ctypes.cast (v.data_ptr(), ctypes.POINTER(ctypes.c_float))
 
-    GraphBuilder_R_cpu (p, event)
-    R_py = as_vector (p, nb_nodes, torch.float)
-    print (R_py)
+    GraphBuilder.R_cpu (float_ptr, event)
+    R_py = as_vector (float_ptr, nb_nodes, torch.float)
+    print ("R = ", R_py)
 
-    GraphBuilder_z_cpu (p, event)
-    z_py = as_vector (p, nb_nodes, torch.float)
-    print (z_py)
+    GraphBuilder.z_cpu (float_ptr, event)
+    z_py = as_vector (float_ptr, nb_nodes, torch.float)
+    print ("z = ", z_py)
 
-    GraphBuilder_eta_cpu (p, event)
-    eta_py = as_vector (p, nb_nodes, torch.float)
-    print (eta_py)
+    GraphBuilder.eta_cpu (float_ptr, event)
+    eta_py = as_vector (float_ptr, nb_nodes, torch.float)
+    print ("eta = ", eta_py)
 
-    GraphBuilder_phi_cpu (p, event)
-    phi_py = as_vector (p, nb_nodes, torch.float)
-    print (phi_py)
+    GraphBuilder.phi_cpu (float_ptr, event)
+    phi_py = as_vector (float_ptr, nb_nodes, torch.float)
+    print ("phi = ", phi_py)
+
+    w = torch.empty (nb_edges, dtype=torch.int)
+    int_ptr = ctypes.cast (w.data_ptr(), ctypes.POINTER(ctypes.c_int))
+
+    GraphBuilder.edge_source_cpu (int_ptr, event)
+    edge_source_py = as_vector (int_ptr, nb_edges, torch.int)
+    print ("edge source = ", edge_source_py)
+
+    GraphBuilder.edge_target_cpu (int_ptr, event)
+    edge_target_py = as_vector (int_ptr, nb_edges, torch.int)
+    print ("edge_target = ", edge_target_py)
+
+    v2 = torch.empty (nb_edges, dtype=torch.float)
+    float_ptr2 = ctypes.cast (v2.data_ptr(), ctypes.POINTER(ctypes.c_float))
+
+    GraphBuilder.dR_cpu (float_ptr2, event)
+    dR_py = as_vector (float_ptr2, nb_edges, torch.float)
+    print ("dR = ", dR_py)
+
+    GraphBuilder.dz_cpu (float_ptr2, event)
+    dz_py = as_vector (float_ptr2, nb_edges, torch.float)
+    print ("dz = ", dz_py)
+
+    GraphBuilder.deta_cpu (float_ptr2, event)
+    deta_py = as_vector (float_ptr2, nb_edges, torch.float)
+    print ("deta = ", deta_py)
+
+    GraphBuilder.dphi_cpu (float_ptr2, event)
+    dphi_py = as_vector (float_ptr2, nb_edges, torch.float)
+    print ("deta = ", dphi_py)
+
+    GraphBuilder.phi_slope_cpu (float_ptr2, event)
+    phi_slope_py = as_vector (float_ptr2, nb_edges, torch.float)
+    print ("phi_slope = ", phi_slope_py)
+
+    GraphBuilder.r_phi_slope_cpu (float_ptr2, event)
+    r_phi_slope_py = as_vector (float_ptr2, nb_edges, torch.float)
+    print ("r_phi_slope = ", r_phi_slope_py)
 
 #    y = as_tensor(p, shape, torch.float)
 #    y = as_tensor (R, shape, torch.float)
@@ -256,7 +240,7 @@ if __name__ == '__main__':
 #        shape = (nb_events,1)
 #        y = as_tensor (R, shape, torch.float)
 
-    GraphBuilderDestructor()
+    GraphBuilder.Destructor()
 
 shape = (2, 3, 4)
 x = torch.zeros(shape)

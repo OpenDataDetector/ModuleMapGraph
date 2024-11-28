@@ -111,9 +111,9 @@ void build_event (int event)
 }
 
 
-//--------------------------------
-void GraphBuilderBuildAllEvents ()
-//--------------------------------
+//----------------------
+void build_all_events ()
+//----------------------
 {
   for (int i=0; i<(*_graph).nb_events(); i++)
     (*_graph).build (_nodes[i], _edges[i], i);
@@ -301,5 +301,12 @@ void r_phi_slope_cpu (data_type1* r_phi_slope, int event)
   cudaDeviceSynchronize();
 }
 
+
+//----------
+void save ()
+//----------
+{
+  (*_graph).save (_nodes, _edges);
+}
 
 }

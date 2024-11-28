@@ -28,16 +28,6 @@ GraphBuilder = ctypes.CDLL ('/pbs/software/centos-8-x86_64/root/6.28.12/lib/libT
 GraphBuilder = ctypes.CDLL ('./build/lib/GraphBuilder.so', mode=ctypes.RTLD_GLOBAL)
 
 
-#----------------------------------
-def __GraphBuilderBuildAllEvents():
-#----------------------------------
-    build_all_events = GraphBuilder.GraphBuilderBuildAllEvents
-    build_all_events.argtypes = None
-    return build_all_events
-
-# create __GraphBuilder function with get_GraphBuilder()
-GraphBuilderBuildAllEvents = __GraphBuilderBuildAllEvents()
-
 # convenient python wrapper for __cuda_sum
 # it does all job with types convertation
 # from python ones to C++ ones
@@ -113,10 +103,10 @@ if __name__ == '__main__':
       b'--strip-hit-pair=False',
       b'--output-dir=OUTPUT_DIR_GEN',
       b'--give-true-graph=True',
-      b'--save-graph-on-disk-graphml=False',
-      b'--save-graph-on-disk-npz=False',
+      b'--save-graph-on-disk-graphml=True',
+      b'--save-graph-on-disk-npz=True',
       b'--save-graph-on-disk-pyg=False',
-      b'--save-graph-on-disk-csv=False',
+      b'--save-graph-on-disk-csv=True',
       b'--min-pt-cut=1',
       b'--min-nhits=3',
       b'--phi-slice=False',
@@ -132,7 +122,8 @@ if __name__ == '__main__':
     event = 0
     devID = 1
     cupy.cuda.Device(devID)
-    GraphBuilder.build_event (event)
+#    GraphBuilder.build_event (event)
+    GraphBuilder.build_all_events()
     nb_nodes = GraphBuilder.nb_nodes (event)
     nb_edges = GraphBuilder.nb_edges (event)
     print ("nb nodes = ", nb_nodes)
@@ -209,7 +200,7 @@ if __name__ == '__main__':
 #    with torch.cuda.device(1):
 #        shape = (nb_events,1)
 #        y = as_tensor (R, shape, torch.float)
-
+    GraphBuilder.save()
     GraphBuilder.Destructor()
 
 shape = (2, 3, 4)

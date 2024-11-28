@@ -13,4 +13,5 @@ module load Production/cmake/3.25.0
 module load Programming_Languages/python/3.9.1
 module load Libraries/libtorch/1.4
 module load HPC_GPU_Cloud/nvidia_hpc_sdk/21.7
+module load Compilers/gcc/12.2.0
 export HPC=CC

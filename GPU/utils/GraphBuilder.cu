@@ -56,7 +56,9 @@ int main (int argc, char* argv[])
   for (int i=0; i<my_graph.nb_events(); i++)
     my_graph.build (nodes[i], edges[i], i);
 
+  my_graph.save (nodes, edges);
   delete [] nodes;
+  delete [] edges;
   end = clock();
   std::cout << "graph build cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
   std::cout << "end read file" << std::endl;

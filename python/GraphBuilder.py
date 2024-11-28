@@ -35,23 +35,8 @@ def __GraphBuilderBuildAllEvents():
     build_all_events.argtypes = None
     return build_all_events
 
-#------
-# nodes
-#------
-
-#----------------------
-#def __GraphBuilder_R():
-#----------------------
-#    R = GraphBuilder.GraphBuilder_R
-#    R.argtypes = [c_int]
-#    R.restype = c_void_p
-#    R.restype = POINTER (ctypes.c_float)
-#    return R
-
-
 # create __GraphBuilder function with get_GraphBuilder()
 GraphBuilderBuildAllEvents = __GraphBuilderBuildAllEvents()
-#GraphBuilder_R = __GraphBuilder_R()
 
 # convenient python wrapper for __cuda_sum
 # it does all job with types convertation
@@ -70,11 +55,32 @@ def as_vector (pointer, size, torch_type):
         ctypes.addressof(pointer.contents))
     return torch.frombuffer (arr, dtype=torch_type).view(size)
 
-def as_gpu_vector (pDevice : int, span : int, dtype : type, owner=None):
-    sizeByte = span * cupy.dtype(dtype).itemsize
-    mem = cupy.cuda.UnownedMemory (pDevice, sizeByte, owner)#(pDevice, sizeByte, owner)
-    memptr = MemoryPointer (mem, 0)
-    return cupy.ndarray(span, dtype=dtype, memptr=memptr)
+def as_gpu_vector (pointer, size, torch_type):
+    arr = (pointer._type_ * size).from_address(
+        ctypes.addressof(pointer.contents))
+    return torch.frombuffer (arr, dtype=torch_type).view(size) #.cuda()
+
+def as_cupy_vector (pointer, size, dtype, owner=None):
+    sizeByte = size * cupy.dtype(dtype).itemsize
+    mem = cupy.cuda.UnownedMemory (pointer, sizeByte, owner)
+    memptr = cupy.cuda.MemoryPointer (mem, 0)
+    return cupy.ndarray (size, dtype=cupy.float32, memptr=memptr)
+
+
+'''
+mem = cp.cuda.MemoryPointer(
+    cp.cuda.UnownedMemory(
+        raw_ptr.value,
+        dims[0] * dims[1] * dims[2] * cp.dtype(cp.float32).itemsize,
+        None),
+    0)
+cupy_array = cp.ndarray(dims, dtype=cp.float32, memptr=mem)
+cupy_array = cp
+    .asarray(cupy_array, dtype=cp.float32)
+    .reshape(dims[2], dims[1], dims[0])
+image_array = cp.transpose(cupy_array, axes=(1, 2, 0))
+'''
+
 
 #    mem = cupy.cuda.UnownedMemory(addressof(GraphBuilder_R(0)), nb_nodes, owner=None, device_id=1)
 #    memptr = cupy.cuda.MemoryPointer(mem, offset=0)
@@ -84,13 +90,15 @@ def as_gpu_vector (pDevice : int, span : int, dtype : type, owner=None):
 #    return cupy.ndarray(shape=0,
 #               dtype=np.float32,
 #               memptr=memptr)
-    return cupy.array([2, 3, 5])
+#    return cupy.array([2, 3, 5])
 
-def pDevice2CuPyArray (pDevice : int, span : int, dtype : type, owner=None):
+def pDevice2CuPyArray (pDevice, span, dtype, owner=None):
     sizeByte = span * cupy.dtype(dtype).itemsize
     mem = UnownedMemory (pDevice, sizeByte, owner)#(pDevice, sizeByte, owner)
     memptr = MemoryPointer (mem, 0)
-    return cupy.array (span, dtype=dtype, memptr=memptr)
+    return cupy.ndarray (span, dtype, memptr)
+
+
 
 if __name__ == '__main__':
     size=int(1024*1024)
@@ -128,45 +136,7 @@ if __name__ == '__main__':
     nb_nodes = GraphBuilder.nb_nodes (event)
     nb_edges = GraphBuilder.nb_edges (event)
     print ("nb nodes = ", nb_nodes)
-    shape = (nb_nodes,1)
-    R = GraphBuilder.R (event)
-
-#    Rgpu = cuda.array () #torch.zeros (nb_nodes,device='cuda') #torch.cuda.FloatTensor(2,1)
-#    pu = ctypes.cast(Rgpu.data_ptr(), ctypes.POINTER(ctypes.c_float))
-#    pu = GraphBuilder_R (0)
-
-    v_gpu = cupy.empty (nb_nodes, dtype=cupy.float32)
-#    float_gpu_ptr = ctypes.cast (v_gpu.data_ptr(), ctypes.POINTER(ctypes.c_uint64))
-    v_gpu = R
-    v_cpu = cupy.asnumpy (v_gpu)
-    print ("v cpu = ", v_cpu)
-
-#    puCuPy = pDevice2CuPyArray (addressof(pu), nb_nodes, cupy.float32, devID)
-    R_gpu = as_gpu_vector (R, nb_nodes, cupy.float32, devID)
-    R_reshaped = cupy.reshape (R_gpu, nb_nodes, 'C')
-#    R_gpu_cpu = cupy.asnumpy (R_gpu[0])
-    print ("translation to CPU: ", type(R_gpu))
-    print ("R_gpu shape = ", R_gpu.shape)
-    print ("R_gpu reshaped = ", R_reshaped.shape)
-#    punp = x_cpu = puCuPy.cupy.ndarray.get()
-    #punp = cupy.asnumpy(puCuPy)
-    print ("device = ", cupy.cuda.runtime.getDevice)
-#    R_cpu = cupy.asnumpy(R_gpu) #, device='gpu', gpu_id=1)
-#    R_gpu.detach().cpu().numpy()
-
-    x_gpu1 = cupy.array([2, 3, 5])
-    x_cpu = cupy.asnumpy(x_gpu1)
-    print ("x cpu = ", x_cpu)
-#    puCuPy.get_device()
-#    puTorch = torch.from_dlpack(puCuPy)
-#    capsule = torch.utils.dlpack.to_dlpack(puCuPy)
-#    py_list = pu.tolist(device='cuda')
-#    pt_tensor = torch.as_tensor(cupy_array, device='cuda')
-#    z = as_gpu_vector (pu, nb_nodes, torch.float)
-#    z.is_cuda
-#    print ("on device = ", z.get_device())
-#    Rgpu = as_gpu_vector (R, nb_nodes, cupy.cfloat)
-#tensor.detach().cpu().numpy()
+    print ("nb edges = ", nb_edges)
 
     hitID = torch.empty (nb_nodes, dtype=torch.uint64)
     uint64_ptr = ctypes.cast (hitID.data_ptr(), ctypes.POINTER(ctypes.c_uint64))

@@ -85,6 +85,5 @@ template <class T> class CUDA_graph_creator
 
     inline int nb_events () {return _nb_events;}
     void build (CUDA_nodes<T>&, CUDA_edges<T>&, int);
-    void build_all (CUDA_nodes<T>&, int);//, int*, int*, int*);
-    void save_csv (std::string = "");
+    void save (CUDA_nodes<T>*, CUDA_edges<T>*);
 };

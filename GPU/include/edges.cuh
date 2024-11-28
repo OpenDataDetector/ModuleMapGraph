@@ -43,7 +43,7 @@ template <class T> class CUDA_edges
     void untag_duplicate_sources (T, int);
     void untag_duplicate_targets (T, int);
 
-    inline int size () {return _nb_edges;}
+    inline int nb_edges () {return _nb_edges;}
     inline int* source () {return _edge_source;}
     inline int* target () {return _edge_target;}
     inline T* dR () {return _dR;}

@@ -63,7 +63,7 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
 
   public:
     CUDA_TTree_hits ();
-    CUDA_TTree_hits (bool true_graph, bool extra_features): TTree_hits<T> (true_graph, extra_features) {}
+    CUDA_TTree_hits (bool true_graph, bool extra_features): TTree_hits<T> (true_graph, extra_features) {_gpu_mem_allocated = false;}
     CUDA_TTree_hits (TTree_hits<T>&, const std::multimap<uint64_t,int>&);
 //    TTree_hits (hits<T>&);  // cast conversion to hits
     ~CUDA_TTree_hits ();
@@ -84,7 +84,7 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
     void DeviceToHost ();
 
     void HostToDevice();
-    void cudaFree();
+    void cuda_free();
     inline int* cuda_event_nb_modules () {return _cuda_event_nb_modules;}
     inline uint64_t* cuda_hit_id () {return _cuda_hit_id;}
     inline T* cuda_x () {return _cuda_x;}

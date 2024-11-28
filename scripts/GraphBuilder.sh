@@ -1,7 +1,7 @@
 GraphBuilder.exe \
     --gpu-nb-blocks=512 \
     --gpu-nb-events=1 \
-    --input-dir=1event \ #2024events \ # 100events \ # CTD23  2024events event.acorn \ # 100events events.Jan.J001 \
+    --input-dir=10events \ #2024events \ # 100events \ # CTD23  2024events event.acorn \ # 100events events.Jan.J001 \
     --input-filename-pattern=event \ # ttbar_uncorr_pu200_v5_event \
     --input-module-map=ModuleMap.90k \ #ModuleMap.90k \ #ModuleMap_rel24_ttbar_v5_89809evts \ # ModuleMap_rel24_ttbar_v5_89809evts \
     --input-strip-modules=stripModules_v00_2023-06-07.root \

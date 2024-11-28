@@ -19,12 +19,10 @@ CUDA_nodes<T>::~CUDA_nodes ()
 //---------------------------
 {
   if (_nb_nodes) {
-//    cudaFree (_cuda_x);
-//    cudaFree (_cuda_y);
+    cudaFree (_cuda_phi);
+    cudaFree (_cuda_eta);
     cudaFree (_cuda_z);
     cudaFree (_cuda_R);
-    cudaFree (_cuda_eta);
-    cudaFree (_cuda_phi);
     cudaFree (_cuda_hit_id);
   }
 }

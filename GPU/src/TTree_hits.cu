@@ -88,7 +88,7 @@ template <class T>
 CUDA_TTree_hits<T>::~CUDA_TTree_hits ()
 //-------------------------------------
 {
-  cudaFree ();
+  cuda_free ();
 }
 
 //------------------------------------------------------------------------------------------------------------------------------
@@ -166,22 +166,22 @@ void CUDA_TTree_hits<T>::HostToDevice ()
 }
 
 
-//----------------------------------
+//-----------------------------------
 template <class T>
-void CUDA_TTree_hits<T>::cudaFree ()
-//----------------------------------
+void CUDA_TTree_hits<T>::cuda_free ()
+//-----------------------------------
 {
   if (_gpu_mem_allocated) {
-    ::cudaFree (_cuda_hit_indice);
-    ::cudaFree (_cuda_vertices);
-    ::cudaFree (_cuda_phi);
-    ::cudaFree (_cuda_eta);
-    ::cudaFree (_cuda_R);
-    ::cudaFree (_cuda_z);
-    ::cudaFree (_cuda_y);
-    ::cudaFree (_cuda_x);
-    ::cudaFree (_cuda_hit_id);
-    ::cudaFree (_cuda_event_nb_modules);
+    cudaFree (_cuda_hit_indice);
+    cudaFree (_cuda_vertices);
+    cudaFree (_cuda_phi);
+    cudaFree (_cuda_eta);
+    cudaFree (_cuda_R);
+    cudaFree (_cuda_z);
+    cudaFree (_cuda_y);
+    cudaFree (_cuda_x);
+//    cudaFree (_cuda_hit_id);
+    cudaFree (_cuda_event_nb_modules);
     _gpu_mem_allocated = false;
   }
 }

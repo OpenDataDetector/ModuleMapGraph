@@ -227,8 +227,8 @@ CUDA_graph_creator<T>::~CUDA_graph_creator ()
   delete [] _cuda_TThits;
   cudaFree (_cuda_module2_hits);
   cudaFree (_cuda_module1_hits);
-  cudaFree (_cuda_nb_edges);
   cudaFree (_cuda_edge_sum);
+  cudaFree (_cuda_nb_edges);
 }
 
 //---------------------------------------------------------------------------------------
@@ -252,7 +252,6 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, i
 
   cudaDeviceSynchronize ();
   start = clock();
-  std::cout << "right call" << std::endl;
 
   dim3 block_dim = _blocks;
   int max_edges = 3000;
@@ -264,7 +263,6 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, i
   start_cpy = clock ();
   _cuda_TThits[event].HostToDevice();
   end_cpy = clock ();
-std::cout << "Host2Device ok" << std::endl;
 
   // ------------------------------
   // compute hits decoration values
@@ -275,10 +273,6 @@ std::cout << "Host2Device ok" << std::endl;
   TTree_hits_constants<<<grid_dim,block_dim>>> (_cuda_TThits[event].size(), _cuda_TThits[event].cuda_x(), _cuda_TThits[event].cuda_y(), _cuda_TThits[event].cuda_z(), _cuda_TThits[event].cuda_R(), _cuda_TThits[event].cuda_eta(), _cuda_TThits[event].cuda_phi());
   cudaDeviceSynchronize ();
   end_deco = clock ();
-
-  // ----------------------------------
-  // memory allocation for hits + edges
-  // ----------------------------------
 
   // ---------------------------------------------
   // loop over module doublets to kill connections
@@ -428,7 +422,7 @@ std::cout << "Host2Device ok" << std::endl;
   cudaFree (cuda_sorted_M2_hits);
   cudaFree (cuda_reduced_M2_hits);
   cudaFree (cuda_reduced_M1_hits);
-  _cuda_TThits[event].cudaFree();
+  _cuda_TThits[event].cuda_free();
 
   cudaDeviceSynchronize();
   end_free = clock();
@@ -444,18 +438,15 @@ std::cout << "Host2Device ok" << std::endl;
   std::cout << "cpu time for doublets loop: " << (long double)(end_doublets - start_doublets) / CLOCKS_PER_SEC << std::endl;
   std::cout << cyan << "cpu time for hits copy to GPU memory: " << (long double)(end_cpy - start_cpy) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for hits decorations: " << (long double)(end_deco - start_deco) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time for memory allocation: " << (long double)(end_alloc - start_alloc) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for doublets selection: " << (long double)(end_doublets - start_doublets) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for sum edges: " << (long double)(end_sum - start_sum) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for geometric cuts (doublets only): " << (long double)(end_geocuts - start_geocuts) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for triplets selection: " << (long double)(end_triplets - start_triplets) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for reduction: " << (long double)(end_reduction - start_reduction) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time to copy data from device to host: " << (long double)(end_memcpy - start_memcpy) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time to free memory: " << (long double)(end_free - start_free) / CLOCKS_PER_SEC << reset;
   std::cout << red << "cpu time for event processing (loop only - no i/o - no graphml): " << (long double)(end_free - start) / CLOCKS_PER_SEC << reset;
   std::cout << magenta << "cpu time for global selection (graphml construction): " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
   std::cout << blue << "CUDA infos: used memory " << (total_memory - free_memory)/pow(1024,3) << " Go / " << total_memory/pow(1024,3) << "Go" << reset;
-
 
   std::ofstream outfile;
   outfile.open("excel-data.txt", std::ios_base::app);
@@ -465,14 +456,12 @@ std::cout << "Host2Device ok" << std::endl;
             << nb_graph_hits << ","
             << (long double)(end_cpy - start_cpy) / CLOCKS_PER_SEC << ","
             << (long double)(end_deco - start_deco) / CLOCKS_PER_SEC << ","
-            << (long double)(end_alloc - start_alloc) / CLOCKS_PER_SEC << ","
             << (long double)(end_doublets - start_doublets) / CLOCKS_PER_SEC << ","
             << (long double)(end_sum - start_sum) / CLOCKS_PER_SEC << ","
             << (long double)(end_triplets - start_triplets) / CLOCKS_PER_SEC << ","
             << (long double)(end_reduction - start_reduction) / CLOCKS_PER_SEC << ","
-            << (long double)(end_memcpy - start_memcpy) / CLOCKS_PER_SEC << ","
             << (long double)(end_free - start_free) / CLOCKS_PER_SEC << ","
-//            << (total_memory - free_memory)/pow(1024,3)
+            << (total_memory - free_memory)/pow(1024,3)
             << std::endl;
   outfile.close();
 

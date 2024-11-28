@@ -313,7 +313,7 @@ void CUDA_edges<T>::cut_new_edges (CUDA_edges<T>& target_edges_layer, int blocks
   int blocks_2D = sqrt (2 * blocks);
   dim3 block_dim_2D (blocks_2D, blocks_2D);
   int nb_source_edges = _nb_edges;
-  int nb_target_edges = target_edges_layer.size();
+  int nb_target_edges = target_edges_layer.nb_edges();
   int size_source = (nb_source_edges + blocks_2D - 1) / blocks_2D;
   int size_target = (nb_target_edges + blocks_2D - 1) / blocks_2D;
   dim3 grid_dim_2D (size_source, size_target);

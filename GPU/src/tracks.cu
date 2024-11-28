@@ -86,8 +86,8 @@ template <class T>
 void CUDA_tracks::add (CUDA_edges<T>& layer, int blocks)
 //------------------------------------------------------
 {
-  dim3 grid_dim ((layer.size() + blocks - 1) / blocks);
-  add_hits<<<grid_dim,blocks>>> (_nb_hits, _hits, layer.size(), layer.source(), layer.target(), layer.tags(), _max_tracks, _max_hits_per_track);
+  dim3 grid_dim ((layer.nb_edges() + blocks - 1) / blocks);
+  add_hits<<<grid_dim,blocks>>> (_nb_hits, _hits, layer.nb_edges(), layer.source(), layer.target(), layer.tags(), _max_tracks, _max_hits_per_track);
 }
 
 
@@ -96,8 +96,8 @@ template <class T>
 void CUDA_tracks::reverse_add (CUDA_edges<T>& layer, int blocks)
 //--------------------------------------------------------------
 {
-  dim3 grid_dim ((layer.size() + blocks - 1) / blocks);
-  reverse_add_hits<<<grid_dim,blocks>>> (_nb_hits, _hits, layer.size(), layer.source(), layer.target(), layer.tags(), _max_tracks, _max_hits_per_track);
+  dim3 grid_dim ((layer.nb_edges() + blocks - 1) / blocks);
+  reverse_add_hits<<<grid_dim,blocks>>> (_nb_hits, _hits, layer.nb_edges(), layer.source(), layer.target(), layer.tags(), _max_tracks, _max_hits_per_track);
 }
 
 

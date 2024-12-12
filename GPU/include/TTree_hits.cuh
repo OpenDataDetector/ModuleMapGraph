@@ -45,7 +45,6 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
     //---------
     // CPU data
     //---------
-    std::vector<int> _event_nb_modules;
     std::string _event_ID;
     std::vector<int> _hit_indice; // indices for pts: _indice_first+1 -> indice_last
     std::vector<int> _vertices;
@@ -59,7 +58,6 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
     T *_cuda_R, *_cuda_eta, *_cuda_phi;
     uint64_t *_cuda_hit_id;
     int *_cuda_hit_indice, *_cuda_vertices;
-    int *_cuda_event_nb_modules;
 
   public:
     CUDA_TTree_hits ();
@@ -85,7 +83,6 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
 
     void HostToDevice();
     void cuda_free();
-    inline int* cuda_event_nb_modules () {return _cuda_event_nb_modules;}
     inline uint64_t* cuda_hit_id () {return _cuda_hit_id;}
     inline T* cuda_x () {return _cuda_x;}
     inline T* cuda_y () {return _cuda_y;}

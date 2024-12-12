@@ -45,8 +45,8 @@ module_triplet<T>::module_triplet (const geometric_cuts<T>& cuts12, const geomet
   _diff_dzdr_sum = diff_dzdr;
   _diff_dydx_sum = diff_dydx;
 
-  _diff_dzdr_sum_squares = diff_dzdr*diff_dzdr;
-  _diff_dydx_sum_squares = diff_dydx*diff_dydx;
+  _diff_dzdr_sum_squares = pow (diff_dzdr, 2);
+  _diff_dydx_sum_squares = pow (diff_dydx, 2);
 
   _occurence = 1;
 }
@@ -177,9 +177,9 @@ bool module_triplet<T>::add_occurence (const geometric_cuts<T>& cuts12, const ge
   if (_diff_dydx_min > diff_dydx) _diff_dydx_min = diff_dydx;
 
   _diff_dzdr_sum += diff_dzdr;
-  _diff_dzdr_sum_squares += diff_dzdr * diff_dzdr;
+  _diff_dzdr_sum_squares += pow (diff_dzdr, 2);
   _diff_dydx_sum += diff_dydx;
-  _diff_dydx_sum_squares += diff_dydx * diff_dydx;
+  _diff_dydx_sum_squares += pow (diff_dydx, 2);
 
   _MD12.add_occurence (cuts12);
   _MD23.add_occurence (cuts23);
@@ -210,4 +210,19 @@ void module_triplet<T>::add_occurences (const module_triplet<T>& ModuleTriplet)
   _MD23.add_occurences (ModuleTriplet.modules23());
 
   _occurence += ModuleTriplet._occurence;
+}
+
+
+//--------------------------------------------
+template <class T>
+void module_triplet<T>::add_numerical_error ()
+//--------------------------------------------
+{
+  _MD12.add_numerical_error ();
+  _MD23.add_numerical_error ();
+
+  _diff_dydx_min -= epsilon<T>();
+  _diff_dydx_max += epsilon<T>();
+  _diff_dzdr_min -= epsilon<T>();
+  _diff_dzdr_max += epsilon<T>();
 }

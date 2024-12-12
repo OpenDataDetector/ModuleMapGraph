@@ -28,6 +28,7 @@ __global__ void print (int *v1, int *v2, T *v3, int *pos, bool *mask, int size)
 template <class T>
 __global__ void print (T* vector, int size, char* txt="")
 {
+  printf ("print vector from walkthrough.cu \n");
   for (int i=0; i<size; i++)
     printf ("\033[31m%d ", vector[i]);
     printf ("\n");

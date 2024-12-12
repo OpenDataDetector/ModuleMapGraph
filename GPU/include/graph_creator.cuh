@@ -25,6 +25,7 @@
 #include <particles>
 #include <TTree_hits>
 #include <CUDA_TTree_hits>
+#include <CUDA_hits>
 #include <TTree_particles>
 #include <hits_infos>
 #include <graph>
@@ -42,7 +43,6 @@
 #include <CUDA_edges>
 #include <CUDA_error_check>
 
-typedef boost::unordered_map<uint64_t,int> mapB;
 
 //=========================================
 template <class T> class CUDA_graph_creator
@@ -54,6 +54,7 @@ template <class T> class CUDA_graph_creator
     bool _true_graph, _save_graph_graphml, _save_graph_npz, _save_graph_pyg, _save_graph_csv;
     int _nb_events;
     CUDA_TTree_hits<T> *_cuda_TThits;
+    CUDA_hits<T> *_cuda_hits;
     bool _strip_hit_pair, _extra_features;
     T _min_pt, _max_pt;
     long unsigned int _min_N_hits;
@@ -80,10 +81,12 @@ template <class T> class CUDA_graph_creator
 
   public:
     CUDA_graph_creator (boost::program_options::variables_map&);
+    CUDA_graph_creator (boost::program_options::variables_map&, int);
     CUDA_graph_creator (int, int, const std::string&);
     ~CUDA_graph_creator ();
 
     inline int nb_events () {return _nb_events;}
     void build (CUDA_nodes<T>&, CUDA_edges<T>&, int);
+    void build (CUDA_nodes<T>&, CUDA_edges<T>&, int, uint64_t*, uint64_t*, T*, T*, T*, int, int);
     void save (CUDA_nodes<T>*, CUDA_edges<T>*);
 };

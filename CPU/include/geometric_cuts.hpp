@@ -54,6 +54,7 @@ template <class T> class geometric_cuts
     inline T& dr () {return _dr;}
 
     bool check_cut_values () const;
+    void add_numerical_error (T);
     void min (const geometric_cuts<T>&);
     void max (const geometric_cuts<T>&);
     void sum (const geometric_cuts<T>&);

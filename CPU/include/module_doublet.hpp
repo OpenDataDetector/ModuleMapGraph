@@ -89,4 +89,5 @@ template <class T> class module_doublet
     inline bool cuts (const geometric_cuts<T> SP_cuts) {return _cuts_min.min_cuts (SP_cuts) || _cuts_max.max_cuts (SP_cuts);}
     bool add_occurence (const geometric_cuts<T>&);
     void add_occurences (const module_doublet<T>&);
+    void add_numerical_error ();
 };

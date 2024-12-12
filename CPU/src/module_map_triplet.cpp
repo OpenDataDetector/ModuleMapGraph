@@ -542,6 +542,19 @@ void module_map_triplet<T>::remove_cycles()
 */
 
 
+//------------------------------------------------
+template <class T>
+void module_map_triplet<T>::add_numerical_error ()
+//------------------------------------------------
+{
+  for (std::pair <const std::vector<uint64_t>, module_doublet<T> >& MMentry : _module_map_doublet)
+    MMentry.second.add_numerical_error ();
+
+  for (std::pair <const std::vector<uint64_t>, module_triplet<T> >& MMentry : _module_map_triplet)
+    MMentry.second.add_numerical_error ();
+}
+
+
 //-------------------------------------------------------------------------------
 template <class T>
 void module_map_triplet<T>::save_txt (std::string MM_output, const int precision)

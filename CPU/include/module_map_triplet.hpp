@@ -92,6 +92,7 @@ template <class T> class module_map_triplet : public TObject
     void sort ();
     void remove_unique_occurence ();
     void remove_cycles ();
+    void add_numerical_error();
 
     void save_txt (std::string, const int=16);
     void save_TTree (std::string);

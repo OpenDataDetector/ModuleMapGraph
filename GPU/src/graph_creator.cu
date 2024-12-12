@@ -149,6 +149,7 @@ void CUDA_graph_creator<T>::initialize (int device)
 
 //=====Public methods for graph creator======================================
 
+
 //--------------------------------------------------------------------------------------
 template <class T>
 CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map &po_vm)
@@ -156,7 +157,7 @@ CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map
 {
   get_program_options (po_vm);
   int device = 1;
-  initialize(device);
+  initialize (device);
 
   // log all hits events filenames
   std::string log_hits_filenames = "events-hits.txt";
@@ -200,6 +201,15 @@ CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map
   p_file.close();
 }
 
+//--------------------------------------------------------------------------------------------------
+template <class T>
+CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map &po_vm, int device)
+//--------------------------------------------------------------------------------------------------
+{
+  get_program_options (po_vm);
+  initialize (device);
+}
+
 //---------------------------------------------------------------------------------------------------
 template <class T>
 CUDA_graph_creator<T>::CUDA_graph_creator (int blocks, int device, const std::string &module_map_dir)
@@ -233,6 +243,51 @@ CUDA_graph_creator<T>::~CUDA_graph_creator ()
 
 //---------------------------------------------------------------------------------------
 template <class T>
+void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, int event, uint64_t* hitID, uint64_t* moduleID, T* x, T* y, T* z, int size, int blocks)
+//---------------------------------------------------------------------------------------
+{
+  clock_t start, end;
+  clock_t start_deco, end_deco;
+  clock_t start_doublets, end_doublets;
+  start = clock();
+
+  CUDA_hits<T> cuda_hits (_cuda_module_map_doublet, hitID, moduleID, x, y, z, size, blocks);
+  dim3 block_dim = _blocks;
+  int max_edges = 3000;
+
+  // ------------------------------
+  // compute hits decoration values
+  // ------------------------------
+
+  start_deco = clock ();
+  dim3 grid_dim = ((cuda_hits.size() + blocks - 1) / blocks);
+  hits_constants<<<grid_dim,blocks>>> (cuda_hits.cuda_R(), cuda_hits.cuda_eta(), cuda_hits.cuda_phi(), cuda_hits.size(), cuda_hits.cuda_x(), cuda_hits.cuda_y(), cuda_hits.cuda_z());
+  cudaDeviceSynchronize ();
+  end_deco = clock ();
+
+  // ---------------------------------------------
+  // loop over module doublets to kill connections
+  // ---------------------------------------------
+
+  start_doublets = clock();
+  grid_dim = ((_nb_doublets + blocks - 1) / blocks);
+  doublet_cuts<T><<<grid_dim,block_dim>>> (_nb_doublets, _cuda_module_map_doublet.cuda_module1(), _cuda_module_map_doublet.cuda_module2(), cuda_hits.cuda_R(), cuda_hits.cuda_z(), cuda_hits.cuda_eta(), cuda_hits.cuda_phi(),
+                                          _cuda_module_map_doublet.cuda_z0_min(), _cuda_module_map_doublet.cuda_z0_max(), _cuda_module_map_doublet.cuda_deta_min(), _cuda_module_map_doublet.cuda_deta_max(),
+                                          _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
+                                          cuda_hits.cuda_hit_indice(), TMath::Pi(), std::numeric_limits<T>::max(), _cuda_module1_hits, _cuda_module2_hits, _cuda_nb_edges, max_edges);
+
+  cudaDeviceSynchronize ();
+  end_doublets = clock();
+
+
+  end = clock();
+  std::cout << cyan << "cpu time for hits decorations: " << (long double)(end_deco - start_deco) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for doublets selection: " << (long double)(end_doublets - start_doublets) / CLOCKS_PER_SEC << reset;
+  std::cout << magenta << "cpu time for global selection: " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
+}
+
+//---------------------------------------------------------------------------------------
+template <class T>
 void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, int event)
 //---------------------------------------------------------------------------------------
 {
@@ -262,6 +317,7 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, i
 
   start_cpy = clock ();
   _cuda_TThits[event].HostToDevice();
+  cudaDeviceSynchronize ();
   end_cpy = clock ();
 
   // ------------------------------
@@ -294,6 +350,7 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, i
 
   start_sum = clock();
   scan (_cuda_edge_sum, _cuda_nb_edges, _blocks, _nb_doublets);
+GPU_ERROR_CHECK (cudaGetLastError());
 
   //---------------------------------------------
   // reduce nb of hits and sort by hid id M2 hits
@@ -301,6 +358,7 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, i
 
   int nb_doublet_edges;
   cudaMemcpy (&nb_doublet_edges, &(_cuda_edge_sum[_nb_doublets]), sizeof(int), cudaMemcpyDeviceToHost);
+  cudaDeviceSynchronize();
 
   int *cuda_reduced_M1_hits, *cuda_reduced_M2_hits;
   cudaMalloc (&cuda_reduced_M1_hits, nb_doublet_edges * sizeof(int));
@@ -333,9 +391,6 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, i
 
   CUDA_mask cuda_edge_tag (nb_doublet_edges);
   cudaMemset (cuda_edge_tag.cuda_mask(), 0, nb_doublet_edges * sizeof(bool));
-
-  cudaDeviceSynchronize();
-  end_geocuts = clock();
 
   cudaDeviceSynchronize();
   end_geocuts = clock();
@@ -373,6 +428,7 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, i
   scan (cuda_graph_vertices_sum, _cuda_TThits[event].cuda_vertices(), _blocks, nb_hits);
   int nb_graph_hits;
   cudaMemcpy (&nb_graph_hits, &(cuda_graph_vertices_sum[nb_hits]), sizeof(int), cudaMemcpyDeviceToHost);
+  cudaDeviceSynchronize();
 
   nodes.reduce (_cuda_TThits[event], cuda_graph_vertices_sum, nb_graph_hits, _blocks);
 
@@ -423,8 +479,8 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, i
   cudaFree (cuda_reduced_M2_hits);
   cudaFree (cuda_reduced_M1_hits);
   _cuda_TThits[event].cuda_free();
+GPU_ERROR_CHECK (cudaGetLastError());
 
-  cudaDeviceSynchronize();
   end_free = clock();
 
 

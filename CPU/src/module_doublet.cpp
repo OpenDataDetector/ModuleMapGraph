@@ -129,3 +129,13 @@ void module_doublet<T>::add_occurences (const module_doublet<T>& ModuleDoublet)
   // we must do sumSq1 += sumSq2 (ie use sum() and not sumSq())
   _cuts_sum_squares.sum (ModuleDoublet._cuts_sum_squares);
 }
+
+
+//--------------------------------------------
+template <class T>
+void module_doublet<T>::add_numerical_error ()
+//--------------------------------------------
+{
+  _cuts_min.add_numerical_error (-epsilon<T>());
+  _cuts_max.add_numerical_error (epsilon<T>());
+}

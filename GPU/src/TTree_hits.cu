@@ -61,8 +61,6 @@ CUDA_TTree_hits<T>::CUDA_TTree_hits (TTree_hits<T>& TThits, const std::multimap<
   _hit_indice.push_back (0);
   _gpu_mem_allocated = false;
 
-//  _R = _eta = _phi = std::vector<T> (_size);
-
   std::vector<int> nb_hits (module_map.size(), 0);
   for (std::pair<uint64_t, int> map : TThits.hits_map()) {
     std::_Rb_tree_const_iterator<std::pair<const uint64_t, int>> it = module_map.find (map.first);
@@ -91,12 +89,14 @@ CUDA_TTree_hits<T>::~CUDA_TTree_hits ()
   cuda_free ();
 }
 
+
 //------------------------------------------------------------------------------------------------------------------------------
 template <class T>
 void CUDA_TTree_hits<T>::add_event (std::string& event_id, TTree_hits<T>& TThits, const std::multimap<uint64_t,int>& module_map)
 //------------------------------------------------------------------------------------------------------------------------------
 {
   assert (! _size);
+  clock_t start =- clock();
 
   _size = TThits.size();
   _hit_indice.push_back (0);
@@ -122,7 +122,10 @@ void CUDA_TTree_hits<T>::add_event (std::string& event_id, TTree_hits<T>& TThits
 
   std::cout << magenta << "nb hits = " << _hit_indice [_hit_indice.size()-1] << reset;
   std::cout << "nb modules = " << nb_hits.size() << std::endl;
+  clock_t end = clock();
+  std::cout << cyan << "cpu time for TTree_hits allocation: " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
 }
+
 
 //--------------------------------------
 template <class T>
@@ -142,27 +145,27 @@ template <class T>
 void CUDA_TTree_hits<T>::HostToDevice ()
 //--------------------------------------
 {
-  assert (_size>0);
-  _vertices = std::vector<int> (_size, false);
-  _gpu_mem_allocated = true;
-  cudaMalloc (&_cuda_event_nb_modules, _event_nb_modules.size() * sizeof(int));
-  cudaMalloc (&_cuda_hit_id, _size * sizeof(uint64_t));
-  cudaMalloc (&_cuda_x, _size * sizeof(T));
-  cudaMalloc (&_cuda_y, _size * sizeof(T));
-  cudaMalloc (&_cuda_z, _size * sizeof(T));
-  cudaMalloc (&_cuda_R, _size * sizeof(T));
-  cudaMalloc (&_cuda_eta, _size * sizeof(T));
-  cudaMalloc (&_cuda_phi, _size * sizeof(T));
-  cudaMalloc (&_cuda_vertices, _size * sizeof(int));
-  cudaMalloc (&_cuda_hit_indice, _hit_indice.size() * sizeof(int));
+  if (!_gpu_mem_allocated) {
+    assert (_size>0);
+    _vertices = std::vector<int> (_size, false);
+    _gpu_mem_allocated = true;
+    cudaMalloc (&_cuda_hit_id, _size * sizeof(uint64_t));
+    cudaMalloc (&_cuda_x, _size * sizeof(T));
+    cudaMalloc (&_cuda_y, _size * sizeof(T));
+    cudaMalloc (&_cuda_z, _size * sizeof(T));
+    cudaMalloc (&_cuda_R, _size * sizeof(T));
+    cudaMalloc (&_cuda_eta, _size * sizeof(T));
+    cudaMalloc (&_cuda_phi, _size * sizeof(T));
+    cudaMalloc (&_cuda_vertices, _size * sizeof(int));
+    cudaMalloc (&_cuda_hit_indice, _hit_indice.size() * sizeof(int));
 
-  cudaMemcpy (_cuda_event_nb_modules, _event_nb_modules.data(), _event_nb_modules.size() * sizeof(int), cudaMemcpyHostToDevice);
-  cudaMemcpy (_cuda_hit_id, _hit_id.data(), _size * sizeof(uint64_t), cudaMemcpyHostToDevice);
-  cudaMemcpy (_cuda_x, _x.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
-  cudaMemcpy (_cuda_y, _y.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
-  cudaMemcpy (_cuda_z, _z.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
-  cudaMemcpy (_cuda_hit_indice, _hit_indice.data(), _hit_indice.size() * sizeof (int), cudaMemcpyHostToDevice);
-  cudaMemcpy (_cuda_vertices, _vertices.data(), _size * sizeof (int), cudaMemcpyHostToDevice);
+    cudaMemcpy (_cuda_hit_id, _hit_id.data(), _size * sizeof(uint64_t), cudaMemcpyHostToDevice);
+    cudaMemcpy (_cuda_x, _x.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
+    cudaMemcpy (_cuda_y, _y.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
+    cudaMemcpy (_cuda_z, _z.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
+    cudaMemcpy (_cuda_hit_indice, _hit_indice.data(), _hit_indice.size() * sizeof (int), cudaMemcpyHostToDevice);
+    cudaMemcpy (_cuda_vertices, _vertices.data(), _size * sizeof (int), cudaMemcpyHostToDevice);
+  }
 }
 
 
@@ -181,7 +184,6 @@ void CUDA_TTree_hits<T>::cuda_free ()
     cudaFree (_cuda_y);
     cudaFree (_cuda_x);
 //    cudaFree (_cuda_hit_id);
-    cudaFree (_cuda_event_nb_modules);
     _gpu_mem_allocated = false;
   }
 }

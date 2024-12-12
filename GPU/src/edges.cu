@@ -24,6 +24,7 @@ __global__ void print (int* vector, int size)
 
 __global__ void print (float* vector, int size)
 {
+  printf ("print vector from edges.cu \n");
   for (int i=0; i<size; i++)
     printf ("%f ", vector[i]);
     printf ("\n");

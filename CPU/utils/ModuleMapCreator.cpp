@@ -99,11 +99,12 @@ int main (int argc, char* argv[])
   cmd_root_hits = "ls " + events_path + "|grep event |grep truth.csv >> " + root_hits_filenames;
   system (cmd_root_hits.c_str());
   module_map_triplet<data_type1> my_module_map (vm, root_hits_filenames, root_particles_filenames);
+  my_module_map.add_numerical_error();
 
   if (vm["save-module-map-on-disk-root"].as<bool>()) my_module_map.save_TTree (vm["output-module-map"].as<std::string>());
   if (vm["save-module-map-on-disk-txt"].as<bool>()) my_module_map.save_txt (vm["output-module-map"].as<std::string>());
 
-  if( vm["input-module-map"].as<std::string>() != "" ){
+  if( vm["input-module-map"].as<std::string>() != "" ) {
     module_map_triplet<data_type1> charline_module_map;
     //charline_module_map.read_TTree ("MMTriplet_3hits_ptCut300MeV_events_woutOverlapSP_particleInfo.root");
     charline_module_map.read_TTree (vm["input-module-map"].as<std::string>());

@@ -135,6 +135,13 @@ if __name__ == '__main__':
     hitID_py = as_vector (uint64_ptr, nb_nodes, torch.int64)
     print ("hitsID =", hitID_py)
 
+#    v_gpu = torch.empty (nb_nodes, dtype=torch.float, device='cuda:1')
+#    float_ptr_gpu = ctypes.cast (v_gpu.data_ptr(), ctypes.POINTER(ctypes.c_float))
+#
+#    GraphBuilder.R (float_ptr_gpu, event)
+#    R_py_gpu = as_vector (float_ptr_gpu, nb_nodes, torch.float)
+#    print ("R gpu = ", R_py_gpu)
+
     v = torch.empty (nb_nodes, dtype=torch.float)
     float_ptr = ctypes.cast (v.data_ptr(), ctypes.POINTER(ctypes.c_float))
 

@@ -40,6 +40,7 @@ template <class T> class CUDA_module_map_doublet
     //---------
     // CPU data
     //---------
+    bool _memory_allocation;
     int _nb_doublets;
 
     //geometric cuts for doublets
@@ -47,6 +48,7 @@ template <class T> class CUDA_module_map_doublet
 
     std::vector<int> _module1, _module2;
     std::multimap<uint64_t, int> _module_map;
+    std::vector<uint64_t> _modulesID;
     unsigned* map_addresses;
 
     void allocate_doublets ();
@@ -56,9 +58,10 @@ template <class T> class CUDA_module_map_doublet
     //---------
     T *_cuda_z0_min, *_cuda_z0_max, *_cuda_dphi_min, *_cuda_dphi_max, *_cuda_phi_slope_min, *_cuda_phi_slope_max, *_cuda_deta_min, *_cuda_deta_max;
     int *_cuda_module1, *_cuda_module2;
+    uint64_t *_cuda_modulesID;
 
   public:
-    CUDA_module_map_doublet () {_nb_doublets=0;}
+    CUDA_module_map_doublet () {_nb_doublets=0; _memory_allocation = false;}
     CUDA_module_map_doublet (module_map_triplet<T>&);
     ~CUDA_module_map_doublet ();
 
@@ -71,6 +74,7 @@ template <class T> class CUDA_module_map_doublet
 
     inline int* cuda_module1 () {return _cuda_module1;}
     inline int* cuda_module2 () {return _cuda_module2;}
+    inline uint64_t* cuda_modules_ID () const {return _cuda_modulesID;}
     inline T* cuda_z0_min () {return _cuda_z0_min;}
     inline T* cuda_z0_max () {return _cuda_z0_max;}
     inline T* cuda_dphi_min () {return _cuda_dphi_min;}

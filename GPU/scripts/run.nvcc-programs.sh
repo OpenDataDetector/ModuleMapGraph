@@ -7,7 +7,6 @@
 #* copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
 #***************************************************************/
 
-source $Tracking_path/configure.RTX8000.sh
 [[ -d build/bin ]] && rm build/bin
 ln -sf $Tracking_path/build/nvcc/bin $Tracking_path/build/bin
 [[ -d build/lib ]] && rm build/lib

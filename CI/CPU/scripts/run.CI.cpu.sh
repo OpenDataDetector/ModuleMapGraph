@@ -18,16 +18,17 @@ if [[ -d "$Tracking_path/log" ]]; then
 fi
 mkdir $Tracking_path/log
 
+echo -e
 echo  -e "\033[33;34mPlease wait, Module Map tests in progress on the CTD2023 dataset ...\033[0m"
-source $Tracking_path/CI/CPU/scripts/ModuleMap-2023.CI.sh
+source $Tracking_path/CI/CPU/scripts/ModuleMap.CI.sh 2023
 
 rm $Tracking_path/log/* || true
 echo  -e "\033[33;34mPlease wait, Module Map tests in progress on the 2024 dataset ...\033[0m"
-source $Tracking_path/CI/CPU/scripts/ModuleMap-2024.CI.sh
+source $Tracking_path/CI/CPU/scripts/ModuleMap.CI.sh 2024
 
 rm $Tracking_path/log/* || true
 echo  -e "\033[33;34mPlease wait, Graph Builder tests in progress on the CTD2023 dataset ...\033[0m"
-source $Tracking_path/CI/CPU/scripts/GraphBuilder-2023.CI.sh
+source $Tracking_path/CI/CPU/scripts/GraphBuilder.CI.sh 2023
 
 #genreate dataset and adjust test (non continuouis data filenames)
 #rm $Tracking_path/log/* || true

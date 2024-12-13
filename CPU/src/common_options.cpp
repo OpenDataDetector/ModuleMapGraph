@@ -49,7 +49,7 @@ void common_options::add_input_options (boost::program_options::options_descript
 {
   // Add specific options for this example
   opt.add_options() ("input-dir", boost::program_options::value<std::string>()->default_value(""), "Input directory location.")
-                    ("input-filename-pattern", boost::program_options::value<std::string>()->default_value(""), "Input filename pattern (common to all files).")
+                    ("input-filename-pattern", boost::program_options::value<std::string>()->default_value("event"), "Input filename pattern (common to all files).")
                     ("grid-input-dir", boost::program_options::value<std::string>()->default_value(""), "Input directory location on the grid.")
                     ("input-files", boost::program_options::value<std::vector<std::string>>(), "Input files, can occur multiple times.")
                     ("input-root", boost::program_options::value<bool>()->default_value(false), "Switch on to read '.root' file(s).")
@@ -97,6 +97,17 @@ void common_options::add_output_options (boost::program_options::options_descrip
     break;
    }
 }
+
+//--------------------------------------------------------------------------------------------
+void common_options::add_module_map_options (boost::program_options::options_description& opt)
+//--------------------------------------------------------------------------------------------
+{
+  // Add specific options for this example
+  opt.add_options() ("save-module-map-on-disk-root", boost::program_options::value<bool>()->default_value(true), "Save Module Map in '.root' file.");
+  opt.add_options() ("save-module-map-on-disk-txt", boost::program_options::value<bool>()->default_value(false), "Save Module Map in '.txt' file.");
+}
+
+
 /*
   if (formatFlags == output_format::Root)
     opt.add_options() ("output-root", bool_switch(), "Switch on to write '.root' output file(s).");
@@ -158,6 +169,9 @@ void common_options::add_graph_options (boost::program_options::options_descript
   opt.add_options () ("min-pt-cut", boost::program_options::value<T>()->default_value(0.), "Min cut on the generated particles");
   opt.add_options () ("max-pt-cut", boost::program_options::value<T>()->default_value(0.), "Max cut on the generated particles");
   opt.add_options () ("min-nhits", boost::program_options::value<long unsigned int>()->default_value(2), "Min cut of number of hits of generated particles");
+  opt.add_options () ("drsel", boost::program_options::value<int>()->default_value(-1), "Selection on dr: (-1) all, (0) dr>=0, (1) dr>0 [default -1]");
+  opt.add_options () ("nan2zero", boost::program_options::value<bool>()->default_value(false), "When dr==0, force edge feature put at std::numeric_limits<T>::max() to 0 instead");
+  opt.add_options () ("closest-to-vertex", boost::program_options::value<bool>()->default_value(false), "When several hit from same particle on same module keep the closest to the vertex instead of the farest");
   opt.add_options () ("extra-features", boost::program_options::value<bool>()->default_value(false), "Reads extra data in hit files to add edge features");
   opt.add_options () ("strip-hit-pair", boost::program_options::value<bool>()->default_value(true), "Recompute position of barrel-strip hits at edge level, for edge features (enable extra-features option)");
   opt.add_options () ("input-strip-modules", boost::program_options::value<std::string>(), " File containing strip modules DB");

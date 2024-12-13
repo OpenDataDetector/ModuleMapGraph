@@ -16,6 +16,8 @@ module_doublet<T>::module_doublet ()
 {
   _cuts_min = geometric_cuts<T> (-999, -999, -999, -999);
   _cuts_max = geometric_cuts<T> (999, 999, 999, 999);
+  _cuts_sum = geometric_cuts<T>(0.,0.,0.,0.);
+  _cuts_sumSq = geometric_cuts<T>(0.,0.,0.,0.);
 }
 
 
@@ -25,6 +27,9 @@ module_doublet<T>::module_doublet (const geometric_cuts<T>& cuts)
 //---------------------------------------------------------------
 {
   _cuts_min = _cuts_max = cuts;
+  _cuts_sum = cuts;
+  _cuts_sumSq = geometric_cuts<T>(0.,0.,0.,0.);
+  _cuts_sumSq.sumSq(cuts);
 }
 
 
@@ -72,6 +77,9 @@ void module_doublet<T>::branch (TTree* treeModuleDoublets, const std::string& mo
 {
   _cuts_min.branch (treeModuleDoublets, modules, "min");
   _cuts_max.branch (treeModuleDoublets, modules, "max");
+  _cuts_sum.branch (treeModuleDoublets, modules, "sum");
+  _cuts_sumSq.branch (treeModuleDoublets, modules, "sumSq");
+
 }
 
 
@@ -82,6 +90,14 @@ void module_doublet<T>::set_branch_address (TTree* treeModuleDoublets, const std
 {
   _cuts_min.set_branch_address (treeModuleDoublets, modules, "min");
   _cuts_max.set_branch_address (treeModuleDoublets, modules, "max");
+
+  // For backward compatibility, if sum and sumSq branches are not present
+  // do not try to read them
+  TObjArray* branches = treeModuleDoublets->GetListOfBranches();
+  if( branches->FindObject((std::string("z0sum")+std::string("_")+modules).c_str()) ){
+    _cuts_sum.set_branch_address (treeModuleDoublets, modules, "sum");
+    _cuts_sumSq.set_branch_address (treeModuleDoublets, modules, "sumSq");
+  }
 }
 
 
@@ -93,6 +109,8 @@ bool module_doublet<T>::add_occurence (const geometric_cuts<T>& cuts)
   if (!cuts.check_cut_values()) return false;
   _cuts_min.min (cuts);
   _cuts_max.max (cuts);
+  _cuts_sum.sum(cuts);
+  _cuts_sumSq.sumSq(cuts);
 
   return true;
 }
@@ -100,9 +118,15 @@ bool module_doublet<T>::add_occurence (const geometric_cuts<T>& cuts)
 
 //----------------------------------------------------------------------------
 template <class T>
-void module_doublet<T>::add_occurence (const module_doublet<T>& ModuleDoublet)
+void module_doublet<T>::add_occurences(const module_doublet<T>& ModuleDoublet)
 //----------------------------------------------------------------------------
 {
   _cuts_min.min (ModuleDoublet._cuts_min);
   _cuts_max.max (ModuleDoublet._cuts_max);
+  _cuts_sum.sum(ModuleDoublet._cuts_sum);
+
+  // If the ModuleDoublet stroe already a sum of squares (and not only one idivial square)
+  // we cannot do sumSq1 += sumSq2*sumSq2
+  // we must do sumSq1 += sumSq2 (ie use sum() and not sumSq())
+  _cuts_sumSq.sum(ModuleDoublet._cuts_sumSq);
 }

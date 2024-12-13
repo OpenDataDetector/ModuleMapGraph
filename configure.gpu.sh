@@ -4,7 +4,7 @@ export Tracking_path=$(pwd)
 export PATH=$PATH:$Tracking_path/build/bin
 #export CUDA_HOME=/usr/local/cuda-12
 echo -e 'installation path:' $Tracking_path
-mkdir $Tracking_path/build
+[[ ! -d $Tracking_path/build ]] && mkdir $Tracking_path/build
 export PATH=$PATH:$Tracking_path/build/bin
 #export PATH=$PATH:/sps/l2it/collard/cmake-3.28.2/build/Bootstrap.cmk/
 #export PATH=$PATH:/sps/l2it/collard/boost/boost_1_84_0/

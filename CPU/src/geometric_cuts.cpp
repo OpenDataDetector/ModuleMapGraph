@@ -45,7 +45,8 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<V>& TThits, const int& it1, 
   if (_dphi > TMath::Pi()) _dphi -= 2 * TMath::Pi();
   else if (_dphi < -TMath::Pi()) _dphi += 2 * TMath::Pi();
 
-  if (abs(_dr) > epsilon<T>()) {
+//  if (abs(_dr) > epsilon<T>()) {
+    if (_dr) {
     _phi_slope = _dphi / _dr;
     _r_phi_slope = R * _phi_slope;
     _z0 = z1 - R1 * dz / _dr;
@@ -82,7 +83,8 @@ T Diff_dydx (const TTree_hits<T>& TThits, const int& it1, const int& it2, const 
   bool dx23 = abs(dx_23) > epsilon<T>();
 
   T diff_dydx = 0;
-  if (dx12 && dx23)
+//  if (dx12 && dx23)
+  if (dx_12 && dx_23)
     diff_dydx = (dy_12 / dx_12) - (dy_23 / dx_23);
   else
    if (dx12) {
@@ -113,7 +115,8 @@ template <class T>
   bool dr23 = abs(dr_23) > epsilon<T>();
   T diff_dzdr = 0;
 
-  if (dr12 && dr23)
+//  if (dr12 && dr23)
+  if (dr_12 && dr_23)
     diff_dzdr = (dz_12 / dr_12) - (dz_23 / dr_23);
   else
     if (dr12) {

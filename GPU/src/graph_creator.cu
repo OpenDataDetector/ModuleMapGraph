@@ -249,9 +249,11 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, i
   clock_t start, end;
   clock_t start_deco, end_deco;
   clock_t start_doublets, end_doublets;
+  clock_t start_sum, end_sum;
   start = clock();
 
   CUDA_hits<T> cuda_hits (_cuda_module_map_doublet, hitID, moduleID, x, y, z, size, blocks);
+  print<<<1,1>>> (cuda_hits.cuda_x(), 20);
   dim3 block_dim = _blocks;
   int max_edges = 3000;
 
@@ -261,7 +263,8 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, i
 
   start_deco = clock ();
   dim3 grid_dim = ((cuda_hits.size() + blocks - 1) / blocks);
-  hits_constants<<<grid_dim,blocks>>> (cuda_hits.cuda_R(), cuda_hits.cuda_eta(), cuda_hits.cuda_phi(), cuda_hits.size(), cuda_hits.cuda_x(), cuda_hits.cuda_y(), cuda_hits.cuda_z());
+  hits_constants<<<grid_dim,blocks>>> (cuda_hits.cuda_R(), cuda_hits.cuda_eta(), cuda_hits.cuda_phi(), cuda_hits.cuda_x(), cuda_hits.cuda_y(), cuda_hits.cuda_z(), cuda_hits.size());
+  print<<<1,1>>> (cuda_hits.cuda_R(), 20);
   cudaDeviceSynchronize ();
   end_deco = clock ();
 
@@ -279,8 +282,44 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, i
   cudaDeviceSynchronize ();
   end_doublets = clock();
 
+  //----------------
+  // sum nb of edges
+  //----------------
+
+  start_sum = clock();
+  scan (_cuda_edge_sum, _cuda_nb_edges, _blocks, _nb_doublets);
+
+  //---------------------------------------------
+  // reduce nb of hits and sort by hid id M2 hits
+  //---------------------------------------------
+
+  int nb_doublet_edges;
+  cudaMemcpy (&nb_doublet_edges, &(_cuda_edge_sum[_nb_doublets]), sizeof(int), cudaMemcpyDeviceToHost);
+  cudaDeviceSynchronize();
+
+/*
+  int *cuda_reduced_M1_hits, *cuda_reduced_M2_hits;
+  cudaMalloc (&cuda_reduced_M1_hits, nb_doublet_edges * sizeof(int));
+  cudaMalloc (&cuda_reduced_M2_hits, nb_doublet_edges * sizeof(int));
+  compact_stream<<<grid_dim,block_dim>>> (cuda_reduced_M1_hits, _cuda_module1_hits, _cuda_edge_sum, max_edges, _nb_doublets);
+  compact_stream<<<grid_dim,block_dim>>> (cuda_reduced_M2_hits, _cuda_module2_hits, _cuda_edge_sum, max_edges, _nb_doublets);
+
+  int *cuda_sorted_M2_hits;
+  cudaMalloc (&cuda_sorted_M2_hits, nb_doublet_edges * sizeof(int));
+  grid_dim = ((nb_doublet_edges + block_dim.x - 1) / block_dim.x);
+  init_vector<<<grid_dim,block_dim>>> (cuda_sorted_M2_hits, nb_doublet_edges);
+  grid_dim = ((_nb_doublets + block_dim.x - 1) / block_dim.x);
+  partial_quick_sort<<<grid_dim,block_dim>>> (cuda_sorted_M2_hits, cuda_reduced_M2_hits, _cuda_edge_sum, _nb_doublets);
+*/
+  end_sum = clock();
+
 
   end = clock();
+
+//  std::cout << "nb nodes = " << nb_graph_hits << std::endl;
+  std::cout << "nb edges after MD cuts = " << nb_doublet_edges << std::endl;
+//  std::cout << "nb edges after MT cuts = " << nb_graph_edges << std::endl;
+
   std::cout << cyan << "cpu time for hits decorations: " << (long double)(end_deco - start_deco) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for doublets selection: " << (long double)(end_doublets - start_doublets) / CLOCKS_PER_SEC << reset;
   std::cout << magenta << "cpu time for global selection: " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
@@ -318,6 +357,7 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, i
   start_cpy = clock ();
   _cuda_TThits[event].HostToDevice();
   cudaDeviceSynchronize ();
+  print<<<1,1>>> (_cuda_TThits[event].cuda_x(), 20);
   end_cpy = clock ();
 
   // ------------------------------
@@ -329,6 +369,7 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, i
   TTree_hits_constants<<<grid_dim,block_dim>>> (_cuda_TThits[event].size(), _cuda_TThits[event].cuda_x(), _cuda_TThits[event].cuda_y(), _cuda_TThits[event].cuda_z(), _cuda_TThits[event].cuda_R(), _cuda_TThits[event].cuda_eta(), _cuda_TThits[event].cuda_phi());
   cudaDeviceSynchronize ();
   end_deco = clock ();
+  print<<<1,1>>> (_cuda_TThits[event].cuda_R(), 20);
 
   // ---------------------------------------------
   // loop over module doublets to kill connections

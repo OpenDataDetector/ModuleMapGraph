@@ -240,10 +240,10 @@ template<class T>
 void geometric_cuts<T>::add_numerical_error (T epsilon)
 //-----------------------------------------------------
 {
-  _z0 += epsilon;
-  _dphi += epsilon;
-  _phi_slope += epsilon;
-  _deta += epsilon;
+  _z0 += abs(_z0) * epsilon;
+  _dphi += abs(_dphi) * epsilon;
+  _phi_slope += abs(_phi_slope) * epsilon;
+  _deta += abs(_deta) * epsilon;
 }
 
 

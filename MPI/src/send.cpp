@@ -28,6 +28,16 @@ void send (const module_doublet<T>& ModuleDoublet, int to_thread, int tag, MPI::
   MPI::COMM_WORLD.Send (&ModuleDoublet.phi_slope_max(), 1, MPI_data_type, to_thread, tag);
   MPI::COMM_WORLD.Send (&ModuleDoublet.deta_min(), 1, MPI_data_type, to_thread, tag);
   MPI::COMM_WORLD.Send (&ModuleDoublet.deta_max(), 1, MPI_data_type, to_thread, tag);
+
+  MPI::COMM_WORLD.Send (&ModuleDoublet.z0_sum(), 1, MPI_data_type, to_thread, tag);
+  MPI::COMM_WORLD.Send (&ModuleDoublet.deta_sum(), 1, MPI_data_type, to_thread, tag);
+  MPI::COMM_WORLD.Send (&ModuleDoublet.dphi_sum(), 1, MPI_data_type, to_thread, tag);
+  MPI::COMM_WORLD.Send (&ModuleDoublet.phi_slope_sum(), 1, MPI_data_type, to_thread, tag);
+
+  MPI::COMM_WORLD.Send (&ModuleDoublet.z0_sumSq(), 1, MPI_data_type, to_thread, tag);
+  MPI::COMM_WORLD.Send (&ModuleDoublet.deta_sumSq(), 1, MPI_data_type, to_thread, tag);
+  MPI::COMM_WORLD.Send (&ModuleDoublet.dphi_sumSq(), 1, MPI_data_type, to_thread, tag);
+  MPI::COMM_WORLD.Send (&ModuleDoublet.phi_slope_sumSq(), 1, MPI_data_type, to_thread, tag);
 }
 
 //------------------------------------------------------------------------
@@ -43,6 +53,13 @@ void send (const module_triplet<T>& ModuleTriplet, int to_thread, int tag)
   MPI::COMM_WORLD.Send (&ModuleTriplet.diff_dydx_max(), 1, cut_type, to_thread, tag);
   MPI::COMM_WORLD.Send (&ModuleTriplet.diff_dzdr_min(), 1, cut_type, to_thread, tag);
   MPI::COMM_WORLD.Send (&ModuleTriplet.diff_dzdr_max(), 1, cut_type, to_thread, tag);
+
+  MPI::COMM_WORLD.Send (&ModuleTriplet.diff_dydx_sum(), 1, cut_type, to_thread, tag);
+  MPI::COMM_WORLD.Send (&ModuleTriplet.diff_dzdr_sum(), 1, cut_type, to_thread, tag);
+
+  MPI::COMM_WORLD.Send (&ModuleTriplet.diff_dydx_sumSq(), 1, cut_type, to_thread, tag);
+  MPI::COMM_WORLD.Send (&ModuleTriplet.diff_dzdr_sumSq(), 1, cut_type, to_thread, tag);
+
   cut_type.Free();
 
   send (ModuleTriplet.modules12(), to_thread, tag);
@@ -59,6 +76,12 @@ void send (const module_triplet<T>& ModuleTriplet, int to_thread, int tag, MPI::
   MPI::COMM_WORLD.Send (&ModuleTriplet.diff_dydx_max(), 1, MPI_data_type, to_thread, tag);
   MPI::COMM_WORLD.Send (&ModuleTriplet.diff_dzdr_min(), 1, MPI_data_type, to_thread, tag);
   MPI::COMM_WORLD.Send (&ModuleTriplet.diff_dzdr_max(), 1, MPI_data_type, to_thread, tag);
+
+  MPI::COMM_WORLD.Send (&ModuleTriplet.diff_dydx_sum(), 1, MPI_data_type, to_thread, tag);
+  MPI::COMM_WORLD.Send (&ModuleTriplet.diff_dzdr_sum(), 1, MPI_data_type, to_thread, tag);
+
+  MPI::COMM_WORLD.Send (&ModuleTriplet.diff_dydx_sumSq(), 1, MPI_data_type, to_thread, tag);
+  MPI::COMM_WORLD.Send (&ModuleTriplet.diff_dzdr_sumSq(), 1, MPI_data_type, to_thread, tag);
 
   send (ModuleTriplet.modules12(), to_thread, tag, MPI_data_type);
   send (ModuleTriplet.modules23(), to_thread, tag, MPI_data_type);

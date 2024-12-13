@@ -35,6 +35,11 @@ graph_creator<T>::graph_creator (boost::program_options::variables_map& po_vm)
   _eta_cut2 = po_vm["cut2-eta"].as<T> ();
   _strip_hit_pair = po_vm["strip-hit-pair"].as<bool> ();
   _extra_features = po_vm["extra-features"].as<bool> ();
+  
+  _drsel = static_cast<DRsel>(po_vm["drsel"].as<int>());
+
+  if(_drsel==POS_dr) std::cout<<"Keeping only triplets with dr >= 0 "<<std::endl;
+  if(_drsel==STRICTPOS_dr) std::cout<<"Keeping only triplets with dr > 0 "<<std::endl;
 
   if (_strip_hit_pair) {
     _strip_module_DB = strip_module_DB<data_type2> (po_vm["input-strip-modules"].as<std::string> ());

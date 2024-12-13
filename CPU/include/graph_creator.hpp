@@ -64,6 +64,8 @@ template <class T> class graph_creator
 
     module_map_triplet<T> _module_map_triplet;
 
+    DRsel _drsel;
+
 
   public:
     graph_creator (boost::program_options::variables_map&);

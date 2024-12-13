@@ -75,7 +75,8 @@ module_map_triplet<data_type1> master_compute_partial_module_map (boost::program
     std::cout << "saving MM on thread # " << my_rank << std::endl;
     std::string MM_name = vm["output-module-map"].as<std::string>() + std::to_string(my_rank);
     my_module_map.save_TTree (MM_name);
-    my_module_map.save_txt (MM_name);
+    if(vm["force-output-txt"].as<bool> ())
+      my_module_map.save_txt (MM_name);
   }
 
   return my_module_map;
@@ -102,7 +103,8 @@ void slaves_compute_partial_module_map (boost::program_options::variables_map& v
     std::cout << "saving MM on thread # " << my_rank << std::endl;
     std::string MM_name = vm["output-module-map"].as<std::string>() + std::to_string(my_rank);
     my_module_map.save_TTree (MM_name);
-    my_module_map.save_txt (MM_name);
+    if(vm["force-output-txt"].as<bool> ())
+      my_module_map.save_txt (MM_name);
   }
 }
 
@@ -119,7 +121,8 @@ void master_module_map_reconstruction (boost::program_options::variables_map& vm
   }
 
   FullModuleMap.save_TTree (vm["output-module-map"].as<std::string>());
-  FullModuleMap.save_txt (vm["output-module-map"].as<std::string>());
+  if(vm["force-output-txt"].as<bool> ())
+    FullModuleMap.save_txt (vm["output-module-map"].as<std::string>());
 }
 
 //-------------------------------

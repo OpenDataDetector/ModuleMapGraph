@@ -11,12 +11,13 @@
 #
 #SBATCH --job-name=ModuleMapCreator
 #SBATCH --output=log/ModuleMapCreator.log
-#SBATCH --nodes=1
-#SBATCH --ntasks=3
+#SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
-#SBATCH --time=5:00
-#SBATCH --mem-per-cpu=2000
-#SBATCH --partition=flash
+#SBATCH --time=4:00:00
+#SBATCH --mem-per-cpu=8000
+#SBATCH --partition=hpc
+#SBATCH --account=atlas
+#SBATCH --mail-type=END,FAIL          # Mail events (NONE, BEGIN, END, FAIL, ALL)
 
 #Affiche infos
 NCPU=$SLURM_NTASKS
@@ -39,13 +40,16 @@ echo -n 'started on : '
 date
 echo ------------------------------------------------------
 
-cd $PBS_O_WORKDIR
-echo 'Tracking directory: ' $1
-cd $1
+echo 'Working directory: ' $1
+
+#setup
+source $1/setup_cvmfs_lcg.cpu.sh
 
 #execute program
 #sh "scripts/ModuleMapCreator.slurm.sh" // recursive call - do not use
-sh "MPI/scripts/ModuleMapCreator.mpi.sh"
+sh "$1/build/bin/ModuleMapCreator.exe --input-dir=$2 --output-module-map=$3/ModuleMap.$4.root --min-pt-cut=1. --min-nhits=3 --drsel=$5 --closest-to-vertex=$6 --nan2zero=$7 --log=$3"
+#call executable with correct arguments. No need to use script shell
+cd $1
 
 echo
 echo ------------------------------------------------------

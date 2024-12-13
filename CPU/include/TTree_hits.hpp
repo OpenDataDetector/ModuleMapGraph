@@ -167,8 +167,6 @@ template <class T> class TTree_hits
     T Phi_cluster2 (int) const;
     // end of part for Heberth's code
 
-    template <class Tf> friend Tf Diff_dydx (const TTree_hits<Tf>&, const int&, const int&, const int&);
-    template <class Tf> friend Tf Diff_dzdr (const TTree_hits<Tf>&, const int&, const int&, const int&);
     template <class Tf> friend int define_region (const TTree_hits<Tf>&, const int&, const int&);
 
     inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> moduleID_equal_range (const uint64_t& ID) {return _moduleID_TTreeHits_map.equal_range(ID);}

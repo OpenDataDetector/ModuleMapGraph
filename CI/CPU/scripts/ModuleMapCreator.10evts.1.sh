@@ -5,6 +5,7 @@ ModuleMapCreator.exe \
     --save-module-map-on-disk-root=true \
     --save-module-map-on-disk-txt=true \
     --output-dir=OUTPUT_DIR_GEN \
+    --log=$Tracking_path/log \
     --give-true-graph=True \
     --save-graph-on-disk-graphml=True \
     --save-graph-on-disk-npz=True \

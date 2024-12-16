@@ -51,6 +51,7 @@ int main (int argc, char* argv[])
   std::cout << red << "Build Graphs on GPU" << reset;
   std::cout << red << "-------------------" << reset;
 
+/*
 // --test-----
   int size = 0;
   uint64_t *hit_id, *module_id;
@@ -101,7 +102,7 @@ int main (int argc, char* argv[])
     std::cout << module_id[i] << " ";
   std::cout << std::endl;
 // --test-end----
-
+*/
 
 
 

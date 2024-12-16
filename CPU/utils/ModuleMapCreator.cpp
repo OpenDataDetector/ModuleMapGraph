@@ -38,7 +38,6 @@ int main (int argc, char* argv[])
   //Options::addMaterialOptions (desc);
   my_common_options.add_input_options (desc);
   //  Options::addGraphCreationOptions (desc);
-//  my_common_options.add_output_options (desc);
   my_common_options.add_output_options (desc);
   my_common_options.add_module_map_options (desc);
   my_common_options.add_graph_options<data_type1> (desc);
@@ -52,73 +51,69 @@ int main (int argc, char* argv[])
 
   std::string events_path = vm["input-dir"].as<std::string>() + "/";
   std::string event_filename_pattern = vm["input-filename-pattern"].as<std::string> ();
-  std::string log_path = vm["log"].as<std::string>() + "/";
-  std::cout << "log = " << log_path << std::endl;
-  if (log_path != "") {
-    system (("mkdir -p " + log_path).c_str());
-  }
-  
 
   // log all particles events filenames
-  std::string log_particles_filenames = log_path + "events-particles.txt";
+  std::string log_particles_filenames = "events-particles.txt";
   std::string cmd_particles = "ls " + events_path + "|grep " + event_filename_pattern + " |grep particles.csv > " + log_particles_filenames;
-  std::string cmd_root_particles = "ls " + events_path + "|grep " + event_filename_pattern + " |grep particles.root > " + log_particles_filenames;
   system (cmd_particles.c_str());
-  system (cmd_root_particles.c_str());
   // open log file
   std::ifstream p_file (log_particles_filenames);
   if (p_file.fail()) throw std::invalid_argument ("Cannot open file " + log_particles_filenames);
-  p_file.close();
 
   // log all hits events filenames
-  std::string log_hits_filenames = log_path + "events-hits.txt";
+  std::string log_hits_filenames = "events-hits.txt";
   std::string cmd_hits = "ls " + events_path + "|grep " + event_filename_pattern + " |grep hits.csv > " + log_hits_filenames;
-  std::string cmd_root_hits = "ls " + events_path + "|grep " + event_filename_pattern + " |grep hits.root > " + log_hits_filenames;
   system (cmd_hits.c_str());
-  system (cmd_root_hits.c_str());
   cmd_hits = "ls " + events_path + "|grep " + event_filename_pattern + " |grep truth.csv >> " + log_hits_filenames;
   system (cmd_hits.c_str());
   // open log file  
   std::ifstream h_file (log_hits_filenames);
   if (h_file.fail()) throw std::invalid_argument ("Cannot open file " + log_hits_filenames);
+
+  //----------------------------------------------------
+  // parallel computation on events OR loop on filenames
+  //----------------------------------------------------
+  std::string particles_filename, hits_filename;
+  p_file >> particles_filename;
+  h_file >> hits_filename;
+
+  // do this 2 lines by master thread
+  p_file.close();
   h_file.close();
-
-  // get nb of events
-  std::string cmd_info = "wc -l " + log_particles_filenames + " " + log_hits_filenames + " > " + log_path + "log.info";
-  system (cmd_info.c_str());
-  std::ifstream info_file (log_path+"log.info");
-  if (info_file.fail()) throw std::invalid_argument ("Cannot open log file log.info");
-  int nb_hits, nb_particles;
-  info_file >> nb_particles;
-  std::cout << "nb of particles files: " << nb_particles << std::endl;
-  std::string filename;
-  info_file >> filename;
-  info_file >> nb_hits;
-  std::cout << "nb of hits files: " << nb_hits << std::endl;
-  info_file.close ();
-  assert (nb_hits == nb_particles);
-
 
   //////////////////////
   // build Module Map //
   //////////////////////
 
   start = clock();
-  module_map_triplet<data_type1> my_module_map (vm, log_hits_filenames, log_particles_filenames);
+  std::string root_particles_filenames = "root-events-particles.txt";
+  std::string cmd_root_particles = "ls " + events_path + "|grep event |grep particles.root > " + root_particles_filenames;
+  system (cmd_root_particles.c_str());
+  cmd_root_particles = "ls " + events_path + "|grep event |grep particles.csv >> " + root_particles_filenames;
+  system (cmd_root_particles.c_str());
+  std::string root_hits_filenames = "root-events-hits.txt";
+  std::string cmd_root_hits = "ls " + events_path + "|grep event |grep hits.root > " + root_hits_filenames;
+  system (cmd_root_hits.c_str());
+  cmd_root_hits = "ls " + events_path + "|grep event |grep hits.csv >> " + root_hits_filenames;
+  system (cmd_root_hits.c_str());
+  cmd_root_hits = "ls " + events_path + "|grep event |grep truth.csv >> " + root_hits_filenames;
+  system (cmd_root_hits.c_str());
+  module_map_triplet<data_type1> my_module_map (vm, root_hits_filenames, root_particles_filenames);
   my_module_map.add_numerical_error();
-  
-  if(vm["save-module-map-on-disk-root"].as<bool> ())
-    my_module_map.save_TTree (vm["output-module-map"].as<std::string>());
-  if(vm["save-module-map-on-disk-txt"].as<bool> ())
-    my_module_map.save_txt (vm["output-module-map"].as<std::string>());
 
-  if (vm["input-module-map"].as<std::string>() != "") {
+  if (vm["save-module-map-on-disk-root"].as<bool>()) my_module_map.save_TTree (vm["output-module-map"].as<std::string>());
+  if (vm["save-module-map-on-disk-txt"].as<bool>()) my_module_map.save_txt (vm["output-module-map"].as<std::string>());
+
+  if( vm["input-module-map"].as<std::string>() != "" ) {
     module_map_triplet<data_type1> charline_module_map;
+    //charline_module_map.read_TTree ("MMTriplet_3hits_ptCut300MeV_events_woutOverlapSP_particleInfo.root");
     charline_module_map.read_TTree (vm["input-module-map"].as<std::string>());
     if (my_module_map == charline_module_map) std::cout << green << "Module Map Build OK" << reset;
     else std::cout << red << "Module Map Build FAILED" << reset;
+  //  module_map_creator<data_type1,data_type2> my_module_map (vm);
+  //  my_module_map.build("events/event000000421-hits.root", "events/event000000421-particles.root");
+  //  module_map_triplet<data_type1,data_type2> my_module_map (vm, "events/event000000421-hits.root", "events/event000000421-particles.root");
   }
-
   end = clock();
   std::cout << "module map build cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
   int time = (long double)(end-start)/CLOCKS_PER_SEC;
@@ -130,3 +125,4 @@ int main (int argc, char* argv[])
 
   return 0;
 };
+

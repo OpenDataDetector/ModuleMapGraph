@@ -85,15 +85,6 @@ void common_options::add_module_map_options (boost::program_options::options_des
                     ("save-module-map-on-disk-txt", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.txt' ouput file(s).");
 }
 
-//--------------------------------------------------------------------------------------------
-void common_options::add_module_map_options (boost::program_options::options_description& opt)
-//--------------------------------------------------------------------------------------------
-{
-  // Add specific options for this example
-  opt.add_options() ("save-module-map-on-disk-root", boost::program_options::value<bool>()->default_value(true), "Save Module Map in '.root' file.");
-  opt.add_options() ("save-module-map-on-disk-txt", boost::program_options::value<bool>()->default_value(false), "Save Module Map in '.txt' file.");
-}
-
 
 /*
   if (formatFlags == output_format::Root)

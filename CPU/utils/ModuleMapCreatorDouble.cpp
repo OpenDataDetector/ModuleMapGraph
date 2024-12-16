@@ -39,7 +39,7 @@ int main (int argc, char* argv[])
   my_common_options.add_input_options (desc);
   //  Options::addGraphCreationOptions (desc);
 //  my_common_options.add_output_options (desc);
-  my_common_options.add_output_options (desc, output_format::Root);
+  my_common_options.add_output_options (desc);
   my_common_options.add_module_map_options (desc);
   my_common_options.add_graph_options<data_type2> (desc);
 

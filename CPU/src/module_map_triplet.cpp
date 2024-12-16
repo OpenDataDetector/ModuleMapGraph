@@ -28,29 +28,13 @@ module_map_triplet<T>::module_map_triplet (boost::program_options::variables_map
   T min_pt = po_vm["min-pt-cut"].as<T> ();
   T max_pt = po_vm["max-pt-cut"].as<T> ();
   _strip_hit_pair = po_vm["strip-hit-pair"].as<bool> ();
-<<<<<<< HEAD
-  _dr_selector = static_cast<DRselector>(po_vm["drsel"].as<int>());
-  _closest_to_vertex = po_vm["closest-to-vertex"].as<bool> ();
-  _nan2zero = po_vm["nan2zero"].as<bool> ();
-
-  if (_dr_selector == POS_dr) std::cout << "Keeping only triplets with dr >= 0" << std::endl;
-  if (_dr_selector == STRICTPOS_dr) std::cout << "Keeping only triplets with dr > 0" << std::endl;
-  if (_nan2zero) std::cout << "Forcing edge features to 0 instead of std::numeric_limits<T>::max() when dr==0" << std::endl;
-=======
   _drsel = static_cast<DRsel>(po_vm["drsel"].as<int>());
   _closest_to_vertex = po_vm["closest-to-vertex"].as<bool> ();
   _nan2zero = po_vm["nan2zero"].as<bool> ();
 
-  if(_drsel==POS_dr) std::cout<<"Keeping only triplets with dr >= 0 "<<std::endl;
-  if(_drsel==STRICTPOS_dr) std::cout<<"Keeping only triplets with dr > 0 "<<std::endl;
-
-  if(_nan2zero) std::cout<<"Forcing edge features to 0 instead of std::numeric_limits<T>::max() when dr==0"<<std::endl;
-
-  clock_t start, end;
-  clock_t start_main, end_main;
-
-  start_main = start = clock();
->>>>>>> master
+  if (_drsel == POS_dr) std::cout << "Keeping only triplets with dr >= 0 " << std::endl;
+  if (_drsel == STRICTPOS_dr) std::cout << "Keeping only triplets with dr > 0 " << std::endl;
+  if (_nan2zero) std::cout << "Forcing edge features to 0 instead of std::numeric_limits<T>::max() when dr==0" << std::endl;
 
   // open files containing events filenames
   std::ifstream h_file (hits_filenames);
@@ -81,20 +65,10 @@ module_map_triplet<T>::module_map_triplet (boost::program_options::variables_map
     
     _module_map_pairs.insert (std::pair<std::vector<uint64_t>, int> (ModuleDoublet.first, loop));
     loop++;
-<<<<<<< HEAD
     if (_module_map.find(ModuleDoublet.first[0]) == _module_map.end())
       _module_map.insert (std::pair<uint64_t, int> (ModuleDoublet.first[0],0));
     if (_module_map.find(ModuleDoublet.first[1]) == _module_map.end())
       _module_map.insert (std::pair<uint64_t, int> (ModuleDoublet.first[1],0));
-=======
-
-    if (_module_map.find(ModuleDoublet.first[0]) == _module_map.end()) 
-      _module_map.insert (std::pair<uint64_t, int> (ModuleDoublet.first[0],0));
-
-    if (_module_map.find(ModuleDoublet.first[1]) == _module_map.end()) 
-      _module_map.insert (std::pair<uint64_t, int> (ModuleDoublet.first[1],0));
-
->>>>>>> master
   }
 
   loop=0;
@@ -135,11 +109,7 @@ void module_map_triplet<T>::add_event_triplets (const std::string& path,
     }
   else if (particles_path.extension () == ".root")
     TTp.read (path + particles_filename);
-<<<<<<< HEAD
-  else throw std::invalid_argument ("unkonown extension for particles file" + particles_filename);
-=======
   else throw std::invalid_argument ("unknown extension for particles file" + particles_filename);
->>>>>>> master
 
   using HitGraphContainer = boost::unordered::unordered_map<long unsigned int, int>::iterator;
 
@@ -180,10 +150,6 @@ void module_map_triplet<T>::add_event_triplets (const std::string& path,
     int size = distance (HitRange.first, HitRange.second);
     if (size < min_N_hits) continue; //remove particles leaving less than min_N_hits here
 
-<<<<<<< HEAD
-=======
-
->>>>>>> master
     if (abs (TTp.eta ()) > 4) continue;
 
     if (std::sqrt(TTp.vx()*TTp.vx() + TTp.vy()*TTp.vy()) > 260) continue;
@@ -214,13 +180,8 @@ void module_map_triplet<T>::add_event_triplets (const std::string& path,
       cuts23.check_cut_values ();
 
       // If desired, ignore triplets going backwards or with dr==0
-<<<<<<< HEAD
-      if (_dr_selector==POS_dr && (cuts12.dr()<0 || cuts23.dr()<0)) continue;
-      if (_dr_selector==STRICTPOS_dr && (cuts12.dr()<=0 || cuts23.dr()<=0)) continue;
-=======
-      if(_drsel==POS_dr && (cuts12.dr()<0 || cuts23.dr()<0) ) continue;
-      if(_drsel==STRICTPOS_dr && (cuts12.dr()<=0 || cuts23.dr()<=0) ) continue;
->>>>>>> master
+      if (_drsel == POS_dr && (cuts12.dr()<0 || cuts23.dr()<0)) continue;
+      if (_drsel == STRICTPOS_dr && (cuts12.dr()<=0 || cuts23.dr()<=0)) continue;
 
       T diff_dzdr = Diff_dzdr (TThits, it1, it2, it3, _nan2zero);
       T diff_dydx = Diff_dydx (TThits, it1, it2, it3, _nan2zero);
@@ -261,16 +222,8 @@ bool module_map_triplet<T>::add_triplet_occurence (const std::vector<uint64_t>& 
   bool new_particle = true;
 
   std::pair <std::_Rb_tree_iterator<std::pair <const std::vector<uint64_t>, std::vector<T>>>, std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, std::vector<T>>>>  mod_triplet = _modules_particlesKey.equal_range (triplet);
-<<<<<<< HEAD
   int size = distance (mod_triplet.first, mod_triplet.second);
-
   std::vector<T> key; // = TTp.key();
-=======
-
-  int size = distance (mod_triplet.first, mod_triplet.second);
-
-  std::vector<T> key;// = TTp.key();
->>>>>>> master
   key.push_back (TTp.pT());
   key.push_back (TTp.pdgID());
   key.push_back (TTp.eta());
@@ -279,25 +232,14 @@ bool module_map_triplet<T>::add_triplet_occurence (const std::vector<uint64_t>& 
   key.push_back (TTp.vz());
 
   // Determine if this particle was already seen or not (in pile-up events we reuse some events)
-<<<<<<< HEAD
   for (std::_Rb_tree_iterator<std::pair <const std::vector<uint64_t>, std::vector<T>>> it = mod_triplet.first; it != mod_triplet.second && new_particle; it++)
-=======
-  for(std::_Rb_tree_iterator<std::pair <const std::vector<uint64_t>, std::vector<T>>> it = mod_triplet.first; 
-      it != mod_triplet.second && new_particle; it++){
->>>>>>> master
     new_particle *= (it -> second != key);
-  }
 
   // Keep record of particles seen
   if (new_particle) {
     _modules_particlesKey.insert (std::pair <std::vector<uint64_t>, std::vector<T>> (triplet, key));
     if (_particlesSPECS_TTp_link.find (key) == _particlesSPECS_TTp_link.end())
       _particlesSPECS_TTp_link.insert (std::pair <std::vector<T>, int> (key, _ModMap_particles.size()));
-<<<<<<< HEAD
-
-=======
-    }
->>>>>>> master
     _cuts12.push_back (cuts12);
     _cuts23.push_back (cuts23);
   }
@@ -333,33 +275,17 @@ void module_map_triplet<T>::merge (const module_map_triplet<T>& ModuleMapTriplet
 //-------------------------------------------------------------------------------
 {
   // Loop on all entries of the module map in input
-  for (const std::pair<std::vector<uint64_t>, module_triplet<T>> MM_entry : ModuleMapTriplet._module_map_triplet){
-
+  for (const std::pair<std::vector<uint64_t>, module_triplet<T>> MM_entry : ModuleMapTriplet._module_map_triplet)
     if (_module_map_triplet.find (MM_entry.first) == _module_map_triplet.end())
       _module_map_triplet.insert (std::pair <std::vector<uint64_t>, module_triplet<T>> (MM_entry.first, MM_entry.second));
     else
-<<<<<<< HEAD
       (_module_map_triplet.find (MM_entry.first) -> second).add_occurences (MM_entry.second);
-=======
-      (_module_map_triplet.find (MM_entry.first) -> second).add_occurences(MM_entry.second);
 
-  }
->>>>>>> master
-
-  for (const std::pair<std::vector<uint64_t>, module_doublet<T>> MM_entry : ModuleMapTriplet._module_map_doublet) {
-
+  for (const std::pair<std::vector<uint64_t>, module_doublet<T>> MM_entry : ModuleMapTriplet._module_map_doublet)
     if (_module_map_doublet.find (MM_entry.first) == _module_map_doublet.end())
       _module_map_doublet.insert (std::pair <std::vector<uint64_t>, module_doublet<T>> (MM_entry.first, MM_entry.second));
     else
-<<<<<<< HEAD
       (_module_map_doublet.find (MM_entry.first) -> second).add_occurences (MM_entry.second);
-  }
-=======
-      (_module_map_doublet.find (MM_entry.first) -> second).add_occurences(MM_entry.second);
-
-  }
-
->>>>>>> master
 }
 
 
@@ -683,13 +609,8 @@ void module_map_triplet<T>::save_TTree (std::string MM_output)
   module1 = module2 = module3 = 0;
   module_triplet<T> ModuleTriplet;
 
-<<<<<<< HEAD
-  if (_dr_selector==POS_dr) MM_output += ".pos_dr";
-  if (_dr_selector==STRICTPOS_dr) MM_output += ".strictpos_dr";
-=======
-  if(_drsel==POS_dr) MM_output += ".pos_dr";
-  if(_drsel==STRICTPOS_dr) MM_output += ".strictpos_dr";
->>>>>>> master
+  if (_drsel == POS_dr) MM_output += ".pos_dr";
+  if (_drsel == STRICTPOS_dr) MM_output += ".strictpos_dr";
 
   std::cout << "Save the module map as " << MM_output << std::endl;
 

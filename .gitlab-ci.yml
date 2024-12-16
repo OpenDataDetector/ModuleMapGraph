@@ -47,7 +47,6 @@ Compilation:
     - yum install -y which # needed for LCG setup
     - yum install -y R # needed for LCG setup
     - yum install -y mesa-libGL # needed for LCG setup
-<<<<<<< HEAD
   script:
     - echo "g++ compilation"
     #- source $Tracking_path/CPU/scripts/compile.g++.sh

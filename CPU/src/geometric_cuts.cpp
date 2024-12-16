@@ -79,8 +79,8 @@ T Diff_dydx (const TTree_hits<T>& TThits, const int& it1, const int& it2, const 
   T dx_12 = TThits.x(it1) - TThits.x(it2);
   T dx_23 = TThits.x(it2) - TThits.x(it3);
 
-  bool dx12 = abs(dx_12) > epsilon<T>();
-  bool dx23 = abs(dx_23) > epsilon<T>();
+//  bool dx12 = abs(dx_12) > epsilon<T>();
+//  bool dx23 = abs(dx_23) > epsilon<T>();
 
   T diff_dydx = 0;
 //  if (dx12 && dx23)
@@ -113,8 +113,8 @@ template <class T>
   T dr_12 = TThits.R(it2) - TThits.R(it1);
   T dr_23 = TThits.R(it3) - TThits.R(it2);
 
-  bool dr12 = abs(dr_12) > epsilon<T>();
-  bool dr23 = abs(dr_23) > epsilon<T>();
+//  bool dr12 = abs(dr_12) > epsilon<T>();
+//  bool dr23 = abs(dr_23) > epsilon<T>();
   T diff_dzdr = 0;
 
 //  if (dr12 && dr23)
@@ -251,6 +251,7 @@ void geometric_cuts<T>::add_numerical_error (T epsilon)
   _dphi += abs(_dphi) * epsilon;
   _phi_slope += abs(_phi_slope) * epsilon;
   _deta += abs(_deta) * epsilon;
+  exit(0);
 }
 
 

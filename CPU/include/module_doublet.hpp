@@ -25,7 +25,11 @@ template <class T> class module_doublet
     geometric_cuts<T> _cuts_min;
     geometric_cuts<T> _cuts_max;
     geometric_cuts<T> _cuts_sum;
+<<<<<<< HEAD
     geometric_cuts<T> _cuts_sum_squares;
+=======
+    geometric_cuts<T> _cuts_sumSq;
+>>>>>>> master
 
   public:
     module_doublet ();
@@ -65,7 +69,7 @@ template <class T> class module_doublet
     inline geometric_cuts<T> cuts_min () const {return _cuts_min;}
     inline geometric_cuts<T> cuts_max () const {return _cuts_max;}
     inline geometric_cuts<T> cuts_sum () const {return _cuts_sum;}
-    inline geometric_cuts<T> cuts_sumSq () const {return _cuts_sum_squares;}
+    inline geometric_cuts<T> cuts_sumSq () const {return _cuts_sumSq;}
 
     inline T& z0_min () {return _cuts_min.z0();}
     inline T& z0_max () {return _cuts_max.z0();}
@@ -80,10 +84,19 @@ template <class T> class module_doublet
     inline T& deta_sum () {return _cuts_sum.d_eta();}
     inline T& dphi_sum () {return _cuts_sum.d_phi();}
     inline T& phi_slope_sum () {return _cuts_sum.phi_slope();}
-    inline T& z0_sumSq () {return _cuts_sum_squares.z0();}
-    inline T& deta_sumSq () {return _cuts_sum_squares.d_eta();}
-    inline T& dphi_sumSq () {return _cuts_sum_squares.d_phi();}
-    inline T& phi_slope_sumSq () {return _cuts_sum_squares.phi_slope();}
+    inline T& z0_sumSq () {return _cuts_sumSq.z0();}
+    inline T& deta_sumSq () {return _cuts_sumSq.d_eta();}
+    inline T& dphi_sumSq () {return _cuts_sumSq.d_phi();}
+    inline T& phi_slope_sumSq () {return _cuts_sumSq.phi_slope();}
+
+    inline const T& z0_sum () const {return _cuts_sum.z0();}
+    inline const T& deta_sum () const {return _cuts_sum.d_eta();}
+    inline const T& dphi_sum () const {return _cuts_sum.d_phi();}
+    inline const T& phi_slope_sum () const {return _cuts_sum.phi_slope();}
+    inline const T& z0_sumSq () const {return _cuts_sumSq.z0();}
+    inline const T& deta_sumSq () const {return _cuts_sumSq.d_eta();}
+    inline const T& dphi_sumSq () const {return _cuts_sumSq.d_phi();}
+    inline const T& phi_slope_sumSq () const {return _cuts_sumSq.phi_slope();}
 
     inline bool min_equal_max () {return _cuts_min == _cuts_max;}
     inline bool cuts (const geometric_cuts<T> SP_cuts) {return _cuts_min.min_cuts (SP_cuts) || _cuts_max.max_cuts (SP_cuts);}

@@ -31,9 +31,9 @@ template <class T> class module_triplet
     T _diff_dzdr_max;
 
     T _diff_dydx_sum;
-    T _diff_dydx_sum_squares;
+    T _diff_dydx_sumSq;
     T _diff_dzdr_sum;
-    T _diff_dzdr_sum_squares;
+    T _diff_dzdr_sumSq;
 
   public:
     module_triplet ();
@@ -64,8 +64,8 @@ template <class T> class module_triplet
 
     const T& diff_dydx_sum () const {return _diff_dydx_sum;}
     const T& diff_dzdr_sum () const {return _diff_dzdr_sum;}
-    const T& diff_dydx_sumSq () const {return _diff_dydx_sum_squares;}
-    const T& diff_dzdr_sumSq () const {return _diff_dzdr_sum_squares;}
+    const T& diff_dydx_sumSq () const {return _diff_dydx_sumSq;}
+    const T& diff_dzdr_sumSq () const {return _diff_dzdr_sumSq;}
 
     T& diff_dydx_min () {return _diff_dydx_min;}
     T& diff_dydx_max () {return _diff_dydx_max;}
@@ -74,13 +74,14 @@ template <class T> class module_triplet
 
     T& diff_dydx_sum () {return _diff_dydx_sum;}
     T& diff_dzdr_sum () {return _diff_dzdr_sum;}
-    T& diff_dydx_sumSq () {return _diff_dydx_sum_squares;}
-    T& diff_dzdr_sumSq () {return _diff_dzdr_sum_squares;}
+    T& diff_dydx_sumSq () {return _diff_dydx_sumSq;}
+    T& diff_dzdr_sumSq () {return _diff_dzdr_sumSq;}
 
     bool min_equal_max ();
     bool add_occurence (const geometric_cuts<T>&, const geometric_cuts<T>&, const T&, const T&);
     void add_occurences (const module_triplet<T>&);
     void add_numerical_error ();
+
     inline bool cuts_dydx (const T& diff_dydx)  {return diff_dydx < _diff_dydx_min  ||  diff_dydx > _diff_dydx_max;}
     inline bool cuts_dzdr (const T& diff_dzdr)  {return diff_dzdr < _diff_dzdr_min  ||  diff_dzdr > _diff_dzdr_max;}
 };

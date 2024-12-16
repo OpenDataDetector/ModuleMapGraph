@@ -18,6 +18,7 @@ if [[ -d "$Tracking_path/log" ]]; then
 fi
 mkdir $Tracking_path/log
 
+echo -e
 echo  -e "\033[33;34mPlease wait, Module Map tests in progress on the CTD2023 dataset ...\033[0m"
 source $Tracking_path/CI/CPU/scripts/ModuleMap.CI.sh 2023
 

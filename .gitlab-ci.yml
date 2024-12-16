@@ -38,6 +38,7 @@ build-gpu:
 
 Compilation:
   tags:
+    # Make you job be executed in a shared runner that has CVMFS mounted
     - k8s-cvmfs
   stage: test
   before_script:
@@ -46,6 +47,7 @@ Compilation:
     - yum install -y which # needed for LCG setup
     - yum install -y R # needed for LCG setup
     - yum install -y mesa-libGL # needed for LCG setup
+<<<<<<< HEAD
   script:
     - echo "g++ compilation"
     #- source $Tracking_path/CPU/scripts/compile.g++.sh

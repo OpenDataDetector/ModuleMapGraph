@@ -27,6 +27,8 @@ template <class T> class geometric_cuts
     T _deta;
     T _dr; // not a feature used for cuts, simlpy to check z0 and phi_slope validity
 
+    T _dr; // not a feature used for cuts, simlpy to check z0 and phi_slope validity
+
   public:
     geometric_cuts () {}
     geometric_cuts (T, T, T, T);

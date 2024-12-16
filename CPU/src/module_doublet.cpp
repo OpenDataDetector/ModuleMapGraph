@@ -16,7 +16,7 @@ module_doublet<T>::module_doublet ()
 {
   _cuts_min = geometric_cuts<T> (-999, -999, -999, -999);
   _cuts_max = geometric_cuts<T> (999, 999, 999, 999);
-  _cuts_sum = geometric_cuts<T>( 0, 0, 0, 0);
+  _cuts_sum = geometric_cuts<T> (0, 0, 0, 0);
   _cuts_sum_squares = geometric_cuts<T> (0, 0, 0, 0);
 }
 
@@ -78,7 +78,7 @@ void module_doublet<T>::branch (TTree* treeModuleDoublets, const std::string& mo
   _cuts_min.branch (treeModuleDoublets, modules, "min");
   _cuts_max.branch (treeModuleDoublets, modules, "max");
   _cuts_sum.branch (treeModuleDoublets, modules, "sum");
-  _cuts_sum_squares.branch (treeModuleDoublets, modules, "sumSq");
+  _cuts_sumSq.branch (treeModuleDoublets, modules, "sumSq");
 }
 
 
@@ -93,9 +93,9 @@ void module_doublet<T>::set_branch_address (TTree* treeModuleDoublets, const std
   // For backward compatibility, if sum and sumSq branches are not present
   // do not try to read them
   TObjArray* branches = treeModuleDoublets->GetListOfBranches();
-  if (branches->FindObject ( (std::string ("z0sum") + std::string("_") + modules).c_str() )) {
+  if (branches->FindObject ((std::string ("z0sum") + std::string ("_") + modules).c_str())) {
     _cuts_sum.set_branch_address (treeModuleDoublets, modules, "sum");
-    _cuts_sum_squares.set_branch_address (treeModuleDoublets, modules, "sumSq");
+    _cuts_sumSq.set_branch_address (treeModuleDoublets, modules, "sumSq");
   }
 }
 
@@ -109,7 +109,7 @@ bool module_doublet<T>::add_occurence (const geometric_cuts<T>& cuts)
   _cuts_min.min (cuts);
   _cuts_max.max (cuts);
   _cuts_sum.sum (cuts);
-  _cuts_sum_squares.sumSq (cuts);
+  _cuts_sumSq.sumSq (cuts);
 
   return true;
 }
@@ -127,7 +127,7 @@ void module_doublet<T>::add_occurences (const module_doublet<T>& ModuleDoublet)
   // If the ModuleDoublet stroe already a sum of squares (and not only one idivial square)
   // we cannot do sumSq1 += sumSq2*sumSq2
   // we must do sumSq1 += sumSq2 (ie use sum() and not sumSq())
-  _cuts_sum_squares.sum (ModuleDoublet._cuts_sum_squares);
+  _cuts_sumSq.sum (ModuleDoublet._cuts_sumSq);
 }
 
 

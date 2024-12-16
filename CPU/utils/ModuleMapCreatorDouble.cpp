@@ -38,7 +38,9 @@ int main (int argc, char* argv[])
   //Options::addMaterialOptions (desc);
   my_common_options.add_input_options (desc);
   //  Options::addGraphCreationOptions (desc);
-  my_common_options.add_output_options (desc);
+//  my_common_options.add_output_options (desc);
+  my_common_options.add_output_options (desc, output_format::Root);
+  my_common_options.add_module_map_options (desc);
   my_common_options.add_graph_options<data_type2> (desc);
 
 //  my_common_options.read_sequencer_config (vm)
@@ -100,16 +102,17 @@ int main (int argc, char* argv[])
   start = clock();
   
   module_map_triplet<data_type2> my_module_map (vm, log_hits_filenames, log_particles_filenames);
-  my_module_map.save_TTree (vm["output-module-map"].as<std::string>());
-  if(vm["force-output-txt"].as<bool> ())
+  if (vm["save-module-map-on-disk-root"].as<bool> ())
+    my_module_map.save_TTree (vm["output-module-map"].as<std::string>());
+  if (vm["save-module-map-on-disk-txt"].as<bool> ())
     my_module_map.save_txt (vm["output-module-map"].as<std::string>());
-
-  if( vm["input-module-map"].as<std::string>() != "" ){
+  if( vm["input-module-map"].as<std::string>() != "" ) {
     module_map_triplet<data_type2> charline_module_map;
     charline_module_map.read_TTree (vm["input-module-map"].as<std::string>());
     if (my_module_map == charline_module_map) std::cout << green << "Module Map Build OK" << reset;
     else std::cout << red << "Module Map Build FAILED" << reset;
   }
+
   end = clock();
   std::cout << "module map build cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
   int time = (long double)(end-start)/CLOCKS_PER_SEC;

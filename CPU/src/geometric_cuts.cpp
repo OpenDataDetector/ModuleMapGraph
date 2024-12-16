@@ -35,8 +35,8 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<V>& TThits, const int& it1, 
   T R2 = TThits.R(it2);
   T z2 = TThits.z(it2);
 
-  _dr   = R2 - R1;
   T R = 0.5 * (R1 + R2);
+  _dr = R2 - R1;
   T dz = z2 - z1;
 
   _deta = TThits.Eta(it1) - TThits.Eta(it2);
@@ -46,7 +46,7 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<V>& TThits, const int& it1, 
   else if (_dphi < -TMath::Pi()) _dphi += 2 * TMath::Pi();
 
 //  if (abs(_dr) > epsilon<T>()) {
-    if (_dr) {
+  if (_dr) {
     _phi_slope = _dphi / _dr;
     _r_phi_slope = R * _phi_slope;
     _z0 = z1 - R1 * dz / _dr;
@@ -83,8 +83,7 @@ T Diff_dydx (const TTree_hits<T>& TThits, const int& it1, const int& it2, const 
   bool dx23 = abs(dx_23) > epsilon<T>();
 
   T diff_dydx = 0;
-//  if (dx12 && dx23)
-  if (dx_12 && dx_23)
+  if (dx12 && dx23)
     diff_dydx = (dy_12 / dx_12) - (dy_23 / dx_23);
   else
    if (dx12) {
@@ -97,7 +96,7 @@ T Diff_dydx (const TTree_hits<T>& TThits, const int& it1, const int& it2, const 
       if (!force_nan_to_zero) diff_dydx = (diff_dydx >= 0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
       }
 
-    return diff_dydx;
+  return diff_dydx;
 }
 
 
@@ -115,8 +114,7 @@ template <class T>
   bool dr23 = abs(dr_23) > epsilon<T>();
   T diff_dzdr = 0;
 
-//  if (dr12 && dr23)
-  if (dr_12 && dr_23)
+  if (dr12 && dr23)
     diff_dzdr = (dz_12 / dr_12) - (dz_23 / dr_23);
   else
     if (dr12) {

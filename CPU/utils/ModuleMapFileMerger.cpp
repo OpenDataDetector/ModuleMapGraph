@@ -36,6 +36,7 @@ int main (int argc, char* argv[])
   //Options::addMaterialOptions (desc);
   my_common_options.add_input_options (desc);
   //  Options::addGraphCreationOptions (desc);
+  my_common_options.add_output_options (desc, output_format::Root);
   my_common_options.add_module_map_options (desc);
   my_common_options.add_graph_options<data_type1> (desc);
 
@@ -77,8 +78,15 @@ int main (int argc, char* argv[])
   std::string output_filename = vm["output-module-map"].as<std::string>();
   if (restart_step) output_filename += "-" + std::to_string(restart_step) + "-" + std::to_string(end_step);
 
+<<<<<<< HEAD
   if (vm["save-module-map-on-disk-root"].as<bool>()) FullModuleMap.save_TTree (output_filename);
   if (vm["save-module-map-on-disk-txt"].as<bool>()) FullModuleMap.save_txt (output_filename);
+=======
+  if(vm["save-module-map-on-disk-root"].as<bool> ())
+    FullModuleMap.save_TTree (output_filename);
+  if(vm["save-module-map-on-disk-txt"].as<bool> ())
+    FullModuleMap.save_txt (output_filename);
+>>>>>>> master
 
 //  FullModuleMap.read_TTree (MM_input_dir + "/" + vm["output-module-map"].as<std::string>());
 //  FullModuleMap.sort();

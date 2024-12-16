@@ -56,6 +56,7 @@ hits_infos<T>::hits_infos (TTree_hits<T>& TTh, TTree_particles<T>& TTp, bool clo
             erase_next_hit = hit->second.second < next_hit->second.second;
           else
             erase_next_hit = hit->second.second > next_hit->second.second;
+        assert (next_hit != hit);
 
           if (erase_next_hit)
             moduleID_HitRange_map.erase (next_hit);

@@ -63,7 +63,7 @@ template <class T> class graph_creator
     strip_module_DB<data_type2> _strip_module_DB;
 
     module_map_triplet<T> _module_map_triplet;
-    DRselector _dr_selector;
+   `DRsel _drsel;
 
   public:
     graph_creator (boost::program_options::variables_map&);

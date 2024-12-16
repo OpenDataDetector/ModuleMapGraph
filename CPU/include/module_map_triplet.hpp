@@ -32,7 +32,7 @@
 #include <edge>
 #include <iterator>
 
-enum DRselector {ALL_dr=-1, POS_dr=0, STRICTPOS_dr=1};
+enum DRsel {ALL_dr=-1, POS_dr=0, STRICTPOS_dr=1};
 
 //==========================================================
 template <class T> class module_map_triplet : public TObject
@@ -59,12 +59,12 @@ template <class T> class module_map_triplet : public TObject
     std::multimap <std::vector<uint64_t>, std::vector<T>> _modules_particlesKey; // probasbly useless ?
     std::multimap <std::vector<T>, int> _particlesSPECS_TTp_link;
 
-    DRselector _dr_selector;
+    DRsel _drsel;
 
     void add_event_triplets (const std::string&, const std::string&, const std::string&, const int&, const T&, const T&);
 
   public:
-    module_map_triplet () {_dr_selector=ALL_dr; _nan2zero=false;} //p = new _Rb_tree_iterator <pair <const vector<long long unsigned int>, module_triplet<float> > >;}
+    module_map_triplet () { _drsel=ALL_dr; _nan2zero=false;} //p = new _Rb_tree_iterator <pair <const vector<long long unsigned int>, module_triplet<float> > >;}
     module_map_triplet (boost::program_options::variables_map&, const std::string&, const std::string&);
     ~module_map_triplet () {} //delete p;}
 

@@ -264,7 +264,7 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, i
   start_deco = clock ();
   dim3 grid_dim = ((cuda_hits.size() + blocks - 1) / blocks);
   hits_constants<<<grid_dim,blocks>>> (cuda_hits.cuda_R(), cuda_hits.cuda_eta(), cuda_hits.cuda_phi(), cuda_hits.cuda_x(), cuda_hits.cuda_y(), cuda_hits.cuda_z(), cuda_hits.size());
-  print<<<1,1>>> (cuda_hits.cuda_R(), 20);
+  printfloat<<<1,1>>> (cuda_hits.cuda_x(), 20);
   cudaDeviceSynchronize ();
   end_deco = clock ();
 

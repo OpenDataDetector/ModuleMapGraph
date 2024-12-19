@@ -10,6 +10,13 @@
 #error Must use C++ for the type hits
 #endif
 
+#include <thrust/host_vector.h>
+#include <thrust/device_vector.h>
+#include <thrust/generate.h>
+#include <thrust/sort.h>
+#include <thrust/copy.h>
+#include <cub/cub.cuh>
+
 #include <colors>
 #include <parameters>
 #include <iostream>
@@ -28,6 +35,7 @@
 #include <hit>
 #include <hits>
 #include <CUDA_quick_sort>
+#include <CUDA_sort_vector>
 #include <CUDA_prescan>
 #include <CUDA_stream_compaction>
 
@@ -50,7 +58,7 @@ template <class T> class CUDA_hits
     // GPU data
     //---------
     bool _gpu_mem_allocated;
-    uint64_t *_cuda_hit_id, *_cuda_module_id;
+    uint64_t *_cuda_hit_id; //, *_cuda_module_id;
     T *_cuda_x, *_cuda_y, *_cuda_z;
     T *_cuda_R, *_cuda_eta, *_cuda_phi;
     int *_cuda_hit_indice, *_cuda_vertices; // _cuda_hit_indice = indices for pts: _indice_first+1 -> indice_last

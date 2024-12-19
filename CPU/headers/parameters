@@ -17,7 +17,7 @@ template <class T> T epsilon () {
   if(status == 0) {
     Tname = demangled_name;
     std::free(demangled_name);
-  }   
+  }
 
   if (Tname == "float") return 1E-8;
   if (Tname == "double") return 1E-16;

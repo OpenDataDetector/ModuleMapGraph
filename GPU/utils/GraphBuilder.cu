@@ -51,7 +51,7 @@ int main (int argc, char* argv[])
   std::cout << red << "Build Graphs on GPU" << reset;
   std::cout << red << "-------------------" << reset;
 
-/*
+
 // --test-----
   int size = 0;
   uint64_t *hit_id, *module_id;
@@ -89,6 +89,7 @@ int main (int argc, char* argv[])
       y[size] = ht.y();
       z[size] = ht.z();
       size++;
+      assert (size <= max_size);
     }
   file.close();
   std::cout << "nb_hits = " << size << std::endl;
@@ -102,7 +103,7 @@ int main (int argc, char* argv[])
     std::cout << module_id[i] << " ";
   std::cout << std::endl;
 // --test-end----
-*/
+
 
 
 

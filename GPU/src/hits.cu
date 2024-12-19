@@ -26,18 +26,16 @@ __global__ void printint (int* vector, int size, char* txt="")
   printf ("\n");
 }
 
-//-------------------------------------------------------------------------------------------------------------------------
-__global__ void is_module_map_hit (bool *mask, int *hit_module, uint64_t *MM_ID, int MMsize, uint64_t *hit_ID, int nb_hits)
-//-------------------------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------
+__global__ void is_module_map_hit (bool *mask, uint64_t *MM_ID, int MMsize, uint64_t *hit_ID, int nb_hits)
+//--------------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   int j = blockIdx.y * blockDim.y + threadIdx.y;
   if (i >= nb_hits || j >= MMsize || mask[i]) return;
 
-  if (MM_ID[j] == hit_ID[i]) {
+  if (MM_ID[j] == hit_ID[i])
     mask[i] = true;
-    hit_module[i] = j;
-  }
 }
 
 //------------------------------------------------------------------------------
@@ -141,11 +139,6 @@ CUDA_hits<T>::CUDA_hits (const CUDA_module_map_doublet<T>& module_map, uint64_t*
   T *cuda_x, *cuda_y, *cuda_z;
   int *cuda_hit_indice, *cuda_vertices;
 
-//  thrust::device_vector<uint64_t> dev_hitID (hitID, hitID + size);
-//  thrust::device_vector<uint64_t> dev_hitID (moduleID, moduleID + size);
-//  thrust::device_vector<T> dev_x (x, x + size);
-//  thrust::device_vector<T> dev_y (y, y + size);
-//  thrust::device_vector<T> dev_z (z, z + size);
   std::cout << yellow << "# of hits = " << size << reset;
   cudaMalloc (&cuda_hit_id, size * sizeof(uint64_t));
   cudaMalloc (&cuda_module_id, size * sizeof(uint64_t));
@@ -169,8 +162,6 @@ GPU_ERROR_CHECK (cudaGetLastError());
   bool* cuda_hits_in_MM;
   cudaMalloc (&cuda_hits_in_MM, size * sizeof(bool));
   cudaMemset (cuda_hits_in_MM, 0, size * sizeof(bool));
-  int* cuda_hit_module;
-  cudaMalloc (&cuda_hit_module, size * sizeof(int));
   int blocks_2d = sqrt (2 * blocks);
   dim3 block_dim_2d (blocks_2d, blocks_2d);
   int grid_hits = ((size + blocks_2d - 1) / blocks_2d);
@@ -178,7 +169,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   dim3 grid_dim2d (grid_hits, grid_MM);
 
   start_MMhits = clock();
-  is_module_map_hit <<<grid_dim2d,block_dim_2d>>> (cuda_hits_in_MM, cuda_hit_module, module_map.cuda_modules_ID(), nb_modules, cuda_module_id, size);
+  is_module_map_hit <<<grid_dim2d,block_dim_2d>>> (cuda_hits_in_MM, module_map.cuda_modules_ID(), nb_modules, cuda_module_id, size);
   cudaDeviceSynchronize();
   end_MMhits = clock();
 
@@ -186,7 +177,6 @@ GPU_ERROR_CHECK (cudaGetLastError());
   start_thrust = clock ();
 //  thrust::device_vector<bool> dev_hits_in_MM (size);
 //  thrust::device_vector<int> dev_hit_module (size);
-//  is_module_map_hit <<<grid_dim2d,block_dim_2d>>> (thrust::raw_pointer_cast(&dev_hits_in_MM[0]), thrust::raw_pointer_cast(&cuda_hit_module[0]), module_map.cuda_modules_ID(), nb_modules, cuda_module_id, size);
   cudaDeviceSynchronize();
   end_thrust = clock ();
 
@@ -218,8 +208,6 @@ GPU_ERROR_CHECK (cudaGetLastError());
   uint64_t *cuda_reduced_hit_id, *cuda_reduced_module_id;
   //thrust::device_vector<uint64_t> cuda_reduced_module_id (_size);
   T *cuda_reduced_x, *cuda_reduced_y, *cuda_reduced_z;
-  int *cuda_reduced_hit_module;
-  cudaMalloc (&cuda_reduced_hit_module, _size * sizeof(int));
   cudaMalloc (&cuda_reduced_hit_id, _size * sizeof(uint64_t));
   cudaMalloc (&cuda_reduced_module_id, _size * sizeof(uint64_t));
   cudaMalloc (&cuda_reduced_x, _size * sizeof(T));
@@ -234,13 +222,11 @@ GPU_ERROR_CHECK (cudaGetLastError());
   compact_stream<<<grid_dim,blocks>>> (cuda_reduced_x, cuda_x, cuda_hits_in_MM, cuda_hits_in_MM_sum, size);
   compact_stream<<<grid_dim,blocks>>> (cuda_reduced_y, cuda_y, cuda_hits_in_MM, cuda_hits_in_MM_sum, size);
   compact_stream<<<grid_dim,blocks>>> (cuda_reduced_z, cuda_z, cuda_hits_in_MM, cuda_hits_in_MM_sum, size);
-  compact_stream<<<grid_dim,blocks>>> (cuda_reduced_hit_module, cuda_hit_module, cuda_hits_in_MM, cuda_hits_in_MM_sum, size);
 
   printfloat<<<1,1>>> (cuda_x, 20);
   printfloat<<<1,1>>> (cuda_reduced_x, 20);
 
   cudaFree (cuda_hits_in_MM_sum);
-//  cudaFree (cuda_hit_module);
   cudaFree (cuda_hits_in_MM);
   cudaFree (cuda_z);
   cudaFree (cuda_y);
@@ -260,7 +246,6 @@ GPU_ERROR_CHECK (cudaGetLastError());
   cudaMalloc (&cuda_sorted_hit_module, _size * sizeof(int));
 //  init_vector<<<grid_dim, blocks>>> (cuda_sorted_hit_module, _size);
   ////////       int * dv_ptr = thrust::raw_pointer_cast(dv.data());
-//  quick_sort<<<1,1>>> (cuda_sorted_hit_module, cuda_reduced_hit_module, _size);
 //  thrust::device_vector<int> sort_moduleID (_size);
 //  thrust::device_vector<uint64_t> dev_moduleID = module_map.modules_ID();
 //  device_init_vector<<<grid_dim, blocks>>> (thrust::raw_pointer_cast(sort_moduleID.data()), _size);
@@ -276,7 +261,6 @@ GPU_ERROR_CHECK (cudaGetLastError());
   printint<<<1,1>>> (cuda_sorted_hit_module, 22);
   cudaDeviceSynchronize();
 
-  cudaFree (cuda_reduced_hit_module);
   end_qs = clock();
 
   _vertices = std::vector<int> (_size, false);
@@ -311,11 +295,12 @@ GPU_ERROR_CHECK (cudaGetLastError());
   sort<<<grid_dim,blocks>>> (_cuda_z, cuda_reduced_z, cuda_sorted_hit_module, _size);
   printfloat<<<1,1>>> (_cuda_x, 20);
 
+  cudaFree (cuda_sorted_hit_module);
   cudaFree (cuda_reduced_z);
   cudaFree (cuda_reduced_y);
   cudaFree (cuda_reduced_x);
+  cudaFree (cuda_reduced_module_id);
   cudaFree (cuda_reduced_hit_id);
-  cudaFree (cuda_sorted_hit_module);
 
   end = clock ();
   std::cout << magenta << "cpu time for " << size << " hits in event: " << (long double)(end - start) / CLOCKS_PER_SEC << reset;

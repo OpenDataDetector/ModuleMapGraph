@@ -56,7 +56,6 @@ template <class T>
 CUDA_TTree_hits<T>::CUDA_TTree_hits (TTree_hits<T>& TThits, const std::multimap<uint64_t,int>& module_map)
 //--------------------------------------------------------------------------------------------------------
 {
-  _size = TThits.size();
   _position = 0;
   _hit_indice.push_back (0);
   _gpu_mem_allocated = false;
@@ -76,6 +75,7 @@ CUDA_TTree_hits<T>::CUDA_TTree_hits (TTree_hits<T>& TThits, const std::multimap<
     }
   }
 
+  _size = _hit_indice [_hit_indice.size()-1];
   for (int i=0; i<nb_hits.size(); i++)
     _hit_indice.push_back (_hit_indice[i] + nb_hits[i]);
 }
@@ -98,7 +98,6 @@ void CUDA_TTree_hits<T>::add_event (std::string& event_id, TTree_hits<T>& TThits
   assert (! _size);
   clock_t start =- clock();
 
-  _size = TThits.size();
   _hit_indice.push_back (0);
   _event_ID = event_id;
 
@@ -120,6 +119,7 @@ void CUDA_TTree_hits<T>::add_event (std::string& event_id, TTree_hits<T>& TThits
   for (int i=0; i<nb_hits.size(); i++)
     _hit_indice.push_back (_hit_indice[i] + nb_hits[i]);
 
+  _size = _hit_indice [_hit_indice.size()-1];
   std::cout << magenta << "nb hits = " << _hit_indice [_hit_indice.size()-1] << reset;
   std::cout << "nb modules = " << nb_hits.size() << std::endl;
   clock_t end = clock();

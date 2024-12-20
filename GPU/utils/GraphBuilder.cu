@@ -97,7 +97,7 @@ int main (int argc, char* argv[])
   CUDA_graph_creator<data_type1> my_graph_interactive (vm, 0);
   CUDA_nodes<data_type1> *nodes_interactive = new CUDA_nodes<data_type1> [my_graph_interactive.nb_events()];
   CUDA_edges<data_type1> *edges_interactive = new CUDA_edges<data_type1> [my_graph_interactive.nb_events()];
-  my_graph_interactive.build(nodes_interactive[0], edges_interactive[0], 0, hit_id, module_id, x, y, z, size, 512);
+  my_graph_interactive.build (nodes_interactive[0], edges_interactive[0], 0, hit_id, module_id, x, y, z, size, 512); // add this line after debug
   std::cout << "print vector on CPU" << std::endl;
   for (int i=50; i<60; i++)
     std::cout << module_id[i] << " ";
@@ -113,7 +113,8 @@ int main (int argc, char* argv[])
   for (int i=0; i<my_graph.nb_events(); i++)
     my_graph.build (nodes[i], edges[i], i);
 
-  my_graph.save (nodes, edges);
+my_graph.build (nodes_interactive[0], edges_interactive[0], 0, hit_id, module_id, x, y, z, size, 512); /// delete this line after debug
+//  my_graph.save (nodes, edges); // add this line after debug
   delete [] nodes;
   delete [] edges;
   end = clock();

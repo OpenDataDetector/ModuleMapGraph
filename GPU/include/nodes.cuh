@@ -32,6 +32,7 @@ template <class T> class CUDA_nodes
 
     int nb_nodes () {return _nb_nodes;}
     void reduce (CUDA_TTree_hits<T>&, int*, int, int);
+    void reduce (CUDA_hits<T>&, int*, int, int);
     inline uint64_t* cuda_hitID () {return _cuda_hit_id;}
     inline T* cuda_R () {return _cuda_R;}
     inline T* cuda_z () {return _cuda_z;}

@@ -54,3 +54,31 @@ void CUDA_nodes<T>::reduce (CUDA_TTree_hits<T>& cuda_TThits, int* cuda_graph_ver
   compact_stream<<<grid_dim,blocks>>> (_cuda_eta, cuda_TThits.cuda_eta(), cuda_TThits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
   compact_stream<<<grid_dim,blocks>>> (_cuda_phi, cuda_TThits.cuda_phi(), cuda_TThits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
 }
+
+//----------------------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_nodes<T>::reduce (CUDA_hits<T>& cuda_hits, int* cuda_graph_vertices_sum, int nb_nodes, int blocks)
+//----------------------------------------------------------------------------------------------------------
+{
+  assert (!_nb_nodes);
+  _nb_nodes = nb_nodes;
+  int nb_hits = cuda_hits.size();
+//  int *cuda_graph_vertices_sum;
+//  cudaMalloc (&cuda_graph_vertices_sum, (_nb_hits+1) * sizeof(int));
+//  scan (cuda_graph_vertices_sum, cuda_TThits.cuda_vertices(), blocks, _nb_hits);
+//  int nb_graph_hits;
+//  cudaMemcpy (&nb_graph_hits, &(cuda_graph_vertices_sum[_nb_hits]), sizeof(int), cudaMemcpyDeviceToHost);
+
+  cudaMalloc (&_cuda_hit_id, _nb_nodes * sizeof(uint64_t));
+  cudaMalloc (&_cuda_R, _nb_nodes * sizeof(T));
+  cudaMalloc (&_cuda_z, _nb_nodes * sizeof(T));
+  cudaMalloc (&_cuda_eta, _nb_nodes * sizeof(T));
+  cudaMalloc (&_cuda_phi, _nb_nodes * sizeof(T));
+
+  int grid_dim = ((nb_hits + blocks - 1) / blocks);
+  compact_stream<<<grid_dim,blocks>>> (_cuda_hit_id, cuda_hits.cuda_hit_id(), cuda_hits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
+  compact_stream<<<grid_dim,blocks>>> (_cuda_R, cuda_hits.cuda_R(), cuda_hits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
+  compact_stream<<<grid_dim,blocks>>> (_cuda_z, cuda_hits.cuda_z(), cuda_hits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
+  compact_stream<<<grid_dim,blocks>>> (_cuda_eta, cuda_hits.cuda_eta(), cuda_hits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
+  compact_stream<<<grid_dim,blocks>>> (_cuda_phi, cuda_hits.cuda_phi(), cuda_hits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
+}

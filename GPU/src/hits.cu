@@ -34,6 +34,17 @@ __global__ void printint (int* vector, int start, int stop, char* txt="")
   printf ("\n");
 }
 
+//--------------------------------------------------------
+template <class T>
+__global__ void init_vector (T* vector, T value, int size)
+//--------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+
+  if (i < size)
+    vector[i] = value;
+}
+
 //--------------------------------------------------------------------------------------------------------------------------
 __global__ void is_module_map_hit (bool *mask, int *hit_indices, uint64_t *MM_ID, int MMsize, uint64_t *hit_ID, int nb_hits)
 //--------------------------------------------------------------------------------------------------------------------------
@@ -141,6 +152,7 @@ CUDA_hits<T>::~CUDA_hits ()
 {
   _size = _position = 0;
 
+/*
   cudaFree (_cuda_hit_indice);
   cudaFree (_cuda_vertices);
   cudaFree (_cuda_phi);
@@ -151,6 +163,7 @@ CUDA_hits<T>::~CUDA_hits ()
   cudaFree (_cuda_x);
 //  cudaFree (_cuda_module_id);
   cudaFree (_cuda_hit_id);
+*/
 }
 
 //-------------------------------------------------------------------------------------------------------------------------------------------------
@@ -270,13 +283,6 @@ GPU_ERROR_CHECK (cudaGetLastError());
   grid_dim = (_size + blocks - 1) / blocks;
   int *cuda_sorted_hit_module;
   cudaMalloc (&cuda_sorted_hit_module, _size * sizeof(int));
-//  init_vector<<<grid_dim, blocks>>> (cuda_sorted_hit_module, _size);
-  ////////       int * dv_ptr = thrust::raw_pointer_cast(dv.data());
-//  thrust::device_vector<int> sort_moduleID (_size);
-//  thrust::device_vector<uint64_t> dev_moduleID = module_map.modules_ID();
-//  device_init_vector<<<grid_dim, blocks>>> (thrust::raw_pointer_cast(sort_moduleID.data()), _size);
-//  thrust::sort_by_key(sort_moduleID.begin(), sort_moduleID.end(), dev_moduleID.begin());//, thrust::greater<int>());
-
   thrust::device_vector<moduleID_map<int>> sorted_vector (_size);
   init_vector<<<grid_dim, blocks>>> (thrust::raw_pointer_cast(&sorted_vector[0]), cuda_reduced_MM_position, _size);
   thrust::sort (thrust::device, sorted_vector.begin(), sorted_vector.end());
@@ -285,7 +291,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
 
   end_qs = clock();
 
-  _vertices = std::vector<int> (_size, false);
+//  _vertices = std::vector<int> (_size, false);
   _gpu_mem_allocated = true;
   cudaMalloc (&_cuda_hit_id, _size * sizeof(uint64_t));
   cudaMalloc (&_cuda_x, _size * sizeof(T));
@@ -295,13 +301,15 @@ GPU_ERROR_CHECK (cudaGetLastError());
   cudaMalloc (&_cuda_eta, _size * sizeof(T));
   cudaMalloc (&_cuda_phi, _size * sizeof(T));
   cudaMalloc (&_cuda_vertices, _size * sizeof(int));
-  cudaMemcpy (_cuda_vertices, _vertices.data(), _size * sizeof (int), cudaMemcpyHostToDevice);
+  init_vector<<<grid_dim,blocks>>> (_cuda_vertices, 0, _size);
+//  cudaMemcpy (_cuda_vertices, _vertices.data(), _size * sizeof (int), cudaMemcpyHostToDevice);
 
   grid_dim = (_size + blocks - 1) / blocks;
   sort<<<grid_dim,blocks>>> (_cuda_hit_id, cuda_reduced_hit_id, cuda_sorted_hit_module, _size);
   sort<<<grid_dim,blocks>>> (_cuda_x, cuda_reduced_x, cuda_sorted_hit_module, _size);
   sort<<<grid_dim,blocks>>> (_cuda_y, cuda_reduced_y, cuda_sorted_hit_module, _size);
   sort<<<grid_dim,blocks>>> (_cuda_z, cuda_reduced_z, cuda_sorted_hit_module, _size);
+//  hits_constants<<<grid_dim,blocks>>> (_cuda_R, _cuda_eta, _cuda_phi, _cuda_x, _cuda_y, _cuda_z, _size);
   cudaFree (cuda_reduced_hit_id);
   cudaFree (cuda_reduced_z);
   cudaFree (cuda_reduced_y);

@@ -94,15 +94,17 @@ int main (int argc, char* argv[])
   file.close();
   std::cout << "nb_hits = " << size << std::endl;
   assert (size==max_size);
-  CUDA_graph_creator<data_type1> my_graph_interactive (vm, 1, 0);
+  CUDA_graph_creator<data_type1> my_graph_interactive (vm, 0);
   CUDA_nodes<data_type1> *nodes_interactive = new CUDA_nodes<data_type1> [my_graph_interactive.nb_events()];
   CUDA_edges<data_type1> *edges_interactive = new CUDA_edges<data_type1> [my_graph_interactive.nb_events()];
   my_graph_interactive.build (nodes_interactive[0], edges_interactive[0], 0, hit_id, module_id, x, y, z, size, 512); // add this line after debug
+  cudaDeviceSynchronize();
   std::cout << "print vector on CPU" << std::endl;
   for (int i=50; i<60; i++)
     std::cout << module_id[i] << " ";
   std::cout << std::endl;
 //  my_graph_interactive.save (nodes_interactive, edges_interactive); // add this line after debug
+  exit(0);
 // --test-end----
 
 
@@ -115,7 +117,7 @@ int main (int argc, char* argv[])
     my_graph.build (nodes[i], edges[i], i);
 
 //my_graph.build (nodes_interactive[0], edges_interactive[0], 0, hit_id, module_id, x, y, z, size, 512); /// delete this line after debug
-//  my_graph.save (nodes, edges); // add this line after debug
+  my_graph.save (nodes, edges); // add this line after debug
   delete [] nodes;
   delete [] edges;
   end = clock();

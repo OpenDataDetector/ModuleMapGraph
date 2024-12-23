@@ -32,16 +32,16 @@ __global__ void print (float* vector, int size)
 
 //=====GPU functions for edges===============================================
 
-//--------------------------------------------------------
-template <class T>
-__global__ void init_vector (T* vector, T value, int size)
-//--------------------------------------------------------
-{
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
-
-  if (i < size)
-    vector[i] = value;
-}
+////--------------------------------------------------------
+//template <class T>
+//__global__ void init_vector (T* vector, T value, int size)
+////--------------------------------------------------------
+//{
+//  int i = blockIdx.x * blockDim.x + threadIdx.x;
+//
+//  if (i < size)
+//    vector[i] = value;
+//}
 
 //-------------------------------------------------
 __global__ void tag (int *layer, int tag, int size)

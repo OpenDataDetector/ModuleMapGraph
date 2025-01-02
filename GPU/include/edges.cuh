@@ -26,12 +26,13 @@ template <class T> class CUDA_edges
     T *_edge_weight;
 
   public:
-    CUDA_edges () {_nb_edges = 0;}
+    CUDA_edges () {_nb_edges = 0; _tag=-1;}
     CUDA_edges (int);
     CUDA_edges (CUDA_edges<T>*, CUDA_mask&, int);
     ~CUDA_edges ();
 
     void reduce (int*, int*, T*, T*, T*, CUDA_mask&, int);
+    void reduce (){}
     void build (CUDA_edges<T>*, CUDA_mask&, int);
     void reduce (CUDA_mask&, int);
     void tag_edges (int, int=0);

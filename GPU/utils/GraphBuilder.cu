@@ -1,9 +1,9 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2024 COLLARD Christophe
- * copyright © 2024 Centre National de la Recherche Scientifique
- * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2024, 2025 COLLARD Christophe
+ * copyright © 2024, 2025 Centre National de la Recherche Scientifique
+ * copyright © 2024, 2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include <time.h>
@@ -94,16 +94,21 @@ int main (int argc, char* argv[])
   file.close();
   std::cout << "nb_hits = " << size << std::endl;
   assert (size==max_size);
-  CUDA_graph_creator<data_type1> my_graph_interactive (vm, 0);
+  int max_events = 1;
+  CUDA_graph_creator<data_type1> my_graph_interactive (vm, 1, 0);
+  std::cout << yellow << "nb events = " << my_graph_interactive.nb_events() << reset;
   CUDA_nodes<data_type1> *nodes_interactive = new CUDA_nodes<data_type1> [my_graph_interactive.nb_events()];
   CUDA_edges<data_type1> *edges_interactive = new CUDA_edges<data_type1> [my_graph_interactive.nb_events()];
-  my_graph_interactive.build (nodes_interactive[0], edges_interactive[0], 0, hit_id, module_id, x, y, z, size, 512); // add this line after debug
-  cudaDeviceSynchronize();
+  my_graph_interactive.build (nodes_interactive, edges_interactive, 0, hit_id, module_id, x, y, z, size, 512);
   std::cout << "print vector on CPU" << std::endl;
   for (int i=50; i<60; i++)
     std::cout << module_id[i] << " ";
   std::cout << std::endl;
-//  my_graph_interactive.save (nodes_interactive, edges_interactive); // add this line after debug
+  exit(0);
+  my_graph_interactive.save (nodes_interactive, edges_interactive);
+  cudaDeviceSynchronize();
+  delete [] nodes_interactive;
+  delete [] edges_interactive;
   exit(0);
 // --test-end----
 

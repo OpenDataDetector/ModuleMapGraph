@@ -152,7 +152,6 @@ CUDA_hits<T>::~CUDA_hits ()
 {
   _size = _position = 0;
 
-/*
   cudaFree (_cuda_hit_indice);
   cudaFree (_cuda_vertices);
   cudaFree (_cuda_phi);
@@ -163,7 +162,6 @@ CUDA_hits<T>::~CUDA_hits ()
   cudaFree (_cuda_x);
 //  cudaFree (_cuda_module_id);
   cudaFree (_cuda_hit_id);
-*/
 }
 
 //-------------------------------------------------------------------------------------------------------------------------------------------------

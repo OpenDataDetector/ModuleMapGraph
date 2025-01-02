@@ -176,7 +176,8 @@ CUDA_edges<T>::~CUDA_edges ()
 //---------------------------
 {
   if (_nb_edges) {
-    cudaFree (_edge_weight);
+    std::cout << red << "destroy object edges" << reset;
+    if (_tag != -1) cudaFree (_edge_weight);
     cudaFree (_r_phi_slope);
     cudaFree (_phi_slope);
     cudaFree (_dphi);
@@ -185,7 +186,7 @@ CUDA_edges<T>::~CUDA_edges ()
     cudaFree (_dR);
     cudaFree (_edge_target);
     cudaFree (_edge_source);
-    cudaFree (_edge_tag);
+    if (_tag != -1) cudaFree (_edge_tag);
   }
 }
 
@@ -196,6 +197,7 @@ void CUDA_edges<T>::reduce (int* M1, int* M2, T* deta, T* dphi, T* phi_slope, CU
 //--------------------------------------------------------------------------------------------------------
 {
   _nb_edges = mask.scan (blocks);
+  std::cout << "NB edges = " << _nb_edges << std::endl;
   cudaMalloc (&_edge_source, _nb_edges * sizeof(int));
   cudaMalloc (&_edge_target, _nb_edges * sizeof(int));
   cudaMalloc (&_dR, _nb_edges * sizeof(T));

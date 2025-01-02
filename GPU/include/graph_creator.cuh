@@ -1,9 +1,9 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2024 COLLARD Christophe
- * copyright © 2024 Centre National de la Recherche Scientifique
- * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
@@ -81,12 +81,12 @@ template <class T> class CUDA_graph_creator
 
   public:
     CUDA_graph_creator (boost::program_options::variables_map&);
-    CUDA_graph_creator (boost::program_options::variables_map&, int);
+    CUDA_graph_creator (boost::program_options::variables_map&, int, int);
     CUDA_graph_creator (int, int, const std::string&);
     ~CUDA_graph_creator ();
 
     inline int nb_events () {return _nb_events;}
     void build (CUDA_nodes<T>&, CUDA_edges<T>&, int);
-    void build (CUDA_nodes<T>&, CUDA_edges<T>&, int, uint64_t*, uint64_t*, T*, T*, T*, int, int);
+    void build (CUDA_nodes<T>*, CUDA_edges<T>*, int, uint64_t*, uint64_t*, T*, T*, T*, int, int);
     void save (CUDA_nodes<T>*, CUDA_edges<T>*);
 };

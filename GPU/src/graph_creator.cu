@@ -1,9 +1,9 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2024 COLLARD Christophe
- * copyright © 2024 Centre National de la Recherche Scientifique
- * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "graph_creator.cuh"
@@ -216,14 +216,14 @@ CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map
   p_file.close();
 }
 
-//--------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------
 template <class T>
-CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map &po_vm, int device)
-//--------------------------------------------------------------------------------------------------
+CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map &po_vm, int nb_events, int device)
+//-----------------------------------------------------------------------------------------------------------------
 {
   get_program_options (po_vm);
   initialize (device);
-  _nb_events = 0;
+  _nb_events = nb_events;
 }
 
 //---------------------------------------------------------------------------------------------------
@@ -259,7 +259,7 @@ CUDA_graph_creator<T>::~CUDA_graph_creator ()
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, int event, uint64_t* hitID, uint64_t* moduleID, T* x, T* y, T* z, int size, int blocks)
+void CUDA_graph_creator<T>::build (CUDA_nodes<T>* nodes, CUDA_edges<T>* edges, int event, uint64_t* hitID, uint64_t* moduleID, T* x, T* y, T* z, int size, int blocks)
 //--------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   clock_t start_timer, end_timer;
@@ -276,10 +276,10 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, i
   start = clock();
 
   CUDA_hits<T> cuda_hits (_cuda_module_map_doublet, hitID, moduleID, x, y, z, size, blocks);
+
   start_timer = clock ();
   dim3 block_dim = _blocks;
   int max_edges = 3000;
-  _nb_events++;
 
   // ------------------------------
   // compute hits decoration values
@@ -331,6 +331,7 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, i
   init_vector<<<grid_dim,block_dim>>> (cuda_sorted_M2_hits, nb_doublet_edges);
   grid_dim = ((_nb_doublets + block_dim.x - 1) / block_dim.x);
   partial_quick_sort<<<grid_dim,block_dim>>> (cuda_sorted_M2_hits, cuda_reduced_M2_hits, _cuda_edge_sum, _nb_doublets);
+  cudaDeviceSynchronize();
   end_sum = clock();
 
   // -----------------------------
@@ -388,17 +389,17 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, i
   cudaMemcpy (&nb_graph_hits, &(cuda_graph_vertices_sum[nb_hits]), sizeof(int), cudaMemcpyDeviceToHost);
   cudaDeviceSynchronize();
 
-  nodes.reduce (cuda_hits, cuda_graph_vertices_sum, nb_graph_hits, _blocks);
+  nodes[event].reduce (cuda_hits, cuda_graph_vertices_sum, nb_graph_hits, _blocks);
 
   //----------------
   // edges reduction
   //----------------
 
-  edges.reduce (cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_deta, cuda_dphi, cuda_phi_slope, cuda_edge_tag, _blocks);
-  int nb_graph_edges = edges.nb_edges();
+  edges[event].reduce (cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_deta, cuda_dphi, cuda_phi_slope, cuda_edge_tag, _blocks);
+  int nb_graph_edges = edges[event].nb_edges();
 
   grid_dim = ((nb_graph_edges + block_dim.x - 1) / block_dim.x);
-  edge_features<<<grid_dim,_blocks>>> (edges.dR(), edges.dz(), edges.r_phi_slope(), edges.source(), edges.target(), cuda_graph_vertices_sum, cuda_hits.cuda_R(), cuda_hits.cuda_z(), edges.phi_slope(), TMath::Pi(), nb_graph_edges);
+  edge_features<<<grid_dim,_blocks>>> (edges[event].dR(), edges[event].dz(), edges[event].r_phi_slope(), edges[event].source(), edges[event].target(), cuda_graph_vertices_sum, cuda_hits.cuda_R(), cuda_hits.cuda_z(), edges[event].phi_slope(), TMath::Pi(), nb_graph_edges);
 
   cudaDeviceSynchronize();
   end_reduction = clock();
@@ -406,7 +407,7 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, i
 
   // get memory info
   size_t free_memory, total_memory;
-//  cudaMemGetInfo (&free_memory, &total_memory);
+  cudaMemGetInfo (&free_memory, &total_memory);
 
  //-------------------
   // free memory on GPU
@@ -423,11 +424,9 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, i
   cudaFree (cuda_reduced_M2_hits);
   cudaFree (cuda_reduced_M1_hits);
 GPU_ERROR_CHECK (cudaGetLastError());
+  cudaDeviceSynchronize();
 
   end_free = clock();
-
-GPU_ERROR_CHECK (cudaGetLastError());
-
   end = clock();
 
   std::cout << "nb nodes = " << nb_graph_hits << std::endl;
@@ -440,7 +439,6 @@ GPU_ERROR_CHECK (cudaGetLastError());
   std::cout << cyan << "cpu time for geometric cuts (doublets only): " << (long double)(end_geocuts - start_geocuts) / CLOCKS_PER_SEC << reset;
   std::cout << magenta << "cpu time for global selection: " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
   std::cout << red << "cpu time for graph builder: " << (long double)(end - start_timer) / CLOCKS_PER_SEC << reset;
-  cudaDeviceSynchronize();
 GPU_ERROR_CHECK (cudaGetLastError());
 }
 

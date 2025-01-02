@@ -29,7 +29,9 @@
 			"string_view": "cpp",
 			"unordered_map": "cpp",
 			"__locale": "cpp",
-			"functional": "cpp"
+			"functional": "cpp",
+			"numeric": "cpp",
+			"ios": "cpp"
 		},
 		"workbench.editor.closeOnFileDelete": false,
 		"debug.saveBeforeStart": "none",

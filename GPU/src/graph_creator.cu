@@ -119,6 +119,7 @@ void CUDA_graph_creator<T>::read_events (std::ifstream& hits_file, std::ifstream
       throw std::invalid_argument("unknow extension for hit file: " + hits_filename);
 
     _cuda_TThits[i].add_event (event_id, TThits, _cuda_module_map_doublet.module_map());
+    _event_id.push_back (event_id);
   }
 }
 
@@ -257,10 +258,10 @@ CUDA_graph_creator<T>::~CUDA_graph_creator ()
   cudaFree (_cuda_nb_edges);
 }
 
-//--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_graph_creator<T>::build (CUDA_nodes<T>* nodes, CUDA_edges<T>* edges, int event, uint64_t* hitID, uint64_t* moduleID, T* x, T* y, T* z, int size, int blocks)
-//--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+void CUDA_graph_creator<T>::build (CUDA_nodes<T>* nodes, CUDA_edges<T>* edges, std::string eventID, int event, uint64_t* hitID, uint64_t* moduleID, T* x, T* y, T* z, int size, int blocks)
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   clock_t start_timer, end_timer;
   clock_t start, end;
@@ -275,6 +276,7 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>* nodes, CUDA_edges<T>* edges, i
 
   start = clock();
 
+  _event_id.push_back (eventID);
   CUDA_hits<T> cuda_hits (_cuda_module_map_doublet, hitID, moduleID, x, y, z, size, blocks);
 
   start_timer = clock ();
@@ -697,7 +699,7 @@ void CUDA_graph_creator<T>::save (CUDA_nodes<T>* nodes, CUDA_edges<T>* edges)
 {
   clock_t start_memcpy, end_memcpy;
 
-  for (int event=0; event<_nb_events; event++)
+  for (int event=0; event<_nb_events && event<_event_id.size(); event++)
     if (nodes[event].nb_nodes()) {
       int nb_nodes = nodes[event].nb_nodes();
       int nb_edges = edges[event].nb_edges();
@@ -744,17 +746,17 @@ void CUDA_graph_creator<T>::save (CUDA_nodes<T>* nodes, CUDA_edges<T>* edges)
         G.add_edge (M1_hits[i], M2_hits[i], edg);
       }
 
-      std::string event_id = _cuda_TThits[event].event_id();
+      // std::string event_id = _cuda_TThits[event].event_id();
       if (_save_graph_graphml) {
         std::cout << "writing output in directory " << _output_dir << std::endl;
-        std::cout << "event id = " << event_id << std::endl;
-        G.save (event_id, _output_dir, _extra_features);
+        std::cout << "event id = " << _event_id[event] << std::endl;
+        G.save (_event_id[event], _output_dir, _extra_features);
 //        if (_true_graph) G_true.save (event_id, _output_dir);
       }
 
 #ifdef WITH_NUMPY_EXPORT
       if (_save_graph_npz) {
-      G.save_npz (event_id, _output_dir, _extra_features);
+      G.save_npz (_event_id[event], _output_dir, _extra_features);
 //      if (_true_graph) G_true.save_npz (event_id, _output_dir);
       }
 #endif
@@ -767,7 +769,7 @@ void CUDA_graph_creator<T>::save (CUDA_nodes<T>* nodes, CUDA_edges<T>* edges)
   */
 
       if (_save_graph_csv) {
-        G.save_csv (event_id, _output_dir, _extra_features);
+        G.save_csv (_event_id[event], _output_dir, _extra_features);
     //        if (_true_graph) G_true.save (event_id, _output_dir);
       }
     }

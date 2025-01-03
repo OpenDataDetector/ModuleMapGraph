@@ -1,9 +1,9 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2024, 2025 COLLARD Christophe
- * copyright © 2024, 2025 Centre National de la Recherche Scientifique
- * copyright © 2024, 2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include <time.h>
@@ -99,17 +99,15 @@ int main (int argc, char* argv[])
   std::cout << yellow << "nb events = " << my_graph_interactive.nb_events() << reset;
   CUDA_nodes<data_type1> *nodes_interactive = new CUDA_nodes<data_type1> [my_graph_interactive.nb_events()];
   CUDA_edges<data_type1> *edges_interactive = new CUDA_edges<data_type1> [my_graph_interactive.nb_events()];
-  my_graph_interactive.build (nodes_interactive, edges_interactive, 0, hit_id, module_id, x, y, z, size, 512);
+  my_graph_interactive.build (nodes_interactive, edges_interactive, "000000001", 0, hit_id, module_id, x, y, z, size, 512);
   std::cout << "print vector on CPU" << std::endl;
   for (int i=50; i<60; i++)
     std::cout << module_id[i] << " ";
   std::cout << std::endl;
-  exit(0);
   my_graph_interactive.save (nodes_interactive, edges_interactive);
   cudaDeviceSynchronize();
   delete [] nodes_interactive;
   delete [] edges_interactive;
-  exit(0);
 // --test-end----
 
 

@@ -54,7 +54,7 @@ template <class T> class CUDA_graph_creator
     bool _true_graph, _save_graph_graphml, _save_graph_npz, _save_graph_pyg, _save_graph_csv;
     int _nb_events;
     CUDA_TTree_hits<T> *_cuda_TThits;
-    CUDA_hits<T> *_cuda_hits;
+//    CUDA_hits<T> *_cuda_hits;
     bool _strip_hit_pair, _extra_features;
     T _min_pt, _max_pt;
     long unsigned int _min_N_hits;
@@ -71,7 +71,8 @@ template <class T> class CUDA_graph_creator
 
     // CPU and GPU data (mix objects)
     strip_module_DB<data_type2> _strip_module_DB;
-    int _nb_doublets, _event_id;
+    int _nb_doublets;
+    std::vector<std::string> _event_id;
     CUDA_module_map_doublet<T> _cuda_module_map_doublet;
     CUDA_module_map_triplet<T> _cuda_module_map_triplet;
 
@@ -87,6 +88,6 @@ template <class T> class CUDA_graph_creator
 
     inline int nb_events () {return _nb_events;}
     void build (CUDA_nodes<T>&, CUDA_edges<T>&, int);
-    void build (CUDA_nodes<T>*, CUDA_edges<T>*, int, uint64_t*, uint64_t*, T*, T*, T*, int, int);
+    void build (CUDA_nodes<T>*, CUDA_edges<T>*, std::string, int, uint64_t*, uint64_t*, T*, T*, T*, int, int);
     void save (CUDA_nodes<T>*, CUDA_edges<T>*);
 };

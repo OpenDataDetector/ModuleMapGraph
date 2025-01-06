@@ -74,9 +74,9 @@ int GraphBuilder (int argc, char* argv[])
 }
 
 
-//-------------------------------------------------------------------
-int Graph_Builder (int argc, char* argv[], int nb_events, int device)
-//-------------------------------------------------------------------
+//--------------------------------------------------------------------
+void Graph_Builder (int argc, char* argv[], int nb_events, int device)
+//--------------------------------------------------------------------
 {
   _constructor_type = 2; // interactive transmission of the hits to function build
   assert (!_nb_events);
@@ -96,7 +96,7 @@ int Graph_Builder (int argc, char* argv[], int nb_events, int device)
   my_common_options.add_graph_options<data_type1> (desc);
 
   boost::program_options::variables_map vm = my_common_options.parse (desc, argc, argv);
-  if (vm.empty()) return EXIT_FAILURE;
+  assert (!vm.empty());
 
   /////////////////
   // build graph //
@@ -106,12 +106,10 @@ int Graph_Builder (int argc, char* argv[], int nb_events, int device)
   std::cout << red << "Build Graphs on GPU" << reset;
   std::cout << red << "-------------------" << reset;
 
-  _graph = new CUDA_graph_creator<data_type1> (vm, nb_events, device);
-  _nb_events = (*_graph).nb_events();
+  _nb_events = nb_events;
+  _graph = new CUDA_graph_creator<data_type1> (vm, _nb_events, device);
   _nodes = new CUDA_nodes<data_type1> [_nb_events];
   _edges = new CUDA_edges<data_type1> [_nb_events];
-
-  return _nb_events;
 }
 
 
@@ -160,6 +158,10 @@ void build (std::string eventID, int event, uint64_t* hitID, uint64_t* moduleID,
 void build_event (int event)
 //--------------------------
 {
+  if (_constructor_type != 1) {
+    std::cout << "Error : you must call Graph_Builder (int argc, char* argv[]) first";
+    exit(0);
+  }
   std::cout << "Building event # " << event << std::endl;
   assert (event >=0 && event < _nb_events);
   (*_graph).build (_nodes[event], _edges[event], event);
@@ -170,6 +172,10 @@ void build_event (int event)
 void build_all_events ()
 //----------------------
 {
+  if (_constructor_type != 1) {
+    std::cout << "Error : you must call Graph_Builder (int argc, char* argv[]) first";
+    exit(0);
+  }
   for (int i=0; i<(*_graph).nb_events(); i++)
     (*_graph).build (_nodes[i], _edges[i], i);
 }

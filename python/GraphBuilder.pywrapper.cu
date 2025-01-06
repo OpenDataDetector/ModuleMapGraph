@@ -1,9 +1,9 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2024 COLLARD Christophe
- * copyright © 2024 Centre National de la Recherche Scientifique
- * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include <utility>
@@ -27,6 +27,7 @@
 extern "C" {
 
   int _nb_events = 0;
+  int _constructor_type = 0;
   CUDA_graph_creator<data_type1> *_graph;
   CUDA_nodes<data_type1> *_nodes;
   CUDA_edges<data_type1> *_edges;
@@ -36,6 +37,7 @@ extern "C" {
 int GraphBuilder (int argc, char* argv[])
 //---------------------------------------
 {
+  _constructor_type = 1; // read files from disk to compute graph
   assert (!_nb_events);
   clock_t start, end;
 
@@ -72,6 +74,47 @@ int GraphBuilder (int argc, char* argv[])
 }
 
 
+//-------------------------------------------------------------------
+int Graph_Builder (int argc, char* argv[], int nb_events, int device)
+//-------------------------------------------------------------------
+{
+  _constructor_type = 2; // interactive transmission of the hits to function build
+  assert (!_nb_events);
+  clock_t start, end;
+
+  start = clock();
+
+  boost::program_options::options_description desc;
+  common_options my_common_options (desc);
+  my_common_options.add_hardware_options (desc);
+  my_common_options.add_sequencer_options (desc);
+  // Options::addGeometryOptions (desc);
+  //Options::addMaterialOptions (desc);
+  my_common_options.add_input_options (desc);
+  //  Options::addGraphCreationOptions (desc);
+  my_common_options.add_output_options (desc);
+  my_common_options.add_graph_options<data_type1> (desc);
+
+  boost::program_options::variables_map vm = my_common_options.parse (desc, argc, argv);
+  if (vm.empty()) return EXIT_FAILURE;
+
+  /////////////////
+  // build graph //
+  /////////////////
+
+  std::cout << red << "-------------------" << reset;
+  std::cout << red << "Build Graphs on GPU" << reset;
+  std::cout << red << "-------------------" << reset;
+
+  _graph = new CUDA_graph_creator<data_type1> (vm, nb_events, device);
+  _nb_events = (*_graph).nb_events();
+  _nodes = new CUDA_nodes<data_type1> [_nb_events];
+  _edges = new CUDA_edges<data_type1> [_nb_events];
+
+  return _nb_events;
+}
+
+
 //----------------
 void Destructor ()
 //----------------
@@ -98,6 +141,18 @@ int nb_edges (int event)
 //----------------------
 {
   return _edges[event].nb_edges();
+}
+
+
+//----------------------------------------------------------------------------------------------------------------------
+void build (std::string eventID, int event, uint64_t* hitID, uint64_t* moduleID, float *x, float *y, float *z, int size)
+//----------------------------------------------------------------------------------------------------------------------
+{
+  if (_constructor_type != 2) {
+    std::cout << "Error : you must call Graph_Builder (int argc, char* argv[], int nb_events, int device) first";
+    exit(0);
+  }
+  (*_graph).build (_nodes, _edges, eventID, event, hitID, moduleID, x, y, z, size, 512);
 }
 
 

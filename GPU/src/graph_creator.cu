@@ -10,15 +10,6 @@
 
 //=====GPU functions for graph creator=======================================
 
-__global__ void check_vertex (int *input_vertices, int *output_vertices, int ivertex, int overtex, int nb_edges)
-{
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
-  if (i >= nb_edges) return;
-
-  if ((input_vertices[i] == ivertex) && (output_vertices[i] == overtex))
-    printf ("vertex found \n");
-}
-
 /*
 __global__ void print_value (int* vector, int pos)
 {
@@ -508,8 +499,6 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, i
                                           _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
                                           _cuda_TThits[event].cuda_hit_indice(), TMath::Pi(), std::numeric_limits<T>::max(), _cuda_module1_hits, _cuda_module2_hits, _cuda_nb_edges, max_edges);
 
-  grid_dim = ((_nb_doublets*max_edges + block_dim.x - 1) / block_dim.x);
-  check_vertex<<<grid_dim,block_dim>>> (_cuda_module1_hits, _cuda_module2_hits, 103052, 176136, _nb_doublets*max_edges);
   cudaDeviceSynchronize ();
   end_doublets = clock();
 
@@ -538,7 +527,6 @@ GPU_ERROR_CHECK (cudaGetLastError());
   int *cuda_sorted_M2_hits;
   cudaMalloc (&cuda_sorted_M2_hits, nb_doublet_edges * sizeof(int));
   grid_dim = ((nb_doublet_edges + block_dim.x - 1) / block_dim.x);
-  check_vertex<<<grid_dim,block_dim>>> (cuda_reduced_M1_hits, cuda_reduced_M2_hits, 103052, 176136, nb_doublet_edges);
   init_vector<<<grid_dim,block_dim>>> (cuda_sorted_M2_hits, nb_doublet_edges);
   grid_dim = ((_nb_doublets + block_dim.x - 1) / block_dim.x);
   partial_quick_sort<<<grid_dim,block_dim>>> (cuda_sorted_M2_hits, cuda_reduced_M2_hits, _cuda_edge_sum, _nb_doublets);

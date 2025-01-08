@@ -53,9 +53,9 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<V>& TThits, const int& it1, 
   }
   else
     if (force_nan_to_zero) {
-      _z0=0;
-      _phi_slope=0;
-      _r_phi_slope=0;
+      _z0 = 0;
+      _phi_slope = 0;
+      _r_phi_slope = 0;
     }
     else {
       _z0 = (dz>=0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();

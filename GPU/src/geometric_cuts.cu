@@ -35,8 +35,8 @@ __global__ void hits_geometric_cuts (T *z0, T *phi_slope, T *deta, T *dphi, int 
     z0[i] = z1 - R1 * dz / dr;
   }
   else {
-    z0[i] = (dz < 0) ? -max : max;
-    phi_slope[i] = (dphi_loc < 0) ? -max : max;
+    z0[i] = 0; //(dz < 0) ? -max : max;
+    phi_slope[i] = 0; //(dphi_loc < 0) ? -max : max;
   }
 
   dphi[i] = dphi_loc;
@@ -91,9 +91,11 @@ __device__ T Diff_dydx (T *x, T *y, T *z, const int& it1, const int& it2, const 
   if (dx_12 && dx_23)
     diff_dydx = (dy_12 / dx_12) - (dy_23 / dx_23);
   else if (dx_12)
-    diff_dydx = (dy_12 * dx_12 > 0) ? max : -max;
+    diff_dydx = dy_12 / dx_12; // force dy_23/dx_23 to 0
+    //(dy_12 * dx_12 > 0) ? max : -max;
   else if (dx_23)
-    diff_dydx = (dy_23 * dx_23 < 0) ? max : -max;
+    diff_dydx = -dy_23 / dx_23; // force dy_12/dx_12 to 0
+    //(dy_23 * dx_23 < 0) ? max : -max;
 
   return diff_dydx;
 }
@@ -113,9 +115,11 @@ __device__ T Diff_dzdr (T *R, T *z, const int& it1, const int& it2, const int& i
   if (dr_12 && dr_23)
     diff_dzdr = (dz_12 / dr_12) - (dz_23 / dr_23);
   else if (dr_12)
-    diff_dzdr = (dz_12 * dr_12 >= 0) ? max : -max;
+    diff_dzdr = dz_12 / dr_12; // force dz_23/dr_23 to 0
+    //(dz_12 * dr_12 >= 0) ? max : -max;
   else if (dr_23)
-    diff_dzdr = (dz_23 * dr_23 < 0) ? max : -max;
+    diff_dzdr = -dz_23 / dr_23; // force dz_12/dr_12 to 0
+    //(dz_23 * dr_23 < 0) ? max : -max;
 
   return diff_dzdr;
 }

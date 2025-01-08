@@ -95,7 +95,7 @@ T Diff_dydx (const TTree_hits<T>& TThits, const int& it1, const int& it2, const 
     else
 //      if (dx23) {
       if (dx_23) {
-      diff_dydx = -dy_23 / dx_23;  // force dy_12/dx_12 to 0
+      diff_dydx = -dy_23 / dx_23; // force dy_12/dx_12 to 0
       if (!force_nan_to_zero) diff_dydx = (diff_dydx >= 0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
       }
 

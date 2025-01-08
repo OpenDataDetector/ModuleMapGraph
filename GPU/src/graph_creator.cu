@@ -10,6 +10,15 @@
 
 //=====GPU functions for graph creator=======================================
 
+__global__ void check_vertex (int *input_vertices, int *output_vertices, int ivertex, int overtex, int nb_edges)
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= nb_edges) return;
+
+  if ((input_vertices[i] == ivertex) && (output_vertices[i] == overtex))
+    printf ("vertex found \n");
+}
+
 /*
 __global__ void print_value (int* vector, int pos)
 {
@@ -101,7 +110,7 @@ void CUDA_graph_creator<T>::read_events (std::ifstream& hits_file, std::ifstream
     if (hits_file.eof() || particles_file.eof()) continue;
 
 //    std::string event_id = boost::regex_replace (hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
-    std::string event_id = extract_event_id(hits_filename, pattern);
+    std::string event_id = extract_event_id (hits_filename, pattern);
     std::cout << green << "event location " << _events_dir + hits_filename << reset;
     std::cout << "Event ID = " << event_id << std::endl;
 
@@ -175,11 +184,12 @@ CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map
   int device = 1;
   initialize (device);
 
+  std::string event_filename_pattern = po_vm["input-filename-pattern"].as<std::string>();
   // log all hits events filenames
   std::string log_hits_filenames = "events-hits.txt";
-  std::string cmd_hits = "ls " + _events_dir + "|grep event |grep hits.* > " + log_hits_filenames;
+  std::string cmd_hits = "ls " + _events_dir + "|grep " + event_filename_pattern + " |grep hits.* > " + log_hits_filenames;
   system(cmd_hits.c_str());
-  cmd_hits = "ls " + _events_dir + "|grep event |grep truth.* >> " + log_hits_filenames;
+  cmd_hits = "ls " + _events_dir + "|grep " +  event_filename_pattern + " |grep truth.* >> " + log_hits_filenames;
   system(cmd_hits.c_str());
 
   // log all particles events filenames
@@ -196,7 +206,6 @@ CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map
     throw std::invalid_argument("Cannot open file " + log_particles_filenames);
 
   std::string hits_filename, particles_filename;
-  std::string pattern = po_vm["input-filename-pattern"].as<std::string>();
 
   std::string log_nb_events = "events_nb.txt";
   std::string cmd_nb_events = "wc -l " + log_hits_filenames + " > " + log_nb_events;
@@ -209,7 +218,7 @@ CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map
   clock_t start_loop, end_loop;
   start_loop = clock();
   _cuda_TThits = new CUDA_TTree_hits<T> [_nb_events];
-  read_events (h_file, p_file, pattern);
+  read_events (h_file, p_file, event_filename_pattern);
   end_loop = clock();
   std::cout << cyan << "cpu time for " << _nb_events << " events: " << (long double)(end_loop - start_loop) / CLOCKS_PER_SEC << reset;
 
@@ -476,7 +485,6 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, i
   start_cpy = clock ();
   _cuda_TThits[event].HostToDevice();
   cudaDeviceSynchronize ();
-  print<<<1,1>>> (_cuda_TThits[event].cuda_x(), 20);
   end_cpy = clock ();
 
   // ------------------------------
@@ -488,14 +496,6 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, i
   TTree_hits_constants<<<grid_dim,block_dim>>> (_cuda_TThits[event].size(), _cuda_TThits[event].cuda_x(), _cuda_TThits[event].cuda_y(), _cuda_TThits[event].cuda_z(), _cuda_TThits[event].cuda_R(), _cuda_TThits[event].cuda_eta(), _cuda_TThits[event].cuda_phi());
   cudaDeviceSynchronize ();
   end_deco = clock ();
-// to delete -------------------------------------------
-  print<<<1,1>>> (_cuda_TThits[event].cuda_R(), 20);
-  print<<<1,1>>> (_cuda_TThits[event].cuda_z(), 20);
-  print<<<1,1>>> (_cuda_TThits[event].cuda_eta(), 20);
-  print<<<1,1>>> (_cuda_TThits[event].cuda_phi(), 20);
-  printint<<<1,1>>> (_cuda_TThits[event].cuda_hit_indice(), 20);
-  cudaDeviceSynchronize ();
-// end delete -------------------------------------------
 
   // ---------------------------------------------
   // loop over module doublets to kill connections
@@ -508,6 +508,8 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, i
                                           _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
                                           _cuda_TThits[event].cuda_hit_indice(), TMath::Pi(), std::numeric_limits<T>::max(), _cuda_module1_hits, _cuda_module2_hits, _cuda_nb_edges, max_edges);
 
+  grid_dim = ((_nb_doublets*max_edges + block_dim.x - 1) / block_dim.x);
+  check_vertex<<<grid_dim,block_dim>>> (_cuda_module1_hits, _cuda_module2_hits, 103052, 176136, _nb_doublets*max_edges);
   cudaDeviceSynchronize ();
   end_doublets = clock();
 
@@ -536,6 +538,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   int *cuda_sorted_M2_hits;
   cudaMalloc (&cuda_sorted_M2_hits, nb_doublet_edges * sizeof(int));
   grid_dim = ((nb_doublet_edges + block_dim.x - 1) / block_dim.x);
+  check_vertex<<<grid_dim,block_dim>>> (cuda_reduced_M1_hits, cuda_reduced_M2_hits, 103052, 176136, nb_doublet_edges);
   init_vector<<<grid_dim,block_dim>>> (cuda_sorted_M2_hits, nb_doublet_edges);
   grid_dim = ((_nb_doublets + block_dim.x - 1) / block_dim.x);
   partial_quick_sort<<<grid_dim,block_dim>>> (cuda_sorted_M2_hits, cuda_reduced_M2_hits, _cuda_edge_sum, _nb_doublets);

@@ -44,6 +44,31 @@ __global__ void hits_geometric_cuts (T *z0, T *phi_slope, T *deta, T *dphi, int 
 
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
+__device__ void hits_geometric_cuts_debug (const T& R1, const T& R2, const T& z1, const T z2, const T& eta1, const T& eta2, const T& phi1, const T& phi2, const data_type2& pi, const T& max, T& z0, T& phi_slope, T& deta, T& dphi, int ivertex, int overtex)
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+{
+  T dr = R2 - R1;
+  T dz = z2 - z1;
+  deta = eta1 - eta2;
+  dphi = phi2 - phi1;
+
+  if (dphi > pi) dphi -= (data_type2) 2 * pi;
+  else if (dphi < -pi) dphi += (data_type2) 2 * pi;
+
+if (ivertex==103134 && overtex==103136) printf("dr = %f \n", dr);
+  if (dr) {
+    phi_slope = dphi / dr;
+    z0 = z1 - R1 * dz / dr;
+  }
+  else {
+    z0 = (dz < 0) ? -max : max;
+    phi_slope = (dphi < 0) ? -max : max;
+  }
+}
+
+
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+template <class T>
 __device__ void hits_geometric_cuts (const T& R1, const T& R2, const T& z1, const T z2, const T& eta1, const T& eta2, const T& phi1, const T& phi2, const data_type2& pi, const T& max, T& z0, T& phi_slope, T& deta, T& dphi)
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
@@ -64,6 +89,22 @@ __device__ void hits_geometric_cuts (const T& R1, const T& R2, const T& z1, cons
     phi_slope = (dphi < 0) ? -max : max;
   }
 }
+
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+template <class T>
+__device__ bool apply_geometric_cuts_test (int i, const T& z0, const T& phi_slope, const T& deta, const T& dphi, T *z0_min, T *z0_max, T *deta_min, T *deta_max, T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max, int ivertex, int overtex)
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+{
+  if (ivertex==103134 && overtex==103136) printf("edge connection test \n");
+  bool accept = (z0_min[i] <= z0) * (dphi_min[i] <= dphi) * (phi_slope_min[i] <= phi_slope) * (deta_min[i] <= deta);
+  if (ivertex==103134 && overtex==103136 && accept) printf("edge connection min test \n");
+  accept *= (z0 <= z0_max[i]) * (dphi <= dphi_max[i]) * (phi_slope <= phi_slope_max[i]) * (deta <= deta_max[i]);
+  if (ivertex==103134 && overtex==103136 && accept) printf("edge connection max test \n");
+  if (ivertex==103134 && overtex==103136) printf ("z0 = %f vs z0_max = %f \n", z0, z0_max);
+
+  return accept;
+}
+
 
 //-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
@@ -145,9 +186,13 @@ __global__ void doublet_cuts (int nb_doublets, int *modules1, int *modules2, T *
 
     for (int l = indices[module2]; l < indices[module2+1]; l++) {
       T z0, phi_slope, deta, dphi;
-      hits_geometric_cuts<T> (R_SP1, R[l], z_SP1, z[l], eta_SP1, eta[l], phi_SP1, phi[l], pi, max, z0, phi_slope, deta, dphi);
+//      hits_geometric_cuts<T> (R_SP1, R[l], z_SP1, z[l], eta_SP1, eta[l], phi_SP1, phi[l], pi, max, z0, phi_slope, deta, dphi);
+      hits_geometric_cuts_debug<T> (R_SP1, R[l], z_SP1, z[l], eta_SP1, eta[l], phi_SP1, phi[l], pi, max, z0, phi_slope, deta, dphi, k, l);
+      if (k==103134 && l==103136) printf("edge connection found \n");
 
-      if (apply_geometric_cuts (i, z0, phi_slope, deta, dphi, z0_min, z0_max, deta_min, deta_max, phi_slope_min, phi_slope_max, dphi_min, dphi_max)) {
+//      if (apply_geometric_cuts (i, z0, phi_slope, deta, dphi, z0_min, z0_max, deta_min, deta_max, phi_slope_min, phi_slope_max, dphi_min, dphi_max)) {
+      if (apply_geometric_cuts_test (i, z0, phi_slope, deta, dphi, z0_min, z0_max, deta_min, deta_max, phi_slope_min, phi_slope_max, dphi_min, dphi_max, k, l)) {
+        if (k==103134 && l==103136) printf("store edge connection found \n");
         M1_SP[edges] = k;
         M2_SP[edges] = l;
         edges++;

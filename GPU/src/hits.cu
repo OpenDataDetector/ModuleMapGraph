@@ -1,9 +1,9 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2024 COLLARD Christophe
- * copyright © 2024 Centre National de la Recherche Scientifique
- * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "hits.cuh"
@@ -245,8 +245,8 @@ GPU_ERROR_CHECK (cudaGetLastError());
   //thrust::device_vector<uint64_t> cuda_reduced_module_id (_size);
   int *cuda_reduced_MM_position;
   T *cuda_reduced_x, *cuda_reduced_y, *cuda_reduced_z;
-  cudaMalloc (&cuda_reduced_hit_id, _size * sizeof(uint64_t));
   cudaMalloc (&cuda_reduced_module_id, _size * sizeof(uint64_t));
+  cudaMalloc (&cuda_reduced_hit_id, _size * sizeof(uint64_t));
   cudaMalloc (&cuda_reduced_x, _size * sizeof(T));
   cudaMalloc (&cuda_reduced_y, _size * sizeof(T));
   cudaMalloc (&cuda_reduced_z, _size * sizeof(T));
@@ -261,6 +261,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   compact_stream<<<grid_dim,blocks>>> (cuda_reduced_z, cuda_z, cuda_hits_in_MM, cuda_hits_in_MM_sum, size);
   compact_stream<<<grid_dim,blocks>>> (cuda_reduced_MM_position, cuda_MM_position, cuda_hits_in_MM, cuda_hits_in_MM_sum, size);
 
+  cudaFree (cuda_reduced_module_id);
   cudaFree (cuda_hits_in_MM_sum);
   cudaFree (cuda_MM_position);
   cudaFree (cuda_hits_in_MM);
@@ -268,10 +269,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   cudaFree (cuda_y);
   cudaFree (cuda_x);
   cudaFree (cuda_module_id);
-  cudaFree (cuda_reduced_module_id);
   cudaFree (cuda_hit_id);
-
-  std::cout <<"implement compact stream for all data in hits.cu -> constructor" << std::endl;
 
   //--------------------
   // sort hits by module
@@ -308,10 +306,10 @@ GPU_ERROR_CHECK (cudaGetLastError());
   sort<<<grid_dim,blocks>>> (_cuda_y, cuda_reduced_y, cuda_sorted_hit_module, _size);
   sort<<<grid_dim,blocks>>> (_cuda_z, cuda_reduced_z, cuda_sorted_hit_module, _size);
 //  hits_constants<<<grid_dim,blocks>>> (_cuda_R, _cuda_eta, _cuda_phi, _cuda_x, _cuda_y, _cuda_z, _size);
-  cudaFree (cuda_reduced_hit_id);
   cudaFree (cuda_reduced_z);
   cudaFree (cuda_reduced_y);
   cudaFree (cuda_reduced_x);
+  cudaFree (cuda_reduced_hit_id);
 
   //-----------------------------------------------------------------
   // build vector with nb of hits by module (no matter the module ID)
@@ -328,9 +326,15 @@ GPU_ERROR_CHECK (cudaGetLastError());
   module_nb_hits<<<grid_dim,blocks>>> (_cuda_hit_indice, cuda_sorted_MM_position, _size);
   cudaFree (cuda_sorted_MM_position);
   cudaFree (cuda_sorted_hit_module);
+  cudaFree (cuda_reduced_MM_position);
   grid_dim = (nb_modules + blocks - 1) / blocks;
   fill_empty_module_indices<<<grid_dim,blocks>>> (_cuda_hit_indice, nb_modules);
   std::cout << green << "nb modules in MM = " << nb_modules << reset;
+
+//  bool *is_empty_module;
+//  cudaMalloc (&is_empty_module, nb_modules);
+//  empty_modules<<<>>> (is_module_empty, _cuda_hit_indice, nb_modules)
+//  cudaFree (is_empty_module);
 
 // ext. part -> reduce modules => faster
 //  grid_dim = (nb_modules+1 + blocks - 1) / blocks;

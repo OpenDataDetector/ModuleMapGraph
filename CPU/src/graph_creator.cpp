@@ -55,7 +55,7 @@ graph_creator<T>::graph_creator (boost::program_options::variables_map& po_vm)
   std::string log_hits_filenames = "events-hits.txt";
   std::string cmd_hits = "ls " + _events_dir + "|grep " + _event_filename_pattern + " |grep hits.* > " + log_hits_filenames;
   system (cmd_hits.c_str());
-  cmd_hits = "ls " + _events_dir + "|grep event |grep truth.* >> " + log_hits_filenames;
+  cmd_hits = "ls " + _events_dir + "|grep " +  _event_filename_pattern + " |grep truth.* >> " + log_hits_filenames;
   system (cmd_hits.c_str());
 
   // log all particles events filenames

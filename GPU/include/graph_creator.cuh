@@ -81,8 +81,8 @@ template <class T> class CUDA_graph_creator
     void initialize (int device);
 
   public:
-    CUDA_graph_creator (boost::program_options::variables_map&);
-    CUDA_graph_creator (boost::program_options::variables_map&, int, int);
+    CUDA_graph_creator (boost::program_options::variables_map&, int=0);
+    CUDA_graph_creator (boost::program_options::variables_map&, int, int=0);
     CUDA_graph_creator (int, int, const std::string&);
     ~CUDA_graph_creator ();
 

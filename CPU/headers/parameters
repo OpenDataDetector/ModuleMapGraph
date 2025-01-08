@@ -6,7 +6,7 @@
 #include <cstdlib>
 #include <cxxabi.h>
 
-#define data_type1 double
+#define data_type1 float
 #define data_type2 double
 
 template <class T> T epsilon () {

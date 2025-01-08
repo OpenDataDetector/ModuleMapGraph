@@ -34,17 +34,6 @@ __global__ void printint (int* vector, int start, int stop, char* txt="")
   printf ("\n");
 }
 
-//--------------------------------------------------------
-template <class T>
-__global__ void init_vector (T* vector, T value, int size)
-//--------------------------------------------------------
-{
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
-
-  if (i < size)
-    vector[i] = value;
-}
-
 //--------------------------------------------------------------------------------------------------------------------------
 __global__ void is_module_map_hit (bool *mask, int *hit_indices, uint64_t *MM_ID, int MMsize, uint64_t *hit_ID, int nb_hits)
 //--------------------------------------------------------------------------------------------------------------------------

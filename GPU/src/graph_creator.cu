@@ -166,13 +166,12 @@ void CUDA_graph_creator<T>::initialize (int device)
 //=====Public methods for graph creator======================================
 
 
-//--------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------
 template <class T>
-CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map &po_vm)
-//--------------------------------------------------------------------------------------
+CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map &po_vm, int device)
+//--------------------------------------------------------------------------------------------------
 {
   get_program_options (po_vm);
-  int device = 1;
   initialize (device);
 
   std::string event_filename_pattern = po_vm["input-filename-pattern"].as<std::string>();

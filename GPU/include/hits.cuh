@@ -34,6 +34,7 @@
 #include <CUDA_module_map_doublet>
 #include <hit>
 #include <hits>
+#include <CUDA_vectors>
 #include <CUDA_quick_sort>
 #include <CUDA_sort_vector>
 #include <CUDA_prescan>

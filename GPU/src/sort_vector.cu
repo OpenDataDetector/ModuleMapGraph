@@ -29,10 +29,10 @@ __device__ bool operator < (const moduleID_map<T>& lhs, const moduleID_map<T> &r
   return lhs.moduleID[lhs.indice] < rhs.moduleID[rhs.indice];
 }
 
-//----------------------------------------------------------------------------
+//---------------------------------------------------------------------
 template <class T>
 __global__ void init_vector (moduleID_map<T> *map, T* vector, int size)
-//----------------------------------------------------------------------------
+//---------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
 

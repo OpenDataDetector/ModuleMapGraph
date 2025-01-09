@@ -124,7 +124,7 @@ if __name__ == '__main__':
     print (x)
     p = ctypes.cast (x.data_ptr(), ctypes.POINTER(ctypes.c_float))
     print (type (p))
-    GraphBuilder.build_torch (c_char_p (b'event00000'), 1, p, ...)
+    GraphBuilder.build (c_char_p (b'event00000'), 1, p, ...)
 
 '''
     cupy.cuda.Device(devID)

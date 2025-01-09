@@ -23,6 +23,7 @@
 #include <CUDA_error_check>
 #include <cuda.h>
 #include <cuda_runtime_api.h>
+#include <torch/extension.h>
 
 extern "C" {
 
@@ -139,6 +140,26 @@ int nb_edges (int event)
 //----------------------
 {
   return _edges[event].nb_edges();
+}
+
+
+//-----------------------------------------------------------------------------------------------------------------------
+void build_torch (char* event_ID, int event, uint64_t* hitID, uint64_t* moduleID, float *x, float *y, float *z, int size)
+//-----------------------------------------------------------------------------------------------------------------------
+{
+  if (_constructor_type != 2) {
+    std::cout << "Error : you must call Graph_Builder (int argc, char* argv[], int nb_events, int device) first";
+    exit(0);
+  }
+  std::string eventID {event_ID};
+  (*_graph).build (_nodes, _edges, eventID, event, hitID, moduleID, x, y, z, size, 512);
+
+//std::string eventID {event_ID};
+//std::cout << "event ID = " << eventID << std::endl;
+//std::cout << "event number = " << event << std::endl;
+//for (int i=0; i<10; i++)
+//  std::cout << hitID[i] << " ";
+//std::cout << std::endl;
 }
 
 

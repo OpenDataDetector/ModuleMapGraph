@@ -66,7 +66,7 @@ template <class T> class CUDA_hits
 
   public:
     CUDA_hits ();
-    CUDA_hits (const CUDA_module_map_doublet<T>&, uint64_t*, uint64_t*, T*, T*, T*, int, int);
+    CUDA_hits (CUDA_module_map_doublet<T>&, uint64_t*, uint64_t*, T*, T*, T*, int, int);
     CUDA_hits (TTree_hits<T>&, const std::multimap<uint64_t,int>&);
     ~CUDA_hits ();
 

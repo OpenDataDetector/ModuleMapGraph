@@ -92,29 +92,18 @@ def pDevice2CuPyArray (pDevice, span, dtype, owner=None):
 
 if __name__ == '__main__':
     size=int(1024*1024)
-    options = (c_char_p * 22) (
+    options = (c_char_p * 10) (
       b'GraphBuilder.exe',
       b'--gpu-nb-blocks=512',
-      b'--gpu-nb-events=1',
       b'--input-dir=1event',
-      b'--input-filename-pattern=event',
       b'--input-module-map=ModuleMap.90k',
-      b'--input-strip-modules=stripModules_v00_2023-06-07.root',
       b'--strip-hit-pair=False',
       b'--output-dir=OUTPUT_DIR_GEN',
       b'--give-true-graph=True',
       b'--save-graph-on-disk-graphml=True',
       b'--save-graph-on-disk-npz=True',
       b'--save-graph-on-disk-pyg=False',
-      b'--save-graph-on-disk-csv=True',
-      b'--min-pt-cut=1',
-      b'--min-nhits=3',
-      b'--phi-slice=False',
-      b'--cut1-phi-slice=0.',
-      b'--cut2-phi-slice=0.',
-      b'--eta-region=False',
-      b'--cut1-eta=0.',
-      b'--cut2-eta=0.')
+      b'--save-graph-on-disk-csv=True')
 
     nb_events = 1
     devID = 1

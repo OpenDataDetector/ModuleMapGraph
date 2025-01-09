@@ -1,13 +1,15 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2024 COLLARD Christophe
- * copyright © 2024 Centre National de la Recherche Scientifique
- * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "module_map_doublet.cuh"
 
+
+//=====GPU functions for cuda module map doublet========================================
 
 //=====Private methods for cuda module map doublet======================================
 
@@ -33,7 +35,7 @@ void CUDA_module_map_doublet<T>::allocate_doublets ()
   cudaMalloc (&_cuda_deta_max, _nb_doublets * sizeof(T));
 }
 
-//=====Public methods for cuda module map triplet=======================================
+//=====Public methods for cuda module map doublet=======================================
 
 
 //------------------------------------------------------------------------------

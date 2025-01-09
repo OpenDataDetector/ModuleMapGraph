@@ -99,7 +99,7 @@ int main (int argc, char* argv[])
   std::cout << yellow << "nb events = " << my_graph_interactive.nb_events() << reset;
   CUDA_nodes<data_type1> *nodes_interactive = new CUDA_nodes<data_type1> [my_graph_interactive.nb_events()];
   CUDA_edges<data_type1> *edges_interactive = new CUDA_edges<data_type1> [my_graph_interactive.nb_events()];
-  my_graph_interactive.build (nodes_interactive, edges_interactive, "000000001", 0, hit_id, module_id, x, y, z, size, 512);
+  my_graph_interactive.build (nodes_interactive, edges_interactive, "000000001", 0, hit_id, module_id, x, y, z, size);
   std::cout << "print vector on CPU" << std::endl;
   for (int i=50; i<60; i++)
     std::cout << module_id[i] << " ";

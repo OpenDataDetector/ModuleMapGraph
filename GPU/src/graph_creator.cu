@@ -257,10 +257,10 @@ CUDA_graph_creator<T>::~CUDA_graph_creator ()
   cudaFree (_cuda_nb_edges);
 }
 
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_graph_creator<T>::build (CUDA_nodes<T>* nodes, CUDA_edges<T>* edges, std::string eventID, int event, uint64_t* hitID, uint64_t* moduleID, T* x, T* y, T* z, int size, int blocks)
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+void CUDA_graph_creator<T>::build (CUDA_nodes<T>* nodes, CUDA_edges<T>* edges, std::string eventID, int event, uint64_t* hitID, uint64_t* moduleID, T* x, T* y, T* z, int size)
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   clock_t start_timer, end_timer;
   clock_t start, end;
@@ -276,7 +276,7 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>* nodes, CUDA_edges<T>* edges, s
   start = clock();
 
   _event_id.push_back (eventID);
-  CUDA_hits<T> cuda_hits (_cuda_module_map_doublet, hitID, moduleID, x, y, z, size, blocks);
+  CUDA_hits<T> cuda_hits (_cuda_module_map_doublet, hitID, moduleID, x, y, z, size, _blocks);
 
   start_timer = clock ();
   dim3 block_dim = _blocks;
@@ -287,8 +287,8 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>* nodes, CUDA_edges<T>* edges, s
   // ------------------------------
 
   start_deco = clock ();
-  dim3 grid_dim = ((cuda_hits.size() + blocks - 1) / blocks);
-  hits_constants<<<grid_dim,blocks>>> (cuda_hits.cuda_R(), cuda_hits.cuda_eta(), cuda_hits.cuda_phi(), cuda_hits.cuda_x(), cuda_hits.cuda_y(), cuda_hits.cuda_z(), cuda_hits.size());
+  dim3 grid_dim = ((cuda_hits.size() + _blocks - 1) / _blocks);
+  hits_constants<<<grid_dim,_blocks>>> (cuda_hits.cuda_R(), cuda_hits.cuda_eta(), cuda_hits.cuda_phi(), cuda_hits.cuda_x(), cuda_hits.cuda_y(), cuda_hits.cuda_z(), cuda_hits.size());
   cudaDeviceSynchronize ();
   end_deco = clock ();
 
@@ -297,7 +297,7 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>* nodes, CUDA_edges<T>* edges, s
   // ---------------------------------------------
 
   start_doublets = clock();
-  grid_dim = ((_nb_doublets + blocks - 1) / blocks);
+  grid_dim = ((_nb_doublets + _blocks - 1) / _blocks);
   doublet_cuts<T><<<grid_dim,block_dim>>> (_nb_doublets, _cuda_module_map_doublet.cuda_module1(), _cuda_module_map_doublet.cuda_module2(), cuda_hits.cuda_R(), cuda_hits.cuda_z(), cuda_hits.cuda_eta(), cuda_hits.cuda_phi(),
                                           _cuda_module_map_doublet.cuda_z0_min(), _cuda_module_map_doublet.cuda_z0_max(), _cuda_module_map_doublet.cuda_deta_min(), _cuda_module_map_doublet.cuda_deta_max(),
                                           _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),

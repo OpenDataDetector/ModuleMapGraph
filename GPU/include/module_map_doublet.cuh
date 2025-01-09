@@ -1,9 +1,9 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2024 COLLARD Christophe
- * copyright © 2024 Centre National de la Recherche Scientifique
- * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
@@ -31,6 +31,9 @@
 #include <module_map_triplet>
 #include <edge>
 #include <iterator>
+#include <CUDA_vectors>
+#include <CUDA_prescan>
+#include <CUDA_stream_compaction>
 
 //==============================================
 template <class T> class CUDA_module_map_doublet

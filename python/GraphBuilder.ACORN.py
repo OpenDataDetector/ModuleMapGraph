@@ -92,9 +92,10 @@ def pDevice2CuPyArray (pDevice, span, dtype, owner=None):
 
 if __name__ == '__main__':
     size=int(1024*1024)
-    options = (c_char_p * 10) (
+    options = (c_char_p * 11) (
       b'GraphBuilder.exe',
       b'--gpu-nb-blocks=512',
+      b'--gpu-core=1',
       b'--input-dir=1event',
       b'--input-module-map=ModuleMap.90k',
       b'--strip-hit-pair=False',

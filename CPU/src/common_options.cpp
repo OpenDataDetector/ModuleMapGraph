@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023,2024 COLLARD Christophe
- * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
- * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024,2025 COLLARD Christophe
+ * copyright © 2022,2023,2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "common_options.hpp"
@@ -29,7 +29,8 @@ common_options::common_options (boost::program_options::options_description& opt
 void common_options::add_hardware_options (boost::program_options::options_description& opt)
 //------------------------------------------------------------------------------------------
 { // sequencer options
-  opt.add_options() ("gpu-nb-blocks", boost::program_options::value<int>(), "Total number of blocks on graphical card (see GPU hardware specifications)");
+  opt.add_options() ("gpu-nb-blocks", boost::program_options::value<int>()->default_value(512), "Total number of blocks on graphical card (see GPU hardware specifications)");
+  opt.add_options() ("gpu-core", boost::program_options::value<int>()->default_value(0), "Select GPU core to run the code");
 }
 
 

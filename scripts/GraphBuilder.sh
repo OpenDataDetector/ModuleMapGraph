@@ -1,5 +1,6 @@
 GraphBuilder.exe \
     --gpu-nb-blocks=512 \
+    --gpu-core=1 \
     --gpu-nb-events=1 \
     --input-dir=1event \ #2024events \ # 100events \ # CTD23  2024events event.acorn \ # 100events events.Jan.J001 \
     --input-filename-pattern=event \ # ttbar_uncorr_pu200_v5_event \

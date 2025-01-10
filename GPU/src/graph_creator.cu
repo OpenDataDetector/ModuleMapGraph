@@ -166,13 +166,13 @@ void CUDA_graph_creator<T>::initialize (int device)
 //=====Public methods for graph creator======================================
 
 
-//--------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------
 template <class T>
-CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map &po_vm, int device)
-//--------------------------------------------------------------------------------------------------
+CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map &po_vm)
+//--------------------------------------------------------------------------------------
 {
   get_program_options (po_vm);
-  initialize (device);
+  initialize (po_vm["gpu-core"].as<int>());
 
   std::string event_filename_pattern = po_vm["input-filename-pattern"].as<std::string>();
   // log all hits events filenames
@@ -218,11 +218,11 @@ CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map
 
 //-----------------------------------------------------------------------------------------------------------------
 template <class T>
-CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map &po_vm, int nb_events, int device)
+CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map &po_vm, int nb_events)
 //-----------------------------------------------------------------------------------------------------------------
 {
   get_program_options (po_vm);
-  initialize (device);
+  initialize (po_vm["gpu-core"].as<int>());
   _nb_events = nb_events;
 }
 
@@ -404,7 +404,6 @@ void CUDA_graph_creator<T>::build (CUDA_nodes<T>* nodes, CUDA_edges<T>* edges, s
 
   cudaDeviceSynchronize();
   end_reduction = clock();
-
 
   // get memory info
   size_t free_memory, total_memory;

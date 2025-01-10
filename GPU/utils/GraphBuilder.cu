@@ -95,7 +95,7 @@ int main (int argc, char* argv[])
   std::cout << "nb_hits = " << size << std::endl;
   assert (size==max_size);
   int max_events = 1;
-  CUDA_graph_creator<data_type1> my_graph_interactive (vm, 1, 0);
+  CUDA_graph_creator<data_type1> my_graph_interactive (vm, 1);
   std::cout << yellow << "nb events = " << my_graph_interactive.nb_events() << reset;
   CUDA_nodes<data_type1> *nodes_interactive = new CUDA_nodes<data_type1> [my_graph_interactive.nb_events()];
   CUDA_edges<data_type1> *edges_interactive = new CUDA_edges<data_type1> [my_graph_interactive.nb_events()];

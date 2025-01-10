@@ -108,7 +108,7 @@ void Graph_Builder (int argc, char* argv[], int nb_events, int device)
   std::cout << red << "-------------------" << reset;
 
   _nb_events = nb_events;
-  _graph = new CUDA_graph_creator<data_type1> (vm, _nb_events, device);
+  _graph = new CUDA_graph_creator<data_type1> (vm, _nb_events);
   _nodes = new CUDA_nodes<data_type1> [_nb_events];
   _edges = new CUDA_edges<data_type1> [_nb_events];
 }

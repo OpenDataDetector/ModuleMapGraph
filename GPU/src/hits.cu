@@ -165,13 +165,19 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, uint64_t* hitID
   clock_t start_cp2gpu, end_cp2gpu;
   clock_t start_hit2module, end_hit2module;
   clock_t start_kill_duplicates, end_kill_duplicates;
-  clock_t start_qs, end_qs;
   clock_t start_scan, end_scan;
+  clock_t start_reduction, end_reduction;
+  clock_t start_qs, end_qs;
+  clock_t start_hits_by_module, end_hits_by_module;
+  clock_t start_cudaFree, end_cudaFree;
+
   start = clock();
   _position = 0;
 
   //-------------------------------- get direct access from gpu in wrapped code
+
   start_cp2gpu = clock();
+
   uint64_t *cuda_hit_id, *cuda_module_id;
   T *cuda_x, *cuda_y, *cuda_z;
   int *cuda_vertices;
@@ -190,6 +196,7 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, uint64_t* hitID
 GPU_ERROR_CHECK (cudaGetLastError());
   cudaDeviceSynchronize();
   end_cp2gpu = clock();
+
 // ------------------end
 
   //----------------------
@@ -244,27 +251,27 @@ GPU_ERROR_CHECK (cudaGetLastError());
   // delete hits that are not on a module or duplicate hits
   //-------------------------------------------------------
 
-  uint64_t *cuda_reduced_hit_id, *cuda_reduced_module_id;
+  start_reduction = clock();
+  uint64_t *cuda_reduced_hit_id;
   //thrust::device_vector<uint64_t> cuda_reduced_module_id (_size);
   int *cuda_reduced_MM_position;
   T *cuda_reduced_x, *cuda_reduced_y, *cuda_reduced_z;
-  cudaMalloc (&cuda_reduced_module_id, _size * sizeof(uint64_t));
   cudaMalloc (&cuda_reduced_hit_id, _size * sizeof(uint64_t));
   cudaMalloc (&cuda_reduced_x, _size * sizeof(T));
   cudaMalloc (&cuda_reduced_y, _size * sizeof(T));
   cudaMalloc (&cuda_reduced_z, _size * sizeof(T));
   cudaMalloc (&cuda_reduced_MM_position, _size * sizeof(T));
 
-//  dim3 grid_dim ((size + blocks - 1) / blocks);
   compact_stream<<<grid_dim,blocks>>> (cuda_reduced_hit_id, cuda_hit_id, cuda_hits_in_MM, cuda_hits_in_MM_sum, size);
-  compact_stream<<<grid_dim,blocks>>> (cuda_reduced_module_id, cuda_module_id, cuda_hits_in_MM, cuda_hits_in_MM_sum, size);
 ///  compact_stream<<<grid_dim,blocks>>> (thrust::raw_pointer_cast(cuda_reduced_module_id.data()), cuda_module_id, cuda_hits_in_MM, cuda_hits_in_MM_sum, size);
   compact_stream<<<grid_dim,blocks>>> (cuda_reduced_x, cuda_x, cuda_hits_in_MM, cuda_hits_in_MM_sum, size);
   compact_stream<<<grid_dim,blocks>>> (cuda_reduced_y, cuda_y, cuda_hits_in_MM, cuda_hits_in_MM_sum, size);
   compact_stream<<<grid_dim,blocks>>> (cuda_reduced_z, cuda_z, cuda_hits_in_MM, cuda_hits_in_MM_sum, size);
   compact_stream<<<grid_dim,blocks>>> (cuda_reduced_MM_position, cuda_MM_position, cuda_hits_in_MM, cuda_hits_in_MM_sum, size);
+  cudaDeviceSynchronize();
+  end_reduction = clock();
 
-  cudaFree (cuda_reduced_module_id);
+  start_cudaFree = clock();
   cudaFree (cuda_hits_in_MM_sum);
   cudaFree (cuda_MM_position);
   cudaFree (cuda_hits_in_MM);
@@ -273,6 +280,8 @@ GPU_ERROR_CHECK (cudaGetLastError());
   cudaFree (cuda_x);
   cudaFree (cuda_module_id);
   cudaFree (cuda_hit_id);
+  cudaDeviceSynchronize();
+  end_cudaFree = clock();
 
   //--------------------
   // sort hits by module
@@ -287,8 +296,6 @@ GPU_ERROR_CHECK (cudaGetLastError());
   thrust::sort (thrust::device, sorted_vector.begin(), sorted_vector.end());
   extract_positions<<<grid_dim,blocks>>> (cuda_sorted_hit_module, thrust::raw_pointer_cast(&sorted_vector[0]), _size);
   cudaDeviceSynchronize();
-
-  end_qs = clock();
 
 //  _vertices = std::vector<int> (_size, false);
   _gpu_mem_allocated = true;
@@ -313,6 +320,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   cudaFree (cuda_reduced_y);
   cudaFree (cuda_reduced_x);
   cudaFree (cuda_reduced_hit_id);
+  end_qs = clock();
 
   //-----------------------------------------------------------------
   // build vector with nb of hits by module (no matter the module ID)
@@ -320,6 +328,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
 
 GPU_ERROR_CHECK (cudaGetLastError());
 
+  start_hits_by_module = clock();
   int *cuda_sorted_MM_position;
   cudaMalloc (&cuda_sorted_MM_position, _size * sizeof(int));
   sort<<<grid_dim,blocks>>> (cuda_sorted_MM_position, cuda_reduced_MM_position, cuda_sorted_hit_module, _size);
@@ -330,6 +339,8 @@ GPU_ERROR_CHECK (cudaGetLastError());
   cudaFree (cuda_sorted_MM_position);
   cudaFree (cuda_sorted_hit_module);
   cudaFree (cuda_reduced_MM_position);
+  cudaDeviceSynchronize();
+  end_hits_by_module = clock();
 
   // -------------------------
   // look for inactive modules
@@ -347,10 +358,6 @@ GPU_ERROR_CHECK (cudaGetLastError());
   cudaMemcpy (&mask_size, &(mask_sum[nb_modules]), sizeof(int), cudaMemcpyDeviceToHost);
   cudaDeviceSynchronize();
 
-  std::cout << green << "nb modules in MM = " << nb_modules << reset;
-  std::cout << "nb module containing hits = " << mask_size << " / " << nb_modules << std::endl;
-  std::cout << "MM nb doublets = " << module_map.size() << std::endl;
-
   //-------------
   // MM reduction
   //-------------
@@ -366,14 +373,43 @@ GPU_ERROR_CHECK (cudaGetLastError());
   cudaFree (mask_sum);
   cudaFree (mask);
 GPU_ERROR_CHECK (cudaGetLastError());
+/*
+  cudaFree (cuda_hits_in_MM_sum);
+  cudaFree (cuda_MM_position);
+  cudaFree (cuda_hits_in_MM);
+  cudaFree (cuda_z);
+  cudaFree (cuda_y);
+  cudaFree (cuda_x);
+  cudaFree (cuda_module_id);
+  cudaFree (cuda_hit_id);
+  cudaFree (cuda_reduced_z);
+  cudaFree (cuda_reduced_y);
+  cudaFree (cuda_reduced_x);
+  cudaFree (cuda_reduced_hit_id);
+  cudaFree (cuda_sorted_MM_position);
+  cudaFree (cuda_sorted_hit_module);
+  cudaFree (cuda_reduced_MM_position);
+  cudaFree (mask_sum);
+  cudaFree (mask);
+*/
+
+  cudaDeviceSynchronize();
 
   end = clock ();
+
+//  std::cout << green << "nb modules in MM = " << nb_modules << reset;
+//  std::cout << "nb module containing hits = " << mask_size << " / " << nb_modules << std::endl;
+//  std::cout << "MM nb doublets = " << module_map.size() << std::endl;
+
   std::cout << magenta << "cpu time for " << size << " hits in event: " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time to copy data to GPU: " << (long double)(end_cp2gpu - start_cp2gpu) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time to assign hits to modules: " << (long double)(end_hit2module - start_hit2module) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time to kill duplicate hits: " << (long double)(end_kill_duplicates - start_kill_duplicates) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for scan: " << (long double)(end_scan - start_scan) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for reduction: " << (long double)(end_reduction - start_reduction) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for cudaFree: " << (long double)(end_cudaFree - start_cudaFree) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for quick sort: " << (long double)(end_qs - start_qs) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for hits by module: " << (long double)(end_hits_by_module - start_hits_by_module) / CLOCKS_PER_SEC << reset;
   std::cout << "initial nb elts = " << size << std::endl;
   std::cout << "nb of elts in MM = " << _size << std::endl;
 }

@@ -32,6 +32,7 @@ extern "C" {
   CUDA_graph_creator<data_type1> *_graph;
   CUDA_nodes<data_type1> *_nodes;
   CUDA_edges<data_type1> *_edges;
+  std::vector<int> *_hitID;
 
 
 //---------------------------------------
@@ -70,6 +71,7 @@ int GraphBuilder (int argc, char* argv[])
   _nb_events = (*_graph).nb_events();
   _nodes = new CUDA_nodes<data_type1> [_nb_events];
   _edges = new CUDA_edges<data_type1> [_nb_events];
+  _hitID = new std::vector<int> [_nb_events];
 
   return _nb_events;
 }
@@ -111,6 +113,7 @@ void Graph_Builder (int argc, char* argv[], int nb_events, int device)
   _graph = new CUDA_graph_creator<data_type1> (vm, _nb_events);
   _nodes = new CUDA_nodes<data_type1> [_nb_events];
   _edges = new CUDA_edges<data_type1> [_nb_events];
+  _hitID = new std::vector<int> [_nb_events];
 }
 
 
@@ -123,6 +126,7 @@ void Destructor ()
     delete _graph;
     delete [] _nodes;
     delete [] _edges;
+    delete [] _hitID;
   }
 }
 
@@ -209,6 +213,22 @@ at::Tensor R (int event)
 
 
 // copy R GPU->CPU and sent it to python wrapper (temporary function / directly copy the pointer to GPU card)
+//----------------------------------------
+void hitID_cpu_int (int* hitID, int event)
+//----------------------------------------
+{
+  assert (event>=0 && event<_nb_events);
+ 
+  int nb_nodes = _nodes[event].nb_nodes();
+  std::vector<uint64_t> hit_ID (nb_nodes);
+  cudaMemcpy (hit_ID.data(), _nodes[event].cuda_hitID(), nb_nodes * sizeof(uint64_t), cudaMemcpyDeviceToHost);
+  cudaDeviceSynchronize();
+  for (int i=0; i<nb_nodes; i++)
+    _hitID[event][i] = (int) hit_ID[i];
+  hitID = (_hitID[event]).data();
+}
+
+
 //-----------------------------------------
 void hitID_cpu (uint64_t* hitID, int event)
 //-----------------------------------------

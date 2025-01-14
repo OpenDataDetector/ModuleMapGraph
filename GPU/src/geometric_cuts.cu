@@ -158,7 +158,7 @@ __global__ void doublet_cuts (int nb_doublets, int *modules1, int *modules2, T *
   nb_edges[i] = edges-shift;
 }
 
-//------------------------------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
 __global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules23_map, T *x, T *y, T *z, T *R,
                               T *z0, T *phi_slope, T *deta, T *dphi,
@@ -167,8 +167,8 @@ __global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules2
                               T *MD23_z0_min, T *MD23_z0_max, T *MD23_deta_min, T *MD23_deta_max,
                               T *MD23_phi_slope_min, T *MD23_phi_slope_max, T *MD23_dphi_min, T *MD23_dphi_max,
                               T *diff_dydx_min, T *diff_dydx_max, T *diff_dzdr_min, T *diff_dzdr_max,
-                              T pi, int *M1_SP, int *M2_SP, int* sorted_M2_SP, int* edge_indices, int *vertices, bool *edge_tag)
-//------------------------------------------------------------------------------------------------------------------------------
+                              T pi, T max, int *M1_SP, int *M2_SP, int* sorted_M2_SP, int* edge_indices, int *vertices, bool *edge_tag)
+//-------------------------------------------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= nb_triplets) return;

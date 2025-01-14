@@ -1,9 +1,9 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2024 COLLARD Christophe
- * copyright © 2024 Centre National de la Recherche Scientifique
- * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "module_map_triplet.cuh"
@@ -28,10 +28,11 @@ void CUDA_module_map_triplet<T>::allocate_triplets ()
 //=====Public methods for cuda module map triplet=======================================
 
 
-//------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------
 template <class T>
-CUDA_module_map_triplet<T>::CUDA_module_map_triplet (module_map_triplet<T>& MMT)
-//------------------------------------------------------------------------------
+template<class Tf>
+CUDA_module_map_triplet<T>::CUDA_module_map_triplet (module_map_triplet<Tf>& MMT)
+//-------------------------------------------------------------------------------
 {
   init (MMT);
 }
@@ -49,23 +50,24 @@ CUDA_module_map_triplet<T>::~CUDA_module_map_triplet ()
   cudaFree (_cuda_MD23_map);
 }
 
-//----------------------------------------------------------------
+//-----------------------------------------------------------------
 template <class T>
-void CUDA_module_map_triplet<T>::init (module_map_triplet<T>& MMT)
-//----------------------------------------------------------------
+template <class Tf>
+void CUDA_module_map_triplet<T>::init (module_map_triplet<Tf>& MMT)
+//-----------------------------------------------------------------
 {
   _nb_triplets = MMT.map_triplet().size();
 
   _MD12.build_doublets (MMT, "12");
   _MD23.build_doublets (MMT, "23");
 
-  for (std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, module_triplet<T>>> it3 = MMT.map_triplet().begin(); it3 != MMT.map_triplet().end(); it3++) {
+  for (std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, module_triplet<Tf>>> it3 = MMT.map_triplet().begin(); it3 != MMT.map_triplet().end(); it3++) {
     _MD12_map.push_back (MMT.map_pairs().find (std::vector<uint64_t>{it3->first[0], it3->first[1]}) -> second);
     _MD23_map.push_back (MMT.map_pairs().find (std::vector<uint64_t>{it3->first[1], it3->first[2]}) -> second);
-    _diff_dydx_min.push_back (it3->second.diff_dydx_min());
-    _diff_dydx_max.push_back (it3->second.diff_dydx_max());
-    _diff_dzdr_min.push_back (it3->second.diff_dzdr_min());
-    _diff_dzdr_max.push_back (it3->second.diff_dzdr_max());
+    _diff_dydx_min.push_back ((T) it3->second.diff_dydx_min());
+    _diff_dydx_max.push_back ((T) it3->second.diff_dydx_max());
+    _diff_dzdr_min.push_back ((T) it3->second.diff_dzdr_min());
+    _diff_dzdr_max.push_back ((T) it3->second.diff_dzdr_max());
     _occurence.push_back (it3->second.occurence());
   }
 }

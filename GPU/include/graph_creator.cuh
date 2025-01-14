@@ -44,9 +44,9 @@
 #include <CUDA_error_check>
 
 
-//=========================================
-template <class T> class CUDA_graph_creator
-//=========================================
+//==================================================================
+template <class T, class module_map_type=T> class CUDA_graph_creator
+//==================================================================
 {
   private:
     // CPU data

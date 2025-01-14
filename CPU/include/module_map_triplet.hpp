@@ -65,11 +65,13 @@ template <class T> class module_map_triplet : public TObject
 
   public:
     module_map_triplet () { _drsel=ALL_dr; _nan2zero=false;} //p = new _Rb_tree_iterator <pair <const vector<long long unsigned int>, module_triplet<float> > >;}
+//    template <class Tf> module_map_triplet (module_map_triplet<Tf>&);
     module_map_triplet (boost::program_options::variables_map&, const std::string&, const std::string&);
     ~module_map_triplet () {} //delete p;}
 
     bool operator ! () {return !_module_map_triplet.size();}
 //    bool operator += (const module_triplet<T>);
+//    template <class Tf> module_map_triplet<T>& operator = (const module_map_triplet<Tf>&);
     template <class Tf> friend bool operator == (const module_map_triplet<Tf>&, const module_map_triplet<Tf>&);
     template <class Tf> friend bool operator != (const module_map_triplet<Tf>&, const module_map_triplet<Tf>&);
     inline std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T>>> begin() {return _module_map_triplet.begin();}
@@ -93,6 +95,7 @@ template <class T> class module_map_triplet : public TObject
     void remove_unique_occurence ();
     void remove_cycles ();
     void add_numerical_error();
+    std::vector<geometric_cuts<T>>& cuts12 () {return _cuts12;}
 
     void save_txt (std::string, const int=16);
     void save_TTree (std::string);

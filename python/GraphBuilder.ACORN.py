@@ -25,7 +25,7 @@ GraphBuilder = ctypes.CDLL ('/pbs/software/centos-8-x86_64/boost/boost_1_84_0/st
 GraphBuilder = ctypes.CDLL ('/pbs/software/centos-8-x86_64/root/6.28.12/lib/libCore.so', mode=ctypes.RTLD_GLOBAL)
 GraphBuilder = ctypes.CDLL ('/pbs/software/centos-8-x86_64/root/6.28.12/lib/libTree.so', mode=ctypes.RTLD_GLOBAL)
 # end of comment @NERSC
-GraphBuilder = ctypes.CDLL ('./build/lib/GraphBuilder.so', mode=ctypes.RTLD_GLOBAL)
+GraphBuilder = ctypes.CDLL ('./build/lib/GraphBuilder.double.so', mode=ctypes.RTLD_GLOBAL)
 
 
 # convenient python wrapper for __cuda_sum
@@ -92,12 +92,12 @@ def pDevice2CuPyArray (pDevice, span, dtype, owner=None):
 
 if __name__ == '__main__':
     size=int(1024*1024)
-    options = (c_char_p * 11) (
+    options = (c_char_p * 12) (
       b'GraphBuilder.exe',
       b'--gpu-nb-blocks=512',
       b'--gpu-core=1',
       b'--input-dir=1event',
-      b'--input-module-map=ModuleMap.90k',
+      b'--input-module-map=/sps/atlas/s/scaillou/itk/GNN4ITkTeam/sandbox/MMG/ModuleMapGraph/module_map/ModuleMap_closest_all_dr_rel24_89809evts_double',
       b'--strip-hit-pair=False',
       b'--output-dir=OUTPUT_DIR_GEN',
       b'--give-true-graph=True',

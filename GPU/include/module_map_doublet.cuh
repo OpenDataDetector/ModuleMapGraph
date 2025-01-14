@@ -65,11 +65,11 @@ template <class T> class CUDA_module_map_doublet
 
   public:
     CUDA_module_map_doublet () {_nb_doublets=0; _memory_allocation = false;}
-    CUDA_module_map_doublet (module_map_triplet<T>&);
+    template <class Tf> CUDA_module_map_doublet (module_map_triplet<Tf>&);
     ~CUDA_module_map_doublet ();
 
-    void init (module_map_triplet<T>&);
-    void build_doublets (module_map_triplet<T>&, std::string);
+    template <class Tf> void init (module_map_triplet<Tf>&);
+    template <class Tf> void build_doublets (module_map_triplet<Tf>&, std::string);
     inline int size () const {return _nb_doublets;}
     inline const std::multimap <uint64_t, int>& module_map () const {return _module_map;}
     inline std::vector<int> module1 () {return _module1;}

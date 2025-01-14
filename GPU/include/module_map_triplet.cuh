@@ -1,10 +1,9 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023,2024 COLLARD Christophe
- * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
- * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
@@ -64,10 +63,10 @@ template <class T> class CUDA_module_map_triplet
 
   public:
     CUDA_module_map_triplet () {_nb_triplets=0;}
-    CUDA_module_map_triplet (module_map_triplet<T>&);
+    template <class Tf> CUDA_module_map_triplet (module_map_triplet<Tf>&);
     ~CUDA_module_map_triplet ();
 
-    void init (module_map_triplet<T>&);
+    template <class Tf> void init (module_map_triplet<Tf>&);
 //    inline int nb_doublets () const {return _nb_doublets;}
 //    inline int nb_triplets () const {return _nb_triplets;}
     inline int size () const {return _nb_triplets;}

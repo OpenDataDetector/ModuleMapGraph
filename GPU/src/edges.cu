@@ -196,24 +196,41 @@ template <class T>
 void CUDA_edges<T>::reduce (int* M1, int* M2, T* deta, T* dphi, T* phi_slope, CUDA_mask& mask, int blocks)
 //--------------------------------------------------------------------------------------------------------
 {
+GPU_ERROR_CHECK (cudaGetLastError());
   _nb_edges = mask.scan (blocks);
+GPU_ERROR_CHECK (cudaGetLastError());
   std::cout << "NB edges = " << _nb_edges << std::endl;
+GPU_ERROR_CHECK (cudaGetLastError());
   cudaMalloc (&_edge_source, _nb_edges * sizeof(int));
+GPU_ERROR_CHECK (cudaGetLastError());
   cudaMalloc (&_edge_target, _nb_edges * sizeof(int));
+GPU_ERROR_CHECK (cudaGetLastError());
   cudaMalloc (&_dR, _nb_edges * sizeof(T));
+GPU_ERROR_CHECK (cudaGetLastError());
   cudaMalloc (&_dz, _nb_edges * sizeof(T));
+GPU_ERROR_CHECK (cudaGetLastError());
   cudaMalloc (&_deta, _nb_edges * sizeof(T));
+GPU_ERROR_CHECK (cudaGetLastError());
   cudaMalloc (&_dphi, _nb_edges * sizeof(T));
+GPU_ERROR_CHECK (cudaGetLastError());
   cudaMalloc (&_phi_slope, _nb_edges * sizeof(T));
+GPU_ERROR_CHECK (cudaGetLastError());
   cudaMalloc (&_r_phi_slope, _nb_edges * sizeof(T));
+GPU_ERROR_CHECK (cudaGetLastError());
 
   int mask_size = mask.size();
   int grid_dim = (mask_size + blocks - 1) / blocks;
+GPU_ERROR_CHECK (cudaGetLastError());
   compact_stream<<<grid_dim,blocks>>> (_edge_source, M1, mask.cuda_mask(), mask.cuda_mask_sum(), mask_size);
+GPU_ERROR_CHECK (cudaGetLastError());
   compact_stream<<<grid_dim,blocks>>> (_edge_target, M2, mask.cuda_mask(), mask.cuda_mask_sum(), mask_size);
+GPU_ERROR_CHECK (cudaGetLastError());
   compact_stream<<<grid_dim,blocks>>> (_deta, deta, mask.cuda_mask(), mask.cuda_mask_sum(), mask_size);
+GPU_ERROR_CHECK (cudaGetLastError());
   compact_stream<<<grid_dim,blocks>>> (_dphi, dphi, mask.cuda_mask(), mask.cuda_mask_sum(), mask_size);
+GPU_ERROR_CHECK (cudaGetLastError());
   compact_stream<<<grid_dim,blocks>>> (_phi_slope, phi_slope, mask.cuda_mask(), mask.cuda_mask_sum(), mask_size);
+GPU_ERROR_CHECK (cudaGetLastError());
 }
 
 

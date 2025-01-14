@@ -63,10 +63,10 @@ __global__ void edge_features (T *dR, T *dz, T *r_phi_slope, int *M1_SP, int *M2
 
 //=====Private methods for graph creator=====================================
 
-//--------------------------------------------------------------------------------------------
-template <class T>
-void CUDA_graph_creator<T>::get_program_options (boost::program_options::variables_map& po_vm)
-//--------------------------------------------------------------------------------------------
+//------------------------------------------------------------------------------------------------------------
+template <class T, class module_map_type>
+void CUDA_graph_creator<T,module_map_type>::get_program_options (boost::program_options::variables_map& po_vm)
+//------------------------------------------------------------------------------------------------------------
 {
   _blocks = po_vm["gpu-nb-blocks"].as<int>();
   _events_dir = po_vm["input-dir"].as<std::string>() + "/";
@@ -87,10 +87,10 @@ void CUDA_graph_creator<T>::get_program_options (boost::program_options::variabl
 }
 
 
-//---------------------------------------------------------------------------------------------------------------------------
-template <class T>
-void CUDA_graph_creator<T>::read_events (std::ifstream& hits_file, std::ifstream& particles_file, const std::string& pattern)
-//---------------------------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------------------------------------------
+template <class T, class module_map_type>
+void CUDA_graph_creator<T,module_map_type>::read_events (std::ifstream& hits_file, std::ifstream& particles_file, const std::string& pattern)
+//-------------------------------------------------------------------------------------------------------------------------------------------
 {
   std::string hits_filename, particles_filename;
 
@@ -124,10 +124,10 @@ void CUDA_graph_creator<T>::read_events (std::ifstream& hits_file, std::ifstream
 }
 
 
-//-------------------------------------------------
-template <class T>
-void CUDA_graph_creator<T>::initialize (int device)
-//-------------------------------------------------
+//-----------------------------------------------------------------
+template <class T, class module_map_type>
+void CUDA_graph_creator<T,module_map_type>::initialize (int device)
+//-----------------------------------------------------------------
 {
   if (_module_map_dir.empty())
     throw std::invalid_argument ("Missing Module Map");
@@ -138,7 +138,7 @@ void CUDA_graph_creator<T>::initialize (int device)
   cudaMemGetInfo(&f, &t);
   std::cout << "CUDA infos: free memory " << f/pow(1024,3) << " Go / " << t/pow(1024,3) << "Go" << std::endl;
 
-  module_map_triplet<T> module_map_triplet;
+  module_map_triplet<module_map_type> module_map_triplet;
   module_map_triplet.read_TTree(_module_map_dir.c_str());
   if (!module_map_triplet)
     throw std::runtime_error("Cannot retrieve ModuleMap from " + _module_map_dir);
@@ -166,10 +166,10 @@ void CUDA_graph_creator<T>::initialize (int device)
 //=====Public methods for graph creator======================================
 
 
-//--------------------------------------------------------------------------------------
-template <class T>
-CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map &po_vm)
-//--------------------------------------------------------------------------------------
+//------------------------------------------------------------------------------------------------------
+template <class T, class module_map_type>
+CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_options::variables_map &po_vm)
+//------------------------------------------------------------------------------------------------------
 {
   get_program_options (po_vm);
   initialize (po_vm["gpu-core"].as<int>());
@@ -216,20 +216,20 @@ CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map
   p_file.close();
 }
 
-//-----------------------------------------------------------------------------------------------------------------
-template <class T>
-CUDA_graph_creator<T>::CUDA_graph_creator (boost::program_options::variables_map &po_vm, int nb_events)
-//-----------------------------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
+template <class T, class module_map_type>
+CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_options::variables_map &po_vm, int nb_events)
+//---------------------------------------------------------------------------------------------------------------------
 {
   get_program_options (po_vm);
   initialize (po_vm["gpu-core"].as<int>());
   _nb_events = nb_events;
 }
 
-//---------------------------------------------------------------------------------------------------
-template <class T>
-CUDA_graph_creator<T>::CUDA_graph_creator (int blocks, int device, const std::string &module_map_dir)
-//---------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------------------
+template <class T, class module_map_type>
+CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (int blocks, int device, const std::string &module_map_dir)
+//-------------------------------------------------------------------------------------------------------------------
 {
   _blocks = blocks;
   _module_map_dir = module_map_dir;
@@ -245,10 +245,10 @@ CUDA_graph_creator<T>::CUDA_graph_creator (int blocks, int device, const std::st
   initialize (device);
 }
 
-//-------------------------------------------
-template <class T>
-CUDA_graph_creator<T>::~CUDA_graph_creator ()
-//-------------------------------------------
+//-----------------------------------------------------------
+template <class T, class module_map_type>
+CUDA_graph_creator<T,module_map_type>::~CUDA_graph_creator ()
+//-----------------------------------------------------------
 {
   delete [] _cuda_TThits;
   cudaFree (_cuda_module2_hits);
@@ -257,10 +257,10 @@ CUDA_graph_creator<T>::~CUDA_graph_creator ()
   cudaFree (_cuda_nb_edges);
 }
 
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-template <class T>
-void CUDA_graph_creator<T>::build (CUDA_nodes<T>* nodes, CUDA_edges<T>* edges, std::string eventID, int event, uint64_t* hitID, uint64_t* moduleID, T* x, T* y, T* z, int size)
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+template <class T, class module_map_type>
+void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>* nodes, CUDA_edges<T>* edges, std::string eventID, int event, uint64_t* hitID, uint64_t* moduleID, T* x, T* y, T* z, int size)
+//---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   clock_t start_timer, end_timer;
   clock_t start, end;
@@ -442,10 +442,10 @@ GPU_ERROR_CHECK (cudaGetLastError());
 GPU_ERROR_CHECK (cudaGetLastError());
 }
 
-//---------------------------------------------------------------------------------------
-template <class T>
-void CUDA_graph_creator<T>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, int event)
-//---------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
+template <class T, class module_map_type>
+void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, int event)
+//-------------------------------------------------------------------------------------------------------
 {
   clock_t start, end;
   clock_t start_main, end_main;
@@ -521,6 +521,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   cudaMalloc (&cuda_reduced_M2_hits, nb_doublet_edges * sizeof(int));
   compact_stream<<<grid_dim,block_dim>>> (cuda_reduced_M1_hits, _cuda_module1_hits, _cuda_edge_sum, max_edges, _nb_doublets);
   compact_stream<<<grid_dim,block_dim>>> (cuda_reduced_M2_hits, _cuda_module2_hits, _cuda_edge_sum, max_edges, _nb_doublets);
+GPU_ERROR_CHECK (cudaGetLastError());
 
   int *cuda_sorted_M2_hits;
   cudaMalloc (&cuda_sorted_M2_hits, nb_doublet_edges * sizeof(int));
@@ -528,6 +529,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   init_vector<<<grid_dim,block_dim>>> (cuda_sorted_M2_hits, nb_doublet_edges);
   grid_dim = ((_nb_doublets + block_dim.x - 1) / block_dim.x);
   partial_quick_sort<<<grid_dim,block_dim>>> (cuda_sorted_M2_hits, cuda_reduced_M2_hits, _cuda_edge_sum, _nb_doublets);
+GPU_ERROR_CHECK (cudaGetLastError());
 
   end_sum = clock();
 
@@ -544,9 +546,11 @@ GPU_ERROR_CHECK (cudaGetLastError());
   cudaMalloc (&cuda_dphi, nb_doublet_edges * sizeof(T));
   grid_dim = ((nb_doublet_edges + block_dim.x - 1) / block_dim.x);
   hits_geometric_cuts<<<grid_dim,block_dim>>> (cuda_z0, cuda_phi_slope, cuda_deta, cuda_dphi, cuda_reduced_M1_hits, cuda_reduced_M2_hits, _cuda_TThits[event].cuda_R(), _cuda_TThits[event].cuda_z(), _cuda_TThits[event].cuda_eta(), _cuda_TThits[event].cuda_phi(), TMath::Pi(), std::numeric_limits<T>::max(), nb_doublet_edges);
+GPU_ERROR_CHECK (cudaGetLastError());
 
   CUDA_mask cuda_edge_tag (nb_doublet_edges);
   cudaMemset (cuda_edge_tag.cuda_mask(), 0, nb_doublet_edges * sizeof(bool));
+GPU_ERROR_CHECK (cudaGetLastError());
 
   cudaDeviceSynchronize();
   end_geocuts = clock();
@@ -559,6 +563,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   int nb_triplets = _cuda_module_map_triplet.size();
   grid_dim = ((nb_triplets + block_dim.x - 1) / block_dim.x);
   cudaMemset (_cuda_TThits[event].cuda_vertices(), 0, _cuda_TThits[event].size() * sizeof(int));
+GPU_ERROR_CHECK (cudaGetLastError());
 
   triplet_cuts<T><<<grid_dim,block_dim>>> (nb_triplets, _cuda_module_map_triplet.cuda_module12_map(), _cuda_module_map_triplet.cuda_module23_map(), _cuda_TThits[event].cuda_x(), _cuda_TThits[event].cuda_y(), _cuda_TThits[event].cuda_z(), _cuda_TThits[event].cuda_R(),
                                           cuda_z0, cuda_phi_slope, cuda_deta, cuda_dphi,
@@ -571,6 +576,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
 
   cudaDeviceSynchronize();
   end_triplets = clock();
+GPU_ERROR_CHECK (cudaGetLastError());
 
   //----------------
   // nodes reduction
@@ -582,21 +588,28 @@ GPU_ERROR_CHECK (cudaGetLastError());
   int *cuda_graph_vertices_sum;
   cudaMalloc (&cuda_graph_vertices_sum, (nb_hits+1) * sizeof(int));
   scan (cuda_graph_vertices_sum, _cuda_TThits[event].cuda_vertices(), _blocks, nb_hits);
+GPU_ERROR_CHECK (cudaGetLastError());
   int nb_graph_hits;
   cudaMemcpy (&nb_graph_hits, &(cuda_graph_vertices_sum[nb_hits]), sizeof(int), cudaMemcpyDeviceToHost);
   cudaDeviceSynchronize();
 
+GPU_ERROR_CHECK (cudaGetLastError());
   nodes.reduce (_cuda_TThits[event], cuda_graph_vertices_sum, nb_graph_hits, _blocks);
+GPU_ERROR_CHECK (cudaGetLastError());
 
   //----------------
   // edges reduction
   //----------------
 
+GPU_ERROR_CHECK (cudaGetLastError());
   edges.reduce (cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_deta, cuda_dphi, cuda_phi_slope, cuda_edge_tag, _blocks);
+GPU_ERROR_CHECK (cudaGetLastError());
   int nb_graph_edges = edges.nb_edges();
 
   grid_dim = ((nb_graph_edges + block_dim.x - 1) / block_dim.x);
+GPU_ERROR_CHECK (cudaGetLastError());
   edge_features<<<grid_dim,_blocks>>> (edges.dR(), edges.dz(), edges.r_phi_slope(), edges.source(), edges.target(), cuda_graph_vertices_sum, _cuda_TThits[event].cuda_R(), _cuda_TThits[event].cuda_z(), edges.phi_slope(), TMath::Pi(), nb_graph_edges);
+GPU_ERROR_CHECK (cudaGetLastError());
 
   cudaDeviceSynchronize();
   end_reduction = clock();
@@ -604,6 +617,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   // get memory info
   size_t free_memory, total_memory;
   cudaMemGetInfo (&free_memory, &total_memory);
+GPU_ERROR_CHECK (cudaGetLastError());
 
 /*
   //----------------------------------------------------------------------------------
@@ -681,10 +695,10 @@ GPU_ERROR_CHECK (cudaGetLastError());
 GPU_ERROR_CHECK (cudaGetLastError());
 }
 
-//---------------------------------------------------------------------------
-template <class T>
-void CUDA_graph_creator<T>::save (CUDA_nodes<T>* nodes, CUDA_edges<T>* edges)
-//---------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------
+template <class T, class module_map_type>
+void CUDA_graph_creator<T,module_map_type>::save (CUDA_nodes<T>* nodes, CUDA_edges<T>* edges)
+//-------------------------------------------------------------------------------------------
 {
   clock_t start_memcpy, end_memcpy;
 

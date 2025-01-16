@@ -273,6 +273,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T> nodes, CUDA_edg
   clock_t start_timer, end_timer;
   clock_t start, end;
   clock_t start_deco, end_deco;
+  clock_t start_count_edges, end_count_edges;
   clock_t start_doublets, end_doublets;
   clock_t start_sum, end_sum;
   clock_t start_geocuts, end_geocuts;
@@ -304,43 +305,48 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T> nodes, CUDA_edg
   // loop over module doublets to kill connections
   // ---------------------------------------------
 
-  start_doublets = clock();
-  grid_dim = ((_nb_doublets + _blocks - 1) / _blocks);
-  doublet_cuts<T><<<grid_dim,block_dim>>> (_nb_doublets, _cuda_module_map_doublet.cuda_module1(), _cuda_module_map_doublet.cuda_module2(), cuda_hits.cuda_R(), cuda_hits.cuda_z(), cuda_hits.cuda_eta(), cuda_hits.cuda_phi(),
+  start_count_edges = clock();
+
+  grid_dim = ((_nb_doublets + block_dim.x - 1) / block_dim.x);
+  count_edges<T><<<grid_dim,block_dim>>> (_nb_doublets, _cuda_module_map_doublet.cuda_module1(), _cuda_module_map_doublet.cuda_module2(), cuda_hits.cuda_R(), cuda_hits.cuda_z(), cuda_hits.cuda_eta(), cuda_hits.cuda_phi(),
                                           _cuda_module_map_doublet.cuda_z0_min(), _cuda_module_map_doublet.cuda_z0_max(), _cuda_module_map_doublet.cuda_deta_min(), _cuda_module_map_doublet.cuda_deta_max(),
                                           _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
-                                          cuda_hits.cuda_hit_indice(), TMath::Pi(), _cuda_module1_hits, _cuda_module2_hits, _cuda_nb_edges, max_edges);
-  cudaDeviceSynchronize ();
-  end_doublets = clock();
-
-  //----------------
-  // sum nb of edges
-  //----------------
-
-  start_sum = clock();
+                                          cuda_hits.cuda_hit_indice(), TMath::Pi(), _cuda_nb_edges);
+ 
   scan (_cuda_edge_sum, _cuda_nb_edges, _blocks, _nb_doublets);
-
-  //---------------------------------------------
-  // reduce nb of hits and sort by hid id M2 hits
-  //---------------------------------------------
-
   int nb_doublet_edges;
   cudaMemcpy (&nb_doublet_edges, &(_cuda_edge_sum[_nb_doublets]), sizeof(int), cudaMemcpyDeviceToHost);
   cudaDeviceSynchronize();
 
+  end_count_edges = clock();
+
+  start_doublets = clock();
+  grid_dim = ((_nb_doublets + _blocks - 1) / _blocks);
+
   int *cuda_reduced_M1_hits, *cuda_reduced_M2_hits;
   cudaMalloc (&cuda_reduced_M1_hits, nb_doublet_edges * sizeof(int));
   cudaMalloc (&cuda_reduced_M2_hits, nb_doublet_edges * sizeof(int));
-  compact_stream<<<grid_dim,block_dim>>> (cuda_reduced_M1_hits, _cuda_module1_hits, _cuda_edge_sum, max_edges, _nb_doublets);
-  compact_stream<<<grid_dim,block_dim>>> (cuda_reduced_M2_hits, _cuda_module2_hits, _cuda_edge_sum, max_edges, _nb_doublets);
 
+  doublet_cuts<T><<<grid_dim,block_dim>>> (cuda_reduced_M1_hits, cuda_reduced_M2_hits, _nb_doublets, _cuda_module_map_doublet.cuda_module1(), _cuda_module_map_doublet.cuda_module2(), cuda_hits.cuda_R(), cuda_hits.cuda_z(), cuda_hits.cuda_eta(), cuda_hits.cuda_phi(),
+                                          _cuda_module_map_doublet.cuda_z0_min(), _cuda_module_map_doublet.cuda_z0_max(), _cuda_module_map_doublet.cuda_deta_min(), _cuda_module_map_doublet.cuda_deta_max(),
+                                          _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
+                                          cuda_hits.cuda_hit_indice(), TMath::Pi(), _cuda_nb_edges, max_edges);
+  cudaDeviceSynchronize ();
+  end_doublets = clock();
+
+  //-----------------------
+  // sort by hid id M2 hits
+  //-----------------------
+
+  start_sum = clock ();
   int *cuda_sorted_M2_hits;
   cudaMalloc (&cuda_sorted_M2_hits, nb_doublet_edges * sizeof(int));
   grid_dim = ((nb_doublet_edges + block_dim.x - 1) / block_dim.x);
   init_vector<<<grid_dim,block_dim>>> (cuda_sorted_M2_hits, nb_doublet_edges);
   grid_dim = ((_nb_doublets + block_dim.x - 1) / block_dim.x);
   partial_quick_sort<<<grid_dim,block_dim>>> (cuda_sorted_M2_hits, cuda_reduced_M2_hits, _cuda_edge_sum, _nb_doublets);
-  cudaDeviceSynchronize();
+GPU_ERROR_CHECK (cudaGetLastError());
+
   end_sum = clock();
 
   // -----------------------------
@@ -442,6 +448,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   std::cout << "nb edges after MT cuts = " << nb_graph_edges << std::endl;
 
   std::cout << cyan << "cpu time for hits decorations: " << (long double)(end_deco - start_deco) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time to calculate the nb of edges: " << (long double)(end_count_edges - start_count_edges) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for doublets selection: " << (long double)(end_doublets - start_doublets) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for sum edges: " << (long double)(end_sum - start_sum) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for geometric cuts (doublets only): " << (long double)(end_geocuts - start_geocuts) / CLOCKS_PER_SEC << reset;
@@ -505,7 +512,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   count_edges<T><<<grid_dim,block_dim>>> (_nb_doublets, _cuda_module_map_doublet.cuda_module1(), _cuda_module_map_doublet.cuda_module2(), _cuda_TThits[event].cuda_R(), _cuda_TThits[event].cuda_z(), _cuda_TThits[event].cuda_eta(), _cuda_TThits[event].cuda_phi(),
                                           _cuda_module_map_doublet.cuda_z0_min(), _cuda_module_map_doublet.cuda_z0_max(), _cuda_module_map_doublet.cuda_deta_min(), _cuda_module_map_doublet.cuda_deta_max(),
                                           _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
-                                          _cuda_TThits[event].cuda_hit_indice(), TMath::Pi(), _cuda_nb_edges, max_edges);
+                                          _cuda_TThits[event].cuda_hit_indice(), TMath::Pi(), _cuda_nb_edges);
  
   scan (_cuda_edge_sum, _cuda_nb_edges, _blocks, _nb_doublets);
   int nb_doublet_edges;
@@ -534,6 +541,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   // sort by hid id M2 hits
   //-----------------------
 
+  start_sum = clock ();
   int *cuda_sorted_M2_hits;
   cudaMalloc (&cuda_sorted_M2_hits, nb_doublet_edges * sizeof(int));
   grid_dim = ((nb_doublet_edges + block_dim.x - 1) / block_dim.x);

@@ -163,7 +163,7 @@ template <class T>
 __global__ void count_edges (int nb_doublets, int *modules1, int *modules2, T *R, T *z, T *eta, T *phi,
                               T *z0_min, T *z0_max, T *deta_min, T *deta_max,
                               T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max,
-                              int *indices, T pi, int *nb_edges, int max_edges)
+                              int *indices, T pi, int *nb_edges)
 //-----------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;

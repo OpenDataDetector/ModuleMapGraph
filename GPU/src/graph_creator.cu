@@ -260,10 +260,10 @@ CUDA_graph_creator<T,module_map_type>::~CUDA_graph_creator ()
   cudaFree (_cuda_nb_edges);
 }
 
-//--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
-void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T> nodes, CUDA_edges<T> edges, std::string eventID, uint64_t* hitID, uint64_t* moduleID, T* x, T* y, T* z, int size)
-//--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, std::string eventID, uint64_t* hitID, uint64_t* moduleID, T* x, T* y, T* z, int size)
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   clock_t start_timer, end_timer;
   clock_t start, end;
@@ -438,7 +438,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   end_free = clock();
   end = clock();
 
-  std::cout << "nb nodes = " << nb_graph_hits << std::endl;
+  std::cout << "nb nodes in graph = " << nb_graph_hits << std::endl;
   std::cout << "nb edges after MD cuts = " << nb_doublet_edges << std::endl;
   std::cout << "nb edges after MT cuts = " << nb_graph_edges << std::endl;
 
@@ -600,6 +600,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   int nb_hits = _cuda_TThits[event].size();
   int *cuda_graph_vertices_sum;
   cudaMalloc (&cuda_graph_vertices_sum, (nb_hits+1) * sizeof(int));
+GPU_ERROR_CHECK (cudaGetLastError());
   scan (cuda_graph_vertices_sum, _cuda_TThits[event].cuda_vertices(), _blocks, nb_hits);
 GPU_ERROR_CHECK (cudaGetLastError());
   int nb_graph_hits;
@@ -681,6 +682,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
             << nb_graph_hits << ","
             << (long double)(end_cpy - start_cpy) / CLOCKS_PER_SEC << ","
             << (long double)(end_deco - start_deco) / CLOCKS_PER_SEC << ","
+            << (long double)(end_count_edges - start_count_edges) / CLOCKS_PER_SEC << ","
             << (long double)(end_doublets - start_doublets) / CLOCKS_PER_SEC << ","
             << (long double)(end_sum - start_sum) / CLOCKS_PER_SEC << ","
             << (long double)(end_triplets - start_triplets) / CLOCKS_PER_SEC << ","

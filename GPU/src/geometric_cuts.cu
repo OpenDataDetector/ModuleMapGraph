@@ -187,7 +187,6 @@ __global__ void count_edges (int nb_doublets, int *modules1, int *modules2, T *R
   nb_edges[i] = edges;
 }
 
-
 //------------------------------------------------------------------------------------------------------
 template <class T>
 __global__ void doublet_cuts (int *M1_SP, int *M2_SP,
@@ -223,7 +222,6 @@ __global__ void doublet_cuts (int *M1_SP, int *M2_SP,
     }
   }
 }
-
 
 //------------------------------------------------------------------------------------------------------
 template <class T>

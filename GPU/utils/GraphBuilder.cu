@@ -100,6 +100,8 @@ int main (int argc, char* argv[])
   CUDA_nodes<data_type1> nodes_interactive;
   CUDA_edges<data_type1> edges_interactive;
   my_graph_interactive.build (nodes_interactive, edges_interactive, "000000001", hit_id, module_id, x, y, z, size);
+  std::cout << "nb nodes = " << nodes_interactive.nb_nodes() << std::endl;
+  std::cout << "nb edges = " << edges_interactive.nb_edges() << std::endl;
   std::cout << "print vector on CPU" << std::endl;
   for (int i=50; i<60; i++)
     std::cout << module_id[i] << " ";

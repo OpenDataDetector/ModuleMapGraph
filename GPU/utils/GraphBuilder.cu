@@ -51,7 +51,6 @@ int main (int argc, char* argv[])
   std::cout << red << "Build Graphs on GPU" << reset;
   std::cout << red << "-------------------" << reset;
 
-/*
 // --test-----
   int size = 0;
   uint64_t *hit_id, *module_id;
@@ -95,25 +94,22 @@ int main (int argc, char* argv[])
   std::cout << "nb_hits = " << size << std::endl;
   assert (size==max_size);
   int max_events = 1;
-  CUDA_graph_creator<data_type1> my_graph_interactive (vm, 1);
+  CUDA_graph_creator<data_type1> my_graph_interactive (vm, false);
   std::cout << yellow << "nb events = " << my_graph_interactive.nb_events() << reset;
-  CUDA_nodes<data_type1> *nodes_interactive = new CUDA_nodes<data_type1> [my_graph_interactive.nb_events()];
-  CUDA_edges<data_type1> *edges_interactive = new CUDA_edges<data_type1> [my_graph_interactive.nb_events()];
-  my_graph_interactive.build (nodes_interactive, edges_interactive, "000000001", 0, hit_id, module_id, x, y, z, size);
+  CUDA_nodes<data_type1> nodes_interactive;
+  CUDA_edges<data_type1> edges_interactive;
+  my_graph_interactive.build (nodes_interactive, edges_interactive, "000000001", hit_id, module_id, x, y, z, size);
   std::cout << "print vector on CPU" << std::endl;
   for (int i=50; i<60; i++)
     std::cout << module_id[i] << " ";
   std::cout << std::endl;
-  my_graph_interactive.save (nodes_interactive, edges_interactive);
+  my_graph_interactive.save (nodes_interactive, edges_interactive, "000000001");
   cudaDeviceSynchronize();
-  delete [] nodes_interactive;
-  delete [] edges_interactive;
 // --test-end----
-*/
 
 
 
-  CUDA_graph_creator<data_type1,data_type2> my_graph (vm);
+  CUDA_graph_creator<data_type1> my_graph (vm);
   CUDA_nodes<data_type1> *nodes = new CUDA_nodes<data_type1> [my_graph.nb_events()];
   CUDA_edges<data_type1> *edges = new CUDA_edges<data_type1> [my_graph.nb_events()];
   for (int i=0; i<my_graph.nb_events(); i++)

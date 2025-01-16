@@ -330,7 +330,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T> nodes, CUDA_edg
   doublet_cuts<T><<<grid_dim,block_dim>>> (cuda_reduced_M1_hits, cuda_reduced_M2_hits, _nb_doublets, _cuda_module_map_doublet.cuda_module1(), _cuda_module_map_doublet.cuda_module2(), cuda_hits.cuda_R(), cuda_hits.cuda_z(), cuda_hits.cuda_eta(), cuda_hits.cuda_phi(),
                                           _cuda_module_map_doublet.cuda_z0_min(), _cuda_module_map_doublet.cuda_z0_max(), _cuda_module_map_doublet.cuda_deta_min(), _cuda_module_map_doublet.cuda_deta_max(),
                                           _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
-                                          cuda_hits.cuda_hit_indice(), TMath::Pi(), _cuda_nb_edges, max_edges);
+                                          cuda_hits.cuda_hit_indice(), TMath::Pi(), _cuda_edge_sum, max_edges);
   cudaDeviceSynchronize ();
   end_doublets = clock();
 
@@ -757,7 +757,7 @@ void CUDA_graph_creator<T,module_map_type>::save (CUDA_nodes<T>* nodes, CUDA_edg
       cudaDeviceSynchronize();
       end_memcpy = clock();
 
-      std::cout << green << "nb hits = " << nb_nodes << reset;
+      std::cout << green << "nb nodes = " << nb_nodes << reset;
 
       graph<T> G;
 
@@ -839,7 +839,7 @@ void CUDA_graph_creator<T,module_map_type>::save (CUDA_nodes<T> nodes, CUDA_edge
     cudaDeviceSynchronize();
     end_memcpy = clock();
 
-    std::cout << green << "nb hits = " << nb_nodes << reset;
+    std::cout << green << "nb nodes = " << nb_nodes << reset;
 
     graph<T> G;
 

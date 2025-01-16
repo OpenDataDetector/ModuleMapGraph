@@ -34,11 +34,10 @@ extern "C" {
   CUDA_edges<data_type1> _edges;
 
 
-//----------------------------------------------------
-void GraphBuilder (int argc, char* argv[], int device)
-//----------------------------------------------------
+//----------------------------------------
+void GraphBuilder (int argc, char* argv[])
+//----------------------------------------
 {
-  _constructor_type = 2; // interactive transmission of the hits to function build
   assert (!_nb_events);
   clock_t start, end;
 
@@ -101,10 +100,6 @@ int nb_edges ()
 void build (char* event_ID, uint64_t* hitID, uint64_t* moduleID, float *x, float *y, float *z, int size)
 //------------------------------------------------------------------------------------------------------
 {
-  if (_constructor_type != 2) {
-    std::cout << "Error : you must call Graph_Builder (int argc, char* argv[], int nb_events, int device) first";
-    exit(0);
-  }
   std::string eventID {event_ID};
   _nodes.kill(); //.delete();
   _edges.kill();//.delete();

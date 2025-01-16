@@ -697,6 +697,16 @@ GPU_ERROR_CHECK (cudaGetLastError());
 GPU_ERROR_CHECK (cudaGetLastError());
 }
 
+//--------------------------------------------------------------------------
+template <class T, class module_map_type>
+std::string& CUDA_graph_creator<T,module_map_type>::get_event_id (int event)
+//--------------------------------------------------------------------------
+{
+  assert (event>0 && event<=_nb_events);
+
+  return _event_id[event-1];
+}
+
 //-------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
 void CUDA_graph_creator<T,module_map_type>::save (CUDA_nodes<T>* nodes, CUDA_edges<T>* edges)
@@ -780,10 +790,10 @@ void CUDA_graph_creator<T,module_map_type>::save (CUDA_nodes<T>* nodes, CUDA_edg
     }
 }
 
-//--------------------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
-void CUDA_graph_creator<T,module_map_type>::save (CUDA_nodes<T> nodes, CUDA_edges<T> edges, std::string eventID)
-//--------------------------------------------------------------------------------------------------------------
+void CUDA_graph_creator<T,module_map_type>::save (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, std::string eventID)
+//----------------------------------------------------------------------------------------------------------------
 {
   clock_t start_memcpy, end_memcpy;
 

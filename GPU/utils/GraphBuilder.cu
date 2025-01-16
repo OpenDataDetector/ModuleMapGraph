@@ -118,7 +118,8 @@ int main (int argc, char* argv[])
     my_graph.build (nodes[i], edges[i], i);
 
 //my_graph.build (nodes_interactive[0], edges_interactive[0], 0, hit_id, module_id, x, y, z, size, 512); /// delete this line after debug
-  my_graph.save (nodes, edges); // add this line after debug
+  for (int i=0; i<my_graph.nb_events(); i++)
+    my_graph.save (nodes[i], edges[i], my_graph.get_event_id(i+1)); // add this line after debug
   delete [] nodes;
   delete [] edges;
   end = clock();

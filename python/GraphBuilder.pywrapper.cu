@@ -154,7 +154,7 @@ void build (char* event_ID, int event, uint64_t* hitID, uint64_t* moduleID, floa
     exit(0);
   }
   std::string eventID {event_ID};
-  (*_graph).build (_nodes, _edges, eventID, event, hitID, moduleID, x, y, z, size);
+  (*_graph).build (_nodes[event], _edges[event], eventID, hitID, moduleID, x, y, z, size);
 }
 
 

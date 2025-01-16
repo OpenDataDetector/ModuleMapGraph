@@ -1,9 +1,9 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2024 COLLARD Christophe
- * copyright © 2024 Centre National de la Recherche Scientifique
- * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
@@ -32,9 +32,9 @@ template <class T> class CUDA_edges
     ~CUDA_edges ();
 
     void reduce (int*, int*, T*, T*, T*, CUDA_mask&, int);
-    void reduce (){}
-    void build (CUDA_edges<T>*, CUDA_mask&, int);
     void reduce (CUDA_mask&, int);
+//    void reduce (){}
+    void build (CUDA_edges<T>*, CUDA_mask&, int);
     void tag_edges (int, int=0);
     void tag_edges (CUDA_edges<T>&, int);
     void connect_edges (CUDA_edges<T>&, T, int);
@@ -43,6 +43,7 @@ template <class T> class CUDA_edges
     void merge_edges (CUDA_edges<T>&, CUDA_edges<T>&, int);
     void untag_duplicate_sources (T, int);
     void untag_duplicate_targets (T, int);
+    void kill ();
 
     inline int nb_edges () {return _nb_edges;}
     inline int* source () {return _edge_source;}

@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023,2024 COLLARD Christophe
- * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
- * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024,2025 COLLARD Christophe
+ * copyright © 2022,2023,2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
@@ -41,7 +41,6 @@ template <class T> class module_map_triplet : public TObject
   private:
     bool _strip_hit_pair;
     bool _closest_to_vertex;
-    bool _nan2zero;
     // event nb / modules triplet nb (ex: 1,2,3) / module_triplet
     // std::multimap <std::pair<int, std::vector<uint64_t>, module_triplet<T,U>> _module_map_triplet;
     TTree_particles<T> _ModMap_particles;
@@ -64,7 +63,7 @@ template <class T> class module_map_triplet : public TObject
     void add_event_triplets (const std::string&, const std::string&, const std::string&, const int&, const T&, const T&);
 
   public:
-    module_map_triplet () { _drsel=ALL_dr; _nan2zero=false;} //p = new _Rb_tree_iterator <pair <const vector<long long unsigned int>, module_triplet<float> > >;}
+    module_map_triplet () {_drsel=ALL_dr;} //p = new _Rb_tree_iterator <pair <const vector<long long unsigned int>, module_triplet<float> > >;}
 //    template <class Tf> module_map_triplet (module_map_triplet<Tf>&);
     module_map_triplet (boost::program_options::variables_map&, const std::string&, const std::string&);
     ~module_map_triplet () {} //delete p;}

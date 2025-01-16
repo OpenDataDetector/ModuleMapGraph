@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2023 ROUGIER Charline
- * copyright © 2023,2024 COLLARD Christophe
- * copyright © 2023,2024 Centre National de la Recherche Scientifique
- * copyright © 2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2023,2024,2025 COLLARD Christophe
+ * copyright © 2023,2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2023,2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "geometric_cuts.hpp"
@@ -23,11 +23,11 @@ geometric_cuts<T>::geometric_cuts (T z0_, T dphi, T phi_slope_, T deta)
   _dr = -9999;
 }
 
-//---------------------------------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------
 template<class T>
 template<class V>
-geometric_cuts<T>::geometric_cuts (const TTree_hits<V>& TThits, const int& it1, const int& it2, bool force_nan_to_zero)
-//---------------------------------------------------------------------------------------------------------------------
+geometric_cuts<T>::geometric_cuts (const TTree_hits<V>& TThits, const int& it1, const int& it2)
+//---------------------------------------------------------------------------------------------
 {
   T R1 = TThits.R(it1);
   T z1 = TThits.z(it1);
@@ -51,24 +51,18 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<V>& TThits, const int& it1, 
     _r_phi_slope = R * _phi_slope;
     _z0 = z1 - R1 * dz / _dr;
   }
-  else
-    if (force_nan_to_zero) {
-      _z0 = 0;
-      _phi_slope = 0;
-      _r_phi_slope = 0;
-    }
-    else {
-      _z0 = (dz>=0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
-      _phi_slope = _dphi * std::numeric_limits<T>::max();
-      _r_phi_slope = _dphi * std::numeric_limits<T>::max();
-    }
+  else {
+    _z0 = 0;
+    _phi_slope = 0;
+    _r_phi_slope = 0;
+  }
 }
 
 
-//---------------------------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------
 template <class T>
-T Diff_dydx (const TTree_hits<T>& TThits, const int& it1, const int& it2, const int& it3, bool force_nan_to_zero)
-//---------------------------------------------------------------------------------------------------------------
+T Diff_dydx (const TTree_hits<T>& TThits, const int& it1, const int& it2, const int& it3)
+//---------------------------------------------------------------------------------------
 {
 //////////////////////////////////////////
 // warning : recalculate the MM and then the nb of edges
@@ -87,26 +81,22 @@ T Diff_dydx (const TTree_hits<T>& TThits, const int& it1, const int& it2, const 
   if (dx_12 && dx_23)
     diff_dydx = (dy_12 / dx_12) - (dy_23 / dx_23);
   else
-//   if (dx12) {
-   if (dx_12) {
+//   if (dx12)
+    if (dx_12)
       diff_dydx = dy_12 / dx_12; // force dy_23/dx_23 to 0
-      if (!force_nan_to_zero) diff_dydx = (diff_dydx >= 0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
-    }
     else
-//      if (dx23) {
-      if (dx_23) {
-      diff_dydx = -dy_23 / dx_23; // force dy_12/dx_12 to 0
-      if (!force_nan_to_zero) diff_dydx = (diff_dydx >= 0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
-      }
+//      if (dx23)
+      if (dx_23)
+        diff_dydx = -dy_23 / dx_23; // force dy_12/dx_12 to 0
 
   return diff_dydx;
 }
 
 
-//----------------------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------
 template <class T>
- T Diff_dzdr (const TTree_hits<T>& TThits, const int& it1, const int& it2, const int& it3, bool force_nan_to_zero)
-//----------------------------------------------------------------------------------------------------------------
+ T Diff_dzdr (const TTree_hits<T>& TThits, const int& it1, const int& it2, const int& it3)
+//----------------------------------------------------------------------------------------
 {
   T dz_12 = TThits.z(it2) - TThits.z(it1);
   T dz_23 = TThits.z(it3) - TThits.z(it2);
@@ -121,17 +111,13 @@ template <class T>
   if (dr_12 && dr_23)
     diff_dzdr = (dz_12 / dr_12) - (dz_23 / dr_23);
   else
-//    if (dr12) {
-    if (dr_12) {
+//    if (dr12)
+    if (dr_12)
       diff_dzdr = dz_12 / dr_12; // force dz_23/dr_23 to 0
-      if (!force_nan_to_zero) diff_dzdr = (diff_dzdr >= 0 ) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
-    }
-  else
-//    if (dr23) {
-    if (dr_23) {
-      diff_dzdr = -dz_23 / dr_23; // force dz_12/dr_12 to 0
-      if (!force_nan_to_zero) diff_dzdr = (diff_dzdr >= 0 )? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
-    }
+    else
+//    if (dr23)
+      if (dr_23)
+        diff_dzdr = -dz_23 / dr_23; // force dz_12/dr_12 to 0
 
     return diff_dzdr;
 }

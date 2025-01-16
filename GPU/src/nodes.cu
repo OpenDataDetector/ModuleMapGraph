@@ -1,9 +1,9 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2024 COLLARD Christophe
- * copyright © 2024 Centre National de la Recherche Scientifique
- * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "nodes.cuh"
@@ -81,4 +81,18 @@ void CUDA_nodes<T>::reduce (CUDA_hits<T>& cuda_hits, int* cuda_graph_vertices_su
   compact_stream<<<grid_dim,blocks>>> (_cuda_z, cuda_hits.cuda_z(), cuda_hits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
   compact_stream<<<grid_dim,blocks>>> (_cuda_eta, cuda_hits.cuda_eta(), cuda_hits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
   compact_stream<<<grid_dim,blocks>>> (_cuda_phi, cuda_hits.cuda_phi(), cuda_hits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
+}
+
+//-------------------------
+template <class T>
+void CUDA_nodes<T>::kill ()
+//-------------------------
+{
+  if (_nb_nodes) {
+    cudaFree (_cuda_phi);
+    cudaFree (_cuda_eta);
+    cudaFree (_cuda_z);
+    cudaFree (_cuda_R);
+    cudaFree (_cuda_hit_id);
+  }
 }

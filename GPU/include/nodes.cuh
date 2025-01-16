@@ -1,9 +1,9 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2024 COLLARD Christophe
- * copyright © 2024 Centre National de la Recherche Scientifique
- * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
@@ -33,6 +33,7 @@ template <class T> class CUDA_nodes
     int nb_nodes () {return _nb_nodes;}
     void reduce (CUDA_TTree_hits<T>&, int*, int, int);
     void reduce (CUDA_hits<T>&, int*, int, int);
+    void kill ();
     inline uint64_t* cuda_hitID () {return _cuda_hit_id;}
     inline T* cuda_R () {return _cuda_R;}
     inline T* cuda_z () {return _cuda_z;}

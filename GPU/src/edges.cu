@@ -1,9 +1,9 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2024 COLLARD Christophe
- * copyright © 2024 Centre National de la Recherche Scientifique
- * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "edges.cuh"
@@ -384,4 +384,24 @@ void CUDA_edges<T>::untag_duplicate_targets (T factor, int blocks)
   dim3 grid_dim_2D (block_dim, block_dim);
 
   duplicate_vertices<<<grid_dim_2D,block_dim_2D>>> (_edge_target, _edge_weight, _edge_tag, factor, _nb_edges);
+}
+
+//-------------------------
+template <class T>
+void CUDA_edges<T>::kill ()
+//-------------------------
+{
+  if (_nb_edges) {
+    std::cout << red << "destroy object edges" << reset;
+    if (_tag != -1) cudaFree (_edge_weight);
+    cudaFree (_r_phi_slope);
+    cudaFree (_phi_slope);
+    cudaFree (_dphi);
+    cudaFree (_deta);
+    cudaFree (_dz);
+    cudaFree (_dR);
+    cudaFree (_edge_target);
+    cudaFree (_edge_source);
+    if (_tag != -1) cudaFree (_edge_tag);
+  }
 }

@@ -162,11 +162,8 @@ void CUDA_graph_creator<T,module_map_type>::initialize (int device)
   clock_t start_alloc, end_alloc;
   start_alloc = clock ();
   _nb_doublets = _cuda_module_map_doublet.size();
-  int event_max_edges = 3300;
   cudaMalloc (&_cuda_nb_edges, _nb_doublets * sizeof(int));
   cudaMalloc (&_cuda_edge_sum, (_nb_doublets+1) * sizeof(int));
-  cudaMalloc (&_cuda_module1_hits, _nb_doublets * event_max_edges * sizeof(int));
-  cudaMalloc (&_cuda_module2_hits, _nb_doublets * event_max_edges * sizeof(int));
   end_alloc = clock ();
   std::cout << cyan << "cpu time for memory allocation: " << (long double)(end_alloc - start_alloc) / CLOCKS_PER_SEC << reset;
 }
@@ -259,8 +256,6 @@ CUDA_graph_creator<T,module_map_type>::~CUDA_graph_creator ()
 //-----------------------------------------------------------
 {
   delete [] _cuda_TThits;
-  cudaFree (_cuda_module2_hits);
-  cudaFree (_cuda_module1_hits);
   cudaFree (_cuda_edge_sum);
   cudaFree (_cuda_nb_edges);
 }
@@ -289,7 +284,6 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T> nodes, CUDA_edg
 
   start_timer = clock ();
   dim3 block_dim = _blocks;
-  int max_edges = 3300;
 
   // ------------------------------
   // compute hits decoration values
@@ -330,7 +324,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T> nodes, CUDA_edg
   doublet_cuts<T><<<grid_dim,block_dim>>> (cuda_reduced_M1_hits, cuda_reduced_M2_hits, _nb_doublets, _cuda_module_map_doublet.cuda_module1(), _cuda_module_map_doublet.cuda_module2(), cuda_hits.cuda_R(), cuda_hits.cuda_z(), cuda_hits.cuda_eta(), cuda_hits.cuda_phi(),
                                           _cuda_module_map_doublet.cuda_z0_min(), _cuda_module_map_doublet.cuda_z0_max(), _cuda_module_map_doublet.cuda_deta_min(), _cuda_module_map_doublet.cuda_deta_max(),
                                           _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
-                                          cuda_hits.cuda_hit_indice(), TMath::Pi(), _cuda_edge_sum, max_edges);
+                                          cuda_hits.cuda_hit_indice(), TMath::Pi(), _cuda_edge_sum);
   cudaDeviceSynchronize ();
   end_doublets = clock();
 
@@ -411,6 +405,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   //----------------
 
   edges.reduce (cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_deta, cuda_dphi, cuda_phi_slope, cuda_edge_tag, _blocks);
+  cudaDeviceSynchronize();
   int nb_graph_edges = edges.nb_edges();
 
   grid_dim = ((nb_graph_edges + block_dim.x - 1) / block_dim.x);
@@ -481,7 +476,6 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   start = clock();
 
   dim3 block_dim = _blocks;
-  int max_edges = 3300;
 
   // ----------------
   // copy hits to GPU
@@ -530,7 +524,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   doublet_cuts<T><<<grid_dim,block_dim>>> (cuda_reduced_M1_hits, cuda_reduced_M2_hits, _nb_doublets, _cuda_module_map_doublet.cuda_module1(), _cuda_module_map_doublet.cuda_module2(), _cuda_TThits[event].cuda_R(), _cuda_TThits[event].cuda_z(), _cuda_TThits[event].cuda_eta(), _cuda_TThits[event].cuda_phi(),
                                           _cuda_module_map_doublet.cuda_z0_min(), _cuda_module_map_doublet.cuda_z0_max(), _cuda_module_map_doublet.cuda_deta_min(), _cuda_module_map_doublet.cuda_deta_max(),
                                           _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
-                                          _cuda_TThits[event].cuda_hit_indice(), TMath::Pi(), _cuda_edge_sum, max_edges);
+                                          _cuda_TThits[event].cuda_hit_indice(), TMath::Pi(), _cuda_edge_sum);
 
 GPU_ERROR_CHECK (cudaGetLastError());
   cudaDeviceSynchronize ();
@@ -637,20 +631,6 @@ GPU_ERROR_CHECK (cudaGetLastError());
   size_t free_memory, total_memory;
   cudaMemGetInfo (&free_memory, &total_memory);
 GPU_ERROR_CHECK (cudaGetLastError());
-
-/*
-  //----------------------------------------------------------------------------------
-  // check max_edges is correctly calibrated - comment this part for performance tests
-  // do not move this test - must be executed before cudaFree
-  std::vector<int> nb_edges (_nb_doublets);
-  cudaMemcpy (nb_edges.data(), _cuda_nb_edges, _nb_doublets * sizeof(int), cudaMemcpyDeviceToHost);
-  for (int i=0; i<_nb_doublets; i++)
-    if (nb_edges[i] >= max_edges-2) {
-      std::cout << red << "ERROR: element " << i << " increase max edges value - actual value is over " << nb_edges[i] << reset;
-      exit(0);
-    }
-  //----------------------------------------------------------------------------------
-*/
 
   //-------------------
   // free memory on GPU

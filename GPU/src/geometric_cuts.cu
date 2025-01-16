@@ -93,12 +93,8 @@ template <class T>
 __device__ bool apply_geometric_cuts_test (int i, const T& z0, const T& phi_slope, const T& deta, const T& dphi, T *z0_min, T *z0_max, T *deta_min, T *deta_max, T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max, int ivertex, int overtex)
 //-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
-  if (ivertex==103134 && overtex==103136) printf("edge connection test \n");
   bool accept = (z0_min[i] <= z0) * (dphi_min[i] <= dphi) * (phi_slope_min[i] <= phi_slope) * (deta_min[i] <= deta);
-  if (ivertex==141554 && overtex==152180 && accept) printf("edge connection min test \n");
   accept *= (z0 <= z0_max[i]) * (dphi <= dphi_max[i]) * (phi_slope <= phi_slope_max[i]) * (deta <= deta_max[i]);
-  if (ivertex==141554 && overtex==152180 && accept) printf("edge connection max test \n");
-  if (ivertex==141554 && overtex==152180) printf ("z0 = %f vs z0_max = %f \n", z0, z0_max);
 
   return accept;
 }
@@ -198,7 +194,7 @@ __global__ void doublet_cuts (int *M1_SP, int *M2_SP,
                               int nb_doublets, int *modules1, int *modules2, T *R, T *z, T *eta, T *phi,
                               T *z0_min, T *z0_max, T *deta_min, T *deta_max,
                               T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max,
-                              int *indices, T pi, int *nb_edges, int max_edges)
+                              int *indices, T pi, int *nb_edges)
 //------------------------------------------------------------------------------------------------------
 {
   // loop over module1 SP

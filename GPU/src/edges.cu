@@ -404,4 +404,5 @@ void CUDA_edges<T>::kill ()
     cudaFree (_edge_source);
     if (_tag != -1) cudaFree (_edge_tag);
   }
+  _nb_edges = 0;
 }

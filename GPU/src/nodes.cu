@@ -95,4 +95,5 @@ void CUDA_nodes<T>::kill ()
     cudaFree (_cuda_R);
     cudaFree (_cuda_hit_id);
   }
+  _nb_nodes = 0;
 }

@@ -158,9 +158,43 @@ __device__ T Diff_dzdr (T *R, T *z, const int& it1, const int& it2, const int& i
   return diff_dzdr;
 }
 
+//-----------------------------------------------------------------------------------------------------
+template <class T>
+__global__ void count_edges (int nb_doublets, int *modules1, int *modules2, T *R, T *z, T *eta, T *phi,
+                              T *z0_min, T *z0_max, T *deta_min, T *deta_max,
+                              T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max,
+                              int *indices, T pi, int *nb_edges, int max_edges)
+//-----------------------------------------------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= nb_doublets) return;
+
+  int module1 = modules1[i];
+  int module2 = modules2[i];
+  int edges = 0;
+
+  for (int k = indices[module1]; k < indices[module1+1]; k++) {
+    T phi_SP1 = phi[k];
+    T eta_SP1 = eta[k];
+    T R_SP1 = R[k];
+    T z_SP1 = z[k];
+
+    for (int l = indices[module2]; l < indices[module2+1]; l++) {
+      T z0, phi_slope, deta, dphi;
+      hits_geometric_cuts<T> (R_SP1, R[l], z_SP1, z[l], eta_SP1, eta[l], phi_SP1, phi[l], pi, z0, phi_slope, deta, dphi);
+
+      if (apply_geometric_cuts (i, z0, phi_slope, deta, dphi, z0_min, z0_max, deta_min, deta_max, phi_slope_min, phi_slope_max, dphi_min, dphi_max))
+        edges++;
+    }
+  }
+
+  nb_edges[i] = edges;
+}
+
+
 //------------------------------------------------------------------------------------------------------
 template <class T>
-__global__ void doublet_cuts (int *input_vertex, int *output_vertex,
+__global__ void doublet_cuts (int *M1_SP, int *M2_SP,
                               int nb_doublets, int *modules1, int *modules2, T *R, T *z, T *eta, T *phi,
                               T *z0_min, T *z0_max, T *deta_min, T *deta_max,
                               T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max,
@@ -170,12 +204,10 @@ __global__ void doublet_cuts (int *input_vertex, int *output_vertex,
   // loop over module1 SP
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= nb_doublets) return;
-  if (i>=512) return;
 
   int module1 = modules1[i];
   int module2 = modules2[i];
-  int shift = i * max_edges;
-  int edges = shift;
+  int edges = nb_edges[i];
 
   for (int k = indices[module1]; k < indices[module1+1]; k++) {
     T phi_SP1 = phi[k];
@@ -188,16 +220,14 @@ __global__ void doublet_cuts (int *input_vertex, int *output_vertex,
       hits_geometric_cuts<T> (R_SP1, R[l], z_SP1, z[l], eta_SP1, eta[l], phi_SP1, phi[l], pi, z0, phi_slope, deta, dphi);
 
       if (apply_geometric_cuts (i, z0, phi_slope, deta, dphi, z0_min, z0_max, deta_min, deta_max, phi_slope_min, phi_slope_max, dphi_min, dphi_max)) {
-        input_vertex[edges] = k;
-        output_vertex[edges] = l;
+        M1_SP[edges] = k;
+        M2_SP[edges] = l;
         edges++;
       }
     }
   }
-
-  if (edges-shift >= max_edges) printf ("\033[31m WARNING: max edges reached, increase max_edges to %d \033[0m \n", edges-shift);
-  nb_edges[i] = edges-shift;
 }
+
 
 //------------------------------------------------------------------------------------------------------
 template <class T>
@@ -234,6 +264,7 @@ __global__ void doublet_cuts (int nb_doublets, int *modules1, int *modules2, T *
     }
   }
 
+  if (edges-shift >= max_edges) printf ("\033[31m WARNING: max edges reached, increase max_edges to %d \033[0m \n", edges-shift);
   nb_edges[i] = edges-shift;
 }
 

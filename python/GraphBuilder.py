@@ -17,16 +17,7 @@ import cupy
 from cupy.cuda.memory import MemoryPointer, UnownedMemory
 
 # extract GraphBuilder function pointers in the shared object GraphBuilder.so
-
-# comment following lines @NERSC
-GraphBuilder = ctypes.CDLL ('/pbs/software/centos-8-x86_64/boost/1.84.0/lib/libboost_program_options.so', mode=ctypes.RTLD_GLOBAL)
-GraphBuilder = ctypes.CDLL ('/pbs/software/centos-8-x86_64/boost/1.84.0/lib/libboost_python39.so', mode=ctypes.RTLD_GLOBAL)
-GraphBuilder = ctypes.CDLL ('/pbs/software/centos-8-x86_64/boost/boost_1_84_0/stage/lib/libboost_numpy39.so', mode=ctypes.RTLD_GLOBAL)
-GraphBuilder = ctypes.CDLL ('/pbs/software/centos-8-x86_64/root/6.28.12/lib/libCore.so', mode=ctypes.RTLD_GLOBAL)
-GraphBuilder = ctypes.CDLL ('/pbs/software/centos-8-x86_64/root/6.28.12/lib/libTree.so', mode=ctypes.RTLD_GLOBAL)
-# end of comment @NERSC
 GraphBuilder = ctypes.CDLL ('./build/lib/GraphBuilder.so', mode=ctypes.RTLD_GLOBAL)
-
 
 # convenient python wrapper for __cuda_sum
 # it does all job with types convertation

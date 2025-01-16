@@ -102,9 +102,11 @@ void build (char* event_ID, uint64_t* hitID, uint64_t* moduleID, float *x, float
 {
   std::string eventID {event_ID};
   _nodes.kill(); //.delete();
-  _edges.kill();//.delete();
+  _edges.kill(); //.delete();
   _nb_events++;
   (*_graph).build (_nodes, _edges, eventID, hitID, moduleID, x, y, z, size);
+  std::cout << "nb nodes = " << _nodes.nb_nodes() << std::endl;
+  std::cout << "nb edge = " << _edges.nb_edges() << std::endl;
 }
 
 

@@ -34,48 +34,9 @@ extern "C" {
   CUDA_edges<data_type1> _edges;
 
 
-//---------------------------------------
-int GraphBuilder (int argc, char* argv[])
-//---------------------------------------
-{
-  _constructor_type = 1; // read files from disk to compute graph
-  assert (!_nb_events);
-  clock_t start, end;
-
-  start = clock();
-
-  boost::program_options::options_description desc;
-  common_options my_common_options (desc);
-  my_common_options.add_hardware_options (desc);
-  my_common_options.add_sequencer_options (desc);
-  // Options::addGeometryOptions (desc);
-  //Options::addMaterialOptions (desc);
-  my_common_options.add_input_options (desc);
-  //  Options::addGraphCreationOptions (desc);
-  my_common_options.add_output_options (desc);
-  my_common_options.add_graph_options<data_type1> (desc);
-
-  boost::program_options::variables_map vm = my_common_options.parse (desc, argc, argv);
-  if (vm.empty()) return EXIT_FAILURE;
-
-  /////////////////
-  // build graph //
-  /////////////////
-
-  std::cout << red << "-------------------" << reset;
-  std::cout << red << "Build Graphs on GPU" << reset;
-  std::cout << red << "-------------------" << reset;
-
-  _graph = new CUDA_graph_creator<data_type1,data_type2> (vm);
-  _nb_events = (*_graph).nb_events();
-
-  return _nb_events;
-}
-
-
-//--------------------------------------------------------------------
-void Graph_Builder (int argc, char* argv[], int nb_events, int device)
-//--------------------------------------------------------------------
+//----------------------------------------------------
+void GraphBuilder (int argc, char* argv[], int device)
+//----------------------------------------------------
 {
   _constructor_type = 2; // interactive transmission of the hits to function build
   assert (!_nb_events);
@@ -105,8 +66,7 @@ void Graph_Builder (int argc, char* argv[], int nb_events, int device)
   std::cout << red << "Build Graphs on GPU" << reset;
   std::cout << red << "-------------------" << reset;
 
-  _nb_events = nb_events;
-  _graph = new CUDA_graph_creator<data_type1,data_type2> (vm, _nb_events);
+  _graph = new CUDA_graph_creator<data_type1,data_type2> (vm, false);
 }
 
 

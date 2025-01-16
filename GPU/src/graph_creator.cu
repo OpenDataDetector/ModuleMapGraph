@@ -225,14 +225,13 @@ CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_option
   p_file.close();
 }
 
-//---------------------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
-CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_options::variables_map &po_vm, int nb_events)
-//---------------------------------------------------------------------------------------------------------------------
+CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_options::variables_map &po_vm, bool nofiles)
+//--------------------------------------------------------------------------------------------------------------------
 {
   get_program_options (po_vm);
   initialize (po_vm["gpu-core"].as<int>());
-  _nb_events = nb_events;
 }
 
 //-------------------------------------------------------------------------------------------------------------------

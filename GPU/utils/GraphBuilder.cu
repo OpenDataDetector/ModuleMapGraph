@@ -52,7 +52,7 @@ int main (int argc, char* argv[])
   std::cout << red << "-------------------" << reset;
 
 
-// --test-----
+// --test wrapper-----
   int size = 0;
   uint64_t *hit_id, *module_id;
   data_type1 *x, *y, *z;
@@ -108,7 +108,7 @@ int main (int argc, char* argv[])
   std::cout << std::endl;
   my_graph_interactive.save (nodes_interactive, edges_interactive, "000000001");
   cudaDeviceSynchronize();
-// --test-end----
+// --test wrapper-end----
 
 
   CUDA_graph_creator<data_type1> my_graph (vm);

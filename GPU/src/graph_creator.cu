@@ -88,6 +88,8 @@ void CUDA_graph_creator<T,module_map_type>::get_program_options (boost::program_
   _save_graph_csv = po_vm["save-graph-on-disk-csv"].as<bool>();
   _strip_hit_pair = po_vm["strip-hit-pair"].as<bool>();
   _extra_features = po_vm["extra-features"].as<bool>();
+  _start_from = po_vm["restart-from"].as<int>();
+  _end_at = po_vm["end-at"].as<int>();
 
   if (_strip_hit_pair) {
     _strip_module_DB = strip_module_DB<data_type2>(po_vm["input-strip-modules"].as<std::string>());
@@ -103,7 +105,7 @@ void CUDA_graph_creator<T,module_map_type>::read_events (std::ifstream& hits_fil
 {
   std::string hits_filename, particles_filename;
 
-  for (int i=0; !hits_file.eof() && !particles_file.eof(); i++) {
+  for (int i=_start_from; !hits_file.eof() && !particles_file.eof() && (!_end_at || i<_end_at); i++) {
 //  for (int i=0; i<nb_events; i++) {
     hits_file >> hits_filename;
     particles_file >> particles_filename;

@@ -40,4 +40,5 @@ template <class T> class CUDA_nodes
     inline T* cuda_z () {return _cuda_z;}
     inline T* cuda_eta () {return _cuda_eta;}
     inline T* cuda_phi () {return _cuda_phi;}
+    inline int* cuda_ACORN_positions () {return _cuda_ACORN_positions;}
 };

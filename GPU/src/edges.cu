@@ -251,40 +251,14 @@ GPU_ERROR_CHECK (cudaGetLastError());
 }
 
 
-//---------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_edges<T>::build (CUDA_edges<T>* edges, CUDA_mask& mask, int blocks)
-//---------------------------------------------------------------------------
+void CUDA_edges<T>::reduce (int* M1, int* M2, T* deta, T* dphi, T* phi_slope, CUDA_mask& mask, int * ACORN_positions, int blocks)
+//-------------------------------------------------------------------------------------------------------------------------------
 {
-  dim3 grid_dim = (((*edges)._nb_edges + blocks - 1) / blocks);
-
-  _nb_edges = mask.scan (blocks);
-  std::cout << magenta << "building edges = " << _nb_edges <<reset;
-  _tag = (*edges)._tag;
-  cudaMalloc (&_edge_source, _nb_edges * sizeof(int));
-  cudaMalloc (&_edge_target, _nb_edges * sizeof(int));
-  cudaMalloc (&_edge_weight, _nb_edges * sizeof(T));
-  cudaMalloc (&_edge_tag, _nb_edges * sizeof(int));
-
-  compact_stream<int><<<grid_dim,blocks>>> (_edge_source, (*edges)._edge_source, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
-  compact_stream<int><<<grid_dim,blocks>>> (_edge_target, (*edges)._edge_target, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
-  compact_stream<T><<<grid_dim,blocks>>> (_edge_weight, (*edges)._edge_weight, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
-  compact_stream<int><<<grid_dim,blocks>>> (_edge_tag, (*edges)._edge_tag, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
-}
-
-
-//-------------------------------------------------------------------------------------------------
-template <class T>
-void CUDA_edges<T>::build (CUDA_edges<T>* edges, CUDA_mask& mask, int *ACORN_positions, int blocks)
-//-------------------------------------------------------------------------------------------------
-{
-  build (edges, mask, blocks);
-
-  cudaMalloc (&_ACORN_edge_source, _nb_edges * sizeof(int));
-  cudaMalloc (&_ACORN_edge_target, _nb_edges * sizeof(int));
-
-  dim3 grid_dim = (_nb_edges + blocks - 1) / blocks;
+  reduce (M1, M2, deta, dphi, phi_slope, mask, blocks);
   _ACORN = true;
+  dim3 grid_dim = (_nb_edges + blocks - 1) / blocks;
   convert2ACORN<<<grid_dim,blocks>>> (_ACORN_edge_source, _edge_source, ACORN_positions, _nb_edges);
   convert2ACORN<<<grid_dim,blocks>>> (_ACORN_edge_target, _edge_target, ACORN_positions, _nb_edges);
 }
@@ -331,6 +305,45 @@ void CUDA_edges<T>::reduce (CUDA_mask& mask, int *ACORN_positions, int blocks)
   _edge_weight = new_edges._edge_weight;
   _edge_tag = new_edges._edge_tag;
   new_edges._nb_edges = 0; // to avoid memory deletion of temporary object (reallocated to current object)
+}
+
+
+//---------------------------------------------------------------------------
+template <class T>
+void CUDA_edges<T>::build (CUDA_edges<T>* edges, CUDA_mask& mask, int blocks)
+//---------------------------------------------------------------------------
+{
+  dim3 grid_dim = (((*edges)._nb_edges + blocks - 1) / blocks);
+
+  _nb_edges = mask.scan (blocks);
+  std::cout << magenta << "building edges = " << _nb_edges <<reset;
+  _tag = (*edges)._tag;
+  cudaMalloc (&_edge_source, _nb_edges * sizeof(int));
+  cudaMalloc (&_edge_target, _nb_edges * sizeof(int));
+  cudaMalloc (&_edge_weight, _nb_edges * sizeof(T));
+  cudaMalloc (&_edge_tag, _nb_edges * sizeof(int));
+
+  compact_stream<int><<<grid_dim,blocks>>> (_edge_source, (*edges)._edge_source, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
+  compact_stream<int><<<grid_dim,blocks>>> (_edge_target, (*edges)._edge_target, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
+  compact_stream<T><<<grid_dim,blocks>>> (_edge_weight, (*edges)._edge_weight, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
+  compact_stream<int><<<grid_dim,blocks>>> (_edge_tag, (*edges)._edge_tag, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
+}
+
+
+//-------------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_edges<T>::build (CUDA_edges<T>* edges, CUDA_mask& mask, int *ACORN_positions, int blocks)
+//-------------------------------------------------------------------------------------------------
+{
+  build (edges, mask, blocks);
+
+  cudaMalloc (&_ACORN_edge_source, _nb_edges * sizeof(int));
+  cudaMalloc (&_ACORN_edge_target, _nb_edges * sizeof(int));
+
+  _ACORN = true;
+  dim3 grid_dim = (_nb_edges + blocks - 1) / blocks;
+  convert2ACORN<<<grid_dim,blocks>>> (_ACORN_edge_source, _edge_source, ACORN_positions, _nb_edges);
+  convert2ACORN<<<grid_dim,blocks>>> (_ACORN_edge_target, _edge_target, ACORN_positions, _nb_edges);
 }
 
 

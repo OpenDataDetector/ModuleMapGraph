@@ -406,7 +406,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   // edges reduction
   //----------------
 
-  edges.reduce (cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_deta, cuda_dphi, cuda_phi_slope, cuda_edge_tag, _blocks);
+  edges.reduce (cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_deta, cuda_dphi, cuda_phi_slope, cuda_edge_tag, nodes.cuda_ACORN_positions(), _blocks);
   cudaDeviceSynchronize();
   int nb_graph_edges = edges.nb_edges();
 

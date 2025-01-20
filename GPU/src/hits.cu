@@ -269,6 +269,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   compact_stream<<<grid_dim,blocks>>> (cuda_reduced_y, cuda_y, cuda_hits_in_MM, cuda_hits_in_MM_sum, size);
   compact_stream<<<grid_dim,blocks>>> (cuda_reduced_z, cuda_z, cuda_hits_in_MM, cuda_hits_in_MM_sum, size);
   compact_stream<<<grid_dim,blocks>>> (cuda_reduced_MM_position, cuda_MM_position, cuda_hits_in_MM, cuda_hits_in_MM_sum, size);
+
   // ACORN part to get original hit table-----------------------------------------------
   int *positions, *reduced_positions;
   cudaMalloc (&positions, size * sizeof(int));
@@ -277,6 +278,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   compact_stream<<<grid_dim,blocks>>> (reduced_positions, positions, cuda_hits_in_MM, cuda_hits_in_MM_sum, size);
   cudaFree (positions);
   // -----------------------------------------------------------------------------------
+
   cudaDeviceSynchronize();
   end_reduction = clock();
 

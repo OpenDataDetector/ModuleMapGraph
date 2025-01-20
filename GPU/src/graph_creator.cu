@@ -308,7 +308,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
                                           _cuda_module_map_doublet.cuda_z0_min(), _cuda_module_map_doublet.cuda_z0_max(), _cuda_module_map_doublet.cuda_deta_min(), _cuda_module_map_doublet.cuda_deta_max(),
                                           _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
                                           cuda_hits.cuda_hit_indice(), TMath::Pi(), _cuda_nb_edges);
- 
+
   scan (_cuda_edge_sum, _cuda_nb_edges, _blocks, _nb_doublets);
   int nb_doublet_edges;
   cudaMemcpy (&nb_doublet_edges, &(_cuda_edge_sum[_nb_doublets]), sizeof(int), cudaMemcpyDeviceToHost);
@@ -509,7 +509,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
                                           _cuda_module_map_doublet.cuda_z0_min(), _cuda_module_map_doublet.cuda_z0_max(), _cuda_module_map_doublet.cuda_deta_min(), _cuda_module_map_doublet.cuda_deta_max(),
                                           _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
                                           _cuda_TThits[event].cuda_hit_indice(), TMath::Pi(), _cuda_nb_edges);
- 
+
   scan (_cuda_edge_sum, _cuda_nb_edges, _blocks, _nb_doublets);
   int nb_doublet_edges;
   cudaMemcpy (&nb_doublet_edges, &(_cuda_edge_sum[_nb_doublets]), sizeof(int), cudaMemcpyDeviceToHost);
@@ -543,6 +543,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   grid_dim = ((nb_doublet_edges + block_dim.x - 1) / block_dim.x);
   init_vector<<<grid_dim,block_dim>>> (cuda_sorted_M2_hits, nb_doublet_edges);
   grid_dim = ((_nb_doublets + block_dim.x - 1) / block_dim.x);
+GPU_ERROR_CHECK (cudaGetLastError());
   partial_quick_sort<<<grid_dim,block_dim>>> (cuda_sorted_M2_hits, cuda_reduced_M2_hits, _cuda_edge_sum, _nb_doublets);
 GPU_ERROR_CHECK (cudaGetLastError());
 
@@ -600,6 +601,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   start_reduction = clock();
 
   int nb_hits = _cuda_TThits[event].size();
+  std::cout << "***** NB HITS = " << nb_hits << std::endl;
   int *cuda_graph_vertices_sum;
   cudaMalloc (&cuda_graph_vertices_sum, (nb_hits+1) * sizeof(int));
 GPU_ERROR_CHECK (cudaGetLastError());

@@ -144,6 +144,17 @@ __global__ void merge (T *vertex, T *next_layer_vertices, T *new_vertices, int n
 }
 
 
+//----------------------------------------------------------------------------------------------------------
+__global__ void convert2ACORN (int *ACORN_edge_vertex, int *edge_vertex, int *ACORN_positions, int nb_edges)
+//----------------------------------------------------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= nb_edges) return;
+
+  ACORN_edge_vertex[i] = ACORN_positions [edge_vertex[i]];
+}
+
+
 //=====CPU functions for edges===============================================
 
 //-------------------------------
@@ -153,6 +164,7 @@ CUDA_edges<T>::CUDA_edges (int n)
 {
   _nb_edges = n;
   _tag = 0;
+  _ACORN = false;
   cudaMalloc (&_edge_source, _nb_edges * sizeof(int));
   cudaMalloc (&_edge_target, _nb_edges * sizeof(int));
   cudaMalloc (&_edge_weight, _nb_edges * sizeof(T));
@@ -166,6 +178,7 @@ template <class T>
 CUDA_edges<T>::CUDA_edges (CUDA_edges<T>* edges, CUDA_mask& mask, int blocks)
 //---------------------------------------------------------------------------
 {
+  _ACORN = false;
   build (edges, mask, blocks);
 }
 
@@ -178,6 +191,10 @@ CUDA_edges<T>::~CUDA_edges ()
   if (_nb_edges) {
     std::cout << red << "destroy object edges" << reset;
     if (_tag != -1) cudaFree (_edge_weight);
+    if (_ACORN) {
+      cudaFree (_ACORN_edge_target);
+      cudaFree (_ACORN_edge_source);
+    }
     cudaFree (_r_phi_slope);
     cudaFree (_phi_slope);
     cudaFree (_dphi);
@@ -256,6 +273,23 @@ void CUDA_edges<T>::build (CUDA_edges<T>* edges, CUDA_mask& mask, int blocks)
 }
 
 
+//-------------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_edges<T>::build (CUDA_edges<T>* edges, CUDA_mask& mask, int *ACORN_positions, int blocks)
+//-------------------------------------------------------------------------------------------------
+{
+  build (edges, mask, blocks);
+
+  cudaMalloc (&_ACORN_edge_source, _nb_edges * sizeof(int));
+  cudaMalloc (&_ACORN_edge_target, _nb_edges * sizeof(int));
+
+  dim3 grid_dim = (_nb_edges + blocks - 1) / blocks;
+  _ACORN = true;
+  convert2ACORN<<<grid_dim,blocks>>> (_ACORN_edge_source, _edge_source, ACORN_positions, _nb_edges);
+  convert2ACORN<<<grid_dim,blocks>>> (_ACORN_edge_target, _edge_target, ACORN_positions, _nb_edges);
+}
+
+
 //------------------------------------------------------
 template <class T>
 void CUDA_edges<T>::reduce (CUDA_mask& mask, int blocks)
@@ -264,6 +298,28 @@ void CUDA_edges<T>::reduce (CUDA_mask& mask, int blocks)
   if (!_nb_edges) return;
 
   CUDA_edges<T> new_edges (this, mask, blocks);
+  cudaFree (_edge_tag);
+  cudaFree (_edge_weight);
+  cudaFree (_edge_target);
+  cudaFree (_edge_source);
+  _nb_edges = new_edges._nb_edges;
+  _tag = 0;
+  _edge_source = new_edges._edge_source;
+  _edge_target = new_edges._edge_target;
+  _edge_weight = new_edges._edge_weight;
+  _edge_tag = new_edges._edge_tag;
+  new_edges._nb_edges = 0; // to avoid memory deletion of temporary object (reallocated to current object)
+}
+
+
+//----------------------------------------------------------------------------
+template <class T>
+void CUDA_edges<T>::reduce (CUDA_mask& mask, int *ACORN_positions, int blocks)
+//----------------------------------------------------------------------------
+{
+  if (!_nb_edges) return;
+
+  CUDA_edges<T> new_edges (this, mask, ACORN_positions, blocks);
   cudaFree (_edge_tag);
   cudaFree (_edge_weight);
   cudaFree (_edge_target);
@@ -394,7 +450,8 @@ void CUDA_edges<T>::kill ()
   if (_nb_edges) {
     std::cout << red << "destroy object edges" << reset;
     if (_tag != -1) cudaFree (_edge_weight);
-    cudaFree (_r_phi_slope);
+    cudaFree (_r_phi_slope);     cudaFree (_ACORN_edge_target);
+    cudaFree (_ACORN_edge_source);
     cudaFree (_phi_slope);
     cudaFree (_dphi);
     cudaFree (_deta);
@@ -404,5 +461,26 @@ void CUDA_edges<T>::kill ()
     cudaFree (_edge_source);
     if (_tag != -1) cudaFree (_edge_tag);
   }
+  _ACORN = false;
   _nb_edges = 0;
+}
+
+
+//---------------------------------
+template <class T>
+int* CUDA_edges<T>::ACORN_source ()
+//---------------------------------
+{
+  assert (_ACORN);
+  return _ACORN_edge_source;
+}
+
+
+//---------------------------------
+template <class T>
+int* CUDA_edges<T>::ACORN_target ()
+//---------------------------------
+{
+  assert (_ACORN);
+  return _ACORN_edge_target;
 }

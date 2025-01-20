@@ -25,6 +25,7 @@ template <class T> class CUDA_nodes
 //    T *_cuda_x, *_cuda_y, *_cuda_z;
     uint64_t *_cuda_hit_id;
     T *_cuda_R, *_cuda_z, *_cuda_eta, *_cuda_phi;
+    int *_cuda_ACORN_positions;
 
   public:
     CUDA_nodes() {_nb_nodes = 0;}

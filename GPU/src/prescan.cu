@@ -9,7 +9,9 @@
  ***************************************************************/
 
 #include <stdio.h>
+#include <thrust/scan.h>
 #include <CUDA_error_check>
+
 #define NUM_BANKS 16
 #define LOG_NUM_BANKS 4
 int THREADS_PER_BLOCK = 512;
@@ -21,10 +23,10 @@ int ELEMENTS_PER_BLOCK = THREADS_PER_BLOCK * 2;
   #define CONFLICT_FREE_OFFSET(n) ((n) >> LOG_NUM_BANKS)
 #endif 
 
-//---------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------
 template <class I>
 __global__ void prescan_large (int *output, I *input, int n, int size, int *sums)
-//---------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------
 {
 	extern __shared__ int temp[];
 
@@ -108,13 +110,15 @@ void scan (int *output, I *input, int blocks, int n)
   int nb_sums = (n + blocks - 1) / blocks;
   cudaMalloc (&sums, nb_sums * sizeof(int));
 
+GPU_ERROR_CHECK (cudaGetLastError());
+std::cout << "n = " << n << " / nb_sums = " << nb_sums << std::endl;
   prescan_large<<<nb_sums, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (output, input, THREADS_PER_BLOCK, n, sums);
+GPU_ERROR_CHECK (cudaGetLastError());
 
   int *cumulative_sums;
   int n_sums = n / blocks;
 
 	if (n_sums) {
-
 	  cudaMalloc (&cumulative_sums, (n_sums+1) * sizeof(int));
 		scan (cumulative_sums, sums, blocks, n_sums);
 		add<<<n_sums+1,blocks>>> (output, blocks, cumulative_sums, n);

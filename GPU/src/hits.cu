@@ -144,6 +144,7 @@ CUDA_hits<T>::~CUDA_hits ()
 {
   _size = _position = 0;
 
+  cudaFree (_ACORN_positions);
   cudaFree (_cuda_hit_indice);
   cudaFree (_cuda_vertices);
   cudaFree (_cuda_phi);
@@ -268,6 +269,14 @@ GPU_ERROR_CHECK (cudaGetLastError());
   compact_stream<<<grid_dim,blocks>>> (cuda_reduced_y, cuda_y, cuda_hits_in_MM, cuda_hits_in_MM_sum, size);
   compact_stream<<<grid_dim,blocks>>> (cuda_reduced_z, cuda_z, cuda_hits_in_MM, cuda_hits_in_MM_sum, size);
   compact_stream<<<grid_dim,blocks>>> (cuda_reduced_MM_position, cuda_MM_position, cuda_hits_in_MM, cuda_hits_in_MM_sum, size);
+  // ACORN part to get original hit table-----------------------------------------------
+  int *positions, *reduced_positions;
+  cudaMalloc (&positions, size * sizeof(int));
+  cudaMalloc (&reduced_positions, _size * sizeof(int));
+  init_vector<<<grid_dim,blocks>>> (positions, size);
+  compact_stream<<<grid_dim,blocks>>> (reduced_positions, positions, cuda_hits_in_MM, cuda_hits_in_MM_sum, size);
+  cudaFree (positions);
+  // -----------------------------------------------------------------------------------
   cudaDeviceSynchronize();
   end_reduction = clock();
 
@@ -307,6 +316,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   cudaMalloc (&_cuda_eta, _size * sizeof(T));
   cudaMalloc (&_cuda_phi, _size * sizeof(T));
   cudaMalloc (&_cuda_vertices, _size * sizeof(int));
+  cudaMalloc (&_ACORN_positions, _size * sizeof(int));
   init_vector<<<grid_dim,blocks>>> (_cuda_vertices, 0, _size);
 //  cudaMemcpy (_cuda_vertices, _vertices.data(), _size * sizeof (int), cudaMemcpyHostToDevice);
 
@@ -315,7 +325,9 @@ GPU_ERROR_CHECK (cudaGetLastError());
   sort<<<grid_dim,blocks>>> (_cuda_x, cuda_reduced_x, cuda_sorted_hit_module, _size);
   sort<<<grid_dim,blocks>>> (_cuda_y, cuda_reduced_y, cuda_sorted_hit_module, _size);
   sort<<<grid_dim,blocks>>> (_cuda_z, cuda_reduced_z, cuda_sorted_hit_module, _size);
+  sort<<<grid_dim,blocks>>> (_ACORN_positions, reduced_positions, cuda_sorted_hit_module, _size);
 //  hits_constants<<<grid_dim,blocks>>> (_cuda_R, _cuda_eta, _cuda_phi, _cuda_x, _cuda_y, _cuda_z, _size);
+  cudaFree (reduced_positions);
   cudaFree (cuda_reduced_z);
   cudaFree (cuda_reduced_y);
   cudaFree (cuda_reduced_x);

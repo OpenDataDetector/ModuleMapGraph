@@ -25,7 +25,7 @@ inline void gpuAssert(cudaError_t code, const char *file, int line)
 
 // use it with GPU_ERROR_CHECK (cudaGetLastError());
 #if 1
-#define GPU_ERROR_CHECK(ans) { gpuAssert((ans), __FILE__, __LINE__); }
+#define GPU_ERROR_CHECK(ans) { cudaDeviceSynchronize(); gpuAssert ((ans), __FILE__, __LINE__); }
 #else 
 #define GPU_ERROR_CHECK(ans) /*nothing*/
 #endif

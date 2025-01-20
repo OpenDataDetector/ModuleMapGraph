@@ -51,7 +51,7 @@ int main (int argc, char* argv[])
   std::cout << red << "Build Graphs on GPU" << reset;
   std::cout << red << "-------------------" << reset;
 
-
+/*
 // --test wrapper-----
   int size = 0;
   uint64_t *hit_id, *module_id;
@@ -109,13 +109,15 @@ int main (int argc, char* argv[])
   my_graph_interactive.save (nodes_interactive, edges_interactive, "000000001");
   cudaDeviceSynchronize();
 // --test wrapper-end----
+*/
 
-
-  CUDA_graph_creator<data_type1> my_graph (vm);
+  CUDA_graph_creator<data_type1,data_type2> my_graph (vm);
   CUDA_nodes<data_type1> *nodes = new CUDA_nodes<data_type1> [my_graph.nb_events()];
   CUDA_edges<data_type1> *edges = new CUDA_edges<data_type1> [my_graph.nb_events()];
-  for (int i=0; i<my_graph.nb_events(); i++)
+  for (int i=0; i<my_graph.nb_events(); i++) {
+    std::cout << red << "building graph for event # " << i << reset;
     my_graph.build (nodes[i], edges[i], i);
+  }
 
 //my_graph.build (nodes_interactive[0], edges_interactive[0], 0, hit_id, module_id, x, y, z, size, 512); /// delete this line after debug
   for (int i=0; i<my_graph.nb_events(); i++)

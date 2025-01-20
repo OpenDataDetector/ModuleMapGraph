@@ -20,6 +20,8 @@ template <class T> class CUDA_edges
   private:
     int _nb_edges;
     int *_edge_source, *_edge_target;
+    int *_ACORN_edge_source, *_ACORN_edge_target;
+    bool _ACORN;
     T *_dR, *_dz, *_deta, *_dphi, *_phi_slope, *_r_phi_slope;
     int *_edge_tag;
     int _tag;
@@ -33,10 +35,12 @@ template <class T> class CUDA_edges
 
     void reduce (int*, int*, T*, T*, T*, CUDA_mask&, int);
     void reduce (CUDA_mask&, int);
-//    void reduce (){}
+    void reduce (CUDA_mask&, int*, int);
     void build (CUDA_edges<T>*, CUDA_mask&, int);
+    void build (CUDA_edges<T>*, CUDA_mask&, int*, int);
     void tag_edges (int, int=0);
     void tag_edges (CUDA_edges<T>&, int);
+    void connect_edges (CUDA_edges<T>&, int);
     void connect_edges (CUDA_edges<T>&, T, int);
     void cut_new_edges (CUDA_edges<T>&, int);
     void update_weights (CUDA_edges<T>&, int);
@@ -48,6 +52,8 @@ template <class T> class CUDA_edges
     inline int nb_edges () {return _nb_edges;}
     inline int* source () {return _edge_source;}
     inline int* target () {return _edge_target;}
+    int* ACORN_source ();
+    int* ACORN_target ();
     inline T* dR () {return _dR;}
     inline T* dz () {return _dz;}
     inline T* deta () {return _deta;}

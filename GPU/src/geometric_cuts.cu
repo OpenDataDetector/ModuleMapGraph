@@ -314,10 +314,15 @@ __global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules2
       T diff_dzdr = Diff_dzdr (R, z, SP1, SP2, SP3);
       if (! ((diff_dzdr >= diff_dzdr_min[i]) * (diff_dzdr <= diff_dzdr_max[i]))) continue;
 
-      vertices[SP3] = edge_tag[l] = true;
+      vertices[SP3] = true;
+      edge_tag[l] = true;
       new_elt = true;
     }
-    if (new_elt) edge_tag[p] = vertices[SP1] = vertices[SP2] = true;
+    if (new_elt) {
+      edge_tag[p] = true;
+      vertices[SP1] = true;
+      vertices[SP2] = true;
+    }
     if (next_ind && new_elt) shift23 = l;
   }
 }

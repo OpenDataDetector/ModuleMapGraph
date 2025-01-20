@@ -21,4 +21,4 @@ GraphBuilder.exe \
     --eta-region=False \
     --cut1-eta=0. \
     --cut2-eta=0. \
-    --end-at=50 \
+    --end-at=42 \

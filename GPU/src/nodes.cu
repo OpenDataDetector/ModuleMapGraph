@@ -74,6 +74,7 @@ void CUDA_nodes<T>::reduce (CUDA_hits<T>& cuda_hits, int* cuda_graph_vertices_su
   cudaMalloc (&_cuda_z, _nb_nodes * sizeof(T));
   cudaMalloc (&_cuda_eta, _nb_nodes * sizeof(T));
   cudaMalloc (&_cuda_phi, _nb_nodes * sizeof(T));
+  cudaMalloc (&_cuda_ACORN_positions, _nb_nodes * sizeof(int));
 
   int grid_dim = ((nb_hits + blocks - 1) / blocks);
   compact_stream<<<grid_dim,blocks>>> (_cuda_hit_id, cuda_hits.cuda_hit_id(), cuda_hits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
@@ -81,6 +82,7 @@ void CUDA_nodes<T>::reduce (CUDA_hits<T>& cuda_hits, int* cuda_graph_vertices_su
   compact_stream<<<grid_dim,blocks>>> (_cuda_z, cuda_hits.cuda_z(), cuda_hits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
   compact_stream<<<grid_dim,blocks>>> (_cuda_eta, cuda_hits.cuda_eta(), cuda_hits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
   compact_stream<<<grid_dim,blocks>>> (_cuda_phi, cuda_hits.cuda_phi(), cuda_hits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
+  compact_stream<<<grid_dim,blocks>>> (_cuda_ACORN_positions, cuda_hits.cuda_ACORN_positions(), cuda_hits.cuda_vertices(), cuda_graph_vertices_sum, nb_hits);
 }
 
 //-------------------------
@@ -89,6 +91,7 @@ void CUDA_nodes<T>::kill ()
 //-------------------------
 {
   if (_nb_nodes) {
+    cudaFree (_cuda_ACORN_positions);
     cudaFree (_cuda_phi);
     cudaFree (_cuda_eta);
     cudaFree (_cuda_z);

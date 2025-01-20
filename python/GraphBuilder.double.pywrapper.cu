@@ -101,8 +101,8 @@ void build (char* event_ID, uint64_t* hitID, uint64_t* moduleID, float *x, float
 //------------------------------------------------------------------------------------------------------
 {
   std::string eventID {event_ID};
-  _nodes.kill(); //.delete();
-  _edges.kill(); //.delete();
+  _nodes.kill();
+  _edges.kill();
   _nb_events++;
   (*_graph).build (_nodes, _edges, eventID, hitID, moduleID, x, y, z, size);
   std::cout << "***** nb nodes = " << _nodes.nb_nodes() << std::endl;
@@ -201,6 +201,17 @@ void edge_source_cpu (int* source)
 }
 
 
+//--------------------------------------
+void ACORN_edge_source_cpu (int* source)
+//--------------------------------------
+{
+  assert (_nb_events);
+  int nb_edges = _edges.nb_edges();
+  cudaMemcpy (source, _edges.ACORN_source(), nb_edges * sizeof(int), cudaMemcpyDeviceToHost);
+  cudaDeviceSynchronize();
+}
+
+
 //--------------------------------
 void edge_target_cpu (int* target)
 //--------------------------------
@@ -208,6 +219,17 @@ void edge_target_cpu (int* target)
   assert (_nb_events);
   int nb_edges = _edges.nb_edges();
   cudaMemcpy (target, _edges.target(), nb_edges * sizeof(int), cudaMemcpyDeviceToHost);
+  cudaDeviceSynchronize();
+}
+
+
+//--------------------------------------
+void ACORN_edge_target_cpu (int* target)
+//--------------------------------------
+{
+  assert (_nb_events);
+  int nb_edges = _edges.nb_edges();
+  cudaMemcpy (target, _edges.ACORN_target(), nb_edges * sizeof(int), cudaMemcpyDeviceToHost);
   cudaDeviceSynchronize();
 }
 

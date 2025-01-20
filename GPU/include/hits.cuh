@@ -1,9 +1,9 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2024 COLLARD Christophe
- * copyright © 2024 Centre National de la Recherche Scientifique
- * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
@@ -63,6 +63,7 @@ template <class T> class CUDA_hits
     T *_cuda_x, *_cuda_y, *_cuda_z;
     T *_cuda_R, *_cuda_eta, *_cuda_phi;
     int *_cuda_hit_indice, *_cuda_vertices; // _cuda_hit_indice = indices for pts: _indice_first+1 -> indice_last
+    int* _ACORN_positions;
 
   public:
     CUDA_hits ();
@@ -97,4 +98,5 @@ template <class T> class CUDA_hits
     inline T* cuda_phi () {return _cuda_phi;}
     inline int* cuda_hit_indice () {return _cuda_hit_indice;}
     inline int* cuda_vertices () {return _cuda_vertices;}
+    inline int* cuda_ACORN_positions () {return _ACORN_positions;}
 };

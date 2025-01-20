@@ -400,18 +400,23 @@ GPU_ERROR_CHECK (cudaGetLastError());
   cudaMemcpy (&nb_graph_hits, &(cuda_graph_vertices_sum[nb_hits]), sizeof(int), cudaMemcpyDeviceToHost);
   cudaDeviceSynchronize();
 
+GPU_ERROR_CHECK (cudaGetLastError());
   nodes.reduce (cuda_hits, cuda_graph_vertices_sum, nb_graph_hits, _blocks);
+GPU_ERROR_CHECK (cudaGetLastError());
 
   //----------------
   // edges reduction
   //----------------
 
+GPU_ERROR_CHECK (cudaGetLastError());
   edges.reduce (cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_deta, cuda_dphi, cuda_phi_slope, cuda_edge_tag, nodes.cuda_ACORN_positions(), _blocks);
+GPU_ERROR_CHECK (cudaGetLastError());
   cudaDeviceSynchronize();
   int nb_graph_edges = edges.nb_edges();
 
   grid_dim = ((nb_graph_edges + block_dim.x - 1) / block_dim.x);
   edge_features<<<grid_dim,_blocks>>> (edges.dR(), edges.dz(), edges.r_phi_slope(), edges.source(), edges.target(), cuda_graph_vertices_sum, cuda_hits.cuda_R(), cuda_hits.cuda_z(), edges.phi_slope(), TMath::Pi(), nb_graph_edges);
+GPU_ERROR_CHECK (cudaGetLastError());
 
   cudaDeviceSynchronize();
   end_reduction = clock();
@@ -419,6 +424,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   // get memory info
   size_t free_memory, total_memory;
   cudaMemGetInfo (&free_memory, &total_memory);
+GPU_ERROR_CHECK (cudaGetLastError());
 
  //-------------------
   // free memory on GPU

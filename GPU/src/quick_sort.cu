@@ -17,10 +17,10 @@ __global__ void init_vector (T* vector, int size)
     vector[i] = i;
 }
 
-//--------------------------------------------------------------------
+//-----------------------------------------------
 template <class T>
 __global__ void sort (T* sorted_vector, T* vector, int* pos, int size)
-//--------------------------------------------------------------------
+//-----------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
 
@@ -39,21 +39,20 @@ __device__ void swap (int &a, int &b)
 }
 
 //----------------------------------------------------------------------
-template <class T>
-__device__ void quick_sort (int *sorted_SP, T *SP, int start, int end)
+__device__ void quick_sort (int *sorted_SP, int *SP, int start, int end)
 //----------------------------------------------------------------------
 {
   if (start > end) return;
 
   // select the lefttmost element as pivot
-  T pivot = SP[sorted_SP[start]];
+  int pivot = SP[sorted_SP[start]];
   int low = start;
   int high = start;
 
   // traverse each element of the array
   // compare them with the pivot
   for (int j=start+1; j<end; j++) {
-    T SP2 = SP[sorted_SP[j]];
+    int SP2 = SP[sorted_SP[j]];
     // if element smaller than pivot is found swap it with the greater element pointed by i
     if (SP2 < pivot) {
       swap (sorted_SP[j], sorted_SP[++high]);
@@ -80,13 +79,11 @@ __global__ void partial_quick_sort (int *sorted_vector, int *vector, int *mask, 
 }
 
 //--------------------------------------------------------------------
-template <class T>
-__global__ void quick_sort (int *sorted_vector, T *vector, int size)
+__global__ void quick_sort (int *sorted_vector, int *vector, int size)
 //--------------------------------------------------------------------
 {
   quick_sort (sorted_vector, vector, 0, size-1);
 }
-
 
 //----------------------------------------------------------------
 void order (int* sorted_vector, int *vector, int size, int blocks)

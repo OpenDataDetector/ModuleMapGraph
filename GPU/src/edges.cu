@@ -258,6 +258,8 @@ void CUDA_edges<T>::reduce (int* M1, int* M2, T* deta, T* dphi, T* phi_slope, CU
 {
   reduce (M1, M2, deta, dphi, phi_slope, mask, blocks);
   _ACORN = true;
+  cudaMalloc (&_ACORN_edge_source, _nb_edges * sizeof(int));
+  cudaMalloc (&_ACORN_edge_target, _nb_edges * sizeof(int));
   dim3 grid_dim = (_nb_edges + blocks - 1) / blocks;
   convert2ACORN<<<grid_dim,blocks>>> (_ACORN_edge_source, _edge_source, ACORN_positions, _nb_edges);
   convert2ACORN<<<grid_dim,blocks>>> (_ACORN_edge_target, _edge_target, ACORN_positions, _nb_edges);

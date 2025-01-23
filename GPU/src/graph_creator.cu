@@ -543,6 +543,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   // sort by hid id M2 hits
   //-----------------------
 
+  printint<<<1,1>>> (cuda_reduced_M2_hits, 150, 155);
   start_sum = clock ();
   int *cuda_sorted_M2_hits;
   cudaMalloc (&cuda_sorted_M2_hits, nb_doublet_edges * sizeof(int));
@@ -550,8 +551,35 @@ GPU_ERROR_CHECK (cudaGetLastError());
   init_vector<<<grid_dim,block_dim>>> (cuda_sorted_M2_hits, nb_doublet_edges);
   grid_dim = ((_nb_doublets + block_dim.x - 1) / block_dim.x);
 GPU_ERROR_CHECK (cudaGetLastError());
+std::cout << yellow << "nb doublet edges = " << nb_doublet_edges << reset;
+cudaDeviceSynchronize();
+clock_t start_qs = clock();
   partial_quick_sort<<<grid_dim,block_dim>>> (cuda_sorted_M2_hits, cuda_reduced_M2_hits, _cuda_edge_sum, _nb_doublets);
+cudaDeviceSynchronize();
+clock_t end_qs = clock();
+
+  int *cuda_thrust_sorted_M2_hits;
+  cudaMalloc (&cuda_thrust_sorted_M2_hits, nb_doublet_edges * sizeof(int));
+  grid_dim = ((nb_doublet_edges + block_dim.x - 1) / block_dim.x);
+  init_vector<<<grid_dim,block_dim>>> (cuda_thrust_sorted_M2_hits, nb_doublet_edges);
+  grid_dim = ((_nb_doublets + block_dim.x - 1) / block_dim.x);
+
+cudaDeviceSynchronize();
+clock_t start_qst = clock();
+printint<<<1,1>>> (_cuda_edge_sum, 239, 300);
+//thrust::device_ptr<int> dptr = thrust::device_ptr<int>(cuda_reduced_M2_hits);
+//thrust::sort(dptr , dptr + nb_doublet_edges);
+//thrust_partial_quick_sort<<<grid_dim,block_dim>>> (cuda_thrust_sorted_M2_hits, cuda_reduced_M2_hits, _cuda_edge_sum, _nb_doublets);
+partial_explicit_quick_sort<<<grid_dim,block_dim>>> (cuda_thrust_sorted_M2_hits, cuda_reduced_M2_hits, _cuda_edge_sum, _nb_doublets);
+cudaDeviceSynchronize();
+clock_t end_qst = clock();
+  std::cout << green << "gpu time for qs : " << (long double)(end_qs - start_qs) / CLOCKS_PER_SEC << reset;
+  std::cout << green << "gpu time for qst: " << (long double)(end_qst - start_qst) / CLOCKS_PER_SEC << reset;
+//  compare_vectors<<<1,1>>> (cuda_sorted_M2_hits, thrust::raw_pointer_cast(&dptr[0]), nb_doublet_edges);
+  compare_vectors<<<1,1>>> (cuda_sorted_M2_hits, cuda_thrust_sorted_M2_hits, nb_doublet_edges);
+
 GPU_ERROR_CHECK (cudaGetLastError());
+exit(0);
 
   end_sum = clock();
 

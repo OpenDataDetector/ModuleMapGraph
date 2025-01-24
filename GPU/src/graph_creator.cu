@@ -566,7 +566,6 @@ clock_t end_qs = clock();
 
 cudaDeviceSynchronize();
 clock_t start_qst = clock();
-printint<<<1,1>>> (_cuda_edge_sum, 239, 300);
 //thrust::device_ptr<int> dptr = thrust::device_ptr<int>(cuda_reduced_M2_hits);
 //thrust::sort(dptr , dptr + nb_doublet_edges);
 //thrust_partial_quick_sort<<<grid_dim,block_dim>>> (cuda_thrust_sorted_M2_hits, cuda_reduced_M2_hits, _cuda_edge_sum, _nb_doublets);

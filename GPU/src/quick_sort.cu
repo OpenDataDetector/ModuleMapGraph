@@ -115,7 +115,7 @@ __device__ void quick_sort (int *sorted_SP, int *SP, int start, int end)
 
   if (low == start && high == end) return;
   quick_sort (sorted_SP, SP, start, low);
-  quick_sort (sorted_SP, SP, high+1, end);
+//  quick_sort (sorted_SP, SP, high+1, end);
 }
 
 //----------------------------------------------------------------------
@@ -128,12 +128,13 @@ __device__ void quick_sort_test (int *sorted_SP, int *SP, int start, int end, in
   int pivot = SP[sorted_SP[start]];
   int low = start;
   int high = start;
+//    printf ("\033[35m start = %d end = %d \033[0m \n", start, end);
 
   // traverse each element of the array
   // compare them with the pivot
   for (int j=start+1; j<end; j++) {
     int SP2 = SP[sorted_SP[j]];
-    printf ("j = %d sorted_SP[j] = %d \n", j, sorted_SP[j]);
+//    printf ("j = %d sorted_SP[j] = %d \n", j, sorted_SP[j]);
     // if element smaller than pivot is found swap it with the greater element pointed by i
     if (SP2 < pivot) {
 //      printf ("low = %d, high = %d \n", low, high);
@@ -145,11 +146,11 @@ __device__ void quick_sort_test (int *sorted_SP, int *SP, int start, int end, in
         swap (sorted_SP[++high], sorted_SP[j]);
   }
 
-  printf ("vs ok start = %d, end = %d , low %d, high %d \n", start, end, low, high);
+//  printf ("vs ok start = %d, end = %d , low %d, high %d \n", start, end, low, high);
   if (low == start && high == end) return;
   quick_sort_test (sorted_SP, SP, start, low, step);
-  printf ("----------------------------------------------- \n");
-//  if (step < 1)  quick_sort_test (sorted_SP, SP, high+1, end, ++step);
+//  printf ("----------------------------------------------- \n");
+  quick_sort_test (sorted_SP, SP, high+1, end, ++step);
 }
 
 //-------------------------------------------------------------------------------------------
@@ -163,38 +164,41 @@ __global__ void partial_quick_sort (int *sorted_vector, int *vector, int *mask_s
 //  if (!i) printf ("partial quick sort: vector size = %d \n", size);
 //  printf ("mask sum i = %d, i+1 = %d \n", mask_sum[i], mask_sum[i+1]);
 
-  if (i==239) quick_sort_test (sorted_vector, vector, mask_sum[i], mask_sum[i+1]-1);
-//  quick_sort_test (sorted_vector, vector, mask_sum[i], mask_sum[i+1]-1);
+//  if (i==239) quick_sort_test (sorted_vector, vector, mask_sum[i], mask_sum[i+1]-1);
+  quick_sort_test (sorted_vector, vector, mask_sum[i], mask_sum[i+1]-1);
 }
 
 //-------------------------------------------------------------------------------
-__device__ void explicit_quick_sort (int *sorted_SP, int *SP, int start, int end, int step=0)
+__device__ void explicit_quick_sort (int *sorted_SP, int *SP, int start, int end)
 //-------------------------------------------------------------------------------
 {
   if (start > end) return;
-//  const int qs_max_steps = 10000;
+//  printf ("qs max steps = %d \n", qs_max_steps);
 
   // select the lefttmost element as pivot
   int pivot = SP[sorted_SP[start]];
   int low = start;
   int high = start;
-//  int stored_high [qs_max_steps];
-//  int stored_end [qs_max_steps];
-//  int step = 0;
-//  stored_high[0] = start;
-//  stored_end[0] = start;
-//      printf ("start = %d, end = %d \n", start, end);
+  int stored_high [qs_max_steps];
+  int stored_end [qs_max_steps];
+  int step = 0;
+  stored_high[0] = start;
+  stored_end[0] = start;
+//  printf ("start = %d, end = %d \n", start, end);
+  step++;
 
   // traverse each element of the array
   // compare them with the pivot
-//  while (high < end) {
-    while (start < end) {
+  for (step=1; start < end || step;) {
+//  while (start < end || step) {
+//    printf ("\033[35m start = %d end = %d \033[0m \n", start, end);
+    for (;start < end;) {
       low = start;
       high = start;
       pivot = SP[sorted_SP[start]];
       for (int j=start+1; j<end; j++) {
         int SP2 = SP[sorted_SP[j]];
-        printf ("j = %d sorted_SP[j] = %d \n", j, sorted_SP[j]);
+//        printf ("\033[31m j = %d sorted_SP[j] = %d \033[0m \n", j, sorted_SP[j]);
         // if element smaller than pivot is found swap it with the greater element pointed by i
         if (SP2 < pivot) {
 //          printf ("low = %d, high = %d \n", low, high);
@@ -205,24 +209,30 @@ __device__ void explicit_quick_sort (int *sorted_SP, int *SP, int start, int end
           if (SP2 == pivot)
             swap (sorted_SP[++high], sorted_SP[j]);
       }
-      printf ("start = %d, end = %d, low %d, high %d \n", start, end, low, high);
-      if (low == start && high == end) break;
-//      stored_high[++step] = high+1;
-//      stored_end[step] = end;
+ //     printf ("\033[31m start = %d, end = %d, low %d, high %d \033[0m \n", start, end, low, high);
+      if (low == start && high == end) continue;
+      assert (step < qs_max_steps); // if assertion fail change qs_max_steps value in CPU/headers/parameters
+      stored_end[++step] = end;
+      stored_high[step] = high;
       end = low;
+ //     printf ("\033[31m new values: start = %d, end = %d, low %d, high %d \033[0m \n", start, end, low, high);
 //      if (step >= qs_max_steps) {
 //        printf("max elements reached in explicit_quick_step method (quick_sort.cu file) \n");
 //        assert(0);
 //      }
-//    }
+    }
+ // printf ("\033[31m ----------------------------------------------- \033[0m \n");
+ // printf ("\033[31m step = %d \033[0m \n", step);
+//  if (step > 4) assert (false);
 //    if (step == 1) break;
 //    start = stored_high[--step];
-//    end = stored_end[step];
+    start = stored_high[step]+1;
+    end = stored_end[step--];
   }
-  printf ("----------------------------------------------- \n");
-  printf ("step = %d \n", step);
+
   // take previous step end
-//  if (step < 2) quick_sort (sorted_SP, SP, high+1, end, ++step);
+//  if (step==1) assert(false);
+  //if (step < 3) explicit_quick_sort (sorted_SP, SP, high+1, stored_end[step-1], step);
 }
 
 //----------------------------------------------------------------------------------------------------
@@ -236,8 +246,8 @@ __global__ void partial_explicit_quick_sort (int *sorted_vector, int *vector, in
 //  if (!i) printf ("partial quick sort: vector size = %d \n", size);
 //  printf ("mask sum i = %d, i+1 = %d \n", mask_sum[i], mask_sum[i+1]);
 
-  if (i==239) explicit_quick_sort (sorted_vector, vector, mask_sum[i], mask_sum[i+1]-1);
-//  explicit_quick_sort (sorted_vector, vector, mask_sum[i], mask_sum[i+1]-1);
+//  if (i==239) explicit_quick_sort (sorted_vector, vector, mask_sum[i], mask_sum[i+1]-1);
+  explicit_quick_sort (sorted_vector, vector, mask_sum[i], mask_sum[i+1]-1);
 }
 
 //-------------------------------------------------------------------------------------------

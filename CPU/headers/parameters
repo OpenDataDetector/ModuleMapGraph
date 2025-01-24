@@ -8,7 +8,7 @@
 
 #define data_type1 float
 #define data_type2 double
-//#define qs_max_steps 100000 // define maximum depth for quick sort algorithm (see explicit_quick_sort kernel in quick_sort.cu)
+#define qs_max_steps 100 // define maximum depth for quick sort algorithm (see explicit_quick_sort kernel in quick_sort.cu)
 
 template <class T> T epsilon () {
 

@@ -181,7 +181,7 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, uint64_t* hitID
 
   uint64_t *cuda_hit_id, *cuda_module_id;
   T *cuda_x, *cuda_y, *cuda_z;
-  int *cuda_vertices;
+  bool *cuda_vertices;
 
   std::cout << yellow << "# of hits = " << size << reset;
   cudaMalloc (&cuda_hit_id, size * sizeof(uint64_t));
@@ -308,7 +308,6 @@ GPU_ERROR_CHECK (cudaGetLastError());
   extract_positions<<<grid_dim,blocks>>> (cuda_sorted_hit_module, thrust::raw_pointer_cast(&sorted_vector[0]), _size);
   cudaDeviceSynchronize();
 
-//  _vertices = std::vector<int> (_size, false);
   _gpu_mem_allocated = true;
   cudaMalloc (&_cuda_hit_id, _size * sizeof(uint64_t));
   cudaMalloc (&_cuda_x, _size * sizeof(T));
@@ -317,10 +316,10 @@ GPU_ERROR_CHECK (cudaGetLastError());
   cudaMalloc (&_cuda_R, _size * sizeof(T));
   cudaMalloc (&_cuda_eta, _size * sizeof(T));
   cudaMalloc (&_cuda_phi, _size * sizeof(T));
-  cudaMalloc (&_cuda_vertices, _size * sizeof(int));
+  cudaMalloc (&_cuda_vertices, _size * sizeof(bool));
   cudaMalloc (&_ACORN_positions, _size * sizeof(int));
-  init_vector<<<grid_dim,blocks>>> (_cuda_vertices, 0, _size);
-//  cudaMemcpy (_cuda_vertices, _vertices.data(), _size * sizeof (int), cudaMemcpyHostToDevice);
+  cudaMemset (_cuda_vertices, 0, _size * sizeof(bool));
+//  cudaMemset (_cuda_hit_indice, 0, (nb_modules+1) * sizeof(int));
 
   grid_dim = (_size + blocks - 1) / blocks;
   sort<<<grid_dim,blocks>>> (_cuda_hit_id, cuda_reduced_hit_id, cuda_sorted_hit_module, _size);
@@ -328,7 +327,6 @@ GPU_ERROR_CHECK (cudaGetLastError());
   sort<<<grid_dim,blocks>>> (_cuda_y, cuda_reduced_y, cuda_sorted_hit_module, _size);
   sort<<<grid_dim,blocks>>> (_cuda_z, cuda_reduced_z, cuda_sorted_hit_module, _size);
   sort<<<grid_dim,blocks>>> (_ACORN_positions, reduced_positions, cuda_sorted_hit_module, _size);
-//  hits_constants<<<grid_dim,blocks>>> (_cuda_R, _cuda_eta, _cuda_phi, _cuda_x, _cuda_y, _cuda_z, _size);
   cudaFree (reduced_positions);
   cudaFree (cuda_reduced_z);
   cudaFree (cuda_reduced_y);
@@ -346,7 +344,6 @@ GPU_ERROR_CHECK (cudaGetLastError());
   int *cuda_sorted_MM_position;
   cudaMalloc (&cuda_sorted_MM_position, _size * sizeof(int));
   sort<<<grid_dim,blocks>>> (cuda_sorted_MM_position, cuda_reduced_MM_position, cuda_sorted_hit_module, _size);
-//  int *cuda_hit_indice;
   cudaMalloc (&_cuda_hit_indice, (nb_modules+1) * sizeof(int));
   cudaMemset (_cuda_hit_indice, 0, (nb_modules+1) * sizeof(int));
   module_nb_hits<<<grid_dim,blocks>>> (_cuda_hit_indice, cuda_sorted_MM_position, _size);

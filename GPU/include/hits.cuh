@@ -52,7 +52,6 @@ template <class T> class CUDA_hits
     int _position;
     int _size;
     std::string _event_ID;
-    std::vector<int> _vertices;
     std::vector<T> _R, _eta, _phi;
 
     //---------
@@ -62,7 +61,8 @@ template <class T> class CUDA_hits
     uint64_t *_cuda_hit_id; //, *_cuda_module_id;
     T *_cuda_x, *_cuda_y, *_cuda_z;
     T *_cuda_R, *_cuda_eta, *_cuda_phi;
-    int *_cuda_hit_indice, *_cuda_vertices; // _cuda_hit_indice = indices for pts: _indice_first+1 -> indice_last
+    int *_cuda_hit_indice; // _cuda_hit_indice = indices for pts: _indice_first+1 -> indice_last
+    bool *_cuda_vertices;
     int* _ACORN_positions;
 
   public:
@@ -83,7 +83,6 @@ template <class T> class CUDA_hits
     inline T R () const {return _R[_position];}
     inline T eta () const {return _eta[_position];}
     inline T phi () const {return _phi[_position];}
-    inline std::vector<int>& vertices () {return _vertices;}
     void DeviceToHost ();
 
     void HostToDevice();
@@ -97,6 +96,6 @@ template <class T> class CUDA_hits
     inline T* cuda_eta () {return _cuda_eta;}
     inline T* cuda_phi () {return _cuda_phi;}
     inline int* cuda_hit_indice () {return _cuda_hit_indice;}
-    inline int* cuda_vertices () {return _cuda_vertices;}
+    inline bool* cuda_vertices () {return _cuda_vertices;}
     inline int* cuda_ACORN_positions () {return _ACORN_positions;}
 };

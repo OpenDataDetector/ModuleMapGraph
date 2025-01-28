@@ -100,3 +100,16 @@ void CUDA_nodes<T>::kill ()
   }
   _nb_nodes = 0;
 }
+
+//--------------------------------------------
+template <class T>
+void CUDA_nodes<T>::DeviceToHost (nodes<T>& n)
+//--------------------------------------------
+{
+  n = nodes<T> (_nb_nodes);
+  cudaMemcpy (n.hitID().data(), _cuda_hit_id, _nb_nodes * sizeof(uint64_t), cudaMemcpyDeviceToHost);
+  cudaMemcpy (n.R().data(), _cuda_R, _nb_nodes * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (n.z().data(), _cuda_z, _nb_nodes * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (n.eta().data(), _cuda_eta, _nb_nodes * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (n.phi().data(), _cuda_phi, _nb_nodes * sizeof(T), cudaMemcpyDeviceToHost);
+}

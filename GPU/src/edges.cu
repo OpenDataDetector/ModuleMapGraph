@@ -213,6 +213,7 @@ template <class T>
 void CUDA_edges<T>::reduce (int* M1, int* M2, T* deta, T* dphi, T* phi_slope, CUDA_mask& mask, int blocks)
 //--------------------------------------------------------------------------------------------------------
 {
+  assert (!_nb_edges);
   _nb_edges = mask.scan (blocks);
   std::cout << "NB edges = " << _nb_edges << std::endl;
   cudaMalloc (&_edge_source, _nb_edges * sizeof(int));
@@ -225,6 +226,7 @@ void CUDA_edges<T>::reduce (int* M1, int* M2, T* deta, T* dphi, T* phi_slope, CU
   cudaMalloc (&_r_phi_slope, _nb_edges * sizeof(T));
 
   int mask_size = mask.size();
+  std::cout << "MASK size = " << mask_size << std::endl;
   int grid_dim = (mask_size + blocks - 1) / blocks;
   compact_stream<<<grid_dim,blocks>>> (_edge_source, M1, mask.cuda_mask(), mask.cuda_mask_sum(), mask_size);
   compact_stream<<<grid_dim,blocks>>> (_edge_target, M2, mask.cuda_mask(), mask.cuda_mask_sum(), mask_size);
@@ -440,6 +442,7 @@ void CUDA_edges<T>::untag_duplicate_targets (T factor, int blocks)
   duplicate_vertices<<<grid_dim_2D,block_dim_2D>>> (_edge_target, _edge_weight, _edge_tag, factor, _nb_edges);
 }
 
+
 //-------------------------
 template <class T>
 void CUDA_edges<T>::kill ()
@@ -448,8 +451,11 @@ void CUDA_edges<T>::kill ()
   if (_nb_edges) {
     std::cout << red << "destroy object edges" << reset;
     if (_tag != -1) cudaFree (_edge_weight);
-    cudaFree (_r_phi_slope);     cudaFree (_ACORN_edge_target);
-    cudaFree (_ACORN_edge_source);
+    if (_ACORN) {
+      cudaFree (_ACORN_edge_target);
+      cudaFree (_ACORN_edge_source);
+    }
+    cudaFree (_r_phi_slope);
     cudaFree (_phi_slope);
     cudaFree (_dphi);
     cudaFree (_deta);
@@ -461,6 +467,23 @@ void CUDA_edges<T>::kill ()
   }
   _ACORN = false;
   _nb_edges = 0;
+}
+
+
+//--------------------------------------------
+template <class T>
+void CUDA_edges<T>::DeviceToHost (edges<T>& e)
+//--------------------------------------------
+{
+  e = edges<T> (_nb_edges);
+  cudaMemcpy (e.edge_source().data(), _edge_source, _nb_edges * sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpy (e.edge_target().data(), _edge_target, _nb_edges * sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpy (e.dR().data(), _dR, _nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (e.dz().data(), _dz, _nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (e.deta().data(), _deta, _nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (e.dphi().data(), _dphi, _nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (e.phi_slope().data(), _phi_slope, _nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (e.r_phi_slope().data(), _r_phi_slope, _nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
 }
 
 

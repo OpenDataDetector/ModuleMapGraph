@@ -1,9 +1,9 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2024 COLLARD Christophe
- * copyright © 2024 Centre National de la Recherche Scientifique
- * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  *
  * prescan algorithm base on CUDA Parallel Prefix Sum (SCAN) - see Mark Harris doc
  ***************************************************************/
@@ -101,19 +101,16 @@ __global__ void add (int *output, int length, int *n, int size)
 	output[blockOffset + threadID] += n[blockID];
 }
 
-//----------------------------------------------------
+//--------------------------------------------------
 template <class I>
 void scan (int *output, I *input, int blocks, int n)
-//----------------------------------------------------
+//--------------------------------------------------
 {
   int *sums;
   int nb_sums = (n + blocks - 1) / blocks;
   cudaMalloc (&sums, nb_sums * sizeof(int));
 
-GPU_ERROR_CHECK (cudaGetLastError());
-std::cout << "n = " << n << " / nb_sums = " << nb_sums << std::endl;
   prescan_large<<<nb_sums, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (output, input, THREADS_PER_BLOCK, n, sums);
-GPU_ERROR_CHECK (cudaGetLastError());
 
   int *cumulative_sums;
   int n_sums = n / blocks;

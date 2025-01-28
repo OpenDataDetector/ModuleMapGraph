@@ -13,6 +13,8 @@
 #include <common_options>
 #include <parameters>
 #include <hit>
+#include <nodes>
+#include <edges>
 #include <CUDA_graph_creator>
 #include <CUDA_nodes>
 #include <colors>
@@ -113,18 +115,23 @@ int main (int argc, char* argv[])
 
   CUDA_graph_creator<data_type1> my_graph (vm);
 //  CUDA_graph_creator<data_type1,data_type2> my_graph (vm);
-  CUDA_nodes<data_type1> *nodes = new CUDA_nodes<data_type1> [my_graph.nb_events()];
-  CUDA_edges<data_type1> *edges = new CUDA_edges<data_type1> [my_graph.nb_events()];
+  nodes<data_type1> *graph_nodes = new nodes<data_type1> [my_graph.nb_events()];
+  edges<data_type1> *graph_edges = new edges<data_type1> [my_graph.nb_events()];
   for (int i=0; i<my_graph.nb_events(); i++) {
+    CUDA_nodes<data_type1> node;
+    CUDA_edges<data_type1> edge;
     std::cout << red << "building graph for event # " << i << reset;
-    my_graph.build (nodes[i], edges[i], i);
+//    my_graph.build (nodes[i], edges[i], i);
+    my_graph.build (node, edge, i);
+    node.DeviceToHost (graph_nodes[i]);
+    edge.DeviceToHost (graph_edges[i]);
   }
 
 //my_graph.build (nodes_interactive[0], edges_interactive[0], 0, hit_id, module_id, x, y, z, size, 512); /// delete this line after debug
-  for (int i=0; i<my_graph.nb_events(); i++)
-    my_graph.save (nodes[i], edges[i], my_graph.get_event_id(i+1)); // add this line after debug
-  delete [] nodes;
-  delete [] edges;
+//  for (int i=0; i<my_graph.nb_events(); i++)
+//    my_graph.save (nodes[i], edges[i], my_graph.get_event_id(i+1)); // add this line after debug
+  delete [] graph_nodes;
+  delete [] graph_edges;
   end = clock();
   std::cout << "graph build cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
   std::cout << "end read file" << std::endl;

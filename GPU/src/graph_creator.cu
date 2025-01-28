@@ -97,7 +97,6 @@ void CUDA_graph_creator<T,module_map_type>::get_program_options (boost::program_
   }
 }
 
-
 //-------------------------------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
 void CUDA_graph_creator<T,module_map_type>::read_events (std::ifstream& hits_file, std::ifstream& particles_file, const std::string& pattern)
@@ -133,7 +132,6 @@ void CUDA_graph_creator<T,module_map_type>::read_events (std::ifstream& hits_fil
     _event_id.push_back (event_id);
   }
 }
-
 
 //-----------------------------------------------------------------
 template <class T, class module_map_type>
@@ -518,9 +516,16 @@ GPU_ERROR_CHECK (cudaGetLastError());
                                           _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
                                           _cuda_TThits[event].cuda_hit_indice(), TMath::Pi(), _cuda_nb_edges);
 
+//  CUDA_mask inactive_modules (_nb_doublets); // set as global variable
+//  check_vector_increment<<<grid_dim,block_dim>>> (_cuda_nb_edges, inactive_modules, _nb_doublets);
 GPU_ERROR_CHECK (cudaGetLastError());
 
   scan (_cuda_edge_sum, _cuda_nb_edges, _blocks, _nb_doublets);
+//  int* _cuda_edges;
+//  cudaMalloc (&_cuda_edges, (_nb_doublets+1) * sizeof(int));
+//  scan (_cuda_edges, _cuda_nb_edges, _blocks, _nb_doublets);
+//  compare_vectors<<<1,1>>> (_cuda_edges, _cuda_edge_sum, _nb_doublets);
+
   int nb_doublet_edges;
   cudaMemcpy (&nb_doublet_edges, &(_cuda_edge_sum[_nb_doublets]), sizeof(int), cudaMemcpyDeviceToHost);
   cudaDeviceSynchronize();
@@ -612,7 +617,6 @@ GPU_ERROR_CHECK (cudaGetLastError());
   // nodes reduction
   //----------------
 
-
   start_reduction = clock();
 
   int nb_hits = _cuda_TThits[event].size();
@@ -631,14 +635,15 @@ GPU_ERROR_CHECK (cudaGetLastError());
   nodes.reduce (_cuda_TThits[event], cuda_graph_vertices_sum, nb_graph_hits, _blocks);
 GPU_ERROR_CHECK (cudaGetLastError());
 
-/*
   //----------------
   // edges reduction
   //----------------
 
+//  int nb_graph_edges = cuda_edge_tag.scan (_blocks);
 GPU_ERROR_CHECK (cudaGetLastError());
   edges.reduce (cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_deta, cuda_dphi, cuda_phi_slope, cuda_edge_tag, _blocks);
 GPU_ERROR_CHECK (cudaGetLastError());
+
   int nb_graph_edges = edges.nb_edges();
 
   grid_dim = ((nb_graph_edges + block_dim.x - 1) / block_dim.x);
@@ -653,7 +658,6 @@ GPU_ERROR_CHECK (cudaGetLastError());
   size_t free_memory, total_memory;
   cudaMemGetInfo (&free_memory, &total_memory);
 GPU_ERROR_CHECK (cudaGetLastError());
-*/
 
   //-------------------
   // free memory on GPU
@@ -676,7 +680,6 @@ GPU_ERROR_CHECK (cudaGetLastError());
 
   end = clock ();
 
-/*
   std::cout << "nb nodes = " << nb_graph_hits << std::endl;
   std::cout << "nb edges after MD cuts = " << nb_doublet_edges << std::endl;
   std::cout << "nb edges after MT cuts = " << nb_graph_edges << std::endl;
@@ -713,7 +716,6 @@ GPU_ERROR_CHECK (cudaGetLastError());
             << (total_memory - free_memory)/pow(1024,3)
             << std::endl;
   outfile.close();
-*/
 
   end_main = clock();
   std::cout << "cpu time for GraphCreatorWriterModuleTriplet: " << (long double)(end_main - start_main) / CLOCKS_PER_SEC << std::endl;

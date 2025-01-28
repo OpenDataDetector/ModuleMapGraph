@@ -12,6 +12,7 @@
 
 #include <string>
 #include <iostream>
+#include <nodes>
 #include <CUDA_TTree_hits>
 #include <CUDA_prescan>
 #include <CUDA_stream_compaction>
@@ -41,4 +42,5 @@ template <class T> class CUDA_nodes
     inline T* cuda_eta () {return _cuda_eta;}
     inline T* cuda_phi () {return _cuda_phi;}
     inline int* cuda_ACORN_positions () {return _cuda_ACORN_positions;}
+    void DeviceToHost (nodes<T>&);
 };

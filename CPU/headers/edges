@@ -1,0 +1,5 @@
+#ifndef TRACKING_EDGES
+#define TRACKING_EDGES
+#include "edges.cpp"
+#endif
+

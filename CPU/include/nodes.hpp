@@ -1,0 +1,33 @@
+/***************************************************************
+ * Tracking project library - L2IT
+ * Trace reconstruction in LHC
+ * copyright © 2025 COLLARD Christophe
+ * copyright © 2025 Centre National de la Recherche Scientifique
+ * copyright © 2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ ***************************************************************/
+
+#ifndef __cplusplus
+#error Must use C++ for the type nodes
+#endif
+
+//============================
+template <class T> class nodes
+//============================
+{
+  private:
+    int _nb_nodes;
+    std::vector<uint64_t> _hit_id;
+    std::vector<T> _R, _z, _eta, _phi;
+    std::vector<int> _ACORN_positions;
+
+  public:
+    nodes () {_nb_nodes = 0;}
+    nodes (int);
+
+  inline std::vector<uint64_t>& hitID () {return _hit_id;}
+  inline std::vector<T>& R () {return _R;}
+  inline std::vector<T>& z () {return _z;}
+  inline std::vector<T>& eta () {return _eta;}
+  inline std::vector<T>& phi () {return _phi;}
+  inline std::vector<T>& ACORN_positions () {return _ACORN_positions;}
+};

@@ -41,6 +41,42 @@
 
 typedef boost::unordered_map<uint64_t,int> mapB;
 
+template<typename T>
+struct CUDA_hit_data {
+  std::size_t m_size;
+  uint64_t *m_cuda_hit_id;
+  T *m_cuda_x;
+  T *m_cuda_y;
+  T *m_cuda_R;
+  T *m_cuda_phi;
+  T *m_cuda_z;
+  T *m_cuda_eta;
+
+  std::size_t size() { return m_size; }
+  T *cuda_x() { return m_cuda_x; }
+  T *cuda_y() { return m_cuda_y; }
+  T *cuda_z() { return m_cuda_z; }
+  T *cuda_R() { return m_cuda_R; }
+  T *cuda_phi() { return m_cuda_phi; }
+  T *cuda_eta() { return m_cuda_eta; }
+  uint64_t *cuda_hit_id() { return m_cuda_hit_id; }
+};
+
+template<typename T>
+struct CUDA_edge_data {
+  std::size_t size;
+
+  int *cuda_graph_M1_hits;
+  int *cuda_graph_M2_hits;
+
+  T *cuda_graph_dR;
+  T *cuda_graph_dz;
+  T *cuda_graph_deta;
+  T *cuda_graph_dphi;
+  T *cuda_graph_phi_slope;
+  T *cuda_graph_r_phi_slope;
+};
+
 //=========================================
 template <class T> class CUDA_graph_creator
 //=========================================
@@ -101,5 +137,8 @@ template <class T> class CUDA_graph_creator
 
     graph<T> build_impl (TTree_hits<T> &hits, graph_building_stats &stats, bool do_print);
 
+    std::pair<CUDA_edge_data<T>, CUDA_hit_data<T>> build_impl2(CUDA_hit_data<T> hit_data, int *hit_indice, graph_building_stats &stats); 
+
+    const auto &get_module_map_doublet() const { return _cuda_module_map_doublet; }
     void save_csv (std::string = "");
 };

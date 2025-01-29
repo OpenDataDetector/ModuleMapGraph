@@ -70,8 +70,9 @@ template <class T>
 __device__ bool apply_geometric_cuts (int i, const T& z0, const T& phi_slope, const T& deta, const T& dphi, T *z0_min, T *z0_max, T *deta_min, T *deta_max, T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max)
 //-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
-  bool accept = (z0_min[i] <= z0) * (dphi_min[i] <= dphi) * (phi_slope_min[i] <= phi_slope) * (deta_min[i] <= deta);
-  accept *= (z0 <= z0_max[i]) * (dphi <= dphi_max[i]) * (phi_slope <= phi_slope_max[i]) * (deta <= deta_max[i]);
+  T tol = 1e-3;
+  bool accept = (z0_min[i] - tol <= z0) * (dphi_min[i] - tol <= dphi) * (phi_slope_min[i] - tol <= phi_slope) * (deta_min[i] - tol <= deta);
+  accept *= (z0 <= z0_max[i] + tol) * (dphi <= dphi_max[i] + tol) * (phi_slope <= phi_slope_max[i] + tol) * (deta <= deta_max[i] + tol);
 
   return accept;
 }

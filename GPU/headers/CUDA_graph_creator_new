@@ -1,0 +1,5 @@
+#ifndef TRACKING_CUDA_GRAPH_CREATOR_NEW
+#define TRACKING_CUDA_GRAPH_CREATOR_NEW
+#include "graph_creator_new.cu"
+#endif
+

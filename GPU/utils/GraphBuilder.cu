@@ -54,7 +54,7 @@ int main (int argc, char* argv[])
   std::cout << red << "Build Graphs on GPU" << reset;
   std::cout << red << "-------------------" << reset;
 
-/*
+
 // --test wrapper-----
   int size = 0;
   uint64_t *hit_id, *module_id;
@@ -112,7 +112,7 @@ int main (int argc, char* argv[])
   my_graph_interactive.save (nodes_interactive, edges_interactive, "000000001");
   cudaDeviceSynchronize();
 // --test wrapper-end----
-*/
+
 
   CUDA_graph_creator<data_type1> my_graph (vm);
 //  CUDA_graph_creator<data_type1,data_type2> my_graph (vm);
@@ -131,12 +131,14 @@ int main (int argc, char* argv[])
 //my_graph.build (nodes_interactive[0], edges_interactive[0], 0, hit_id, module_id, x, y, z, size, 512); /// delete this line after debug
 std::cout << yellow << "NB EVENTS = " << my_graph.nb_events() << reset;
   for (int i=0; i<my_graph.nb_events(); i++) {
+    std::cout << "saving event ID " << vm["output-dir"].as<std::string>() << std::endl;
     graph<data_type1> G (graph_nodes[i], graph_edges[i]);
     G.save_csv (my_graph.eventID()[i], vm["output-dir"].as<std::string>(), false);
-//    my_graph.save (nodes[i], edges[i], my_graph.get_event_id(i+1)); // add this line after debug
   }
+
   delete [] graph_nodes;
   delete [] graph_edges;
+
   end = clock();
   std::cout << "graph build cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
   std::cout << "end read file" << std::endl;

@@ -23,11 +23,9 @@ template <class T>
 graph<T>::graph (nodes<T>& n, edges<T>& e)
 //----------------------------------------
 {
-  std::cout << yellow << "NB NODES = " << n.nb_nodes() << reset;
   for (int i=0; i<n.nb_nodes(); i++)
     add_vertex (n.hitID()[i], n.R()[i], n.z()[i], n.eta()[i], n.phi()[i]);
 
-  std::cout << yellow << "NB EDGES = " << e.nb_edges() << reset;
   for (int i=0; i<e.nb_edges(); i++) {
     edge<T> edg (e.deta()[i], e.dphi()[i], e.dR()[i], e.dz()[i], e.phi_slope()[i], e.r_phi_slope()[i]);
     add_edge (e.edge_source()[i], e.edge_target()[i], edg);

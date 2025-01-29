@@ -22,4 +22,4 @@ GraphBuilder.exe \
     --cut1-eta=0. \
     --cut2-eta=0. \
     --restart-from=0 \
-    --end-at=42 \
+    --end-at=100 \

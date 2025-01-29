@@ -47,7 +47,10 @@ class common_options
     /// Add common input-related options.
     void add_input_options (boost::program_options::options_description&);
 
-    void add_output_options (boost::program_options::options_description&, const output_format&);
+    void add_output_options (boost::program_options::options_description&);
+
+    /// Add module map options
+    void add_module_map_options (boost::program_options::options_description&);
 
     /// Add random number options such as the global seed.
     void add_random_numbers_options (boost::program_options::options_description&);

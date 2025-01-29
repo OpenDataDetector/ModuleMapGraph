@@ -15,6 +15,7 @@
 #include <CUDA_walkthrough>
 #include <colors>
 #include <cuda_profiler_api.h>
+#include <CUDA_error_check>
 
 //-------------------------------
 int main (int argc, char* argv[])
@@ -32,7 +33,7 @@ int main (int argc, char* argv[])
   //Options::addMaterialOptions (desc);
   my_common_options.add_input_options (desc);
   //  Options::addGraphCreationOptions (desc);
-  my_common_options.add_output_options (desc, output_format::Root);
+  my_common_options.add_output_options (desc);
   my_common_options.add_graph_options<data_type1> (desc);
   my_common_options.add_walkthrough_options (desc);
 
@@ -58,5 +59,6 @@ int main (int argc, char* argv[])
   int sec = time - 60 * min;
   std::cout << green << "walk through cpu time : " << min << "'" << sec << "\"" << reset;
 
+  GPU_ERROR_CHECK (cudaGetLastError());
   return 0;
 };

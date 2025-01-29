@@ -1,0 +1,91 @@
+/***************************************************************
+ * Tracking project library - L2IT
+ * Trace reconstruction in LHC
+ * copyright © 2024 COLLARD Christophe
+ * copyright © 2024 Centre National de la Recherche Scientifique
+ * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ ***************************************************************/
+
+#ifndef __cplusplus
+#error Must use C++ for the type hits
+#endif
+
+#include <colors>
+#include <parameters>
+#include <iostream>
+#include <fstream>
+#include <assert.h>
+#include <utility>
+#include <set>
+//#include <algorithm>
+//#include <execution>
+#include <vector>
+#include <TFile.h>
+#include <TTree.h>
+#include <boost/type_index.hpp>
+#include <TTree_hits>
+#include <CUDA_module_map_doublet>
+#include <hit>
+#include <hits>
+#include <CUDA_quick_sort>
+#include <CUDA_prescan>
+#include <CUDA_stream_compaction>
+
+
+//================================
+template <class T> class CUDA_hits
+//================================
+{
+  private:
+    //---------
+    // CPU data
+    //---------
+    int _position;
+    int _size;
+    std::string _event_ID;
+    std::vector<int> _vertices;
+    std::vector<T> _R, _eta, _phi;
+
+    //---------
+    // GPU data
+    //---------
+    bool _gpu_mem_allocated;
+    uint64_t *_cuda_hit_id, *_cuda_module_id;
+    T *_cuda_x, *_cuda_y, *_cuda_z;
+    T *_cuda_R, *_cuda_eta, *_cuda_phi;
+    int *_cuda_hit_indice, *_cuda_vertices; // _cuda_hit_indice = indices for pts: _indice_first+1 -> indice_last
+
+  public:
+    CUDA_hits ();
+    CUDA_hits (const CUDA_module_map_doublet<T>&, uint64_t*, uint64_t*, T*, T*, T*, int, int);
+    CUDA_hits (TTree_hits<T>&, const std::multimap<uint64_t,int>&);
+    ~CUDA_hits ();
+
+//    inline void build_R () {std::transform (std::execution::par_unseq, std::begin(_x), std::end(_x), std::begin(_y), std::begin(_R), [](data_type2 xi, data_type2 yi) {return sqrt (xi * xi + yi * yi);});}
+
+    void initialize (const std::multimap<uint64_t,int>&);
+    void add_event (std::string&, TTree_hits<T>&, const std::multimap<uint64_t,int>&);
+    inline std::string event_id () {return _event_ID;} // change value [0] if multiple id
+    inline T R (int i) {return _R[i];}
+    inline T eta (int i) const {return _eta[i];}
+    inline T phi (int i) const {return _phi[i];}
+
+    inline T R () const {return _R[_position];}
+    inline T eta () const {return _eta[_position];}
+    inline T phi () const {return _phi[_position];}
+    inline std::vector<int>& vertices () {return _vertices;}
+    void DeviceToHost ();
+
+    void HostToDevice();
+    void cuda_free();
+    inline int size () {return _size;}
+    inline uint64_t* cuda_hit_id () {return _cuda_hit_id;}
+    inline T* cuda_x () {return _cuda_x;}
+    inline T* cuda_y () {return _cuda_y;}
+    inline T* cuda_z () {return _cuda_z;}
+    inline T* cuda_R () {return _cuda_R;}
+    inline T* cuda_eta () {return _cuda_eta;}
+    inline T* cuda_phi () {return _cuda_phi;}
+    inline int* cuda_hit_indice () {return _cuda_hit_indice;}
+    inline int* cuda_vertices () {return _cuda_vertices;}
+};

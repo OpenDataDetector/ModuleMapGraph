@@ -39,7 +39,8 @@ void common_options::add_sequencer_options (boost::program_options::options_desc
 { // sequencer options
   opt.add_options() ("events,n", boost::program_options::value<size_t>(), "The number of events to process. If not given, all " "available events will be processed.")
                     ("skip", boost::program_options::value<size_t>()->default_value(0), "The number of events to skip")
-                    ("jobs,j", boost::program_options::value<int>()->default_value(-1), "Number of parallel jobs, negative for automatic.");
+                    ("jobs,j", boost::program_options::value<int>()->default_value(-1), "Number of parallel jobs, negative for automatic.")
+                    ("gpu-nb-events", boost::program_options::value<int>(), "N number of events to be processed together on GPU device.");
 }
 
 
@@ -49,7 +50,8 @@ void common_options::add_input_options (boost::program_options::options_descript
 {
   // Add specific options for this example
   opt.add_options() ("input-dir", boost::program_options::value<std::string>()->default_value(""), "Input directory location.")
-                    ("input-filename-pattern", boost::program_options::value<std::string>()->default_value(""), "Input filename pattern (common to all files).")
+                    ("input-filename-pattern", boost::program_options::value<std::string>()->default_value("event"), "Input filename pattern (common to all files).")
+                    ("download-from-grid", boost::program_options::value<bool>()->default_value(false), "Download data from grid.")
                     ("grid-input-dir", boost::program_options::value<std::string>()->default_value(""), "Input directory location on the grid.")
                     ("input-files", boost::program_options::value<std::vector<std::string>>(), "Input files, can occur multiple times.")
                     ("input-root", boost::program_options::value<bool>()->default_value(false), "Switch on to read '.root' file(s).")
@@ -62,41 +64,28 @@ void common_options::add_input_options (boost::program_options::options_descript
 }
 
 
-//--------------------------------------------------------------------------------------------------------------------------
-void common_options::add_output_options (boost::program_options::options_description& opt, const output_format& formatFlags)
-//--------------------------------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------
+void common_options::add_output_options (boost::program_options::options_description& opt)
+//----------------------------------------------------------------------------------------
+{
+  opt.add_options() ("output-dir", boost::program_options::value<std::string>()->default_value(""), "Output directory location.");
+}
+
+
+//--------------------------------------------------------------------------------------------
+void common_options::add_module_map_options (boost::program_options::options_description& opt)
+//--------------------------------------------------------------------------------------------
 {
   // Add specific options for this example
-  opt.add_options() ("output-dir", boost::program_options::value<std::string>()->default_value(""), "Output directory location.");
-
-  switch (formatFlags)
-  { 
-    case output_format::Root:
-    opt.add_options() ("output-root", boost::program_options::bool_switch(), "Switch on to write '.root' output file(s).");
-    break;
- 
-    case output_format::Csv:
-     opt.add_options() ("output-csv", boost::program_options::bool_switch(), "Switch on to write '.csv' output file(s).");
-    break;
-
-    case output_format::Obj:
-      opt.add_options() ("output-obj", boost::program_options::bool_switch(), "Switch on to write '.obj' ouput file(s).");
-    break;
-
-    case output_format::Json:
-      opt.add_options() ("output-json", boost::program_options::bool_switch(), "Switch on to write '.json' ouput file(s).");
-    break;
-
-    case output_format::Txt:
-      opt.add_options() ("output-txt", boost::program_options::bool_switch(), "Switch on to write '.txt' ouput file(s).");
-      break;
-
-    default:
-      std::cout << "Unknown file format" << std::endl;
-      exit(0);
-    break;
-   }
+  
+  opt.add_options() ("save-module-map-on-disk-root", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.root' output file(s).")
+//                    ("output-csv", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.csv' output file(s).")
+//                    ("output-obj", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.obj' ouput file(s).")
+//                    ("output-json", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.json' ouput file(s).")
+                    ("save-module-map-on-disk-txt", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.txt' ouput file(s).");
 }
+
+
 /*
   if (formatFlags == output_format::Root)
     opt.add_options() ("output-root", bool_switch(), "Switch on to write '.root' output file(s).");
@@ -158,6 +147,9 @@ void common_options::add_graph_options (boost::program_options::options_descript
   opt.add_options () ("min-pt-cut", boost::program_options::value<T>()->default_value(0.), "Min cut on the generated particles");
   opt.add_options () ("max-pt-cut", boost::program_options::value<T>()->default_value(0.), "Max cut on the generated particles");
   opt.add_options () ("min-nhits", boost::program_options::value<long unsigned int>()->default_value(2), "Min cut of number of hits of generated particles");
+  opt.add_options () ("drsel", boost::program_options::value<int>()->default_value(-1), "Selection on dr: (-1) all, (0) dr>=0, (1) dr>0 [default -1]");
+  opt.add_options () ("nan2zero", boost::program_options::value<bool>()->default_value(false), "When dr==0, force edge feature put at std::numeric_limits<T>::max() to 0 instead");
+  opt.add_options () ("closest-to-vertex", boost::program_options::value<bool>()->default_value(false), "When several hit from same particle on same module keep the closest to the vertex instead of the farest");
   opt.add_options () ("extra-features", boost::program_options::value<bool>()->default_value(false), "Reads extra data in hit files to add edge features");
   opt.add_options () ("strip-hit-pair", boost::program_options::value<bool>()->default_value(true), "Recompute position of barrel-strip hits at edge level, for edge features (enable extra-features option)");
   opt.add_options () ("input-strip-modules", boost::program_options::value<std::string>(), " File containing strip modules DB");

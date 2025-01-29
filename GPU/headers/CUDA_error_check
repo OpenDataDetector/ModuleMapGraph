@@ -1,0 +1,5 @@
+#ifndef TRACKING_CUDA_ERROR_CHECK
+#define TRACKING_CUDA_ERROR_CHECK
+#include "error_check.cu"
+#endif
+

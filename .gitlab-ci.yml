@@ -1,13 +1,14 @@
-image: gitlab-registry.cern.ch/ci-tools/ci-worker:cc7
-
 build-cpu-g++:
   tags:
     # Make you job be executed in a shared runner that has CVMFS mounted
-    - cvmfs
+    - k8s-cvmfs
   stage: build
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
+    - yum install -y which # needed for LCG setup
+    - yum install -y R # needed for LCG setup
+    - yum install -y mesa-libGL # needed for LCG setup
   script:
     - echo "g++ compilation"
     - source configure.cpu.sh
@@ -21,26 +22,49 @@ build-cpu-g++:
 
 build-gpu:
   tags:
-    - cvmfs
+    - k8s-cvmfs
   stage: build
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
+    - yum install -y which # needed for LCG setup
+    - yum install -y R # needed for LCG setup
+    - yum install -y mesa-libGL # needed for LCG setup
   script:
     - echo "CUDA compilation"
     - source setup_cvmfs_lcg.gpu.sh
     - cmake -S . -B build -D USE_CUDA=ON -D CMAKE_CXX_STANDARD=17 -D WITH_PYTORCH_EXPORT=OFF -D WITH_NUMPY_EXPORT=OFF
     - cmake --build build --
 
-
-ModuleMap_2023:
+Compilation:
   tags:
     # Make you job be executed in a shared runner that has CVMFS mounted
-    - cvmfs
+    - k8s-cvmfs
   stage: test
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
+    - yum install -y which # needed for LCG setup
+    - yum install -y R # needed for LCG setup
+    - yum install -y mesa-libGL # needed for LCG setup
+  script:
+    - echo "g++ compilation"
+    #- source $Tracking_path/CPU/scripts/compile.g++.sh
+    #- [[ -f $Tracking/build/bin/GraphBuilder.exe ]];
+    #- [[ -f $Tracking/build/g++/CPU/GraphBuilder.exe ]];
+
+
+ModuleMap_2023:
+  tags:
+    # Make you job be executed in a shared runner that has CVMFS mounted
+    - k8s-cvmfs
+  stage: test
+  before_script:
+    # Need to have acces to eos, so login with gnn4itk service account
+    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
+    - yum install -y which # needed for LCG setup
+    - yum install -y R # needed for LCG setup
+    - yum install -y mesa-libGL # needed for LCG setup
   script:
     - echo "g++ CI"
     - source configure.cpu.sh
@@ -48,16 +72,19 @@ ModuleMap_2023:
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/events CI/events
     - mkdir "$Tracking_path/log"
     - echo  -e "\033[33;34mPlease wait, Module Map tests in progress on the CTD2023 dataset ...\033[0m"
-    - source $Tracking_path/CI/CPU/scripts/ModuleMap-2023.CI.sh
+    - source $Tracking_path/CI/CPU/scripts/ModuleMap.CI.sh 2023
 
 ModuleMap_2024:
   tags:
     # Make you job be executed in a shared runner that has CVMFS mounted
-    - cvmfs
+    - k8s-cvmfs
   stage: test
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
+    - yum install -y which # needed for LCG setup
+    - yum install -y R # needed for LCG setup
+    - yum install -y mesa-libGL # needed for LCG setup
   script:
     - echo "g++ CI"
     - source configure.cpu.sh
@@ -65,16 +92,19 @@ ModuleMap_2024:
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/events CI/events
     - mkdir "$Tracking_path/log"
     - echo  -e "\033[33;34mPlease wait, Module Map tests in progress on the 2024 dataset ...\033[0m"
-    - source $Tracking_path/CI/CPU/scripts/ModuleMap-2024.CI.sh
+    - source $Tracking_path/CI/CPU/scripts/ModuleMap.CI.sh 2024
 
 GraphBuild_2023_cpu_g++:
   tags:
     # Make you job be executed in a shared runner that has CVMFS mounted
-    - cvmfs
+    - k8s-cvmfs
   stage: test
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
+    - yum install -y which # needed for LCG setup
+    - yum install -y R # needed for LCG setup
+    - yum install -y mesa-libGL # needed for LCG setup
   script:
     - echo "g++ CI"
     - source configure.cpu.sh
@@ -83,7 +113,7 @@ GraphBuild_2023_cpu_g++:
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/events CI/events
     - mkdir "$Tracking_path/log"
     - echo  -e "\033[33;34mPlease wait, Graph Builder tests in progress on the CTD2023 dataset ...\033[0m"
-    - source $Tracking_path/CI/CPU/scripts/GraphBuilder-2023.CI.sh
+    - source $Tracking_path/CI/CPU/scripts/GraphBuilder.CI.sh 2023
 
 
 # deploy-prod:
@@ -91,4 +121,3 @@ GraphBuild_2023_cpu_g++:
 #   script:
 #     - echo "This job deploys something from the $CI_COMMIT_BRANCH branch."
 #   environment: production
-

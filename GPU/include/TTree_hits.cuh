@@ -36,15 +36,16 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
   using TTree_hits<T>::_size;
   using TTree_hits<T>::_position;
   using TTree_hits<T>::_x, TTree_hits<T>::_y, TTree_hits<T>::_z;
-  using TTree_hits<T>::_true_graph, TTree_hits<T>::_extra_features;
+//  using TTree_hits<T>::_true_graph, TTree_hits<T>::_extra_features;
   using TTree_hits<T>::_hit_id;
 //  using TTree_hits<T>::_R, TTree_hits<T>::_eta, TTree_hits<T>::_phi;
-  using TTree_hits<T>::_moduleID_TTreeHits_map;
+//  using TTree_hits<T>::_moduleID_TTreeHits_map;
 
   private:
     //---------
     // CPU data
     //---------
+    std::string _event_ID;
     std::vector<int> _hit_indice; // indices for pts: _indice_first+1 -> indice_last
     std::vector<int> _vertices;
     std::vector<T> _R, _eta, _phi;
@@ -52,14 +53,15 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
     //---------
     // GPU data
     //---------
+    bool _gpu_mem_allocated;
     T *_cuda_x, *_cuda_y, *_cuda_z;
     T *_cuda_R, *_cuda_eta, *_cuda_phi;
     uint64_t *_cuda_hit_id;
     int *_cuda_hit_indice, *_cuda_vertices;
 
   public:
-//    CUDA_TTree_hits () {}
-    CUDA_TTree_hits (bool true_graph, bool extra_features): TTree_hits<T> (true_graph, extra_features) {}
+    CUDA_TTree_hits ();
+    CUDA_TTree_hits (bool true_graph, bool extra_features): TTree_hits<T> (true_graph, extra_features) {_gpu_mem_allocated = false;}
     CUDA_TTree_hits (TTree_hits<T>&, const std::multimap<uint64_t,int>&);
 //    TTree_hits (hits<T>&);  // cast conversion to hits
     ~CUDA_TTree_hits ();
@@ -67,6 +69,8 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
 //    inline void build_R () {std::transform (std::execution::par_unseq, std::begin(_x), std::end(_x), std::begin(_y), std::begin(_R), [](data_type2 xi, data_type2 yi) {return sqrt (xi * xi + yi * yi);});}
 
     void initialize (const std::multimap<uint64_t,int>&);
+    void add_event (std::string&, TTree_hits<T>&, const std::multimap<uint64_t,int>&);
+    inline std::string event_id () {return _event_ID;} // change value [0] if multiple id
     inline T R (int i) {return _R[i];}
     inline T eta (int i) const {return _eta[i];}
     inline T phi (int i) const {return _phi[i];}
@@ -78,6 +82,7 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
     void DeviceToHost ();
 
     void HostToDevice();
+    void cuda_free();
     inline uint64_t* cuda_hit_id () {return _cuda_hit_id;}
     inline T* cuda_x () {return _cuda_x;}
     inline T* cuda_y () {return _cuda_y;}

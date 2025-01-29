@@ -1,0 +1,5 @@
+#ifndef TRACKING_CUDA_NODES
+#define TRACKING_CUDA_NODES
+#include "nodes.cu"
+#endif
+

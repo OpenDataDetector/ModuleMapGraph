@@ -32,14 +32,13 @@ __global__ void add_hits (int *nb_hits, int *hits, int layer_size, int *source_v
 
   tag--; // tag = 0 <-> deleted edge // tag = 1... tag value => stored data at tag-1
   int n = nb_hits[tag];
+  int pos = tag * max_hits;
   if (!n) {
-    hits[tag*max_hits] = source_vertex[i];
-    if (tag == 42) printf ("tag = %d, source vertex %d, target vertex %d \n", tag, source_vertex[i], target_vertex[i]);
-    nb_hits[tag]++;
+    hits[pos] = source_vertex[i];
+    n++;
   }
-  hits[tag*max_hits+nb_hits[tag]] = target_vertex[i];
-  if (tag == 42) printf ("tag = %d, nb_hits = %d, hit %d, hit %d\n", tag, nb_hits[tag], hits[tag*max_hits+nb_hits[tag]-1], hits[tag*max_hits+nb_hits[tag]]);
-  nb_hits[tag]++;
+  hits[pos+n] = target_vertex[i];
+  nb_hits[tag] = n+1;
 }
 
 //---------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -78,7 +77,6 @@ CUDA_tracks::CUDA_tracks (int max_tracks, int max_layers)
 CUDA_tracks::~CUDA_tracks ()
 //--------------------------
 {
-  std::cout << red << "CALL TRACKS DESTRUCTOR" << reset;
   cudaFree (_hits);
   cudaFree (_nb_hits);
 }
@@ -88,8 +86,8 @@ template <class T>
 void CUDA_tracks::add (CUDA_edges<T>& layer, int blocks)
 //------------------------------------------------------
 {
-  dim3 grid_dim ((layer.size() + blocks - 1) / blocks);
-  add_hits<<<grid_dim,blocks>>> (_nb_hits, _hits, layer.size(), layer.source(), layer.target(), layer.tags(), _max_tracks, _max_hits_per_track);
+  dim3 grid_dim ((layer.nb_edges() + blocks - 1) / blocks);
+  add_hits<<<grid_dim,blocks>>> (_nb_hits, _hits, layer.nb_edges(), layer.source(), layer.target(), layer.tags(), _max_tracks, _max_hits_per_track);
 }
 
 
@@ -98,8 +96,8 @@ template <class T>
 void CUDA_tracks::reverse_add (CUDA_edges<T>& layer, int blocks)
 //--------------------------------------------------------------
 {
-  dim3 grid_dim ((layer.size() + blocks - 1) / blocks);
-  reverse_add_hits<<<grid_dim,blocks>>> (_nb_hits, _hits, layer.size(), layer.source(), layer.target(), layer.tags(), _max_tracks, _max_hits_per_track);
+  dim3 grid_dim ((layer.nb_edges() + blocks - 1) / blocks);
+  reverse_add_hits<<<grid_dim,blocks>>> (_nb_hits, _hits, layer.nb_edges(), layer.source(), layer.target(), layer.tags(), _max_tracks, _max_hits_per_track);
 }
 
 
@@ -119,7 +117,6 @@ void CUDA_tracks::save (int min_hits, std::string& filename)
     if (nb_hits[i] > min_hits) {
       for (int j=0; j<nb_hits[i]; j++) {
         outfile << hits[i*_max_hits_per_track+j] << " ";
-        if (hits[i*_max_hits_per_track+j]==84328) std::cout << "hitID = " << i << std::endl;
       }
       outfile << std::endl;
     }

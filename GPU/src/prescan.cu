@@ -9,6 +9,7 @@
  ***************************************************************/
 
 #include <stdio.h>
+#include <CUDA_error_check>
 #define NUM_BANKS 16
 #define LOG_NUM_BANKS 4
 
@@ -112,12 +113,13 @@ void scan (int *output, I *input, int blocks, int n)
   int *cumulative_sums;
   int n_sums = n / blocks;
 
-	if (!n_sums) return;
-  cudaMalloc (&cumulative_sums, (n_sums+1) * sizeof(int));
-	scan (cumulative_sums, sums, blocks, n_sums);
-	add<<<n_sums+1,blocks>>> (output, blocks, cumulative_sums, n);
+	if (n_sums) {
 
-  cudaDeviceSynchronize();
-	cudaFree (cumulative_sums);
+	  cudaMalloc (&cumulative_sums, (n_sums+1) * sizeof(int));
+		scan (cumulative_sums, sums, blocks, n_sums);
+		add<<<n_sums+1,blocks>>> (output, blocks, cumulative_sums, n);
+		cudaFree (cumulative_sums);
+	}
+
 	cudaFree (sums);
 }

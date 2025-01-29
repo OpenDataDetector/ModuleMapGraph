@@ -44,7 +44,6 @@ template <class T> class CUDA_module_map_triplet
     int _nb_triplets;
 
     //geometric cuts for doublets
-    std::vector<T> _module_z0_min, _module_z0_max, _module_dphi_min, _module_dphi_max, _module_phi_slope_min, _module_phi_slope_max, _module_deta_min, _module_deta_max;
     std::vector<int> _MD12_map, _MD23_map;
 
     // geometric cuts for triplets
@@ -55,7 +54,6 @@ template <class T> class CUDA_module_map_triplet
     std::vector<int> doublets_map;
     unsigned* map_addresses;
 
-    void allocate_doublets ();
     void allocate_triplets ();
 
     //---------
@@ -69,6 +67,7 @@ template <class T> class CUDA_module_map_triplet
     CUDA_module_map_triplet (module_map_triplet<T>&);
     ~CUDA_module_map_triplet ();
 
+    void init (module_map_triplet<T>&);
 //    inline int nb_doublets () const {return _nb_doublets;}
 //    inline int nb_triplets () const {return _nb_triplets;}
     inline int size () const {return _nb_triplets;}

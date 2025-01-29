@@ -21,60 +21,120 @@ geometric_cuts<T>::geometric_cuts (T z0_, T dphi, T phi_slope_, T deta)
   _dphi = dphi;
   _phi_slope = phi_slope_;
   _deta = deta;
+  _dr = -9999;
 }
 
-//---------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template<class T>
 template<class V>
-geometric_cuts<T>::geometric_cuts (const TTree_hits<V>& TThits, const int& it1, const int& it2)
-//---------------------------------------------------------------------------------------------
+geometric_cuts<T>::geometric_cuts (const TTree_hits<V>& TThits, const int& it1, const int& it2, bool force_nan_to_zero)
+//---------------------------------------------------------------------------------------------------------------------
 {
   T R1 = TThits.R(it1);
   T z1 = TThits.z(it1);
-//  char hardware1 = (TThits.hardware() == "PIXEL") ? 1 : 2;
 
   T R2 = TThits.R(it2);
   T z2 = TThits.z(it2);
-//  char hardware2 = (TThits.hardware() == "PIXEL") ? 1 : 2;
 
-  T dr   = R2 - R1;
   T R = 0.5 * (R1 + R2);
-
-//  strip_hit_pair pair ();
-//  pair.reconstruction();
-
-//  if (R1 > R2) -> R2 = in
-//    pair = new StripHitPair (StripHitPair::Hit (in_hardware, in_barrel_endcap, in_layer_disk,
-//				      in_spoint, in_cluster1, in_cluster2, in_module),
-//		    StripHitPair::Hit(out_hardware, out_barrel_endcap, out_layer_disk,
-//				      out_spoint, out_cluster1, out_cluster2, out_module));
-
+  _dr = R2 - R1;
   T dz = z2 - z1;
+
   _deta = TThits.Eta(it1) - TThits.Eta(it2);
   _dphi = TThits.Phi(it2) - TThits.Phi(it1);
 
   if (_dphi > TMath::Pi()) _dphi -= 2 * TMath::Pi();
   else if (_dphi < -TMath::Pi()) _dphi += 2 * TMath::Pi();
 
-  if (dr) {
-    _phi_slope = _dphi / dr;
+//  if (abs(_dr) > epsilon<T>()) {
+  if (_dr) {
+    _phi_slope = _dphi / _dr;
     _r_phi_slope = R * _phi_slope;
-    _z0 = z1 - R1 * dz / dr;
+    _z0 = z1 - R1 * dz / _dr;
   }
-  else {
-    _z0 = (dz>=0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
-    _phi_slope = _dphi * std::numeric_limits<T>::max();
-    _r_phi_slope = _dphi * std::numeric_limits<T>::max();
-//      _z0 = TMath::Sign(std::numeric_limits<T>::max(), dz);
-      // if dr==0 but dphi non null : put float highest value 
-      // if dr==0 && dphi == 0 : put 0 (phi do not change) 
-//      if (_dphi > 0)
-//        _phi_slope = std::numeric_limits<T>::max();
-//      else if (_dphi < 0)
-//        _phi_slope = -std::numeric_limits<T>::max();
-//      else
-//        _phi_slope = 0;
+  else
+    if (force_nan_to_zero) {
+      _z0=0;
+      _phi_slope=0;
+      _r_phi_slope=0;
     }
+    else {
+      _z0 = (dz>=0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
+      _phi_slope = _dphi * std::numeric_limits<T>::max();
+      _r_phi_slope = _dphi * std::numeric_limits<T>::max();
+    }
+}
+
+
+//---------------------------------------------------------------------------------------------------------------
+template <class T>
+T Diff_dydx (const TTree_hits<T>& TThits, const int& it1, const int& it2, const int& it3, bool force_nan_to_zero)
+//---------------------------------------------------------------------------------------------------------------
+{
+//////////////////////////////////////////
+// warning : recalculate the MM and then the nb of edges
+// !!!!!!!!!! typo dy_12 = y1 - y2 !!!!!!
+//////////////////////////////////////////
+  T dy_12 = TThits.y(it2) - TThits.y(it1);
+  T dy_23 = TThits.y(it2) - TThits.y(it3);
+  T dx_12 = TThits.x(it1) - TThits.x(it2);
+  T dx_23 = TThits.x(it2) - TThits.x(it3);
+
+//  bool dx12 = abs(dx_12) > epsilon<T>();
+//  bool dx23 = abs(dx_23) > epsilon<T>();
+
+  T diff_dydx = 0;
+//  if (dx12 && dx23)
+  if (dx_12 && dx_23)
+    diff_dydx = (dy_12 / dx_12) - (dy_23 / dx_23);
+  else
+//   if (dx12) {
+   if (dx_12) {
+      diff_dydx = dy_12 / dx_12; // force dy_23/dx_23 to 0
+      if (!force_nan_to_zero) diff_dydx = (diff_dydx >= 0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
+    }
+    else
+//      if (dx23) {
+      if (dx_23) {
+      diff_dydx = -dy_23 / dx_23;  // force dy_12/dx_12 to 0
+      if (!force_nan_to_zero) diff_dydx = (diff_dydx >= 0) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
+      }
+
+  return diff_dydx;
+}
+
+
+//----------------------------------------------------------------------------------------------------------------
+template <class T>
+ T Diff_dzdr (const TTree_hits<T>& TThits, const int& it1, const int& it2, const int& it3, bool force_nan_to_zero)
+//----------------------------------------------------------------------------------------------------------------
+{
+  T dz_12 = TThits.z(it2) - TThits.z(it1);
+  T dz_23 = TThits.z(it3) - TThits.z(it2);
+  T dr_12 = TThits.R(it2) - TThits.R(it1);
+  T dr_23 = TThits.R(it3) - TThits.R(it2);
+
+//  bool dr12 = abs(dr_12) > epsilon<T>();
+//  bool dr23 = abs(dr_23) > epsilon<T>();
+  T diff_dzdr = 0;
+
+//  if (dr12 && dr23)
+  if (dr_12 && dr_23)
+    diff_dzdr = (dz_12 / dr_12) - (dz_23 / dr_23);
+  else
+//    if (dr12) {
+    if (dr_12) {
+      diff_dzdr = dz_12 / dr_12; // force dz_23/dr_23 to 0
+      if (!force_nan_to_zero) diff_dzdr = (diff_dzdr >= 0 ) ? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
+    }
+  else
+//    if (dr23) {
+    if (dr_23) {
+      diff_dzdr = -dz_23 / dr_23; // force dz_12/dr_12 to 0
+      if (!force_nan_to_zero) diff_dzdr = (diff_dzdr >= 0 )? std::numeric_limits<T>::max() : -std::numeric_limits<T>::max();
+    }
+
+    return diff_dzdr;
 }
 
 
@@ -183,6 +243,19 @@ bool geometric_cuts<T>::check_cut_values () const
 }
 
 
+//-----------------------------------------------------
+template<class T>
+void geometric_cuts<T>::add_numerical_error (T epsilon)
+//-----------------------------------------------------
+{
+  _z0 += abs(_z0) * epsilon;
+  _dphi += abs(_dphi) * epsilon;
+  _phi_slope += abs(_phi_slope) * epsilon;
+  _deta += abs(_deta) * epsilon;
+  exit(0);
+}
+
+
 //---------------------------------------------------------
 template<class T>
 void geometric_cuts<T>::min (const geometric_cuts<T>& cuts)
@@ -204,4 +277,28 @@ void geometric_cuts<T>::max (const geometric_cuts<T>& cuts)
   if (_dphi < cuts.d_phi()) _dphi = cuts.d_phi();
   if (_phi_slope < cuts.phi_slope()) _phi_slope = cuts.phi_slope();
   if (_deta < cuts.d_eta()) _deta = cuts.d_eta();
+}
+
+//---------------------------------------------------------
+template<class T>
+void geometric_cuts<T>::sum (const geometric_cuts<T>& cuts)
+//---------------------------------------------------------
+{
+  _z0 += cuts.z0();
+  _dphi += cuts.d_phi();
+  _phi_slope += cuts.phi_slope();
+  _deta += cuts.d_eta();
+}
+
+
+//-----------------------------------------------------------
+template<class T>
+void geometric_cuts<T>::sumSq (const geometric_cuts<T>& cuts)
+//-----------------------------------------------------------
+{
+  // pow uses double instead of float when T=float - same computation time than x*x for double
+  _z0 += pow (cuts.z0(), 2);
+  _dphi += pow (cuts.d_phi(), 2);
+  _phi_slope += pow (cuts.phi_slope(), 2);
+  _deta += pow (cuts.d_eta(), 2);
 }

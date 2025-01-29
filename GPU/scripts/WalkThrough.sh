@@ -2,6 +2,7 @@ WalkThrough.exe \
     --gpu-nb-blocks=512 \
     --walkthrough-min-hits=4 \
     --walkthrough-weights-cut=0.01 \
-    --input-dir=1event.walkthrough \
+    --input-dir=/sps/atlas/s/scaillou/Christophe \ #1event.walkthrough \
+    --input-filename-pattern=event \
     --input-module-map=ModuleMap.90k \
-    
+    --output-dir=OUTPUT_DIR_GEN \

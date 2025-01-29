@@ -156,17 +156,21 @@ target_link_libraries(CPU INTERFACE Hits Particles ModuleMap Graph)
 # ===============
 add_executable (c++.vs.exe utils/c++.vs.cpp)
 add_executable (ModuleMapCreator.exe utils/ModuleMapCreator.cpp)
+add_executable (ModuleMapCreatorDouble.exe utils/ModuleMapCreatorDouble.cpp)
 add_executable (GraphBuilder.exe utils/GraphBuilder.cpp)
 add_executable (converter.exe utils/root_converter.cpp)
 add_executable (ModuleMapFileMerger.exe utils/ModuleMapFileMerger.cpp)
+add_executable (ModuleMapFileMergerDouble.exe utils/ModuleMapFileMergerDouble.cpp)
 add_executable (ModuleMapCyclesCleaner.exe utils/ModuleMapCyclesCleaner.cpp)
 add_executable (ModuleMapRoot2Txt.exe utils/ModuleMapRoot2Txt.cpp)
 
 target_link_libraries (c++.vs.exe)
-target_link_libraries (ModuleMapCreator.exe Hits Particles GraphCreator ModuleMap )
-target_link_libraries (GraphBuilder.exe Hits Particles GraphCreator Graph )
-target_link_libraries (converter.exe Hits Particles GraphCreator )
+target_link_libraries (ModuleMapCreator.exe Hits Particles GraphCreator ModuleMap)
+target_link_libraries (ModuleMapCreatorDouble.exe Hits Particles GraphCreator ModuleMap)
+target_link_libraries (GraphBuilder.exe Hits Particles GraphCreator Graph)
+target_link_libraries (converter.exe Hits Particles GraphCreator)
 target_link_libraries (ModuleMapFileMerger.exe CPU_deps)
+target_link_libraries (ModuleMapFileMergerDouble.exe CPU_deps)
 target_link_libraries (ModuleMapCyclesCleaner.exe CPU_deps)
 target_link_libraries (ModuleMapRoot2Txt.exe CPU_deps)
 
@@ -177,8 +181,8 @@ target_link_libraries (ModuleMapRoot2Txt.exe CPU_deps)
 install(
   TARGETS
     CPU CPU_deps GraphCreator Hits Graph Particles ModuleMap
-    c++.vs.exe ModuleMapCreator.exe GraphBuilder.exe converter.exe
-    ModuleMapFileMerger.exe ModuleMapCyclesCleaner.exe ModuleMapRoot2Txt.exe
+    c++.vs.exe ModuleMapCreator.exe ModuleMapCreatorDouble.exe GraphBuilder.exe converter.exe
+    ModuleMapFileMerger.exe ModuleMapFileMergerDouble.exe ModuleMapCyclesCleaner.exe ModuleMapRoot2Txt.exe
   EXPORT ModuleMapGraph
   COMPONENT CPU
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}

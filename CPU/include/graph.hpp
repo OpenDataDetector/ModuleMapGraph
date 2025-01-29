@@ -16,6 +16,17 @@
 #include <boost/graph/graphml.hpp>
 #include <vertex>
 #include <edge>
+
+#ifdef WITH_NUMPY_EXPORT
+#include <boost/python/numpy.hpp>
+#include <Python.h>
+#endif
+
+#ifdef WITH_PYTORCH_EXPORT
+#include <torch/torch.h>
+#endif
+
+
 //#include <torch/script.h>
 
 template <class T> using graph_type = boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, vertex<T>, edge<T>>;

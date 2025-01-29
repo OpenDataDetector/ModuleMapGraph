@@ -37,8 +37,7 @@ template <class T> class hits_infos : TTree_hits<T>, TTree_particles<T>
 
   public:
     hits_infos ();
-    hits_infos (TTree_hits<T>&, TTree_particles<T>&);
-
+    hits_infos (TTree_hits<T>&, TTree_particles<T>&, bool=false);
     inline int size () {return _size;}
     inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> particleID_equal_range (const uint64_t& ID) {return _particleID_TTreeHits_map.equal_range(ID);}
 

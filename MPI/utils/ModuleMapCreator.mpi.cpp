@@ -74,8 +74,8 @@ module_map_triplet<data_type1> master_compute_partial_module_map (boost::program
   if (vm["save-partial-module-maps-on-disk"].as<bool>()) {
     std::cout << "saving MM on thread # " << my_rank << std::endl;
     std::string MM_name = vm["output-module-map"].as<std::string>() + std::to_string(my_rank);
-    my_module_map.save_TTree (MM_name);
-    my_module_map.save_txt (MM_name);
+    if (vm["save-module-map-on-disk-root"].as<bool>()) my_module_map.save_TTree (MM_name);
+    if (vm["save-module-map-on-disk-txt"].as<bool>()) my_module_map.save_txt (MM_name);
   }
 
   return my_module_map;
@@ -101,8 +101,8 @@ void slaves_compute_partial_module_map (boost::program_options::variables_map& v
   if (vm["save-partial-module-maps-on-disk"].as<bool>()) {
     std::cout << "saving MM on thread # " << my_rank << std::endl;
     std::string MM_name = vm["output-module-map"].as<std::string>() + std::to_string(my_rank);
-    my_module_map.save_TTree (MM_name);
-    my_module_map.save_txt (MM_name);
+    if (vm["save-module-map-on-disk-root"].as<bool>()) my_module_map.save_TTree (MM_name);
+    if (vm["save-module-map-on-disk-txt"].as<bool>()) my_module_map.save_txt (MM_name);
   }
 }
 
@@ -118,8 +118,8 @@ void master_module_map_reconstruction (boost::program_options::variables_map& vm
     FullModuleMap.merge (PartialModuleMap);
   }
 
-  FullModuleMap.save_TTree (vm["output-module-map"].as<std::string>());
-  FullModuleMap.save_txt (vm["output-module-map"].as<std::string>());
+  if (vm["save-module-map-on-disk-root"].as<bool>()) FullModuleMap.save_TTree (vm["output-module-map"].as<std::string>());
+  if (vm["save-module-map-on-disk-txt"].as<bool>()) FullModuleMap.save_txt (vm["output-module-map"].as<std::string>());
 }
 
 //-------------------------------
@@ -142,7 +142,8 @@ int main (int argc, char* argv[])
   //Options::addMaterialOptions (desc);
   my_common_options.add_input_options (desc);
   //  Options::addGraphCreationOptions (desc);
-  my_common_options.add_output_options (desc, output_format::Root);
+  my_common_options.add_output_options (desc);
+  my_common_options.add_module_map_options (desc);
   my_common_options.add_graph_options<data_type1> (desc);
 
   //  my_common_options.read_sequencer_config (vm)

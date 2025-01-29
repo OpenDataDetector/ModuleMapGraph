@@ -1,0 +1,5 @@
+#ifndef TRACKING_CUDA_HITS
+#define TRACKING_CUDA_HITS
+#include "hits.cu"
+#endif
+

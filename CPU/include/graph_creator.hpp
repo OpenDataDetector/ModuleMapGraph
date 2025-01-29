@@ -73,6 +73,7 @@ template <class T> class graph_creator
     clock_t start_main, end_main;
     clock_t start_doublets, end_doublets;
     clock_t start_triplets, end_triplets;
+    DRsel _drsel;
 
   public:
     graph_creator (boost::program_options::variables_map&);

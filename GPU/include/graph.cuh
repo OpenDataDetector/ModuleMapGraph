@@ -39,7 +39,7 @@ template <class T> class CUDA_graph
 
     inline CUDA_edges<T>* edges () const {return _edges;}
     inline int vertices () const {return _vertices_size;}
-    inline int size () const {return (*_edges).size();}
+    inline int size () const {return (*_edges).nb_edges();}
     inline int* vertices_in () const {return (*_edges).source();}
     inline int* vertices_out () const {return (*_edges).target();}
     inline T* weights () const {return (*_edges).weight();}

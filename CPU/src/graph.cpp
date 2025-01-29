@@ -9,15 +9,6 @@
 
 #include "graph.hpp"
 
-#ifdef WITH_NUMPY_EXPORT
-#include <boost/python/numpy.hpp>
-#include <Python.h>
-#endif
-
-#ifdef WITH_PYTORCH_EXPORT
-#include <torch/torch.h>
-#endif
-
 //-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
 void graph<T>::create (const TTree_hits<T>& TThits, int MMD_size, std::vector<int>* M1_SP, std::vector<int>* M2_SP, std::vector<int>& hit2vertex, std::vector<bool>* edges)
@@ -171,6 +162,7 @@ void graph<T>::save_npz (const std::string& event_id, const std::string& output_
   // node features
   //--------------
   int nb_nodes = boost::num_vertices (G);
+
   boost::python::numpy::dtype dtype = boost::python::numpy::dtype::get_builtin<T>();
   boost::tuple <T, T, T, T> *node_feat = new boost::tuple <T, T, T, T> [nb_nodes];
   boost::tuple <T, T, T, T> *node_cluster1_feat = new boost::tuple <T, T, T, T> [nb_nodes];

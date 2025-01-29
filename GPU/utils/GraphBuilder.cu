@@ -12,11 +12,12 @@
 #include <boost/program_options.hpp>
 #include <common_options>
 #include <parameters>
+#include <hit>
 #include <CUDA_graph_creator>
+#include <CUDA_nodes>
 #include <colors>
 #include <cuda_profiler_api.h>
-typedef int mytype;
-
+#include <CUDA_error_check>
 
 //-------------------------------
 int main (int argc, char* argv[])
@@ -34,7 +35,7 @@ int main (int argc, char* argv[])
   //Options::addMaterialOptions (desc);
   my_common_options.add_input_options (desc);
   //  Options::addGraphCreationOptions (desc);
-  my_common_options.add_output_options (desc, output_format::Root);
+  my_common_options.add_output_options (desc);
   my_common_options.add_graph_options<data_type1> (desc);
 
   boost::program_options::variables_map vm = my_common_options.parse (desc, argc, argv);
@@ -50,8 +51,70 @@ int main (int argc, char* argv[])
   std::cout << red << "Build Graphs on GPU" << reset;
   std::cout << red << "-------------------" << reset;
 
-  CUDA_graph_creator<data_type1> my_graph (vm);
+/*
+// --test-----
+  int size = 0;
+  uint64_t *hit_id, *module_id;
+  data_type1 *x, *y, *z;
 
+  std::ifstream file ("1event/event000000001-truth.csv");
+  if (file.fail()) throw std::invalid_argument ("Cannot open file 1event/event000000001-truth.csv");
+  // delete first line = comments
+  std::string content;
+  file >> content;
+  // store index names
+  std::stringstream ssi (content);
+  std::vector<std::string> column_id;
+  std::string line;
+  char delim = ',';
+  std::map<std::string,int> index;
+
+  for (int i=0; getline (ssi, line, delim); i++)
+      index[line] = i;
+
+  int max_size = 267828;
+  hit_id = new uint64_t [max_size];
+  module_id = new uint64_t [max_size];
+  x = new data_type1 [max_size];
+  y = new data_type1 [max_size];
+  z = new data_type1 [max_size];
+
+  for (bool eof = false; !eof;)
+    { hit<data_type1> ht;
+      eof = ht.read_csv (index, file);
+      if (eof) break;
+      hit_id[size] = ht.hit_id();
+      module_id[size] = ht.module_ID();
+      x[size] = ht.x();
+      y[size] = ht.y();
+      z[size] = ht.z();
+      size++;
+    }
+  file.close();
+  std::cout << "nb_hits = " << size << std::endl;
+  assert (size==max_size);
+  CUDA_graph_creator<data_type1> my_graph_interactive (vm, 0);
+  CUDA_nodes<data_type1> *nodes_interactive = new CUDA_nodes<data_type1> [my_graph_interactive.nb_events()];
+  CUDA_edges<data_type1> *edges_interactive = new CUDA_edges<data_type1> [my_graph_interactive.nb_events()];
+  my_graph_interactive.build(nodes_interactive[0], edges_interactive[0], 0, hit_id, module_id, x, y, z, size, 512);
+  std::cout << "print vector on CPU" << std::endl;
+  for (int i=50; i<60; i++)
+    std::cout << module_id[i] << " ";
+  std::cout << std::endl;
+// --test-end----
+*/
+
+
+
+  CUDA_graph_creator<data_type1> my_graph (vm);
+  CUDA_nodes<data_type1> *nodes = new CUDA_nodes<data_type1> [my_graph.nb_events()];
+  CUDA_edges<data_type1> *edges = new CUDA_edges<data_type1> [my_graph.nb_events()];
+  for (int i=0; i<my_graph.nb_events(); i++)
+    my_graph.build (nodes[i], edges[i], i);
+
+  my_graph.save (nodes, edges);
+  delete [] nodes;
+  delete [] edges;
   end = clock();
   std::cout << "graph build cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
   std::cout << "end read file" << std::endl;

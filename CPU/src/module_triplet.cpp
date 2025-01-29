@@ -22,13 +22,18 @@ module_triplet<T>::module_triplet ()
   _diff_dzdr_max = -999;
   _diff_dydx_min = 999;
   _diff_dydx_max = -999;
+  _diff_dzdr_sum = 0;
+  _diff_dzdr_sumSq = 0;
+  _diff_dydx_sum = 0;
+  _diff_dydx_sumSq = 0;
 }
 
 
-//------------------------------------------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------
 template <class T>
-module_triplet<T>::module_triplet (const geometric_cuts<T>& cuts12, const geometric_cuts<T>& cuts23, const T& diff_dzdr, const T& diff_dydx)
-//------------------------------------------------------------------------------------------------------------------------------------------
+module_triplet<T>::module_triplet (const geometric_cuts<T>& cuts12, const geometric_cuts<T>& cuts23, 
+                                   const T& diff_dzdr, const T& diff_dydx)
+//--------------------------------------------------------------------------------------------------
 {
   geometric_cuts<T> cuts12d (cuts12.z0(), cuts12.d_phi(), cuts12.phi_slope(), cuts12.d_eta());
   geometric_cuts<T> cuts23d (cuts23.z0(), cuts23.d_phi(), cuts23.phi_slope(), cuts23.d_eta());
@@ -39,6 +44,13 @@ module_triplet<T>::module_triplet (const geometric_cuts<T>& cuts12, const geomet
 //  _MD23 = module_doublet<double> (cuts23);
   _diff_dzdr_min = _diff_dzdr_max = diff_dzdr;
   _diff_dydx_min = _diff_dydx_max = diff_dydx;
+
+  _diff_dzdr_sum = diff_dzdr;
+  _diff_dydx_sum = diff_dydx;
+
+  _diff_dzdr_sumSq = pow (diff_dzdr, 2);
+  _diff_dydx_sumSq = pow (diff_dydx, 2);
+
   _occurence = 1;
 }
 
@@ -95,6 +107,10 @@ void module_triplet<T>::branch (TTree* treeModuleTriplets)
   treeModuleTriplets -> Branch ("diff_dzdr_min", &_diff_dzdr_min);
   treeModuleTriplets -> Branch ("diff_dydx_max", &_diff_dydx_max);
   treeModuleTriplets -> Branch ("diff_dydx_min", &_diff_dydx_min);
+  treeModuleTriplets -> Branch ("diff_dzdr_sum", &_diff_dzdr_sum);
+  treeModuleTriplets -> Branch ("diff_dzdr_sumSq", &_diff_dzdr_sumSq);
+  treeModuleTriplets -> Branch ("diff_dydx_sum", &_diff_dydx_sum);
+  treeModuleTriplets -> Branch ("diff_dydx_sumSq", &_diff_dydx_sumSq);
 }
 
 
@@ -110,6 +126,16 @@ void module_triplet<T>::set_branch_address (TTree* treeModuleTriplets)
   treeModuleTriplets -> SetBranchAddress ("diff_dzdr_min", &_diff_dzdr_min);
   treeModuleTriplets -> SetBranchAddress ("diff_dydx_max", &_diff_dydx_max);
   treeModuleTriplets -> SetBranchAddress ("diff_dydx_min", &_diff_dydx_min);
+
+  // For backward compatibility, if sum and sumSq branches are not present
+  // do not try to read them
+  TObjArray* branches = treeModuleTriplets->GetListOfBranches();
+  if (branches -> FindObject ("diff_dzdr_sum")) {
+    treeModuleTriplets -> SetBranchAddress ("diff_dzdr_sum", &_diff_dzdr_sum);
+    treeModuleTriplets -> SetBranchAddress ("diff_dzdr_sumSq", &_diff_dzdr_sumSq);
+    treeModuleTriplets -> SetBranchAddress ("diff_dydx_sum", &_diff_dydx_sum);
+    treeModuleTriplets -> SetBranchAddress ("diff_dydx_sumSq", &_diff_dydx_sumSq);
+  }
 }
 
 
@@ -122,10 +148,11 @@ bool module_triplet<T>::min_equal_max ()
 }
 
 
-//----------------------------------------------------------------------------------------------------------------------------------------------
+//------------------------------------------------------------------------------------------------------
 template <class T>
-bool module_triplet<T>::add_occurence (const geometric_cuts<T>& cuts12, const geometric_cuts<T>& cuts23, const T& diff_dzdr, const T& diff_dydx)
-//----------------------------------------------------------------------------------------------------------------------------------------------
+bool module_triplet<T>::add_occurence (const geometric_cuts<T>& cuts12, const geometric_cuts<T>& cuts23, 
+                                       const T& diff_dzdr, const T& diff_dydx)
+//------------------------------------------------------------------------------------------------------
 {
   if (std::isnan (diff_dydx)) {
     std::cout << "Error : diff_dydx Not A Number , you cannot add the link to the module map." << std::endl;
@@ -153,6 +180,11 @@ bool module_triplet<T>::add_occurence (const geometric_cuts<T>& cuts12, const ge
   if (_diff_dydx_max < diff_dydx) _diff_dydx_max = diff_dydx;
   if (_diff_dydx_min > diff_dydx) _diff_dydx_min = diff_dydx;
 
+  _diff_dzdr_sum += diff_dzdr;
+  _diff_dzdr_sumSq += pow (diff_dzdr, 2);
+  _diff_dydx_sum += diff_dydx;
+  _diff_dydx_sumSq += pow (diff_dydx, 2);
+
   _MD12.add_occurence (cuts12);
   _MD23.add_occurence (cuts23);
 
@@ -162,10 +194,10 @@ bool module_triplet<T>::add_occurence (const geometric_cuts<T>& cuts12, const ge
 }
 
 
-//----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
 template <class T>
-void module_triplet<T>::add_occurence (const module_triplet<T>& ModuleTriplet)
-//----------------------------------------------------------------------------
+void module_triplet<T>::add_occurences (const module_triplet<T>& ModuleTriplet)
+//-----------------------------------------------------------------------------
 {
   if (_diff_dzdr_max < ModuleTriplet._diff_dzdr_max) _diff_dzdr_max = ModuleTriplet._diff_dzdr_max;
   if (_diff_dzdr_min > ModuleTriplet._diff_dzdr_min) _diff_dzdr_min = ModuleTriplet._diff_dzdr_min;
@@ -173,8 +205,28 @@ void module_triplet<T>::add_occurence (const module_triplet<T>& ModuleTriplet)
   if (_diff_dydx_max < ModuleTriplet._diff_dydx_max) _diff_dydx_max = ModuleTriplet._diff_dydx_max;
   if (_diff_dydx_min > ModuleTriplet._diff_dydx_min) _diff_dydx_min = ModuleTriplet._diff_dydx_min;
 
-  _MD12.add_occurence (ModuleTriplet.modules12());
-  _MD23.add_occurence (ModuleTriplet.modules23());
+  _diff_dzdr_sum += ModuleTriplet._diff_dzdr_sum;
+  _diff_dzdr_sumSq += ModuleTriplet._diff_dzdr_sumSq;
+  _diff_dydx_sum += ModuleTriplet._diff_dydx_sum;
+  _diff_dydx_sumSq += ModuleTriplet._diff_dydx_sumSq;
+
+  _MD12.add_occurences (ModuleTriplet.modules12());
+  _MD23.add_occurences (ModuleTriplet.modules23());
 
   _occurence += ModuleTriplet._occurence;
+}
+
+
+//--------------------------------------------
+template <class T>
+void module_triplet<T>::add_numerical_error ()
+//--------------------------------------------
+{
+  _MD12.add_numerical_error ();
+  _MD23.add_numerical_error ();
+
+  _diff_dydx_min -= epsilon<T>();
+  _diff_dydx_max += epsilon<T>();
+  _diff_dzdr_min -= epsilon<T>();
+  _diff_dzdr_max += epsilon<T>();
 }

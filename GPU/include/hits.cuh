@@ -58,7 +58,7 @@ template <class T> class CUDA_hits
     // GPU data
     //---------
     bool _gpu_mem_allocated;
-    uint64_t *_cuda_hit_id; //, *_cuda_module_id;
+    uint64_t *_cuda_hit_id;
     T *_cuda_x, *_cuda_y, *_cuda_z;
     T *_cuda_R, *_cuda_eta, *_cuda_phi;
     int *_cuda_hit_indice; // _cuda_hit_indice = indices for pts: _indice_first+1 -> indice_last
@@ -68,6 +68,7 @@ template <class T> class CUDA_hits
   public:
     CUDA_hits ();
     CUDA_hits (CUDA_module_map_doublet<T>&, uint64_t*, uint64_t*, T*, T*, T*, int, int);
+    CUDA_hits (CUDA_module_map_doublet<T>&, uint64_t*, uint64_t*, T*, T*, T*, int, int, bool);
     CUDA_hits (TTree_hits<T>&, const std::multimap<uint64_t,int>&);
     ~CUDA_hits ();
 
@@ -84,7 +85,6 @@ template <class T> class CUDA_hits
     inline T eta () const {return _eta[_position];}
     inline T phi () const {return _phi[_position];}
     void DeviceToHost ();
-
     void HostToDevice();
     void cuda_free();
     inline int size () {return _size;}

@@ -101,10 +101,10 @@ __global__ void add (int *output, int length, int *n, int size)
 	output[blockOffset + threadID] += n[blockID];
 }
 
-//--------------------------------------------------
+//------------------------------------------------------------
 template <class I>
-void scan (int *output, I *input, int blocks, int n)
-//--------------------------------------------------
+void recursive_scan (int *output, I *input, int blocks, int n)
+//------------------------------------------------------------
 {
   int *sums;
   int nb_sums = (n + blocks - 1) / blocks;
@@ -117,10 +117,26 @@ void scan (int *output, I *input, int blocks, int n)
 
 	if (n_sums) {
 	  cudaMalloc (&cumulative_sums, (n_sums+1) * sizeof(int));
-		scan (cumulative_sums, sums, blocks, n_sums);
+GPU_ERROR_CHECK (cudaGetLastError());
+		recursive_scan (cumulative_sums, sums, blocks, n_sums);
+GPU_ERROR_CHECK (cudaGetLastError());
 		add<<<n_sums+1,blocks>>> (output, blocks, cumulative_sums, n);
+GPU_ERROR_CHECK (cudaGetLastError());
 		cudaFree (cumulative_sums);
 	}
 
 	cudaFree (sums);
+}
+
+//-------------------------------------------------
+template <class I>
+int scan (int *output, I *input, int blocks, int n)
+//-------------------------------------------------
+{
+	int sum;
+	recursive_scan (output, input, blocks, n);
+	cudaMemcpy (&sum, &output[n], sizeof (int), cudaMemcpyDeviceToHost);
+	cudaDeviceSynchronize();
+
+	return sum;
 }

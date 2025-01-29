@@ -88,6 +88,7 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
     ~CUDA_graph_creator ();
 
     inline int nb_events () {return _nb_events;}
+    inline std::vector<std::string>& eventID () {return _event_id;}
     void build (CUDA_nodes<T>&, CUDA_edges<T>&, int);
     void build (CUDA_nodes<T>&, CUDA_edges<T>&, std::string, uint64_t*, uint64_t*, T*, T*, T*, int);
     std::string& get_event_id (int);

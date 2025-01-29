@@ -13,7 +13,7 @@ template <class T>
 edges<T>::edges (int n)
 //---------------------
 {
-  int _nb_edges = n;
+  _nb_edges = n;
   _edge_source = std::vector<int> (_nb_edges);
   _edge_target = std::vector<int> (_nb_edges);
   //std::vector<int> _ACORN_edge_source, _ACORN_edge_target;

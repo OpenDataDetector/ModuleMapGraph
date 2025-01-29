@@ -32,7 +32,7 @@ template <class T> class CUDA_nodes
     CUDA_nodes() {_nb_nodes = 0;}
     ~CUDA_nodes ();
 
-    int nb_nodes () {return _nb_nodes;}
+    inline int nb_nodes () {return _nb_nodes;}
     void reduce (CUDA_TTree_hits<T>&, int*, int, int);
     void reduce (CUDA_hits<T>&, int*, int, int);
     void kill ();

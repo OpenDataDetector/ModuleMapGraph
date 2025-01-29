@@ -12,6 +12,7 @@
 #include <boost/program_options.hpp>
 #include <common_options>
 #include <parameters>
+#include <graph>
 #include <hit>
 #include <nodes>
 #include <edges>
@@ -128,8 +129,12 @@ int main (int argc, char* argv[])
   }
 
 //my_graph.build (nodes_interactive[0], edges_interactive[0], 0, hit_id, module_id, x, y, z, size, 512); /// delete this line after debug
-//  for (int i=0; i<my_graph.nb_events(); i++)
+std::cout << yellow << "NB EVENTS = " << my_graph.nb_events() << reset;
+  for (int i=0; i<my_graph.nb_events(); i++) {
+    graph<data_type1> G (graph_nodes[i], graph_edges[i]);
+    G.save_csv (my_graph.eventID()[i], vm["output-dir"].as<std::string>(), false);
 //    my_graph.save (nodes[i], edges[i], my_graph.get_event_id(i+1)); // add this line after debug
+  }
   delete [] graph_nodes;
   delete [] graph_edges;
   end = clock();

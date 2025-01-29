@@ -103,12 +103,13 @@ void CUDA_graph_creator<T,module_map_type>::read_events (std::ifstream& hits_fil
 //-------------------------------------------------------------------------------------------------------------------------------------------
 {
   std::string hits_filename, particles_filename;
+  if (_end_at > 0 && _nb_events > _end_at - _start_from + 1)
+    _nb_events = _end_at - _start_from + 1;
 
-  for (int i=0; !hits_file.eof() && !particles_file.eof(); i++) {
-//  for (int i=0; i<nb_events; i++) {
+  for (int i=0; !hits_file.eof() && !particles_file.eof() && i<_nb_events; i++) {
     hits_file >> hits_filename;
     particles_file >> particles_filename;
-    if (hits_file.eof() || particles_file.eof() || i<_start_from || (_end_at && i>_end_at)) continue;
+    if (hits_file.eof() || particles_file.eof()) continue;
 
 //    std::string event_id = boost::regex_replace (hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
     std::string event_id = extract_event_id (hits_filename, pattern);

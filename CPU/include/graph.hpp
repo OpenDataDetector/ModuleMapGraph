@@ -15,6 +15,7 @@
 #include <boost/property_map/dynamic_property_map.hpp>
 #include <boost/graph/graphml.hpp>
 #include <vertex>
+#include <nodes>
 #include <edge>
 #include <edges>
 
@@ -45,7 +46,7 @@ template <class T> class graph
 
   public:
     graph () {}
-    graph (edges<T>&);
+    graph (nodes<T>&, edges<T>&);
     ~graph () {}
 
     void create (const TTree_hits<T>&, int, std::vector<int>*, std::vector<int>*, std::vector<int>&, std::vector<bool>*);

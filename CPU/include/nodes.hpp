@@ -24,6 +24,7 @@ template <class T> class nodes
     nodes () {_nb_nodes = 0;}
     nodes (int);
 
+  inline int nb_nodes () {return _nb_nodes;}
   inline std::vector<uint64_t>& hitID () {return _hit_id;}
   inline std::vector<T>& R () {return _R;}
   inline std::vector<T>& z () {return _z;}

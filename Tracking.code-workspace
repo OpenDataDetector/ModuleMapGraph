@@ -85,7 +85,8 @@
 			"text_encoding": "cpp",
 			"thread": "cpp",
 			"cinttypes": "cpp",
-			"__memory": "cpp"
+			"__memory": "cpp",
+			"parameters": "cpp"
 		},
 		"workbench.editor.closeOnFileDelete": false,
 		"debug.saveBeforeStart": "none",

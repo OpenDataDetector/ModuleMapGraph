@@ -35,6 +35,7 @@ __global__ void prescan_large (int *output, I *input, int n, int size, int *sums
 	int blockOffset = blockID * n;
 	int partial_sum;
 //	if (threadID > size) return;
+	if (blockOffset + threadID > size) return;
 
 	int ai = threadID;
 	int bi = threadID + (n / 2);
@@ -110,10 +111,13 @@ void recursive_scan (int *output, I *input, int blocks, int n)
   int nb_sums = (n + blocks - 1) / blocks;
   cudaMalloc (&sums, nb_sums * sizeof(int));
 
+GPU_ERROR_CHECK (cudaGetLastError());
   prescan_large<<<nb_sums, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (output, input, THREADS_PER_BLOCK, n, sums);
+GPU_ERROR_CHECK (cudaGetLastError());
 
   int *cumulative_sums;
   int n_sums = n / blocks;
+GPU_ERROR_CHECK (cudaGetLastError());
 
 	if (n_sums) {
 	  cudaMalloc (&cumulative_sums, (n_sums+1) * sizeof(int));

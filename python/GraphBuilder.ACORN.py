@@ -83,7 +83,7 @@ def pDevice2CuPyArray (pDevice, span, dtype, owner=None):
 
 if __name__ == '__main__':
     size=int(1024*1024)
-    options = (c_char_p * 11) (
+    options = (c_char_p * 25) (
       b'GraphBuilder.exe',
       b'--gpu-nb-blocks=512',
       b'--gpu-core=1',
@@ -91,23 +91,31 @@ if __name__ == '__main__':
       b'--input-dir=/sps/atlas/a/avallier/itk/GNN4ITkTeam/acorn/run_v5/feature_store/ttbar_uncorr/pu200/valset',
       b'--input-filename-pattern=event',
       b'--input-module-map=/sps/atlas/s/scaillou/itk/GNN4ITkTeam/sandbox/MMG/ModuleMapGraph/module_map/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10',
-#      b'--output-dir=OUTPUT_DIR_GEN',
+      b'--input-strip-modules=stripModules_v00_2023-06-07.root',#
+      b'--strip-hit-pair=False',#
+      b'--output-dir=OUTPUT_DIR_GEN',
       b'--give-true-graph=True',
       b'--save-graph-on-disk-graphml=True',
       b'--save-graph-on-disk-npz=True',
-      b'--save-graph-on-disk-pyg=False')
-#      b'--save-graph-on-disk-csv=True',
-#      b'--min-pt-cut=1',
-#      b'--min-nhits=3',
-#      b'--start-from=0',
-#      b'--end-at=100')
+      b'--save-graph-on-disk-pyg=False',
+      b'--save-graph-on-disk-csv=True',
+      b'--min-pt-cut=1',
+      b'--min-nhits=3',
+      b'--phi-slice=False',#
+      b'--cut1-phi-slice=0.',#
+      b'--cut2-phi-slice=0.',#
+      b'--eta-region=False',#
+      b'--cut1-eta=0.',#
+      b'--cut2-eta=0.',#
+      b'--restart-from=0',
+      b'--end-at=4')
 
-    nb_events = 1000
+
+
     devID = 1
 
     nb_events = GraphBuilder.GraphBuilder (len(options), options)
     print ("nb events = ", nb_events)
-    exit()
 #    x = torch.rand(100)
 #    print (type (x))
 #    print (x)

@@ -67,9 +67,9 @@ void GraphBuilder (int argc, char* argv[])
   std::cout << red << "Build Graphs on GPU" << reset;
   std::cout << red << "-------------------" << reset;
 
-//  _graph = new CUDA_graph_creator<data_type1,data_type2> (vm);
-//  _nb_events = (*_graph).nb_events();
-//  std::cout << yellow << "nb events = " << _nb_events << reset;
+  _graph = new CUDA_graph_creator<data_type1,data_type2> (vm);
+  _nb_events = (*_graph).nb_events();
+  std::cout << yellow << "nb events for wrapper = " << _nb_events << reset;
 }
 
 
@@ -168,10 +168,7 @@ void hitID_cpu (uint64_t* hitID)
 void R_cpu (data_type1* R)
 //------------------------
 {
-  assert (_nb_events);
-  int nb_nodes = _cuda_nodes.nb_nodes();
-  cudaMemcpy (R, _cuda_nodes.cuda_R(), nb_nodes * sizeof(data_type1), cudaMemcpyDeviceToHost);
-  cudaDeviceSynchronize();
+  R = _nodes.R().data();
 }
 
 
@@ -179,10 +176,7 @@ void R_cpu (data_type1* R)
 void z_cpu (data_type1* z)
 //------------------------
 {
-  assert (_nb_events);
-  int nb_nodes = _cuda_nodes.nb_nodes();
-  cudaMemcpy (z, _cuda_nodes.cuda_z(), nb_nodes * sizeof(data_type1), cudaMemcpyDeviceToHost);
-  cudaDeviceSynchronize();
+  z = _nodes.z().data();
 }
 
 
@@ -190,10 +184,7 @@ void z_cpu (data_type1* z)
 void eta_cpu (data_type1* eta)
 //----------------------------
 {
-  assert (_nb_events);
-  int nb_nodes = _cuda_nodes.nb_nodes();
-  cudaMemcpy (eta, _cuda_nodes.cuda_eta(), nb_nodes * sizeof(data_type1), cudaMemcpyDeviceToHost);
-  cudaDeviceSynchronize();
+  eta = _nodes.eta().data();
 }
 
 
@@ -201,10 +192,7 @@ void eta_cpu (data_type1* eta)
 void phi_cpu (data_type1* phi)
 //----------------------------
 {
-  assert (_nb_events);
-  int nb_nodes = _cuda_nodes.nb_nodes();
-  cudaMemcpy (phi, _cuda_nodes.cuda_phi(), nb_nodes * sizeof(data_type1), cudaMemcpyDeviceToHost);
-  cudaDeviceSynchronize();
+  phi = _nodes.phi().data();
 }
 
 
@@ -212,10 +200,7 @@ void phi_cpu (data_type1* phi)
 void edge_source_cpu (int* source)
 //--------------------------------
 {
-  assert (_nb_events);
-  int nb_edges = _cuda_edges.nb_edges();
-  cudaMemcpy (source, _cuda_edges.source(), nb_edges * sizeof(int), cudaMemcpyDeviceToHost);
-  cudaDeviceSynchronize();
+  source = _edges.edge_source().data();
 }
 
 
@@ -234,10 +219,7 @@ void ACORN_edge_source_cpu (int* source)
 void edge_target_cpu (int* target)
 //--------------------------------
 {
-  assert (_nb_events);
-  int nb_edges = _cuda_edges.nb_edges();
-  cudaMemcpy (target, _cuda_edges.target(), nb_edges * sizeof(int), cudaMemcpyDeviceToHost);
-  cudaDeviceSynchronize();
+  target = _edges.edge_target().data();
 }
 
 

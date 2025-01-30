@@ -1,0 +1,5 @@
+#ifndef TRACKING_CUDA_VECTOR_TOOLS
+#define TRACKING_CUDA_VECTOR_TOOLS
+#include "vector_tools.cu"
+#endif
+

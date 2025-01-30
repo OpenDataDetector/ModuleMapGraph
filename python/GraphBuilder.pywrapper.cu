@@ -124,7 +124,7 @@ void Destructor ()
 //----------------
 {
   if (_nb_events) {
-    std::cout << "call destructor" << std::endl;
+    std::cout << red << "call wrapper destructor" << reset;
     delete _graph;
     delete [] _nodes;
     delete [] _edges;

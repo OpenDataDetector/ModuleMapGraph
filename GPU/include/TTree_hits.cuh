@@ -23,7 +23,7 @@
 #include <TFile.h>
 #include <TTree.h>
 #include <boost/type_index.hpp>
-#include <CUDA_vectors>
+#include <CUDA_vector_tools>
 #include <TTree_hits>
 #include <CUDA_module_map_doublet>
 #include <hit>

@@ -31,7 +31,7 @@
 #include <module_map_triplet>
 #include <edge>
 #include <iterator>
-#include <CUDA_vectors>
+#include <CUDA_vector_tools>
 #include <CUDA_prescan>
 #include <CUDA_stream_compaction>
 

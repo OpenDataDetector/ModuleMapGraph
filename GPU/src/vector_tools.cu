@@ -19,13 +19,12 @@ __global__ void init_vector (T* vector, T value, int size)
     vector[i] = value;
 }
 
-//------------------------------------------------------------------------
-__global__ void check_vector_increment (bool* mask, int* vector, int size)
-//------------------------------------------------------------------------
+//-----------------------------------------------------------------------
+__global__ void vector_empty_elements (bool* mask, int* vector, int size)
+//-----------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i>= size) return;
 
-  if (!i) mask[0] = (vector[i] != 0);
-  else mask[i] = (vector[i] < vector[i+1]);
+  mask[i] = (bool) vector[i];
 }

@@ -90,6 +90,7 @@ void CUDA_graph_creator<T,module_map_type>::get_program_options (boost::program_
   _extra_features = po_vm["extra-features"].as<bool>();
   _start_from = po_vm["restart-from"].as<int>();
   _end_at = po_vm["end-at"].as<int>();
+  assert (_end_at >= _start_from);
 
   if (_strip_hit_pair) {
     _strip_module_DB = strip_module_DB<data_type2>(po_vm["input-strip-modules"].as<std::string>());
@@ -103,13 +104,11 @@ void CUDA_graph_creator<T,module_map_type>::read_events (std::ifstream& hits_fil
 //-------------------------------------------------------------------------------------------------------------------------------------------
 {
   std::string hits_filename, particles_filename;
-  if (_end_at > 0 && _nb_events > _end_at - _start_from + 1)
-    _nb_events = _end_at - _start_from + 1;
 
   for (int i=0; !hits_file.eof() && !particles_file.eof() && i<_nb_events; i++) {
     hits_file >> hits_filename;
     particles_file >> particles_filename;
-    if (hits_file.eof() || particles_file.eof()) continue;
+    if (hits_file.eof() || particles_file.eof() || i<_start_from || i>_end_at) continue;
 
 //    std::string event_id = boost::regex_replace (hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
     std::string event_id = extract_event_id (hits_filename, pattern);
@@ -517,31 +516,32 @@ GPU_ERROR_CHECK (cudaGetLastError());
                                           _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
                                           _cuda_TThits[event].cuda_hit_indice(), TMath::Pi(), _cuda_nb_edges);
 
-  CUDA_mask inactive_modules (_nb_doublets); // set as global variable
-  check_vector_increment<<<grid_dim,block_dim>>> (inactive_modules.cuda_mask(), _cuda_nb_edges, _nb_doublets);
-GPU_ERROR_CHECK (cudaGetLastError());
+  CUDA_mask active_modules (_nb_doublets); // set as global variable
+  vector_empty_elements <<<grid_dim,block_dim>>> (active_modules.cuda_mask(), _cuda_nb_edges, _nb_doublets);
+  int nb_active_modules = active_modules.scan (_blocks);
+  std::cout << green << "nb active modules = " << nb_active_modules << " / " << _cuda_module_map_doublet.size() << reset;
 
   int nb_doublet_edges = scan (_cuda_edge_sum, _cuda_nb_edges, _blocks, _nb_doublets);
-//  int nb_doublet_edges;
-//  cudaMemcpy (&nb_doublet_edges, &(_cuda_edge_sum[_nb_doublets]), sizeof(int), cudaMemcpyDeviceToHost);
-//  cudaDeviceSynchronize();
 
+  cudaDeviceSynchronize ();
   end_count_edges = clock();
-
   start_doublets = clock();
 
   int *cuda_reduced_M1_hits, *cuda_reduced_M2_hits;
   cudaMalloc (&cuda_reduced_M1_hits, nb_doublet_edges * sizeof(int));
   cudaMalloc (&cuda_reduced_M2_hits, nb_doublet_edges * sizeof(int));
 
+//  doublet_cuts<T><<<grid_dim,block_dim>>> (cuda_reduced_M1_hits, cuda_reduced_M2_hits, _nb_active_doublets, _cuda_module_map_doublet.cuda_module1(), _cuda_module_map_doublet.cuda_module2(), _cuda_TThits[event].cuda_R(), _cuda_TThits[event].cuda_z(), _cuda_TThits[event].cuda_eta(), _cuda_TThits[event].cuda_phi(),
+//                                          _cuda_module_map_doublet.cuda_z0_min(), _cuda_module_map_doublet.cuda_z0_max(), _cuda_module_map_doublet.cuda_deta_min(), _cuda_module_map_doublet.cuda_deta_max(),
+//                                          _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
+//                                          _cuda_TThits[event].cuda_hit_indice(), TMath::Pi(), _cuda_edge_sum);
+
   doublet_cuts<T><<<grid_dim,block_dim>>> (cuda_reduced_M1_hits, cuda_reduced_M2_hits, _nb_doublets, _cuda_module_map_doublet.cuda_module1(), _cuda_module_map_doublet.cuda_module2(), _cuda_TThits[event].cuda_R(), _cuda_TThits[event].cuda_z(), _cuda_TThits[event].cuda_eta(), _cuda_TThits[event].cuda_phi(),
                                           _cuda_module_map_doublet.cuda_z0_min(), _cuda_module_map_doublet.cuda_z0_max(), _cuda_module_map_doublet.cuda_deta_min(), _cuda_module_map_doublet.cuda_deta_max(),
                                           _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
                                           _cuda_TThits[event].cuda_hit_indice(), TMath::Pi(), _cuda_edge_sum);
 
-GPU_ERROR_CHECK (cudaGetLastError());
   cudaDeviceSynchronize ();
-
   end_doublets = clock();
 
   //-----------------------

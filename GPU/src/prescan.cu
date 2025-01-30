@@ -5,7 +5,7 @@
  * copyright © 2024,2025 Centre National de la Recherche Scientifique
  * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  *
- * prescan algorithm base on CUDA Parallel Prefix Sum (SCAN) - see Mark Harris doc
+ * prescan algorithm based on CUDA Parallel Prefix Sum (SCAN) - see Mark Harris doc
  ***************************************************************/
 
 #include <stdio.h>
@@ -34,7 +34,6 @@ __global__ void prescan_large (int *output, I *input, int n, int size, int *sums
 	int threadID = threadIdx.x;
 	int blockOffset = blockID * n;
 	int partial_sum;
-//	if (threadID > size) return;
 	if (blockOffset + threadID > size) return;
 
 	int ai = threadID;

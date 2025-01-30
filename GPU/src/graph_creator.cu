@@ -104,6 +104,7 @@ void CUDA_graph_creator<T,module_map_type>::read_events (std::ifstream& hits_fil
 //-------------------------------------------------------------------------------------------------------------------------------------------
 {
   std::string hits_filename, particles_filename;
+  int count = 0;
 
   for (int i=0; !hits_file.eof() && !particles_file.eof() && i<_nb_events; i++) {
     hits_file >> hits_filename;
@@ -128,9 +129,10 @@ void CUDA_graph_creator<T,module_map_type>::read_events (std::ifstream& hits_fil
     else
       throw std::invalid_argument("unknow extension for hit file: " + hits_filename);
 
-    _cuda_TThits[i].add_event (event_id, TThits, _cuda_module_map_doublet.module_map());
+    _cuda_TThits[count++].add_event (event_id, TThits, _cuda_module_map_doublet.module_map());
     _event_id.push_back (event_id);
   }
+  _nb_events = count;
 }
 
 //-----------------------------------------------------------------

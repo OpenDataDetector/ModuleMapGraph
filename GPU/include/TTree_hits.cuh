@@ -68,6 +68,7 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
 
 //    inline void build_R () {std::transform (std::execution::par_unseq, std::begin(_x), std::end(_x), std::begin(_y), std::begin(_R), [](data_type2 xi, data_type2 yi) {return sqrt (xi * xi + yi * yi);});}
 
+    inline int size() {return _size;}
     void initialize (const std::multimap<uint64_t,int>&);
     void add_event (std::string&, TTree_hits<T>&, const std::multimap<uint64_t,int>&);
     inline std::string event_id () {return _event_ID;} // change value [0] if multiple id

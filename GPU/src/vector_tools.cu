@@ -8,6 +8,17 @@
 
 #include "vector_tools.cuh"
 
+//-----------------------------------------------
+template <class T>
+__global__ void init_vector (T* vector, int size)
+//-----------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+
+  if (i < size)
+    vector[i] = i;
+}
+
 //--------------------------------------------------------
 template <class T>
 __global__ void init_vector (T* vector, T value, int size)

@@ -23,6 +23,23 @@ int ELEMENTS_PER_BLOCK = THREADS_PER_BLOCK * 2;
   #define CONFLICT_FREE_OFFSET(n) ((n) >> LOG_NUM_BANKS)
 #endif 
 
+__global__ void convert_vector (int* vector, bool* vector2, int size)
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+	if (i >= size) return;
+
+  vector[i] = (int) vector2[i];
+}
+
+__global__ void convert_vector (int* vector, int* vector2, int size)
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+	if (i >= size) return;
+
+  vector[i] = vector2[i];
+}
+
+
 //-------------------------------------------------------------------------------
 template <class I>
 __global__ void prescan_large (int *output, I *input, int n, int size, int *sums)
@@ -110,9 +127,17 @@ void recursive_scan (int *output, I *input, int blocks, int n)
   int nb_sums = (n + blocks - 1) / blocks;
   cudaMalloc (&sums, nb_sums * sizeof(int));
 
+	int *int_input;
+	std::cout << "n = " << n << std::endl;
+	std::cout << "nb sums = " << nb_sums << std::endl;
 GPU_ERROR_CHECK (cudaGetLastError());
-  prescan_large<<<nb_sums, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (output, input, THREADS_PER_BLOCK, n, sums);
+cudaMalloc (&int_input, n * sizeof(int));
+	convert_vector<<<nb_sums,blocks>>> (int_input, input, n);
+
 GPU_ERROR_CHECK (cudaGetLastError());
+  prescan_large<<<nb_sums, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (output, int_input, THREADS_PER_BLOCK, n, sums);
+GPU_ERROR_CHECK (cudaGetLastError());
+cudaFree (int_input);
 
   int *cumulative_sums;
   int n_sums = n / blocks;

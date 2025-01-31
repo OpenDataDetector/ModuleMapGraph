@@ -199,10 +199,11 @@ __global__ void doublet_cuts (int *M1_SP, int *M2_SP,
   // loop over module1 SP
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= nb_active_doublets) return;
+  int j = active_doublets[i];
 
-  int module1 = modules1[i];
-  int module2 = modules2[i];
-  int edges = nb_edges[i];
+  int module1 = modules1[j];
+  int module2 = modules2[j];
+  int edges = nb_edges[j];
 
   for (int k = indices[module1]; k < indices[module1+1]; k++) {
     T phi_SP1 = phi[k];

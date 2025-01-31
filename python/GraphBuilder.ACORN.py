@@ -83,12 +83,12 @@ def pDevice2CuPyArray (pDevice, span, dtype, owner=None):
 
 if __name__ == '__main__':
     size=int(1024*1024)
-    options = (c_char_p * 25) (
+    options = (c_char_p * 23) (
       b'GraphBuilder.exe',
       b'--gpu-nb-blocks=512',
       b'--gpu-core=1',
       b'--gpu-nb-events=1',
-      b'--input-dir=/sps/atlas/a/avallier/itk/GNN4ITkTeam/acorn/run_v5/feature_store/ttbar_uncorr/pu200/valset',
+      b'--input-dir=/sps/l2it/collard/Tracking/6events2024', #/sps/atlas/a/avallier/itk/GNN4ITkTeam/acorn/run_v5/feature_store/ttbar_uncorr/pu200/valset',
       b'--input-filename-pattern=event',
       b'--input-module-map=/sps/atlas/s/scaillou/itk/GNN4ITkTeam/sandbox/MMG/ModuleMapGraph/module_map/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10',
       b'--input-strip-modules=stripModules_v00_2023-06-07.root',#
@@ -106,9 +106,9 @@ if __name__ == '__main__':
       b'--cut2-phi-slice=0.',#
       b'--eta-region=False',#
       b'--cut1-eta=0.',#
-      b'--cut2-eta=0.',#
-      b'--restart-from=341',
-      b'--end-at=341')
+      b'--cut2-eta=0.')#,#
+#      b'--restart-from=341',
+#      b'--end-at=341')
 
 
 
@@ -147,57 +147,57 @@ if __name__ == '__main__':
     v = torch.empty (nb_nodes, dtype=torch.float)
     float_ptr = ctypes.cast (v.data_ptr(), ctypes.POINTER(ctypes.c_float))
 
-    GraphBuilder.R_cpu (float_ptr, event)
+    GraphBuilder.R_cpu (float_ptr)
     R_py = as_vector (float_ptr, nb_nodes, torch.float)
     print ("R = ", R_py)
 
-    GraphBuilder.z_cpu (float_ptr, event)
+    GraphBuilder.z_cpu (float_ptr)
     z_py = as_vector (float_ptr, nb_nodes, torch.float)
     print ("z = ", z_py)
 
-    GraphBuilder.eta_cpu (float_ptr, event)
+    GraphBuilder.eta_cpu (float_ptr)
     eta_py = as_vector (float_ptr, nb_nodes, torch.float)
     print ("eta = ", eta_py)
 
-    GraphBuilder.phi_cpu (float_ptr, event)
+    GraphBuilder.phi_cpu (float_ptr)
     phi_py = as_vector (float_ptr, nb_nodes, torch.float)
     print ("phi = ", phi_py)
 
     w = torch.empty (nb_edges, dtype=torch.int)
     int_ptr = ctypes.cast (w.data_ptr(), ctypes.POINTER(ctypes.c_int))
 
-    GraphBuilder.edge_source_cpu (int_ptr, event)
+    GraphBuilder.edge_source_cpu (int_ptr)
     edge_source_py = as_vector (int_ptr, nb_edges, torch.int)
     print ("edge source = ", edge_source_py)
 
-    GraphBuilder.edge_target_cpu (int_ptr, event)
+    GraphBuilder.edge_target_cpu (int_ptr)
     edge_target_py = as_vector (int_ptr, nb_edges, torch.int)
     print ("edge_target = ", edge_target_py)
 
     v2 = torch.empty (nb_edges, dtype=torch.float)
     float_ptr2 = ctypes.cast (v2.data_ptr(), ctypes.POINTER(ctypes.c_float))
 
-    GraphBuilder.dR_cpu (float_ptr2, event)
+    GraphBuilder.dR_cpu (float_ptr2)
     dR_py = as_vector (float_ptr2, nb_edges, torch.float)
     print ("dR = ", dR_py)
 
-    GraphBuilder.dz_cpu (float_ptr2, event)
+    GraphBuilder.dz_cpu (float_ptr2)
     dz_py = as_vector (float_ptr2, nb_edges, torch.float)
     print ("dz = ", dz_py)
 
-    GraphBuilder.deta_cpu (float_ptr2, event)
+    GraphBuilder.deta_cpu (float_ptr2)
     deta_py = as_vector (float_ptr2, nb_edges, torch.float)
     print ("deta = ", deta_py)
 
-    GraphBuilder.dphi_cpu (float_ptr2, event)
+    GraphBuilder.dphi_cpu (float_ptr2)
     dphi_py = as_vector (float_ptr2, nb_edges, torch.float)
     print ("deta = ", dphi_py)
 
-    GraphBuilder.phi_slope_cpu (float_ptr2, event)
+    GraphBuilder.phi_slope_cpu (float_ptr2)
     phi_slope_py = as_vector (float_ptr2, nb_edges, torch.float)
     print ("phi_slope = ", phi_slope_py)
 
-    GraphBuilder.r_phi_slope_cpu (float_ptr2, event)
+    GraphBuilder.r_phi_slope_cpu (float_ptr2)
     r_phi_slope_py = as_vector (float_ptr2, nb_edges, torch.float)
     print ("r_phi_slope = ", r_phi_slope_py)
 

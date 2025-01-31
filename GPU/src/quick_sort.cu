@@ -6,6 +6,8 @@
  * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
+# include "vector_tools.cuh"
+
 /*
 template <class T>
 struct tuple_compare
@@ -38,17 +40,6 @@ __global__ void sort_test (int* sorted_SP, int *SP, int* mask, int size)
         printf ("Error in vector sort \n");
         assert (false);
       }
-}
-
-//-----------------------------------------------
-template <class T>
-__global__ void init_vector (T* vector, int size)
-//-----------------------------------------------
-{
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
-
-  if (i < size)
-    vector[i] = i;
 }
 
 //-----------------------------------------------

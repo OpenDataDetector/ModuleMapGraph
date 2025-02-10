@@ -69,6 +69,8 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
     int _blocks;
     int _start_from, _end_at;
     int *_cuda_nb_edges, *_cuda_edge_sum, *_cuda_module1_hits, *_cuda_module2_hits;
+    int *_module_positions;
+    CUDA_mask _active_doublets;
 
     // CPU and GPU data (mix objects)
     strip_module_DB<data_type2> _strip_module_DB;

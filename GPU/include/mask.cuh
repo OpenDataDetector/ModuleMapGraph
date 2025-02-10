@@ -26,9 +26,11 @@ class CUDA_mask
     int *_cuda_mask_sum;
 
   public:
+    CUDA_mask () {_size = 0;}
     CUDA_mask (int);
     ~CUDA_mask ();
 
+    void init (int);
     int scan (int);
     void reverse (int);
 

@@ -73,14 +73,26 @@ CUDA_mask::CUDA_mask (int size)
 CUDA_mask::~CUDA_mask ()
 //----------------------
 {
-  cudaFree (_cuda_mask_sum);
-  cudaFree (_cuda_mask);
+  if (_size) {
+    cudaFree (_cuda_mask_sum);
+    cudaFree (_cuda_mask);
+  }
+}
+
+//-----------------------------
+void CUDA_mask::init (int size)
+//-----------------------------
+{
+  _size = size;
+  cudaMalloc (&_cuda_mask, _size * sizeof(bool));
+  cudaMalloc (&_cuda_mask_sum, (_size+1) * sizeof(int));
 }
 
 //------------------------------
 int CUDA_mask::scan (int blocks)
 //------------------------------
 {
+  assert (_size);
   int sum;
   ::scan (_cuda_mask_sum, _cuda_mask, blocks, _size);
   cudaMemcpy (&sum, &_cuda_mask_sum[_size], sizeof(int), cudaMemcpyDeviceToHost);
@@ -93,6 +105,7 @@ int CUDA_mask::scan (int blocks)
 void CUDA_mask::reverse (int blocks)
 //----------------------------------
 {
+  assert (_size);
   dim3 grid_dim = (_size + blocks - 1) / blocks;
   reverse_mask<<<grid_dim,blocks>>> (_cuda_mask, _size);
 }

@@ -83,12 +83,12 @@ def pDevice2CuPyArray (pDevice, span, dtype, owner=None):
 
 if __name__ == '__main__':
     size=int(1024*1024)
-    options = (c_char_p * 23) (
+    options = (c_char_p * 25) (
       b'GraphBuilder.exe',
       b'--gpu-nb-blocks=512',
       b'--gpu-core=1',
       b'--gpu-nb-events=1',
-      b'--input-dir=/sps/l2it/collard/Tracking/6events2024', #/sps/atlas/a/avallier/itk/GNN4ITkTeam/acorn/run_v5/feature_store/ttbar_uncorr/pu200/valset',
+      b'--input-dir=/sps/atlas/a/avallier/itk/GNN4ITkTeam/acorn/run_v5/feature_store/ttbar_uncorr/pu200/valset',
       b'--input-filename-pattern=event',
       b'--input-module-map=/sps/atlas/s/scaillou/itk/GNN4ITkTeam/sandbox/MMG/ModuleMapGraph/module_map/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10',
       b'--input-strip-modules=stripModules_v00_2023-06-07.root',#
@@ -106,9 +106,9 @@ if __name__ == '__main__':
       b'--cut2-phi-slice=0.',#
       b'--eta-region=False',#
       b'--cut1-eta=0.',#
-      b'--cut2-eta=0.')#,#
-#      b'--restart-from=341',
-#      b'--end-at=341')
+      b'--cut2-eta=0.',#
+      b'--restart-from=0',
+      b'--end-at=10')
 
 
 

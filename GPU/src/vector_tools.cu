@@ -37,5 +37,5 @@ __global__ void vector_empty_elements (bool* mask, int* vector, int size)
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i>= size) return;
 
-  mask[i] = (bool) vector[i];
+  mask[i] = (vector[i] != 0);
 }

@@ -8,6 +8,7 @@
 
 #include "module_map_triplet.cuh"
 
+//=====GPU functions for cuda module map triplet========================================
 
 //=====Private methods for cuda module map triplet======================================
 
@@ -42,12 +43,12 @@ template <class T>
 CUDA_module_map_triplet<T>::~CUDA_module_map_triplet ()
 //-----------------------------------------------------
 {
-  cudaFree (_cuda_diff_dydx_min);
-  cudaFree (_cuda_diff_dydx_max);
-  cudaFree (_cuda_diff_dzdr_min);
-  cudaFree (_cuda_diff_dzdr_max);
-  cudaFree (_cuda_MD12_map);
   cudaFree (_cuda_MD23_map);
+  cudaFree (_cuda_MD12_map);
+  cudaFree (_cuda_diff_dzdr_max);
+  cudaFree (_cuda_diff_dzdr_min);
+  cudaFree (_cuda_diff_dydx_max);
+  cudaFree (_cuda_diff_dydx_min);
 }
 
 //-----------------------------------------------------------------

@@ -50,9 +50,6 @@ template <class T> class CUDA_module_map_triplet
     std::vector<T> _diff_dydx_min, _diff_dydx_max, _diff_dzdr_min, _diff_dzdr_max;
     std::vector<unsigned int> _occurence;
 
-    std::vector<int> doublets_map;
-    unsigned* map_addresses;
-
     void allocate_triplets ();
 
     //---------

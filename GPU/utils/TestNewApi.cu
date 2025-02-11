@@ -3,7 +3,6 @@
 #include <parameters>
 #include <CUDA_graph_creator_new>
 #include <colors>
-#include <cuda_profiler_api.h>
 
 
 int main() {

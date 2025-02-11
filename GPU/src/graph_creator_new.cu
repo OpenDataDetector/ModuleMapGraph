@@ -145,6 +145,7 @@ CUDA_graph_creator<T>::CUDA_graph_creator (int blocks, int device, const std::st
 #define CUDA_PRINTV(ptr, size) /*nothing*/
 #endif
 
+#if 0
 inline void gpuAssert(cudaError_t code, const char *file, int line)
 {
    if (code != cudaSuccess) 
@@ -156,6 +157,7 @@ inline void gpuAssert(cudaError_t code, const char *file, int line)
 	 }
    cudaDeviceSynchronize();
 }
+#endif
 
 #if 1
 #define GPU_ERROR_CHECK(ans) { gpuAssert((ans), __FILE__, __LINE__); }

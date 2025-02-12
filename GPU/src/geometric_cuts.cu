@@ -90,17 +90,6 @@ __device__ void hits_geometric_cuts (const T& R1, const T& R2, const T& z1, cons
 
 //-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-__device__ bool apply_geometric_cuts_test (int i, const T& z0, const T& phi_slope, const T& deta, const T& dphi, T *z0_min, T *z0_max, T *deta_min, T *deta_max, T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max, int ivertex, int overtex)
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-{
-  bool accept = (z0_min[i] <= z0) * (dphi_min[i] <= dphi) * (phi_slope_min[i] <= phi_slope) * (deta_min[i] <= deta);
-  accept *= (z0 <= z0_max[i]) * (dphi <= dphi_max[i]) * (phi_slope <= phi_slope_max[i]) * (deta <= deta_max[i]);
-
-  return accept;
-}
-
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-template <class T>
 __device__ bool apply_geometric_cuts (int i, const T& z0, const T& phi_slope, const T& deta, const T& dphi, T *z0_min, T *z0_max, T *deta_min, T *deta_max, T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max)
 //-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
@@ -110,12 +99,12 @@ __device__ bool apply_geometric_cuts (int i, const T& z0, const T& phi_slope, co
   return accept;
 }
 
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------------------------
 template <class T>
 __device__ bool apply_geometric_cuts (const T& z0, const T& phi_slope, const T& deta, const T& dphi,
                                       const T& z0_min, const T& z0_max, const T& deta_min, const T& deta_max,
                                       const T& phi_slope_min, const T& phi_slope_max, const T& dphi_min, const T& dphi_max)
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------------------------
 {
   bool accept = (z0_min <= z0) * (dphi_min <= dphi) * (phi_slope_min <= phi_slope) * (deta_min <= deta);
   accept *= (z0 <= z0_max) * (dphi <= dphi_max) * (phi_slope <= phi_slope_max) * (deta <= deta_max);
@@ -167,47 +156,12 @@ __device__ T Diff_dzdr (T *R, T *z, const int& it1, const int& it2, const int& i
   return diff_dzdr;
 }
 
-//-----------------------------------------------------------------------------------------------------
-template <class T>
-__global__ void count_edges (int *nb_edges, bool *mask, int nb_doublets, int *modules1, int *modules2, T *R, T *z, T *eta, T *phi,
-                              T *z0_min, T *z0_max, T *deta_min, T *deta_max,
-                              T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max,
-                              int *indices, T pi)
-//-----------------------------------------------------------------------------------------------------
-{
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
-  if (i >= nb_doublets) return;
-
-  int module1 = modules1[i];
-  int module2 = modules2[i];
-  int edges = 0;
-
-  for (int k = indices[module1]; k < indices[module1+1]; k++) {
-    T phi_SP1 = phi[k];
-    T eta_SP1 = eta[k];
-    T R_SP1 = R[k];
-    T z_SP1 = z[k];
-
-    for (int l = indices[module2]; l < indices[module2+1]; l++) {
-      T z0, phi_slope, deta, dphi;
-      hits_geometric_cuts<T> (R_SP1, R[l], z_SP1, z[l], eta_SP1, eta[l], phi_SP1, phi[l], pi, z0, phi_slope, deta, dphi);
-
-      if (apply_geometric_cuts (i, z0, phi_slope, deta, dphi, z0_min, z0_max, deta_min, deta_max, phi_slope_min, phi_slope_max, dphi_min, dphi_max))
-        edges++;
-    }
-  }
-
-  nb_edges[i] = edges;
-  mask[i] = (edges != 0);
-}
-
-//-----------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
 __global__ void count_edges (int *nb_edges, int nb_doublets, int *modules1, int *modules2, T *R, T *z, T *eta, T *phi,
-                              T *z0_min, T *z0_max, T *deta_min, T *deta_max,
-                              T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max,
+                              T *z0_min, T *z0_max, T *deta_min, T *deta_max, T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max,
                               int *indices, T pi)
-//-----------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= nb_doublets) return;
@@ -235,87 +189,12 @@ __global__ void count_edges (int *nb_edges, int nb_doublets, int *modules1, int 
 }
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
-template <class T>
-__global__ void doublet_cuts (int *M1_SP, int *M2_SP, bool* active_doublets, int nb_active_doublets, 
-                              int *modules1, int *modules2, T *R, T *z, T *eta, T *phi,
-                              T *z0_min, T *z0_max, T *deta_min, T *deta_max, T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max,
-                              int *indices, T pi, int *nb_edges)
-//-----------------------------------------------------------------------------------------------------------------------------------------
-{
-  // loop over module1 SP
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
-  if (i >= nb_active_doublets) return;
-  if (!active_doublets[i]) return;
-//  int j = active_doublets[i];
-
-  int module1 = modules1[i];
-  int module2 = modules2[i];
-  int edges = nb_edges[i];
-
-  for (int k = indices[module1]; k < indices[module1+1]; k++) {
-    T phi_SP1 = phi[k];
-    T eta_SP1 = eta[k];
-    T R_SP1 = R[k];
-    T z_SP1 = z[k];
-
-    for (int l = indices[module2]; l < indices[module2+1]; l++) {
-      T z0, phi_slope, deta, dphi;
-      hits_geometric_cuts<T> (R_SP1, R[l], z_SP1, z[l], eta_SP1, eta[l], phi_SP1, phi[l], pi, z0, phi_slope, deta, dphi);
-
-      if (apply_geometric_cuts (i, z0, phi_slope, deta, dphi, z0_min, z0_max, deta_min, deta_max, phi_slope_min, phi_slope_max, dphi_min, dphi_max)) {
-        M1_SP[edges] = k;
-        M2_SP[edges] = l;
-        edges++;
-      }
-    }
-  }
-}
-
-//-----------------------------------------------------------------------------------------------------------------------------------------
-template <class T>
-__global__ void doublet_cuts (int *M1_SP, int *M2_SP,
-                              int* active_doublets, int nb_active_doublets,
-                              int *modules1, int *modules2, T *R, T *z, T *eta, T *phi,
-                              T *z0_min, T *z0_max, T *deta_min, T *deta_max, T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max,
-                              int *indices, T pi, int *nb_edges)
-//-----------------------------------------------------------------------------------------------------------------------------------------
-{
-  // loop over module1 SP
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
-  if (i >= nb_active_doublets) return;
-  int j = active_doublets[i];
-
-  int module1 = modules1[i];
-  int module2 = modules2[i];
-  int edges = nb_edges[i];
-
-  for (int k = indices[module1]; k < indices[module1+1]; k++) {
-    T phi_SP1 = phi[k];
-    T eta_SP1 = eta[k];
-    T R_SP1 = R[k];
-    T z_SP1 = z[k];
-
-    for (int l = indices[module2]; l < indices[module2+1]; l++) {
-      T z0, phi_slope, deta, dphi;
-      hits_geometric_cuts<T> (R_SP1, R[l], z_SP1, z[l], eta_SP1, eta[l], phi_SP1, phi[l], pi, z0, phi_slope, deta, dphi);
-
-      if (apply_geometric_cuts (j, z0, phi_slope, deta, dphi, z0_min, z0_max, deta_min, deta_max, phi_slope_min, phi_slope_max, dphi_min, dphi_max)) {
-        M1_SP[edges] = k;
-        M2_SP[edges] = l;
-        edges++;
-      }
-    }
-  }
-}
-
-//------------------------------------------------------------------------------------------------------
 template <class T>
 __global__ void doublet_cuts (int *M1_SP, int *M2_SP,
                               int nb_doublets, int *modules1, int *modules2, T *R, T *z, T *eta, T *phi,
-                              T *z0_min, T *z0_max, T *deta_min, T *deta_max,
-                              T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max,
+                              T *z0_min, T *z0_max, T *deta_min, T *deta_max, T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max,
                               int *indices, T pi, int *nb_edges)
-//------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------------------------------
 {
   // loop over module1 SP
   int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -344,56 +223,17 @@ __global__ void doublet_cuts (int *M1_SP, int *M2_SP,
   }
 }
 
-//------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-__global__ void doublet_cuts (int nb_doublets, int *modules1, int *modules2, T *R, T *z, T *eta, T *phi,
-                              T *z0_min, T *z0_max, T *deta_min, T *deta_max,
-                              T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max,
-                              int *indices, T pi, int *M1_SP, int *M2_SP, int *nb_edges, int max_edges)
-//------------------------------------------------------------------------------------------------------
-{
-  // loop over module1 SP
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
-  if (i >= nb_doublets) return;
-
-  int module1 = modules1[i];
-  int module2 = modules2[i];
-  int shift = i * max_edges;
-  int edges = shift;
-
-  for (int k = indices[module1]; k < indices[module1+1]; k++) {
-    T phi_SP1 = phi[k];
-    T eta_SP1 = eta[k];
-    T R_SP1 = R[k];
-    T z_SP1 = z[k];
-
-    for (int l = indices[module2]; l < indices[module2+1]; l++) {
-      T z0, phi_slope, deta, dphi;
-      hits_geometric_cuts<T> (R_SP1, R[l], z_SP1, z[l], eta_SP1, eta[l], phi_SP1, phi[l], pi, z0, phi_slope, deta, dphi);
-
-      if (apply_geometric_cuts (i, z0, phi_slope, deta, dphi, z0_min, z0_max, deta_min, deta_max, phi_slope_min, phi_slope_max, dphi_min, dphi_max)) {
-        M1_SP[edges] = k;
-        M2_SP[edges] = l;
-        edges++;
-      }
-    }
-  }
-
-  if (edges-shift >= max_edges) printf ("\033[31m WARNING: max edges reached, increase max_edges to %d \033[0m \n", edges-shift);
-  nb_edges[i] = edges-shift;
-}
-
-//-------------------------------------------------------------------------------------------------------------------------------
-template <class T>
-__global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules23_map, T *x, T *y, T *z, T *R,
+__global__ void triplet_cuts (bool *vertices, bool *edge_tag, int nb_triplets, int *modules12_map, int *modules23_map, T *x, T *y, T *z, T *R,
                               T *z0, T *phi_slope, T *deta, T *dphi,
                               T *MD12_z0_min, T *MD12_z0_max, T *MD12_deta_min, T *MD12_deta_max,
                               T *MD12_phi_slope_min, T *MD12_phi_slope_max, T *MD12_dphi_min, T *MD12_dphi_max,
                               T *MD23_z0_min, T *MD23_z0_max, T *MD23_deta_min, T *MD23_deta_max,
                               T *MD23_phi_slope_min, T *MD23_phi_slope_max, T *MD23_dphi_min, T *MD23_dphi_max,
                               T *diff_dydx_min, T *diff_dydx_max, T *diff_dzdr_min, T *diff_dzdr_max,
-                              T pi, int *M1_SP, int *M2_SP, int* sorted_M2_SP, int* edge_indices, bool *vertices, bool *edge_tag)
-//-------------------------------------------------------------------------------------------------------------------------------
+                              T pi, int *M1_SP, int *M2_SP, int* sorted_M2_SP, int* edge_indices)
+//--------------------------------------------------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= nb_triplets) return;
@@ -423,84 +263,6 @@ __global__ void triplet_cuts (int nb_triplets, int *modules12_map, int *modules2
   T diff_dy_dx_max = diff_dydx_max[i];
   T diff_dz_dr_min = diff_dzdr_min[i];
   T diff_dz_dr_max = diff_dzdr_max[i];
-
-  for (int k=shift12; k<=last12; k++) {
-    int p = sorted_M2_SP[k];
-    int SP1 = M1_SP[p];
-    int SP2 = M2_SP[p];
-    bool next_ind = false;
-
-    if (k < last12) next_ind = (SP2 != (M2_SP[sorted_M2_SP[k+1]]));
-
-    if (!apply_geometric_cuts (z0[p], phi_slope[p], deta[p], dphi[p], z0_min12, z0_max12, deta_min12, deta_max12, phi_slope_min12, phi_slope_max12, dphi_min12, dphi_max12)) continue;
-
-    int l = shift23;
-    for (; l<ind23 && SP2 != M1_SP[l]; l++); // search first hit indice on M23_1 = M12_2
-
-    bool new_elt = false;
-
-    for (; l<ind23 && SP2 == M1_SP[l]; l++) {
-      int SP3 = M2_SP[l];
-      if (!apply_geometric_cuts (z0[l], phi_slope[l], deta[l], dphi[l], z0_min23, z0_max23, deta_min23, deta_max23, phi_slope_min23, phi_slope_max23, dphi_min23, dphi_max23)) continue;
-
-      T diff_dydx = Diff_dydx (x, y, z, SP1, SP2, SP3);
-      if (diff_dydx < diff_dy_dx_min || diff_dydx > diff_dy_dx_max) continue;
-
-      T diff_dzdr = Diff_dzdr (R, z, SP1, SP2, SP3);
-      if (diff_dzdr < diff_dz_dr_min || diff_dzdr > diff_dz_dr_max) continue;
-      vertices[SP3] = true;
-      edge_tag[l] = true;
-      new_elt = true;
-    }
-
-    if (new_elt) {
-      edge_tag[p] = true;
-      vertices[SP1] = true;
-      vertices[SP2] = true;
-    }
-    if (next_ind && new_elt) shift23 = l;
-  }
-}
-
-//-------------------------------------------------------------------------------------------------------------------------------
-template <class T>
-__global__ void triplet_cuts (bool *vertices, bool *edge_tag, int* active_triplets, int nb_triplets, int *modules12_map, int *modules23_map, T *x, T *y, T *z, T *R,
-                              T *z0, T *phi_slope, T *deta, T *dphi,
-                              T *MD12_z0_min, T *MD12_z0_max, T *MD12_deta_min, T *MD12_deta_max,
-                              T *MD12_phi_slope_min, T *MD12_phi_slope_max, T *MD12_dphi_min, T *MD12_dphi_max,
-                              T *MD23_z0_min, T *MD23_z0_max, T *MD23_deta_min, T *MD23_deta_max,
-                              T *MD23_phi_slope_min, T *MD23_phi_slope_max, T *MD23_dphi_min, T *MD23_dphi_max,
-                              T *diff_dydx_min, T *diff_dydx_max, T *diff_dzdr_min, T *diff_dzdr_max,
-                              T pi, int *M1_SP, int *M2_SP, int* sorted_M2_SP, int* edge_indices)
-//-------------------------------------------------------------------------------------------------------------------------------
-{
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
-  if (i >= nb_triplets) return;
-
-  int j = active_triplets[i];
-
-  int module12 = modules12_map[j];
-  int module23 = modules23_map[j];
-
-  int shift12 = edge_indices[module12];
-  int shift23 = edge_indices[module23];
-
-  int nb_hits_M12 = edge_indices[module12 + 1] - shift12;
-  int nb_hits_M23 = edge_indices[module23 + 1] - shift23;
-
-  int last12 = shift12 + nb_hits_M12 - 1;
-  int ind23 = shift23 + nb_hits_M23;
-
-  T z0_min12 = MD12_z0_min[j]; T deta_min12 = MD12_deta_min[j]; T phi_slope_min12 = MD12_phi_slope_min[j]; T dphi_min12 = MD12_dphi_min[j];
-  T z0_max12 = MD12_z0_max[j]; T deta_max12 = MD12_deta_max[j]; T phi_slope_max12 = MD12_phi_slope_max[j]; T dphi_max12 = MD12_dphi_max[j];
-  
-  T z0_min23 = MD23_z0_min[j]; T deta_min23 = MD23_deta_min[j]; T phi_slope_min23 = MD23_phi_slope_min[j]; T dphi_min23 = MD23_dphi_min[j];
-  T z0_max23 = MD23_z0_max[j]; T deta_max23 = MD23_deta_max[j]; T phi_slope_max23 = MD23_phi_slope_max[j]; T dphi_max23 = MD23_dphi_max[j];
-
-  T diff_dy_dx_min = diff_dydx_min[j];
-  T diff_dy_dx_max = diff_dydx_max[j];
-  T diff_dz_dr_min = diff_dzdr_min[j];
-  T diff_dz_dr_max = diff_dzdr_max[j];
 
   for (int k=shift12; k<=last12; k++) {
     int p = sorted_M2_SP[k];

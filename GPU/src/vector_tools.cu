@@ -39,3 +39,20 @@ __global__ void vector_empty_elements (bool* mask, int* vector, int size)
 
   mask[i] = (vector[i] != 0);
 }
+
+//------------------------------------------------------
+template <class T>
+__global__ void compare_vectors (T* v1, T* v2, int size)
+//------------------------------------------------------
+{
+  bool result = true;
+  for (int i=0; i<size && result; i++) {
+    result *= v1[i] == v2[i];
+    if (v1[i] != v2[i]) {
+//      printf ("error at %d v1 = %d v2 = %d \n", i-1, v1[i-1], v2[i-1]);
+      printf ("error at %d v1 = %d v2 = %d \n", i, v1[i], v2[i]);
+//      printf ("error at %d v1 = %d v2 = %d \n", i+1, v1[i+1], v2[i+1]);
+    }
+  }
+  printf ("test result = %d \n", result);
+}

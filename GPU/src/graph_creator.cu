@@ -609,7 +609,6 @@ GPU_ERROR_CHECK (cudaGetLastError());
   int nb_triplets = _cuda_module_map_triplet.size();
   grid_dim = ((nb_triplets + _blocks - 1) / _blocks);
 
-/*
   select_active_triplets<<<grid_dim,_blocks>>> (_active_triplets.cuda_mask(), _cuda_module_map_triplet.cuda_module12_map(), _cuda_module_map_triplet.cuda_module23_map(), _active_doublets.cuda_mask(), nb_triplets);
   int nb_active_triplets = _active_triplets.scan (_blocks);
   std::cout << magenta << "nb active triplets = " << nb_active_triplets << " / " << nb_triplets << reset;
@@ -619,19 +618,20 @@ GPU_ERROR_CHECK (cudaGetLastError());
   compact_stream<<<grid_dim,_blocks>>> (new_module_positions, _module_positions, _active_triplets.cuda_mask(), _active_triplets.cuda_mask_sum(), _nb_triplets);
   grid_dim = ((nb_active_triplets + _blocks - 1) / _blocks);
   std::cout << green << "nb threads = " << grid_dim.x << reset;
-GPU_ERROR_CHECK (cudaGetLastError());
+//GPU_ERROR_CHECK (cudaGetLastError());
 
-triplet_cuts<T><<<grid_dim,block_dim>>> (_cuda_TThits[event].cuda_vertices(), cuda_edge_tag.cuda_mask(), new_module_positions, nb_active_triplets, _cuda_module_map_triplet.cuda_module12_map(), _cuda_module_map_triplet.cuda_module23_map(), _cuda_TThits[event].cuda_x(), _cuda_TThits[event].cuda_y(), _cuda_TThits[event].cuda_z(), _cuda_TThits[event].cuda_R(),
-                                          cuda_z0, cuda_phi_slope, cuda_deta, cuda_dphi,
-                                          _cuda_module_map_triplet.module12().cuda_z0_min(), _cuda_module_map_triplet.module12().cuda_z0_max(), _cuda_module_map_triplet.module12().cuda_deta_min(), _cuda_module_map_triplet.module12().cuda_deta_max(),
-                                          _cuda_module_map_triplet.module12().cuda_phi_slope_min(), _cuda_module_map_triplet.module12().cuda_phi_slope_max(), _cuda_module_map_triplet.module12().cuda_dphi_min(), _cuda_module_map_triplet.module12().cuda_dphi_max(),
-                                          _cuda_module_map_triplet.module23().cuda_z0_min(), _cuda_module_map_triplet.module23().cuda_z0_max(), _cuda_module_map_triplet.module23().cuda_deta_min(), _cuda_module_map_triplet.module23().cuda_deta_max(),
-                                          _cuda_module_map_triplet.module23().cuda_phi_slope_min(), _cuda_module_map_triplet.module23().cuda_phi_slope_max(), _cuda_module_map_triplet.module23().cuda_dphi_min(), _cuda_module_map_triplet.module23().cuda_dphi_max(),
-                                          _cuda_module_map_triplet.cuda_diff_dydx_min(), _cuda_module_map_triplet.cuda_diff_dydx_max(), _cuda_module_map_triplet.cuda_diff_dzdr_min(), _cuda_module_map_triplet.cuda_diff_dzdr_max(),
-                                          TMath::Pi(), cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_sorted_M2_hits, _cuda_edge_sum);
+  triplet_cuts<T><<<grid_dim,block_dim>>> (_cuda_TThits[event].cuda_vertices(), cuda_edge_tag.cuda_mask(), new_module_positions, nb_active_triplets, _cuda_module_map_triplet.cuda_module12_map(), _cuda_module_map_triplet.cuda_module23_map(), _cuda_TThits[event].cuda_x(), _cuda_TThits[event].cuda_y(), _cuda_TThits[event].cuda_z(), _cuda_TThits[event].cuda_R(),
+                                            cuda_z0, cuda_phi_slope, cuda_deta, cuda_dphi,
+                                            _cuda_module_map_triplet.module12().cuda_z0_min(), _cuda_module_map_triplet.module12().cuda_z0_max(), _cuda_module_map_triplet.module12().cuda_deta_min(), _cuda_module_map_triplet.module12().cuda_deta_max(),
+                                            _cuda_module_map_triplet.module12().cuda_phi_slope_min(), _cuda_module_map_triplet.module12().cuda_phi_slope_max(), _cuda_module_map_triplet.module12().cuda_dphi_min(), _cuda_module_map_triplet.module12().cuda_dphi_max(),
+                                            _cuda_module_map_triplet.module23().cuda_z0_min(), _cuda_module_map_triplet.module23().cuda_z0_max(), _cuda_module_map_triplet.module23().cuda_deta_min(), _cuda_module_map_triplet.module23().cuda_deta_max(),
+                                            _cuda_module_map_triplet.module23().cuda_phi_slope_min(), _cuda_module_map_triplet.module23().cuda_phi_slope_max(), _cuda_module_map_triplet.module23().cuda_dphi_min(), _cuda_module_map_triplet.module23().cuda_dphi_max(),
+                                            _cuda_module_map_triplet.cuda_diff_dydx_min(), _cuda_module_map_triplet.cuda_diff_dydx_max(), _cuda_module_map_triplet.cuda_diff_dzdr_min(), _cuda_module_map_triplet.cuda_diff_dzdr_max(),
+                                            TMath::Pi(), cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_sorted_M2_hits, _cuda_edge_sum);
 
   cudaFree (new_module_positions);
-*/
+
+  /*
   triplet_cuts<T><<<grid_dim,block_dim>>> (nb_triplets, _cuda_module_map_triplet.cuda_module12_map(), _cuda_module_map_triplet.cuda_module23_map(), _cuda_TThits[event].cuda_x(), _cuda_TThits[event].cuda_y(), _cuda_TThits[event].cuda_z(), _cuda_TThits[event].cuda_R(),
                                           cuda_z0, cuda_phi_slope, cuda_deta, cuda_dphi,
                                           _cuda_module_map_triplet.module12().cuda_z0_min(), _cuda_module_map_triplet.module12().cuda_z0_max(), _cuda_module_map_triplet.module12().cuda_deta_min(), _cuda_module_map_triplet.module12().cuda_deta_max(),
@@ -640,6 +640,7 @@ triplet_cuts<T><<<grid_dim,block_dim>>> (_cuda_TThits[event].cuda_vertices(), cu
                                           _cuda_module_map_triplet.module23().cuda_phi_slope_min(), _cuda_module_map_triplet.module23().cuda_phi_slope_max(), _cuda_module_map_triplet.module23().cuda_dphi_min(), _cuda_module_map_triplet.module23().cuda_dphi_max(),
                                           _cuda_module_map_triplet.cuda_diff_dydx_min(), _cuda_module_map_triplet.cuda_diff_dydx_max(), _cuda_module_map_triplet.cuda_diff_dzdr_min(), _cuda_module_map_triplet.cuda_diff_dzdr_max(),
                                           TMath::Pi(), cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_sorted_M2_hits, _cuda_edge_sum, _cuda_TThits[event].cuda_vertices(), cuda_edge_tag.cuda_mask());
+*/
 
   cudaDeviceSynchronize();
   end_triplets = clock();

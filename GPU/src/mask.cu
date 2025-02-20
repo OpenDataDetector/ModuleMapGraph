@@ -67,6 +67,7 @@ CUDA_mask::CUDA_mask (int size)
   _size = size;
   cudaMalloc (&_cuda_mask, _size * sizeof(bool));
   cudaMalloc (&_cuda_mask_sum, (_size+1) * sizeof(int));
+  cudaMemset (_cuda_mask, 0, _size * sizeof(bool));
 }
 
 //----------------------
@@ -83,9 +84,11 @@ CUDA_mask::~CUDA_mask ()
 void CUDA_mask::init (int size)
 //-----------------------------
 {
+  assert (!_size);
   _size = size;
   cudaMalloc (&_cuda_mask, _size * sizeof(bool));
   cudaMalloc (&_cuda_mask_sum, (_size+1) * sizeof(int));
+  cudaMemset (_cuda_mask, 0, _size * sizeof(bool));
 }
 
 //------------------------------
@@ -94,7 +97,8 @@ int CUDA_mask::scan (int blocks)
 {
   assert (_size);
   int sum;
-  ::scan (_cuda_mask_sum, _cuda_mask, blocks, _size);
+  //::scan (_cuda_mask_sum, _cuda_mask, blocks, _size);
+  ::scan_debug (_cuda_mask_sum, _cuda_mask, blocks, _size);
   cudaMemcpy (&sum, &_cuda_mask_sum[_size], sizeof(int), cudaMemcpyDeviceToHost);
   cudaDeviceSynchronize();
 

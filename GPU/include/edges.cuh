@@ -36,6 +36,9 @@ template <class T> class CUDA_edges
 
     void reduce (int*, int*, T*, T*, T*, CUDA_mask&, int);
     void reduce (int*, int*, T*, T*, T*, CUDA_mask&, int*, int);
+//    void reduce (int*, int*, T*, T*, T*, bool*, int*, int, int, int);
+//    void reduce (int*, int*, T*, T*, T*, bool*, int*, int*, int, int, int);
+
     void reduce (CUDA_mask&, int);
     void reduce (CUDA_mask&, int*, int);
     void build (CUDA_edges<T>*, CUDA_mask&, int);

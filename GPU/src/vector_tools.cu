@@ -56,3 +56,31 @@ __global__ void compare_vectors (T* v1, T* v2, int size)
   }
   printf ("test result = %d \n", result);
 }
+
+//------------------------------------------------
+template <class T>
+__global__ void print_vector (T* vector, int size)
+//------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i) return;
+
+  for (int i=0; i<size; i++)
+    printf ("%d ", vector[i]);
+
+  printf ("\n");
+}
+
+//----------------------------------------------------------
+template <class T>
+__global__ void print_vector (T* vector, int begin, int end)
+//----------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i) return;
+
+  for (int i=begin; i<end; i++)
+    printf ("%d ", vector[i]);
+
+  printf ("\n");
+}

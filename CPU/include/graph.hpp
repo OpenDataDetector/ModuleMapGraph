@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023,2024 COLLARD Christophe
- * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
- * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024,2025 COLLARD Christophe
+ * copyright © 2022,2023,2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
@@ -15,7 +15,9 @@
 #include <boost/property_map/dynamic_property_map.hpp>
 #include <boost/graph/graphml.hpp>
 #include <vertex>
+#include <nodes>
 #include <edge>
+#include <edges>
 
 #ifdef WITH_NUMPY_EXPORT
 #include <boost/python/numpy.hpp>
@@ -44,6 +46,7 @@ template <class T> class graph
 
   public:
     graph () {}
+    graph (nodes<T>&, edges<T>&);
     ~graph () {}
 
     void create (const TTree_hits<T>&, int, std::vector<int>*, std::vector<int>*, std::vector<int>&, std::vector<bool>*);

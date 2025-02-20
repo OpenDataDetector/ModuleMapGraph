@@ -13,6 +13,7 @@
 #include <string>
 #include <iostream>
 #include <boost/regex.hpp>
+#include <CUDA_vector_tools>
 #include <CUDA_graph>
 #include <CUDA_module_map_doublet>
 #include <CUDA_module_map_triplet>

@@ -14,7 +14,7 @@ ln -sf $Tracking_path/build/nvcc/lib $Tracking_path/build/lib
 [[ -d OUTPUT_DIR_GEN ]] && rm -Rf OUTPUT_DIR_GEN
 mkdir OUTPUT_DIR_GEN
 PS3='please choose a program to execute: '
-programs=("Graph Builder" "Graph Builder (slurm)" "Walk Through" "Return to main menu")
+programs=("Graph Builder" "Graph Builder (slurm)" "GBH" "Walk Through" "Return to main menu")
 select opt in "${programs[@]}"; do
   case $opt in
     "Graph Builder")
@@ -22,6 +22,9 @@ select opt in "${programs[@]}"; do
       ;;
     "Graph Builder (slurm)")
       source $Tracking_path/GPU/scripts/GraphBuilder.slurm.sh
+      ;;
+    "GBH")
+      source $Tracking_path/scripts/GraphBuilder.Heberth.sh
       ;;
     "Walk Through")
       source $Tracking_path/GPU/scripts/WalkThrough.sh

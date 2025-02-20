@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023,2024 COLLARD Christophe
- * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
- * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024,2025 COLLARD Christophe
+ * copyright © 2022,2023,2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "module_map_triplet.hpp"
@@ -30,11 +30,9 @@ module_map_triplet<T>::module_map_triplet (boost::program_options::variables_map
   _strip_hit_pair = po_vm["strip-hit-pair"].as<bool> ();
   _drsel = static_cast<DRsel>(po_vm["drsel"].as<int>());
   _closest_to_vertex = po_vm["closest-to-vertex"].as<bool> ();
-  _nan2zero = po_vm["nan2zero"].as<bool> ();
 
   if (_drsel == POS_dr) std::cout << "Keeping only triplets with dr >= 0 " << std::endl;
   if (_drsel == STRICTPOS_dr) std::cout << "Keeping only triplets with dr > 0 " << std::endl;
-  if (_nan2zero) std::cout << "Forcing edge features to 0 instead of std::numeric_limits<T>::max() when dr==0" << std::endl;
 
   // open files containing events filenames
   std::ifstream h_file (hits_filenames);
@@ -78,6 +76,35 @@ module_map_triplet<T>::module_map_triplet (boost::program_options::variables_map
   }
   std::cout << green << "# modules in MM = " << _module_map.size() << reset;
 }
+
+
+/*
+//---------------------------------------------------------------------------------
+template <class T>
+template <class Tf>
+module_map_triplet<T>::module_map_triplet (module_map_triplet<Tf>& ModuleMap)
+//---------------------------------------------------------------------------------
+{
+//    TTree_particles<T> _ModMap_particles;
+//    std::vector<geometric_cuts<T>> _cuts12, _cuts23;
+    std::transform(ModuleMap.cuts12().begin(), ModuleMap.cuts12().end(), std::back_inserter(_cuts12), [] (const int value)
+    { 
+      return static_cast<data_type1> (value); 
+    });
+
+//    std::multimap <std::vector<uint64_t>, module_triplet<T>> _module_map_triplet;
+//    std::multimap <std::vector<uint64_t>, module_doublet<T>> _module_map_doublet;
+//    std::multimap <std::vector<uint64_t>, int> _module_map_pairs;
+//    std::multimap <uint64_t, int> _module_map;
+
+//    std::multimap <std::vector<uint64_t>, unsigned int> _module_map_doublet;
+//    module_doublet<T> *_module_doublets;
+    ///    std::multimap <std::vector<uint64_t>, std::vector<int>> _moduleID_particles;
+//    std::multimap <std::vector<uint64_t>, std::vector<int>> _modules_particles; // module1, module2, module3 <-> particles position in TTp
+//    std::multimap <std::vector<uint64_t>, std::vector<T>> _modules_particlesKey; // probasbly useless ?
+//    std::multimap <std::vector<T>, int> _particlesSPECS_TTp_link;
+}
+*/
 
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -173,8 +200,8 @@ void module_map_triplet<T>::add_event_triplets (const std::string& path,
       uint64_t module3 = TThits.module_ID(it3);
       const std::vector<uint64_t> module = {module1, module2, module3};
 
-      geometric_cuts<T> cuts12 (TThits, it1, it2, _nan2zero);
-      geometric_cuts<T> cuts23 (TThits, it2, it3, _nan2zero);
+      geometric_cuts<T> cuts12 (TThits, it1, it2);
+      geometric_cuts<T> cuts23 (TThits, it2, it3);
 
       cuts12.check_cut_values ();
       cuts23.check_cut_values ();
@@ -183,8 +210,8 @@ void module_map_triplet<T>::add_event_triplets (const std::string& path,
       if (_drsel == POS_dr && (cuts12.dr()<0 || cuts23.dr()<0)) continue;
       if (_drsel == STRICTPOS_dr && (cuts12.dr()<=0 || cuts23.dr()<=0)) continue;
 
-      T diff_dzdr = Diff_dzdr (TThits, it1, it2, it3, _nan2zero);
-      T diff_dydx = Diff_dydx (TThits, it1, it2, it3, _nan2zero);
+      T diff_dzdr = Diff_dzdr (TThits, it1, it2, it3);
+      T diff_dydx = Diff_dydx (TThits, it1, it2, it3);
 
       add_triplet_occurence (module, TThits, TTp, cuts12, cuts23, diff_dzdr, diff_dydx, it1, it2, it3);
       

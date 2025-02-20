@@ -1,9 +1,9 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2024 COLLARD Christophe
- * copyright © 2024 Centre National de la Recherche Scientifique
- * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
@@ -44,9 +44,9 @@
 #include <CUDA_error_check>
 
 
-//=========================================
-template <class T> class CUDA_graph_creator
-//=========================================
+//==================================================================
+template <class T, class module_map_type=T> class CUDA_graph_creator
+//==================================================================
 {
   private:
     // CPU data
@@ -54,7 +54,7 @@ template <class T> class CUDA_graph_creator
     bool _true_graph, _save_graph_graphml, _save_graph_npz, _save_graph_pyg, _save_graph_csv;
     int _nb_events;
     CUDA_TTree_hits<T> *_cuda_TThits;
-    CUDA_hits<T> *_cuda_hits;
+//    CUDA_hits<T> *_cuda_hits;
     bool _strip_hit_pair, _extra_features;
     T _min_pt, _max_pt;
     long unsigned int _min_N_hits;
@@ -67,11 +67,13 @@ template <class T> class CUDA_graph_creator
 
     // GPU data
     int _blocks;
+    int _start_from, _end_at;
     int *_cuda_nb_edges, *_cuda_edge_sum, *_cuda_module1_hits, *_cuda_module2_hits;
 
     // CPU and GPU data (mix objects)
     strip_module_DB<data_type2> _strip_module_DB;
-    int _nb_doublets, _event_id;
+    int _nb_doublets, _nb_triplets;
+    std::vector<std::string> _event_id;
     CUDA_module_map_doublet<T> _cuda_module_map_doublet;
     CUDA_module_map_triplet<T> _cuda_module_map_triplet;
 
@@ -81,12 +83,15 @@ template <class T> class CUDA_graph_creator
 
   public:
     CUDA_graph_creator (boost::program_options::variables_map&);
-    CUDA_graph_creator (boost::program_options::variables_map&, int);
+    CUDA_graph_creator (boost::program_options::variables_map&, bool);
     CUDA_graph_creator (int, int, const std::string&);
     ~CUDA_graph_creator ();
 
     inline int nb_events () {return _nb_events;}
+    inline std::vector<std::string>& eventID () {return _event_id;}
     void build (CUDA_nodes<T>&, CUDA_edges<T>&, int);
-    void build (CUDA_nodes<T>&, CUDA_edges<T>&, int, uint64_t*, uint64_t*, T*, T*, T*, int, int);
+    void build (CUDA_nodes<T>&, CUDA_edges<T>&, std::string, uint64_t*, uint64_t*, T*, T*, T*, int);
+    std::string& get_event_id (int);
     void save (CUDA_nodes<T>*, CUDA_edges<T>*);
+    void save (CUDA_nodes<T>&, CUDA_edges<T>&, std::string);
 };

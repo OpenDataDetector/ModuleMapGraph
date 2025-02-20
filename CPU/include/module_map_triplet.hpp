@@ -2,9 +2,9 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023,2024 COLLARD Christophe
- * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
- * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024,2025 COLLARD Christophe
+ * copyright © 2022,2023,2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
@@ -41,7 +41,6 @@ template <class T> class module_map_triplet : public TObject
   private:
     bool _strip_hit_pair;
     bool _closest_to_vertex;
-    bool _nan2zero;
     // event nb / modules triplet nb (ex: 1,2,3) / module_triplet
     // std::multimap <std::pair<int, std::vector<uint64_t>, module_triplet<T,U>> _module_map_triplet;
     TTree_particles<T> _ModMap_particles;
@@ -64,12 +63,14 @@ template <class T> class module_map_triplet : public TObject
     void add_event_triplets (const std::string&, const std::string&, const std::string&, const int&, const T&, const T&);
 
   public:
-    module_map_triplet () { _drsel=ALL_dr; _nan2zero=false;} //p = new _Rb_tree_iterator <pair <const vector<long long unsigned int>, module_triplet<float> > >;}
+    module_map_triplet () {_drsel=ALL_dr;} //p = new _Rb_tree_iterator <pair <const vector<long long unsigned int>, module_triplet<float> > >;}
+//    template <class Tf> module_map_triplet (module_map_triplet<Tf>&);
     module_map_triplet (boost::program_options::variables_map&, const std::string&, const std::string&);
     ~module_map_triplet () {} //delete p;}
 
     bool operator ! () {return !_module_map_triplet.size();}
 //    bool operator += (const module_triplet<T>);
+//    template <class Tf> module_map_triplet<T>& operator = (const module_map_triplet<Tf>&);
     template <class Tf> friend bool operator == (const module_map_triplet<Tf>&, const module_map_triplet<Tf>&);
     template <class Tf> friend bool operator != (const module_map_triplet<Tf>&, const module_map_triplet<Tf>&);
     inline std::_Rb_tree_iterator <std::pair <const std::vector<uint64_t>, module_triplet<T>>> begin() {return _module_map_triplet.begin();}
@@ -93,6 +94,7 @@ template <class T> class module_map_triplet : public TObject
     void remove_unique_occurence ();
     void remove_cycles ();
     void add_numerical_error();
+    std::vector<geometric_cuts<T>>& cuts12 () {return _cuts12;}
 
     void save_txt (std::string, const int=16);
     void save_TTree (std::string);

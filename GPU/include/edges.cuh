@@ -1,15 +1,16 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2024 COLLARD Christophe
- * copyright © 2024 Centre National de la Recherche Scientifique
- * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
 #error Must use C++ for the type CUDA edges
 #endif
 
+#include <edges>
 #include <CUDA_mask>
 #include <CUDA_stream_compaction>
 
@@ -20,32 +21,42 @@ template <class T> class CUDA_edges
   private:
     int _nb_edges;
     int *_edge_source, *_edge_target;
+    int *_ACORN_edge_source, *_ACORN_edge_target;
+    bool _ACORN;
     T *_dR, *_dz, *_deta, *_dphi, *_phi_slope, *_r_phi_slope;
     int *_edge_tag;
     int _tag;
     T *_edge_weight;
 
   public:
-    CUDA_edges () {_nb_edges = 0;}
+    CUDA_edges () {_ACORN=false; _nb_edges=0; _tag=-1;}
     CUDA_edges (int);
     CUDA_edges (CUDA_edges<T>*, CUDA_mask&, int);
     ~CUDA_edges ();
 
     void reduce (int*, int*, T*, T*, T*, CUDA_mask&, int);
-    void build (CUDA_edges<T>*, CUDA_mask&, int);
+    void reduce (int*, int*, T*, T*, T*, CUDA_mask&, int*, int);
     void reduce (CUDA_mask&, int);
+    void reduce (CUDA_mask&, int*, int);
+    void build (CUDA_edges<T>*, CUDA_mask&, int);
+    void build (CUDA_edges<T>*, CUDA_mask&, int*, int);
     void tag_edges (int, int=0);
     void tag_edges (CUDA_edges<T>&, int);
+    void connect_edges (CUDA_edges<T>&, int);
     void connect_edges (CUDA_edges<T>&, T, int);
     void cut_new_edges (CUDA_edges<T>&, int);
     void update_weights (CUDA_edges<T>&, int);
     void merge_edges (CUDA_edges<T>&, CUDA_edges<T>&, int);
     void untag_duplicate_sources (T, int);
     void untag_duplicate_targets (T, int);
+    void kill ();
+    void DeviceToHost (edges<T>&);
 
     inline int nb_edges () {return _nb_edges;}
     inline int* source () {return _edge_source;}
     inline int* target () {return _edge_target;}
+    int* ACORN_source ();
+    int* ACORN_target ();
     inline T* dR () {return _dR;}
     inline T* dz () {return _dz;}
     inline T* deta () {return _deta;}
@@ -57,6 +68,7 @@ template <class T> class CUDA_edges
     inline int layer_tag () {return _tag;}
     inline void set_source (int* source) {_edge_source = source;}
     inline void set_target (int* target) {_edge_target = target;}
+    
 //    void compact (CUDA_edges<T>&, CUDA_mask&);
 
 };

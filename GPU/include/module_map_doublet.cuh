@@ -1,9 +1,9 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2024 COLLARD Christophe
- * copyright © 2024 Centre National de la Recherche Scientifique
- * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #ifndef __cplusplus
@@ -31,6 +31,9 @@
 #include <module_map_triplet>
 #include <edge>
 #include <iterator>
+#include <CUDA_vector_tools>
+#include <CUDA_prescan>
+#include <CUDA_stream_compaction>
 
 //==============================================
 template <class T> class CUDA_module_map_doublet
@@ -62,11 +65,11 @@ template <class T> class CUDA_module_map_doublet
 
   public:
     CUDA_module_map_doublet () {_nb_doublets=0; _memory_allocation = false;}
-    CUDA_module_map_doublet (module_map_triplet<T>&);
+    template <class Tf> CUDA_module_map_doublet (module_map_triplet<Tf>&);
     ~CUDA_module_map_doublet ();
 
-    void init (module_map_triplet<T>&);
-    void build_doublets (module_map_triplet<T>&, std::string);
+    template <class Tf> void init (module_map_triplet<Tf>&);
+    template <class Tf> void build_doublets (module_map_triplet<Tf>&, std::string);
     inline int size () const {return _nb_doublets;}
     inline const std::multimap <uint64_t, int>& module_map () const {return _module_map;}
     inline std::vector<int> module1 () {return _module1;}

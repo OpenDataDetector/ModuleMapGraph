@@ -1,9 +1,9 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2024 COLLARD Christophe
- * copyright © 2024 Centre National de la Recherche Scientifique
- * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "TTree_hits.cuh"
@@ -46,7 +46,7 @@ template <class T>
 CUDA_TTree_hits<T>::CUDA_TTree_hits ()
 //------------------------------------
 {
-  _size = _position = 0;
+  _size = 0;
   _gpu_mem_allocated = false;
 }
 
@@ -56,8 +56,6 @@ template <class T>
 CUDA_TTree_hits<T>::CUDA_TTree_hits (TTree_hits<T>& TThits, const std::multimap<uint64_t,int>& module_map)
 //--------------------------------------------------------------------------------------------------------
 {
-  _size = TThits.size();
-  _position = 0;
   _hit_indice.push_back (0);
   _gpu_mem_allocated = false;
 
@@ -76,6 +74,7 @@ CUDA_TTree_hits<T>::CUDA_TTree_hits (TTree_hits<T>& TThits, const std::multimap<
     }
   }
 
+  _size = _hit_indice [_hit_indice.size()-1];
   for (int i=0; i<nb_hits.size(); i++)
     _hit_indice.push_back (_hit_indice[i] + nb_hits[i]);
 }
@@ -98,7 +97,6 @@ void CUDA_TTree_hits<T>::add_event (std::string& event_id, TTree_hits<T>& TThits
   assert (! _size);
   clock_t start =- clock();
 
-  _size = TThits.size();
   _hit_indice.push_back (0);
   _event_ID = event_id;
 
@@ -120,6 +118,7 @@ void CUDA_TTree_hits<T>::add_event (std::string& event_id, TTree_hits<T>& TThits
   for (int i=0; i<nb_hits.size(); i++)
     _hit_indice.push_back (_hit_indice[i] + nb_hits[i]);
 
+  _size = _hit_indice [_hit_indice.size()-1];
   std::cout << magenta << "nb hits = " << _hit_indice [_hit_indice.size()-1] << reset;
   std::cout << "nb modules = " << nb_hits.size() << std::endl;
   clock_t end = clock();
@@ -147,7 +146,6 @@ void CUDA_TTree_hits<T>::HostToDevice ()
 {
   if (!_gpu_mem_allocated) {
     assert (_size>0);
-    _vertices = std::vector<int> (_size, false);
     _gpu_mem_allocated = true;
     cudaMalloc (&_cuda_hit_id, _size * sizeof(uint64_t));
     cudaMalloc (&_cuda_x, _size * sizeof(T));
@@ -156,7 +154,7 @@ void CUDA_TTree_hits<T>::HostToDevice ()
     cudaMalloc (&_cuda_R, _size * sizeof(T));
     cudaMalloc (&_cuda_eta, _size * sizeof(T));
     cudaMalloc (&_cuda_phi, _size * sizeof(T));
-    cudaMalloc (&_cuda_vertices, _size * sizeof(int));
+    cudaMalloc (&_cuda_vertices, _size * sizeof(bool));
     cudaMalloc (&_cuda_hit_indice, _hit_indice.size() * sizeof(int));
 
     cudaMemcpy (_cuda_hit_id, _hit_id.data(), _size * sizeof(uint64_t), cudaMemcpyHostToDevice);
@@ -164,7 +162,7 @@ void CUDA_TTree_hits<T>::HostToDevice ()
     cudaMemcpy (_cuda_y, _y.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
     cudaMemcpy (_cuda_z, _z.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
     cudaMemcpy (_cuda_hit_indice, _hit_indice.data(), _hit_indice.size() * sizeof (int), cudaMemcpyHostToDevice);
-    cudaMemcpy (_cuda_vertices, _vertices.data(), _size * sizeof (int), cudaMemcpyHostToDevice);
+    cudaMemset (_cuda_vertices, 0, _size * sizeof(bool));
   }
 }
 
@@ -183,7 +181,7 @@ void CUDA_TTree_hits<T>::cuda_free ()
     cudaFree (_cuda_z);
     cudaFree (_cuda_y);
     cudaFree (_cuda_x);
-//    cudaFree (_cuda_hit_id);
+    cudaFree (_cuda_hit_id);
     _gpu_mem_allocated = false;
   }
 }

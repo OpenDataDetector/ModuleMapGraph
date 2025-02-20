@@ -1,9 +1,9 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2024 COLLARD Christophe
- * copyright © 2024 Centre National de la Recherche Scientifique
- * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "edges.cuh"
@@ -32,16 +32,16 @@ __global__ void print (float* vector, int size)
 
 //=====GPU functions for edges===============================================
 
-//--------------------------------------------------------
-template <class T>
-__global__ void init_vector (T* vector, T value, int size)
-//--------------------------------------------------------
-{
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
-
-  if (i < size)
-    vector[i] = value;
-}
+////--------------------------------------------------------
+//template <class T>
+//__global__ void init_vector (T* vector, T value, int size)
+////--------------------------------------------------------
+//{
+//  int i = blockIdx.x * blockDim.x + threadIdx.x;
+//
+//  if (i < size)
+//    vector[i] = value;
+//}
 
 //-------------------------------------------------
 __global__ void tag (int *layer, int tag, int size)
@@ -144,6 +144,17 @@ __global__ void merge (T *vertex, T *next_layer_vertices, T *new_vertices, int n
 }
 
 
+//----------------------------------------------------------------------------------------------------------
+__global__ void convert2ACORN (int *ACORN_edge_vertex, int *edge_vertex, int *ACORN_positions, int nb_edges)
+//----------------------------------------------------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= nb_edges) return;
+
+  ACORN_edge_vertex[i] = ACORN_positions [edge_vertex[i]];
+}
+
+
 //=====CPU functions for edges===============================================
 
 //-------------------------------
@@ -153,6 +164,7 @@ CUDA_edges<T>::CUDA_edges (int n)
 {
   _nb_edges = n;
   _tag = 0;
+  _ACORN = false;
   cudaMalloc (&_edge_source, _nb_edges * sizeof(int));
   cudaMalloc (&_edge_target, _nb_edges * sizeof(int));
   cudaMalloc (&_edge_weight, _nb_edges * sizeof(T));
@@ -166,6 +178,7 @@ template <class T>
 CUDA_edges<T>::CUDA_edges (CUDA_edges<T>* edges, CUDA_mask& mask, int blocks)
 //---------------------------------------------------------------------------
 {
+  _ACORN = false;
   build (edges, mask, blocks);
 }
 
@@ -176,7 +189,12 @@ CUDA_edges<T>::~CUDA_edges ()
 //---------------------------
 {
   if (_nb_edges) {
-    cudaFree (_edge_weight);
+    std::cout << red << "destroy object edges" << reset;
+    if (_tag != -1) cudaFree (_edge_weight);
+    if (_ACORN) {
+      cudaFree (_ACORN_edge_target);
+      cudaFree (_ACORN_edge_source);
+    }
     cudaFree (_r_phi_slope);
     cudaFree (_phi_slope);
     cudaFree (_dphi);
@@ -185,7 +203,7 @@ CUDA_edges<T>::~CUDA_edges ()
     cudaFree (_dR);
     cudaFree (_edge_target);
     cudaFree (_edge_source);
-    cudaFree (_edge_tag);
+    if (_tag != -1) cudaFree (_edge_tag);
   }
 }
 
@@ -195,7 +213,9 @@ template <class T>
 void CUDA_edges<T>::reduce (int* M1, int* M2, T* deta, T* dphi, T* phi_slope, CUDA_mask& mask, int blocks)
 //--------------------------------------------------------------------------------------------------------
 {
+  assert (!_nb_edges);
   _nb_edges = mask.scan (blocks);
+  std::cout << "NB edges = " << _nb_edges << std::endl;
   cudaMalloc (&_edge_source, _nb_edges * sizeof(int));
   cudaMalloc (&_edge_target, _nb_edges * sizeof(int));
   cudaMalloc (&_dR, _nb_edges * sizeof(T));
@@ -206,12 +226,72 @@ void CUDA_edges<T>::reduce (int* M1, int* M2, T* deta, T* dphi, T* phi_slope, CU
   cudaMalloc (&_r_phi_slope, _nb_edges * sizeof(T));
 
   int mask_size = mask.size();
+  std::cout << "MASK size = " << mask_size << std::endl;
   int grid_dim = (mask_size + blocks - 1) / blocks;
   compact_stream<<<grid_dim,blocks>>> (_edge_source, M1, mask.cuda_mask(), mask.cuda_mask_sum(), mask_size);
   compact_stream<<<grid_dim,blocks>>> (_edge_target, M2, mask.cuda_mask(), mask.cuda_mask_sum(), mask_size);
   compact_stream<<<grid_dim,blocks>>> (_deta, deta, mask.cuda_mask(), mask.cuda_mask_sum(), mask_size);
   compact_stream<<<grid_dim,blocks>>> (_dphi, dphi, mask.cuda_mask(), mask.cuda_mask_sum(), mask_size);
   compact_stream<<<grid_dim,blocks>>> (_phi_slope, phi_slope, mask.cuda_mask(), mask.cuda_mask_sum(), mask_size);
+}
+
+
+//-------------------------------------------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_edges<T>::reduce (int* M1, int* M2, T* deta, T* dphi, T* phi_slope, CUDA_mask& mask, int * ACORN_positions, int blocks)
+//-------------------------------------------------------------------------------------------------------------------------------
+{
+  reduce (M1, M2, deta, dphi, phi_slope, mask, blocks);
+  _ACORN = true;
+  cudaMalloc (&_ACORN_edge_source, _nb_edges * sizeof(int));
+  cudaMalloc (&_ACORN_edge_target, _nb_edges * sizeof(int));
+  dim3 grid_dim = (_nb_edges + blocks - 1) / blocks;
+  convert2ACORN<<<grid_dim,blocks>>> (_ACORN_edge_source, _edge_source, ACORN_positions, _nb_edges);
+  convert2ACORN<<<grid_dim,blocks>>> (_ACORN_edge_target, _edge_target, ACORN_positions, _nb_edges);
+}
+
+
+//------------------------------------------------------
+template <class T>
+void CUDA_edges<T>::reduce (CUDA_mask& mask, int blocks)
+//------------------------------------------------------
+{
+  if (!_nb_edges) return;
+
+  CUDA_edges<T> new_edges (this, mask, blocks);
+  cudaFree (_edge_tag);
+  cudaFree (_edge_weight);
+  cudaFree (_edge_target);
+  cudaFree (_edge_source);
+  _nb_edges = new_edges._nb_edges;
+  _tag = 0;
+  _edge_source = new_edges._edge_source;
+  _edge_target = new_edges._edge_target;
+  _edge_weight = new_edges._edge_weight;
+  _edge_tag = new_edges._edge_tag;
+  new_edges._nb_edges = 0; // to avoid memory deletion of temporary object (reallocated to current object)
+}
+
+
+//----------------------------------------------------------------------------
+template <class T>
+void CUDA_edges<T>::reduce (CUDA_mask& mask, int *ACORN_positions, int blocks)
+//----------------------------------------------------------------------------
+{
+  if (!_nb_edges) return;
+
+  CUDA_edges<T> new_edges (this, mask, ACORN_positions, blocks);
+  cudaFree (_edge_tag);
+  cudaFree (_edge_weight);
+  cudaFree (_edge_target);
+  cudaFree (_edge_source);
+  _nb_edges = new_edges._nb_edges;
+  _tag = 0;
+  _edge_source = new_edges._edge_source;
+  _edge_target = new_edges._edge_target;
+  _edge_weight = new_edges._edge_weight;
+  _edge_tag = new_edges._edge_tag;
+  new_edges._nb_edges = 0; // to avoid memory deletion of temporary object (reallocated to current object)
 }
 
 
@@ -237,25 +317,20 @@ void CUDA_edges<T>::build (CUDA_edges<T>* edges, CUDA_mask& mask, int blocks)
 }
 
 
-//------------------------------------------------------
+//-------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_edges<T>::reduce (CUDA_mask& mask, int blocks)
-//------------------------------------------------------
+void CUDA_edges<T>::build (CUDA_edges<T>* edges, CUDA_mask& mask, int *ACORN_positions, int blocks)
+//-------------------------------------------------------------------------------------------------
 {
-  if (!_nb_edges) return;
+  build (edges, mask, blocks);
 
-  CUDA_edges<T> new_edges (this, mask, blocks);
-  cudaFree (_edge_tag);
-  cudaFree (_edge_weight);
-  cudaFree (_edge_target);
-  cudaFree (_edge_source);
-  _nb_edges = new_edges._nb_edges;
-  _tag = 0;
-  _edge_source = new_edges._edge_source;
-  _edge_target = new_edges._edge_target;
-  _edge_weight = new_edges._edge_weight;
-  _edge_tag = new_edges._edge_tag;
-  new_edges._nb_edges = 0; // to avoid memory deletion of temporary object (reallocated to current object)
+  cudaMalloc (&_ACORN_edge_source, _nb_edges * sizeof(int));
+  cudaMalloc (&_ACORN_edge_target, _nb_edges * sizeof(int));
+
+  _ACORN = true;
+  dim3 grid_dim = (_nb_edges + blocks - 1) / blocks;
+  convert2ACORN<<<grid_dim,blocks>>> (_ACORN_edge_source, _edge_source, ACORN_positions, _nb_edges);
+  convert2ACORN<<<grid_dim,blocks>>> (_ACORN_edge_target, _edge_target, ACORN_positions, _nb_edges);
 }
 
 
@@ -365,4 +440,68 @@ void CUDA_edges<T>::untag_duplicate_targets (T factor, int blocks)
   dim3 grid_dim_2D (block_dim, block_dim);
 
   duplicate_vertices<<<grid_dim_2D,block_dim_2D>>> (_edge_target, _edge_weight, _edge_tag, factor, _nb_edges);
+}
+
+
+//-------------------------
+template <class T>
+void CUDA_edges<T>::kill ()
+//-------------------------
+{
+  if (_nb_edges) {
+    std::cout << red << "destroy object edges" << reset;
+    if (_tag != -1) cudaFree (_edge_weight);
+    if (_ACORN) {
+      cudaFree (_ACORN_edge_target);
+      cudaFree (_ACORN_edge_source);
+    }
+    cudaFree (_r_phi_slope);
+    cudaFree (_phi_slope);
+    cudaFree (_dphi);
+    cudaFree (_deta);
+    cudaFree (_dz);
+    cudaFree (_dR);
+    cudaFree (_edge_target);
+    cudaFree (_edge_source);
+    if (_tag != -1) cudaFree (_edge_tag);
+  }
+  _ACORN = false;
+  _nb_edges = 0;
+}
+
+
+//--------------------------------------------
+template <class T>
+void CUDA_edges<T>::DeviceToHost (edges<T>& e)
+//--------------------------------------------
+{
+  e = edges<T> (_nb_edges);
+  cudaMemcpy (e.edge_source().data(), _edge_source, _nb_edges * sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpy (e.edge_target().data(), _edge_target, _nb_edges * sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpy (e.dR().data(), _dR, _nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (e.dz().data(), _dz, _nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (e.deta().data(), _deta, _nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (e.dphi().data(), _dphi, _nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (e.phi_slope().data(), _phi_slope, _nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpy (e.r_phi_slope().data(), _r_phi_slope, _nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
+}
+
+
+//---------------------------------
+template <class T>
+int* CUDA_edges<T>::ACORN_source ()
+//---------------------------------
+{
+  assert (_ACORN);
+  return _ACORN_edge_source;
+}
+
+
+//---------------------------------
+template <class T>
+int* CUDA_edges<T>::ACORN_target ()
+//---------------------------------
+{
+  assert (_ACORN);
+  return _ACORN_edge_target;
 }

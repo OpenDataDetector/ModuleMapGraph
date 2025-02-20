@@ -2,12 +2,35 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023,2024 COLLARD Christophe
- * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
- * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2022,2023,2024,2025 COLLARD Christophe
+ * copyright © 2022,2023,2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2022,2023,2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "graph.hpp"
+
+#ifdef WITH_NUMPY_EXPORT
+#include <boost/python/numpy.hpp>
+#include <Python.h>
+#endif
+
+#ifdef WITH_PYTORCH_EXPORT
+#include <torch/torch.h>
+#endif
+
+//----------------------------------------
+template <class T>
+graph<T>::graph (nodes<T>& n, edges<T>& e)
+//----------------------------------------
+{
+  for (int i=0; i<n.nb_nodes(); i++)
+    add_vertex (n.hitID()[i], n.R()[i], n.z()[i], n.eta()[i], n.phi()[i]);
+
+  for (int i=0; i<e.nb_edges(); i++) {
+    edge<T> edg (e.deta()[i], e.dphi()[i], e.dR()[i], e.dz()[i], e.phi_slope()[i], e.r_phi_slope()[i]);
+    add_edge (e.edge_source()[i], e.edge_target()[i], edg);
+  }
+}
 
 //-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
@@ -162,7 +185,6 @@ void graph<T>::save_npz (const std::string& event_id, const std::string& output_
   // node features
   //--------------
   int nb_nodes = boost::num_vertices (G);
-
   boost::python::numpy::dtype dtype = boost::python::numpy::dtype::get_builtin<T>();
   boost::tuple <T, T, T, T> *node_feat = new boost::tuple <T, T, T, T> [nb_nodes];
   boost::tuple <T, T, T, T> *node_cluster1_feat = new boost::tuple <T, T, T, T> [nb_nodes];

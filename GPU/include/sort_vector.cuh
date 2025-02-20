@@ -6,16 +6,16 @@
  * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
+#ifndef __cplusplus
+#error Must use C++ for the type CUDA sort vector
+#endif
 
-//--------------------------------------------------------
+#include <thrust/host_vector.h>
+#include <thrust/device_vector.h>
+#include <CUDA_quick_sort>
+
 template <class T>
-__global__ void init_vector (T* vector, T value, int size)
-//--------------------------------------------------------
-{
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
-
-  if (i < size)
-    vector[i] = value;
-}
-
-
+__device__ struct moduleID_map {
+  int indice;
+  T *moduleID;
+};

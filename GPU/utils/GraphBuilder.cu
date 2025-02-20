@@ -1,9 +1,9 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2024 COLLARD Christophe
- * copyright © 2024 Centre National de la Recherche Scientifique
- * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include <time.h>
@@ -12,7 +12,10 @@
 #include <boost/program_options.hpp>
 #include <common_options>
 #include <parameters>
+#include <graph>
 #include <hit>
+#include <nodes>
+#include <edges>
 #include <CUDA_graph_creator>
 #include <CUDA_nodes>
 #include <colors>
@@ -52,7 +55,7 @@ int main (int argc, char* argv[])
   std::cout << red << "-------------------" << reset;
 
 /*
-// --test-----
+// --test wrapper-----
   int size = 0;
   uint64_t *hit_id, *module_id;
   data_type1 *x, *y, *z;
@@ -89,32 +92,53 @@ int main (int argc, char* argv[])
       y[size] = ht.y();
       z[size] = ht.z();
       size++;
+      assert (size <= max_size);
     }
   file.close();
   std::cout << "nb_hits = " << size << std::endl;
   assert (size==max_size);
-  CUDA_graph_creator<data_type1> my_graph_interactive (vm, 0);
-  CUDA_nodes<data_type1> *nodes_interactive = new CUDA_nodes<data_type1> [my_graph_interactive.nb_events()];
-  CUDA_edges<data_type1> *edges_interactive = new CUDA_edges<data_type1> [my_graph_interactive.nb_events()];
-  my_graph_interactive.build(nodes_interactive[0], edges_interactive[0], 0, hit_id, module_id, x, y, z, size, 512);
+  int max_events = 1;
+  CUDA_graph_creator<data_type1> my_graph_interactive (vm, false);
+  std::cout << yellow << "nb events = " << my_graph_interactive.nb_events() << reset;
+  CUDA_nodes<data_type1> nodes_interactive;
+  CUDA_edges<data_type1> edges_interactive;
+  my_graph_interactive.build (nodes_interactive, edges_interactive, "000000001", hit_id, module_id, x, y, z, size);
+  std::cout << "nb nodes = " << nodes_interactive.nb_nodes() << std::endl;
+  std::cout << "nb edges = " << edges_interactive.nb_edges() << std::endl;
   std::cout << "print vector on CPU" << std::endl;
   for (int i=50; i<60; i++)
     std::cout << module_id[i] << " ";
   std::cout << std::endl;
-// --test-end----
+  my_graph_interactive.save (nodes_interactive, edges_interactive, "000000001");
+  cudaDeviceSynchronize();
+// --test wrapper-end----
 */
 
-
-
   CUDA_graph_creator<data_type1> my_graph (vm);
-  CUDA_nodes<data_type1> *nodes = new CUDA_nodes<data_type1> [my_graph.nb_events()];
-  CUDA_edges<data_type1> *edges = new CUDA_edges<data_type1> [my_graph.nb_events()];
-  for (int i=0; i<my_graph.nb_events(); i++)
-    my_graph.build (nodes[i], edges[i], i);
+//  CUDA_graph_creator<data_type1,data_type2> my_graph (vm);
+  nodes<data_type1> *graph_nodes = new nodes<data_type1> [my_graph.nb_events()];
+  edges<data_type1> *graph_edges = new edges<data_type1> [my_graph.nb_events()];
+  for (int i=0; i<my_graph.nb_events(); i++) {
+    CUDA_nodes<data_type1> node;
+    CUDA_edges<data_type1> edge;
+    std::cout << red << "building graph for event # " << i << reset;
+//    my_graph.build (nodes[i], edges[i], i);
+    my_graph.build (node, edge, i);
+    node.DeviceToHost (graph_nodes[i]);
+    edge.DeviceToHost (graph_edges[i]);
+  }
 
-  my_graph.save (nodes, edges);
-  delete [] nodes;
-  delete [] edges;
+//my_graph.build (nodes_interactive[0], edges_interactive[0], 0, hit_id, module_id, x, y, z, size, 512); /// delete this line after debug
+std::cout << yellow << "NB EVENTS = " << my_graph.nb_events() << reset;
+  for (int i=0; i<my_graph.nb_events(); i++) {
+    std::cout << "saving event ID " << my_graph.eventID()[i] << std::endl;
+    graph<data_type1> G (graph_nodes[i], graph_edges[i]);
+    G.save_csv (my_graph.eventID()[i], vm["output-dir"].as<std::string>(), false);
+  }
+
+  delete [] graph_nodes;
+  delete [] graph_edges;
+
   end = clock();
   std::cout << "graph build cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
   std::cout << "end read file" << std::endl;

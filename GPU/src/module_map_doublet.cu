@@ -1,13 +1,15 @@
 /***************************************************************
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
- * copyright © 2024 COLLARD Christophe
- * copyright © 2024 Centre National de la Recherche Scientifique
- * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
 #include "module_map_doublet.cuh"
 
+
+//=====GPU functions for cuda module map doublet========================================
 
 //=====Private methods for cuda module map doublet======================================
 
@@ -33,13 +35,14 @@ void CUDA_module_map_doublet<T>::allocate_doublets ()
   cudaMalloc (&_cuda_deta_max, _nb_doublets * sizeof(T));
 }
 
-//=====Public methods for cuda module map triplet=======================================
+//=====Public methods for cuda module map doublet=======================================
 
 
-//------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------
 template <class T>
-CUDA_module_map_doublet<T>::CUDA_module_map_doublet (module_map_triplet<T>& MMT)
-//------------------------------------------------------------------------------
+template <class Tf>
+CUDA_module_map_doublet<T>::CUDA_module_map_doublet (module_map_triplet<Tf>& MMT)
+//-------------------------------------------------------------------------------
 {
   _memory_allocation = false;
   init (MMT);
@@ -67,10 +70,11 @@ CUDA_module_map_doublet<T>::~CUDA_module_map_doublet ()
   }
 }
 
-//----------------------------------------------------------------
+//-----------------------------------------------------------------
 template <class T>
-void CUDA_module_map_doublet<T>::init (module_map_triplet<T>& MMT)
-//----------------------------------------------------------------
+template <class Tf>
+void CUDA_module_map_doublet<T>::init (module_map_triplet<Tf>& MMT)
+//-----------------------------------------------------------------
 {
   _nb_doublets = MMT.map_doublet().size();
   _module_map = MMT.module_map();
@@ -83,28 +87,29 @@ void CUDA_module_map_doublet<T>::init (module_map_triplet<T>& MMT)
     _module2.push_back (_module_map.find (pairs.first[1]) -> second);
   }
 
-  for (std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, module_doublet<T>>> it2 = MMT.map_doublet().begin(); it2 != MMT.map_doublet().end(); it2++) {
-    _z0_min.push_back (it2->second.z0_min());
-    _z0_max.push_back (it2->second.z0_max());
-    _dphi_min.push_back (it2->second.dphi_min());
-    _dphi_max.push_back (it2->second.dphi_max());
-    _phi_slope_min.push_back (it2->second.phi_slope_min());
-    _phi_slope_max.push_back (it2->second.phi_slope_max());
-    _deta_min.push_back (it2->second.deta_min());
-    _deta_max.push_back (it2->second.deta_max());
+  for (std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, module_doublet<Tf>>> it2 = MMT.map_doublet().begin(); it2 != MMT.map_doublet().end(); it2++) {
+    _z0_min.push_back ((T) it2->second.z0_min());
+    _z0_max.push_back ((T) it2->second.z0_max());
+    _dphi_min.push_back ((T) it2->second.dphi_min());
+    _dphi_max.push_back ((T) it2->second.dphi_max());
+    _phi_slope_min.push_back ((T) it2->second.phi_slope_min());
+    _phi_slope_max.push_back ((T) it2->second.phi_slope_max());
+    _deta_min.push_back ((T) it2->second.deta_min());
+    _deta_max.push_back ((T) it2->second.deta_max());
   }
 }
 
-//-----------------------------------------------------------------------------------------------
+//------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_module_map_doublet<T>::build_doublets (module_map_triplet<T>& MMT, std::string modules)
-//-----------------------------------------------------------------------------------------------
+template <class Tf>
+void CUDA_module_map_doublet<T>::build_doublets (module_map_triplet<Tf>& MMT, std::string modules)
+//------------------------------------------------------------------------------------------------
 {
   _nb_doublets = MMT.size();
   _module_map = MMT.module_map();
-  module_doublet<T> *it2;
+  module_doublet<Tf> *it2;
 
-  for (std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, module_triplet<T>>> it3 = MMT.map_triplet().begin(); it3 != MMT.map_triplet().end(); it3++) {
+  for (std::_Rb_tree_iterator<std::pair<const std::vector<uint64_t>, module_triplet<Tf>>> it3 = MMT.map_triplet().begin(); it3 != MMT.map_triplet().end(); it3++) {
     if (modules == "12") {
       _module1.push_back (_module_map.find (it3->first[0]) -> second);
       _module2.push_back (_module_map.find (it3->first[1]) -> second);
@@ -117,14 +122,14 @@ void CUDA_module_map_doublet<T>::build_doublets (module_map_triplet<T>& MMT, std
       it2 = &it3->second.modules23();
     }
 
-    _z0_min.push_back (it2->z0_min());
-    _z0_max.push_back (it2->z0_max());
-    _dphi_min.push_back (it2->dphi_min());
-    _dphi_max.push_back (it2->dphi_max());
-    _phi_slope_min.push_back (it2->phi_slope_min());
-    _phi_slope_max.push_back (it2->phi_slope_max());
-    _deta_min.push_back (it2->deta_min());
-    _deta_max.push_back (it2->deta_max());
+    _z0_min.push_back ((T) it2->z0_min());
+    _z0_max.push_back ((T) it2->z0_max());
+    _dphi_min.push_back ((T) it2->dphi_min());
+    _dphi_max.push_back ((T) it2->dphi_max());
+    _phi_slope_min.push_back ((T) it2->phi_slope_min());
+    _phi_slope_max.push_back ((T) it2->phi_slope_max());
+    _deta_min.push_back ((T) it2->deta_min());
+    _deta_max.push_back ((T) it2->deta_max());
   }
 }
 

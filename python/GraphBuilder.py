@@ -1,9 +1,9 @@
 #/***************************************************************
 # * Tracking project library - L2IT
 # * Trace reconstruction in LHC
-# * copyright © 2024 COLLARD Christophe
-# * copyright © 2024 Centre National de la Recherche Scientifique
-# * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
+# * copyright © 2024,2025 COLLARD Christophe
+# * copyright © 2024,2025 Centre National de la Recherche Scientifique
+# * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
 # ***************************************************************/
 
 import numpy as np
@@ -17,16 +17,7 @@ import cupy
 from cupy.cuda.memory import MemoryPointer, UnownedMemory
 
 # extract GraphBuilder function pointers in the shared object GraphBuilder.so
-
-# comment following lines @NERSC
-GraphBuilder = ctypes.CDLL ('/pbs/software/centos-8-x86_64/boost/1.84.0/lib/libboost_program_options.so', mode=ctypes.RTLD_GLOBAL)
-GraphBuilder = ctypes.CDLL ('/pbs/software/centos-8-x86_64/boost/1.84.0/lib/libboost_python39.so', mode=ctypes.RTLD_GLOBAL)
-GraphBuilder = ctypes.CDLL ('/pbs/software/centos-8-x86_64/boost/boost_1_84_0/stage/lib/libboost_numpy39.so', mode=ctypes.RTLD_GLOBAL)
-GraphBuilder = ctypes.CDLL ('/pbs/software/centos-8-x86_64/root/6.28.12/lib/libCore.so', mode=ctypes.RTLD_GLOBAL)
-GraphBuilder = ctypes.CDLL ('/pbs/software/centos-8-x86_64/root/6.28.12/lib/libTree.so', mode=ctypes.RTLD_GLOBAL)
-# end of comment @NERSC
 GraphBuilder = ctypes.CDLL ('./build/lib/GraphBuilder.so', mode=ctypes.RTLD_GLOBAL)
-
 
 # convenient python wrapper for __cuda_sum
 # it does all job with types convertation
@@ -207,7 +198,7 @@ if __name__ == '__main__':
 #    with torch.cuda.device(1):
 #        shape = (nb_events,1)
 #        y = as_tensor (R, shape, torch.float)
-    GraphBuilder.save()
+    GraphBuilder.save_csv()
     GraphBuilder.Destructor()
 
 shape = (2, 3, 4)

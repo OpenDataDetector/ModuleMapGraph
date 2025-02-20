@@ -1,0 +1,58 @@
+/***************************************************************
+ * Tracking project library - L2IT
+ * Trace reconstruction in LHC
+ * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025 Centre National de la Recherche Scientifique
+ * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ ***************************************************************/
+
+#include "vector_tools.cuh"
+
+//-----------------------------------------------
+template <class T>
+__global__ void init_vector (T* vector, int size)
+//-----------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+
+  if (i < size)
+    vector[i] = i;
+}
+
+//--------------------------------------------------------
+template <class T>
+__global__ void init_vector (T* vector, T value, int size)
+//--------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+
+  if (i < size)
+    vector[i] = value;
+}
+
+//-----------------------------------------------------------------------
+__global__ void vector_empty_elements (bool* mask, int* vector, int size)
+//-----------------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i>= size) return;
+
+  mask[i] = (vector[i] != 0);
+}
+
+//------------------------------------------------------
+template <class T>
+__global__ void compare_vectors (T* v1, T* v2, int size)
+//------------------------------------------------------
+{
+  bool result = true;
+  for (int i=0; i<size && result; i++) {
+    result *= v1[i] == v2[i];
+    if (v1[i] != v2[i]) {
+//      printf ("error at %d v1 = %d v2 = %d \n", i-1, v1[i-1], v2[i-1]);
+      printf ("error at %d v1 = %d v2 = %d \n", i, v1[i], v2[i]);
+//      printf ("error at %d v1 = %d v2 = %d \n", i+1, v1[i+1], v2[i+1]);
+    }
+  }
+  printf ("test result = %d \n", result);
+}

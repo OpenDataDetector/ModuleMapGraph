@@ -24,6 +24,17 @@ int ELEMENTS_PER_BLOCK = THREADS_PER_BLOCK * 2;
   #define CONFLICT_FREE_OFFSET(n) ((n) >> LOG_NUM_BANKS)
 #endif 
 
+__global__ void print_vector_int (int* vector, int start, int end)
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i) return;
+
+  for (int i=start; i<end; i++)
+    printf ("\033[1;46m %d \033[0m", vector[i]);
+
+  printf ("\n");
+}
+
 __global__ void print_vector_int (int* vector, int size)
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -51,7 +62,73 @@ __global__ void convert_vector (int* vector, int* vector2, int size)
   vector[i] = vector2[i];
 }
 
+//------------------------------------------------------------------------------------
+template <class I>
+__global__ void prescan_large (int *output, I *input, int size, int *sums, int blocks)
+//------------------------------------------------------------------------------------
+{
+	extern __shared__ int temp[];
 
+	int blockID = blockIdx.x;
+	int threadID = threadIdx.x;
+	int blockOffset = blockID * blocks;
+	int partial_sum = 0;
+//	if (blockOffset + threadID > size) return;
+
+	int ai = threadID;
+	int bi = threadID + (blocks / 2);
+	int bankOffsetA = CONFLICT_FREE_OFFSET (ai);
+	int bankOffsetB = CONFLICT_FREE_OFFSET (bi);
+
+	temp[ai + bankOffsetA] = input[blockOffset + ai];
+	temp[bi + bankOffsetB] = input[blockOffset + bi];
+
+	int offset = 1;
+	for (int d = blocks >> 1; d > 0; d >>= 1) { // build sum in place up the tree
+	  __syncthreads();
+	  if (threadID < d) {
+		int ai = offset * (2 * threadID + 1) - 1;
+		int bi = offset * (2 * threadID + 2) - 1;
+		ai += CONFLICT_FREE_OFFSET (ai);
+		bi += CONFLICT_FREE_OFFSET (bi);
+		temp[bi] += temp[ai];
+	  }
+    offset *= 2;
+	}
+
+	if (threadID == 0) {
+		partial_sum = temp[blocks - 1 + CONFLICT_FREE_OFFSET(blocks - 1)];
+		temp[blocks - 1 + CONFLICT_FREE_OFFSET(blocks - 1)] = 0;
+	}
+
+	for (int d = 1; d < blocks; d *= 2) { // traverse down tree & build scan
+		offset >>= 1;
+		__syncthreads();
+		if (threadID < d) {
+			int ai = offset * (2 * threadID + 1) - 1;
+			int bi = offset * (2 * threadID + 2) - 1;
+			ai += CONFLICT_FREE_OFFSET (ai);
+			bi += CONFLICT_FREE_OFFSET (bi);
+			int t = temp[ai];
+			temp[ai] = temp[bi];
+			temp[bi] += t;
+		}
+	}
+	__syncthreads();
+
+// write results to device memory
+	if (blockOffset + ai > size) return;
+
+	output[blockOffset + ai] = temp[ai + bankOffsetA];
+//	output[blockOffset + bi] = temp[bi + bankOffsetB];
+
+	if (!threadID) {
+		__threadfence();
+		sums[blockID] = partial_sum;
+	}
+}
+
+/*
 //------------------------------------------------------------------------------------
 template <class I>
 __global__ void prescan_large (int *output, I *input, int size, int *sums, int blocks)
@@ -113,10 +190,11 @@ __global__ void prescan_large (int *output, I *input, int size, int *sums, int b
 //	output[blockOffset + bi] = temp[bi + bankOffsetB];
 
 	if (!threadID) {
-//		__threadfence();
+		__threadfence();
 		sums[blockID] = partial_sum;
 	}
 }
+*/
 
 //--------------------------------------------------------
 template <class I>
@@ -167,26 +245,83 @@ void recursive_scan (int *output, I *input, int blocks, int n)
 {
   int *sums;
   int nb_sums = (n + blocks - 1) / blocks;
-	int n_sums = (nb_sums + blocks - 1) / blocks;
-  cudaMalloc (&sums, n_sums * blocks * sizeof(int));
+//  cudaMalloc (&sums, nb_sums * sizeof(int));
+  int nb_blocks_input = (n + blocks - 1) / blocks;
+	int nb_blocks_subsums = (nb_blocks_input + blocks - 1) / blocks;
+  cudaMalloc (&sums, nb_blocks_subsums * blocks * sizeof(int));
+	cudaMemset (sums, 0, nb_blocks_subsums * blocks * sizeof(int));
 
-	int *int_input;
+GPU_ERROR_CHECK (cudaGetLastError());
+  prescan_large<<<nb_sums, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (output, input, n, sums, THREADS_PER_BLOCK);
+GPU_ERROR_CHECK (cudaGetLastError());
 
-	prescan_large	<<<nb_sums, blocks, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (output, input, n, sums, blocks);
+  int n_sums = n / blocks;
+GPU_ERROR_CHECK (cudaGetLastError());
 
-	if (n_sums) {
+	if (nb_blocks_input > 1) {
+//	if (n_sums) {
+		int nbsub_sums = (nb_blocks_input + blocks) / blocks; // output size = input size + 1
 		int *cumulative_sums;
-	  cudaMalloc (&cumulative_sums, (nb_sums+1) * sizeof(int));
-		if (nb_sums > blocks)
-			recursive_scan (cumulative_sums, sums, blocks, nb_sums);
-		else
-			scan_sum<<<1,1>>> (cumulative_sums, sums, nb_sums);
-		add<<<nb_sums,blocks>>> (output, blocks, cumulative_sums, n);
+		cudaMalloc (&cumulative_sums, nbsub_sums * blocks * sizeof(int));
+GPU_ERROR_CHECK (cudaGetLastError());
+	if (nb_blocks_subsums > 1)
+		recursive_scan (cumulative_sums, sums, blocks, n_sums);
+	else
+		scan_sum<<<1,1>>> (cumulative_sums, sums, nb_blocks_input);
+GPU_ERROR_CHECK (cudaGetLastError());
+		add<<<n_sums+1,blocks>>> (output, blocks, cumulative_sums, n);
+GPU_ERROR_CHECK (cudaGetLastError());
 		cudaFree (cumulative_sums);
 	}
 
 	cudaFree (sums);
 }
+
+/*
+//------------------------------------------------------------
+template <class I>
+void recursive_scan (int *output, I *input, int blocks, int n)
+//------------------------------------------------------------
+{
+  int *sums;
+  int nb_blocks_input = (n + blocks - 1) / blocks;
+	int nb_blocks_subsums = (nb_blocks_input + blocks - 1) / blocks;
+  cudaMalloc (&sums, nb_blocks_subsums * blocks * sizeof(int));
+	cudaMemset (sums, 0, nb_blocks_subsums * blocks * sizeof(int));
+
+	std::cout << "n = " << n << std::endl;
+	std::cout << "nb blocks = " << nb_blocks_input << std::endl;
+	std::cout << "nb blocks sums = " << nb_blocks_subsums << std::endl;
+	std::cout << "---------" << std::endl;
+
+	prescan_large	<<<nb_blocks_input, blocks, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (output, input, n, sums, blocks);
+
+	if (nb_blocks_input > 1) {
+//		int nsub_sums = (nb_blocks_subsums + blocks - 1) / blocks;
+		int nsub_sums = (nb_blocks_input + blocks) / blocks; // output size = input size + 1
+		int nb_blocks_cumulative_sums = (nsub_sums + blocks - 1) / blocks;
+		std::cout << "nsub sums = " << nsub_sums << std::endl;
+		std::cout << "nb cumulative sums blocks = " << nb_blocks_cumulative_sums << std::endl;
+		std::cout << "*********" << std::endl;
+		int *cumulative_sums;
+//	  cudaMalloc (&cumulative_sums, nb_blocks_cumulative_sums * blocks * sizeof(int));
+	  cudaMalloc (&cumulative_sums, nsub_sums * blocks * sizeof(int));
+		if (nb_blocks_subsums > 1) {
+			print_vector_int<<<1,1>>> (sums, nb_blocks_input-1);
+			print_vector_int<<<1,1>>> (sums, 1023);
+			recursive_scan (cumulative_sums, sums, blocks, nb_blocks_input);
+			print_vector_int<<<1,1>>> (cumulative_sums, 0, nb_blocks_input);	
+		}
+		else
+			scan_sum<<<1,1>>> (cumulative_sums, sums, nb_blocks_input);
+//		add<<<nb_blocks_input,blocks>>> (output, blocks, cumulative_sums, n);
+		cudaFree (cumulative_sums);
+	}
+
+	cudaFree (sums);
+	std::cout << "---------------end recursive can---------------" << std::endl;
+}
+*/
 
 //-------------------------------------------------
 template <class I>

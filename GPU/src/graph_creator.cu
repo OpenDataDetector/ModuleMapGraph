@@ -268,9 +268,8 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   _event_id.push_back (eventID);
 
   CUDA_hits<T> cuda_hits (_cuda_module_map_doublet, hitID, moduleID, x, y, z, size, _blocks);
-/*
+
   std::cout << "nb of hits in event after selection = " << cuda_hits.size() << std::endl;
-  return;
 
   start_timer = clock ();
   dim3 block_dim = _blocks;
@@ -315,6 +314,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   cudaDeviceSynchronize ();
   end_doublets = clock();
 
+  /*
   //-----------------------
   // sort by hid id M2 hits
   //-----------------------

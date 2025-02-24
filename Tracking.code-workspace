@@ -92,7 +92,8 @@
 			"regex": "cpp",
 			"unordered_set": "cpp",
 			"valarray": "cpp",
-			"ranges": "cpp"
+			"ranges": "cpp",
+			"forward_list": "cpp"
 		},
 		"workbench.editor.closeOnFileDelete": false,
 		"debug.saveBeforeStart": "none",

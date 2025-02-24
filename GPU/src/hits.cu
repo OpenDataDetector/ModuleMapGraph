@@ -272,12 +272,6 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, uint64_t* hitID
   GPU_ERROR_CHECK (cudaGetLastError());
   scan_sum<<<1,1>>> (vector_int, cuda_hits_in_MM.cuda_mask(), size);
   GPU_ERROR_CHECK (cudaGetLastError());
-  print_vector<<<1,1>>> (vector_int, 10);
-  print_vector<<<1,1>>> (vector_int, size-10, size+1);
-  print_vector<<<1,1>>> (cuda_hits_in_MM.cuda_mask_sum(), size-10, size+1);
-  print_vector<<<1,1>>> (vector_int, blocks*blocks-10, blocks*blocks+10);
-  print_vector<<<1,1>>> (cuda_hits_in_MM.cuda_mask_sum(), blocks*blocks-10, blocks*blocks+10);
-  GPU_ERROR_CHECK (cudaGetLastError());
   compare_vectors<<<1,1>>> (vector_int, cuda_hits_in_MM.cuda_mask_sum(), size+1);
   GPU_ERROR_CHECK (cudaGetLastError());
   

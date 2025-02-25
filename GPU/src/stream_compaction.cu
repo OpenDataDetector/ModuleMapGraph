@@ -15,7 +15,6 @@ __global__ void compact_stream (T *output, T *input, Tintbool *mask, int *mask_s
   if (i >= size) return;
   if (!mask[i]) return;
 
-  mask_sum[i] = 0;
   output[mask_sum[i]] = input[i];
 }
 

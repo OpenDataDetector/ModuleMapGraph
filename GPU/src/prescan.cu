@@ -244,7 +244,7 @@ void recursive_scan (int *output, I *input, int blocks, int n)
 //------------------------------------------------------------
 {
   int *sums;
-  int nb_blocks_input = (n + blocks) / blocks; // = nb of elements for 'sums'
+  int nb_blocks_input = (n + blocks - 1) / blocks; // = nb of elements for 'sums'
   int nb_blocks_output = (n + blocks) / blocks; // = nb of elements for 'sums'
 	int nb_blocks_subsums = (nb_blocks_input + blocks - 1) / blocks; // nb of blocks to store 'sums'
 	std::cout << green << "nb blocks input = " << nb_blocks_input << reset;
@@ -254,11 +254,8 @@ void recursive_scan (int *output, I *input, int blocks, int n)
 	cudaMemset (sums, 0, nb_blocks_subsums * blocks * sizeof(int));
 
   prescan_large<<<nb_blocks_output, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (output, input, n, sums, THREADS_PER_BLOCK);
-	print_vector_int<<<1,1>>> (output, n-10, n+1);
 
-
-	if (nb_blocks_input > 1) {
-		int nbsub_sums = (nb_blocks_input + blocks) / blocks; // output size for 'cumulative_sums' = input size for 'sums' + 1
+	if (nb_blocks_output > 1) {
 		int *cumulative_sums;
 		cudaMalloc (&cumulative_sums, (nb_blocks_subsums * blocks + 1) * sizeof(int));
 		cudaMemset (cumulative_sums, 0, (nb_blocks_subsums * blocks + 1) * sizeof(int));
@@ -271,7 +268,7 @@ void recursive_scan (int *output, I *input, int blocks, int n)
 //		print_vector_int<<<1,1>>> (output, 0, 520);
 //		print_vector_int<<<1,1>>> (output, n-10, n+1);
 //		printf ("n = %d, nb elts = %d \n", n, nb_blocks_input);
-		add<<<nb_blocks_input+1,blocks>>> (output, blocks, cumulative_sums, n);
+		add<<<nb_blocks_output+1,blocks>>> (output, blocks, cumulative_sums, n);
 //		print_vector_int<<<1,1>>> (output, n-10, n+1);
 		cudaFree (cumulative_sums);
 	}

@@ -159,7 +159,6 @@ CUDA_hits<T>::~CUDA_hits ()
   if (_size) {
     cudaFree (_ACORN_positions);
     cudaFree (_cuda_hit_indice);
-    cudaFree (_cuda_vertices);
     cudaFree (_cuda_phi);
     cudaFree (_cuda_eta);
     cudaFree (_cuda_R);
@@ -190,6 +189,7 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, uint64_t* hitID
 
   start = clock();
   _position = 0;
+  _blocks = blocks;
 
   //-------------------------------- get direct access from gpu in wrapped code
 
@@ -197,7 +197,6 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, uint64_t* hitID
 
   uint64_t *cuda_hit_id, *cuda_module_id;
   T *cuda_x, *cuda_y, *cuda_z;
-  bool *cuda_vertices;
 
   std::cout << yellow << "# of hits = " << size << reset;
   cudaMalloc (&cuda_hit_id, size * sizeof(uint64_t));
@@ -324,9 +323,8 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, uint64_t* hitID
   cudaMalloc (&_cuda_R, _size * sizeof(T));
   cudaMalloc (&_cuda_eta, _size * sizeof(T));
   cudaMalloc (&_cuda_phi, _size * sizeof(T));
-  cudaMalloc (&_cuda_vertices, _size * sizeof(bool));
   cudaMalloc (&_ACORN_positions, _size * sizeof(int));
-  cudaMemset (_cuda_vertices, 0, _size * sizeof(bool));
+  _cuda_vertices.init (_size);
 //  cudaMemset (_cuda_hit_indice, 0, (nb_modules+1) * sizeof(int));
 
   grid_dim = (_size + blocks - 1) / blocks;
@@ -410,12 +408,11 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, uint64_t* hitID
 
   start = clock();
   _position = 0;
+  _blocks = blocks;
 
   //-------------------------------- get direct access from gpu in wrapped code
 
   start_cp2gpu = clock();
-
-  bool *cuda_vertices;
 
   std::cout << yellow << "# of hits = " << size << reset;
   _size = size;
@@ -499,9 +496,8 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, uint64_t* hitID
   cudaMalloc (&_cuda_R, _size * sizeof(T));
   cudaMalloc (&_cuda_eta, _size * sizeof(T));
   cudaMalloc (&_cuda_phi, _size * sizeof(T));
-  cudaMalloc (&_cuda_vertices, _size * sizeof(bool));
   cudaMalloc (&_ACORN_positions, _size * sizeof(int));
-  cudaMemset (_cuda_vertices, 0, _size * sizeof(bool));
+  _cuda_vertices.init(_size);
 //  cudaMemset (_cuda_hit_indice, 0, (nb_modules+1) * sizeof(int));
   end_qs = clock();
 

@@ -392,28 +392,24 @@ GPU_ERROR_CHECK (cudaGetLastError());
   int *cuda_graph_vertices_sum;
   cudaMalloc (&cuda_graph_vertices_sum, (nb_hits+1) * sizeof(int));
   GPU_ERROR_CHECK (cudaGetLastError());
-  int nb_graph_hits = scan (cuda_graph_vertices_sum, cuda_hits.cuda_vertices(), _blocks, nb_hits);
-  GPU_ERROR_CHECK (cudaGetLastError());
-//  int nb_graph_hits;
-//  cudaMemcpy (&nb_graph_hits, &(cuda_graph_vertices_sum[nb_hits]), sizeof(int), cudaMemcpyDeviceToHost);
-  cudaDeviceSynchronize();
 
 GPU_ERROR_CHECK (cudaGetLastError());
-  nodes.reduce (cuda_hits, cuda_graph_vertices_sum, nb_graph_hits, _blocks);
+  nodes.reduce (cuda_hits, _blocks);
 GPU_ERROR_CHECK (cudaGetLastError());
 
   //----------------
   // edges reduction
   //----------------
-/*
-GPU_ERROR_CHECK (cudaGetLastError());
-//  edges.reduce (cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_deta, cuda_dphi, cuda_phi_slope, cuda_edge_tag, cuda_hits.cuda_ACORN_positions(), _blocks);
+
+  GPU_ERROR_CHECK (cudaGetLastError());
+  edges.reduce (cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_deta, cuda_dphi, cuda_phi_slope, cuda_edge_tag, cuda_hits.cuda_ACORN_positions(), _blocks);
 GPU_ERROR_CHECK (cudaGetLastError());
   cudaDeviceSynchronize();
+
   int nb_graph_edges = edges.nb_edges();
 
   grid_dim = ((nb_graph_edges + block_dim.x - 1) / block_dim.x);
-//  edge_features<<<grid_dim,_blocks>>> (edges.dR(), edges.dz(), edges.r_phi_slope(), edges.source(), edges.target(), cuda_graph_vertices_sum, cuda_hits.cuda_R(), cuda_hits.cuda_z(), edges.phi_slope(), TMath::Pi(), nb_graph_edges);
+  edge_features<<<grid_dim,_blocks>>> (edges.dR(), edges.dz(), edges.r_phi_slope(), edges.source(), edges.target(), cuda_hits.cuda_vertices_sum(), cuda_hits.cuda_R(), cuda_hits.cuda_z(), edges.phi_slope(), TMath::Pi(), nb_graph_edges);
 GPU_ERROR_CHECK (cudaGetLastError());
 
   cudaDeviceSynchronize();
@@ -423,7 +419,6 @@ GPU_ERROR_CHECK (cudaGetLastError());
   size_t free_memory, total_memory;
   cudaMemGetInfo (&free_memory, &total_memory);
 GPU_ERROR_CHECK (cudaGetLastError());
-*/
 
  //-------------------
   // free memory on GPU
@@ -445,9 +440,8 @@ GPU_ERROR_CHECK (cudaGetLastError());
 
   end = clock();
 
-//  std::cout << "nb nodes in graph = " << nb_graph_hits << std::endl;
   std::cout << "nb edges after MD cuts = " << nb_doublet_edges << std::endl;
-//  std::cout << "nb edges after MT cuts = " << nb_graph_edges << std::endl;
+  std::cout << "nb edges after MT cuts = " << nb_graph_edges << std::endl;
 
   std::cout << cyan << "cpu time for hits decorations: " << (long double)(end_deco - start_deco) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time to calculate the nb of edges: " << (long double)(end_count_edges - start_count_edges) / CLOCKS_PER_SEC << reset;
@@ -456,6 +450,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   std::cout << cyan << "cpu time for geometric cuts (doublets only): " << (long double)(end_geocuts - start_geocuts) / CLOCKS_PER_SEC << reset;
   std::cout << magenta << "cpu time for global selection: " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
   std::cout << red << "cpu time for graph builder: " << (long double)(end - start_timer) / CLOCKS_PER_SEC << reset;
+  std::cout << blue << "CUDA infos: used memory " << (total_memory - free_memory)/pow(1024,3) << " Go / " << total_memory/pow(1024,3) << "Go" << reset;
 
   GPU_ERROR_CHECK (cudaGetLastError());
 }

@@ -51,6 +51,7 @@ template <class T> class CUDA_hits
     //---------
     int _position;
     int _size;
+    int _blocks;
     std::string _event_ID;
     std::vector<T> _R, _eta, _phi;
 
@@ -62,7 +63,7 @@ template <class T> class CUDA_hits
     T *_cuda_x, *_cuda_y, *_cuda_z;
     T *_cuda_R, *_cuda_eta, *_cuda_phi;
     int *_cuda_hit_indice; // _cuda_hit_indice = indices for pts: _indice_first+1 -> indice_last
-    bool *_cuda_vertices;
+    CUDA_mask _cuda_vertices;
     int* _ACORN_positions;
 
   public:
@@ -96,6 +97,9 @@ template <class T> class CUDA_hits
     inline T* cuda_eta () {return _cuda_eta;}
     inline T* cuda_phi () {return _cuda_phi;}
     inline int* cuda_hit_indice () {return _cuda_hit_indice;}
-    inline bool* cuda_vertices () {return _cuda_vertices;}
+    inline bool* cuda_vertices () {return _cuda_vertices.cuda_mask();}
+    inline int* cuda_vertices_sum () {return _cuda_vertices.cuda_mask_sum();}
+    inline int cuda_vertices_scan () {return _cuda_vertices.scan (_blocks);}
+//    inline CUDA_mask& cuda_vertices () {return _cuda_vertices;}
     inline int* cuda_ACORN_positions () {return _ACORN_positions;}
 };

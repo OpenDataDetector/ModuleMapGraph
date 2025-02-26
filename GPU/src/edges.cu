@@ -211,15 +211,11 @@ CUDA_edges<T>::~CUDA_edges ()
 //--------------------------------------------------------------------------------------------------------
 template <class T>
 void CUDA_edges<T>::reduce (int* M1, int* M2, T* deta, T* dphi, T* phi_slope, CUDA_mask& mask, int blocks)
-//void CUDA_edges<T>::reduce (int* M1, int* M2, T* deta, T* dphi, T* phi_slope, bool* mask, int* mask_sum, int blocks, int nb_edges, int mask_size)
 //--------------------------------------------------------------------------------------------------------
 {
   GPU_ERROR_CHECK (cudaGetLastError());
   assert (!_nb_edges);
   _nb_edges = mask.scan (blocks);
-//  _nb_edges = nb_edges;
-  std::cout << "NB edges = " << _nb_edges << std::endl;
-  GPU_ERROR_CHECK (cudaGetLastError());
   cudaMalloc (&_edge_source, _nb_edges * sizeof(int));
   cudaMalloc (&_edge_target, _nb_edges * sizeof(int));
   cudaMalloc (&_dR, _nb_edges * sizeof(T));
@@ -230,31 +226,21 @@ void CUDA_edges<T>::reduce (int* M1, int* M2, T* deta, T* dphi, T* phi_slope, CU
   cudaMalloc (&_r_phi_slope, _nb_edges * sizeof(T));
 
   int mask_size = mask.size();
-  std::cout << "MASK size = " << mask_size << std::endl;
   int grid_dim = (mask_size + blocks - 1) / blocks;
   compact_stream<<<grid_dim,blocks>>> (_edge_source, M1, mask.cuda_mask(), mask.cuda_mask_sum(), mask_size);
   compact_stream<<<grid_dim,blocks>>> (_edge_target, M2, mask.cuda_mask(), mask.cuda_mask_sum(), mask_size);
   compact_stream<<<grid_dim,blocks>>> (_deta, deta, mask.cuda_mask(), mask.cuda_mask_sum(), mask_size);
   compact_stream<<<grid_dim,blocks>>> (_dphi, dphi, mask.cuda_mask(), mask.cuda_mask_sum(), mask_size);
   compact_stream<<<grid_dim,blocks>>> (_phi_slope, phi_slope, mask.cuda_mask(), mask.cuda_mask_sum(), mask_size);
-//  compact_stream<<<grid_dim,blocks>>> (_edge_source, M1, mask, mask_sum, mask_size);
-//  compact_stream<<<grid_dim,blocks>>> (_edge_target, M2, mask, mask_sum, mask_size);
-//  compact_stream<<<grid_dim,blocks>>> (_deta, deta, mask, mask_sum, mask_size);
-//  compact_stream<<<grid_dim,blocks>>> (_dphi, dphi, mask, mask_sum, mask_size);
-//  compact_stream<<<grid_dim,blocks>>> (_phi_slope, phi_slope, mask, mask_sum, mask_size);
 }
 
 
 //-------------------------------------------------------------------------------------------------------------------------------
 template <class T>
 void CUDA_edges<T>::reduce (int* M1, int* M2, T* deta, T* dphi, T* phi_slope, CUDA_mask& mask, int * ACORN_positions, int blocks)
-//void CUDA_edges<T>::reduce (int* M1, int* M2, T* deta, T* dphi, T* phi_slope, bool *mask, int *mask_sum, int *ACORN_positions, int blocks, int nb_edges, int mask_size)
 //-------------------------------------------------------------------------------------------------------------------------------
 {
-  GPU_ERROR_CHECK (cudaGetLastError());
   reduce (M1, M2, deta, dphi, phi_slope, mask, blocks);
-//  reduce (M1, M2, deta, dphi, phi_slope, mask, mask_sum, blocks, nb_edges, mask_size);
-  GPU_ERROR_CHECK (cudaGetLastError());
   _ACORN = true;
   cudaMalloc (&_ACORN_edge_source, _nb_edges * sizeof(int));
   cudaMalloc (&_ACORN_edge_target, _nb_edges * sizeof(int));

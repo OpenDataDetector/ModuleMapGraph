@@ -93,7 +93,9 @@
 			"unordered_set": "cpp",
 			"valarray": "cpp",
 			"ranges": "cpp",
-			"forward_list": "cpp"
+			"forward_list": "cpp",
+			"any": "cpp",
+			"future": "cpp"
 		},
 		"workbench.editor.closeOnFileDelete": false,
 		"debug.saveBeforeStart": "none",

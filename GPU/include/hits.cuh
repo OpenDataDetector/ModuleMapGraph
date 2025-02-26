@@ -69,7 +69,6 @@ template <class T> class CUDA_hits
   public:
     CUDA_hits ();
     CUDA_hits (CUDA_module_map_doublet<T>&, uint64_t*, uint64_t*, T*, T*, T*, int, int);
-    CUDA_hits (CUDA_module_map_doublet<T>&, uint64_t*, uint64_t*, T*, T*, T*, int, int, bool);
     CUDA_hits (TTree_hits<T>&, const std::multimap<uint64_t,int>&);
     ~CUDA_hits ();
 
@@ -100,6 +99,5 @@ template <class T> class CUDA_hits
     inline bool* cuda_vertices () {return _cuda_vertices.cuda_mask();}
     inline int* cuda_vertices_sum () {return _cuda_vertices.cuda_mask_sum();}
     inline int cuda_vertices_scan () {return _cuda_vertices.scan (_blocks);}
-//    inline CUDA_mask& cuda_vertices () {return _cuda_vertices;}
     inline int* cuda_ACORN_positions () {return _ACORN_positions;}
 };

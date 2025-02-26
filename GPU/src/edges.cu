@@ -30,18 +30,9 @@ __global__ void print (float* vector, int size)
     printf ("\n");
 }
 
+
 //=====GPU functions for edges===============================================
 
-////--------------------------------------------------------
-//template <class T>
-//__global__ void init_vector (T* vector, T value, int size)
-////--------------------------------------------------------
-//{
-//  int i = blockIdx.x * blockDim.x + threadIdx.x;
-//
-//  if (i < size)
-//    vector[i] = value;
-//}
 
 //-------------------------------------------------
 __global__ void tag (int *layer, int tag, int size)
@@ -448,7 +439,6 @@ void CUDA_edges<T>::kill ()
 //-------------------------
 {
   if (_nb_edges) {
-    std::cout << red << "destroy object edges" << reset;
     if (_tag != -1) cudaFree (_edge_weight);
     if (_ACORN) {
       cudaFree (_ACORN_edge_target);

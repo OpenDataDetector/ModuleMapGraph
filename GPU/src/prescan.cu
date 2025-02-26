@@ -96,7 +96,6 @@ __global__ void scan_sum (int *output, I *input, int size)
 //--------------------------------------------------------
 {
 	int i = blockIdx.x * blockDim.x + threadIdx.x;
-	printf ("thread = %d \n", i);
   if (i) return;
 	int value = 0;
 

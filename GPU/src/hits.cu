@@ -174,7 +174,6 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, uint64_t* hitID
   uint64_t *cuda_hit_id, *cuda_module_id;
   T *cuda_x, *cuda_y, *cuda_z;
 
-  std::cout << yellow << "# of hits = " << size << reset;
   cudaMalloc (&cuda_hit_id, size * sizeof(uint64_t));
   cudaMalloc (&cuda_module_id, size * sizeof(uint64_t));
   cudaMalloc (&cuda_x, size * sizeof(T));
@@ -231,13 +230,6 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, uint64_t* hitID
 
   start_scan = clock();
   _size = cuda_hits_in_MM.scan (blocks);
-  int *vector_int;
-  cudaMalloc (&vector_int, (size+1) * sizeof(int));
-  scan_sum<<<1,1>>> (vector_int, cuda_hits_in_MM.cuda_mask(), size);
-  GPU_ERROR_CHECK (cudaGetLastError());
-  compare_vectors<<<1,1>>> (vector_int, cuda_hits_in_MM.cuda_mask_sum(), size+1);
-  GPU_ERROR_CHECK (cudaGetLastError());
-
   end_scan = clock();
 
   //-------------------------------------------------------

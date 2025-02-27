@@ -414,7 +414,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   cudaDeviceSynchronize();
   end_free = clock();
 
-  end = clock();
+  end = end_timer = clock();
 
   std::cout << "nb edges after MD cuts = " << nb_doublet_edges << std::endl;
   std::cout << "nb edges after MT cuts = " << nb_graph_edges << std::endl;
@@ -424,9 +424,30 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   std::cout << cyan << "cpu time for doublets selection: " << (long double)(end_doublets - start_doublets) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for sum edges: " << (long double)(end_sum - start_sum) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for geometric cuts (doublets only): " << (long double)(end_geocuts - start_geocuts) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for geometric cuts (triplets only): " << (long double)(end_triplets - start_triplets) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for reduction: " << (long double)(end_reduction - start_reduction) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time to free memory: " << (long double)(end_free - start_free) / CLOCKS_PER_SEC << reset;
   std::cout << magenta << "cpu time for global selection: " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
   std::cout << red << "cpu time for graph builder: " << (long double)(end - start_timer) / CLOCKS_PER_SEC << reset;
   std::cout << blue << "CUDA infos: used memory " << (total_memory - free_memory)/pow(1024,3) << " Go / " << total_memory/pow(1024,3) << "Go" << reset;
+
+  std::ofstream outfile;
+  outfile.open("excel-data.txt", std::ios_base::app);
+
+  outfile << (long double)(end_timer - start_timer) / CLOCKS_PER_SEC << ","
+            << nb_graph_edges << ","
+            << nodes.nb_nodes() << ","
+            << (long double)(end_deco - start_deco) / CLOCKS_PER_SEC << ","
+            << (long double)(end_count_edges - start_count_edges) / CLOCKS_PER_SEC << ","
+            << (long double)(end_doublets - start_doublets) / CLOCKS_PER_SEC << ","
+            << (long double)(end_sum - start_sum) / CLOCKS_PER_SEC << ","
+            << (long double)(end_geocuts - start_geocuts) / CLOCKS_PER_SEC << ","
+            << (long double)(end_triplets - start_triplets) / CLOCKS_PER_SEC << ","
+            << (long double)(end_reduction - start_reduction) / CLOCKS_PER_SEC << ","
+            << (long double)(end_free - start_free) / CLOCKS_PER_SEC << ","
+            << (total_memory - free_memory)/pow(1024,3)
+            << std::endl;
+  outfile.close();
 
   GPU_ERROR_CHECK (cudaGetLastError());
 }

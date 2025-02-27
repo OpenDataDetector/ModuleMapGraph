@@ -180,7 +180,6 @@ CUDA_edges<T>::~CUDA_edges ()
 //---------------------------
 {
   if (_nb_edges) {
-    std::cout << red << "destroy object edges" << reset;
     if (_tag != -1) cudaFree (_edge_weight);
     if (_ACORN) {
       cudaFree (_ACORN_edge_target);

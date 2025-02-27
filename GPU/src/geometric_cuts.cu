@@ -6,6 +6,29 @@
  * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
+// This function uses a bisection, to find the index of the first occurance of an element in
+// an array. For the algorithm to work, the input array must be sorted.
+//--------------------------------------------------------------------------------------------
+template<typename T>
+__device__ void findFirstWithBisect(int left, int right, T query, int &result, const T *array)
+//--------------------------------------------------------------------------------------------
+{
+  while (left <= right) {
+    int mid = left + (right - left) / 2;
+    // only terminate search if we found the first index of the hit
+    // guard against array[mid-1] to be outside of the array
+    if (array[mid] == query && (mid == left || array[mid - 1] != query)) {
+      result = mid;
+      break;
+    }
+    if (array[mid] < query) {
+      left = mid + 1;
+    } else {
+      right = mid - 1;
+    }
+  }
+}
+
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
 __device__ void hits_geometric_cuts_debug (const T& R1, const T& R2, const T& z1, const T z2, const T& eta1, const T& eta2, const T& phi1, const T& phi2, const data_type2& pi, const T& max, T& z0, T& phi_slope, T& deta, T& dphi, int ivertex, int overtex)
@@ -275,7 +298,7 @@ __global__ void triplet_cuts (bool *vertices, bool *edge_tag, int nb_triplets, i
     if (!apply_geometric_cuts (z0[p], phi_slope[p], deta[p], dphi[p], z0_min12, z0_max12, deta_min12, deta_max12, phi_slope_min12, phi_slope_max12, dphi_min12, dphi_max12)) continue;
 
     int l = shift23;
-    for (; l<ind23 && SP2 != M1_SP[l]; l++); // search first hit indice on M23_1 = M12_2
+    findFirstWithBisect(shift23, ind23 - 1, SP2, l, M1_SP);
 
     bool new_elt = false;
 

@@ -12,7 +12,8 @@ __global__ void compact_stream (T *output, T *input, Tintbool *mask, int *mask_s
 //-------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
-  if ((i >= size) || (!mask[i])) return;
+  if (i >= size) return;
+  if (!mask[i]) return;
 
   output[mask_sum[i]] = input[i];
 }
@@ -23,8 +24,9 @@ __global__ void compact_stream (T *output, T *input, int *mask_sum, int step, in
 //-------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
-  int shift = i * step;
   if (i >= size) return;
+
+  int shift = i * step;
 
   for (int k=mask_sum[i]; k<mask_sum[i+1]; k++, shift++)
     output[k] = input[shift];

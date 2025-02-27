@@ -86,7 +86,16 @@
 			"thread": "cpp",
 			"cinttypes": "cpp",
 			"__memory": "cpp",
-			"parameters": "cpp"
+			"parameters": "cpp",
+			"list": "cpp",
+			"map": "cpp",
+			"regex": "cpp",
+			"unordered_set": "cpp",
+			"valarray": "cpp",
+			"ranges": "cpp",
+			"forward_list": "cpp",
+			"any": "cpp",
+			"future": "cpp"
 		},
 		"workbench.editor.closeOnFileDelete": false,
 		"debug.saveBeforeStart": "none",

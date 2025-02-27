@@ -30,18 +30,9 @@ __global__ void print (float* vector, int size)
     printf ("\n");
 }
 
+
 //=====GPU functions for edges===============================================
 
-////--------------------------------------------------------
-//template <class T>
-//__global__ void init_vector (T* vector, T value, int size)
-////--------------------------------------------------------
-//{
-//  int i = blockIdx.x * blockDim.x + threadIdx.x;
-//
-//  if (i < size)
-//    vector[i] = value;
-//}
 
 //-------------------------------------------------
 __global__ void tag (int *layer, int tag, int size)
@@ -189,7 +180,6 @@ CUDA_edges<T>::~CUDA_edges ()
 //---------------------------
 {
   if (_nb_edges) {
-    std::cout << red << "destroy object edges" << reset;
     if (_tag != -1) cudaFree (_edge_weight);
     if (_ACORN) {
       cudaFree (_ACORN_edge_target);
@@ -213,9 +203,9 @@ template <class T>
 void CUDA_edges<T>::reduce (int* M1, int* M2, T* deta, T* dphi, T* phi_slope, CUDA_mask& mask, int blocks)
 //--------------------------------------------------------------------------------------------------------
 {
+  GPU_ERROR_CHECK (cudaGetLastError());
   assert (!_nb_edges);
   _nb_edges = mask.scan (blocks);
-  std::cout << "NB edges = " << _nb_edges << std::endl;
   cudaMalloc (&_edge_source, _nb_edges * sizeof(int));
   cudaMalloc (&_edge_target, _nb_edges * sizeof(int));
   cudaMalloc (&_dR, _nb_edges * sizeof(T));
@@ -226,7 +216,6 @@ void CUDA_edges<T>::reduce (int* M1, int* M2, T* deta, T* dphi, T* phi_slope, CU
   cudaMalloc (&_r_phi_slope, _nb_edges * sizeof(T));
 
   int mask_size = mask.size();
-  std::cout << "MASK size = " << mask_size << std::endl;
   int grid_dim = (mask_size + blocks - 1) / blocks;
   compact_stream<<<grid_dim,blocks>>> (_edge_source, M1, mask.cuda_mask(), mask.cuda_mask_sum(), mask_size);
   compact_stream<<<grid_dim,blocks>>> (_edge_target, M2, mask.cuda_mask(), mask.cuda_mask_sum(), mask_size);
@@ -449,7 +438,6 @@ void CUDA_edges<T>::kill ()
 //-------------------------
 {
   if (_nb_edges) {
-    std::cout << red << "destroy object edges" << reset;
     if (_tag != -1) cudaFree (_edge_weight);
     if (_ACORN) {
       cudaFree (_ACORN_edge_target);

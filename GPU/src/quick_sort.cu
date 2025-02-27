@@ -19,29 +19,6 @@ struct tuple_compare
 };
 */
 
-//---------------------------------------------
-__global__ void sort_test (int* sorted_SP, int *SP, int* mask, int size)
-//---------------------------------------------
-{
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
-  if (i >= size) return;
-
-  if (mask[i+1]-mask[i]>1)
-    for (int k=mask[i]; k<mask[i+1]-1; k++)
-      if (SP[sorted_SP[k]] > SP[sorted_SP[k+1]]) {
-        printf ("I = %d \n", i);
-        printf ("k = %d \n", k);
-        printf ("[%d,%d] \n", mask[i], mask[i+1]);
-        printf ("%d %d \n", SP[sorted_SP[k]], SP[sorted_SP[k+1]]);
-        printf ("SP %d %d %d %d \n", SP[1183], SP[1184], SP[1185], SP[1186]);
-        printf ("sorted SP %d %d %d %d \n", sorted_SP[1183], sorted_SP[1184], sorted_SP[1185]);
-        printf ("SP[sorted SP] %d %d %d %d \n", SP[sorted_SP[1183]], SP[sorted_SP[1184]], SP[sorted_SP[1185]]);
-       
-        printf ("Error in vector sort \n");
-        assert (false);
-      }
-}
-
 //-----------------------------------------------
 template <class T>
 __global__ void sort (T* sorted_vector, T* vector, int* pos, int size)

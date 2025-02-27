@@ -698,7 +698,7 @@ void TTree_hits<T>::push_back (const hit<T>& ht)
     data_type2 r = std::sqrt (pow (x, 2) + pow (y, 2));
     _R.push_back (r);
 
-    data_type2 r3 = std::sqrt (pow(r, 2) + pow(z,2));
+    data_type2 r3 = std::sqrt (pow(r, 2) + pow(z, 2));
     data_type2 theta = 0.5 * acos (z / r3);
     data_type2 eta = -log (tan (theta));
     _eta.push_back (eta);

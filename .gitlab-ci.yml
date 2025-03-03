@@ -113,8 +113,7 @@ GraphBuild_2024_gpu_g++:
     - yum install -y mesa-libGL # needed for LCG setup
   script:
     - echo "CUDA CI"
-    - export Tracking_path=$(pwd)
-    - export PATH=$PATH:$Tracking_path/build/nvcc/CPU
+    - source configure.gpu.cern.sh
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/GPU/data.2024 CI/GPU/data.2024
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/MM2024 CI/MM2024
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/events CI/events

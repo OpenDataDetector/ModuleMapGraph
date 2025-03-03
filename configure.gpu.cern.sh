@@ -9,9 +9,9 @@ export PATH=$PATH:$Tracking_path/build/bin
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/pbs/software/centos-8-x86_64/boost/1.84.0/lib/
 #export PATH=$PATH:/sps/l2it/collard/cmake-3.28.2/build/Bootstrap.cmk/
 #export PATH=$PATH:/sps/l2it/collard/boost/boost_1_84_0/
-module load Production/cmake/3.25.0
-module load Programming_Languages/python/3.9.1
-module load Libraries/libtorch/1.4
-module load HPC_GPU_Cloud/nvidia_hpc_sdk/21.7
-module load Compilers/gcc/12.2.0
-export HPC=CC
+#module load Production/cmake/3.25.0
+#module load Programming_Languages/python/3.9.1
+#module load Libraries/libtorch/1.4
+#module load HPC_GPU_Cloud/nvidia_hpc_sdk/21.7
+#module load Compilers/gcc/12.2.0
+#export HPC=CC

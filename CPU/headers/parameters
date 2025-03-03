@@ -6,7 +6,7 @@
 #include <cstdlib>
 #include <cxxabi.h>
 
-#define data_type1 double
+#define data_type1 float
 #define data_type2 double
 #define qs_max_steps 100 // define maximum depth for quick sort algorithm (see explicit_quick_sort kernel in quick_sort.cu)
 

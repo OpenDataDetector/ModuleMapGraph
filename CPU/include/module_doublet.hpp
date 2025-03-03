@@ -3,6 +3,7 @@
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
  * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2024 VALLIER Alexis
  * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
  * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/

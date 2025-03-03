@@ -11,7 +11,7 @@
 #set -e
 
 # CTD2023 dataset
-export year=2023
+export year=$1
 
 RED='\033[1;31m'
 GREEN='\033[1;32m'

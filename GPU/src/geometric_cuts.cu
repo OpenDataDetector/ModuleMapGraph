@@ -2,6 +2,7 @@
  * Tracking project library - L2IT
  * Trace reconstruction in LHC
  * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2025 HUTH Benjamin
  * copyright © 2024,2025 Centre National de la Recherche Scientifique
  * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/

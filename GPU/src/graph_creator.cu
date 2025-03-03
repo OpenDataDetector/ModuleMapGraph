@@ -147,9 +147,6 @@ void CUDA_graph_creator<T,module_map_type>::initialize (int device)
   clock_t start_alloc, end_alloc;
   start_alloc = clock ();
   _nb_doublets = _cuda_module_map_doublet.size();
-//  int nb_blocks = (_nb_doublets + _blocks - 1) / _blocks;
-//  cudaMalloc (&_cuda_nb_edges, nb_blocks * _blocks * sizeof(int));
-//  cudaMalloc (&_cuda_edge_sum, (nb_blocks * _blocks + 1) * sizeof(int));
   cudaMalloc (&_cuda_nb_edges, _nb_doublets * sizeof(int));
   cudaMalloc (&_cuda_edge_sum, (_nb_doublets + 1) * sizeof(int));
   end_alloc = clock ();
@@ -270,7 +267,6 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
 
   _event_id.push_back (eventID);
 
-  cudaDeviceSynchronize ();
   CUDA_hits<T> cuda_hits (_cuda_module_map_doublet, hitID, moduleID, x, y, z, size, _blocks);
   cudaDeviceSynchronize ();
 

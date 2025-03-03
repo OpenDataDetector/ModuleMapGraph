@@ -113,8 +113,8 @@ int main (int argc, char* argv[])
 // --test wrapper-end----
 */
 
-  CUDA_graph_creator<data_type1> my_graph (vm);
-//  CUDA_graph_creator<data_type1,data_type2> my_graph (vm);
+//  CUDA_graph_creator<data_type1> my_graph (vm);
+  CUDA_graph_creator<data_type1,data_type2> my_graph (vm);
   nodes<data_type1> *graph_nodes = new nodes<data_type1> [my_graph.nb_events()];
   edges<data_type1> *graph_edges = new edges<data_type1> [my_graph.nb_events()];
   for (int i=0; i<my_graph.nb_events(); i++) {

@@ -203,7 +203,6 @@ template <class T>
 void CUDA_edges<T>::reduce (int* M1, int* M2, T* deta, T* dphi, T* phi_slope, CUDA_mask& mask, int blocks)
 //--------------------------------------------------------------------------------------------------------
 {
-  GPU_ERROR_CHECK (cudaGetLastError());
   assert (!_nb_edges);
   _nb_edges = mask.scan (blocks);
   cudaMalloc (&_edge_source, _nb_edges * sizeof(int));

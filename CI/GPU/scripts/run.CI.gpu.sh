@@ -18,8 +18,8 @@ if [[ -d "$Tracking_path/log" ]]; then
 fi
 mkdir $Tracking_path/log
 
-echo  -e "\033[33;34mPlease wait, Graph Builder tests in progress on the CTD2023 dataset ...\033[0m"
-source $Tracking_path/CI/GPU/scripts/GraphBuilder-2023.CI.sh
+echo  -e "\033[33;34mPlease wait, Graph Builder tests in progress on the 2024 dataset ...\033[0m"
+source $Tracking_path/CI/GPU/scripts/GraphBuilder.CI.sh 2024
 
 #genreate dataset and adjust test (non continuouis data filenames)
 #rm $Tracking_path/log/* || true

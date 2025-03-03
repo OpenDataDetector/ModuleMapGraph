@@ -26,7 +26,7 @@ compare_files() {
 }
 
 # test on a first dataset of 10 events
-source $Tracking_path/CI/CPU/scripts/GraphBuilder.10evts.1.sh 1>/dev/null
+source $Tracking_path/CI/CPU/scripts/GraphBuilder.10evts.1.sh $year 1>/dev/null
 
 # graph 10 events
 for i in {1..9}
@@ -44,7 +44,7 @@ compare_files $Tracking_path/log/event000000010_TARGET.txt $Tracking_path/CI/CPU
 
 
 # test on a second dataset of 10 events
-source $Tracking_path/CI/CPU/scripts/GraphBuilder.10evts.2.sh 1>/dev/null
+source $Tracking_path/CI/CPU/scripts/GraphBuilder.10evts.2.sh $year 1>/dev/null
 
 # graph 10 events
 for i in {11..20}

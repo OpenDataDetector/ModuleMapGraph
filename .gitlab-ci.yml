@@ -92,7 +92,7 @@ GraphBuild_2023_cpu_g++:
     - yum install -y mesa-libGL # needed for LCG setup
   script:
     - echo "g++ CI"
-    - source setup_cvmfs_lcg.gpu.sh
+    - source configure.cpu.sh
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/CPU/data.2023 CI/CPU/data.2023
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/MM2023 CI/MM2023
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/events CI/events
@@ -111,6 +111,7 @@ GraphBuild_2024_gpu_g++:
     - yum install -y which # needed for LCG setup
     - yum install -y R # needed for LCG setup
     - yum install -y mesa-libGL # needed for LCG setup
+    - yum install -y libstdc++
   script:
     - echo "CUDA CI"
     - source configure.gpu.cern.sh

@@ -124,7 +124,7 @@ GraphBuild_2024_gpu_g++:
     - mkdir "$Tracking_path/log"
     - echo  -e "\033[33;34mPlease wait, Graph Builder tests in progress on the 2024 dataset ...\033[0m"
     - ldd $Tracking_path/build/bin/GraphBuilder.exe
-    - locate libtbb.so.12
+#    - locate libtbb.so.12
     - uname -a
     - ls /etc/yum.repos.d
     - source $Tracking_path/CI/GPU/scripts/GraphBuilder.CI.sh 2024

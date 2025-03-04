@@ -148,6 +148,22 @@ __global__ void prescan_large (int *output, I *input, int size, int *sums, int b
 	}
 }
 
+//--------------------------------------------------------
+template <class I>
+__global__ void scan_sum (int *output, I *input, int size)
+//--------------------------------------------------------
+{
+	int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i) return;
+	int value = 0;
+
+	output[0] = 0;
+	for (int k=1; k<=size; k++) {
+		value += input[k-1];
+		output[k] = value;
+	}
+}
+
 //--------------------------------------------
 template <class I>
 __global__ void scan_sum (I *vector, int size)
@@ -229,9 +245,13 @@ int scan (int *output, I *input, int blocks, int n)
 //	thrust::inclusive_scan(thrust::device, g_ptr, g_ptr + n, o_ptr); // in-place scan
 //	GPU_ERROR_CHECK (cudaGetLastError());
 //	output = thrust::raw_pointer_cast(&o_ptr[0]);
+int *out;
+cudaMalloc (&out, (n+1) * sizeof(int));
+scan_sum (out, input, n);
 	recursive_scan (output, input, blocks, n);
 	cudaMemcpy (&sum, &output[n], sizeof (int), cudaMemcpyDeviceToHost);
 	cudaDeviceSynchronize();
+	compare_vectors<<<1,1>>> (out, output, n+1);
 
 	return sum;
 }

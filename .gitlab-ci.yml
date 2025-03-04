@@ -111,7 +111,7 @@ GraphBuild_2024_gpu_g++:
     - yum install -y which # needed for LCG setup
     - yum install -y R # needed for LCG setup
     - yum install -y mesa-libGL # needed for LCG setup
-    - yum install -y libttb
+    - yum install -y ttb
     - yum info glibc
     - strings /usr/lib64/libstdc++.so.6 | grep GLIBCXX_
   script:

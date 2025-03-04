@@ -198,7 +198,7 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, uint64_t* hitID
   start_hit2module = clock();
   int nb_modules = module_map.module_map().size();
 
-  CUDA_mask cuda_hits_in_MM (size);
+  CUDA_mask cuda_hits_in_MM (size, _blocks);
   int blocks_2d = sqrt (2 * blocks);
   dim3 block_dim_2d (blocks_2d, blocks_2d);
   int grid_hits = ((size + blocks_2d - 1) / blocks_2d);
@@ -298,7 +298,7 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, uint64_t* hitID
   cudaMalloc (&_cuda_eta, _size * sizeof(T));
   cudaMalloc (&_cuda_phi, _size * sizeof(T));
   cudaMalloc (&_ACORN_positions, _size * sizeof(int));
-  _cuda_vertices.init (_size);
+  _cuda_vertices.init (_size, _blocks);
 
   grid_dim = (_size + blocks - 1) / blocks;
   sort<<<grid_dim,blocks>>> (_cuda_hit_id, cuda_reduced_hit_id, cuda_sorted_hit_module, _size);

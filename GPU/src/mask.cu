@@ -60,13 +60,17 @@ __global__ void tag_mask (T* mask, int* vector, int size)
 
 //=====GPU functions for mask================================================
 
-//-----------------------------
-CUDA_mask::CUDA_mask (int size)
-//-----------------------------
+//-----------------------------------------
+CUDA_mask::CUDA_mask (int size, int blocks)
+//-----------------------------------------
 {
   _size = size;
-  cudaMalloc (&_cuda_mask, _size * sizeof(bool));
-  cudaMalloc (&_cuda_mask_sum, (_size+1) * sizeof(int));
+  _blocks = blocks;
+  int nb_blocks = (_size + _blocks - 1) / _blocks;
+//  cudaMalloc (&_cuda_mask, _size * sizeof(bool));
+//  cudaMalloc (&_cuda_mask_sum, (_size+1) * sizeof(int));
+  cudaMalloc (&_cuda_mask, nb_blocks * _blocks * sizeof(bool));
+  cudaMalloc (&_cuda_mask_sum, (nb_blocks*_blocks+1) * sizeof(int));
   cudaMemset (_cuda_mask, 0, _size * sizeof(bool));
 }
 
@@ -80,14 +84,18 @@ CUDA_mask::~CUDA_mask ()
   }
 }
 
-//-----------------------------
-void CUDA_mask::init (int size)
-//-----------------------------
+//-----------------------------------------
+void CUDA_mask::init (int size, int blocks)
+//-----------------------------------------
 {
   assert (!_size);
   _size = size;
-  cudaMalloc (&_cuda_mask, _size * sizeof(bool));
-  cudaMalloc (&_cuda_mask_sum, (_size+1) * sizeof(int));
+  _blocks = blocks;
+  int nb_blocks = (_size + _blocks - 1) / _blocks;
+//  cudaMalloc (&_cuda_mask, _size * sizeof(bool));
+//  cudaMalloc (&_cuda_mask_sum, (_size+1) * sizeof(int));
+  cudaMalloc (&_cuda_mask, nb_blocks * _blocks * sizeof(bool));
+  cudaMalloc (&_cuda_mask_sum, (nb_blocks*_blocks+1) * sizeof(int));
   cudaMemset (_cuda_mask, 0, _size * sizeof(bool));
 }
 

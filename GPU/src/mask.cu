@@ -105,7 +105,10 @@ int CUDA_mask::scan (int blocks)
 {
   assert (_size);
   int sum;
+  GPU_ERROR_CHECK (cudaGetLastError());
   ::scan (_cuda_mask_sum, _cuda_mask, blocks, _size);
+  GPU_ERROR_CHECK (cudaGetLastError());
+  cudaDeviceSynchronize();
   cudaMemcpy (&sum, &_cuda_mask_sum[_size], sizeof(int), cudaMemcpyDeviceToHost);
   cudaDeviceSynchronize();
 

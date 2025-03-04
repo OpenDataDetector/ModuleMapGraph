@@ -272,6 +272,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   GPU_ERROR_CHECK (cudaGetLastError());
   cudaDeviceSynchronize ();
 
+  /*
   start_timer = clock ();
   dim3 block_dim = _blocks;
 
@@ -461,6 +462,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
             << std::endl;
   outfile.close();
 
+  */
   GPU_ERROR_CHECK (cudaGetLastError());
 }
 

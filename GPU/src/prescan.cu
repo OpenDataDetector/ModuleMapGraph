@@ -109,11 +109,11 @@ __global__ void prescan_large (int *output, I *input, int size, int *sums, int b
 	int partial_sum = 0;
 	if (blockOffset + threadID > size) return;
 	//if (blockOffset + threadID + blocks / 2> size) return;
-	int i = blockIdx.x * blockDim.x + threadIdx.x;
-	if (i >=size) return;
 
 	int ai = threadID;
 	int bi = threadID + (blocks / 2);
+	if (ai >= n) printf ("ai = %d, blockOffset = %d, threadID = %d, size = %d \n", ai, blockOffset, threadID, size);
+	if (bi >= n) printf ("bi = %d, blockOffset = %d, threadID = %d, size = %d \n", bi, blockOffset, threadID, size);
 	int bankOffsetA = CONFLICT_FREE_OFFSET (ai);
 	int bankOffsetB = CONFLICT_FREE_OFFSET (bi);
 

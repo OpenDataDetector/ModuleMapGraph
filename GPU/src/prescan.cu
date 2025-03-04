@@ -10,6 +10,7 @@
 
 #include <stdio.h>
 #include <thrust/scan.h>
+#include <thrust/device_ptr.h>
 #include <CUDA_vector_tools>
 #include <CUDA_error_check>
 
@@ -23,6 +24,7 @@ int ELEMENTS_PER_BLOCK = THREADS_PER_BLOCK * 2;
 #else
   #define CONFLICT_FREE_OFFSET(n) ((n) >> LOG_NUM_BANKS)
 #endif 
+
 
 //------------------------------------------------------------------------------------
 template <class I>
@@ -90,6 +92,19 @@ __global__ void prescan_large (int *output, I *input, int size, int *sums, int b
 	}
 }
 
+//--------------------------------------------
+template <class I>
+__global__ void scan_sum (I *vector, int size)
+//--------------------------------------------
+{
+	int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i) return;
+
+	for (int k=0; k<size-1; k++) {
+		vector[k+1] += vector[k];
+	}
+}
+
 //-------------------------------------------------------------
 __global__ void add (int *output, int length, int *n, int size)
 //-------------------------------------------------------------
@@ -115,6 +130,9 @@ void recursive_scan (int *output, I *input, int blocks, int n, bool last_call=fa
 		last_call = true;
 		nb_blocks_subsums++;
 	}
+	std::cout << green << "nb blocks input = " << nb_blocks_input << reset;
+	std::cout << green << "nb blocks sub sums = " << nb_blocks_subsums << reset;
+
   cudaMalloc (&sums, nb_blocks_subsums * blocks * sizeof(int));
 	cudaMemset (sums, 0, nb_blocks_subsums * blocks * sizeof(int));
 
@@ -129,7 +147,6 @@ void recursive_scan (int *output, I *input, int blocks, int n, bool last_call=fa
 		cudaMemset (cumulative_sums, 0, (nb_blocks_subsums * blocks + 1) * sizeof(int));
 		GPU_ERROR_CHECK (cudaGetLastError());
 		if (nb_blocks_subsums > 1)
-  GPU_ERROR_CHECK (cudaGetLastError());
 			recursive_scan (cumulative_sums, sums, blocks, nb_blocks_input);
 		add<<<nb_blocks_output+1,blocks>>> (output, blocks, cumulative_sums, n);
 		cudaFree (cumulative_sums);
@@ -144,6 +161,15 @@ int scan (int *output, I *input, int blocks, int n)
 //-------------------------------------------------
 {
 	int sum;
+	std::cout << "---------------------------------------------------------" << std::endl;
+	GPU_ERROR_CHECK (cudaGetLastError());
+	thrust::device_ptr<I> g_ptr = thrust::device_pointer_cast(input);
+//	GPU_ERROR_CHECK (cudaGetLastError());
+	thrust::device_ptr<int> o_ptr = thrust::device_pointer_cast(output);
+//	GPU_ERROR_CHECK (cudaGetLastError());
+	thrust::inclusive_scan(thrust::device, g_ptr, g_ptr + n, o_ptr); // in-place scan
+	GPU_ERROR_CHECK (cudaGetLastError());
+//	output = thrust::raw_pointer_cast(&o_ptr[0]);
 	recursive_scan (output, input, blocks, n);
 	cudaMemcpy (&sum, &output[n], sizeof (int), cudaMemcpyDeviceToHost);
 	cudaDeviceSynchronize();

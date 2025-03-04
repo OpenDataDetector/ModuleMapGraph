@@ -21,16 +21,16 @@ class CUDA_mask
 //=============
 {
   private:
-    int _size, _blocks;
+    int _size;
     bool *_cuda_mask;
     int *_cuda_mask_sum;
 
   public:
     CUDA_mask () {_size = 0;}
-    CUDA_mask (int, int);
+    CUDA_mask (int);
     ~CUDA_mask ();
 
-    void init (int, int);
+    void init (int);
     int scan (int);
     void reverse (int);
 

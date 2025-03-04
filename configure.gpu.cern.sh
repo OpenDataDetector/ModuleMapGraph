@@ -1,5 +1,5 @@
 #!/bin/sh -i
-source setup_cvmfs_lcg.gpu.cern.sh
+source /cvmfs/sft.cern.ch/lcg/views/LCG_103cuda/x86_64-centos9-gcc11-opt/setup.sh
 export Tracking_path=$(pwd)
 export PATH=$PATH:$Tracking_path/build/bin
 #export CUDA_HOME=/usr/local/cuda-12

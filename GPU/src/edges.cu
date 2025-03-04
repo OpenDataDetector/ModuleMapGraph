@@ -386,7 +386,7 @@ void CUDA_edges<T>::cut_new_edges (CUDA_edges<T>& target_edges_layer, int blocks
   int size_target = (nb_target_edges + blocks_2D - 1) / blocks_2D;
   dim3 grid_dim_2D (size_source, size_target);
 
-  CUDA_mask mask (_nb_edges, blocks);
+  CUDA_mask mask (_nb_edges);
   cudaMemset (mask.cuda_mask(), false, _nb_edges * sizeof (bool));
   ::connect_edges<<<grid_dim_2D,block_dim_2D>>> (mask.cuda_mask(), nb_source_edges, _edge_target, nb_target_edges, target_edges_layer._edge_source);
   (*this).reduce (mask, blocks);

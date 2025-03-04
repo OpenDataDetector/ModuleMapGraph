@@ -351,7 +351,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   grid_dim = ((nb_doublet_edges + block_dim.x - 1) / block_dim.x);
   hits_geometric_cuts<<<grid_dim,block_dim>>> (cuda_z0, cuda_phi_slope, cuda_deta, cuda_dphi, cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_hits.cuda_R(), cuda_hits.cuda_z(), cuda_hits.cuda_eta(), cuda_hits.cuda_phi(), TMath::Pi(), nb_doublet_edges);
 
-  CUDA_mask cuda_edge_tag (nb_doublet_edges, _blocks);
+  CUDA_mask cuda_edge_tag (nb_doublet_edges);
 
   cudaDeviceSynchronize();
   end_geocuts = clock();
@@ -572,7 +572,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   hits_geometric_cuts<<<grid_dim,block_dim>>> (cuda_z0, cuda_phi_slope, cuda_deta, cuda_dphi, cuda_reduced_M1_hits, cuda_reduced_M2_hits, _cuda_TThits[event].cuda_R(), _cuda_TThits[event].cuda_z(), _cuda_TThits[event].cuda_eta(), _cuda_TThits[event].cuda_phi(), TMath::Pi(), nb_doublet_edges);
 GPU_ERROR_CHECK (cudaGetLastError());
 
-  CUDA_mask cuda_edge_tag (nb_doublet_edges, _blocks);
+  CUDA_mask cuda_edge_tag (nb_doublet_edges);
 //  cudaMemset (cuda_edge_tag.cuda_mask(), 0, nb_doublet_edges * sizeof(bool));
 GPU_ERROR_CHECK (cudaGetLastError());
 

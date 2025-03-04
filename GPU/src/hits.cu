@@ -229,7 +229,7 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, uint64_t* hitID
   //------------------------------------------------------------------------------------
 
   start_scan = clock();
-///  _size = cuda_hits_in_MM.scan (blocks);
+  _size = cuda_hits_in_MM.scan (blocks);
   end_scan = clock();
 
   //-------------------------------------------------------
@@ -344,7 +344,7 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, uint64_t* hitID
   cudaMalloc (&mask_sum, (nb_modules+1) * sizeof(int));
   init_vector<<<grid_dim,blocks>>> (mask, true, nb_modules);
   fill_empty_module_indices<<<grid_dim,blocks>>> (_cuda_hit_indice, nb_modules);
-///  mask_size = scan (mask_sum, mask, blocks, nb_modules);
+  mask_size = scan (mask_sum, mask, blocks, nb_modules);
 
   cudaFree (mask_sum);
   cudaFree (mask);

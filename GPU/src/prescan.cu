@@ -92,7 +92,7 @@ __global__ void prescan_large (int *output, I *input, int size, int *sums, int b
 	int blockOffset = blockID * blocks;
 	int partial_sum = 0;
 //	if (blockOffset + threadID > size) return;
-	if (blockOffset + threadID > size) return;
+	if (blockOffset + threadID + blocks / 2> size) return;
 //	int i = blockIdx.x * blockDim.x + threadIdx.x;
 
 	int ai = threadID;

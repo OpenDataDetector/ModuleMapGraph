@@ -44,6 +44,7 @@ __global__ void prescan_large (int *output, I *input, int size, int *sums, int b
 	int bankOffsetA = CONFLICT_FREE_OFFSET (ai);
 	int bankOffsetB = CONFLICT_FREE_OFFSET (bi);
 
+	/*
 	temp[ai + bankOffsetA] = input[blockOffset + ai];
 	temp[bi + bankOffsetB] = input[blockOffset + bi];
 
@@ -90,6 +91,7 @@ __global__ void prescan_large (int *output, I *input, int size, int *sums, int b
 //		__threadfence();
 		sums[blockID] = partial_sum;
 	}
+		*/
 }
 
 //--------------------------------------------
@@ -126,10 +128,12 @@ void recursive_scan (int *output, I *input, int blocks, int n, bool last_call=fa
   int nb_blocks_input = (n + blocks - 1) / blocks; // = nb of elements for 'sums' (nb of elements to store 'input' elements)
   int nb_blocks_output = (n + blocks) / blocks; // = nb of blocks to store 'output' elements
 	int nb_blocks_subsums = (nb_blocks_input + blocks - 1) / blocks; // nb of blocks to store 'sums'
+/*
 	if (nb_blocks_subsums == 1 && !last_call) {
 		last_call = true;
 		nb_blocks_subsums++;
 	}
+		*/
 	std::cout << green << "nb blocks input = " << nb_blocks_input << reset;
 	std::cout << green << "nb blocks sub sums = " << nb_blocks_subsums << reset;
 
@@ -140,6 +144,7 @@ void recursive_scan (int *output, I *input, int blocks, int n, bool last_call=fa
   prescan_large<<<nb_blocks_output, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (output, input, n, sums, THREADS_PER_BLOCK);
   GPU_ERROR_CHECK (cudaGetLastError());
 
+	/*
 	if (nb_blocks_output > 1) {
 		int *cumulative_sums;
 		cudaMalloc (&cumulative_sums, (nb_blocks_subsums * blocks + 1) * sizeof(int));
@@ -151,7 +156,7 @@ void recursive_scan (int *output, I *input, int blocks, int n, bool last_call=fa
 		add<<<nb_blocks_output+1,blocks>>> (output, blocks, cumulative_sums, n);
 		cudaFree (cumulative_sums);
 	}
-
+*/
 	cudaFree (sums);
 }
 
@@ -163,11 +168,11 @@ int scan (int *output, I *input, int blocks, int n)
 	int sum;
 	std::cout << "---------------------------------------------------------" << std::endl;
 	GPU_ERROR_CHECK (cudaGetLastError());
-	thrust::device_ptr<I> g_ptr = thrust::device_pointer_cast(input);
+//	thrust::device_ptr<I> g_ptr = thrust::device_pointer_cast(input);
 //	GPU_ERROR_CHECK (cudaGetLastError());
-	thrust::device_ptr<int> o_ptr = thrust::device_pointer_cast(output);
+//	thrust::device_ptr<int> o_ptr = thrust::device_pointer_cast(output);
 //	GPU_ERROR_CHECK (cudaGetLastError());
-	thrust::inclusive_scan(thrust::device, g_ptr, g_ptr + n, o_ptr); // in-place scan
+//	thrust::inclusive_scan(thrust::device, g_ptr, g_ptr + n, o_ptr); // in-place scan
 	GPU_ERROR_CHECK (cudaGetLastError());
 //	output = thrust::raw_pointer_cast(&o_ptr[0]);
 	recursive_scan (output, input, blocks, n);

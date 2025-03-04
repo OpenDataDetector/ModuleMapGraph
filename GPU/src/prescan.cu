@@ -91,8 +91,8 @@ __global__ void prescan_large (int *output, I *input, int size, int *sums, int b
 	int threadID = threadIdx.x;
 	int blockOffset = blockID * blocks;
 	int partial_sum = 0;
-//	if (blockOffset + threadID > size) return;
-	if (blockOffset + threadID + blocks / 2> size) return;
+	if (blockOffset + threadID > size) return;
+	//if (blockOffset + threadID + blocks / 2> size) return;
 //	int i = blockIdx.x * blockDim.x + threadIdx.x;
 
 	int ai = threadID;
@@ -185,6 +185,7 @@ void recursive_scan (int *output, I *input, int blocks, int n, bool last_call=fa
 	if (nb_blocks_subsums == 1 && !last_call) {
 		last_call = true;
 		nb_blocks_subsums++;
+		std::cout << "last call" << std::endl;
 	}
 	std::cout << green << "nb blocks input = " << nb_blocks_input << reset;
 	std::cout << green << "nb blocks sub sums = " << nb_blocks_subsums << reset;
@@ -203,7 +204,7 @@ void recursive_scan (int *output, I *input, int blocks, int n, bool last_call=fa
 		cudaMemset (cumulative_sums, 0, (nb_blocks_subsums * blocks + 1) * sizeof(int));
 		GPU_ERROR_CHECK (cudaGetLastError());
 		if (nb_blocks_subsums > 1)
-			recursive_scan (cumulative_sums, sums, blocks, nb_blocks_input);
+			recursive_scan (cumulative_sums, sums, blocks, nb_blocks_input, last_call);
 		add<<<nb_blocks_output+1,blocks>>> (output, blocks, cumulative_sums, n);
 		cudaFree (cumulative_sums);
 	}

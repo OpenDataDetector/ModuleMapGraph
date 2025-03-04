@@ -175,7 +175,7 @@ int scan (int *output, I *input, int blocks, int n)
 //	thrust::inclusive_scan(thrust::device, g_ptr, g_ptr + n, o_ptr); // in-place scan
 	GPU_ERROR_CHECK (cudaGetLastError());
 //	output = thrust::raw_pointer_cast(&o_ptr[0]);
-	recursive_scan (output, input, blocks, n);
+//	recursive_scan (output, input, blocks, n);
 	cudaMemcpy (&sum, &output[n], sizeof (int), cudaMemcpyDeviceToHost);
 	cudaDeviceSynchronize();
 

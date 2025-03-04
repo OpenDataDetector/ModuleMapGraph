@@ -267,7 +267,9 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
 
   _event_id.push_back (eventID);
 
+  GPU_ERROR_CHECK (cudaGetLastError());
   CUDA_hits<T> cuda_hits (_cuda_module_map_doublet, hitID, moduleID, x, y, z, size, _blocks);
+  GPU_ERROR_CHECK (cudaGetLastError());
   cudaDeviceSynchronize ();
 
   start_timer = clock ();

@@ -19,11 +19,11 @@
 int THREADS_PER_BLOCK = 512;
 int ELEMENTS_PER_BLOCK = THREADS_PER_BLOCK * 2;
 
-//#ifdef ZERO_BANK_CONFLICTS
+#ifdef ZERO_BANK_CONFLICTS
   #define CONFLICT_FREE_OFFSET(n) ((n) >> NUM_BANKS + (n) >> (2 * LOG_NUM_BANKS))
-//#else
-//  #define CONFLICT_FREE_OFFSET(n) ((n) >> LOG_NUM_BANKS)
-//#endif 
+#else
+  #define CONFLICT_FREE_OFFSET(n) ((n) >> LOG_NUM_BANKS)
+#endif 
 
 __global__ void prescan(int *output, int *input, int blocks)
 {
@@ -91,17 +91,17 @@ __global__ void prescan_large (int *output, I *input, int size, int *sums, int b
 	int threadID = threadIdx.x;
 	int blockOffset = blockID * blocks;
 	int partial_sum = 0;
+//	if (blockOffset + threadID > size) return;
 	if (blockOffset + threadID > size) return;
+//	int i = blockIdx.x * blockDim.x + threadIdx.x;
 
 	int ai = threadID;
 	int bi = threadID + (blocks / 2);
 	int bankOffsetA = CONFLICT_FREE_OFFSET (ai);
 	int bankOffsetB = CONFLICT_FREE_OFFSET (bi);
 
-//	temp[ai + bankOffsetA] = input[blockOffset + ai];
-//	temp[bi + bankOffsetB] = input[blockOffset + bi];
-	temp[ai + bankOffsetA] = input[ai];
-	temp[bi + bankOffsetB] = input[bi];
+	temp[ai + bankOffsetA] = input[blockOffset + ai];
+	temp[bi + bankOffsetB] = input[blockOffset + bi];
 
 	int offset = 1;
 	for (int d = blocks >> 1; d > 0; d >>= 1) { // build sum in place up the tree
@@ -139,8 +139,6 @@ __global__ void prescan_large (int *output, I *input, int size, int *sums, int b
 // write results to device memory
 	if (blockOffset + ai > size) return;
 
-//	output[ai] = temp[ai + bankOffsetA];
-//	output[bi] = temp[bi + bankOffsetB];
 	output[blockOffset + ai] = temp[ai + bankOffsetA];
 //	output[blockOffset + bi] = temp[bi + bankOffsetB];
 

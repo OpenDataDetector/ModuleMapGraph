@@ -240,7 +240,7 @@ template <class T, class module_map_type>
 CUDA_graph_creator<T,module_map_type>::~CUDA_graph_creator ()
 //-----------------------------------------------------------
 {
-  delete [] _cuda_TThits;
+//  delete [] _cuda_TThits;
   cudaFree (_cuda_edge_sum);
   cudaFree (_cuda_nb_edges);
 }

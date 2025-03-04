@@ -23,7 +23,23 @@ int ELEMENTS_PER_BLOCK = THREADS_PER_BLOCK * 2;
   #define CONFLICT_FREE_OFFSET(n) ((n) >> NUM_BANKS + (n) >> (2 * LOG_NUM_BANKS))
 #else
   #define CONFLICT_FREE_OFFSET(n) ((n) >> LOG_NUM_BANKS)
-#endif 
+#endif
+
+template <class T>
+__global__ void compare_vectors_tmp (T* v1, T* v2, int size)
+{
+  bool result = true;
+  for (int i=0; i<size && result; i++) {
+    result *= v1[i] == v2[i];
+    if (v1[i] != v2[i]) {
+//      printf ("error at %d v1 = %d v2 = %d \n", i-1, v1[i-1], v2[i-1]);
+      printf ("error at %d v1 = %d v2 = %d \n", i, v1[i], v2[i]);
+//      printf ("error at %d v1 = %d v2 = %d \n", i+1, v1[i+1], v2[i+1]);
+      assert(0);
+    }
+  }
+  printf ("test result = %d \n", result);
+}
 
 __global__ void prescan(int *output, int *input, int blocks)
 {
@@ -247,11 +263,11 @@ int scan (int *output, I *input, int blocks, int n)
 //	output = thrust::raw_pointer_cast(&o_ptr[0]);
 int *out;
 cudaMalloc (&out, (n+1) * sizeof(int));
-scan_sum (out, input, n);
+scan_sum<<<1,1>>> (out, input, n);
 	recursive_scan (output, input, blocks, n);
 	cudaMemcpy (&sum, &output[n], sizeof (int), cudaMemcpyDeviceToHost);
 	cudaDeviceSynchronize();
-	compare_vectors<<<1,1>>> (out, output, n+1);
+	compare_vectors_tmp<<<1,1>>> (out, output, n+1);
 
 	return sum;
 }

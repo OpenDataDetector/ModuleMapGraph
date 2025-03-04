@@ -112,6 +112,7 @@ GraphBuild_2024_gpu_g++:
     - yum install -y R # needed for LCG setup
     - yum install -y mesa-libGL # needed for LCG setup
     - yum info glibc
+    - strings /usr/lib64/libstdc++.so.6 | grep GLIBCXX_
   script:
     - echo "CUDA CI"
     - source configure.gpu.cern.sh

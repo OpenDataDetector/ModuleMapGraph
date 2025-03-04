@@ -1,5 +1,5 @@
 #!/bin/sh -i
-source setup_cvmfs_lcg.gpu.sh
+source setup_cvmfs_lcg.gpu.cern.sh
 export Tracking_path=$(pwd)
 export PATH=$PATH:$Tracking_path/build/bin
 #export CUDA_HOME=/usr/local/cuda-12

@@ -118,13 +118,18 @@ void recursive_scan (int *output, I *input, int blocks, int n, bool last_call=fa
   cudaMalloc (&sums, nb_blocks_subsums * blocks * sizeof(int));
 	cudaMemset (sums, 0, nb_blocks_subsums * blocks * sizeof(int));
 
+  GPU_ERROR_CHECK (cudaGetLastError());
   prescan_large<<<nb_blocks_output, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (output, input, n, sums, THREADS_PER_BLOCK);
+  GPU_ERROR_CHECK (cudaGetLastError());
 
 	if (nb_blocks_output > 1) {
 		int *cumulative_sums;
 		cudaMalloc (&cumulative_sums, (nb_blocks_subsums * blocks + 1) * sizeof(int));
+		GPU_ERROR_CHECK (cudaGetLastError());
 		cudaMemset (cumulative_sums, 0, (nb_blocks_subsums * blocks + 1) * sizeof(int));
+		GPU_ERROR_CHECK (cudaGetLastError());
 		if (nb_blocks_subsums > 1)
+  GPU_ERROR_CHECK (cudaGetLastError());
 			recursive_scan (cumulative_sums, sums, blocks, nb_blocks_input);
 		add<<<nb_blocks_output+1,blocks>>> (output, blocks, cumulative_sums, n);
 		cudaFree (cumulative_sums);

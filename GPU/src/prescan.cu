@@ -26,6 +26,18 @@ int ELEMENTS_PER_BLOCK = THREADS_PER_BLOCK * 2;
 #endif
 
 template <class T>
+__global__ void print_vector_tmp (T* vector, int begin, int end)
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i) return;
+
+  for (int i=begin; i<end; i++)
+    printf ("%d ", vector[i]);
+
+  printf ("\n");
+}
+
+template <class T>
 __global__ void compare_vectors_tmp (T* v1, T* v2, int size)
 {
   bool result = true;
@@ -108,17 +120,23 @@ __global__ void prescan_large (int *output, I *input, int size, int *sums, int b
 	int blockOffset = blockID * blocks;
 	int partial_sum = 0;
 	if (blockOffset + threadID > size) return;
-	//if (blockOffset + threadID + blocks / 2> size) return;
 
 	int ai = threadID;
 	int bi = threadID + (blocks / 2);
-	if (ai >= size) printf ("ai = %d, blockOffset = %d, threadID = %d, size = %d \n", ai, blockOffset, threadID, size);
-	if (bi >= size) printf ("bi = %d, blockOffset = %d, threadID = %d, size = %d \n", bi, blockOffset, threadID, size);
 	int bankOffsetA = CONFLICT_FREE_OFFSET (ai);
 	int bankOffsetB = CONFLICT_FREE_OFFSET (bi);
 
+
+//	if (ai + bankOffsetA >= size){
+//		printf ("\033[31m value %d out of bound \033[0m \d");
+//		printf ("ai + bankOffsetA = %d, size = %d \n", ai + bankOffsetA, size);
+//	}
+	
 	temp[ai + bankOffsetA] = input[blockOffset + ai];
-	temp[bi + bankOffsetB] = input[blockOffset + bi];
+	if (blockOffset + bi < size)
+		temp[bi + bankOffsetB] = input[blockOffset + bi];
+	else
+		temp[bi + bankOffsetB] = 0;
 
 	int offset = 1;
 	for (int d = blocks >> 1; d > 0; d >>= 1) { // build sum in place up the tree
@@ -218,10 +236,11 @@ void recursive_scan (int *output, I *input, int blocks, int n, bool last_call=fa
 	if (nb_blocks_subsums == 1 && !last_call) {
 		last_call = true;
 		nb_blocks_subsums++;
-		std::cout << "last call" << std::endl;
+//		std::cout << "last call" << std::endl;
 	}
-	std::cout << green << "nb blocks input = " << nb_blocks_input << reset;
-	std::cout << green << "nb blocks sub sums = " << nb_blocks_subsums << reset;
+//	std::cout << green << "nb blocks input = " << nb_blocks_input << reset;
+//	std::cout << green << "nb blocks sub sums = " << nb_blocks_subsums << reset;
+//	std::cout << green << "nb elements = " << n << reset;
 
   cudaMalloc (&sums, nb_blocks_subsums * blocks * sizeof(int));
 	cudaMemset (sums, 0, nb_blocks_subsums * blocks * sizeof(int));
@@ -232,9 +251,12 @@ void recursive_scan (int *output, I *input, int blocks, int n, bool last_call=fa
 
 	if (nb_blocks_output > 1) {
 		int *cumulative_sums;
-		cudaMalloc (&cumulative_sums, (nb_blocks_subsums * blocks + 1) * sizeof(int));
+		int nb_blocks_cumulative_sum = (nb_blocks_input + blocks - 1) / blocks;
+//		cudaMalloc (&cumulative_sums, (nb_blocks_subsums * blocks + 1) * sizeof(int));
+		cudaMalloc (&cumulative_sums, ((nb_blocks_subsums+1) * blocks) * sizeof(int));
 		GPU_ERROR_CHECK (cudaGetLastError());
-		cudaMemset (cumulative_sums, 0, (nb_blocks_subsums * blocks + 1) * sizeof(int));
+//		cudaMemset (cumulative_sums, 0, (nb_blocks_subsums * blocks + 1) * sizeof(int));
+		cudaMemset (cumulative_sums, 0, ((nb_blocks_subsums+1) * blocks) * sizeof(int));
 		GPU_ERROR_CHECK (cudaGetLastError());
 		if (nb_blocks_subsums > 1)
 			recursive_scan (cumulative_sums, sums, blocks, nb_blocks_input, last_call);
@@ -251,15 +273,18 @@ int scan (int *output, I *input, int blocks, int n)
 {
 	int sum;
 	std::cout << "---------------------------------------------------------" << std::endl;
-//	GPU_ERROR_CHECK (cudaGetLastError());
+	GPU_ERROR_CHECK (cudaGetLastError());
 //	thrust::device_ptr<I> g_ptr = thrust::device_pointer_cast(input);
 //	GPU_ERROR_CHECK (cudaGetLastError());
 //	thrust::device_ptr<int> o_ptr = thrust::device_pointer_cast(output);
 //	int* ptr;
 //	cudaMalloc (&ptr, (n+1)*sizeof(int));
+//	cudaMemset (ptr, 0, (n+1)*sizeof(int));
 //	thrust::device_ptr<int> o_ptr = thrust::device_pointer_cast(ptr);
 //	GPU_ERROR_CHECK (cudaGetLastError());
-//	thrust::inclusive_scan(thrust::device, g_ptr, g_ptr + n, o_ptr); // in-place scan
+//	thrust::inclusive_scan(thrust::device, g_ptr, g_ptr + n, o_ptr+1); // in-place scan
+//	print_vector_tmp<<<1,1>>> (ptr, 0, 10);
+//	exit(0);
 //	GPU_ERROR_CHECK (cudaGetLastError());
 //	output = thrust::raw_pointer_cast(&o_ptr[0]);
 int *out;
@@ -268,6 +293,7 @@ scan_sum<<<1,1>>> (out, input, n);
 	recursive_scan (output, input, blocks, n);
 	cudaMemcpy (&sum, &output[n], sizeof (int), cudaMemcpyDeviceToHost);
 	cudaDeviceSynchronize();
+//	compare_vectors_tmp<<<1,1>>> (out, ptr, n+1);
 	compare_vectors_tmp<<<1,1>>> (out, output, n+1);
 
 	return sum;

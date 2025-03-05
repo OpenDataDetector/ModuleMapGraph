@@ -355,8 +355,8 @@ class EventDataset(Dataset):
 
 if __name__ == "__main__":
     hparams = {
-#        "input_dir": "/scratch_ssd/l2it/atlas/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24_BUGGED/ttbar_uncorr/pu200/v5/feature_store/valset",
-        "input_dir": "/scratch_ssd/l2it/atlas/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24_BUGGED/ttbar_uncorr/pu200/v5/feature_store/trainset",
+        "input_dir": "/scratch_ssd/l2it/atlas/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24_BUGGED/ttbar_uncorr/pu200/v5/feature_store/valset",
+#        "input_dir": "/scratch_ssd/l2it/atlas/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24_BUGGED/ttbar_uncorr/pu200/v5/feature_store/trainset",
         "module_map": "/scratch_ssd/chcollar/Tracking/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10",
         "precision": "double",
         "event_prefix": "ttbar_uncorr_pu200_dumpv5_acorn2.0.0",
@@ -365,7 +365,7 @@ if __name__ == "__main__":
     }
     print(hparams)
 
-    data = EventDataset(input_dir=hparams["input_dir"], num_events=7800, hparams=hparams)
+    data = EventDataset(input_dir=hparams["input_dir"], num_events=1000, hparams=hparams)
 
     mmg_ = MMG(hparams=hparams)
 

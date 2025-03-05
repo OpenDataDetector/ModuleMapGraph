@@ -365,7 +365,7 @@ if __name__ == "__main__":
     }
     print(hparams)
 
-    data = EventDataset(input_dir=hparams["input_dir"], num_events=1000, hparams=hparams)
+    data = EventDataset(input_dir=hparams["input_dir"], num_events=7800, hparams=hparams)
 
     mmg_ = MMG(hparams=hparams)
 

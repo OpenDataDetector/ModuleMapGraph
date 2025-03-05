@@ -126,12 +126,6 @@ __global__ void prescan_large (int *output, I *input, int size, int *sums, int b
 	int bankOffsetA = CONFLICT_FREE_OFFSET (ai);
 	int bankOffsetB = CONFLICT_FREE_OFFSET (bi);
 
-
-//	if (ai + bankOffsetA >= size){
-//		printf ("\033[31m value %d out of bound \033[0m \d");
-//		printf ("ai + bankOffsetA = %d, size = %d \n", ai + bankOffsetA, size);
-//	}
-	
 	temp[ai + bankOffsetA] = input[blockOffset + ai];
 	if (blockOffset + bi < size)
 		temp[bi + bankOffsetB] = input[blockOffset + bi];
@@ -272,7 +266,7 @@ int scan (int *output, I *input, int blocks, int n)
 //-------------------------------------------------
 {
 	int sum;
-	std::cout << "---------------------------------------------------------" << std::endl;
+//	std::cout << "---------------------------------------------------------" << std::endl;
 	GPU_ERROR_CHECK (cudaGetLastError());
 //	thrust::device_ptr<I> g_ptr = thrust::device_pointer_cast(input);
 //	GPU_ERROR_CHECK (cudaGetLastError());
@@ -287,14 +281,14 @@ int scan (int *output, I *input, int blocks, int n)
 //	exit(0);
 //	GPU_ERROR_CHECK (cudaGetLastError());
 //	output = thrust::raw_pointer_cast(&o_ptr[0]);
-int *out;
-cudaMalloc (&out, (n+1) * sizeof(int));
-scan_sum<<<1,1>>> (out, input, n);
+
+//int *out;
+//cudaMalloc (&out, (n+1) * sizeof(int));
+//scan_sum<<<1,1>>> (out, input, n);
 	recursive_scan (output, input, blocks, n);
 	cudaMemcpy (&sum, &output[n], sizeof (int), cudaMemcpyDeviceToHost);
 	cudaDeviceSynchronize();
-//	compare_vectors_tmp<<<1,1>>> (out, ptr, n+1);
-	compare_vectors_tmp<<<1,1>>> (out, output, n+1);
+//	compare_vectors_tmp<<<1,1>>> (out, output, n+1);
 
 	return sum;
 }

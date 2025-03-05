@@ -123,6 +123,7 @@ GraphBuild_2024_gpu_g++:
     - export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/lib64
     - mkdir "$Tracking_path/log"
     - echo  -e "\033[33;34mPlease wait, Graph Builder tests in progress on the 2024 dataset ...\033[0m"
+    - echo -e $LD_LIBRARY_PATH
     - ldd $Tracking_path/build/bin/GraphBuilder.exe
     - uname -a
     - ls /etc/yum.repos.d

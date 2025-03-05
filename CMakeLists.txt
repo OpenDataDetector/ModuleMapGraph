@@ -13,6 +13,7 @@ include(GNUInstallDirs)
 # Setup compile options
 option(USE_MPI OFF "Build MPI version")
 option(USE_CUDA OFF "Build CUDA version")
+option(USE_CUDA_LAUNCH_BOUNDS "Whether to use launch bounds to optimize performance")
 option(WITH_NUMPY_EXPORT ON "Add methods to export to numpy *.npz")
 option(WITH_PYTORCH_EXPORT OFF "Add methods to export to pytorch *.pyg")
 

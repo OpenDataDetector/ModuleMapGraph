@@ -33,7 +33,7 @@ build-gpu:
   script:
     - echo "CUDA compilation"
     - source setup_cvmfs_lcg.gpu.sh
-    - cmake -S . -B build -D USE_CUDA=ON -D CMAKE_CXX_STANDARD=17 -D WITH_PYTORCH_EXPORT=OFF -D WITH_NUMPY_EXPORT=OFF
+    - cmake -S . -B build -D USE_CUDA=ON -D CMAKE_CXX_STANDARD=17 -D WITH_PYTORCH_EXPORT=OFF -D WITH_NUMPY_EXPORT=OFF -D USE_CUDA_LAUNCH_BOUNDS=ON
     - cmake --build build --
 
 Compilation:

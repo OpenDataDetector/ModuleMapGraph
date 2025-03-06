@@ -113,6 +113,7 @@ GraphBuilder_2024_gpu_g++:
     - yum install -y mesa-libGL # needed for LCG setup
     - yum install -y tbb-devel
     - yum info glibc
+    - ln -sf /usr/lib64/libtbb.so.12 /usr/lib/libtbb.so
 #    - strings /usr/lib64/libstdc++.so.6 | grep GLIBCXX_
   script:
     - echo "CUDA CI"

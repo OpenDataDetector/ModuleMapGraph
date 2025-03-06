@@ -117,7 +117,7 @@ GraphBuilder_2024_gpu_g++:
     - strings /usr/lib64/libstdc++.so.6 | grep GLIBCXX_
   script:
     - echo "CUDA CI"
-    - setup_cvmfs_lcg.gpu.sh
+    - source setup_cvmfs_lcg.gpu.sh
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/GPU/data.2024 CI/GPU/data.2024
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/MM2024 CI/MM2024
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/events CI/events

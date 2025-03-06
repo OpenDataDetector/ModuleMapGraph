@@ -36,7 +36,6 @@ build-gpu:
     - cmake -S . -B build -D USE_CUDA=ON -D CMAKE_CXX_STANDARD=17 -D WITH_PYTORCH_EXPORT=OFF -D WITH_NUMPY_EXPORT=OFF
     - cmake --build build --
 
-
 ModuleMap_2023:
   tags:
     # Make you job be executed in a shared runner that has CVMFS mounted

@@ -84,6 +84,7 @@ GraphBuilder_2024_cpu_g++:
     # Make you job be executed in a shared runner that has CVMFS mounted
     - k8s-cvmfs
   stage: test
+  
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH

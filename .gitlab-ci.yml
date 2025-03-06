@@ -112,8 +112,8 @@ GraphBuilder_2024_gpu_g++:
     - yum install -y R # needed for LCG setup
     - yum install -y mesa-libGL # needed for LCG setup
     - yum install -y tbb-devel
-    - yum install -y gcc
     - yum info glibc
+    - ln -sf /usr/lib64/libtbb.so.2 /usr/lib64/libtbb.so.12
     - strings /usr/lib64/libstdc++.so.6 | grep GLIBCXX_
   script:
     - echo "CUDA CI"
@@ -125,6 +125,7 @@ GraphBuilder_2024_gpu_g++:
     - mkdir "$Tracking_path/log"
     - echo  -e "\033[33;34mPlease wait, Graph Builder tests in progress on the 2024 dataset ...\033[0m"
     - ldd $Tracking_path/build/bin/GraphBuilder.exe
+    - uname -a
     - ls /etc/yum.repos.d
     - source $Tracking_path/CI/GPU/scripts/GraphBuilder.CI.sh 2024
 

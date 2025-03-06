@@ -13,5 +13,5 @@ fi
 
 dir="$( cd "$( dirname "${this_script}" )" && pwd )"
 #source $dir/setup_cvmfs_lcg97.sh
-source $dir/setup_cvmfs_lcg103.sh
+source $dir/CI_setup_cvmfs_lcg103.gpu.sh
 #source  $dir/setup_cvmfs_lcg105.gpu.sh

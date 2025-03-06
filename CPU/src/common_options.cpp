@@ -176,8 +176,8 @@ void common_options::add_graph_options (boost::program_options::options_descript
   opt.add_options () ("cut1-phi-slice", boost::program_options::value<T>()->default_value(0.), "Lower value of the phi cut");
   opt.add_options () ("cut2-phi-slice", boost::program_options::value<T>()->default_value(0.), "Upper value of the phi cut");
   opt.add_options () ("eta-region", boost::program_options::value<bool>()->default_value(false), "Create a reduced graph by appliying an eta cut");
-  opt.add_options () ("cut1-eta", boost::program_options::value<float>()->default_value(0.), "Lower value of the eta cut");
-  opt.add_options () ("cut2-eta", boost::program_options::value<float>()->default_value(0.), "Upper value of the eta cut");
+  opt.add_options () ("cut1-eta", boost::program_options::value<T>()->default_value(0.), "Lower value of the eta cut");
+  opt.add_options () ("cut2-eta", boost::program_options::value<T>()->default_value(0.), "Upper value of the eta cut");
   opt.add_options () ("not-follow-electron", boost::program_options::value<bool>()->default_value(false), "boolean, whether or not to follow electrons");
   opt.add_options () ("only-this-pdgID", boost::program_options::value<int>()->default_value(-1), "If value != 1, only compute efficiency for this kind of pdgID particle");
   opt.add_options () ("isML", boost::program_options::value<bool>(), "Metric Learning used to create the graphs");
@@ -230,10 +230,11 @@ boost::program_options::variables_map common_options::parse (const boost::progra
 
 
 //---------------------------------------------------------------------------------------------
+template <class T>
 void common_options::add_walkthrough_options (boost::program_options::options_description& opt)
 //---------------------------------------------------------------------------------------------
 {
-  opt.add_options() ("walkthrough-weights-cut", boost::program_options::value<float>()->default_value(0.), "weight min value for edges cut");
+  opt.add_options() ("walkthrough-weights-cut", boost::program_options::value<T>()->default_value(0.), "weight min value for edges cut");
   opt.add_options() ("walkthrough-min-hits", boost::program_options::value<int>()->default_value(7), "min hits in a trace");
 }
 

@@ -64,7 +64,7 @@ class common_options
     /// Add common graph-related options.
     template <class T> void add_graph_options (boost::program_options::options_description&);
 
-    void add_walkthrough_options (boost::program_options::options_description&);
+    template <class T> void add_walkthrough_options (boost::program_options::options_description&);
 
     /// Parse options and return the resulting variables map.
     ///

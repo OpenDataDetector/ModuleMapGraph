@@ -32,7 +32,7 @@ build-gpu:
     - yum install -y mesa-libGL # needed for LCG setup
   script:
     - echo "CUDA compilation"
-    - source setup_cvmfs_lcg.gpu.cern.sh
+    - source setup_cvmfs_lcg.gpu.CI_cern.sh
     - cmake -S . -B build -D USE_CUDA=ON -D CMAKE_CXX_STANDARD=17 -D WITH_PYTORCH_EXPORT=OFF -D WITH_NUMPY_EXPORT=OFF
     - cmake --build build --
 
@@ -115,7 +115,6 @@ GraphBuilder_2024_gpu_g++:
     - yum info glibc
     - ln -sf /usr/lib64/libtbb.so.2 /usr/lib64/libtbb.so.12
     - strings /usr/lib64/libstdc++.so.6 | grep GLIBCXX_
-    
   script:
     - echo "CUDA CI"
     - source configure.gpu.CI_cern.sh

@@ -20,7 +20,7 @@ build-cpu-g++:
     expire_in: 60 minutes
 
 
-build-gpu:
+build-gpu-nvcc:
   tags:
     - k8s-cvmfs
   stage: build
@@ -101,7 +101,7 @@ GraphBuilder_2024_cpu_g++:
     - source $Tracking_path/CI/CPU/scripts/GraphBuilder.CI.sh 2024
 
 
-GraphBuilder_2024_gpu_g++:
+GraphBuilder_2024_gpu_nvcc:
   tags:
     - k8s-cvmfs
   stage: test

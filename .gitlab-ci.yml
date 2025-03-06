@@ -48,6 +48,7 @@ ModuleMap_2023:
     - yum install -y which # needed for LCG setup
     - yum install -y R # needed for LCG setup
     - yum install -y mesa-libGL # needed for LCG setup
+    
   script:
     - echo "g++ CI"
     - source configure.cpu.sh

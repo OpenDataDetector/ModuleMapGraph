@@ -128,7 +128,6 @@ GraphBuilder_2024_gpu_g++:
     - ls /etc/yum.repos.d
     - source $Tracking_path/CI/GPU/scripts/GraphBuilder.CI.sh 2024
 
-
 # deploy-prod:
 #   stage: deploy
 #   script:

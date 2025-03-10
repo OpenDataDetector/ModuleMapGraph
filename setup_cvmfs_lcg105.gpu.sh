@@ -13,7 +13,7 @@ else
   return
 fi
 
-lcg_release=LCG_105cuda
+lcg_release=LCG_105_cuda
 lcg_compiler=gcc11-opt
 lcg_platform=x86_64-${lcg_os}-${lcg_compiler}
 

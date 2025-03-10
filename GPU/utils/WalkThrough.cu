@@ -35,7 +35,7 @@ int main (int argc, char* argv[])
   //  Options::addGraphCreationOptions (desc);
   my_common_options.add_output_options (desc);
   my_common_options.add_graph_options<data_type1> (desc);
-  my_common_options.add_walkthrough_options (desc);
+  my_common_options.add_walkthrough_options<data_type1> (desc);
 
   boost::program_options::variables_map vm = my_common_options.parse (desc, argc, argv);
   if (vm.empty()) return EXIT_FAILURE;

@@ -204,9 +204,7 @@ void CUDA_edges<T>::reduce (int* M1, int* M2, T* deta, T* dphi, T* phi_slope, CU
 //--------------------------------------------------------------------------------------------------------
 {
   assert (!_nb_edges);
-  GPU_ERROR_CHECK (cudaGetLastError());
   _nb_edges = mask.scan (blocks);
-  GPU_ERROR_CHECK (cudaGetLastError());
   cudaMalloc (&_edge_source, _nb_edges * sizeof(int));
   cudaMalloc (&_edge_target, _nb_edges * sizeof(int));
   cudaMalloc (&_dR, _nb_edges * sizeof(T));
@@ -231,9 +229,7 @@ template <class T>
 void CUDA_edges<T>::reduce (int* M1, int* M2, T* deta, T* dphi, T* phi_slope, CUDA_mask& mask, int * ACORN_positions, int blocks)
 //-------------------------------------------------------------------------------------------------------------------------------
 {
-  GPU_ERROR_CHECK (cudaGetLastError());
   reduce (M1, M2, deta, dphi, phi_slope, mask, blocks);
-  GPU_ERROR_CHECK (cudaGetLastError());
   _ACORN = true;
   cudaMalloc (&_ACORN_edge_source, _nb_edges * sizeof(int));
   cudaMalloc (&_ACORN_edge_target, _nb_edges * sizeof(int));

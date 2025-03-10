@@ -21,7 +21,7 @@ template <class T> T epsilon () {
   }
 
   if (Tname == "float") return 1E-8;
-  if (Tname == "double") return 1E-16;
+  if (Tname == "double") return 1E-12;
   std::cout << "unknown type for template. Please add precision value in file CPU/headers/parameters" << std::endl;
   exit(0);
 }

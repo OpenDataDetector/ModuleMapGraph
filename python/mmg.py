@@ -40,10 +40,11 @@ class MMG:
         )
 
         # TODO: LINK TO YAML FILES
-        options = (c_char_p * 23)(
+        options = (c_char_p * 15)(
             b"GraphBuilder.exe",
             b"--gpu-nb-blocks=512",
             b"--gpu-nb-events=1",
+            b"--gpu-core=1",
             b"--input-dir=1event",
             b"--input-filename-pattern=event",
             # b"--input-module-map=/sps/atlas/s/scaillou/itk/GNN4ITkTeam/sandbox/MMG/ModuleMapGraph/module_map/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10",
@@ -56,15 +57,6 @@ class MMG:
             b"--save-graph-on-disk-npz=False",
             b"--save-graph-on-disk-pyg=False",
             b"--save-graph-on-disk-csv=False",
-            b"--min-pt-cut=1",
-            b"--min-nhits=3",
-            b"--phi-slice=False",
-            b"--cut1-phi-slice=0.",
-            b"--cut2-phi-slice=0.",
-            b"--eta-region=False",
-            b"--cut1-eta=0.",
-            b"--cut2-eta=0.",
-            b"--gpu-core=1",
         )
 
         self.GraphBuilder.GraphBuilder(len(options), options)

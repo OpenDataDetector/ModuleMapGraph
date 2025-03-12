@@ -264,6 +264,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
 
   start = clock();
   std::cout << "nb of hits in event = " << size << std::endl;
+  std::cout << "nb blocks used = " << _blocks << std::endl;
 
   _event_id.push_back (eventID);
 

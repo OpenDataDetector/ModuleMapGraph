@@ -54,8 +54,10 @@ template <class T> class CUDA_walkthrough
 
     void weight_cuts (T);
     void first_edges (CUDA_edges<T>&);
+    void last_edges (CUDA_edges<T>&);
     void end_edges (CUDA_edges<T>&, CUDA_edges<T>&);
     void next_edges (CUDA_edges<T>&, CUDA_edges<T>&);
+    void previous_edges (CUDA_edges<T>&, CUDA_edges<T>&);
     int layers (CUDA_edges<T>*, int=0);
     void layers_duplicate_edges (CUDA_edges<T>*, int);
     void sort (CUDA_edges<T>&, CUDA_edges<T>&);

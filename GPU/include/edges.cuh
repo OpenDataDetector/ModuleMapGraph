@@ -72,4 +72,5 @@ template <class T> class CUDA_edges
     
 //    void compact (CUDA_edges<T>&, CUDA_mask&);
 
+    template <class Tf> friend std::ostream& operator << (std::ostream&, const CUDA_edges<Tf>&);
 };

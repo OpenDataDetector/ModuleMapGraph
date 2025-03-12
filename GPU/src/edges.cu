@@ -492,3 +492,15 @@ int* CUDA_edges<T>::ACORN_target ()
   assert (_ACORN);
   return _ACORN_edge_target;
 }
+
+
+//--------------------------------------------------------------------------------
+template <class Tf> std::ostream& operator << (std::ostream& s, const CUDA_edges<Tf>& edges)
+//--------------------------------------------------------------------------------
+{
+  assert (edges._nb_edges);
+
+  print_vector<<<1,1>>> (edges._edge_source, edges._nb_edges);
+
+  return s;
+}

@@ -219,6 +219,7 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, uint64_t* hitID
 //  dim3 grid_dim_2d (grid_hits, 0.5*(grid_hits+1));
 //  dim3 grid_dim_2d (grid_hits, 0.5*(grid_hits+1));
 //  kill_duplicate_hitID<<<grid_dim_2d,block_dim_2d>>> (cuda_hits_in_MM.cuda_mask(), cuda_hit_id, size);
+
   dim3 grid_dim ((size + blocks - 1) / blocks);
   kill_duplicate_classified_hitID<<<grid_dim,blocks>>> (cuda_hits_in_MM.cuda_mask(), cuda_hit_id, size);
   cudaDeviceSynchronize();

@@ -111,8 +111,8 @@ void build (char* event_ID, uint64_t* hitID, uint64_t* moduleID, data_type1 *x, 
   (*_graph).build (_cuda_nodes, _cuda_edges, eventID, hitID, moduleID, x, y, z, size);
   _cuda_nodes.DeviceToHost (_nodes);
   _cuda_edges.DeviceToHost (_edges);
-  std::cout << "***** nb nodes = " << _cuda_nodes.nb_nodes() << std::endl;
-  std::cout << "***** nb edge = " << _cuda_edges.nb_edges() << std::endl;
+//  std::cout << "***** nb nodes = " << _cuda_nodes.nb_nodes() << std::endl;
+//  std::cout << "***** nb edge = " << _cuda_edges.nb_edges() << std::endl;
 }
 
 

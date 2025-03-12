@@ -16,8 +16,8 @@
 
 #define NUM_BANKS 16
 #define LOG_NUM_BANKS 4
-int THREADS_PER_BLOCK = 512;
-int ELEMENTS_PER_BLOCK = THREADS_PER_BLOCK * 2;
+//int THREADS_PER_BLOCK = 512;
+//int ELEMENTS_PER_BLOCK = THREADS_PER_BLOCK * 2;
 
 #ifdef ZERO_BANK_CONFLICTS
   #define CONFLICT_FREE_OFFSET(n) ((n) >> NUM_BANKS + (n) >> (2 * LOG_NUM_BANKS))
@@ -150,7 +150,8 @@ void recursive_scan (int *output, I *input, int blocks, int n, bool last_call=fa
   cudaMalloc (&sums, nb_blocks_subsums * blocks * sizeof(int));
 	cudaMemset (sums, 0, nb_blocks_subsums * blocks * sizeof(int));
 
-  prescan_large<<<nb_blocks_output, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (output, input, n, sums, THREADS_PER_BLOCK);
+//  prescan_large<<<nb_blocks_output, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (output, input, n, sums, THREADS_PER_BLOCK);
+  prescan_large<<<nb_blocks_output, blocks, 4 * blocks * sizeof(int)>>> (output, input, n, sums, blocks);
 
 	if (nb_blocks_output > 1) {
 		int *cumulative_sums;

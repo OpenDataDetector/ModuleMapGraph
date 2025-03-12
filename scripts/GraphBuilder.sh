@@ -1,5 +1,5 @@
 GraphBuilder.exe \
-    --gpu-nb-blocks=64 \
+    --gpu-nb-blocks=512 \
     --gpu-core=1 \
     --gpu-nb-events=1 \
     --input-dir=event.Heberth \ #2024events \ #event.Heberth \ # 1event \ #2024events \ # 100events \ # CTD23  2024events event.acorn \ # 100events events.Jan.J001 \

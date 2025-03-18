@@ -72,6 +72,22 @@ __global__ void print_vector (T* vector, int size)
   printf ("\n");
 }
 
+//----------------------------------------------------------------
+template <class T>
+__global__ void print_colored_vector (T* vector, int size, int nb)
+//----------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i) return;
+
+  for (int i=0; i<nb; i++)
+    printf ("\033[32m%d ", vector[i]);
+    for (int i=nb; i<size; i++)
+    printf ("\033[31m%d ", vector[i]);
+
+  printf ("\n");
+}
+
 //----------------------------------------------------------
 template <class T>
 __global__ void print_vector (T* vector, int begin, int end)

@@ -61,12 +61,12 @@ select opt in "${programs[@]}"; do
       ;;
     "Graph Builder (GPU nvc)")
       ln -sf $Tracking_path/build/nvcc/bin $Tracking_path/build/
-#      /usr/local/cuda-12.1/bin/ncu ./build/bin/GraphBuilder.exe --gpu-nb-blocks=512 --input-dir=1event --gpu-nb-events=1 --input-filename-pattern=event --input-module-map=ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10 --input-strip-modules=stripModules_v00_2023-06-07.root --strip-hit-pair=False --output-dir=OUTPUT_DIR_GEN --give-true-graph=True --save-graph-on-disk-graphml=True --save-graph-on-disk-npz=True --save-graph-on-disk-pyg=True --save-graph-on-disk-csv=True --min-pt-cut=1 --min-nhits=3 --phi-slice=False --cut1-phi-slice=0. --cut2-phi-slice=0. --eta-region=False --cut1-eta=0. --cut2-eta=0.
-      /usr/local/cuda-12.1/bin/nsys profile ./build/bin/GraphBuilder.exe --gpu-nb-blocks=512 --input-dir=1event --gpu-nb-events=1 --input-filename-pattern=event --input-module-map=ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10 --input-strip-modules=stripModules_v00_2023-06-07.root --strip-hit-pair=False --output-dir=OUTPUT_DIR_GEN --give-true-graph=True --save-graph-on-disk-graphml=True --save-graph-on-disk-npz=True --save-graph-on-disk-pyg=True --save-graph-on-disk-csv=True --min-pt-cut=1 --min-nhits=3 --phi-slice=False --cut1-phi-slice=0. --cut2-phi-slice=0. --eta-region=False --cut1-eta=0. --cut2-eta=0.
+      /usr/local/cuda-12.1/bin/ncu ./build/bin/GraphBuilder.exe --gpu-nb-blocks=512 --input-dir=1event --gpu-nb-events=1 --input-filename-pattern=event --input-module-map=ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10 --input-strip-modules=stripModules_v00_2023-06-07.root --strip-hit-pair=False --output-dir=OUTPUT_DIR_GEN --give-true-graph=True --save-graph-on-disk-graphml=True --save-graph-on-disk-npz=True --save-graph-on-disk-pyg=True --save-graph-on-disk-csv=True --min-pt-cut=1 --min-nhits=3 --phi-slice=False --cut1-phi-slice=0. --cut2-phi-slice=0. --eta-region=False --cut1-eta=0. --cut2-eta=0.
       ;;
     "Graph Builder (GPU nsys)")
       ln -sf $Tracking_path/build/nvcc/bin $Tracking_path/build/
-      /usr/local/cuda-12.1/bin/nsys profile ./build/bin/GraphBuilder.exe --gpu-nb-blocks=512 --gpu-core=1 --gpu-nb-events=1 \
+      /usr/local/cuda-12.1/bin/nsys profile --stats=true -t nvtx,cuda --force-overwrite true ./build/bin/GraphBuilder.exe \
+                                                                --gpu-nb-blocks=512 --gpu-core=1 --gpu-nb-events=1 \
                                                                 --input-dir=2024events \
                                                                 --input-filename-pattern=ttbar_uncorr_pu200_dumpv5_acorn2.0.0_event \
                                                                 --input-module-map=/scratch_ssd/chcollar/Tracking/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10 \

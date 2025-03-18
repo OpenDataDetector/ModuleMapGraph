@@ -181,6 +181,7 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
     // cut low edge weights
     //---------------------
     weight_cuts (_weights_cut);
+    std::cout << "nb of edges after first cut at 001 = " << (*_edges).nb_edges() << std::endl;
 
     CUDA_edges<T> *edge_layers;
     edge_layers = new CUDA_edges<T> [30]; // up to 30 layers of hits
@@ -190,6 +191,7 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
     // ----------------------
     std::cout << red << "calling 1st edges" << reset;
     first_edges (edge_layers[0]); // (from the center of the detector)
+//    last_edges (edge_layers[0]); // (to the center of the detector)
     std::cout << red << "end calling 1st edges" << reset;
 
     //------------------
@@ -198,13 +200,20 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
     int nb_layers = layers (edge_layers);
     std::cout << "nb layers = " << nb_layers << std::endl;
     std::cout << "nb filtered edges = " << (*_edges).nb_edges() << std::endl;
+
     int sum = 0;
     for (int i=0; i<nb_layers; i++)
       sum += edge_layers[i].nb_edges();
     std::cout << "nb of edges in layers = " << sum << std::endl;
-//    for (int i=0; i<nb_layers; i++)
-//      std::cout << edge_layers[i];
+    print_colored_vector<<<1,1>>> (edge_layers[22].source(), edge_layers[22].nb_edges(), edge_layers[22].nb_edges());
+    print_colored_vector<<<1,1>>> (edge_layers[22].target(), edge_layers[22].nb_edges(), edge_layers[22].nb_edges());
+    std::cout << edge_layers[22];
+  std::cout << edge_layers[21];
+  std::cout << edge_layers[20];
 
+    //-----------------------------
+    // tag edges from 0 to nb edges
+    //-----------------------------
     edge_layers[nb_layers-1].tag_edges (_blocks);
 
     _factor = 1;
@@ -301,25 +310,28 @@ void CUDA_walkthrough<T>::first_edges (CUDA_edges<T>& cuda_first_edges)
   dim3 grid_dim_2d (size_2d, size_2d);
   first_vertex<<<grid_dim_2d,block_dim_2d>>> (cuda_first_vertex_mask.cuda_mask(), (*_edges).source(), (*_edges).target(), nb_edges);
 
-  //-------------
-  // reduce edges
-  //-------------
-
-  CUDA_mask cuda_other_vertex_mask (nb_edges);
-  reverse_mask<<<grid_dim,_blocks>>> (cuda_other_vertex_mask.cuda_mask(), cuda_first_vertex_mask.cuda_mask(), nb_edges);
-  CUDA_edges<T> cuda_other_vertex (_edges, cuda_other_vertex_mask, _blocks);
-  int nb_other_vertices = cuda_other_vertex.nb_edges();
-
   //------------------
   // build first edges
   //------------------
 
   cuda_first_edges.build (_edges, cuda_first_vertex_mask, _blocks);
 
+  //-------------
+  // reduce edges
+  //-------------
+
+  cuda_first_vertex_mask.reverse (_blocks);
+//  CUDA_mask cuda_other_vertex_mask (nb_edges);
+//  reverse_mask<<<grid_dim,_blocks>>> (cuda_other_vertex_mask.cuda_mask(), cuda_first_vertex_mask.cuda_mask(), nb_edges);
+//  CUDA_edges<T> cuda_other_vertex (_edges, cuda_other_vertex_mask, _blocks);
+  CUDA_edges<T> cuda_other_vertex (_edges, cuda_first_vertex_mask, _blocks);
+  int nb_other_vertices = cuda_other_vertex.nb_edges();
+
   std::cout << blue << "nb 1st vertices = " << cuda_first_edges.nb_edges() << reset;
   std::cout << "# other vertices = " << nb_other_vertices << std::endl;
 
-  (*_edges).reduce (cuda_other_vertex_mask, _blocks);
+//  (*_edges).reduce (cuda_other_vertex_mask, _blocks);
+  (*_edges).reduce (cuda_first_vertex_mask, _blocks);
 
   std::cout << "nb edges = " << (*_edges).nb_edges() << std::endl;
   std::cout << "end 1st edges" << std::endl;
@@ -436,21 +448,21 @@ void CUDA_walkthrough<T>::end_edges (CUDA_edges<T>& cuda_first_edges, CUDA_edges
 }
 
 
-//---------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------
 // extract next edge
 template <class T>
-void CUDA_walkthrough<T>::next_edges (CUDA_edges<T>& cuda_next_edges, CUDA_edges<T>& cuda_prev_edges)
-//---------------------------------------------------------------------------------------------------
+void CUDA_walkthrough<T>::next_edges (CUDA_edges<T>& cuda_next_edges, CUDA_edges<T>& cuda_previous_edges)
+//-------------------------------------------------------------------------------------------------------
 {
   int blocks_2d = sqrt (2 * _blocks);
   dim3 block_dim_2d (blocks_2d, blocks_2d);
   int nb_vertices = (*_edges).nb_edges();
-  int nb_prev_vertices = cuda_prev_edges.nb_edges();
+  int nb_previous_vertices = cuda_previous_edges.nb_edges();
   int size_vtxo = (nb_vertices + blocks_2d - 1) / blocks_2d;
-  int size_vtx1 = (nb_prev_vertices + blocks_2d - 1) / blocks_2d;
+  int size_vtx1 = (nb_previous_vertices + blocks_2d - 1) / blocks_2d;
   dim3 grid_dim_2d_vtx2 (size_vtx1, size_vtxo);
   CUDA_mask cuda_next_vertex_mask (nb_vertices);
-  next_vertex<<<grid_dim_2d_vtx2,block_dim_2d>>> (cuda_next_vertex_mask.cuda_mask(), cuda_prev_edges.target(), (*_edges).source(), nb_prev_vertices, nb_vertices);
+  next_vertex<<<grid_dim_2d_vtx2,block_dim_2d>>> (cuda_next_vertex_mask.cuda_mask(), cuda_previous_edges.target(), (*_edges).source(), nb_previous_vertices, nb_vertices);
 
   cuda_next_edges.build (_edges, cuda_next_vertex_mask, _blocks);
 }
@@ -470,7 +482,7 @@ void CUDA_walkthrough<T>::previous_edges (CUDA_edges<T>& cuda_next_edges, CUDA_e
   int size_vtx1 = (nb_prev_vertices + blocks_2d - 1) / blocks_2d;
   dim3 grid_dim_2d_vtx2 (size_vtx1, size_vtxo);
   CUDA_mask cuda_next_vertex_mask (nb_vertices);
-  next_vertex<<<grid_dim_2d_vtx2,block_dim_2d>>> (cuda_next_vertex_mask.cuda_mask(), cuda_prev_edges.source(), (*_edges).target(), nb_prev_vertices, nb_vertices); // invert prev_edges et _edges ????
+  next_vertex<<<grid_dim_2d_vtx2,block_dim_2d>>> (cuda_next_vertex_mask.cuda_mask(), cuda_prev_edges.source(), (*_edges).target(), nb_prev_vertices, nb_vertices);
 
   cuda_next_edges.build (_edges, cuda_next_vertex_mask, _blocks);
 }
@@ -485,6 +497,7 @@ int CUDA_walkthrough<T>::layers (CUDA_edges<T> *edge_layers, int step)
   step++;
   std::cout << "calling next edges" << std::endl;
   next_edges (edge_layers[step], edge_layers[step-1]);
+//  previous_edges (edge_layers[step], edge_layers[step-1]);
   std::cout << cyan << " layer # " << step-1 << " size = " << edge_layers[step-1].nb_edges() << reset;
   std::cout << yellow << edge_layers[step-1].nb_edges() << " -> " << edge_layers[step].nb_edges() << reset;
   if (edge_layers[step].nb_edges()) step = layers (edge_layers, step);
@@ -534,7 +547,6 @@ void CUDA_walkthrough<T>::sort (CUDA_edges<T>& layer, CUDA_edges<T>& next_layer)
   int layer_nb_edges = layer.nb_edges();
   dim3 grid_dim ((layer_nb_edges + _blocks - 1) / _blocks);
   CUDA_mask edges_mask (layer_nb_edges);
-  cudaMemset (edges_mask.cuda_mask(), false, layer_nb_edges * sizeof (bool));
 
   int _blocks_2D = sqrt (2 * _blocks);
   dim3 block_dim_2D (_blocks_2D, _blocks_2D);

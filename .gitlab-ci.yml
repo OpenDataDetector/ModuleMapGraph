@@ -32,7 +32,7 @@ build-gpu-nvcc:
     - yum install -y mesa-libGL # needed for LCG setup
   script:
     - echo "CUDA compilation"
-    - source configure.gpu.sh
+    - source configure.CI.gpu.sh
     - cmake -S . -B build -D USE_CUDA=ON -D CMAKE_CXX_STANDARD=17 -D WITH_PYTORCH_EXPORT=OFF -D WITH_NUMPY_EXPORT=OFF
     - cmake --build build --
 

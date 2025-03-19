@@ -63,11 +63,12 @@ void GraphBuilder (int argc, char* argv[])
   // build graph //
   /////////////////
 
-  std::cout << red << "-------------------" << reset;
-  std::cout << red << "Build Graphs on GPU" << reset;
-  std::cout << red << "-------------------" << reset;
+  std::cout << red << "------------------------" << reset;
+  std::cout << red << "MMG: build Graphs on GPU" << reset;
+  std::cout << red << "------------------------" << reset;
 
-  _graph = new CUDA_graph_creator<data_type1,data_type2> (vm);
+  bool ACORN;
+  _graph = new CUDA_graph_creator<data_type1,data_type2> (vm, ACORN);
   _nb_events = (*_graph).nb_events();
   std::cout << yellow << "nb events for wrapper = " << _nb_events << reset;
 }

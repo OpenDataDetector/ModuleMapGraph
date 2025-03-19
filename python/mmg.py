@@ -40,17 +40,15 @@ class MMG:
         )
 
         # TODO: LINK TO YAML FILES
-        options = (c_char_p * 15)(
+        options = (c_char_p * 11)(
             b"GraphBuilder.exe",
             b"--gpu-nb-blocks=512",
             b"--gpu-nb-events=1",
             b"--gpu-core=1",
-            b"--input-dir=1event",
-            b"--input-filename-pattern=event",
             # b"--input-module-map=/sps/atlas/s/scaillou/itk/GNN4ITkTeam/sandbox/MMG/ModuleMapGraph/module_map/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10",
             bytes("--input-module-map=" + self.hparams["module_map"], "utf-8"),
-            b"--input-strip-modules=stripModules_v00_2023-06-07.root",
-            b"--strip-hit-pair=False",
+#            b"--input-strip-modules=stripModules_v00_2023-06-07.root",
+#            b"--strip-hit-pair=False",
             b"--output-dir=OUTPUT_DIR_GEN",
             b"--give-true-graph=False",
             b"--save-graph-on-disk-graphml=False",
@@ -113,9 +111,9 @@ class MMG:
             raise Exception("precision must be specified by float or double")
 
         size = ctypes.c_int(graph.hit_id.shape[0])
-        print("-------------------------------------------------")
-        print("eventID = ", graph.event_id)
-        print("-------------------------------------------------")
+#        print("-------------------------------------------------")
+#        print("eventID = ", graph.event_id)
+#        print("-------------------------------------------------")
         self.GraphBuilder.build(
             eventID,
             hitID_ptr,
@@ -149,9 +147,9 @@ class MMG:
 #        )
 
 #        graph.edge_index = edge_index
-        print(
-            "----------------------------------------------------------------------------------------"
-        )
+#        print(
+#            "----------------------------------------------------------------------------------------"
+#        )
 #        print("graph.edge_index = ", graph.edge_index)
 #        print("graph.edge_index.shape = ", graph.edge_index.shape)
 #        print(
@@ -197,7 +195,7 @@ class EventDataset(Dataset):
 
     def get(self, idx):
         event_file_root_name = f"event{self.evt_ids[idx]}"
-        print("event_file_root_name = ", event_file_root_name)
+#        print("event_file_root_name = ", event_file_root_name)
         if self.hparams.get("event_prefix"):
             event_file_root_name = (
                 f"{self.hparams['event_prefix']}_{event_file_root_name}"

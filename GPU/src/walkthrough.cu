@@ -34,6 +34,20 @@ __global__ void print (T* vector, int size, char* txt="")
     printf ("\n");
 }
 
+__global__ void print_layer (int *connected_edges, int size_ce, int *new_edges, int size_ne)
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i) return;
+
+  for (int i=0; i<size_ce; i++)
+    printf ("\033[32m%d ", connected_edges[i]);
+  for (int i=0; i<size_ne; i++)
+    printf ("\033[31m%d ", new_edges[i]);
+
+  printf ("\033[0;30m\n");
+}
+
+
 //=====GPU functions for walk through========================================
 
 
@@ -201,6 +215,7 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
     std::cout << "nb layers = " << nb_layers << std::endl;
     std::cout << "nb filtered edges = " << (*_edges).nb_edges() << std::endl;
 
+// delete the following lines
     int sum = 0;
     for (int i=0; i<nb_layers; i++)
       sum += edge_layers[i].nb_edges();
@@ -210,6 +225,7 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
     std::cout << edge_layers[22];
   std::cout << edge_layers[21];
   std::cout << edge_layers[20];
+// end of delete
 
     //-----------------------------
     // tag edges from 0 to nb edges
@@ -547,6 +563,8 @@ void CUDA_walkthrough<T>::sort (CUDA_edges<T>& layer, CUDA_edges<T>& next_layer)
   int layer_nb_edges = layer.nb_edges();
   dim3 grid_dim ((layer_nb_edges + _blocks - 1) / _blocks);
   CUDA_mask edges_mask (layer_nb_edges);
+  int * tag_nb;
+  cudaMalloc (&tag_nb, layer.nb_edges() * next_layer.nb_edges * sizeof(int));
 
   int _blocks_2D = sqrt (2 * _blocks);
   dim3 block_dim_2D (_blocks_2D, _blocks_2D);
@@ -569,6 +587,8 @@ void CUDA_walkthrough<T>::sort (CUDA_edges<T>& layer, CUDA_edges<T>& next_layer)
     edges_mask.reverse (_blocks);
     CUDA_edges<T> new_edges (&layer, edges_mask, _blocks);
     new_edges.tag_edges (_blocks, next_layer_edges.layer_tag());
+    print_layer<<<1,1>>> (next_layer_edges.target(), next_layer_edges.nb_edges(), new_edges.target(), new_edges.nb_edges());
+    print_layer<<<1,1>>> (next_layer_edges.source(), next_layer_edges.nb_edges(), new_edges.source(), new_edges.nb_edges());
     layer.merge_edges (next_layer_edges, new_edges, _blocks);
   }
   layer.untag_duplicate_sources (_factor, _blocks);

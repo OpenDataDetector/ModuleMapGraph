@@ -85,7 +85,7 @@ __global__ void print_colored_vector (T* vector, int size, int nb)
     for (int i=nb; i<size; i++)
     printf ("\033[31m%d ", vector[i]);
 
-  printf ("\n");
+  printf ("\033[0;30m\n");
 }
 
 //----------------------------------------------------------

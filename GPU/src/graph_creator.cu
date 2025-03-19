@@ -263,8 +263,8 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   clock_t start_memcpy, end_memcpy;
 
   start = clock();
-  std::cout << "nb of hits in event = " << size << std::endl;
-  std::cout << "nb blocks used = " << _blocks << std::endl;
+//  std::cout << "nb of hits in event = " << size << std::endl;
+//  std::cout << "nb blocks used = " << _blocks << std::endl;
 
   _event_id.push_back (eventID);
 
@@ -413,6 +413,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
 
   end = end_timer = clock();
 
+/*
   std::cout << "nb edges after MD cuts = " << nb_doublet_edges << std::endl;
   std::cout << "nb edges after MT cuts = " << nb_graph_edges << std::endl;
 
@@ -447,6 +448,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   outfile.close();
 
   GPU_ERROR_CHECK (cudaGetLastError());
+  */
 }
 
 //-------------------------------------------------------------------------------------------------------

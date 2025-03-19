@@ -20,7 +20,6 @@ void CUDA_module_map_doublet<T>::allocate_doublets ()
 {
   _memory_allocation = true;
 
-  std::cout << "memory allocation on GPU" << std::endl;
   cudaMalloc (&_cuda_module1, _nb_doublets * sizeof(int));
   cudaMalloc (&_cuda_module2, _nb_doublets * sizeof(int));
   if (_modulesID.size())
@@ -140,7 +139,6 @@ void CUDA_module_map_doublet<T>::HostToDevice ()
 {
   allocate_doublets();
   // send module map doublets data to GPU
-  std::cout << "sending data to GPU" << std::endl;
   if (_modulesID.size())
     cudaMemcpy (_cuda_modulesID, _modulesID.data(), _modulesID.size() * sizeof(uint64_t), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_module1, _module1.data(), _nb_doublets * sizeof(int), cudaMemcpyHostToDevice);
@@ -154,5 +152,4 @@ void CUDA_module_map_doublet<T>::HostToDevice ()
   cudaMemcpy (_cuda_deta_min, _deta_min.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_deta_max, _deta_max.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice);
   cudaDeviceSynchronize ();
-std::cout << "done" << std::endl;
 }

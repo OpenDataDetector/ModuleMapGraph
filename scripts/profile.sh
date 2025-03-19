@@ -29,7 +29,7 @@ select opt in "${programs[@]}"; do
       ln -sf $Tracking_path/build/nvcc/bin $Tracking_path/build/bin
       /usr/local/cuda-12.1/bin/nvprof ./build/bin/GraphBuilder.exe --gpu-nb-blocks=512 --gpu-core=1 --gpu-nb-events=1 \
                                                                 --input-dir=2024events \
-                                                                --input-filename-pattern=ttbar_uncorr_pu200_dumpv5_acorn2.0.0_event \
+                                                                --input-filename-pattern=ttbar_uncorr_pu200_v5_event \
                                                                 --input-module-map=/scratch_ssd/chcollar/Tracking/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10 \
                                                                 --input-strip-modules=stripModules_v00_2023-06-07.root \
                                                                 --strip-hit-pair=False \
@@ -44,9 +44,10 @@ select opt in "${programs[@]}"; do
       ;;
     "Graph Builder (GPU ncu)")
       ln -sf $Tracking_path/build/nvcc/bin $Tracking_path/build/
-      /usr/local/cuda-12.1/bin/ncu --target-processes all ./build/bin/GraphBuilder.exe --gpu-nb-blocks=512 --gpu-core=1 --gpu-nb-events=1 \
+      /usr/local/cuda-12.1/bin/ncu -o profile --target-processes all ./build/bin/GraphBuilder.exe \
+                                                                --gpu-nb-blocks=512 --gpu-core=1 --gpu-nb-events=1 \
                                                                 --input-dir=2024events \
-                                                                --input-filename-pattern=ttbar_uncorr_pu200_dumpv5_acorn2.0.0_event \
+                                                                --input-filename-pattern=ttbar_uncorr_pu200_v5_event \
                                                                 --input-module-map=/scratch_ssd/chcollar/Tracking/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10 \
                                                                 --input-strip-modules=stripModules_v00_2023-06-07.root \
                                                                 --strip-hit-pair=False \
@@ -65,10 +66,10 @@ select opt in "${programs[@]}"; do
       ;;
     "Graph Builder (GPU nsys)")
       ln -sf $Tracking_path/build/nvcc/bin $Tracking_path/build/
-      /usr/local/cuda-12.1/bin/nsys profile --stats=true -t nvtx,cuda --force-overwrite true ./build/bin/GraphBuilder.exe \
+      /usr/local/cuda-12.1/bin/nsys profile --stats=true -t cuda --force-overwrite true ./build/bin/GraphBuilder.exe \
                                                                 --gpu-nb-blocks=512 --gpu-core=1 --gpu-nb-events=1 \
                                                                 --input-dir=2024events \
-                                                                --input-filename-pattern=ttbar_uncorr_pu200_dumpv5_acorn2.0.0_event \
+                                                                --input-filename-pattern=ttbar_uncorr_pu200_v5_event \
                                                                 --input-module-map=/scratch_ssd/chcollar/Tracking/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10 \
                                                                 --input-strip-modules=stripModules_v00_2023-06-07.root \
                                                                 --strip-hit-pair=False \

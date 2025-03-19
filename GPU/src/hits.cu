@@ -211,6 +211,7 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, uint64_t* hitID
   cudaDeviceSynchronize();
   end_hit2module = clock();
 
+/* uncomment if there are duplicate hits in the dataset given by ACORN
   //-----------------------
   // find duplicate hit IDs
   //-----------------------
@@ -224,6 +225,8 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, uint64_t* hitID
   kill_duplicate_classified_hitID<<<grid_dim,blocks>>> (cuda_hits_in_MM.cuda_mask(), cuda_hit_id, size);
   cudaDeviceSynchronize();
   end_kill_duplicates = clock();
+*/
+  dim3 grid_dim ((size + blocks - 1) / blocks); // delete this line if the previous ones are uncommented
 
   //------------------------------------------------------------------------------------
   // get nb of hits in MM (some hits may not be part of the MM or can be duplicate hits)

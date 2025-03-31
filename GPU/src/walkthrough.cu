@@ -222,6 +222,7 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
     std::cout << "nb of edges in layers = " << sum << std::endl;
     print_colored_vector<<<1,1>>> (edge_layers[22].source(), edge_layers[22].nb_edges(), edge_layers[22].nb_edges());
     print_colored_vector<<<1,1>>> (edge_layers[22].target(), edge_layers[22].nb_edges(), edge_layers[22].nb_edges());
+    print_colored_vector<<<1,1>>> (edge_layers[22].tags(), edge_layers[22].nb_edges(), edge_layers[22].nb_edges());
     std::cout << edge_layers[22];
   std::cout << edge_layers[21];
   std::cout << edge_layers[20];
@@ -564,7 +565,7 @@ void CUDA_walkthrough<T>::sort (CUDA_edges<T>& layer, CUDA_edges<T>& next_layer)
   dim3 grid_dim ((layer_nb_edges + _blocks - 1) / _blocks);
   CUDA_mask edges_mask (layer_nb_edges);
   int * tag_nb;
-  cudaMalloc (&tag_nb, layer.nb_edges() * next_layer.nb_edges * sizeof(int));
+  cudaMalloc (&tag_nb, layer.nb_edges() * next_layer.nb_edges() * sizeof(int));
 
   int _blocks_2D = sqrt (2 * _blocks);
   dim3 block_dim_2D (_blocks_2D, _blocks_2D);
@@ -580,16 +581,19 @@ void CUDA_walkthrough<T>::sort (CUDA_edges<T>& layer, CUDA_edges<T>& next_layer)
 
   if (next_layer_edges.nb_edges() == layer.nb_edges()) {  // copy tag of existing edges
     layer.connect_edges (next_layer, _factor, _blocks);
-  }
+    }
   else {  // new tag number for new edges on layer
     next_layer_edges.connect_edges (next_layer, _factor, _blocks); // get edges layer tag from next_layer edges
+    thrust::device_vector<int> sorted_vector; // (next_layer_edges.nb_edges());
+    thrust_sort (sorted_vector, next_layer_edges.tags(), next_layer_edges.nb_edges(), _blocks);
     // get new edges on layer
     edges_mask.reverse (_blocks);
     CUDA_edges<T> new_edges (&layer, edges_mask, _blocks);
     new_edges.tag_edges (_blocks, next_layer_edges.layer_tag());
     print_layer<<<1,1>>> (next_layer_edges.target(), next_layer_edges.nb_edges(), new_edges.target(), new_edges.nb_edges());
     print_layer<<<1,1>>> (next_layer_edges.source(), next_layer_edges.nb_edges(), new_edges.source(), new_edges.nb_edges());
-    layer.merge_edges (next_layer_edges, new_edges, _blocks);
+//    layer.merge_edges (next_layer_edges, new_edges, _blocks);
+    layer.merge_edges (next_layer_edges, new_edges, thrust::raw_pointer_cast (&sorted_vector[0]), _blocks);
   }
   layer.untag_duplicate_sources (_factor, _blocks);
 }

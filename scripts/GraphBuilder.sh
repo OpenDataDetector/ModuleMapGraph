@@ -8,8 +8,8 @@ GraphBuilder.exe \
     --input-strip-modules=stripModules_v00_2023-06-07.root \
     --strip-hit-pair=False \
     --output-dir=OUTPUT_DIR_GEN \
-    --give-true-graph=True \
-    --save-graph-on-disk-graphml=True \
+    --give-true-graph=False \
+    --save-graph-on-disk-graphml=False \
     --save-graph-on-disk-npz=True \
     --save-graph-on-disk-pyg=True \
     --save-graph-on-disk-csv=True \
@@ -22,4 +22,4 @@ GraphBuilder.exe \
     --cut1-eta=0. \
     --cut2-eta=0. \
     --restart-from=0 \
-    --end-at=2 \
+    --end-at=1 \

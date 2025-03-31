@@ -1,4 +1,15 @@
 #!/bin/sh -i
+#***********************************************************************
+ # Module Map Graph library
+ # Trace reconstruction in LHC
+ # copyright © 2024,2025 COLLARD Christophe
+ # Laboratoire des 2 Infinis de Toulouse - France (L2IT)
+ #
+ # This Source Code Form is subject to the terms of the Mozilla Public
+ # License, v. 2.0. If a copy of the MPL was not distributed with this
+ # file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ #**********************************************************************/
+
 source /cvmfs/sft.cern.ch/lcg/views/LCG_103cuda/x86_64-centos9-gcc11-opt/setup.sh
 export Tracking_path=$(pwd)
 export PATH=$PATH:$Tracking_path/build/bin

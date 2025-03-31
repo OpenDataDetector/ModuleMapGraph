@@ -7,15 +7,25 @@
  * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
  ***************************************************************/
 
+// If USE_CUDA_LAUNCH_BOUNDS is enabled, we try to force the compiler to optimize
+// the allocation of registers, to fit a certain amount of blocks on a SM
+// Note that this requires hardcoding the blockdim at compiletime
+//#ifdef USE_CUDA_LAUNCH_BOUNDS
+#define MMG_LAUNCH_BOUNDS (MAX_THREADS_PER_BLOCK, MIN_BLOCKS_PER_MP) __launch_bounds__(MAX_THREADS_PER_BLOCK, MIN_BLOCKS_PER_MP)
+//#else
+//#define MMG_LAUNCH_BOUNDS(blockdim, blocks) /*nothing*/
+//#endif
+
 // This function uses a bisection, to find the index of the first occurance of an element in
 // an array. For the algorithm to work, the input array must be sorted.
-//--------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------
 template<typename T>
-__device__ void findFirstWithBisect(int left, int right, T query, int &result, const T *array)
-//--------------------------------------------------------------------------------------------
+__device__ void findFirstWithBisect (int left, int right, const T &query, int &result, const T *array)
+//----------------------------------------------------------------------------------------------------
 {
   while (left <= right) {
-    int mid = left + (right - left) / 2;
+    int mid = 0.5 * (right + left);
+
     // only terminate search if we found the first index of the hit
     // guard against array[mid-1] to be outside of the array
     if (array[mid] == query && (mid == left || array[mid - 1] != query)) {
@@ -64,7 +74,6 @@ __global__ void hits_geometric_cuts (T *z0, T *phi_slope, T *deta, T *dphi, int 
     z0[i] = 0;
     phi_slope[i] = 0;
   }
-
 }
 
 //-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -73,7 +82,6 @@ __device__ void hits_geometric_cuts (const T& R1, const T& R2, const T& z1, cons
 //-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   data_type2 dr = R2 - R1;
-  data_type2 dz = z2 - z1;
   deta = eta1 - eta2;
   dphi = phi2 - phi1;
 
@@ -83,7 +91,7 @@ __device__ void hits_geometric_cuts (const T& R1, const T& R2, const T& z1, cons
 //  if (dr) {
   if (abs(dr) > epsilon) {
     phi_slope = dphi / dr;
-    z0 = z1 - (data_type2) R1 * dz / dr;
+    z0 = z1 - (data_type2) R1 * (z2-z1) / dr;
   }
   else {
     z0 = 0;
@@ -233,6 +241,42 @@ __global__ void doublet_cuts (int *M1_SP, int *M2_SP,
       hits_geometric_cuts<T> (R_SP1, R[l], z_SP1, z[l], eta_SP1, eta[l], phi_SP1, phi[l], pi, z0, phi_slope, deta, dphi, epsilon);
 
       if (apply_geometric_cuts (i, z0, phi_slope, deta, dphi, z0_min, z0_max, deta_min, deta_max, phi_slope_min, phi_slope_max, dphi_min, dphi_max)) {
+        M1_SP[edges] = k;
+        M2_SP[edges] = l;
+        edges++;
+      }
+    }
+  }
+}
+
+//-----------------------------------------------------------------------------------------------------------------------------------------
+template <class T>
+__global__ void doublet_cuts (int *M1_SP, int *M2_SP,
+                              int nb_doublets, int* sort_by_size, int *modules1, int *modules2, T *R, T *z, T *eta, T *phi,
+                              T *z0_min, T *z0_max, T *deta_min, T *deta_max, T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max,
+                              int *indices, T pi, int *nb_edges, T epsilon)
+//-----------------------------------------------------------------------------------------------------------------------------------------
+{
+  // loop over module1 SP
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= nb_doublets) return;
+  int p = sort_by_size[i];
+
+  int module1 = modules1[p];
+  int module2 = modules2[p];
+  int edges = nb_edges[p];
+
+  for (int k = indices[module1]; k < indices[module1+1]; k++) {
+    T phi_SP1 = phi[k];
+    T eta_SP1 = eta[k];
+    T R_SP1 = R[k];
+    T z_SP1 = z[k];
+
+    for (int l = indices[module2]; l < indices[module2+1]; l++) {
+      T z0, phi_slope, deta, dphi;
+      hits_geometric_cuts<T> (R_SP1, R[l], z_SP1, z[l], eta_SP1, eta[l], phi_SP1, phi[l], pi, z0, phi_slope, deta, dphi, epsilon);
+
+      if (apply_geometric_cuts (p, z0, phi_slope, deta, dphi, z0_min, z0_max, deta_min, deta_max, phi_slope_min, phi_slope_max, dphi_min, dphi_max)) {
         M1_SP[edges] = k;
         M2_SP[edges] = l;
         edges++;

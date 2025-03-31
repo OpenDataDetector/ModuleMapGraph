@@ -13,6 +13,7 @@
 #include <edges>
 #include <CUDA_mask>
 #include <CUDA_stream_compaction>
+//#include <CUDA_quick_sort>
 
 //=================================
 template <class T> class CUDA_edges
@@ -48,6 +49,7 @@ template <class T> class CUDA_edges
     void cut_new_edges (CUDA_edges<T>&, int);
     void update_weights (CUDA_edges<T>&, int);
     void merge_edges (CUDA_edges<T>&, CUDA_edges<T>&, int);
+    void merge_edges (CUDA_edges<T>&, CUDA_edges<T>&, int*, int);
     void untag_duplicate_sources (T, int);
     void untag_duplicate_targets (T, int);
     void kill ();

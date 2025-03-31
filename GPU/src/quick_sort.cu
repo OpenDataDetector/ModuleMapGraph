@@ -177,3 +177,38 @@ void order (int* sorted_vector, int *vector, int size, int blocks)
   sort<<<grid_dim,blocks>>> (sorted_vector, vector, sorted_positions, size);
   cudaFree (sorted_positions);
 }
+
+//----------------------------------------------------------------------------------------
+template <class T>
+void thrust_sort (thrust::device_vector<int>& sorted_vector, T* key, int size, int blocks)
+//----------------------------------------------------------------------------------------
+{
+  dim3 grid_dim = (size + blocks - 1) / blocks;
+  init_vector<<<grid_dim, blocks>>> (thrust::raw_pointer_cast(&sorted_vector[0]), size);
+
+  thrust::device_ptr<int> thrust_ptr2 = thrust::device_pointer_cast (key);
+  thrust::device_vector<int> thrust_key (thrust_ptr2, thrust_ptr2 + size);
+
+  thrust::sort_by_key (thrust::device, thrust_key.begin(), thrust_key.end(), sorted_vector.begin());
+}
+
+/*
+//----------------------------------------------------------
+template <class T>
+void thrust_sort (T *vector, int *key, int size, int blocks)
+//----------------------------------------------------------
+{
+  dim3 grid_dim = (size + blocks - 1) / blocks;
+//  init_vector<<<grid_dim, blocks>>> (thrust::raw_pointer_cast(&sorted_vector[0]), size);
+  init_vector<<<grid_dim, blocks>>> (vector, size);
+
+  thrust::device_ptr<int> thrust_ptr = thrust::device_pointer_cast (vector);
+  thrust::device_vector<int> thrust_vector (thrust_ptr, thrust_ptr + size);
+
+  thrust::device_ptr<int> thrust_ptr2 = thrust::device_pointer_cast (key);
+  thrust::device_vector<int> thrust_key (thrust_ptr2, thrust_ptr2 + size);
+
+  thrust::sort_by_key (thrust::device, thrust_key.begin(), thrust_key.end(), sorted_vector.begin());
+  vector = thrust::raw_pointer_cast(&sorted_vector[0]);
+}
+*/

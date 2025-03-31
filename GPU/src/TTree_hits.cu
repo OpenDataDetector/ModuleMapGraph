@@ -35,6 +35,29 @@ __global__ void TTree_hits_constants (int nb_hits, T* x, T* y, T* z, T* cuda_R, 
   cuda_phi[i] = atan2 (yi, xi);
 }
 
+/*
+//-------------------------------------------------------------------------------------------------------
+template <class T>
+__global__ void TTree_hits_constants (int nb_hits, T* x, T* y, T* z, T* cuda_R, T* cuda_eta, T* cuda_phi)
+//-------------------------------------------------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= nb_hits) return;
+
+  T xi = x[i];
+  T yi = y[i];
+  T zi = z[i];
+  T R2 = pow (xi, 2) + pow (yi, 2);
+  cuda_R[i] = std::sqrt (R2);
+
+  T r3 = std::sqrt (R2 + pow(zi, 2)) ;
+//  cuda_eta[i] = -log (tan (0.5 * acos (zi / r3)));
+  T theta = zi/r3;
+  cuda_eta[i] = 0.5 * log ((1 + theta) / (1 - theta));
+
+  cuda_phi[i] = atan2 (yi, xi);
+}
+*/
 
 //=====Private methods for TTree hits========================================
 

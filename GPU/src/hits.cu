@@ -88,6 +88,7 @@ __global__ void fill_empty_module_indices (int *module_nb_hits, int nb_modules)
   }
 }
 
+/*
 //-------------------------------------------------------------------------------------------------
 template <class T>
 __global__ void hits_constants (T* cuda_R, T* cuda_eta, T* cuda_phi, T* x, T* y, T* z, int nb_hits)
@@ -107,8 +108,30 @@ __global__ void hits_constants (T* cuda_R, T* cuda_eta, T* cuda_phi, T* x, T* y,
 //  data_type2 r3 = std::sqrt (pow(R, 2) + pow(zi,2));
   data_type2 r3 = std::sqrt (R2 + pow(zi, 2)) ;
   data_type2 theta = (data_type2) 0.5 * acos (zi / r3);
-  data_type2 eta = -log (tan (theta));
-  cuda_eta[i] = eta;
+  cuda_eta[i] = -log (tan (theta));
+
+  cuda_phi[i] = atan2 (yi, xi);
+}
+*/
+
+//-------------------------------------------------------------------------------------------------
+template <class T>
+__global__ void hits_constants (T* cuda_R, T* cuda_eta, T* cuda_phi, T* x, T* y, T* z, int nb_hits)
+//-------------------------------------------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= nb_hits) return;
+
+  T xi = x[i];
+  T yi = y[i];
+  T zi = z[i];
+  T R2 = pow (xi, 2) + pow (yi, 2);
+  cuda_R[i] = std::sqrt (R2);
+
+  T r3 = std::sqrt (R2 + pow(zi, 2)) ;
+//  cuda_eta[i] = -log (tan (0.5 * acos (zi / r3)));
+  T theta = zi/r3;
+  cuda_eta[i] = 0.5 * log ((1 + theta) / (1 - theta));
 
   cuda_phi[i] = atan2 (yi, xi);
 }
@@ -199,7 +222,7 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, uint64_t* hitID
   int nb_modules = module_map.module_map().size();
 
   CUDA_mask cuda_hits_in_MM (size);
-  int blocks_2d = sqrt (2 * blocks);
+  int blocks_2d = 32;//sqrt (blocks);
   dim3 block_dim_2d (blocks_2d, blocks_2d);
   int grid_hits = ((size + blocks_2d - 1) / blocks_2d);
   int grid_MM = ((nb_modules + blocks_2d - 1) / blocks_2d);

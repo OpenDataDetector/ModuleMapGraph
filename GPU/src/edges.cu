@@ -135,6 +135,29 @@ __global__ void merge (T *vertex, T *next_layer_vertices, T *new_vertices, int n
 }
 
 
+//--------------------------------------------------------------------------------------------------------------
+template <class T>
+__global__ void merge_by_key (T *vertex, T *next_layer_vertices, T *new_vertices, int *key, int n, int nb_edges)
+//--------------------------------------------------------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+
+  if (i >= nb_edges) return;
+  T *edge_set;
+  int k;
+  if (i < n) {
+    edge_set = next_layer_vertices;
+    k = key[i];
+  }
+  else {
+    edge_set = new_vertices;
+    k = i-n;
+  }
+
+  vertex[i] = edge_set[k];
+}
+
+
 //----------------------------------------------------------------------------------------------------------
 __global__ void convert2ACORN (int *ACORN_edge_vertex, int *edge_vertex, int *ACORN_positions, int nb_edges)
 //----------------------------------------------------------------------------------------------------------
@@ -399,6 +422,20 @@ void CUDA_edges<T>::merge_edges (CUDA_edges<T>& next_layer_edges, CUDA_edges<T>&
   merge<<<grid_dim,blocks>>> (_edge_target, next_layer_edges._edge_target, new_edges._edge_target, next_layer_edges._nb_edges, _nb_edges);
   merge<<<grid_dim,blocks>>> (_edge_weight, next_layer_edges._edge_weight, new_edges._edge_weight, next_layer_edges._nb_edges, _nb_edges);
   merge<<<grid_dim,blocks>>> (_edge_tag, next_layer_edges._edge_tag, new_edges._edge_tag, next_layer_edges._nb_edges, _nb_edges);
+  _tag = new_edges._tag;
+}
+
+
+//---------------------------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_edges<T>::merge_edges (CUDA_edges<T>& next_layer_edges, CUDA_edges<T>& new_edges, int *key, int blocks)
+//---------------------------------------------------------------------------------------------------------------
+{
+  dim3 grid_dim ((_nb_edges + blocks - 1) / blocks);
+  merge_by_key<<<grid_dim,blocks>>> (_edge_source, next_layer_edges._edge_source, new_edges._edge_source, key, next_layer_edges._nb_edges, _nb_edges);
+  merge_by_key<<<grid_dim,blocks>>> (_edge_target, next_layer_edges._edge_target, new_edges._edge_target, key, next_layer_edges._nb_edges, _nb_edges);
+  merge_by_key<<<grid_dim,blocks>>> (_edge_weight, next_layer_edges._edge_weight, new_edges._edge_weight, key, next_layer_edges._nb_edges, _nb_edges);
+  merge_by_key<<<grid_dim,blocks>>> (_edge_tag, next_layer_edges._edge_tag, new_edges._edge_tag, key, next_layer_edges._nb_edges, _nb_edges);
   _tag = new_edges._tag;
 }
 

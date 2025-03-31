@@ -58,7 +58,7 @@ select opt in "${programs[@]}"; do
                                                                 --save-graph-on-disk-pyg=True \
                                                                 --save-graph-on-disk-csv=True \
                                                                 --restart-from=0 \
-                                                                --end-at=2
+                                                                --end-at=1
       ;;
     "Graph Builder (GPU nvc)")
       ln -sf $Tracking_path/build/nvcc/bin $Tracking_path/build/

@@ -21,6 +21,15 @@
 #define MMG_LAUNCH_BOUNDS(blockdim, blocks) /*nothing*/
 #endif
 
+// If USE_CUDA_LAUNCH_BOUNDS is enabled, we try to force the compiler to optimize
+// the allocation of registers, to fit a certain amount of blocks on a SM
+// Note that this requires hardcoding the blockdim at compiletime
+#ifdef USE_CUDA_LAUNCH_BOUNDS
+#define MMG_LAUNCH_BOUNDS(blockdim, blocks) __launch_bounds__(blockdim, blocks)
+#else
+#define MMG_LAUNCH_BOUNDS(blockdim, blocks) /*nothing*/
+#endif
+
 // This function uses a bisection, to find the index of the first occurance of an element in
 // an array. For the algorithm to work, the input array must be sorted.
 //----------------------------------------------------------------------------------------------------
@@ -222,7 +231,8 @@ count_edges (int *nb_edges, int nb_doublets, int *modules1, int *modules2, T *R,
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-__global__ void doublet_cuts (int *M1_SP, int *M2_SP,
+__global__ void MMG_LAUNCH_BOUNDS(512, 2)
+doublet_cuts (int *M1_SP, int *M2_SP,
                               int nb_doublets, int *modules1, int *modules2, T *R, T *z, T *eta, T *phi,
                               T *z0_min, T *z0_max, T *deta_min, T *deta_max, T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max,
                               int *indices, T pi, int *nb_edges, T epsilon)

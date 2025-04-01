@@ -1,11 +1,16 @@
-/***************************************************************
- * Tracking project library - L2IT
+/***********************************************************************
+ * Module Map Graph library
  * Trace reconstruction in LHC
  * copyright © 2024,2025 COLLARD Christophe
- * copyright © 2025 HUTH Benjamin
- * copyright © 2024,2025 Centre National de la Recherche Scientifique
- * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ * Laboratoire des 2 Infinis de Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * contributors:
+ * 2025 HUTH Benjamin
+ **********************************************************************/
 
 // If USE_CUDA_LAUNCH_BOUNDS is enabled, we try to force the compiler to optimize
 // the allocation of registers, to fit a certain amount of blocks on a SM

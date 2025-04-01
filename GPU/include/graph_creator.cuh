@@ -10,7 +10,7 @@
  **********************************************************************/
 
 #ifndef __cplusplus
-#error Must use C++ for the type graph creator
+#error Must use C++ for the type CUDA graph creator
 #endif
 
 #include <colors>

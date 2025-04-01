@@ -1,10 +1,13 @@
-/***************************************************************
- * Tracking project library - L2IT
+/***********************************************************************
+ * Module Map Graph library
  * Trace reconstruction in LHC
  * copyright © 2024 COLLARD Christophe
- * copyright © 2024 Centre National de la Recherche Scientifique
- * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ * Laboratoire des 2 Infinis de Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
 
 #include "walkthrough.cuh"
 
@@ -149,10 +152,11 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
   _module_map_dir = po_vm["input-module-map"].template as<std::string>();
   _weights_cut = po_vm["walkthrough-weights-cut"].as<T>();
   _min_hits = po_vm["walkthrough-min-hits"].as<int>();
+  int device = po_vm["gpu-core"].as<int>();
 
   size_t f, t;
   cudaDeviceReset();
-  cudaSetDevice(1);
+  cudaSetDevice(device);
   cudaMemGetInfo(&f, &t);
   std::cout << "CUDA infos: free memory " << f/pow(1024,3) << " Go / " << t/pow(1024,3) << "Go" << std::endl;
 
@@ -215,23 +219,20 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
     std::cout << "nb layers = " << nb_layers << std::endl;
     std::cout << "nb filtered edges = " << (*_edges).nb_edges() << std::endl;
 
+    //-----------------------------
+    // tag edges from 0 to nb edges
+    //-----------------------------
+    edge_layers[nb_layers-1].tag_edges (_blocks);
+
 // delete the following lines
     int sum = 0;
     for (int i=0; i<nb_layers; i++)
       sum += edge_layers[i].nb_edges();
     std::cout << "nb of edges in layers = " << sum << std::endl;
-    print_colored_vector<<<1,1>>> (edge_layers[22].source(), edge_layers[22].nb_edges(), edge_layers[22].nb_edges());
-    print_colored_vector<<<1,1>>> (edge_layers[22].target(), edge_layers[22].nb_edges(), edge_layers[22].nb_edges());
-    print_colored_vector<<<1,1>>> (edge_layers[22].tags(), edge_layers[22].nb_edges(), edge_layers[22].nb_edges());
-    std::cout << edge_layers[22];
-  std::cout << edge_layers[21];
-  std::cout << edge_layers[20];
+    print_colored_vector<<<1,1>>> (edge_layers[nb_layers-1].target(), edge_layers[nb_layers-1].nb_edges(), edge_layers[nb_layers-1].nb_edges());
+    print_colored_vector<<<1,1>>> (edge_layers[nb_layers-1].source(), edge_layers[nb_layers-1].nb_edges(), edge_layers[nb_layers-1].nb_edges());
+    print_colored_vector<<<1,1>>> (edge_layers[nb_layers-1].tags(), edge_layers[nb_layers-1].nb_edges(), edge_layers[nb_layers-1].nb_edges());
 // end of delete
-
-    //-----------------------------
-    // tag edges from 0 to nb edges
-    //-----------------------------
-    edge_layers[nb_layers-1].tag_edges (_blocks);
 
     _factor = 1;
     int max_tracks = 5000;
@@ -567,11 +568,11 @@ void CUDA_walkthrough<T>::sort (CUDA_edges<T>& layer, CUDA_edges<T>& next_layer)
   int * tag_nb;
   cudaMalloc (&tag_nb, layer.nb_edges() * next_layer.nb_edges() * sizeof(int));
 
-  int _blocks_2D = sqrt (2 * _blocks);
-  dim3 block_dim_2D (_blocks_2D, _blocks_2D);
+  int blocks_2D = sqrt (2 * _blocks);
+  dim3 block_dim_2D (blocks_2D, blocks_2D);
   int next_layer_nb_edges = next_layer.nb_edges();
-  int size_source = (layer_nb_edges + _blocks_2D - 1) / _blocks_2D;
-  int size_target = (next_layer_nb_edges + _blocks_2D - 1) / _blocks_2D;
+  int size_source = (layer_nb_edges + blocks_2D - 1) / blocks_2D;
+  int size_target = (next_layer_nb_edges + blocks_2D - 1) / blocks_2D;
   dim3 grid_dim_2D (size_source, size_target);
 
   connect_edges<<<grid_dim_2D,block_dim_2D>>> (edges_mask.cuda_mask(), layer_nb_edges, layer.target(), next_layer_nb_edges, next_layer.source());
@@ -579,21 +580,23 @@ void CUDA_walkthrough<T>::sort (CUDA_edges<T>& layer, CUDA_edges<T>& next_layer)
   // get next layer edges in layer (segregate next layer edges and new edges)
   CUDA_edges<T> next_layer_edges (&layer, edges_mask, _blocks); // next_layer_edges <-> (layer target edges == next layer source edges)
 
-  if (next_layer_edges.nb_edges() == layer.nb_edges()) {  // copy tag of existing edges
-    layer.connect_edges (next_layer, _factor, _blocks);
-    }
-  else {  // new tag number for new edges on layer
-    next_layer_edges.connect_edges (next_layer, _factor, _blocks); // get edges layer tag from next_layer edges
-    thrust::device_vector<int> sorted_vector; // (next_layer_edges.nb_edges());
-    thrust_sort (sorted_vector, next_layer_edges.tags(), next_layer_edges.nb_edges(), _blocks);
-    // get new edges on layer
-    edges_mask.reverse (_blocks);
-    CUDA_edges<T> new_edges (&layer, edges_mask, _blocks);
-    new_edges.tag_edges (_blocks, next_layer_edges.layer_tag());
-    print_layer<<<1,1>>> (next_layer_edges.target(), next_layer_edges.nb_edges(), new_edges.target(), new_edges.nb_edges());
-    print_layer<<<1,1>>> (next_layer_edges.source(), next_layer_edges.nb_edges(), new_edges.source(), new_edges.nb_edges());
+//  if (next_layer_edges.nb_edges() == layer.nb_edges()) {  // copy tag of existing edges
+//    layer.connect_edges (next_layer, _factor, _blocks);
+//    }
+//  else {  // new tag number for new edges on layer
+  next_layer_edges.connect_edges (next_layer, _factor, _blocks); // get edges layer tag from next_layer edges
+  thrust::device_vector<int> sorted_vector (next_layer_edges.nb_edges()); // (next_layer_edges.nb_edges());
+  thrust_sort (sorted_vector, next_layer_edges.tags(), next_layer_edges.nb_edges(), _blocks);
+
+  // get new edges on layer
+  edges_mask.reverse (_blocks);
+  CUDA_edges<T> new_edges (&layer, edges_mask, _blocks);
+  new_edges.tag_edges (_blocks, next_layer_edges.layer_tag());
 //    layer.merge_edges (next_layer_edges, new_edges, _blocks);
-    layer.merge_edges (next_layer_edges, new_edges, thrust::raw_pointer_cast (&sorted_vector[0]), _blocks);
-  }
+  layer.merge_edges (next_layer_edges, new_edges, thrust::raw_pointer_cast (&sorted_vector[0]), _blocks);
+  print_colored_vector<<<1,1>>> (layer.target(), layer.nb_edges(), next_layer_edges.nb_edges());
+  print_colored_vector<<<1,1>>> (layer.source(), layer.nb_edges(), next_layer_edges.nb_edges());
+  print_colored_vector<<<1,1>>> (layer.tags(), layer.nb_edges(), next_layer_edges.nb_edges());
+//  }
   layer.untag_duplicate_sources (_factor, _blocks);
 }

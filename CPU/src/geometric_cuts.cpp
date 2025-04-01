@@ -1,12 +1,18 @@
-/***************************************************************
- * Tracking project library - L2IT
+/***********************************************************************
+ * Module Map Graph library
  * Trace reconstruction in LHC
+ * copyright © 2025 COLLARD Christophe
+ * Laboratoire des 2 Infinis de Toulouse - France (L2IT)
  * copyright © 2023 ROUGIER Charline
  * copyright © 2023,2024,2025 COLLARD Christophe
- * copyright © 2024 VALLIER Alexis
- * copyright © 2023,2024,2025 Centre National de la Recherche Scientifique
- * copyright © 2023,2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * contributors:
+ * 2024 Alexis Vallier
+ **********************************************************************/
 
 #include "geometric_cuts.hpp"
 #include <cmath>

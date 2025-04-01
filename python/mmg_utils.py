@@ -1,7 +1,7 @@
 #***********************************************************************
 #* Module Map Graph library
 #* Trace reconstruction in LHC
-#* copyright © 2025 CAILLOUX Sylvain
+#* copyright © 2025 CAILLOU Sylvain
 #* Laboratoire des 2 Infinis de Toulouse - France (L2IT)
 #*
 #* This Source Code Form is subject to the terms of the Mozilla Public

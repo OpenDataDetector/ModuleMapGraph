@@ -3,12 +3,12 @@
 
 ![plot](./logo MMG.png)
 
-Module Map Graph library  
+<strong>Module Map Graph library</strong>  
 Trace reconstruction in LHC  
 copyright © 2022,2023,2024,2025 COLLARD Christophe  
 copyright © 2022,2023 ROUGIER Charline  
 
-contributors:  
+<strong>contributors:</strong>  
 CAILLOU Sylvain  
 HUTH Benjamin  
 KAKATI Nilotpal  
@@ -68,7 +68,7 @@ Run the module map computation on `.csv` files saved in MY_DATA_DIR
 ```console
 mkdir run
 cd run
-../build/g++/bin/ModuleMapCreator.exe --input-dir=MY_DATA_DIR --output-module-map=MyNiceModuleMap --min-pt-cut=1. --min-nhits=3
+../build/g++/CPU/ModuleMapCreator.exe --input-dir=MY_DATA_DIR --output-module-map=MyNiceModuleMap --min-pt-cut=1. --min-nhits=3
 ```
 This will produce two output files `MyNiceModuleMap.triplets.root` and `MyNiceModuleMap.doublets.root`, corresponding to a module map computed for particles with p<sub>T</sub> > 1GeV, leaving at least 3 hits.
 

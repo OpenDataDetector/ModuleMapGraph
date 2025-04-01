@@ -29,7 +29,7 @@ file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 To compile the code, use the generic scripts
 ```console
-./Tracking.exe
+./mmg.exe
 ```
 You will see this menu, choose option 1)
 ```console

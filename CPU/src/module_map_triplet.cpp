@@ -12,52 +12,25 @@
 
 //=====Private methods for module map triplet===========================================
 
-
-//=====Public methods for module map triplet============================================
-
-
-//-------------------------------------------------------------------------------------------------------------------------
 template <class T>
-module_map_triplet<T>::module_map_triplet (boost::program_options::variables_map& po_vm, const std::string& hits_filenames, 
-                                           const std::string& particles_filenames)
-//-------------------------------------------------------------------------------------------------------------------------
+void module_map_triplet<T>::init(boost::program_options::variables_map& po_vm)
 {
-  std::string events_path = po_vm["input-dir"].as<std::string> () + "/";
-  std::string module_map_dir = po_vm["input-module-map"].template as<std::string> ();
-  int min_N_hits = po_vm["min-nhits"].as<long unsigned int> ();
-  T min_pt = po_vm["min-pt-cut"].as<T> ();
-  T max_pt = po_vm["max-pt-cut"].as<T> ();
+  _min_N_hits = po_vm["min-nhits"].as<long unsigned int> ();
+  _min_pt = po_vm["min-pt-cut"].as<T> ();
+  _max_pt = po_vm["max-pt-cut"].as<T> ();
+
   _strip_hit_pair = po_vm["strip-hit-pair"].as<bool> ();
   _drsel = static_cast<DRsel>(po_vm["drsel"].as<int>());
   _closest_to_vertex = po_vm["closest-to-vertex"].as<bool> ();
 
   if (_drsel == POS_dr) std::cout << "Keeping only triplets with dr >= 0 " << std::endl;
   if (_drsel == STRICTPOS_dr) std::cout << "Keeping only triplets with dr > 0 " << std::endl;
+}
 
-  // open files containing events filenames
-  std::ifstream h_file (hits_filenames);
-  if (h_file.fail()) throw std::invalid_argument ("Cannot open file " + hits_filenames);
-  std::ifstream p_file (particles_filenames);
-  if (p_file.fail()) throw std::invalid_argument ("Cannot open file " + particles_filenames);
 
-  std::string hits_filename, particles_filename;
-  h_file >> hits_filename;
-  p_file >> particles_filename;
-
-  for (; !h_file.eof() && !p_file.eof();) {
-    std::string event_id = boost::regex_replace (hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
-    if (event_id != boost::regex_replace (particles_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1")))
-      throw std::invalid_argument ("hits and particules file are not part of the same event");
-
-    add_event_triplets (events_path, hits_filename, particles_filename, min_N_hits, min_pt, max_pt);
-    h_file >> hits_filename;
-    p_file >> particles_filename;
-  }
-
-  h_file.close();
-  p_file.close();
-
-  // map doublets and modules
+template <class T>
+void module_map_triplet<T>::make_module_map_singlet()
+{
   int loop = 0;
   for (std::pair<std::vector<uint64_t>, module_doublet<T>> ModuleDoublet : _module_map_doublet) {
     
@@ -77,34 +50,83 @@ module_map_triplet<T>::module_map_triplet (boost::program_options::variables_map
   std::cout << green << "# modules in MM = " << _module_map.size() << reset;
 }
 
+//=====Public methods for module map triplet============================================
 
-/*
-//---------------------------------------------------------------------------------
+// -----------------------------------------------------
+// To build a module map directly from a Root Dump file
+// -----------------------------------------------------
 template <class T>
-template <class Tf>
-module_map_triplet<T>::module_map_triplet (module_map_triplet<Tf>& ModuleMap)
-//---------------------------------------------------------------------------------
+module_map_triplet<T>::module_map_triplet(boost::program_options::variables_map& po_vm)
 {
-//    TTree_particles<T> _ModMap_particles;
-//    std::vector<geometric_cuts<T>> _cuts12, _cuts23;
-    std::transform(ModuleMap.cuts12().begin(), ModuleMap.cuts12().end(), std::back_inserter(_cuts12), [] (const int value)
-    { 
-      return static_cast<data_type1> (value); 
-    });
+  // Basic initialization
+  init(po_vm);
 
-//    std::multimap <std::vector<uint64_t>, module_triplet<T>> _module_map_triplet;
-//    std::multimap <std::vector<uint64_t>, module_doublet<T>> _module_map_doublet;
-//    std::multimap <std::vector<uint64_t>, int> _module_map_pairs;
-//    std::multimap <uint64_t, int> _module_map;
+  // Open dump file
+  std::string dump_file = po_vm["input-dump"].as<std::string>();
+  TFile* f = TFile::Open(dump_file.c_str());
 
-//    std::multimap <std::vector<uint64_t>, unsigned int> _module_map_doublet;
-//    module_doublet<T> *_module_doublets;
-    ///    std::multimap <std::vector<uint64_t>, std::vector<int>> _moduleID_particles;
-//    std::multimap <std::vector<uint64_t>, std::vector<int>> _modules_particles; // module1, module2, module3 <-> particles position in TTp
-//    std::multimap <std::vector<uint64_t>, std::vector<T>> _modules_particlesKey; // probasbly useless ?
-//    std::multimap <std::vector<T>, int> _particlesSPECS_TTp_link;
+  if(!f){
+    throw std::invalid_argument ("Cannot open dump file "+std::ifstream(dump_file));
+  }
+
+  TTree* dump_tree = (TTree*) f->Get("GNN4ITk");
+
+  if(!dump_tree){
+    throw std::invalid_argument ("Cannot get TTree GNN4ITk in dump file "+std::ifstream(dump_file));
+  }
+
+  int Nevents = dump_tree->GetEntries();
+
+  // Init dump_dtree banch addresses
+
+  for(int i(0); i<Nevents; ++i){
+    dump_tree->GetEntry(i);
+    //edd_event(i,dump_tree) put GetEntyrin adde event?)
+  }
+  
+
+  // map doublets and modules
+  make_module_map_singlet();
 }
-*/
+
+//-------------------------------------------------------------------------------------------------------------------------
+template <class T>
+module_map_triplet<T>::module_map_triplet (boost::program_options::variables_map& po_vm, const std::string& hits_filenames, 
+                                           const std::string& particles_filenames)
+//-------------------------------------------------------------------------------------------------------------------------
+{
+  std::string events_path = po_vm["input-dir"].as<std::string> () + "/";
+  std::string module_map_dir = po_vm["input-module-map"].template as<std::string> ();
+  
+  // Basic initialization
+  init(po_vm);
+
+  // open files containing events filenames
+  std::ifstream h_file (hits_filenames);
+  if (h_file.fail()) throw std::invalid_argument ("Cannot open file " + hits_filenames);
+  std::ifstream p_file (particles_filenames);
+  if (p_file.fail()) throw std::invalid_argument ("Cannot open file " + particles_filenames);
+
+  std::string hits_filename, particles_filename;
+  h_file >> hits_filename;
+  p_file >> particles_filename;
+
+  for (; !h_file.eof() && !p_file.eof();) {
+    std::string event_id = boost::regex_replace (hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
+    if (event_id != boost::regex_replace (particles_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1")))
+      throw std::invalid_argument ("hits and particules file are not part of the same event");
+
+    add_event_triplets (events_path, hits_filename, particles_filename, _min_N_hits, _min_pt, _max_pt);
+    h_file >> hits_filename;
+    p_file >> particles_filename;
+  }
+
+  h_file.close();
+  p_file.close();
+
+  // map doublets and modules
+  make_module_map_singlet();
+}
 
 
 //----------------------------------------------------------------------------------------------------------------------

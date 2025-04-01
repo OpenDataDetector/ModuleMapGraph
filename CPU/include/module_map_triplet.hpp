@@ -60,12 +60,19 @@ template <class T> class module_map_triplet : public TObject
 
     DRsel _drsel;
 
+    long unsigned int _min_N_hits;
+    T _min_pt;
+    T _max_pt;
+
+    void init(boost::program_options::variables_map& po_vm);
+    void make_module_map_singlet();
     void add_event_triplets (const std::string&, const std::string&, const std::string&, const int&, const T&, const T&);
 
   public:
     module_map_triplet () {_drsel=ALL_dr;} //p = new _Rb_tree_iterator <pair <const vector<long long unsigned int>, module_triplet<float> > >;}
 //    template <class Tf> module_map_triplet (module_map_triplet<Tf>&);
     module_map_triplet (boost::program_options::variables_map&, const std::string&, const std::string&);
+    module_map_triplet (boost::program_options::variables_map&); // constructor for Root Dump as input 
     ~module_map_triplet () {} //delete p;}
 
     bool operator ! () {return !_module_map_triplet.size();}

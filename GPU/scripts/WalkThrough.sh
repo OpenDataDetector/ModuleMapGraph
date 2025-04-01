@@ -1,5 +1,6 @@
 WalkThrough.exe \
     --gpu-nb-blocks=512 \
+    --gpu-core=1 \
     --walkthrough-min-hits=4 \
     --walkthrough-weights-cut=0.01 \
     --input-dir=/sps/atlas/s/scaillou/Christophe \ #1event.walkthrough \

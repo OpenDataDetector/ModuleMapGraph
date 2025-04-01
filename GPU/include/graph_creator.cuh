@@ -1,13 +1,16 @@
-/***************************************************************
- * Tracking project library - L2IT
+/***********************************************************************
+ * Module Map Graph library
  * Trace reconstruction in LHC
  * copyright © 2024,2025 COLLARD Christophe
- * copyright © 2024,2025 Centre National de la Recherche Scientifique
- * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ * Laboratoire des 2 Infinis de Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
 
 #ifndef __cplusplus
-#error Must use C++ for the type graph creator
+#error Must use C++ for the type CUDA graph creator
 #endif
 
 #include <colors>
@@ -69,6 +72,7 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
     int _blocks;
     int _start_from, _end_at;
     int *_cuda_nb_edges, *_cuda_edge_sum, *_cuda_module1_hits, *_cuda_module2_hits;
+    thrust::device_vector<int> _sort_by_size;
 
     // CPU and GPU data (mix objects)
     strip_module_DB<data_type2> _strip_module_DB;

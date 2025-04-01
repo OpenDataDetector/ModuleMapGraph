@@ -1,28 +1,32 @@
-/***************************************************************
- * Tracking project library - L2IT
+/***********************************************************************
+ * Module Map Graph library
  * Trace reconstruction in LHC
  * copyright © 2024,2025 COLLARD Christophe
- * copyright © 2024,2025 Centre National de la Recherche Scientifique
- * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
+ * Laboratoire des 2 Infinis de Toulouse - France (L2IT)
  *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ * 
  * prescan algorithm based on CUDA Parallel Prefix Sum (SCAN) - see Mark Harris doc
- ***************************************************************/
+ **********************************************************************/
 
 #include <stdio.h>
 #include <thrust/scan.h>
+#include <thrust/device_ptr.h>
 #include <CUDA_vector_tools>
 #include <CUDA_error_check>
 
 #define NUM_BANKS 16
 #define LOG_NUM_BANKS 4
-int THREADS_PER_BLOCK = 512;
-int ELEMENTS_PER_BLOCK = THREADS_PER_BLOCK * 2;
+//int THREADS_PER_BLOCK = 512;
+//int ELEMENTS_PER_BLOCK = THREADS_PER_BLOCK * 2;
 
 #ifdef ZERO_BANK_CONFLICTS
   #define CONFLICT_FREE_OFFSET(n) ((n) >> NUM_BANKS + (n) >> (2 * LOG_NUM_BANKS))
 #else
   #define CONFLICT_FREE_OFFSET(n) ((n) >> LOG_NUM_BANKS)
-#endif 
+#endif
 
 //------------------------------------------------------------------------------------
 template <class I>
@@ -43,7 +47,10 @@ __global__ void prescan_large (int *output, I *input, int size, int *sums, int b
 	int bankOffsetB = CONFLICT_FREE_OFFSET (bi);
 
 	temp[ai + bankOffsetA] = input[blockOffset + ai];
-	temp[bi + bankOffsetB] = input[blockOffset + bi];
+	if (blockOffset + bi < size)
+		temp[bi + bankOffsetB] = input[blockOffset + bi];
+	else
+		temp[bi + bankOffsetB] = 0;
 
 	int offset = 1;
 	for (int d = blocks >> 1; d > 0; d >>= 1) { // build sum in place up the tree
@@ -84,9 +91,36 @@ __global__ void prescan_large (int *output, I *input, int size, int *sums, int b
 	output[blockOffset + ai] = temp[ai + bankOffsetA];
 //	output[blockOffset + bi] = temp[bi + bankOffsetB];
 
-	if (!threadID) {
-//		__threadfence();
+	if (!threadID)
 		sums[blockID] = partial_sum;
+}
+
+//--------------------------------------------------------
+template <class I>
+__global__ void scan_sum (int *output, I *input, int size)
+//--------------------------------------------------------
+{
+	int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i) return;
+	int value = 0;
+
+	output[0] = 0;
+	for (int k=1; k<=size; k++) {
+		value += input[k-1];
+		output[k] = value;
+	}
+}
+
+//--------------------------------------------
+template <class I>
+__global__ void scan_sum (I *vector, int size)
+//--------------------------------------------
+{
+	int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i) return;
+
+	for (int k=0; k<size-1; k++) {
+		vector[k+1] += vector[k];
 	}
 }
 
@@ -115,21 +149,22 @@ void recursive_scan (int *output, I *input, int blocks, int n, bool last_call=fa
 		last_call = true;
 		nb_blocks_subsums++;
 	}
+
   cudaMalloc (&sums, nb_blocks_subsums * blocks * sizeof(int));
 	cudaMemset (sums, 0, nb_blocks_subsums * blocks * sizeof(int));
 
-  prescan_large<<<nb_blocks_output, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (output, input, n, sums, THREADS_PER_BLOCK);
+//  prescan_large<<<nb_blocks_output, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (output, input, n, sums, THREADS_PER_BLOCK);
+  prescan_large<<<nb_blocks_output, blocks, 4 * blocks * sizeof(int)>>> (output, input, n, sums, blocks);
 
 	if (nb_blocks_output > 1) {
 		int *cumulative_sums;
-		cudaMalloc (&cumulative_sums, (nb_blocks_subsums * blocks + 1) * sizeof(int));
-		cudaMemset (cumulative_sums, 0, (nb_blocks_subsums * blocks + 1) * sizeof(int));
+		cudaMalloc (&cumulative_sums, ((nb_blocks_subsums+1) * blocks) * sizeof(int));
+		cudaMemset (cumulative_sums, 0, ((nb_blocks_subsums+1) * blocks) * sizeof(int));
 		if (nb_blocks_subsums > 1)
-			recursive_scan (cumulative_sums, sums, blocks, nb_blocks_input);
+			recursive_scan (cumulative_sums, sums, blocks, nb_blocks_input, last_call);
 		add<<<nb_blocks_output+1,blocks>>> (output, blocks, cumulative_sums, n);
 		cudaFree (cumulative_sums);
 	}
-
 	cudaFree (sums);
 }
 
@@ -139,6 +174,7 @@ int scan (int *output, I *input, int blocks, int n)
 //-------------------------------------------------
 {
 	int sum;
+
 	recursive_scan (output, input, blocks, n);
 	cudaMemcpy (&sum, &output[n], sizeof (int), cudaMemcpyDeviceToHost);
 	cudaDeviceSynchronize();

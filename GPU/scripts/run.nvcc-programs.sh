@@ -1,11 +1,14 @@
 #!/bin/bash
-#***************************************************************
-#* Tracking project library - L2IT
+#***********************************************************************
+#* Module Map Graph library
 #* Trace reconstruction in LHC
 #* copyright © 2024 COLLARD Christophe
-#* copyright © 2024 Centre National de la Recherche Scientifique
-#* copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
-#***************************************************************/
+#* Laboratoire des 2 Infinis de Toulouse - France (L2IT)
+#*
+#* This Source Code Form is subject to the terms of the Mozilla Public
+#* License, v. 2.0. If a copy of the MPL was not distributed with this
+#* file, You can obtain one at https://mozilla.org/MPL/2.0/.
+#***********************************************************************/
 
 [[ -d build/bin ]] && rm build/bin
 ln -sf $Tracking_path/build/nvcc/bin $Tracking_path/build/bin
@@ -14,7 +17,7 @@ ln -sf $Tracking_path/build/nvcc/lib $Tracking_path/build/lib
 [[ -d OUTPUT_DIR_GEN ]] && rm -Rf OUTPUT_DIR_GEN
 mkdir OUTPUT_DIR_GEN
 PS3='please choose a program to execute: '
-programs=("Graph Builder" "Graph Builder (slurm)" "GBH" "Walk Through" "Return to main menu")
+programs=("Graph Builder" "Graph Builder (slurm)" "Walk Through" "Return to main menu")
 select opt in "${programs[@]}"; do
   case $opt in
     "Graph Builder")
@@ -22,9 +25,6 @@ select opt in "${programs[@]}"; do
       ;;
     "Graph Builder (slurm)")
       source $Tracking_path/GPU/scripts/GraphBuilder.slurm.sh
-      ;;
-    "GBH")
-      source $Tracking_path/scripts/GraphBuilder.Heberth.sh
       ;;
     "Walk Through")
       source $Tracking_path/GPU/scripts/WalkThrough.sh

@@ -1,10 +1,13 @@
-/***************************************************************
- * Tracking project library - L2IT
+/***********************************************************************
+ * Module Map Graph library
  * Trace reconstruction in LHC
  * copyright © 2024,2025 COLLARD Christophe
- * copyright © 2024,2025 Centre National de la Recherche Scientifique
- * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ * Laboratoire des 2 Infinis de Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
 
 #include "module_map_doublet.cuh"
 
@@ -20,7 +23,6 @@ void CUDA_module_map_doublet<T>::allocate_doublets ()
 {
   _memory_allocation = true;
 
-  std::cout << "memory allocation on GPU" << std::endl;
   cudaMalloc (&_cuda_module1, _nb_doublets * sizeof(int));
   cudaMalloc (&_cuda_module2, _nb_doublets * sizeof(int));
   if (_modulesID.size())
@@ -140,7 +142,6 @@ void CUDA_module_map_doublet<T>::HostToDevice ()
 {
   allocate_doublets();
   // send module map doublets data to GPU
-  std::cout << "sending data to GPU" << std::endl;
   if (_modulesID.size())
     cudaMemcpy (_cuda_modulesID, _modulesID.data(), _modulesID.size() * sizeof(uint64_t), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_module1, _module1.data(), _nb_doublets * sizeof(int), cudaMemcpyHostToDevice);
@@ -154,5 +155,4 @@ void CUDA_module_map_doublet<T>::HostToDevice ()
   cudaMemcpy (_cuda_deta_min, _deta_min.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_deta_max, _deta_max.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice);
   cudaDeviceSynchronize ();
-std::cout << "done" << std::endl;
 }

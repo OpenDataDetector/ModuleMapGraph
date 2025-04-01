@@ -1,10 +1,13 @@
-/***************************************************************
- * Tracking project library - L2IT
+/***********************************************************************
+ * Module Map Graph library
  * Trace reconstruction in LHC
  * copyright © 2024,2025 COLLARD Christophe
- * copyright © 2024,2025 Centre National de la Recherche Scientifique
- * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ * Laboratoire des 2 Infinis de Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
 
 #include "edges.cuh"
 
@@ -135,6 +138,29 @@ __global__ void merge (T *vertex, T *next_layer_vertices, T *new_vertices, int n
 }
 
 
+//--------------------------------------------------------------------------------------------------------------
+template <class T>
+__global__ void merge_by_key (T *vertex, T *next_layer_vertices, T *new_vertices, int *key, int n, int nb_edges)
+//--------------------------------------------------------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+
+  if (i >= nb_edges) return;
+  T *edge_set;
+  int k;
+  if (i < n) {
+    edge_set = next_layer_vertices;
+    k = key[i];
+  }
+  else {
+    edge_set = new_vertices;
+    k = i-n;
+  }
+
+  vertex[i] = edge_set[k];
+}
+
+
 //----------------------------------------------------------------------------------------------------------
 __global__ void convert2ACORN (int *ACORN_edge_vertex, int *edge_vertex, int *ACORN_positions, int nb_edges)
 //----------------------------------------------------------------------------------------------------------
@@ -203,7 +229,6 @@ template <class T>
 void CUDA_edges<T>::reduce (int* M1, int* M2, T* deta, T* dphi, T* phi_slope, CUDA_mask& mask, int blocks)
 //--------------------------------------------------------------------------------------------------------
 {
-  GPU_ERROR_CHECK (cudaGetLastError());
   assert (!_nb_edges);
   _nb_edges = mask.scan (blocks);
   cudaMalloc (&_edge_source, _nb_edges * sizeof(int));
@@ -404,6 +429,20 @@ void CUDA_edges<T>::merge_edges (CUDA_edges<T>& next_layer_edges, CUDA_edges<T>&
 }
 
 
+//---------------------------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_edges<T>::merge_edges (CUDA_edges<T>& next_layer_edges, CUDA_edges<T>& new_edges, int *key, int blocks)
+//---------------------------------------------------------------------------------------------------------------
+{
+  dim3 grid_dim ((_nb_edges + blocks - 1) / blocks);
+  merge_by_key<<<grid_dim,blocks>>> (_edge_source, next_layer_edges._edge_source, new_edges._edge_source, key, next_layer_edges._nb_edges, _nb_edges);
+  merge_by_key<<<grid_dim,blocks>>> (_edge_target, next_layer_edges._edge_target, new_edges._edge_target, key, next_layer_edges._nb_edges, _nb_edges);
+  merge_by_key<<<grid_dim,blocks>>> (_edge_weight, next_layer_edges._edge_weight, new_edges._edge_weight, key, next_layer_edges._nb_edges, _nb_edges);
+  merge_by_key<<<grid_dim,blocks>>> (_edge_tag, next_layer_edges._edge_tag, new_edges._edge_tag, key, next_layer_edges._nb_edges, _nb_edges);
+  _tag = new_edges._tag;
+}
+
+
 //----------------------------------------------------------------
 template <class T>
 void CUDA_edges<T>::untag_duplicate_sources (T factor, int blocks)
@@ -492,4 +531,16 @@ int* CUDA_edges<T>::ACORN_target ()
 {
   assert (_ACORN);
   return _ACORN_edge_target;
+}
+
+
+//------------------------------------------------------------------------------------------
+template <class Tf> std::ostream& operator << (std::ostream& s, const CUDA_edges<Tf>& edges)
+//------------------------------------------------------------------------------------------
+{
+  assert (edges._nb_edges);
+
+  print_vector<<<1,1>>> (edges._edge_source, edges._nb_edges);
+
+  return s;
 }

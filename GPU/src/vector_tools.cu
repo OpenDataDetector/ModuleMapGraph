@@ -1,10 +1,13 @@
-/***************************************************************
- * Tracking project library - L2IT
+/***********************************************************************
+ * Module Map Graph library
  * Trace reconstruction in LHC
  * copyright © 2024,2025 COLLARD Christophe
- * copyright © 2024,2025 Centre National de la Recherche Scientifique
- * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ * Laboratoire des 2 Infinis de Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
 
 #include "vector_tools.cuh"
 
@@ -70,6 +73,22 @@ __global__ void print_vector (T* vector, int size)
     printf ("%d ", vector[i]);
 
   printf ("\n");
+}
+
+//----------------------------------------------------------------
+template <class T>
+__global__ void print_colored_vector (T* vector, int size, int nb)
+//----------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i) return;
+
+  for (int i=0; i<nb; i++)
+    printf ("\033[32m%d ", vector[i]);
+    for (int i=nb; i<size; i++)
+    printf ("\033[31m%d ", vector[i]);
+
+  printf ("\033[0;30m\n");
 }
 
 //----------------------------------------------------------

@@ -1,18 +1,22 @@
-/***************************************************************
- * Tracking project library - L2IT
+/***********************************************************************
+ * Module Map Graph library
  * Trace reconstruction in LHC
- * copyright © 2024 COLLARD Christophe
- * copyright © 2024 Centre National de la Recherche Scientifique
- * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ * copyright © 2024,2025 COLLARD Christophe
+ * Laboratoire des 2 Infinis de Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
 
 #ifndef __cplusplus
-#error Must use C++ for the type CUDA walk through
+#error Must use C++ for the type CUDA walkthrough
 #endif
 
 #include <string>
 #include <iostream>
 #include <boost/regex.hpp>
+#include <thrust/device_vector.h>
 #include <CUDA_vector_tools>
 #include <CUDA_graph>
 #include <CUDA_module_map_doublet>
@@ -54,8 +58,10 @@ template <class T> class CUDA_walkthrough
 
     void weight_cuts (T);
     void first_edges (CUDA_edges<T>&);
+    void last_edges (CUDA_edges<T>&);
     void end_edges (CUDA_edges<T>&, CUDA_edges<T>&);
     void next_edges (CUDA_edges<T>&, CUDA_edges<T>&);
+    void previous_edges (CUDA_edges<T>&, CUDA_edges<T>&);
     int layers (CUDA_edges<T>*, int=0);
     void layers_duplicate_edges (CUDA_edges<T>*, int);
     void sort (CUDA_edges<T>&, CUDA_edges<T>&);

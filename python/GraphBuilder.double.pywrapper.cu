@@ -1,10 +1,13 @@
-/***************************************************************
- * Tracking project library - L2IT
+/***********************************************************************
+ * Module Map Graph library
  * Trace reconstruction in LHC
  * copyright © 2024,2025 COLLARD Christophe
- * copyright © 2024,2025 Centre National de la Recherche Scientifique
- * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ * Laboratoire des 2 Infinis de Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
 
 #include <utility>
 #include <cstdio>
@@ -63,11 +66,12 @@ void GraphBuilder (int argc, char* argv[])
   // build graph //
   /////////////////
 
-  std::cout << red << "-------------------" << reset;
-  std::cout << red << "Build Graphs on GPU" << reset;
-  std::cout << red << "-------------------" << reset;
+  std::cout << red << "------------------------" << reset;
+  std::cout << red << "MMG: build Graphs on GPU" << reset;
+  std::cout << red << "------------------------" << reset;
 
-  _graph = new CUDA_graph_creator<data_type1,data_type2> (vm, false);
+  bool ACORN;
+  _graph = new CUDA_graph_creator<data_type1,data_type2> (vm, ACORN);
   _nb_events = (*_graph).nb_events();
   std::cout << yellow << "nb events for wrapper = " << _nb_events << reset;
 }
@@ -111,8 +115,8 @@ void build (char* event_ID, uint64_t* hitID, uint64_t* moduleID, data_type1 *x, 
   (*_graph).build (_cuda_nodes, _cuda_edges, eventID, hitID, moduleID, x, y, z, size);
   _cuda_nodes.DeviceToHost (_nodes);
   _cuda_edges.DeviceToHost (_edges);
-  std::cout << "***** nb nodes = " << _cuda_nodes.nb_nodes() << std::endl;
-  std::cout << "***** nb edge = " << _cuda_edges.nb_edges() << std::endl;
+//  std::cout << "***** nb nodes = " << _cuda_nodes.nb_nodes() << std::endl;
+//  std::cout << "***** nb edge = " << _cuda_edges.nb_edges() << std::endl;
 }
 
 

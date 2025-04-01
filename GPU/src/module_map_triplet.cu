@@ -1,10 +1,13 @@
-/***************************************************************
- * Tracking project library - L2IT
+/***********************************************************************
+ * Module Map Graph library
  * Trace reconstruction in LHC
  * copyright © 2024,2025 COLLARD Christophe
- * copyright © 2024,2025 Centre National de la Recherche Scientifique
- * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ * Laboratoire des 2 Infinis de Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
 
 #include "module_map_triplet.cuh"
 
@@ -80,7 +83,6 @@ void CUDA_module_map_triplet<T>::HostToDevice ()
 {
   allocate_triplets();
   // send module map doublets data to GPU
-  std::cout << "sending data to GPU" << std::endl;
   _MD12.HostToDevice();
   _MD23.HostToDevice();
   cudaMemcpy (_cuda_MD12_map, _MD12_map.data(), _nb_triplets * sizeof(int), cudaMemcpyHostToDevice);
@@ -90,5 +92,4 @@ void CUDA_module_map_triplet<T>::HostToDevice ()
   cudaMemcpy (_cuda_diff_dzdr_min, _diff_dzdr_min.data(), _nb_triplets * sizeof(T), cudaMemcpyHostToDevice);
   cudaMemcpy (_cuda_diff_dzdr_max, _diff_dzdr_max.data(), _nb_triplets * sizeof(T), cudaMemcpyHostToDevice);
   cudaDeviceSynchronize ();
-  std::cout << "done" << std::endl;
 }

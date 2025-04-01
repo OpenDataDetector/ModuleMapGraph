@@ -1,10 +1,13 @@
-/***************************************************************
- * Tracking project library - L2IT
+/***********************************************************************
+ * Module Map Graph library
  * Trace reconstruction in LHC
  * copyright © 2024,2025 COLLARD Christophe
- * copyright © 2024,2025 Centre National de la Recherche Scientifique
- * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ * Laboratoire des 2 Infinis de Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
 
 #include "hits.cuh"
 
@@ -88,6 +91,7 @@ __global__ void fill_empty_module_indices (int *module_nb_hits, int nb_modules)
   }
 }
 
+/*
 //-------------------------------------------------------------------------------------------------
 template <class T>
 __global__ void hits_constants (T* cuda_R, T* cuda_eta, T* cuda_phi, T* x, T* y, T* z, int nb_hits)
@@ -107,8 +111,30 @@ __global__ void hits_constants (T* cuda_R, T* cuda_eta, T* cuda_phi, T* x, T* y,
 //  data_type2 r3 = std::sqrt (pow(R, 2) + pow(zi,2));
   data_type2 r3 = std::sqrt (R2 + pow(zi, 2)) ;
   data_type2 theta = (data_type2) 0.5 * acos (zi / r3);
-  data_type2 eta = -log (tan (theta));
-  cuda_eta[i] = eta;
+  cuda_eta[i] = -log (tan (theta));
+
+  cuda_phi[i] = atan2 (yi, xi);
+}
+*/
+
+//-------------------------------------------------------------------------------------------------
+template <class T>
+__global__ void hits_constants (T* cuda_R, T* cuda_eta, T* cuda_phi, T* x, T* y, T* z, int nb_hits)
+//-------------------------------------------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= nb_hits) return;
+
+  T xi = x[i];
+  T yi = y[i];
+  T zi = z[i];
+  T R2 = pow (xi, 2) + pow (yi, 2);
+  cuda_R[i] = std::sqrt (R2);
+
+  T r3 = std::sqrt (R2 + pow(zi, 2)) ;
+//  cuda_eta[i] = -log (tan (0.5 * acos (zi / r3)));
+  T theta = zi/r3;
+  cuda_eta[i] = 0.5 * log ((1 + theta) / (1 - theta));
 
   cuda_phi[i] = atan2 (yi, xi);
 }
@@ -199,7 +225,7 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, uint64_t* hitID
   int nb_modules = module_map.module_map().size();
 
   CUDA_mask cuda_hits_in_MM (size);
-  int blocks_2d = sqrt (2 * blocks);
+  int blocks_2d = 32;//sqrt (blocks);
   dim3 block_dim_2d (blocks_2d, blocks_2d);
   int grid_hits = ((size + blocks_2d - 1) / blocks_2d);
   int grid_MM = ((nb_modules + blocks_2d - 1) / blocks_2d);
@@ -211,6 +237,7 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, uint64_t* hitID
   cudaDeviceSynchronize();
   end_hit2module = clock();
 
+/* uncomment if there are duplicate hits in the dataset given by ACORN
   //-----------------------
   // find duplicate hit IDs
   //-----------------------
@@ -219,10 +246,13 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, uint64_t* hitID
 //  dim3 grid_dim_2d (grid_hits, 0.5*(grid_hits+1));
 //  dim3 grid_dim_2d (grid_hits, 0.5*(grid_hits+1));
 //  kill_duplicate_hitID<<<grid_dim_2d,block_dim_2d>>> (cuda_hits_in_MM.cuda_mask(), cuda_hit_id, size);
+
   dim3 grid_dim ((size + blocks - 1) / blocks);
   kill_duplicate_classified_hitID<<<grid_dim,blocks>>> (cuda_hits_in_MM.cuda_mask(), cuda_hit_id, size);
   cudaDeviceSynchronize();
   end_kill_duplicates = clock();
+*/
+  dim3 grid_dim ((size + blocks - 1) / blocks); // delete this line if the previous ones are uncommented
 
   //------------------------------------------------------------------------------------
   // get nb of hits in MM (some hits may not be part of the MM or can be duplicate hits)

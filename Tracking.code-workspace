@@ -95,7 +95,10 @@
 			"ranges": "cpp",
 			"forward_list": "cpp",
 			"any": "cpp",
-			"future": "cpp"
+			"future": "cpp",
+			"__assertion_handler": "cpp",
+			"fstream": "cpp",
+			"print": "cpp"
 		},
 		"workbench.editor.closeOnFileDelete": false,
 		"debug.saveBeforeStart": "none",

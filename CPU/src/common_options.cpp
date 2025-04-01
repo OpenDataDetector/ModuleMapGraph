@@ -1,11 +1,14 @@
-/***************************************************************
- * Tracking project library - L2IT
+/***********************************************************************
+ * Module Map Graph library
  * Trace reconstruction in LHC
  * copyright © 2022,2023 ROUGIER Charline
  * copyright © 2022,2023,2024,2025 COLLARD Christophe
- * copyright © 2022,2023,2024,2025 Centre National de la Recherche Scientifique
- * copyright © 2022,2023,2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ * Laboratoire des 2 Infinis de Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
 
 #include "common_options.hpp"
 
@@ -151,7 +154,7 @@ void common_options::add_graph_options (boost::program_options::options_descript
   opt.add_options () ("drsel", boost::program_options::value<int>()->default_value(-1), "Selection on dr: (-1) all, (0) dr>=0, (1) dr>0 [default -1]");
   opt.add_options () ("closest-to-vertex", boost::program_options::value<bool>()->default_value(false), "When several hit from same particle on same module keep the closest to the vertex instead of the farest");
   opt.add_options () ("extra-features", boost::program_options::value<bool>()->default_value(false), "Reads extra data in hit files to add edge features");
-  opt.add_options () ("strip-hit-pair", boost::program_options::value<bool>()->default_value(true), "Recompute position of barrel-strip hits at edge level, for edge features (enable extra-features option)");
+  opt.add_options () ("strip-hit-pair", boost::program_options::value<bool>()->default_value(false), "Recompute position of barrel-strip hits at edge level, for edge features (enable extra-features option)");
   opt.add_options () ("input-strip-modules", boost::program_options::value<std::string>(), " File containing strip modules DB");
   opt.add_options () ("root-filename", boost::program_options::value<std::string>(), "Name of the root file");
   opt.add_options () ("give-cut-values", boost::program_options::value<bool>()->default_value(false), "Give cuts values");
@@ -176,8 +179,8 @@ void common_options::add_graph_options (boost::program_options::options_descript
   opt.add_options () ("cut1-phi-slice", boost::program_options::value<T>()->default_value(0.), "Lower value of the phi cut");
   opt.add_options () ("cut2-phi-slice", boost::program_options::value<T>()->default_value(0.), "Upper value of the phi cut");
   opt.add_options () ("eta-region", boost::program_options::value<bool>()->default_value(false), "Create a reduced graph by appliying an eta cut");
-  opt.add_options () ("cut1-eta", boost::program_options::value<float>()->default_value(0.), "Lower value of the eta cut");
-  opt.add_options () ("cut2-eta", boost::program_options::value<float>()->default_value(0.), "Upper value of the eta cut");
+  opt.add_options () ("cut1-eta", boost::program_options::value<T>()->default_value(0.), "Lower value of the eta cut");
+  opt.add_options () ("cut2-eta", boost::program_options::value<T>()->default_value(0.), "Upper value of the eta cut");
   opt.add_options () ("not-follow-electron", boost::program_options::value<bool>()->default_value(false), "boolean, whether or not to follow electrons");
   opt.add_options () ("only-this-pdgID", boost::program_options::value<int>()->default_value(-1), "If value != 1, only compute efficiency for this kind of pdgID particle");
   opt.add_options () ("isML", boost::program_options::value<bool>(), "Metric Learning used to create the graphs");
@@ -230,10 +233,11 @@ boost::program_options::variables_map common_options::parse (const boost::progra
 
 
 //---------------------------------------------------------------------------------------------
+template <class T>
 void common_options::add_walkthrough_options (boost::program_options::options_description& opt)
 //---------------------------------------------------------------------------------------------
 {
-  opt.add_options() ("walkthrough-weights-cut", boost::program_options::value<float>()->default_value(0.), "weight min value for edges cut");
+  opt.add_options() ("walkthrough-weights-cut", boost::program_options::value<T>()->default_value(0.), "weight min value for edges cut");
   opt.add_options() ("walkthrough-min-hits", boost::program_options::value<int>()->default_value(7), "min hits in a trace");
 }
 

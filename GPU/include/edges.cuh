@@ -1,10 +1,13 @@
-/***************************************************************
- * Tracking project library - L2IT
+/***********************************************************************
+ * Module Map Graph library
  * Trace reconstruction in LHC
  * copyright © 2024,2025 COLLARD Christophe
- * copyright © 2024,2025 Centre National de la Recherche Scientifique
- * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ * Laboratoire des 2 Infinis de Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
 
 #ifndef __cplusplus
 #error Must use C++ for the type CUDA edges
@@ -13,6 +16,7 @@
 #include <edges>
 #include <CUDA_mask>
 #include <CUDA_stream_compaction>
+//#include <CUDA_quick_sort>
 
 //=================================
 template <class T> class CUDA_edges
@@ -36,8 +40,6 @@ template <class T> class CUDA_edges
 
     void reduce (int*, int*, T*, T*, T*, CUDA_mask&, int);
     void reduce (int*, int*, T*, T*, T*, CUDA_mask&, int*, int);
-//    void reduce (int*, int*, T*, T*, T*, bool*, int*, int, int, int);
-//    void reduce (int*, int*, T*, T*, T*, bool*, int*, int*, int, int, int);
 
     void reduce (CUDA_mask&, int);
     void reduce (CUDA_mask&, int*, int);
@@ -50,6 +52,7 @@ template <class T> class CUDA_edges
     void cut_new_edges (CUDA_edges<T>&, int);
     void update_weights (CUDA_edges<T>&, int);
     void merge_edges (CUDA_edges<T>&, CUDA_edges<T>&, int);
+    void merge_edges (CUDA_edges<T>&, CUDA_edges<T>&, int*, int);
     void untag_duplicate_sources (T, int);
     void untag_duplicate_targets (T, int);
     void kill ();
@@ -74,4 +77,5 @@ template <class T> class CUDA_edges
     
 //    void compact (CUDA_edges<T>&, CUDA_mask&);
 
+    template <class Tf> friend std::ostream& operator << (std::ostream&, const CUDA_edges<Tf>&);
 };

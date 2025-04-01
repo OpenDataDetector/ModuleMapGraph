@@ -1,4 +1,15 @@
-#include <iostream>
+/***********************************************************************
+ * Module Map Graph library
+ * Trace reconstruction in LHC
+ * copyright © 2023,2024 COLLARD Christophe
+ * Laboratoire des 2 Infinis de Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
+
+ #include <iostream>
 #include <string>
 #include <boost/program_options.hpp>
 #include <common_options>

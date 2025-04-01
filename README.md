@@ -1,4 +1,27 @@
+
 # Standalone C++ and CUDA code to Compute a Module Map and to build Graph from it
+
+![plot](./logo MMG.png)
+
+<strong>Module Map Graph library</strong>  
+Trace reconstruction in LHC  
+copyright © 2022,2023,2024,2025 COLLARD Christophe  
+copyright © 2022,2023 ROUGIER Charline  
+
+<strong>contributors:</strong>  
+CAILLOU Sylvain  
+HUTH Benjamin  
+KAKATI Nilotpal  
+SHIELDS Edward  
+STARK Jan  
+VALLIER Alexis  
+
+Laboratoire des 2 Infinis de Toulouse - France (L2IT)  
+
+These Source Code Forms are subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 
 [[_TOC_]]
 
@@ -6,20 +29,28 @@
 
 To compile the code, use the generic scripts
 ```console
-./Tracking.exe
+./mmg.exe
 ```
-You will see this menu, choose option 1)
+In this first menu choose your plateform
 ```console
-Welcome to the Tracking program
-1) compile code	      4) run mpi version    7) get c++ standard
-2) run g++ version    5) run nvcc version   8) Quit
-3) run intel version  6) profile code
+1) CPU  2) GPU  3) RTX8000  4) NERSC    5) None
+```
+Then you will see this menu, choose option 1)
+```console
+Welcome to the Tracking program  
+1) compile code	        5) run nvcc version    9) CI GPU
+2) run g++ version      6) run nvc++ version  10) get c++ standard
+3) run intel version    7) profile code	      11) Quit
+4) run mpi version      8) CI CPU
 please choose what you want to do:
 ```
-Then choose the compiler, recommended are `g++` (option 1) for small statistics test or `mpic++` (option 3) for runs on larger statistics (to be able to use multithreading)
+Then choose the compiler:  
+For Module Map construction: recommended are `g++` (option 1) for small statistics test or `mpic++` (option 3) for runs on larger statistics (to be able to use multithreading)  
+For Graph construction: recommended are g++ on CPU and nvcc on GPU
 ```console
-1) g++			3) mpic++		5) Clean
-2) intel icpc	4) nvcc			6) Return to main menu
+1) g++			4) intel icpc	7) nvc++
+2) g++ & gprof	5) mpic++		8) Clean
+3) clang++		6) nvcc			9) Return to main menu
 please choose a compiler:
 ```
 
@@ -37,7 +68,7 @@ Run the module map computation on `.csv` files saved in MY_DATA_DIR
 ```console
 mkdir run
 cd run
-../build/g++/bin/ModuleMapCreator.exe --input-dir=MY_DATA_DIR --output-module-map=MyNiceModuleMap --min-pt-cut=1. --min-nhits=3
+../build/g++/CPU/ModuleMapCreator.exe --input-dir=MY_DATA_DIR --output-module-map=MyNiceModuleMap --min-pt-cut=1. --min-nhits=3
 ```
 This will produce two output files `MyNiceModuleMap.triplets.root` and `MyNiceModuleMap.doublets.root`, corresponding to a module map computed for particles with p<sub>T</sub> > 1GeV, leaving at least 3 hits.
 

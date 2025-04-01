@@ -15,11 +15,11 @@
 // If USE_CUDA_LAUNCH_BOUNDS is enabled, we try to force the compiler to optimize
 // the allocation of registers, to fit a certain amount of blocks on a SM
 // Note that this requires hardcoding the blockdim at compiletime
-//#ifdef USE_CUDA_LAUNCH_BOUNDS
-#define MMG_LAUNCH_BOUNDS (MAX_THREADS_PER_BLOCK, MIN_BLOCKS_PER_MP) __launch_bounds__(MAX_THREADS_PER_BLOCK, MIN_BLOCKS_PER_MP)
-//#else
-//#define MMG_LAUNCH_BOUNDS(blockdim, blocks) /*nothing*/
-//#endif
+#ifdef USE_CUDA_LAUNCH_BOUNDS
+#define MMG_LAUNCH_BOUNDS(MAX_THREADS_PER_BLOCK, MIN_BLOCKS_PER_MP) __launch_bounds__(MAX_THREADS_PER_BLOCK, MIN_BLOCKS_PER_MP)
+#else
+#define MMG_LAUNCH_BOUNDS(blockdim, blocks) /*nothing*/
+#endif
 
 // This function uses a bisection, to find the index of the first occurance of an element in
 // an array. For the algorithm to work, the input array must be sorted.
@@ -187,12 +187,13 @@ __device__ T Diff_dzdr (T *R, T *z, const int& it1, const int& it2, const int& i
   return diff_dzdr;
 }
 
-//-----------------------------------------------------------------------------------------------------------------------------------------
+//------------------------------------------------------------------------------------------------------------------------
 template <class T>
-__global__ void count_edges (int *nb_edges, int nb_doublets, int *modules1, int *modules2, T *R, T *z, T *eta, T *phi,
-                              T *z0_min, T *z0_max, T *deta_min, T *deta_max, T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max,
-                              int *indices, T pi, T epsilon)
-//-----------------------------------------------------------------------------------------------------------------------------------------
+__global__ void MMG_LAUNCH_BOUNDS(512, 2)
+count_edges (int *nb_edges, int nb_doublets, int *modules1, int *modules2, T *R, T *z, T *eta, T *phi,
+             T *z0_min, T *z0_max, T *deta_min, T *deta_max, T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max,
+             int *indices, T pi, T epsilon)
+//------------------------------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= nb_doublets) return;
@@ -292,14 +293,15 @@ __global__ void doublet_cuts (int *M1_SP, int *M2_SP,
 
 //--------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-__global__ void triplet_cuts (bool *vertices, bool *edge_tag, int nb_triplets, int *modules12_map, int *modules23_map, T *x, T *y, T *z, T *R,
-                              T *z0, T *phi_slope, T *deta, T *dphi,
-                              T *MD12_z0_min, T *MD12_z0_max, T *MD12_deta_min, T *MD12_deta_max,
-                              T *MD12_phi_slope_min, T *MD12_phi_slope_max, T *MD12_dphi_min, T *MD12_dphi_max,
-                              T *MD23_z0_min, T *MD23_z0_max, T *MD23_deta_min, T *MD23_deta_max,
-                              T *MD23_phi_slope_min, T *MD23_phi_slope_max, T *MD23_dphi_min, T *MD23_dphi_max,
-                              T *diff_dydx_min, T *diff_dydx_max, T *diff_dzdr_min, T *diff_dzdr_max,
-                              T pi, int *M1_SP, int *M2_SP, int* sorted_M2_SP, int* edge_indices, T epsilon)
+__global__ void MMG_LAUNCH_BOUNDS(512, 2)
+triplet_cuts (bool *vertices, bool *edge_tag, int nb_triplets, int *modules12_map, int *modules23_map, T *x, T *y, T *z, T *R,
+              T *z0, T *phi_slope, T *deta, T *dphi,
+              T *MD12_z0_min, T *MD12_z0_max, T *MD12_deta_min, T *MD12_deta_max,
+              T *MD12_phi_slope_min, T *MD12_phi_slope_max, T *MD12_dphi_min, T *MD12_dphi_max,
+              T *MD23_z0_min, T *MD23_z0_max, T *MD23_deta_min, T *MD23_deta_max,
+              T *MD23_phi_slope_min, T *MD23_phi_slope_max, T *MD23_dphi_min, T *MD23_dphi_max,
+              T *diff_dydx_min, T *diff_dydx_max, T *diff_dzdr_min, T *diff_dzdr_max,
+              T pi, int *M1_SP, int *M2_SP, int* sorted_M2_SP, int* edge_indices, T epsilon)
 //--------------------------------------------------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;

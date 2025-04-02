@@ -4,9 +4,11 @@
 ![plot](./logo MMG.png)
 
 <strong>Module Map Graph library</strong>  
-Trace reconstruction in LHC  
+Track reconstruction for HEP  
 copyright © 2022,2023,2024,2025 COLLARD Christophe  
 copyright © 2022,2023 ROUGIER Charline  
+
+Laboratoire des 2 Infinis - Toulouse - France (L2IT)  
 
 <strong>contributors:</strong>  
 CAILLOU Sylvain  
@@ -15,8 +17,6 @@ KAKATI Nilotpal
 SHIELDS Edward  
 STARK Jan  
 VALLIER Alexis  
-
-Laboratoire des 2 Infinis - Toulouse - France (L2IT)  
 
 These Source Code Forms are subject to the terms of the Mozilla Public
 License, v. 2.0. If a copy of the MPL was not distributed with this

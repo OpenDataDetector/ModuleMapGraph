@@ -1,6 +1,6 @@
 /***********************************************************************
  * Module Map Graph library
- * Trace reconstruction in LHC
+ * Track reconstruction for HEP
  * copyright © 2023 ROUGIER Charline
  * copyright © 2023,2024,2025 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
@@ -18,6 +18,7 @@
 #endif
 
 #include <iostream>
+#include <cmath>
 #include <TTree_hits>
 #include <TMath.h>
 

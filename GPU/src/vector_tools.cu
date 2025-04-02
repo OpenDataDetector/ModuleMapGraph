@@ -1,6 +1,6 @@
 /***********************************************************************
  * Module Map Graph library
- * Trace reconstruction in LHC
+ * Track reconstruction for HEP
  * copyright © 2024,2025 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
@@ -87,6 +87,21 @@ __global__ void print_colored_vector (T* vector, int size, int nb)
     printf ("\033[32m%d ", vector[i]);
     for (int i=nb; i<size; i++)
     printf ("\033[31m%d ", vector[i]);
+
+  printf ("\033[0;30m\n");
+}
+
+//----------------------------------------------------------------------------
+__global__ void print_colored_double_vector (double* vector, int size, int nb)
+//----------------------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i) return;
+
+  for (int i=0; i<nb; i++)
+    printf ("\033[32m%lf ", vector[i]);
+    for (int i=nb; i<size; i++)
+    printf ("\033[31m%lf ", vector[i]);
 
   printf ("\033[0;30m\n");
 }

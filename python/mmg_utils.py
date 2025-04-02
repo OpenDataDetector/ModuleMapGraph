@@ -1,6 +1,6 @@
 #***********************************************************************
 #* Module Map Graph library
-#* Trace reconstruction in LHC
+#* Track reconstruction for HEP
 #* copyright © 2025 CAILLOU Sylvain
 #* Laboratoire des 2 Infinis - Toulouse - France (L2IT)
 #*

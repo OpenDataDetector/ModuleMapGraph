@@ -14,8 +14,6 @@
  **********************************************************************/
 
 #include "geometric_cuts.hpp"
-#include <cmath>
-
 
 //---------------------------------------------------------------------
 template<class T>
@@ -51,8 +49,7 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<V>& TThits, const int& it1, 
   if (_dphi > TMath::Pi()) _dphi -= 2 * TMath::Pi();
   else if (_dphi < -TMath::Pi()) _dphi += 2 * TMath::Pi();
 
-//  if (abs(_dr) > epsilon<T>()) {
-  if (_dr) {
+  if (abs(_dr) > epsilon<T>()) {
     _phi_slope = _dphi / _dr;
     _r_phi_slope = R * _phi_slope;
     _z0 = z1 - R1 * dz / _dr;
@@ -79,19 +76,16 @@ T Diff_dydx (const TTree_hits<T>& TThits, const int& it1, const int& it2, const 
   T dx_12 = TThits.x(it1) - TThits.x(it2);
   T dx_23 = TThits.x(it2) - TThits.x(it3);
 
-//  bool dx12 = abs(dx_12) > epsilon<T>();
-//  bool dx23 = abs(dx_23) > epsilon<T>();
+  if (abs(dx_12) < epsilon<T>()) dx_12 = 0;
+  if (abs(dx_23) < epsilon<T>()) dx_23 = 0;
 
   T diff_dydx = 0;
-//  if (dx12 && dx23)
   if (dx_12 && dx_23)
     diff_dydx = (dy_12 / dx_12) - (dy_23 / dx_23);
   else
-//   if (dx12)
     if (dx_12)
       diff_dydx = dy_12 / dx_12; // force dy_23/dx_23 to 0
     else
-//      if (dx23)
       if (dx_23)
         diff_dydx = -dy_23 / dx_23; // force dy_12/dx_12 to 0
 
@@ -109,19 +103,16 @@ template <class T>
   T dr_12 = TThits.R(it2) - TThits.R(it1);
   T dr_23 = TThits.R(it3) - TThits.R(it2);
 
-//  bool dr12 = abs(dr_12) > epsilon<T>();
-//  bool dr23 = abs(dr_23) > epsilon<T>();
+  if (abs(dr_12) < epsilon<T>()) dr_12 = 0;
+  if (abs(dr_23) < epsilon<T>()) dr_23 = 0;
   T diff_dzdr = 0;
 
-//  if (dr12 && dr23)
   if (dr_12 && dr_23)
     diff_dzdr = (dz_12 / dr_12) - (dz_23 / dr_23);
   else
-//    if (dr12)
     if (dr_12)
       diff_dzdr = dz_12 / dr_12; // force dz_23/dr_23 to 0
     else
-//    if (dr23)
       if (dr_23)
         diff_dzdr = -dz_23 / dr_23; // force dz_12/dr_12 to 0
 

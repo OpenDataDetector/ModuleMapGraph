@@ -18,6 +18,7 @@
 #endif
 
 #include <iostream>
+#include <cmath>
 #include <TTree_hits>
 #include <TMath.h>
 

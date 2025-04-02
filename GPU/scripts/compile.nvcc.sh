@@ -1,4 +1,4 @@
-export vs=1.0.4
+export vs=1.0.6
 #/pbs/software/centos-8-x86_64/cmake/3.25.3/bin/cmake -H. -B build/nvcc -DCMAKE_CXX_COMPILER=nvcc -DCMAKE_PREFIX_PATH="${PY_PATHS}" -DUSE_CUDA=ON -DCMAKE_PREFIX_PATH="/pbs/software/centos-8-x86_64/boost/1.84.0/lib/cmake/boost_python-1.84.0" # -DCMAKE_CUDA_ARCHITECTURES=native
 #cmake -H. -B build/nvcc -DCMAKE_CXX_COMPILER=nvcc -DCXX_SUPPORTS_FPIC=true -DCMAKE_CUDA_FLAGS="-allow-unsupported-compiler" -D CUDA_TOOLKIT_ROOT_DIR=/usr/local/cuda-12 -DCMAKE_PREFIX_PATH="${PY_PATHS}" -DUSE_CUDA=ON # -DCMAKE_CUDA_ARCHITECTURES=native
 #cmake --build build/nvcc --

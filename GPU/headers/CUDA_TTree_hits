@@ -1,5 +1,5 @@
-#ifndef TRACKING_CUDA_TTREE_HITS
-#define TRACKING_CUDA_TTREE_HITS
+#ifndef MMG_CUDA_TTREE_HITS
+#define MMG_CUDA_TTREE_HITS
 #include "TTree_hits.cu"
 #endif
 

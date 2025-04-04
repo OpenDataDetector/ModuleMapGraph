@@ -162,12 +162,15 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
 
   // log all vertices events filenames
   std::string log_vertices_filenames = "events-vertices.txt";
-  std::string cmd_vertices = "ls " + _events_dir + " |grep event |grep " + _event_filename_pattern + " |grep hit_ids > " + log_vertices_filenames;
-  system(cmd_vertices.c_str());
+//  std::string cmd_vertices = "ls " + _events_dir + " |grep event |grep " + _event_filename_pattern + " |grep hit_ids > " + log_vertices_filenames;
+  std::string cmd_vertices = "ls " + _events_dir + " |grep hit |grep " + _event_filename_pattern + " > " + log_vertices_filenames;
+  std::cout << "cmd = " << cmd_vertices << std::endl;
+system(cmd_vertices.c_str());
 
   // log all edges events filenames
   std::string log_edges_filenames = "events-edges.txt";
-  std::string cmd_edges = "ls " + _events_dir + " |grep event |grep " + _event_filename_pattern + " |grep scores > " + log_edges_filenames;
+//  std::string cmd_edges = "ls " + _events_dir + " |grep event |grep " + _event_filename_pattern + " |grep scores > " + log_edges_filenames;
+  std::string cmd_edges = "ls " + _events_dir + " |grep edge |grep " + _event_filename_pattern + " > " + log_edges_filenames;
   std::cout << "cmd = " << cmd_edges << std::endl;
   system(cmd_edges.c_str());
 
@@ -244,8 +247,8 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
     _tracks = new CUDA_tracks (max_tracks, nb_layers);
 
     for (int i=0; i<nb_layers; i++) {
-//      edge_layers[i].untag_duplicate_targets (_factor, _blocks);
-//      (*_tracks).add (edge_layers[i], _blocks);
+      edge_layers[i].untag_duplicate_targets (_factor, _blocks);
+      (*_tracks).add (edge_layers[i], _blocks);
     }
 
     end = clock ();
@@ -271,17 +274,17 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
   cudaMemGetInfo (&free_memory, &total_memory);
   std::cout << blue << "CUDA infos: used memory " << (total_memory - free_memory)/pow(1024,3) << " Go / " << total_memory/pow(1024,3) << "Go" << reset;
 
-  module_map_triplet<T> module_map_triplet;
-  module_map_triplet.read_TTree(_module_map_dir.c_str());
-  if (!module_map_triplet)
-    throw std::runtime_error("Cannot retrieve ModuleMap from " + _module_map_dir);
+//  module_map_triplet<T> module_map_triplet;
+//  module_map_triplet.read_TTree(_module_map_dir.c_str());
+//  if (!module_map_triplet)
+//    throw std::runtime_error("Cannot retrieve ModuleMap from " + _module_map_dir);
 
-  _cuda_module_map_doublet = CUDA_module_map_doublet<T> (module_map_triplet);
-  _cuda_module_map_doublet.HostToDevice();
-  _cuda_module_map_triplet = CUDA_module_map_triplet<T> (module_map_triplet);
-  _cuda_module_map_triplet.HostToDevice();
+//  _cuda_module_map_doublet = CUDA_module_map_doublet<T> (module_map_triplet);
+//  _cuda_module_map_doublet.HostToDevice();
+//  _cuda_module_map_triplet = CUDA_module_map_triplet<T> (module_map_triplet);
+//  _cuda_module_map_triplet.HostToDevice();
 
-  std::cout << "# of modules = " << module_map_triplet.module_map().size() << std::endl;
+//  std::cout << "# of modules = " << module_map_triplet.module_map().size() << std::endl;
 }
 
 

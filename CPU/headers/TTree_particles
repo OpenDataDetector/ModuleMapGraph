@@ -1,5 +1,5 @@
-#ifndef TRACKING_TTREE_PARTICLES
-#define TRACKING_TTREE_PARTICLES
+#ifndef MMG_TTREE_PARTICLES
+#define MMG_TTREE_PARTICLES
 #include "TTree_particles.cpp"
 #endif
 

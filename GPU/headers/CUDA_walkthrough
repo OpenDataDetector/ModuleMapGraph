@@ -1,5 +1,5 @@
-#ifndef TRACKING_CUDA_WALKTHROUGH
-#define TRACKING_CUDA_WALKTHROUGH
+#ifndef MMG_CUDA_WALKTHROUGH
+#define MMG_CUDA_WALKTHROUGH
 #include "walkthrough.cu"
 #endif
 

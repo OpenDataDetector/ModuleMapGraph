@@ -1,5 +1,5 @@
-#ifndef TRACKING_VERTEX
-#define TRACKING_VERTEX
+#ifndef MMG_VERTEX
+#define MMG_VERTEX
 #include "vertex.cpp"
 #endif
 

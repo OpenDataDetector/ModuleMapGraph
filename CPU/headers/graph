@@ -1,4 +1,4 @@
-#ifndef TRACKING_GRAPH
-#define TRACKING_GRAPH
+#ifndef MMG_GRAPH
+#define MMG_GRAPH
 #include "graph.cpp"
 #endif

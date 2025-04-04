@@ -1,5 +1,5 @@
-#ifndef TRACKING_CUDA_TRACKS
-#define TRACKING_CUDA_TRACKS
+#ifndef MMG_CUDA_TRACKS
+#define MMG_CUDA_TRACKS
 #include "tracks.cu"
 #endif
 

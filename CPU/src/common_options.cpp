@@ -82,7 +82,7 @@ void common_options::add_module_map_options (boost::program_options::options_des
 {
   // Add specific options for this example
   
-  opt.add_options() ("save-module-map-on-disk-root", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.root' output file(s).")
+  opt.add_options() ("save-module-map-on-disk-root", boost::program_options::value<bool>()->default_value(true), "Switch on to write '.root' output file(s).")
 //                    ("output-csv", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.csv' output file(s).")
 //                    ("output-obj", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.obj' ouput file(s).")
 //                    ("output-json", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.json' ouput file(s).")

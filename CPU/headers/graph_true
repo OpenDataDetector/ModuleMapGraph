@@ -1,5 +1,5 @@
-#ifndef TRACKING_GRAPH_TRUE
-#define TRACKING_GRAPH_TRUE
+#ifndef MMG_GRAPH_TRUE
+#define MMG_GRAPH_TRUE
 #include "graph_true.cpp"
 #endif
 

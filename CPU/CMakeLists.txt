@@ -21,7 +21,7 @@ target_link_libraries(CPU_deps INTERFACE
 )
 
 add_library(
-GraphCreator SHARED
+MMG SHARED
 include/colors.hpp
 include/common_options.hpp
 src/common_options.cpp
@@ -30,9 +30,9 @@ headers/common_options
 headers/parameters
 )
 
-target_link_libraries(GraphCreator PUBLIC CPU_deps)
-target_compile_options(GraphCreator PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:-Xcompiler -Werror>)
-target_compile_options (GraphCreator INTERFACE -O3 -D_GLIBCXX_USE_CXX11_ABI=1 -ltorch_cpu -lc10)
+target_link_libraries(MMG PUBLIC CPU_deps)
+target_compile_options(MMG PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:-Xcompiler -Werror>)
+target_compile_options (MMG INTERFACE -O3 -D_GLIBCXX_USE_CXX11_ABI=1 -ltorch_cpu -lc10)
 
 # ============
 # Hits Library
@@ -163,16 +163,18 @@ add_executable (ModuleMapFileMerger.exe utils/ModuleMapFileMerger.cpp)
 add_executable (ModuleMapFileMergerDouble.exe utils/ModuleMapFileMergerDouble.cpp)
 add_executable (ModuleMapCyclesCleaner.exe utils/ModuleMapCyclesCleaner.cpp)
 add_executable (ModuleMapRoot2Txt.exe utils/ModuleMapRoot2Txt.cpp)
+add_executable (TrackBuilder.exe utils/TrackBuilder.cpp)
 
 target_link_libraries (c++.vs.exe)
-target_link_libraries (ModuleMapCreator.exe Hits Particles GraphCreator ModuleMap)
-target_link_libraries (ModuleMapCreatorDouble.exe Hits Particles GraphCreator ModuleMap)
-target_link_libraries (GraphBuilder.exe Hits Particles GraphCreator Graph)
-target_link_libraries (converter.exe Hits Particles GraphCreator)
+target_link_libraries (ModuleMapCreator.exe Hits Particles MMG ModuleMap)
+target_link_libraries (ModuleMapCreatorDouble.exe Hits Particles MMG ModuleMap)
+target_link_libraries (GraphBuilder.exe Hits Particles MMG Graph)
+target_link_libraries (converter.exe Hits Particles MMG)
 target_link_libraries (ModuleMapFileMerger.exe CPU_deps)
 target_link_libraries (ModuleMapFileMergerDouble.exe CPU_deps)
 target_link_libraries (ModuleMapCyclesCleaner.exe CPU_deps)
 target_link_libraries (ModuleMapRoot2Txt.exe CPU_deps)
+target_link_libraries (TrackBuilder.exe Hits MMG)
 
 # =======
 # Install
@@ -180,9 +182,10 @@ target_link_libraries (ModuleMapRoot2Txt.exe CPU_deps)
 
 install(
   TARGETS
-    CPU CPU_deps GraphCreator Hits Graph Particles ModuleMap
+    CPU CPU_deps MMG Hits Graph Particles ModuleMap
     c++.vs.exe ModuleMapCreator.exe ModuleMapCreatorDouble.exe GraphBuilder.exe converter.exe
     ModuleMapFileMerger.exe ModuleMapFileMergerDouble.exe ModuleMapCyclesCleaner.exe ModuleMapRoot2Txt.exe
+    TrackBuilder.exe
   EXPORT ModuleMapGraph
   COMPONENT CPU
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}

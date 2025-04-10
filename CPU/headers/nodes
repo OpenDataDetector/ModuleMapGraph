@@ -1,5 +1,5 @@
-#ifndef TRACKING_NODES
-#define TRACKING_NODES
+#ifndef MMG_NODES
+#define MMG_NODES
 #include "nodes.cpp"
 #endif
 

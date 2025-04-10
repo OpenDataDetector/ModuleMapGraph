@@ -1,5 +1,5 @@
-#ifndef TRACKING_CUDA_SORT_VECTOR
-#define TRACKING_CUDA_SORT_VECTOR
+#ifndef MMG_CUDA_SORT_VECTOR
+#define MMG_CUDA_SORT_VECTOR
 #include "sort_vector.cu"
 #endif
 

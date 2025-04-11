@@ -1,7 +1,7 @@
 /***********************************************************************
  * Module Map Graph library
  * Track reconstruction for HEP
- * copyright © 2024 COLLARD Christophe
+ * copyright © 2024,2025 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -13,6 +13,7 @@
 #error Must use C++ for the type CUDA tracks
 #endif
 
+#include <tracks>
 //#include <CUDA_mask>
 //#include <CUDA_stream_compaction>
 #include <CUDA_edges>
@@ -29,6 +30,7 @@ class CUDA_tracks
 
   public:
     CUDA_tracks (int, int);
+    CUDA_tracks (int, int, const tracks&);
     ~CUDA_tracks ();
 
     template <class T> void add (CUDA_edges<T>&, int);

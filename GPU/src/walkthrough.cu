@@ -1,7 +1,7 @@
 /***********************************************************************
  * Module Map Graph library
  * Track reconstruction for HEP
- * copyright © 2024 COLLARD Christophe
+ * copyright © 2024,2025 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -174,6 +174,13 @@ system(cmd_vertices.c_str());
   std::cout << "cmd = " << cmd_edges << std::endl;
   system(cmd_edges.c_str());
 
+  // log all tracks events filenames
+  std::string log_tracks_filenames = "events-tracks.txt";
+//  std::string cmd_edges = "ls " + _events_dir + " |grep event |grep " + _event_filename_pattern + " |grep scores > " + log_edges_filenames;
+  std::string cmd_tracks = "ls " + _events_dir + " |grep track |grep " + _event_filename_pattern + " > " + log_tracks_filenames;
+  std::cout << "cmd = " << cmd_tracks << std::endl;
+  system(cmd_edges.c_str());
+
   // open files containing events filenames
   std::ifstream v_file (log_vertices_filenames);
   if (v_file.fail())
@@ -183,17 +190,20 @@ system(cmd_vertices.c_str());
   if (e_file.fail())
     throw std::invalid_argument("Cannot open file " + log_edges_filenames);
 
-  std::string vertices_filename, edges_filename;
+  std::ifstream t_file (log_tracks_filenames);
+  if (t_file.fail())
+    throw std::invalid_argument("Cannot open file " + log_tracks_filenames);
+
+  std::string vertices_filename, edges_filename, tracks_filename;
   v_file >> vertices_filename;
   e_file >> edges_filename;
+  t_file >> tracks_filename;
 
-  for (; !e_file.eof() && !v_file.eof();) {
+  for (; !e_file.eof() && !v_file.eof() && !t_file.eof();) {
     std::cout << "vertices filename = " << vertices_filename << std::endl;
     std::cout << "edges filename = " << edges_filename << std::endl;
+    std::cout << "tracks filename = " << tracks_filename << std::endl;
     _G = new CUDA_graph<T> (_events_dir, vertices_filename, edges_filename);
-    e_file >> edges_filename;
-    v_file >> vertices_filename;
-
 
     //    if (vertices_filename == "event005000913.pyg_scores.csv") exit(0);
 
@@ -227,15 +237,15 @@ system(cmd_vertices.c_str());
     //-----------------------------
     edge_layers[nb_layers-1].tag_edges (_blocks);
 
-// delete the following lines
-    int sum = 0;
-    for (int i=0; i<nb_layers; i++)
-      sum += edge_layers[i].nb_edges();
-    std::cout << "nb of edges in layers = " << sum << std::endl;
-    print_colored_vector<<<1,1>>> (edge_layers[nb_layers-1].target(), edge_layers[nb_layers-1].nb_edges(), edge_layers[nb_layers-1].nb_edges());
-    print_colored_vector<<<1,1>>> (edge_layers[nb_layers-1].source(), edge_layers[nb_layers-1].nb_edges(), edge_layers[nb_layers-1].nb_edges());
-    print_colored_vector<<<1,1>>> (edge_layers[nb_layers-1].tags(), edge_layers[nb_layers-1].nb_edges(), edge_layers[nb_layers-1].nb_edges());
-// end of delete
+// delete the following lines------------------------------
+//    int sum = 0;
+//    for (int i=0; i<nb_layers; i++)
+//      sum += edge_layers[i].nb_edges();
+//    std::cout << "nb of edges in layers = " << sum << std::endl;
+//    print_colored_vector<<<1,1>>> (edge_layers[nb_layers-1].target(), edge_layers[nb_layers-1].nb_edges(), edge_layers[nb_layers-1].nb_edges());
+//    print_colored_vector<<<1,1>>> (edge_layers[nb_layers-1].source(), edge_layers[nb_layers-1].nb_edges(), edge_layers[nb_layers-1].nb_edges());
+//    print_colored_vector<<<1,1>>> (edge_layers[nb_layers-1].tags(), edge_layers[nb_layers-1].nb_edges(), edge_layers[nb_layers-1].nb_edges());
+// end of delete-------------------------------------------
 
     _factor = 1;
     int max_tracks = 5000;
@@ -261,13 +271,28 @@ system(cmd_vertices.c_str());
 
     for (int i=0; i<nb_layers; i++)
       std::cout << "final dim of layer #" << i << " = " << edge_layers[i].nb_edges() << std::endl;
-      std::string filename = _output_dir + "/tracks-" + edges_filename; // pass as parameter when calling executable
-      std::cout << "filename = " << filename << std::endl;
+    std::string filename = _output_dir + "/tracks-" + edges_filename; // pass as parameter when calling executable
+    std::cout << "filename = " << filename << std::endl;
     (*_tracks).save (_min_hits, filename);
+    tracks real_tracks;
+    real_tracks.read_csv (_events_dir, tracks_filename);
+    real_tracks.build();
+    CUDA_tracks cuda_real_tracks (max_tracks, nb_layers, real_tracks);
+
+//    dim3 grid_dim = (max_tracks + _blocks - 1) / _blocks;
+//    CUDA_mask tracks_match (max_tracks);
+//    compare_tracks <<<grid_dim,_blocks>>> (tracks_match, *_tracks, cuda_real_tracks.
+
 //    delete _tracks;
+
+    e_file >> edges_filename;
+    v_file >> vertices_filename;
+    t_file >> tracks_filename;
   }
 
+  v_file.close();
   e_file.close();
+  t_file.close();
 
   // get memory info
   size_t free_memory, total_memory;
@@ -597,10 +622,13 @@ void CUDA_walkthrough<T>::sort (CUDA_edges<T>& layer, CUDA_edges<T>& next_layer)
   new_edges.tag_edges (_blocks, next_layer_edges.layer_tag());
 //    layer.merge_edges (next_layer_edges, new_edges, _blocks);
   layer.merge_edges (next_layer_edges, new_edges, thrust::raw_pointer_cast (&sorted_vector[0]), _blocks);
+  /* 
+  // print old (green) and new (red) edges with tags
   print_colored_vector<<<1,1>>> (layer.target(), layer.nb_edges(), next_layer_edges.nb_edges());
   print_colored_vector<<<1,1>>> (layer.source(), layer.nb_edges(), next_layer_edges.nb_edges());
   print_colored_double_vector<<<1,1>>> (layer.weight(), layer.nb_edges(), next_layer_edges.nb_edges());
   print_colored_vector<<<1,1>>> (layer.tags(), layer.nb_edges(), next_layer_edges.nb_edges());
+  */
 //  }
   layer.untag_duplicate_sources (_factor, _blocks);
 }

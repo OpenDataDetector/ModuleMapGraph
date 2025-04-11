@@ -1,7 +1,7 @@
 /***********************************************************************
  * Module Map Graph library
  * Track reconstruction for HEP
- * copyright © 2024 COLLARD Christophe
+ * copyright © 2024,2025 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -75,6 +75,31 @@ CUDA_tracks::CUDA_tracks (int max_tracks, int max_layers)
   cudaMemset (_nb_hits, 0, _max_tracks * sizeof(int));
 }
 
+//---------------------------------------------------------------------------------
+CUDA_tracks::CUDA_tracks (int max_tracks, int max_layers, const tracks& cpu_tracks)
+//---------------------------------------------------------------------------------
+{
+  _max_hits_per_track = max_layers;
+  _max_tracks = max_tracks;
+  cudaMalloc (&_hits, _max_tracks * _max_hits_per_track * sizeof(int));
+  cudaMemset (_hits, 0, _max_tracks * _max_hits_per_track * sizeof(int));
+  cudaMalloc (&_nb_hits, _max_tracks * sizeof(int));
+  cudaMemset (_nb_hits, 0, _max_tracks * sizeof(int));
+  for (int i=0; i<cpu_tracks.nb_tracks(); i++) {
+    cudaMemcpy (_hits+i*_max_hits_per_track, cpu_tracks[i].data(), cpu_tracks[i].size() * sizeof(int), cudaMemcpyHostToDevice);
+    cudaMemcpy (_nb_hits+i, cpu_tracks.size(i).data(), sizeof(int), cudaMemcpyHostToDevice);
+  }
+  for (int i=0; i<3; i++)
+    for (int j=0; j<cpu_tracks[i].size(); j++)
+      std::cout << green << cpu_tracks[i][j] << " ";
+  std::cout << reset;
+  print_vector<<<1,1>>> (_hits, 20);
+  print_vector<<<1,1>>> (_hits, _max_hits_per_track, _max_hits_per_track+20);
+  print_vector<<<1,1>>> (_hits, 2*_max_hits_per_track, 2*_max_hits_per_track+20);
+  print_vector<<<1,1>>> (_nb_hits, 3);
+  cudaDeviceSynchronize();
+  exit(0);
+}
 
 //--------------------------
 CUDA_tracks::~CUDA_tracks ()
@@ -102,7 +127,6 @@ void CUDA_tracks::reverse_add (CUDA_edges<T>& layer, int blocks)
   dim3 grid_dim ((layer.nb_edges() + blocks - 1) / blocks);
   reverse_add_hits<<<grid_dim,blocks>>> (_nb_hits, _hits, layer.nb_edges(), layer.source(), layer.target(), layer.tags(), _max_tracks, _max_hits_per_track);
 }
-
 
 //----------------------------------------------------------
 void CUDA_tracks::save (int min_hits, std::string& filename)

@@ -18,17 +18,26 @@
 #include <colors>
 #include <hit>
 
-//=============================
-template <class T> class tracks
-//=============================
+//==========
+class tracks
+//==========
 {
   private:
     std::string _events_dir, _output_dir;
-    int _nb_events;
+    int _nb_tracks;
     std::multimap<uint64_t, std::vector<int>> _particleID_EdgeIndices; // edge -> src / dest indices
-    std::multimap<int, hit<T>> _indice_hit; // hit indice - hit features
+    std::multimap<uint64_t, std::vector<int>> _particleID_track; // particleID - track
+    std::map<int, uint64_t> _position_particleID;
+    std::map<uint64_t, std::vector<int>> _particleID_TrackSize;
 
   public:
-    tracks (boost::program_options::variables_map&);
+    tracks () {_nb_tracks=0;}
+//    tracks (boost::program_options::variables_map&);
+
+    std::vector<int> operator [] (int) const;
+    inline std::vector<int> size (int i) const {return _particleID_TrackSize.find (_position_particleID.find(i)->second) -> second;}
+    int nb_tracks () const {return _nb_tracks;}
+    void build ();
+    friend std::ostream& operator << (std::ostream&, const tracks&);
     void read_csv (const std::string&, const std::string&);
 };

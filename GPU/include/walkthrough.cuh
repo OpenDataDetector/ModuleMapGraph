@@ -15,6 +15,7 @@
 
 #include <string>
 #include <iostream>
+#include <tracks>
 #include <boost/regex.hpp>
 #include <thrust/device_vector.h>
 #include <CUDA_vector_tools>

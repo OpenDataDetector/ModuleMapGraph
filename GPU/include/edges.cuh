@@ -26,14 +26,14 @@ template <class T> class CUDA_edges
     int _nb_edges;
     int *_edge_source, *_edge_target;
     int *_ACORN_edge_source, *_ACORN_edge_target;
-    bool _ACORN;
+    bool _ACORN, _decorations;
     T *_dR, *_dz, *_deta, *_dphi, *_phi_slope, *_r_phi_slope;
     int *_edge_tag;
     int _tag;
     T *_edge_weight;
 
   public:
-    CUDA_edges () {_ACORN=false; _nb_edges=0; _tag=-1;}
+    CUDA_edges () {_ACORN=_decorations=false; _nb_edges=0; _tag=-1;}
     CUDA_edges (int);
     CUDA_edges (CUDA_edges<T>*, CUDA_mask&, int);
     ~CUDA_edges ();

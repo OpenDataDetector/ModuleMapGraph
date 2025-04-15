@@ -18,22 +18,24 @@
 //#include <CUDA_stream_compaction>
 #include <CUDA_edges>
 
-//=================================
+//===============
 class CUDA_tracks
-//=================================
+//===============
 {
   private:
     int _max_hits_per_track;
-    int _max_tracks;
+    int _max_tracks; // max nb of tracks
     int *_nb_hits;
     int *_hits;
 
   public:
     CUDA_tracks (int, int);
-    CUDA_tracks (int, int, const tracks&);
+    CUDA_tracks (tracks&);
     ~CUDA_tracks ();
 
     template <class T> void add (CUDA_edges<T>&, int);
     template <class T> void reverse_add (CUDA_edges<T>&, int);
+    inline int* nb_hits () {return _nb_hits;}
+    inline int* hits () {return _hits;}
     void save (int, std::string&);
 };

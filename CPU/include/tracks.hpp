@@ -28,14 +28,15 @@ class tracks
     std::multimap<uint64_t, std::vector<int>> _particleID_EdgeIndices; // edge -> src / dest indices
     std::multimap<uint64_t, std::vector<int>> _particleID_track; // particleID - track
     std::map<int, uint64_t> _position_particleID;
-    std::map<uint64_t, std::vector<int>> _particleID_TrackSize;
+    std::map<uint64_t, int> _particleID_TrackSize;
+    std::vector<int> _TrackSizeSum;
 
   public:
     tracks () {_nb_tracks=0;}
 //    tracks (boost::program_options::variables_map&);
 
     std::vector<int> operator [] (int) const;
-    inline std::vector<int> size (int i) const {return _particleID_TrackSize.find (_position_particleID.find(i)->second) -> second;}
+    std::vector<int>& hits_by_track_sum () {return _TrackSizeSum;};
     int nb_tracks () const {return _nb_tracks;}
     void build ();
     friend std::ostream& operator << (std::ostream&, const tracks&);

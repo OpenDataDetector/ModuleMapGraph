@@ -106,13 +106,15 @@ void tracks::build ()
       std::cout << std::endl;
     }
 
-    std::vector<int> size;
-    size.push_back (track.size());
     _particleID_track.insert (std::pair<uint64_t, std::vector<int>> (module, track));
     _position_particleID.insert (std::pair<int, uint64_t> (_nb_tracks, module));
-    _particleID_TrackSize.insert (std::pair<uint64_t, std::vector<int>> (module, size));
+    _particleID_TrackSize.insert (std::pair<uint64_t, int> (module, track.size()));
     _nb_tracks++;
   }
+
+  _TrackSizeSum.push_back(0);
+  for (int i=0; i<_nb_tracks; i++)
+    _TrackSizeSum.push_back (_particleID_TrackSize.find (_position_particleID.find(i)->second) -> second + _TrackSizeSum[i]);
 }
 
 //--------------------------------------------------------------

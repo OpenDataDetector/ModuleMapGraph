@@ -243,7 +243,6 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
     // end of delete-------------------------------------------
 
     _factor = 1;
-    int max_tracks = 5000;
     for (int i=nb_layers-2; i>=0; i--) {
       if (i+1 < _min_hits) edge_layers[i].cut_new_edges (edge_layers[i+1], _blocks);
       std::cout << "layer nb edges = " << edge_layers[i].nb_edges() << reset;
@@ -259,7 +258,6 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
       edge_layers[i].untag_duplicate_targets (_factor, _blocks);
       (*_tracks).add (edge_layers[i], _blocks);
     }
-GPU_ERROR_CHECK (cudaGetLastError());
 
     end = clock ();
     std::cout << red << "walkthrough cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << reset;
@@ -281,19 +279,35 @@ GPU_ERROR_CHECK (cudaGetLastError());
     real_tracks.read_csv (_events_dir, tracks_filename);
 
     // rebuild tracks
-//    real_tracks.build();
+    real_tracks.build();
 
     // send tracks to GPU
-//    CUDA_tracks cuda_real_tracks (real_tracks);
+    CUDA_tracks cuda_real_tracks (real_tracks);
+    CUDA_mask tracks_match ((*_tracks).size());
+    int * tracks_positions;
+    cudaMalloc (&tracks_positions, edge_layers[0].layer_tag() * sizeof(int));
+    dim3 grid = (edge_layers[0].layer_tag() + _blocks - 1) / _blocks;
+    init_vector<<<grid,_blocks>>> (tracks_positions, -1, edge_layers[0].layer_tag());
 
     // compare build tracks with real tracks
-//    dim3 grid_dim = (max_tracks + _blocks - 1) / _blocks;
-//    CUDA_mask tracks_match (nb_layers * max_tracks);
-//    CUDA_mask real_tracks_match (nb_layers * max_tracks);
-//    compare_tracks <<<grid_dim,_blocks>>> (tracks_match.cuda_mask(), real_tracks_match.cuda_mask(),
-//                                          (*_tracks).hits(), (*_tracks).nb_hits(), cuda_real_tracks.hits(), cuda_real_tracks.nb_hits(), nb_layers, _min_hits, max_tracks);
-//    print_track_reconstruction <<<1,1>>> (tracks_match.cuda_mask(), real_tracks_match.cuda_mask(),
-//                                         (*_tracks).hits(), (*_tracks).nb_hits(), cuda_real_tracks.hits(), cuda_real_tracks.nb_hits(), nb_layers, _min_hits, max_tracks);
+//    std::cout << yellow << "real tracks size = "  << cuda_real_tracks.size() << reset;
+    GPU_ERROR_CHECK (cudaGetLastError());
+    CUDA_mask real_tracks_match (cuda_real_tracks.size());
+    print_vector<<<1,1>>> ((*_tracks).nb_hits(), 100);
+    print_vector<<<1,1>>> (cuda_real_tracks.nb_hits(), 100);
+    int blocks_2d = sqrt (2 * _blocks);
+    dim3 blocks_dim_2d (blocks_2d,blocks_2d);
+    dim3 grid_dim_2d ((edge_layers[0].layer_tag() + blocks_2d - 1) / blocks_2d, (real_tracks.nb_tracks() + blocks_2d - 1) / blocks_2d);
+//    associate_reconstructed_real_tracks<<<grid_dim_2d,blocks_dim_2d>>> (tracks_positions, (*_tracks).hits(), (*_tracks).nb_hits(), cuda_real_tracks.hits(), cuda_real_tracks.nb_hits(), nb_layers, _min_hits, edge_layers[0].layer_tag(), real_tracks.nb_tracks());
+    compare_tracks <<<grid_dim_2d,blocks_dim_2d>>> (tracks_match.cuda_mask(), real_tracks_match.cuda_mask(), tracks_positions,
+                                                   (*_tracks).hits(), (*_tracks).nb_hits(), cuda_real_tracks.hits(), cuda_real_tracks.nb_hits(), nb_layers, _min_hits, edge_layers[0].layer_tag(), real_tracks.nb_tracks());
+    std::cout << yellow << "nb particles after rebuild = " << edge_layers[0].layer_tag() << reset;
+    dim3 grid_dim = (edge_layers[0].layer_tag() + _blocks - 1) / _blocks;
+    for (int i=0; i<=edge_layers[0].layer_tag(); i++)
+    print_track_reconstruction <<<1,1>>> (i, tracks_match.cuda_mask(), real_tracks_match.cuda_mask(), tracks_positions,
+                                         (*_tracks).hits(), (*_tracks).nb_hits(), cuda_real_tracks.hits(), cuda_real_tracks.nb_hits(), nb_layers, _min_hits, edge_layers[0].layer_tag());
+
+    cudaFree (tracks_positions);
     cudaDeviceSynchronize();
     GPU_ERROR_CHECK (cudaGetLastError());
 //    delete _tracks;
@@ -311,6 +325,8 @@ GPU_ERROR_CHECK (cudaGetLastError());
   size_t free_memory, total_memory;
   cudaMemGetInfo (&free_memory, &total_memory);
   std::cout << blue << "CUDA infos: used memory " << (total_memory - free_memory)/pow(1024,3) << " Go / " << total_memory/pow(1024,3) << "Go" << reset;
+  cudaDeviceSynchronize();
+  GPU_ERROR_CHECK (cudaGetLastError());
 
 //  module_map_triplet<T> module_map_triplet;
 //  module_map_triplet.read_TTree(_module_map_dir.c_str());
@@ -644,6 +660,4 @@ void CUDA_walkthrough<T>::sort (CUDA_edges<T>& layer, CUDA_edges<T>& next_layer)
   */
 
   layer.untag_duplicate_sources (_factor, _blocks);
-  cudaDeviceSynchronize();
-  GPU_ERROR_CHECK (cudaGetLastError());
 }

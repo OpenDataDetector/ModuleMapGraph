@@ -25,18 +25,38 @@ __global__ void print_tracks (int *nb_hits, int *hits, int max_tracks, int max_h
     }
 }
 
-__global__ void print_track_reconstruction (bool *match_reconstructed, bool *match_real,
-                                            int *reconstructed_tracks, int *nb_reconstructed_tracks, int * real_tracks, int *nb_real_tracks,
-                                            int max_hits, int min_hits_match, int max_tracks)
+__global__ void print_track_reconstruction (int i, bool *match_reconstructed, bool *match_real, int *positions,
+                                            int *reconstructed_tracks, int *nb_reconstructed_tracks, int *real_tracks, int *nb_real_tracks,
+                                            int max_hits_per_track, int min_hits_match, int max_tracks)
 {
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
+//  int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= max_tracks) return;
 
-  printf ("\033[31mTRACK #%d RECONSTRUCTION \n", i);
-  for (int k=nb_reconstructed_tracks[i]; k<nb_reconstructed_tracks[i+1]; k++) {
-    if (match_reconstructed[i]) printf ("\033[0;32m%d ", reconstructed_tracks[k]);
+  if (!i) {
+    printf ("track 0 \n");
+    for (int k=0; k<nb_reconstructed_tracks[0]; k++)
+      printf ("%d ", reconstructed_tracks[k]);
+    printf ("\n");
+  }
+  if (!i) printf ("associated particle position = %d \n", positions[i]);
+
+  if (positions[i] == -1) return; // no match
+
+  int p = positions[i];
+  int start = i * max_hits_per_track;
+  __syncthreads();
+  printf ("report reconstructed edges for %d \n", i);
+  for (int k=start; k<start+nb_reconstructed_tracks[i]; k++) {
+    if (match_reconstructed[k]) printf ("\033[0;32m%d ", reconstructed_tracks[k]);
     else printf ("\033[0;31m%d ", reconstructed_tracks[k]);
-    }
+  }
+  printf ("\033[30m \n");
+  printf ("report reconstructed edges for %d \n", p);
+  for (int k=nb_real_tracks[p]; k<nb_real_tracks[p+1]; k++) {
+    if (match_real[k]) printf ("\033[0;36m%d ", real_tracks[k]);
+    else printf ("\033[0;35m%d ", real_tracks[k]);
+  }
+  printf ("\033[30m \n");
 }
 
 //-------------------------------------------------------------------------------------------------------------------------------------------------
@@ -79,19 +99,59 @@ __global__ void reverse_add_hits (int *nb_hits, int *hits, int layer_size, int *
 }
 
 //------------------------------------------------------------------------------------------------------------------------------
-__global__ void compare_tracks (bool *match_reconstructed, bool *match_real,
-                                int *reconstructed_tracks, int *nb_reconstructed_tracks, int * real_tracks, int *nb_real_tracks,
-                                int max_hits, int min_hits_match, int max_tracks)
+__global__ void associate_reconstructed_real_tracks (int *positions,
+                                                     int *reconstructed_tracks, int *nb_reconstructed_tracks, int * real_tracks, int *nb_real_tracks,
+                                                     int max_hits_per_track, int min_hits_match, int max_tracks, int max_real_tracks)
 //------------------------------------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
+  int j = blockIdx.y * blockDim.y + threadIdx.y;
   if (i >= max_tracks) return;
+  if (j >= max_real_tracks) return;
 
-  int start = i * max_hits;
+  int start = i * max_hits_per_track;
+  int match = 0;
+
   for (int k=start; k<start+nb_reconstructed_tracks[i]-1; k++)
-    for (int l=nb_real_tracks[i]; l<nb_real_tracks[i+1]-1; l++)
+    for (int l=nb_real_tracks[j]; l<nb_real_tracks[j+1]-1; l++)
       if (reconstructed_tracks[k] == real_tracks[l]  &&  reconstructed_tracks[k+1] == real_tracks[l+1])
+        match++;
+
+//  if (positions[i]) printf ("track already exists !!!!!!! \n");
+  if (match >= min_hits_match) positions[i] = j;
+}
+
+//------------------------------------------------------------------------------------------------------------------------------
+__global__ void compare_tracks (bool *match_reconstructed, bool *match_real, int *positions,
+                                int *reconstructed_tracks, int *nb_reconstructed_tracks, int * real_tracks, int *nb_real_tracks,
+                                int max_hits_per_track, int min_hits_match, int max_tracks, int max_real_tracks)
+//------------------------------------------------------------------------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  int j = blockIdx.y * blockDim.y + threadIdx.y;
+  if (!i && !j) printf ("max tracks = %d / max_real_tracks = %d \n", max_tracks, max_real_tracks);
+  if (!i && j==12221) printf ("compare edges\n");
+  if (i >= max_tracks) return;
+  if (j >= max_real_tracks) return;
+
+  int start = i * max_hits_per_track;
+  int match = 0;
+
+  for (int k=start; k<start+nb_reconstructed_tracks[i]-1; k++)
+    for (int l=nb_real_tracks[j]; l<nb_real_tracks[j+1]-1; l++)
+      if (reconstructed_tracks[k] == real_tracks[l]  &&  reconstructed_tracks[k+1] == real_tracks[l+1]) {
         match_reconstructed[k] = match_real[l] = true;
+        match_reconstructed[k+1] = match_real[l+1] = true;
+        match++;
+      }
+  if (!i && j==12221) {
+    printf ("track 0 & 12222 FOUND \n");
+    for (int k=0; k<nb_reconstructed_tracks[0]; k++)
+      printf ("%d ", reconstructed_tracks[k]);
+    printf ("\n");
+  }
+  if (!i && j==12221) printf ("edges matched = %d \n", match);
+  if (match >= min_hits_match) positions[i] = j;
 }
 
 //=====CPU functions for tracks==============================================
@@ -102,8 +162,9 @@ CUDA_tracks::CUDA_tracks (int max_tracks, int max_layers)
 {
   _max_hits_per_track = max_layers;
   _max_tracks = max_tracks;
-  cudaMalloc (&_hits, _max_tracks * _max_hits_per_track * sizeof(int));
-  cudaMemset (_hits, 0, _max_tracks * _max_hits_per_track * sizeof(int));
+  _size = _max_tracks * _max_hits_per_track;
+  cudaMalloc (&_hits,  _size * sizeof(int));
+  cudaMemset (_hits, 0, _size * sizeof(int));
   cudaMalloc (&_nb_hits, _max_tracks * sizeof(int));
   cudaMemset (_nb_hits, 0, _max_tracks * sizeof(int));
 }
@@ -113,20 +174,18 @@ CUDA_tracks::CUDA_tracks (tracks& cpu_tracks)
 //-------------------------------------------
 {
   _max_tracks = cpu_tracks.nb_tracks();
+  _size = cpu_tracks.hits_by_track_sum()[_max_tracks];
 
   // cp nb hits by track to gpu
   cudaMalloc (&_nb_hits, (_max_tracks+1) * sizeof(int));
   cudaMemcpy (_nb_hits, cpu_tracks.hits_by_track_sum().data(), (_max_tracks+1)*sizeof(int), cudaMemcpyHostToDevice);
 
   // cp hits to GPU
-  cudaMalloc (&_hits, _max_tracks * _max_hits_per_track * sizeof(int));
-  cudaMemset (_hits, 0, _max_tracks * _max_hits_per_track * sizeof(int));
+  cudaMalloc (&_hits, _size * sizeof(int));
+  cudaMemset (_hits, 0, _size * sizeof(int));
 
-  int sum = 0;
-  for (int i=0; i<_max_tracks; i++) {
-    cudaMemcpy (_hits+sum, cpu_tracks[i].data(), cpu_tracks[i].size() * sizeof(int), cudaMemcpyHostToDevice);
-    sum += cpu_tracks[i].size();
-  }
+  for (int i=0; i<_max_tracks; i++)
+    cudaMemcpy (_hits+cpu_tracks.hits_by_track_sum()[i], cpu_tracks[i].data(), cpu_tracks[i].size() * sizeof(int), cudaMemcpyHostToDevice);
 
   for (int i=0; i<3; i++)
     for (int j=0; j<cpu_tracks[i].size(); j++)
@@ -136,7 +195,6 @@ CUDA_tracks::CUDA_tracks (tracks& cpu_tracks)
   print_vector<<<1,1>>> (_hits, cpu_tracks.hits_by_track_sum()[1], cpu_tracks.hits_by_track_sum()[2]);
   print_vector<<<1,1>>> (_hits, cpu_tracks.hits_by_track_sum()[2], cpu_tracks.hits_by_track_sum()[3]);
   print_vector<<<1,1>>> (_nb_hits, 4);
-  cudaDeviceSynchronize();
 }
 
 //--------------------------
@@ -171,9 +229,9 @@ void CUDA_tracks::save (int min_hits, std::string& filename)
 //----------------------------------------------------------
 {
   std::cout << "copy data GPU -> CPU" << std::endl;
-  std::vector<int> nb_hits(_max_tracks), hits(_max_tracks * _max_hits_per_track);
+  std::vector<int> nb_hits(_max_tracks), hits(_size);
   cudaMemcpy (nb_hits.data(), _nb_hits, _max_tracks * sizeof(int), cudaMemcpyDeviceToHost);
-  cudaMemcpy (hits.data(), _hits, _max_tracks * _max_hits_per_track * sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpy (hits.data(), _hits, _size * sizeof(int), cudaMemcpyDeviceToHost);
 
   std::cout << "saving data ...." << reset;
   std::ofstream outfile;

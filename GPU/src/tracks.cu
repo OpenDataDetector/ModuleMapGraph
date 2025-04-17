@@ -44,14 +44,15 @@ __global__ void print_track_reconstruction (int i, bool *match_reconstructed, bo
 
   int p = positions[i];
   int start = i * max_hits_per_track;
-  __syncthreads();
-  printf ("report reconstructed edges for %d \n", i);
+  printf ("report reconstructed edges for %d vs real track %d \n", i, positions[i]);
+  for (int k=start; k<start+nb_reconstructed_tracks[i]; k++)
+    printf ("%d ", match_reconstructed[k]);
+  printf ("\n");
   for (int k=start; k<start+nb_reconstructed_tracks[i]; k++) {
     if (match_reconstructed[k]) printf ("\033[0;32m%d ", reconstructed_tracks[k]);
     else printf ("\033[0;31m%d ", reconstructed_tracks[k]);
   }
   printf ("\033[30m \n");
-  printf ("report reconstructed edges for %d \n", p);
   for (int k=nb_real_tracks[p]; k<nb_real_tracks[p+1]; k++) {
     if (match_real[k]) printf ("\033[0;36m%d ", real_tracks[k]);
     else printf ("\033[0;35m%d ", real_tracks[k]);
@@ -120,6 +121,30 @@ __global__ void associate_reconstructed_real_tracks (int *positions,
 //  if (positions[i]) printf ("track already exists !!!!!!! \n");
   if (match >= min_hits_match) positions[i] = j;
 }
+
+/*
+//------------------------------------------------------------------------------------------------------------------------------
+__global__ void compare_tracks (bool *match_reconstructed, bool *match_real, int *positions,
+                                int *reconstructed_tracks, int *nb_reconstructed_tracks, int * real_tracks, int *nb_real_tracks,
+                                int max_hits_per_track, int min_hits_match, int max_tracks, int max_real_tracks)
+//------------------------------------------------------------------------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= max_tracks) return;
+
+  int start = i * max_hits_per_track;
+  int p = positions[i];
+  int match = 0;
+
+  for (int k=start; k<start+nb_reconstructed_tracks[i]-1; k++)
+    for (int l=nb_real_tracks[p]; l<nb_real_tracks[p+1]-1; l++)
+      if (reconstructed_tracks[k] == real_tracks[l]  &&  reconstructed_tracks[k+1] == real_tracks[l+1]) {
+        if (i==1 && k==start) printf ("compare tracks: %d %d %d %d \n", reconstructed_tracks[k], real_tracks[l], reconstructed_tracks[k+1], real_tracks[l+1]);
+        match_reconstructed[k] = match_real[l] = true;
+        match_reconstructed[k+1] = match_real[l+1] = true;
+      }
+}
+*/
 
 //------------------------------------------------------------------------------------------------------------------------------
 __global__ void compare_tracks (bool *match_reconstructed, bool *match_real, int *positions,

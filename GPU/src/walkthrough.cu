@@ -290,22 +290,22 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
     init_vector<<<grid,_blocks>>> (tracks_positions, -1, edge_layers[0].layer_tag());
 
     // compare build tracks with real tracks
-//    std::cout << yellow << "real tracks size = "  << cuda_real_tracks.size() << reset;
     GPU_ERROR_CHECK (cudaGetLastError());
     CUDA_mask real_tracks_match (cuda_real_tracks.size());
-    print_vector<<<1,1>>> ((*_tracks).nb_hits(), 100);
-    print_vector<<<1,1>>> (cuda_real_tracks.nb_hits(), 100);
     int blocks_2d = sqrt (2 * _blocks);
     dim3 blocks_dim_2d (blocks_2d,blocks_2d);
     dim3 grid_dim_2d ((edge_layers[0].layer_tag() + blocks_2d - 1) / blocks_2d, (real_tracks.nb_tracks() + blocks_2d - 1) / blocks_2d);
+    compare_tracks <<<grid_dim_2d,blocks_2d>>> (tracks_match.cuda_mask(), real_tracks_match.cuda_mask(), tracks_positions,
+    (*_tracks).hits(), (*_tracks).nb_hits(), cuda_real_tracks.hits(), cuda_real_tracks.nb_hits(), nb_layers, _min_hits, edge_layers[0].layer_tag(), real_tracks.nb_tracks());
 //    associate_reconstructed_real_tracks<<<grid_dim_2d,blocks_dim_2d>>> (tracks_positions, (*_tracks).hits(), (*_tracks).nb_hits(), cuda_real_tracks.hits(), cuda_real_tracks.nb_hits(), nb_layers, _min_hits, edge_layers[0].layer_tag(), real_tracks.nb_tracks());
-    compare_tracks <<<grid_dim_2d,blocks_dim_2d>>> (tracks_match.cuda_mask(), real_tracks_match.cuda_mask(), tracks_positions,
-                                                   (*_tracks).hits(), (*_tracks).nb_hits(), cuda_real_tracks.hits(), cuda_real_tracks.nb_hits(), nb_layers, _min_hits, edge_layers[0].layer_tag(), real_tracks.nb_tracks());
-    std::cout << yellow << "nb particles after rebuild = " << edge_layers[0].layer_tag() << reset;
-    dim3 grid_dim = (edge_layers[0].layer_tag() + _blocks - 1) / _blocks;
+//    std::cout << yellow << "nb particles after rebuild = " << edge_layers[0].layer_tag() << reset;
+//    dim3 grid_dim = (edge_layers[0].layer_tag() + _blocks - 1) / _blocks;
+//    compare_tracks <<<grid_dim,_blocks>>> (tracks_match.cuda_mask(), real_tracks_match.cuda_mask(), tracks_positions,
+//                                          (*_tracks).hits(), (*_tracks).nb_hits(), cuda_real_tracks.hits(), cuda_real_tracks.nb_hits(), nb_layers, _min_hits, edge_layers[0].layer_tag(), real_tracks.nb_tracks());
+
     for (int i=0; i<=edge_layers[0].layer_tag(); i++)
-    print_track_reconstruction <<<1,1>>> (i, tracks_match.cuda_mask(), real_tracks_match.cuda_mask(), tracks_positions,
-                                         (*_tracks).hits(), (*_tracks).nb_hits(), cuda_real_tracks.hits(), cuda_real_tracks.nb_hits(), nb_layers, _min_hits, edge_layers[0].layer_tag());
+      print_track_reconstruction <<<1,1>>> (i, tracks_match.cuda_mask(), real_tracks_match.cuda_mask(), tracks_positions,
+                                           (*_tracks).hits(), (*_tracks).nb_hits(), cuda_real_tracks.hits(), cuda_real_tracks.nb_hits(), nb_layers, _min_hits, edge_layers[0].layer_tag());
 
     cudaFree (tracks_positions);
     cudaDeviceSynchronize();

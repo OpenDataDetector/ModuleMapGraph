@@ -15,6 +15,7 @@
 
 #include <string>
 #include <iostream>
+#include <tracks>
 #include <boost/regex.hpp>
 #include <thrust/device_vector.h>
 #include <CUDA_vector_tools>
@@ -34,7 +35,7 @@ template <class T> class CUDA_walkthrough
 {
   private:
     CUDA_graph<T> *_G;
-    int _nb_layers;
+    int _nb_layers, _max_layers;
     CUDA_edges<T> *_edge_layers;
     CUDA_edges<T> *_edges;
     std::string _events_dir, _event_filename_pattern, _output_dir, _module_map_dir;

@@ -181,7 +181,7 @@ CUDA_edges<T>::CUDA_edges (int n)
 {
   _nb_edges = n;
   _tag = 0;
-  _ACORN = false;
+  _ACORN = _decorations = false;
   cudaMalloc (&_edge_source, _nb_edges * sizeof(int));
   cudaMalloc (&_edge_target, _nb_edges * sizeof(int));
   cudaMalloc (&_edge_weight, _nb_edges * sizeof(T));
@@ -195,7 +195,7 @@ template <class T>
 CUDA_edges<T>::CUDA_edges (CUDA_edges<T>* edges, CUDA_mask& mask, int blocks)
 //---------------------------------------------------------------------------
 {
-  _ACORN = false;
+  _ACORN = _decorations = false;
   build (edges, mask, blocks);
 }
 
@@ -211,16 +211,20 @@ CUDA_edges<T>::~CUDA_edges ()
       cudaFree (_ACORN_edge_target);
       cudaFree (_ACORN_edge_source);
     }
-    cudaFree (_r_phi_slope);
-    cudaFree (_phi_slope);
-    cudaFree (_dphi);
-    cudaFree (_deta);
-    cudaFree (_dz);
-    cudaFree (_dR);
+    if (_decorations) {
+      cudaFree (_r_phi_slope);
+      cudaFree (_phi_slope);
+      cudaFree (_dphi);
+      cudaFree (_deta);
+      cudaFree (_dz);
+      cudaFree (_dR);
+    }
     cudaFree (_edge_target);
     cudaFree (_edge_source);
     if (_tag != -1) cudaFree (_edge_tag);
   }
+  _ACORN = _decorations = false;
+  _nb_edges = 0;
 }
 
 
@@ -231,6 +235,7 @@ void CUDA_edges<T>::reduce (int* M1, int* M2, T* deta, T* dphi, T* phi_slope, CU
 {
   assert (!_nb_edges);
   _nb_edges = mask.scan (blocks);
+  _decorations = true;
   cudaMalloc (&_edge_source, _nb_edges * sizeof(int));
   cudaMalloc (&_edge_target, _nb_edges * sizeof(int));
   cudaMalloc (&_dR, _nb_edges * sizeof(T));
@@ -338,10 +343,10 @@ void CUDA_edges<T>::build (CUDA_edges<T>* edges, CUDA_mask& mask, int *ACORN_pos
 {
   build (edges, mask, blocks);
 
+  _ACORN = true;
   cudaMalloc (&_ACORN_edge_source, _nb_edges * sizeof(int));
   cudaMalloc (&_ACORN_edge_target, _nb_edges * sizeof(int));
 
-  _ACORN = true;
   dim3 grid_dim = (_nb_edges + blocks - 1) / blocks;
   convert2ACORN<<<grid_dim,blocks>>> (_ACORN_edge_source, _edge_source, ACORN_positions, _nb_edges);
   convert2ACORN<<<grid_dim,blocks>>> (_ACORN_edge_target, _edge_target, ACORN_positions, _nb_edges);
@@ -356,7 +361,8 @@ void CUDA_edges<T>::tag_edges (int blocks, int next_layer_tags)
   _tag = next_layer_tags;
 
   dim3 grid_dim = (_nb_edges + blocks - 1) / blocks;
-  tag<<<grid_dim,blocks>>> (_edge_tag, _tag, _nb_edges);
+  if (_nb_edges)
+    tag<<<grid_dim,blocks>>> (_edge_tag, _tag, _nb_edges);
   _tag += _nb_edges;
 }
 
@@ -482,17 +488,19 @@ void CUDA_edges<T>::kill ()
       cudaFree (_ACORN_edge_target);
       cudaFree (_ACORN_edge_source);
     }
-    cudaFree (_r_phi_slope);
-    cudaFree (_phi_slope);
-    cudaFree (_dphi);
-    cudaFree (_deta);
-    cudaFree (_dz);
-    cudaFree (_dR);
+    if (_decorations) {
+      cudaFree (_r_phi_slope);
+      cudaFree (_phi_slope);
+      cudaFree (_dphi);
+      cudaFree (_deta);
+      cudaFree (_dz);
+      cudaFree (_dR);
+    }
     cudaFree (_edge_target);
     cudaFree (_edge_source);
     if (_tag != -1) cudaFree (_edge_tag);
   }
-  _ACORN = false;
+  _ACORN = _decorations = false;
   _nb_edges = 0;
 }
 
@@ -503,6 +511,7 @@ void CUDA_edges<T>::DeviceToHost (edges<T>& e)
 //--------------------------------------------
 {
   e = edges<T> (_nb_edges);
+  assert (_decorations);
   cudaMemcpy (e.edge_source().data(), _edge_source, _nb_edges * sizeof(int), cudaMemcpyDeviceToHost);
   cudaMemcpy (e.edge_target().data(), _edge_target, _nb_edges * sizeof(int), cudaMemcpyDeviceToHost);
   cudaMemcpy (e.dR().data(), _dR, _nb_edges * sizeof(T), cudaMemcpyDeviceToHost);

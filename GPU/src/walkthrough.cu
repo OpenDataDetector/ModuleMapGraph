@@ -1,7 +1,7 @@
 /***********************************************************************
  * Module Map Graph library
  * Track reconstruction for HEP
- * copyright © 2024 COLLARD Christophe
+ * copyright © 2024,2025 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -162,16 +162,20 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
 
   // log all vertices events filenames
   std::string log_vertices_filenames = "events-vertices.txt";
-//  std::string cmd_vertices = "ls " + _events_dir + " |grep event |grep " + _event_filename_pattern + " |grep hit_ids > " + log_vertices_filenames;
   std::string cmd_vertices = "ls " + _events_dir + " |grep hit |grep " + _event_filename_pattern + " > " + log_vertices_filenames;
   std::cout << "cmd = " << cmd_vertices << std::endl;
-system(cmd_vertices.c_str());
+  system(cmd_vertices.c_str());
 
   // log all edges events filenames
   std::string log_edges_filenames = "events-edges.txt";
-//  std::string cmd_edges = "ls " + _events_dir + " |grep event |grep " + _event_filename_pattern + " |grep scores > " + log_edges_filenames;
   std::string cmd_edges = "ls " + _events_dir + " |grep edge |grep " + _event_filename_pattern + " > " + log_edges_filenames;
   std::cout << "cmd = " << cmd_edges << std::endl;
+  system(cmd_edges.c_str());
+
+  // log all tracks events filenames
+  std::string log_tracks_filenames = "events-tracks.txt";
+  std::string cmd_tracks = "ls " + _events_dir + " |grep track |grep " + _event_filename_pattern + " > " + log_tracks_filenames;
+  std::cout << "cmd = " << cmd_tracks << std::endl;
   system(cmd_edges.c_str());
 
   // open files containing events filenames
@@ -183,19 +187,20 @@ system(cmd_vertices.c_str());
   if (e_file.fail())
     throw std::invalid_argument("Cannot open file " + log_edges_filenames);
 
-  std::string vertices_filename, edges_filename;
+  std::ifstream t_file (log_tracks_filenames);
+  if (t_file.fail())
+    throw std::invalid_argument("Cannot open file " + log_tracks_filenames);
+
+  std::string vertices_filename, edges_filename, tracks_filename;
   v_file >> vertices_filename;
   e_file >> edges_filename;
+  t_file >> tracks_filename;
 
-  for (; !e_file.eof() && !v_file.eof();) {
+  for (; !e_file.eof() && !v_file.eof() && !t_file.eof();) {
     std::cout << "vertices filename = " << vertices_filename << std::endl;
     std::cout << "edges filename = " << edges_filename << std::endl;
+    std::cout << "tracks filename = " << tracks_filename << std::endl;
     _G = new CUDA_graph<T> (_events_dir, vertices_filename, edges_filename);
-    e_file >> edges_filename;
-    v_file >> vertices_filename;
-
-
-    //    if (vertices_filename == "event005000913.pyg_scores.csv") exit(0);
 
     start = clock();
     // --------------------
@@ -227,7 +232,7 @@ system(cmd_vertices.c_str());
     //-----------------------------
     edge_layers[nb_layers-1].tag_edges (_blocks);
 
-// delete the following lines
+    // delete the following lines------------------------------
     int sum = 0;
     for (int i=0; i<nb_layers; i++)
       sum += edge_layers[i].nb_edges();
@@ -235,17 +240,20 @@ system(cmd_vertices.c_str());
     print_colored_vector<<<1,1>>> (edge_layers[nb_layers-1].target(), edge_layers[nb_layers-1].nb_edges(), edge_layers[nb_layers-1].nb_edges());
     print_colored_vector<<<1,1>>> (edge_layers[nb_layers-1].source(), edge_layers[nb_layers-1].nb_edges(), edge_layers[nb_layers-1].nb_edges());
     print_colored_vector<<<1,1>>> (edge_layers[nb_layers-1].tags(), edge_layers[nb_layers-1].nb_edges(), edge_layers[nb_layers-1].nb_edges());
-// end of delete
+    // end of delete-------------------------------------------
 
     _factor = 1;
-    int max_tracks = 5000;
     for (int i=nb_layers-2; i>=0; i--) {
       if (i+1 < _min_hits) edge_layers[i].cut_new_edges (edge_layers[i+1], _blocks);
+      std::cout << "layer nb edges = " << edge_layers[i].nb_edges() << reset;
       sort (edge_layers[i], edge_layers[i+1]);
+      cudaDeviceSynchronize();
     }
 
-    _tracks = new CUDA_tracks (max_tracks, nb_layers);
+    _tracks = new CUDA_tracks (edge_layers[0].layer_tag(), nb_layers);
 
+    std::cout << cyan << "nb tracks = " << edge_layers[0].layer_tag() << reset;
+    GPU_ERROR_CHECK (cudaGetLastError());
     for (int i=0; i<nb_layers; i++) {
       edge_layers[i].untag_duplicate_targets (_factor, _blocks);
       (*_tracks).add (edge_layers[i], _blocks);
@@ -261,18 +269,64 @@ system(cmd_vertices.c_str());
 
     for (int i=0; i<nb_layers; i++)
       std::cout << "final dim of layer #" << i << " = " << edge_layers[i].nb_edges() << std::endl;
-      std::string filename = _output_dir + "/tracks-" + edges_filename; // pass as parameter when calling executable
-      std::cout << "filename = " << filename << std::endl;
+    std::string filename = _output_dir + "/tracks-" + edges_filename; // pass as parameter when calling executable
+    std::cout << "filename = " << filename << std::endl;
     (*_tracks).save (_min_hits, filename);
+    GPU_ERROR_CHECK (cudaGetLastError());
+
+    // load real tracks
+    tracks real_tracks;
+    real_tracks.read_csv (_events_dir, tracks_filename);
+
+    // rebuild tracks
+    real_tracks.build();
+
+    // send tracks to GPU
+    CUDA_tracks cuda_real_tracks (real_tracks);
+    CUDA_mask tracks_match ((*_tracks).size());
+    int * tracks_positions;
+    cudaMalloc (&tracks_positions, edge_layers[0].layer_tag() * sizeof(int));
+    dim3 grid = (edge_layers[0].layer_tag() + _blocks - 1) / _blocks;
+    init_vector<<<grid,_blocks>>> (tracks_positions, -1, edge_layers[0].layer_tag());
+
+    // compare build tracks with real tracks
+    GPU_ERROR_CHECK (cudaGetLastError());
+    CUDA_mask real_tracks_match (cuda_real_tracks.size());
+    int blocks_2d = sqrt (2 * _blocks);
+    dim3 blocks_dim_2d (blocks_2d,blocks_2d);
+    dim3 grid_dim_2d ((edge_layers[0].layer_tag() + blocks_2d - 1) / blocks_2d, (real_tracks.nb_tracks() + blocks_2d - 1) / blocks_2d);
+    compare_tracks <<<grid_dim_2d,blocks_2d>>> (tracks_match.cuda_mask(), real_tracks_match.cuda_mask(), tracks_positions,
+    (*_tracks).hits(), (*_tracks).nb_hits(), cuda_real_tracks.hits(), cuda_real_tracks.nb_hits(), nb_layers, _min_hits, edge_layers[0].layer_tag(), real_tracks.nb_tracks());
+//    associate_reconstructed_real_tracks<<<grid_dim_2d,blocks_dim_2d>>> (tracks_positions, (*_tracks).hits(), (*_tracks).nb_hits(), cuda_real_tracks.hits(), cuda_real_tracks.nb_hits(), nb_layers, _min_hits, edge_layers[0].layer_tag(), real_tracks.nb_tracks());
+//    std::cout << yellow << "nb particles after rebuild = " << edge_layers[0].layer_tag() << reset;
+//    dim3 grid_dim = (edge_layers[0].layer_tag() + _blocks - 1) / _blocks;
+//    compare_tracks <<<grid_dim,_blocks>>> (tracks_match.cuda_mask(), real_tracks_match.cuda_mask(), tracks_positions,
+//                                          (*_tracks).hits(), (*_tracks).nb_hits(), cuda_real_tracks.hits(), cuda_real_tracks.nb_hits(), nb_layers, _min_hits, edge_layers[0].layer_tag(), real_tracks.nb_tracks());
+
+    for (int i=0; i<=edge_layers[0].layer_tag(); i++)
+      print_track_reconstruction <<<1,1>>> (i, tracks_match.cuda_mask(), real_tracks_match.cuda_mask(), tracks_positions,
+                                           (*_tracks).hits(), (*_tracks).nb_hits(), cuda_real_tracks.hits(), cuda_real_tracks.nb_hits(), nb_layers, _min_hits, edge_layers[0].layer_tag());
+
+    cudaFree (tracks_positions);
+    cudaDeviceSynchronize();
+    GPU_ERROR_CHECK (cudaGetLastError());
 //    delete _tracks;
+
+    e_file >> edges_filename;
+    v_file >> vertices_filename;
+    t_file >> tracks_filename;
   }
 
+  v_file.close();
   e_file.close();
+  t_file.close();
 
   // get memory info
   size_t free_memory, total_memory;
   cudaMemGetInfo (&free_memory, &total_memory);
   std::cout << blue << "CUDA infos: used memory " << (total_memory - free_memory)/pow(1024,3) << " Go / " << total_memory/pow(1024,3) << "Go" << reset;
+  cudaDeviceSynchronize();
+  GPU_ERROR_CHECK (cudaGetLastError());
 
 //  module_map_triplet<T> module_map_triplet;
 //  module_map_triplet.read_TTree(_module_map_dir.c_str());
@@ -345,13 +399,13 @@ void CUDA_walkthrough<T>::first_edges (CUDA_edges<T>& cuda_first_edges)
 //  CUDA_mask cuda_other_vertex_mask (nb_edges);
 //  reverse_mask<<<grid_dim,_blocks>>> (cuda_other_vertex_mask.cuda_mask(), cuda_first_vertex_mask.cuda_mask(), nb_edges);
 //  CUDA_edges<T> cuda_other_vertex (_edges, cuda_other_vertex_mask, _blocks);
-  CUDA_edges<T> cuda_other_vertex (_edges, cuda_first_vertex_mask, _blocks);
-  int nb_other_vertices = cuda_other_vertex.nb_edges();
+//  CUDA_edges<T> cuda_other_vertex (_edges, cuda_first_vertex_mask, _blocks);
+//  int nb_other_vertices = cuda_other_vertex.nb_edges();
 
-  std::cout << blue << "nb 1st vertices = " << cuda_first_edges.nb_edges() << reset;
-  std::cout << "# other vertices = " << nb_other_vertices << std::endl;
+//  std::cout << blue << "nb 1st vertices = " << cuda_first_edges.nb_edges() << reset;
+//  std::cout << "# other vertices = " << nb_other_vertices << std::endl;
 
-//  (*_edges).reduce (cuda_other_vertex_mask, _blocks);
+////  (*_edges).reduce (cuda_other_vertex_mask, _blocks);
   (*_edges).reduce (cuda_first_vertex_mask, _blocks);
 
   std::cout << "nb edges = " << (*_edges).nb_edges() << std::endl;
@@ -568,8 +622,6 @@ void CUDA_walkthrough<T>::sort (CUDA_edges<T>& layer, CUDA_edges<T>& next_layer)
   int layer_nb_edges = layer.nb_edges();
   dim3 grid_dim ((layer_nb_edges + _blocks - 1) / _blocks);
   CUDA_mask edges_mask (layer_nb_edges);
-  int * tag_nb;
-  cudaMalloc (&tag_nb, layer.nb_edges() * next_layer.nb_edges() * sizeof(int));
 
   int blocks_2D = sqrt (2 * _blocks);
   dim3 block_dim_2D (blocks_2D, blocks_2D);
@@ -587,6 +639,7 @@ void CUDA_walkthrough<T>::sort (CUDA_edges<T>& layer, CUDA_edges<T>& next_layer)
 //    layer.connect_edges (next_layer, _factor, _blocks);
 //    }
 //  else {  // new tag number for new edges on layer
+
   next_layer_edges.connect_edges (next_layer, _factor, _blocks); // get edges layer tag from next_layer edges
   thrust::device_vector<int> sorted_vector (next_layer_edges.nb_edges()); // (next_layer_edges.nb_edges());
   thrust_sort (sorted_vector, next_layer_edges.tags(), next_layer_edges.nb_edges(), _blocks);
@@ -597,10 +650,14 @@ void CUDA_walkthrough<T>::sort (CUDA_edges<T>& layer, CUDA_edges<T>& next_layer)
   new_edges.tag_edges (_blocks, next_layer_edges.layer_tag());
 //    layer.merge_edges (next_layer_edges, new_edges, _blocks);
   layer.merge_edges (next_layer_edges, new_edges, thrust::raw_pointer_cast (&sorted_vector[0]), _blocks);
+
+  /*
+  // print old (green) and new (red) edges with tags
   print_colored_vector<<<1,1>>> (layer.target(), layer.nb_edges(), next_layer_edges.nb_edges());
   print_colored_vector<<<1,1>>> (layer.source(), layer.nb_edges(), next_layer_edges.nb_edges());
   print_colored_double_vector<<<1,1>>> (layer.weight(), layer.nb_edges(), next_layer_edges.nb_edges());
   print_colored_vector<<<1,1>>> (layer.tags(), layer.nb_edges(), next_layer_edges.nb_edges());
-//  }
+  */
+
   layer.untag_duplicate_sources (_factor, _blocks);
 }

@@ -58,27 +58,8 @@ std::vector<int> tracks::operator [] (int i) const
 void tracks::build ()
 //-------------------
 {
-  int step=0;
-  uint64_t old_module = 0;
-  std::cout << "table size = " << _particleID_EdgeIndices.size() << std::endl;
-  for (std::_Rb_tree_iterator<std::pair<const uint64_t, std::vector<int>>> it = _particleID_EdgeIndices.begin(); it != _particleID_EdgeIndices.end();it++) {
-    uint64_t module = it->first;
-    if (module != old_module) {
-      old_module = module;
-      step++;
-//      if (step > 12220 && step <12230) std::cout << green << "module = " <<  module << reset;
-      if (step > 12200 && step <12230) std::cout << green << "module = " <<  module << " step = " << step << reset;
-    }
-    if (module == 6080010723) std::cout << green << "PARTICLE FOUND !!!!!!!!!!!!!!!! step:" << step << reset;
-  }
-
-  step = 0;
   for (std::_Rb_tree_iterator<std::pair<const uint64_t, std::vector<int>>> it = _particleID_EdgeIndices.begin(); it != _particleID_EdgeIndices.end();) {
     uint64_t module = it->first;
-    step++;
-//    if (step > 12220 && step <12230) std::cout << red << "module = " << module << reset;
-    if (step > 12200 && step <12230) std::cout << red << "module = " << module << " step = " << step << reset;
-    if (module == 6080010723) std::cout << red << "PARTICLE FOUND !!!!!!!!!!!!!!!!" << reset;
     std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, std::vector<int>>>, std::_Rb_tree_iterator<std::pair<const uint64_t, std::vector<int>>>> edges = _particleID_EdgeIndices.equal_range (module);
     std::vector<int> edge_input, edge_output;
     int nb=0;
@@ -98,7 +79,6 @@ void tracks::build ()
         track.push_back (edge_input[k]);
         track.push_back (edge_output[k]);
         nb_first++;
-//          std::cout << yellow << edge_input[k] << " " << edge_output[k] << reset;
         }
       }
 
@@ -152,9 +132,9 @@ int i = 0;
   return s;
 }
 
-//--------------------------------------------------------------------------
-void tracks::read_csv (const std::string& path, const std::string& filename)
-//--------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------
+void tracks::read_vertices_csv (const std::string& path, const std::string& filename)
+//-----------------------------------------------------------------------------------
 {
   std::ifstream file (path + "/" + filename);
   if (file.fail()) throw std::invalid_argument ("Cannot open file " + path + filename);
@@ -176,10 +156,6 @@ void tracks::read_csv (const std::string& path, const std::string& filename)
   file >> content;
 
   for (bool eof = false; !file.eof(); file>>content) {
-    //hit<T> ht;
-    //eof = ht.read_csv (index, file);
-
-//    std::cout << content << std::endl;
     eof = (file.eof());
     std::stringstream ss (content);
     std::vector<std::string> column_id;
@@ -187,9 +163,44 @@ void tracks::read_csv (const std::string& path, const std::string& filename)
     for (;getline (ss, line, delim);)
       column_id.push_back (line);
 
-//    std::cout << column_id[index.find("track_particle_id")->second] << " ";
-//    std::cout << column_id[index.find("track_edges_src")->second] << " ";
-//    std::cout << column_id[index.find("track_particle_id")->second] << std::endl;
+    int hitID;
+    std::istringstream (column_id[index.find("hit_id")->second]) >> hitID;
+    _hitID.push_back (hitID);
+  }
+
+  file.close();
+}
+
+//--------------------------------------------------------------------------------
+void tracks::read_edges_csv (const std::string& path, const std::string& filename)
+//--------------------------------------------------------------------------------
+{
+  std::ifstream file (path + "/" + filename);
+  if (file.fail()) throw std::invalid_argument ("Cannot open file " + path + filename);
+
+  // delete first line = comments
+  std::string content;
+  file >> content;
+  std::cout << content << std::endl;
+
+  // store index names
+  std::stringstream ssi (content);
+  std::vector<std::string> column_id;
+  std::string line;
+  char delim = ',';
+  std::map<std::string,int> index;
+  for (int i=0; getline (ssi, line, delim); i++)
+      index[line] = i;
+
+  file >> content;
+
+  for (bool eof = false; !file.eof(); file>>content) {
+    eof = (file.eof());
+    std::stringstream ss (content);
+    std::vector<std::string> column_id;
+    std::string line;
+    for (;getline (ss, line, delim);)
+      column_id.push_back (line);
 
     std::vector<int> edge (2);
     uint64_t particle_id;
@@ -199,11 +210,8 @@ void tracks::read_csv (const std::string& path, const std::string& filename)
     std::istringstream (column_id[index.find("track_particle_id")->second]) >> particle_id;
     std::istringstream (column_id[index.find("track_redundant_split_edges")->second]) >> split_edge;
     
-//    std::cout << edge[0] << ", " << edge[1] << ", " << particle_id << std::endl;
-if (particle_id == 6080010723) std::cout << cyan << "PARTICLE FOUND !!!!!!!!!!!!!!!!" << reset;
     if (split_edge == "False")
       _particleID_EdgeIndices.insert (std::pair<uint64_t, std::vector<int>> (particle_id, edge));
-//    std::cout << red << _particleID_EdgeIndices.size() << reset;
   }
 
   file.close();

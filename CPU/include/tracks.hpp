@@ -30,6 +30,7 @@ class tracks
     std::map<int, uint64_t> _position_particleID;
     std::map<uint64_t, int> _particleID_TrackSize;
     std::vector<int> _TrackSizeSum;
+    std::vector<int> _hitID;
 
   public:
     tracks () {_nb_tracks=0;}
@@ -37,8 +38,10 @@ class tracks
 
     std::vector<int> operator [] (int) const;
     std::vector<int>& hits_by_track_sum () {return _TrackSizeSum;};
-    int nb_tracks () const {return _nb_tracks;}
+    inline int nb_tracks () const {return _nb_tracks;}
+    inline std::vector<int>& hitID () {return _hitID;}
     void build ();
     friend std::ostream& operator << (std::ostream&, const tracks&);
-    void read_csv (const std::string&, const std::string&);
+    void read_vertices_csv (const std::string&, const std::string&);
+    void read_edges_csv (const std::string&, const std::string&);
 };

@@ -207,7 +207,7 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
     // cut low edge weights
     //---------------------
     weight_cuts (_weights_cut);
-    std::cout << "nb of edges after first cut at 001 = " << (*_edges).nb_edges() << std::endl;
+    std::cout << "nb of edges after first cut at 0.01 = " << (*_edges).nb_edges() << std::endl;
 
     CUDA_edges<T> *edge_layers;
     edge_layers = new CUDA_edges<T> [30]; // up to 30 layers of hits
@@ -272,12 +272,14 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
       std::cout << "final dim of layer #" << i << " = " << edge_layers[i].nb_edges() << std::endl;
     std::string filename = _output_dir + "/tracks-" + edges_filename; // pass as parameter when calling executable
     std::cout << "filename = " << filename << std::endl;
-    (*_tracks).save (_min_hits, filename);
-    GPU_ERROR_CHECK (cudaGetLastError());
 
     // load real tracks
     tracks real_tracks;
-    real_tracks.read_csv (_events_dir, tracks_filename);
+    real_tracks.read_vertices_csv (_events_dir, vertices_filename);
+    real_tracks.read_edges_csv (_events_dir, tracks_filename);
+
+    (*_tracks).save (_min_hits, real_tracks.hitID(), filename);
+    GPU_ERROR_CHECK (cudaGetLastError());
 
     // rebuild tracks
     real_tracks.build();
@@ -297,25 +299,38 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
     int blocks_2d = sqrt (2 * _blocks);
     dim3 blocks_dim_2d (blocks_2d,blocks_2d);
     dim3 grid_dim_2d ((nb_reconstructed_tracks + blocks_2d - 1) / blocks_2d, (real_tracks.nb_tracks() + blocks_2d - 1) / blocks_2d);
-//    compare_tracks <<<grid_dim_2d,blocks_2d>>> (tracks_match.cuda_mask(), real_tracks_match.cuda_mask(), tracks_positions,
-//                                               (*_tracks).hits(), (*_tracks).nb_hits(), cuda_real_tracks.hits(), cuda_real_tracks.nb_hits(), nb_layers, _min_hits, edge_layers[0].layer_tag(), real_tracks.nb_tracks());
-print_vector<<<1,1>>> ((*_tracks).hits(), 50);
-print_vector<<<1,1>>> (cuda_real_tracks.hits(), 30);
-print_vector<<<1,1>>> ((*_tracks).nb_hits(), 30);
-print_vector<<<1,1>>> (cuda_real_tracks.nb_hits(), 30);
+
     associate_reconstructed_real_tracks<<<grid_dim_2d,blocks_dim_2d>>> (tracks_positions, (*_tracks).hits(), (*_tracks).nb_hits(), cuda_real_tracks.hits(), cuda_real_tracks.nb_hits(), max_hits_per_tracks, _min_hits, nb_reconstructed_tracks, real_tracks.nb_tracks());
-    std::cout << yellow << "nb particles after rebuild = " << nb_reconstructed_tracks << reset;
+
     dim3 grid_dim = (nb_reconstructed_tracks + _blocks - 1) / _blocks;
     compare_tracks <<<grid_dim,_blocks>>> (tracks_match.cuda_mask(), real_tracks_match.cuda_mask(), tracks_positions,
                                           (*_tracks).hits(), (*_tracks).nb_hits(), cuda_real_tracks.hits(), cuda_real_tracks.nb_hits(), max_hits_per_tracks, _min_hits, nb_reconstructed_tracks, real_tracks.nb_tracks());
 
-    for (int i=0; i<=nb_reconstructed_tracks; i++)
-      print_track_reconstruction <<<1,1>>> (i, tracks_match.cuda_mask(), real_tracks_match.cuda_mask(), tracks_positions,
-                                           (*_tracks).hits(), (*_tracks).nb_hits(), cuda_real_tracks.hits(), cuda_real_tracks.nb_hits(), max_hits_per_tracks, _min_hits, nb_reconstructed_tracks);
+    CUDA_mask perfect (nb_reconstructed_tracks);
+    int *true_positive, *false_positive, *false_negative;
+    cudaMalloc (&true_positive, nb_reconstructed_tracks * sizeof(int));
+    cudaMalloc (&false_positive, nb_reconstructed_tracks * sizeof(int));
+    cudaMalloc (&false_negative, nb_reconstructed_tracks * sizeof(int));
+    evaluate_track_reconstruction<<<grid_dim,_blocks>>> (true_positive, false_positive, false_negative, perfect.cuda_mask(),
+                                                         tracks_match.cuda_mask(), real_tracks_match.cuda_mask(), tracks_positions,
+                                                        (*_tracks).hits(), (*_tracks).nb_hits(), cuda_real_tracks.hits(), cuda_real_tracks.nb_hits(),
+                                                         max_hits_per_tracks, nb_reconstructed_tracks);
 
+    for (int i=0; i<=nb_reconstructed_tracks; i++) {
+      print_track_reconstruction <<<1,1>>> (i, tracks_match.cuda_mask(), real_tracks_match.cuda_mask(), tracks_positions, perfect.cuda_mask(),
+                                           (*_tracks).hits(), (*_tracks).nb_hits(), cuda_real_tracks.hits(), cuda_real_tracks.nb_hits(), max_hits_per_tracks, _min_hits, nb_reconstructed_tracks);
+//      print_statistics<<<1,1>>> (i, true_positive, false_positive, false_negative, tracks_positions, (*_tracks).nb_hits(), cuda_real_tracks.nb_hits(), nb_reconstructed_tracks);
+    }
+
+    int nb_perfects = perfect.scan (_blocks);
+    std::cout << "nb reconstructed tracks = " << nb_reconstructed_tracks << std::endl;
+    std::cout << green << "nb perfects = " << nb_perfects << reset;
+    std::cout << blue << "% of perfects = " << (float) nb_perfects / (float) nb_reconstructed_tracks * 100  << reset;
+    cudaDeviceSynchronize();
     cudaFree (tracks_positions);
     cudaDeviceSynchronize();
     GPU_ERROR_CHECK (cudaGetLastError());
+//    exit(0);
 //    delete _tracks;
 
     e_file >> edges_filename;

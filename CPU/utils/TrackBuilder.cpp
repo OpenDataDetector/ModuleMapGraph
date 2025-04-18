@@ -54,7 +54,7 @@ int main (int argc, char* argv[])
   std::string filename = "000001150-track_particle.csv";
   std::string path = "/scratch_sas/l2it/atlas/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24_BUGGED/ttbar_uncorr/pu200/MM_uncleaned_minmax/gnn/LATENT128_LN/dump_pyg";
   tracks my_graph;
-  my_graph.read_csv (path, filename);
+  my_graph.read_edges_csv (path, filename);
   std::cout << my_graph;
   my_graph.build();
   

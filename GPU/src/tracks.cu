@@ -25,12 +25,13 @@ __global__ void print_tracks (int *nb_hits, int *hits, int max_tracks, int max_h
     }
 }
 
-__global__ void print_track_reconstruction (int i, bool *match_reconstructed, bool *match_real, int *positions,
+__global__ void print_track_reconstruction (int i, bool *match_reconstructed, bool *match_real, int *positions, bool *perfect,
                                             int *reconstructed_tracks, int *nb_reconstructed_tracks, int *real_tracks, int *nb_real_tracks,
                                             int max_hits_per_track, int min_hits_match, int max_tracks)
 {
 //  int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= max_tracks) return;
+  if (perfect[i]) return; // filter on perfect tracks
 
   if (!i) {
     printf ("track 0 \n");
@@ -44,21 +45,33 @@ __global__ void print_track_reconstruction (int i, bool *match_reconstructed, bo
 
   int p = positions[i];
   int start = i * max_hits_per_track;
-  printf ("report reconstructed edges for %d vs real track %d \n", i, positions[i]);
-  for (int k=start; k<start+nb_reconstructed_tracks[i]; k++)
-    printf ("%d ", match_reconstructed[k]);
-  printf ("\n");
+  if (real_tracks[nb_real_tracks[p]] != 112463 && reconstructed_tracks[start] != 112463) return; // print track segments for 
+
   for (int k=start; k<start+nb_reconstructed_tracks[i]; k++) {
     if (match_reconstructed[k]) printf ("\033[0;32m%d ", reconstructed_tracks[k]);
     else printf ("\033[0;31m%d ", reconstructed_tracks[k]);
   }
   printf ("\033[30m \n");
-  if (i==1) printf ("%d %d nb hits = %d \n", nb_real_tracks[p], nb_real_tracks[p+1], nb_real_tracks[p+1]-nb_real_tracks[p]);
+
   for (int k=nb_real_tracks[p]; k<nb_real_tracks[p+1]; k++) {
     if (match_real[k]) printf ("\033[0;36m%d ", real_tracks[k]);
     else printf ("\033[0;35m%d ", real_tracks[k]);
   }
   printf ("\033[30m \n");
+}
+
+__global__ void print_statistics (int i, int *true_positive, int *false_positive, int *missed, int *positions, int *nb_reconstructed_tracks, int *nb_real_tracks, int max_tracks)
+{
+  if (i >= max_tracks) return;
+  if (positions[i] == -1) return; // filter for tracks who are not matching at least n hits (walkthrough-min-hits) of a real track
+
+  int p = positions[i];
+  float TP = (float) true_positive[i] / (float) (nb_real_tracks[p+1] - nb_real_tracks[p]) * 100;
+  printf ("True Positive = %.2f\%\n", TP);
+  float FP = (float) false_positive[i] / (float) (nb_real_tracks[p+1] - nb_real_tracks[p]) * 100;
+  printf ("False Positive = %.2f\%\n", FP);
+  float FN = (float) missed[i] / (float) (nb_real_tracks[p+1] - nb_real_tracks[p]) * 100;
+  printf ("False Positive = %.2f\%\n", FN);
 }
 
 //-------------------------------------------------------------------------------------------------------------------------------------------------
@@ -135,35 +148,64 @@ __global__ void compare_tracks (bool *match_reconstructed, bool *match_real, int
 
   int start = i * max_hits_per_track;
   int p = positions[i];
-  if (i==1) {
-    printf ("nb elements @0 %d \n", nb_reconstructed_tracks[0]);
-    printf ("nb elements @1 %d \n", nb_reconstructed_tracks[1]);
-    printf ("start @1 %d \n", start);
-    printf ("start @p %d \n", p);
-    for (int k=start; k<=start+nb_reconstructed_tracks[i]; k++)
-      printf ("%d ", match_reconstructed[k]);
-    printf ("\n");
-    for (int l=nb_real_tracks[p]; l<nb_real_tracks[p+1]; l++)
-      printf ("%d ", match_real[l]);
-    printf ("\n");
-  }
+  if (p == -1) return; // no correlation between real and reconstructed tracks
 
   for (int k=start; k<start+nb_reconstructed_tracks[i]-1; k++)
     for (int l=nb_real_tracks[p]; l<nb_real_tracks[p+1]-1; l++)
       if (reconstructed_tracks[k] == real_tracks[l]  &&  reconstructed_tracks[k+1] == real_tracks[l+1]) {
-        if (i==1 && k==start) printf ("compare tracks: %d %d %d %d \n", reconstructed_tracks[k], real_tracks[l], reconstructed_tracks[k+1], real_tracks[l+1]);
         match_reconstructed[k] = match_real[l] = true;
         match_reconstructed[k+1] = match_real[l+1] = true;
       }
 
-  if (i==1) {
+  if (real_tracks[nb_real_tracks[p]] == 112463) {
+    printf ("\033[0;31mreconstructed vs real track \033[0;30m\n");
     for (int k=start; k<start+nb_reconstructed_tracks[i]; k++)
-      printf ("%d ", match_reconstructed[k]);
+      printf ("\033[0;30m%d \033[0;33m%d \033[0;32m%d ", i, k-start, reconstructed_tracks[k]);
     printf ("\n");
+    for (int k=start; k<start+nb_reconstructed_tracks[i]; k++)
+      printf ("\033[0;32m%d ", match_reconstructed[k]);
+    printf ("\n");
+    printf ("nb elements = %d \n", nb_real_tracks[p+1] - nb_real_tracks[p]);
     for (int l=nb_real_tracks[p]; l<nb_real_tracks[p+1]; l++)
-      printf ("%d ", match_real[l]);
+      printf ("\033[0;30m%d \033[0;33m%d \033[0;34m%d ", i, l-nb_real_tracks[p], real_tracks[l]);
     printf ("\n");
   }
+}
+
+//--------------------------------------------------------------------------------------------------------------------------------------------
+__global__ void evaluate_track_reconstruction (int *true_positive, int *false_positive, int *missed, bool *perfect, 
+                                               bool *match_reconstructed, bool *match_real, int *positions,
+                                               int *reconstructed_tracks, int *nb_reconstructed_tracks, int *real_tracks, int *nb_real_tracks,
+                                               int max_hits_per_track, int max_tracks)
+//--------------------------------------------------------------------------------------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= max_tracks) return;
+
+  // no match
+  if (positions[i] == -1) {
+    true_positive[i] = 0;
+    false_positive[i] = nb_reconstructed_tracks[i];
+    missed[i] = 0;
+    return;
+  }
+
+  int p = positions[i];
+  int start = i * max_hits_per_track;
+  int TP = 0;
+  int TN = nb_real_tracks[p+1] - nb_real_tracks[p];
+
+  for (int k=start; k<start+nb_reconstructed_tracks[i]; k++)
+    TP += match_reconstructed[k];
+
+  for (int k=nb_real_tracks[p]; k<nb_real_tracks[p+1]; k++)
+    TN -= match_real[k];
+
+  true_positive[i] = TP;
+  false_positive[i] = nb_reconstructed_tracks[i] - TP;
+  missed[i] = TN;
+
+  perfect[i] = (nb_reconstructed_tracks[i] == nb_real_tracks[p+1] - nb_real_tracks[p]);
 }
 
 /*
@@ -258,10 +300,7 @@ void CUDA_tracks::add (CUDA_edges<T>& layer, int blocks)
 //------------------------------------------------------
 {
   dim3 grid_dim ((layer.nb_edges() + blocks - 1) / blocks);
-  std::cout << "max hits per track = " << _max_hits_per_track << std::endl;
   add_hits<<<grid_dim,blocks>>> (_nb_hits, _hits, layer.nb_edges(), layer.source(), layer.target(), layer.tags(), _max_tracks, _max_hits_per_track);
-  std::cout << "add function \n";
-  print_vector<<<1,1>>> (_hits, 0, 51);
 }
 
 
@@ -275,7 +314,7 @@ void CUDA_tracks::reverse_add (CUDA_edges<T>& layer, int blocks)
 }
 
 //----------------------------------------------------------
-void CUDA_tracks::save (int min_hits, std::string& filename)
+void CUDA_tracks::save (int min_hits, const std::vector<int>& hitsID,  std::string& filename)
 //----------------------------------------------------------
 {
   std::cout << "copy data GPU -> CPU" << std::endl;
@@ -284,12 +323,15 @@ void CUDA_tracks::save (int min_hits, std::string& filename)
   cudaMemcpy (hits.data(), _hits, _size * sizeof(int), cudaMemcpyDeviceToHost);
 
   std::cout << "saving data ...." << reset;
+  int maxID = hitsID.size();
   std::ofstream outfile;
   outfile.open(filename.c_str(), std::ios_base::app);
   for (int i=0; i<_max_tracks; i++)
     if (nb_hits[i] > min_hits) {
       for (int j=0; j<nb_hits[i]; j++) {
-        outfile << hits[i*_max_hits_per_track+j] << " ";
+        int indice = hits[i*_max_hits_per_track+j];
+        assert (indice < maxID);
+        outfile << hitsID[indice] << " ";
       }
       outfile << std::endl;
     }

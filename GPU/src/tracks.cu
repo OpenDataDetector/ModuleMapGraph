@@ -53,6 +53,7 @@ __global__ void print_track_reconstruction (int i, bool *match_reconstructed, bo
     else printf ("\033[0;31m%d ", reconstructed_tracks[k]);
   }
   printf ("\033[30m \n");
+  if (i==1) printf ("%d %d nb hits = %d \n", nb_real_tracks[p], nb_real_tracks[p+1], nb_real_tracks[p+1]-nb_real_tracks[p]);
   for (int k=nb_real_tracks[p]; k<nb_real_tracks[p+1]; k++) {
     if (match_real[k]) printf ("\033[0;36m%d ", real_tracks[k]);
     else printf ("\033[0;35m%d ", real_tracks[k]);
@@ -112,6 +113,7 @@ __global__ void associate_reconstructed_real_tracks (int *positions,
 
   int start = i * max_hits_per_track;
   int match = 0;
+  if (i<3 && !j) printf ("max tracks = %d start = %d \n", max_hits_per_track, start);
 
   for (int k=start; k<start+nb_reconstructed_tracks[i]-1; k++)
     for (int l=nb_real_tracks[j]; l<nb_real_tracks[j+1]-1; l++)
@@ -122,7 +124,6 @@ __global__ void associate_reconstructed_real_tracks (int *positions,
   if (match >= min_hits_match) positions[i] = j;
 }
 
-/*
 //------------------------------------------------------------------------------------------------------------------------------
 __global__ void compare_tracks (bool *match_reconstructed, bool *match_real, int *positions,
                                 int *reconstructed_tracks, int *nb_reconstructed_tracks, int * real_tracks, int *nb_real_tracks,
@@ -134,7 +135,18 @@ __global__ void compare_tracks (bool *match_reconstructed, bool *match_real, int
 
   int start = i * max_hits_per_track;
   int p = positions[i];
-  int match = 0;
+  if (i==1) {
+    printf ("nb elements @0 %d \n", nb_reconstructed_tracks[0]);
+    printf ("nb elements @1 %d \n", nb_reconstructed_tracks[1]);
+    printf ("start @1 %d \n", start);
+    printf ("start @p %d \n", p);
+    for (int k=start; k<=start+nb_reconstructed_tracks[i]; k++)
+      printf ("%d ", match_reconstructed[k]);
+    printf ("\n");
+    for (int l=nb_real_tracks[p]; l<nb_real_tracks[p+1]; l++)
+      printf ("%d ", match_real[l]);
+    printf ("\n");
+  }
 
   for (int k=start; k<start+nb_reconstructed_tracks[i]-1; k++)
     for (int l=nb_real_tracks[p]; l<nb_real_tracks[p+1]-1; l++)
@@ -143,9 +155,18 @@ __global__ void compare_tracks (bool *match_reconstructed, bool *match_real, int
         match_reconstructed[k] = match_real[l] = true;
         match_reconstructed[k+1] = match_real[l+1] = true;
       }
-}
-*/
 
+  if (i==1) {
+    for (int k=start; k<start+nb_reconstructed_tracks[i]; k++)
+      printf ("%d ", match_reconstructed[k]);
+    printf ("\n");
+    for (int l=nb_real_tracks[p]; l<nb_real_tracks[p+1]; l++)
+      printf ("%d ", match_real[l]);
+    printf ("\n");
+  }
+}
+
+/*
 //------------------------------------------------------------------------------------------------------------------------------
 __global__ void compare_tracks (bool *match_reconstructed, bool *match_real, int *positions,
                                 int *reconstructed_tracks, int *nb_reconstructed_tracks, int * real_tracks, int *nb_real_tracks,
@@ -178,6 +199,7 @@ __global__ void compare_tracks (bool *match_reconstructed, bool *match_real, int
   if (!i && j==12221) printf ("edges matched = %d \n", match);
   if (match >= min_hits_match) positions[i] = j;
 }
+*/
 
 //=====CPU functions for tracks==============================================
 
@@ -185,7 +207,7 @@ __global__ void compare_tracks (bool *match_reconstructed, bool *match_real, int
 CUDA_tracks::CUDA_tracks (int max_tracks, int max_layers)
 //-------------------------------------------------------
 {
-  _max_hits_per_track = max_layers;
+  _max_hits_per_track = max_layers+1; // nb hits = nb layers (source -> target) + 1
   _max_tracks = max_tracks;
   _size = _max_tracks * _max_hits_per_track;
   cudaMalloc (&_hits,  _size * sizeof(int));
@@ -236,7 +258,10 @@ void CUDA_tracks::add (CUDA_edges<T>& layer, int blocks)
 //------------------------------------------------------
 {
   dim3 grid_dim ((layer.nb_edges() + blocks - 1) / blocks);
+  std::cout << "max hits per track = " << _max_hits_per_track << std::endl;
   add_hits<<<grid_dim,blocks>>> (_nb_hits, _hits, layer.nb_edges(), layer.source(), layer.target(), layer.tags(), _max_tracks, _max_hits_per_track);
+  std::cout << "add function \n";
+  print_vector<<<1,1>>> (_hits, 0, 51);
 }
 
 

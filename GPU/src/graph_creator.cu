@@ -828,24 +828,24 @@ void CUDA_graph_creator<T,module_map_type>::save (CUDA_nodes<T>* nodes, CUDA_edg
 
       std::vector<uint64_t> hitsID (nb_nodes);
       std::vector<T> R(nb_nodes), z(nb_nodes), eta(nb_nodes), phi(nb_nodes);
-      cudaMemcpy (hitsID, nodes[event].cuda_hitID(), nb_nodes * sizeof(uint64_t), cudaMemcpyDeviceToHost);
-      cudaMemcpy (R, nodes[event].cuda_R(), nb_nodes * sizeof(T), cudaMemcpyDeviceToHost);
-      cudaMemcpy (z, nodes[event].cuda_z(), nb_nodes * sizeof(T), cudaMemcpyDeviceToHost);
-      cudaMemcpy (eta, nodes[event].cuda_eta(), nb_nodes * sizeof(T), cudaMemcpyDeviceToHost);
-      cudaMemcpy (phi, nodes[event].cuda_phi(), nb_nodes * sizeof(T), cudaMemcpyDeviceToHost);
+      cudaMemcpy (hitsID.data(), nodes[event].cuda_hitID(), nb_nodes * sizeof(uint64_t), cudaMemcpyDeviceToHost);
+      cudaMemcpy (R.data(), nodes[event].cuda_R(), nb_nodes * sizeof(T), cudaMemcpyDeviceToHost);
+      cudaMemcpy (z.data(), nodes[event].cuda_z(), nb_nodes * sizeof(T), cudaMemcpyDeviceToHost);
+      cudaMemcpy (eta.data(), nodes[event].cuda_eta(), nb_nodes * sizeof(T), cudaMemcpyDeviceToHost);
+      cudaMemcpy (phi.data(), nodes[event].cuda_phi(), nb_nodes * sizeof(T), cudaMemcpyDeviceToHost);
 
       std::vector<int> M1_hits (nb_edges), M2_hits (nb_edges);
 
       std::vector<T> dR(nb_edges), dz(nb_edges), deta(nb_edges), dphi(nb_edges), phi_slope(nb_edges), r_phi_slope(nb_edges);
 
-      cudaMemcpy (M1_hits, edges[event].source(), nb_edges * sizeof(int), cudaMemcpyDeviceToHost);
-      cudaMemcpy (M2_hits, edges[event].target(), nb_edges * sizeof(int), cudaMemcpyDeviceToHost);
-      cudaMemcpy (dR, edges[event].dR(), nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
-      cudaMemcpy (dz, edges[event].dz(), nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
-      cudaMemcpy (deta, edges[event].deta(), nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
-      cudaMemcpy (dphi, edges[event].dphi(), nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
-      cudaMemcpy (phi_slope, edges[event].phi_slope(), nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
-      cudaMemcpy (r_phi_slope, edges[event].r_phi_slope(), nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
+      cudaMemcpy (M1_hits.data(), edges[event].source(), nb_edges * sizeof(int), cudaMemcpyDeviceToHost);
+      cudaMemcpy (M2_hits.data(), edges[event].target(), nb_edges * sizeof(int), cudaMemcpyDeviceToHost);
+      cudaMemcpy (dR.data(), edges[event].dR(), nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
+      cudaMemcpy (dz.data(), edges[event].dz(), nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
+      cudaMemcpy (deta.data(), edges[event].deta(), nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
+      cudaMemcpy (dphi.data(), edges[event].dphi(), nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
+      cudaMemcpy (phi_slope.data(), edges[event].phi_slope(), nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
+      cudaMemcpy (r_phi_slope.data(), edges[event].r_phi_slope(), nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
 
       cudaDeviceSynchronize();
       end_memcpy = clock();

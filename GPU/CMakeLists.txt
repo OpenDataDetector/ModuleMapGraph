@@ -32,10 +32,6 @@ if(USE_CUDA_LAUNCH_BOUNDS)
   target_compile_definitions (GPU PUBLIC USE_CUDA_LAUNCH_BOUNDS)
 endif()
 
-# target_compile_options (GraphCreator INTERFACE -std=c++17 -lstdc++fs -O3 -allow-unsupported-compiler -lCore -lTree -lRIO -Xlinker -MMD --cudart shared)
-# target_compile_features (GraphCreator INTERFACE cxx_std_17)
-# target_compile_options (GraphCreator INTERFACE -O3 -D_GLIBCXX_USE_CXX11_ABI=1 -ltorch_cpu -lc10)
-
 if(WITH_NUMPY_EXPORT)
   target_compile_definitions(Graph PUBLIC WITH_NUMPY_EXPORT)
   target_link_libraries(Graph PUBLIC Boost::python Boost::numpy Python::Python Python::NumPy)

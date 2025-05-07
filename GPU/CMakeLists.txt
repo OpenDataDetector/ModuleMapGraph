@@ -1,5 +1,8 @@
 message (STATUS "Compiling CUDA libraries")
 
+# TODO workaround since passing this via target_compile_options did not work
+set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} --extended-lambda")
+
 enable_language(CUDA)
 
 add_library (
@@ -8,6 +11,9 @@ add_library (
     src/graph_creator.cu
     headers/CUDA_graph_creator
 )
+
+# Add an alias target so we can also link to ModuleMapGraph::CPU when using FetchContent
+add_library(ModuleMapGraph::GPU ALIAS GPU)
 
 # TODO change infrastructure such that we can install in subdirectories of include
 target_include_directories(GPU PUBLIC
@@ -42,7 +48,7 @@ endif()
 
 add_executable (GraphBuilder.cu.exe utils/GraphBuilder.cu)
 
-target_link_libraries (GraphBuilder.cu.exe Hits GraphCreator GPU)
+target_link_libraries (GraphBuilder.cu.exe Hits GPU)
 
 ### Install
 install(

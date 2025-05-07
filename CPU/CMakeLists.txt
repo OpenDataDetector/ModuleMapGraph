@@ -150,6 +150,8 @@ endif()
 add_library(CPU INTERFACE)
 target_link_libraries(CPU INTERFACE Hits Particles ModuleMap Graph)
 
+# Add an alias target so we can also link to ModuleMapGraph::CPU when using FetchContent
+add_library(ModuleMapGraph::CPU ALIAS CPU)
 
 # ===============
 # CPU Executables
@@ -163,7 +165,7 @@ add_executable (ModuleMapFileMerger.exe utils/ModuleMapFileMerger.cpp)
 add_executable (ModuleMapFileMergerDouble.exe utils/ModuleMapFileMergerDouble.cpp)
 add_executable (ModuleMapCyclesCleaner.exe utils/ModuleMapCyclesCleaner.cpp)
 add_executable (ModuleMapRoot2Txt.exe utils/ModuleMapRoot2Txt.cpp)
-add_executable (TrackBuilder.exe utils/TrackBuilder.cpp)
+#add_executable (TrackBuilder.exe utils/TrackBuilder.cpp)
 
 target_link_libraries (c++.vs.exe)
 target_link_libraries (ModuleMapCreator.exe Hits Particles MMG ModuleMap)
@@ -174,7 +176,7 @@ target_link_libraries (ModuleMapFileMerger.exe CPU_deps)
 target_link_libraries (ModuleMapFileMergerDouble.exe CPU_deps)
 target_link_libraries (ModuleMapCyclesCleaner.exe CPU_deps)
 target_link_libraries (ModuleMapRoot2Txt.exe CPU_deps)
-target_link_libraries (TrackBuilder.exe Hits MMG)
+#target_link_libraries (TrackBuilder.exe Hits MMG)
 
 # =======
 # Install
@@ -185,7 +187,7 @@ install(
     CPU CPU_deps MMG Hits Graph Particles ModuleMap
     c++.vs.exe ModuleMapCreator.exe ModuleMapCreatorDouble.exe GraphBuilder.exe converter.exe
     ModuleMapFileMerger.exe ModuleMapFileMergerDouble.exe ModuleMapCyclesCleaner.exe ModuleMapRoot2Txt.exe
-    TrackBuilder.exe
+    #TrackBuilder.exe
   EXPORT ModuleMapGraph
   COMPONENT CPU
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}

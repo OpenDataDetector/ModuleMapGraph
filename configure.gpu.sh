@@ -13,14 +13,12 @@
 source setup_cvmfs_lcg.gpu.sh
 export Tracking_path=$(pwd)
 export PATH=$PATH:$Tracking_path/build/bin
-#export CUDA_HOME=/usr/local/cuda-12
+export PATH=$PATH:/pbs/software/centos-8-x86_64/cmake/3.25.3/bin:/pbs/software/centos-8-x86_64/root/6.28.12/share/root/cmake
+export CMAKE_PREFIX_PATH=$CMAKE_PREFIX_PATH:/pbs/software/centos-8-x86_64/root/6.28.12/include/root:/pbs/software/centos-8-x86_64/root/6.28.12/include/root/vdt
 echo -e 'installation path:' $Tracking_path
 [[ ! -d $Tracking_path/build ]] && mkdir $Tracking_path/build
 export PATH=$PATH:$Tracking_path/build/bin
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/pbs/software/centos-8-x86_64/boost/1.84.0/lib/
-#export PATH=$PATH:/sps/l2it/collard/cmake-3.28.2/build/Bootstrap.cmk/
-#export PATH=$PATH:/sps/l2it/collard/boost/boost_1_84_0/
-module load Production/cmake/3.25.0
 module load Programming_Languages/python/3.9.1
 module load Libraries/libtorch/1.4
 module load HPC_GPU_Cloud/nvidia_hpc_sdk/21.7

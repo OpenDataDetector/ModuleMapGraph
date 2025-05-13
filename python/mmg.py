@@ -47,13 +47,13 @@ class MMG:
 
         # GraphBuilder = ctypes.CDLL("./build/lib/GraphBuilder.so", mode=ctypes.RTLD_GLOBAL)
         self.GraphBuilder = ctypes.CDLL(
-            "build/lib/GraphBuilder.double.so",
+            "install/nvcc/lib64/libPyGraphBuilder.so",
             mode=ctypes.RTLD_GLOBAL,
         )
 
         # TODO: LINK TO YAML FILES
         options = (c_char_p * 11)(
-            b"GraphBuilder.exe",
+            b"install/nvcc/bin/GraphBuilder.exe",
             b"--gpu-nb-blocks=512",
             b"--gpu-nb-events=1",
             b"--gpu-core=0",

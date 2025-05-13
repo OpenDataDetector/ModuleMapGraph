@@ -1,7 +1,11 @@
 export vs=1.0.8
-#/pbs/software/centos-8-x86_64/cmake/3.25.3/bin/cmake -H. -B build/nvcc -DCMAKE_CXX_COMPILER=nvcc -DCMAKE_PREFIX_PATH="${PY_PATHS}" -DUSE_CUDA=ON -DCMAKE_PREFIX_PATH="/pbs/software/centos-8-x86_64/boost/1.84.0/lib/cmake/boost_python-1.84.0" # -DCMAKE_CUDA_ARCHITECTURES=native
+export CPATH=/pbs/software/centos-8-x86_64/root/6.28.12/include:/pbs/software/centos-8-x86_64/root/6.28.12/include/root/vdt:$CPATH
+export LIBRARY_PATH=/pbs/software/centos-8-x86_64/root/6.28.12/lib
+#/pbs/software/centos-8-x86_64/cmake/3.25.3/bin/cmake -H. -B build/nvcc -DCMAKE_CXX_COMPILER=nvcc -DCMAKE_PREFIX_PATH="${PY_PATHS}" -DUSE_CUDA=ON -DCMAKE_PREFIX_PATH=/pbs/software/centos-8-x86_64/boost/1.84.0/lib/cmake/boost_python-1.84.0 -DCMAKE_INCLUDE_DIR=/pbs/software/centos-8-x86_64/root/6.28.12/include -DCMAKE_INCLUDE_PATH=/pbs/software/centos-8-x86_64/boost/1.84.0/include # -DCMAKE_CUDA_ARCHITECTURES=native
+cmake -H. -B build/nvcc -DCMAKE_CXX_FLAGS="-w -O3" -DCMAKE_CUDA_FLAGS="-w -std=c++17 -lstdc++fs -O3 -allow-unsupported-compiler" -DCMAKE_POSITION_INDEPENDENT_CODE=OFF -DCMAKE_CXX_COMPILER=g++ -DCMAKE_CUDA_COMPILER=nvcc -DUSE_CUDA=ON -DCMAKE_INCLUDE_PATH=/pbs/software/centos-8-x86_64/boost/1.84.0/include -DVDT_LIBRARY=/pbs/software/centos-8-x86_64/root/6.28.12/lib -DCMAKE_INSTALL_PREFIX=install/nvcc/
 #cmake -H. -B build/nvcc -DCMAKE_CXX_COMPILER=nvcc -DCXX_SUPPORTS_FPIC=true -DCMAKE_CUDA_FLAGS="-allow-unsupported-compiler" -D CUDA_TOOLKIT_ROOT_DIR=/usr/local/cuda-12 -DCMAKE_PREFIX_PATH="${PY_PATHS}" -DUSE_CUDA=ON # -DCMAKE_CUDA_ARCHITECTURES=native
-#cmake --build build/nvcc --
+cmake --build build/nvcc --
+cmake --install build/nvcc
 #cmake -H. -B build/nvcc -DCMAKE_CXX_COMPILER=nvcc -DCMAKE_PREFIX_PATH="/pbs/software/centos-8-x86_64/boost/1.84.0/lib/cmake/Boost-1.84.0;/pbs/software/centos-8-x86_64/boost/1.84.0/lib/cmake/boost_filesystem-1.84.0;/pbs/software/centos-8-x86_64/root/6.28.12/share/root/cmake;/pbs/software/centos-8-x86_64/root/6.28.12/lib;/pbs/software/centos-8-x86_64/root/6.28.12/include/root;" -DCMAKE_CUDA_ARCHITECTURES=native
 #cmake -H. -B build/nvcc -DCMAKE_CXX_COMPILER=nvcc -DCXX_SUPPORTS_FPIC=true -DCMAKE_PREFIX_PATH="/pbs/software/centos-8-x86_64/boost/1.84.0-p/lib/cmake/Boost-1.84.0;/pbs/software/centos-8-x86_64/root/6.28.12/share/root/cmake;/pbs/software/centos-8-x86_64/root/6.28.12/lib;/pbs/software/centos-8-x86_64/root/6.28.12/include/root;/sps/l2it/collard/anaconda3/lib/python3.11/site-packages/torch/include/torch/csrc/api/include;/sps/l2it/collard/anaconda3/lib/python3.11/site-packages/torch/share/cmake/Torch;/sps/l2it/collard/anaconda3/lib/python3.11/site-packages/torch/include;/sps/l2it/collard/anaconda3/lib/python3.11/site-packages/torch/include;" # -DCMAKE_CUDA_ARCHITECTURES=native
 #cmake --build build/nvcc --
@@ -26,7 +30,6 @@ mkdir $LIB
 #nvcc -std=c++17 -lstdc++fs -O3 -allow-unsupported-compiler -I /pbs/software/centos-8-x86_64/boost/1.84.0/include -I ${Tracking_path}/headers -I ${Tracking_path}/include -I ${Tracking_path}/src -I ${Tracking_path}/CPU/headers -I ${Tracking_path}/CPU/include -I ${Tracking_path}/CPU/src -I ${Tracking_path}/GPU/headers -I ${Tracking_path}/GPU/include -I ${Tracking_path}/GPU/src -I /pbs/software/centos-8-x86_64/root/6.28.12/include/root/ -o ${BIN}/WalkThrough.exe ${PWD}/GPU/utils/WalkThrough.cu -L /pbs/software/centos-8-x86_64/boost/1.84.0/lib -lboost_program_options -L /pbs/software/centos-8-x86_64/root/6.28.12/lib -lCore -lTree -lRIO -I /sps/l2it/collard/anaconda3/include/python3.11 -I /sps/l2it/collard/anaconda3/lib/python3.11/site-packages/torch/include/torch/csrc/api/include -I /sps/l2it/collard/anaconda3/lib/python3.11/site-packages/torch/include -lpython3.9 # -lboost_python39 # -lROOTVecOps -lTreePlayer -lImt # #-lNet #-lHist #-lGraf -lGraf3d #-lGpad  -lRint -lPostscript -lMatrix -lPhysics -lMathCore -lThread -lMultiProc -lROOTDataFrame -lm -ldl
 
 # compile python module
-
 
 # compilation @NERSC
 # podman-hpc run -it --rm --gpu -v $PWD:$PWD -v $SCRATCH:/scratch -v /global/cfs/cdirs/m4439:/m4439 -v /cvmfs:/cvmfs -w $PWD docexoty/exatrkx:cuda12-pytorch2.3

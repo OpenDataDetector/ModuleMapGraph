@@ -14,7 +14,7 @@
 #include <time.h>
 #include <iostream>
 #include <string>
-#include <torch/torch.h>
+//#include <torch/torch.h>
 #include <boost/program_options.hpp>
 #include <common_options>
 #include <parameters>
@@ -26,7 +26,7 @@
 #include <CUDA_error_check>
 #include <cuda.h>
 #include <cuda_runtime_api.h>
-#include <torch/extension.h>
+//#include <torch/extension.h>
 
 extern "C" {
 

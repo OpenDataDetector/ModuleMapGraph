@@ -8,7 +8,7 @@ add_library (
   GraphBuilder.double.pywrapper.cu
 )
 
-target_link_libraries(PyGraphBuilder GraphBuilder)
+target_link_libraries(PyGraphBuilder GPU)
 
 target_compile_options (PyGraphBuilder INTERFACE -O3)
 target_compile_features (PyGraphBuilder INTERFACE cxx_std_17)

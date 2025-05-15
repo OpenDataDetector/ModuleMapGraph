@@ -1,4 +1,4 @@
-WalkThrough.exe \
+WalkThrough.cu.exe \
     --gpu-nb-blocks=512 \
     --gpu-core=0 \
     --walkthrough-min-hits=4 \

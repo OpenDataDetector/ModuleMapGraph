@@ -11,12 +11,12 @@
  #**********************************************************************/
 
 source setup_cvmfs_lcg.gpu.sh
-export Tracking_path=$(pwd)
-export PATH=$PATH:$Tracking_path/build/bin
+export MMG_path=$(pwd)
+export PATH=$PATH:$MMG_path/build/bin
 #export CUDA_HOME=/usr/local/cuda-12
-echo -e 'installation path:' $Tracking_path
-[[ ! -d $Tracking_path/build ]] && mkdir $Tracking_path/build
-export PATH=$PATH:$Tracking_path/build/bin
+echo -e 'installation path:' $MMG_path
+[[ ! -d $MMG_path/build ]] && mkdir $MMG_path/build
+export PATH=$PATH:$MMG_path/build/bin
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/pbs/software/centos-8-x86_64/boost/1.84.0/lib/
 #export PATH=$PATH:/sps/l2it/collard/cmake-3.28.2/build/Bootstrap.cmk/
 #export PATH=$PATH:/sps/l2it/collard/boost/boost_1_84_0/

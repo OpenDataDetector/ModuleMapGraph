@@ -15,8 +15,8 @@ export MMG_path=$(pwd)
 export anaconda_path=/sps/l2it/collard/anaconda3
 export PATH=$PATH:$MMG_path/build/bin
 export PATH=$PATH:/pbs/software/centos-8-x86_64/cmake/3.25.3/bin:/pbs/software/centos-8-x86_64/root/6.28.12/share/root/cmake:/pbs/software/centos-8-x86_64/root/6.28.12/include/root/vdt:$anaconda3_path/MMG_path/pkgs/pytorch-2.2.1-py3.11_cpu_0/lib/python3.11/site-packages/torch/share
-export CMAKE_PREFIX_PATH=$CMAKE_PREFIX_PATH:/pbs/software/centos-8-x86_64/root/6.28.12/include/root:/pbs/software/centos-8-x86_64/root/6.28.12/include/root/vdt
-export CPATH=/pbs/software/centos-8-x86_64/root/6.28.12/include:/pbs/software/centos-8-x86_64/root/6.28.12/include/root/vdt:$CPATH
+export CMAKE_PREFIX_PATH=$CMAKE_PREFIX_PATH:/pbs/software/centos-8-x86_64/root/6.28.12/include/root
+export CPATH=$CPATH:/pbs/software/centos-8-x86_64/root/6.28.12/include:/pbs/software/centos-8-x86_64/root/6.28.12/include/root/vdt:$anaconda_path/lib/python3.11/site-packages/torch/include/torch/csrc/api/include:$anaconda_path/lib/python3.11/site-packages/torch/include
 export LIBRARY_PATH=/pbs/software/centos-8-x86_64/root/6.28.12/lib
 echo -e 'installation path:' $MMG_path
 [[ ! -d $MMG_path/build ]] && mkdir $MMG_path/build

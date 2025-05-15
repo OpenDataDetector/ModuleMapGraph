@@ -65,7 +65,7 @@ select opt in "${options[@]}"; do
       source $MMG_path/GPU/scripts/run.nvc++-programs.sh
       ;;
     "run python version")
-      python $MMG_path/python/mmg.py
+      source $MMG_path/python/scripts/run.python-programs.sh
       ;;
     "profile code")
       source $MMG_path/scripts/profile.sh

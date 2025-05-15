@@ -14,8 +14,8 @@
 #include <time.h>
 #include <iostream>
 #include <string>
-#include <Python.h>
-#include <torch/torch.h>
+//#include <Python.h>
+//#include <torch/torch.h>
 #include <boost/program_options.hpp>
 #include <common_options>
 #include <parameters>

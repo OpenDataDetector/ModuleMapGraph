@@ -77,6 +77,7 @@ void CUDA_graph_creator<T,module_map_type>::get_program_options (boost::program_
   _extra_features = po_vm["extra-features"].as<bool>();
   _start_from = po_vm["restart-from"].as<int>();
   _end_at = po_vm["end-at"].as<int>();
+  _loop_unrolling = po_vm["gpu-loop-unrolling"].as<bool>();
   assert (_end_at >= _start_from);
 
   if (_strip_hit_pair) {

@@ -329,7 +329,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
     // Count the number of edges while parallelizing over the source hits
     dim3 grid_dim_shpd =
         ((sum_nb_src_hits_per_doublet + block_dim.x - 1) / block_dim.x);
-    count_doublet_edges_loop_unroll<float><<<grid_dim_shpd, block_dim>>>(
+    count_doublet_edges_loop_unroll<T><<<grid_dim_shpd, block_dim>>>(
         sum_nb_src_hits_per_doublet, _nb_doublets,
         cuda_nb_src_hits_per_doublet,
         _cuda_module_map_doublet.cuda_module1(),
@@ -364,7 +364,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
     cudaMalloc (&cuda_reduced_M1_hits, nb_doublet_edges * sizeof(int));
     cudaMalloc (&cuda_reduced_M2_hits, nb_doublet_edges * sizeof(int));
 
-    build_doublet_edges_loop_unroll<float><<<grid_dim_shpd, block_dim>>>(
+    build_doublet_edges_loop_unroll<T><<<grid_dim_shpd, block_dim>>>(
         sum_nb_src_hits_per_doublet, _nb_doublets,
         cuda_nb_src_hits_per_doublet,
         _cuda_module_map_doublet.cuda_module1(),

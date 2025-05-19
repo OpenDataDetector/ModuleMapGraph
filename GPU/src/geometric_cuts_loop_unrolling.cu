@@ -82,7 +82,7 @@ __device__ void doublet_cut_loop_unroll_impl(int i, int sum_nb_src_hits_per_doub
   for (int l = indices[module2]; l < indices[module2 + 1]; l++) {
     T z0, phi_slope, deta, dphi;
     hits_geometric_cuts<T>(R_SP1, R[l], z_SP1, z[l], eta_SP1, eta[l], phi_SP1,
-                           phi[l], 3.141592654f, z0, phi_slope, deta, dphi);
+                           phi[l], M_PI, z0, phi_slope, deta, dphi);
 
     if (apply_geometric_cuts(doublet_idx, z0, phi_slope, deta, dphi, z0_min,
                              z0_max, deta_min, deta_max, phi_slope_min,

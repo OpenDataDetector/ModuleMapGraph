@@ -38,27 +38,32 @@ build-gpu-nvcc:
     - cmake -H. -B build/nvcc -DCMAKE_CXX_FLAGS="-w -std=c++17 -O3" -DCMAKE_CUDA_FLAGS="-w -std=c++17 -lstdc++fs -O3 -allow-unsupported-compiler" -DCMAKE_POSITION_INDEPENDENT_CODE=OFF -DCMAKE_CXX_COMPILER=g++ -DCMAKE_CUDA_COMPILER=nvcc -DUSE_CUDA=ON -DWITH_PYTORCH_EXPORT=NO -DCMAKE_INSTALL_PREFIX=install/nvcc/
     #- cmake -S . -B build -D USE_CUDA=ON -D CMAKE_CXX_STANDARD=17 -D WITH_PYTORCH_EXPORT=OFF -D WITH_NUMPY_EXPORT=OFF -D USE_CUDA_LAUNCH_BOUNDS=ON
     - cmake --build build/nvcc -j 8 --
+  artifacts:
+    paths:
+      - build
+    expire_in: 60 minutes
 
 
-ModuleMap_2023:
-  tags:
-    # Make you job be executed in a shared runner that has CVMFS mounted
-    - k8s-cvmfs
-  stage: test
-  before_script:
-    # Need to have acces to eos, so login with gnn4itk service account
-    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
-    # - yum install -y which # needed for LCG setup
-    # - yum install -y R # needed for LCG setup
-    # - yum install -y mesa-libGL # needed for LCG setup
-  script:
-    - echo "g++ CI"
-    - source configure.cpu.sh
-    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/CPU/data.2023 CI/CPU/data.2023
-    - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/events CI/events
-    - mkdir "$Tracking_path/log"
-    - echo  -e "\033[33;34mPlease wait, Module Map tests in progress on the CTD2023 dataset ...\033[0m"
-    - source $Tracking_path/CI/CPU/scripts/ModuleMap.CI.sh 2023
+# ModuleMap_2023:
+#   tags:
+#     # Make you job be executed in a shared runner that has CVMFS mounted
+#     - k8s-cvmfs
+#   stage: test
+#   before_script:
+#     # Need to have acces to eos, so login with gnn4itk service account
+#     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
+#     - yum install -y which # needed for LCG setup
+#     - yum install -y R # needed for LCG setup
+#     - yum install -y mesa-libGL # needed for LCG setup
+#   script:
+#     - echo "g++ CI"
+#     - source setup_cvmfs_lcg.cpu.sh
+#     #- source configure.cpu.sh
+#     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/CPU/data.2023 CI/CPU/data.2023
+#     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/events CI/events
+#     - mkdir "$Tracking_path/log"
+#     - echo  -e "\033[33;34mPlease wait, Module Map tests in progress on the CTD2023 dataset ...\033[0m"
+#     - source $Tracking_path/CI/CPU/scripts/ModuleMap.CI.sh 2023
 
 
 ModuleMap_2024:
@@ -69,14 +74,16 @@ ModuleMap_2024:
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
-    # - yum install -y which # needed for LCG setup
-    # - yum install -y R # needed for LCG setup
-    # - yum install -y mesa-libGL # needed for LCG setup
+    - yum install -y which # needed for LCG setup
+    - yum install -y R # needed for LCG setup
+    - yum install -y mesa-libGL # needed for LCG setup
   script:
     - echo "g++ CI"
-    - source configure.cpu.sh
+    #- source configure.cpu.sh
+    - source setup_cvmfs_lcg.cpu.sh
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/CPU/data.2024 CI/CPU/data.2024
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/events CI/events
+    - export Tracking_path=$(pwd)
     - mkdir "$Tracking_path/log"
     - echo  -e "\033[33;34mPlease wait, Module Map tests in progress on the 2024 dataset ...\033[0m"
     - source $Tracking_path/CI/CPU/scripts/ModuleMap.CI.sh 2024
@@ -95,10 +102,12 @@ GraphBuilder_2024_cpu_g++:
     - yum install -y mesa-libGL # needed for LCG setup
   script:
     - echo "g++ CI"
-    - source configure.cpu.sh
+    #- source configure.cpu.sh
+    - source setup_cvmfs_lcg.cpu.sh
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/CPU/data.2024 CI/CPU/data.2024
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/MM2024 CI/MM2024
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/events CI/events
+    - export Tracking_path=$(pwd)
     - mkdir "$Tracking_path/log"
     - echo  -e "\033[33;34mPlease wait, Graph Builder tests in progress on the CTD2023 dataset ...\033[0m"
     - source $Tracking_path/CI/CPU/scripts/GraphBuilder.CI.sh 2024

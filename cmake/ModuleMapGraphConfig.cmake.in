@@ -70,7 +70,7 @@ unset(ModuleMapGraph_REQUESTED_LIBS)
 include(CMakeFindDependencyMacro)
 
 find_dependency(Boost @boost_version@
-    COMPONENTS filesystem program_options unit_test_framework graph regex)
+    COMPONENTS program_options unit_test_framework graph regex)
 
 find_dependency(ROOT @root_version@
     COMPONENTS Core Geom GenVector Hist Tree TreePlayer

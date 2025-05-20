@@ -33,6 +33,7 @@ headers/parameters
 target_link_libraries(MMG PUBLIC CPU_deps)
 target_compile_options(MMG PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:-Xcompiler -Werror>)
 target_compile_options (MMG INTERFACE -O3 -D_GLIBCXX_USE_CXX11_ABI=1 -ltorch_cpu -lc10)
+set_target_properties(MMG PROPERTIES VERSION ${ModuleMapGraph_VERSION} SOVERSION ${ModuleMapGraph_VERSION_MAJOR})
 
 # ============
 # Hits Library

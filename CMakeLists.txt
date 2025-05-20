@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.25)
 
 # Project's name
-project (GraphCreator
-         VERSION 0.2
+project (ModuleMapGraph
+         VERSION 1.0.9
          LANGUAGES CXX)
 
 cmake_policy(SET CMP0115 NEW)
@@ -60,9 +60,10 @@ if (${USE_MPI})
 endif()
 
 if(${USE_CUDA})
+  enable_language(CUDA)
   add_subdirectory(GPU)
+  add_subdirectory(python)
 endif()
-
 
 
 # ===================

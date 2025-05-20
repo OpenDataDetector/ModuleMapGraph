@@ -207,6 +207,7 @@ count_edges (int *nb_edges, int nb_doublets, int *modules1, int *modules2, T *R,
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= nb_doublets) return;
 
+//  __syncthreads();
   int module1 = modules1[i];
   int module2 = modules2[i];
   int edges = 0;
@@ -229,19 +230,20 @@ count_edges (int *nb_edges, int nb_doublets, int *modules1, int *modules2, T *R,
   nb_edges[i] = edges;
 }
 
-//-----------------------------------------------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------------------------
 template <class T>
 __global__ void MMG_LAUNCH_BOUNDS(512, 2)
 doublet_cuts (int *M1_SP, int *M2_SP,
-                              int nb_doublets, int *modules1, int *modules2, T *R, T *z, T *eta, T *phi,
-                              T *z0_min, T *z0_max, T *deta_min, T *deta_max, T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max,
-                              int *indices, T pi, int *nb_edges, T epsilon)
-//-----------------------------------------------------------------------------------------------------------------------------------------
+              int nb_doublets, int *modules1, int *modules2, T *R, T *z, T *eta, T *phi,
+              T *z0_min, T *z0_max, T *deta_min, T *deta_max, T *phi_slope_min, T *phi_slope_max, T *dphi_min, T *dphi_max,
+              int *indices, T pi, int *nb_edges, T epsilon)
+//-------------------------------------------------------------------------------------------------------------------------
 {
   // loop over module1 SP
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= nb_doublets) return;
 
+//  __syncthreads();
   int module1 = modules1[i];
   int module2 = modules2[i];
   int edges = nb_edges[i];

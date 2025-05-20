@@ -1,7 +1,7 @@
 /***********************************************************************
  * Module Map Graph library
  * Track reconstruction for HEP
- * copyright © 2024 COLLARD Christophe
+ * copyright © 2024,2025 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -13,25 +13,31 @@
 #error Must use C++ for the type CUDA tracks
 #endif
 
+#include <tracks>
 //#include <CUDA_mask>
 //#include <CUDA_stream_compaction>
 #include <CUDA_edges>
 
-//=================================
+//===============
 class CUDA_tracks
-//=================================
+//===============
 {
   private:
     int _max_hits_per_track;
-    int _max_tracks;
+    int _max_tracks; // max nb of tracks
+    int _size;
     int *_nb_hits;
     int *_hits;
 
   public:
     CUDA_tracks (int, int);
+    CUDA_tracks (tracks&);
     ~CUDA_tracks ();
 
+    inline int size () {return _size;}
     template <class T> void add (CUDA_edges<T>&, int);
     template <class T> void reverse_add (CUDA_edges<T>&, int);
-    void save (int, std::string&);
+    inline int* nb_hits () {return _nb_hits;}
+    inline int* hits () {return _hits;}
+    void save (int, const std::vector<int>&, std::string&);
 };

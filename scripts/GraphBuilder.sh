@@ -1,4 +1,4 @@
-GraphBuilder.exe \
+GraphBuilder.$ext \
     --gpu-nb-blocks=512 \
     --gpu-core=1 \
     --gpu-nb-events=1 \

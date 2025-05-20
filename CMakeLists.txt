@@ -33,7 +33,9 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # Required packages #
 #####################
 
-find_package (Boost ${boost_version} REQUIRED COMPONENTS program_options unit_test_framework graph regex)
+# NOTE we use boost::filesystem instead of std::filesystem since the later
+# is not uniformly supported even on compilers that nominally support C++17
+find_package (Boost ${boost_version} REQUIRED COMPONENTS filesystem program_options unit_test_framework graph regex)
 find_package(ROOT ${root_version} REQUIRED CONFIG COMPONENTS Core Geom GenVector Hist Tree TreePlayer)
 find_package(Threads)
 

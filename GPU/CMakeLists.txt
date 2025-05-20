@@ -58,7 +58,7 @@ install(
   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 install(
-  TARGETS GPU WalkThrough.cu.exe
+  TARGETS WalkThrough.cu.exe
   EXPORT ModuleMapGraph
   COMPONENT GPU
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}

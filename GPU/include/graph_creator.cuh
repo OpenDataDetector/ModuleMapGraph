@@ -42,6 +42,7 @@
 #include <CUDA_mask>
 #include <CUDA_stream_compaction>
 #include <CUDA_geometric_cuts>
+#include <CUDA_geometric_cuts_loop_unrolling>
 #include <CUDA_nodes>
 #include <CUDA_edges>
 #include <CUDA_error_check>
@@ -55,6 +56,7 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
     // CPU data
     std::string _events_dir, _output_dir, _module_map_dir;
     bool _true_graph, _save_graph_graphml, _save_graph_npz, _save_graph_pyg, _save_graph_csv;
+    bool _loop_unrolling = false;
     int _nb_events;
     CUDA_TTree_hits<T> *_cuda_TThits;
 //    CUDA_hits<T> *_cuda_hits;

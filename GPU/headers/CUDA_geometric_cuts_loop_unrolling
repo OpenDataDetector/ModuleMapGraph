@@ -1,0 +1,5 @@
+#ifndef MMG_CUDA_GEOMETRIC_CUTS_LOOP_UNROLLING
+#define MMG_CUDA_GEOMETRIC_CUTS_LOOP_UNROLLING
+#include "geometric_cuts_loop_unrolling.cu"
+#endif
+

@@ -22,7 +22,7 @@ build-cpu-g++:
 
 build-gpu-nvcc:
   tags:
-    - k8s-cvmfs
+    - k8s-gpu
   stage: build
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account

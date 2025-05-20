@@ -40,7 +40,7 @@ endif()
 
 if(WITH_PYTORCH_EXPORT)
   target_compile_definitions(Graph PUBLIC WITH_PYTORCH_EXPORT)
-  target_link_libraries(Graph PUBLIC ${TORCH_LIBRARIES})
+  target_link_libraries(Graph PUBLIC ${TORCH_LIBRARIES} Boost::program_options)
 endif()
 
 add_executable (GraphBuilder.cu.exe utils/GraphBuilder.cu)

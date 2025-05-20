@@ -135,7 +135,7 @@ std::cout << yellow << "NB EVENTS = " << my_graph.nb_events() << reset;
   for (int i=0; i<my_graph.nb_events(); i++) {
     std::cout << "saving event ID " << my_graph.eventID()[i] << std::endl;
     graph<data_type1> G (graph_nodes[i], graph_edges[i]);
-    G.save_csv (my_graph.eventID()[i], vm["output-dir"].as<std::string>(), false);
+//    G.save_csv (my_graph.eventID()[i], vm["output-dir"].as<std::string>(), false);
   }
 
   delete [] graph_nodes;

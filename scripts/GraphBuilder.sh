@@ -1,9 +1,9 @@
 GraphBuilder.$ext \
     --gpu-nb-blocks=512 \
-    --gpu-core=0 \
+    --gpu-core=1 \
     --gpu-nb-events=1 \
-    --input-dir=2024events \ # event.Heberth \ #2024events \ #event.Heberth \ # 1event \ #2024events \ # 100events \ # CTD23  2024events event.acorn \ # 100events events.Jan.J001 \
-    --input-filename-pattern=ttbar_uncorr_pu200_v5 \ # ttbar_uncorr_pu200_dumpv5_acorn2.0.0_event \ #ttbar_uncorr_pu200_v5_event \
+    --input-dir=event.Heberth \ #2024events \ #event.Heberth \ # 1event \ #2024events \ # 100events \ # CTD23  2024events event.acorn \ # 100events events.Jan.J001 \
+    --input-filename-pattern=ttbar_uncorr_pu200_dumpv5_acorn2.0.0_event \ #ttbar_uncorr_pu200_v5_event \
     --input-module-map=/scratch_ssd/chcollar/Tracking/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10 \ #/sps/atlas/a/avallier/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24/module_maps/v5.1/ModuleMap_closest_all_dr_rel24_89809evts_double \ # ModuleMap.90k \ # /sps/atlas/a/avallier/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24/module_maps/v5.1  \ #ModuleMap.90k \ #ModuleMap_rel24_ttbar_v5_89809evts \ # ModuleMap_rel24_ttbar_v5_89809evts \
     --input-strip-modules=stripModules_v00_2023-06-07.root \
     --strip-hit-pair=False \

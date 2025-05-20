@@ -18,20 +18,19 @@ ln -sf $MMG_path/install/nvcc/lib $MMG_path/install/lib
 ln -sf $MMG_path/install/nvcc/lib64 $MMG_path/install/lib64
 [[ -d OUTPUT_DIR_GEN ]] && rm -Rf OUTPUT_DIR_GEN
 mkdir OUTPUT_DIR_GEN
-which python
 export ext="cu.exe"
 PS3='please choose a program to execute: '
 programs=("Graph Builder" "WalkThrough" "MMG" "Return to main menu")
 select opt in "${programs[@]}"; do
   case $opt in
     "Graph Builder")
-      $anaconda_path/bin/python $MMG_path/python/mmg.py
+      python $MMG_path/python/mmg.py
       ;;
     "WalkThrough")
-      $anaconda_path/bin/python $MMG_path/python/Walkthrough.py
+      python $MMG_path/python/Walkthrough.py
       ;;
     "MMG")
-      $anaconda_path/bin/python $MMG_path/python/mmg.py
+      python $MMG_path/python/mmg.py
       ;;
     "Return to main menu")
       echo -e "\033[34mMain Menu\033[0m"

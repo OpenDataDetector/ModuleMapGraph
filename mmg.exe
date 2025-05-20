@@ -38,9 +38,12 @@ select opt in "${options[@]}"; do
   esac
 done
 
+export MMG_path=$(pwd)
+
 [[ ! -d $MMG_path/build ]] && mkdir $MMG_path/build
 export PATH=$PATH:$MMG_path/install/bin
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$MMG_path/install/lib:$MMG_path/install/lib64
+echo -e 'installation path:' $MMG_path
 
 PS3='please choose what you want to do: '
 options=("compile code" "run g++ version" "run intel version" "run mpi version" "run nvcc version" "run nvc++ version" "run python version" "profile code" "CI CPU" "CI GPU" "get c++ standard" "Quit")

@@ -6,8 +6,8 @@ build-cpu-g++:
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
-    #- yum install -y which # needed for LCG setup
-    #- yum install -y R # needed for LCG setup
+    - yum install -y which # needed for LCG setup
+    - yum install -y R # needed for LCG setup
     #- yum install -y mesa-libGL # needed for LCG setup
   script:
     - echo "g++ compilation"
@@ -27,8 +27,8 @@ build-gpu-nvcc:
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
-    #- yum install -y which # needed for LCG setup
-    #- yum install -y R # needed for LCG setup
+    - yum install -y which # needed for LCG setup
+    - yum install -y R # needed for LCG setup
     #- yum install -y mesa-libGL # needed for LCG setup
   script:
     - echo "CUDA compilation"

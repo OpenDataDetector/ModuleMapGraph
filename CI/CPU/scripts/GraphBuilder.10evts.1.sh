@@ -1,4 +1,4 @@
-GraphBuilder.exe \
+$Tracking_path/build/g++/CPU/GraphBuilder.exe \
     --input-dir=$Tracking_path/CI/events/events$year-1 \
     --input-filename-pattern=ttbar_uncorr_pu200_v5_event \
     --input-module-map=$Tracking_path/CI/MM$year/ModuleMap \

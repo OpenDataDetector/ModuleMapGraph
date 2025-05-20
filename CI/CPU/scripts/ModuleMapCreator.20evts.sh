@@ -1,4 +1,4 @@
-ModuleMapCreator.exe \
+$Tracking_path/build/g++/CPU/ModuleMapCreatorDouble.exe \
     --input-dir=CI/CPU/data.$year/events$year-merge \
     --input-filename-pattern=event \
     --output-module-map=$Tracking_path/log/ModuleMap.$year.20evts \

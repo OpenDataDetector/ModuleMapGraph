@@ -60,7 +60,7 @@ __device__ void doublet_cut_loop_unroll_impl(int i, int sum_nb_src_hits_per_doub
                                    const T *phi, T *z0_min, T *z0_max,
                                    T *deta_min, T *deta_max, T *phi_slope_min,
                                    T *phi_slope_max, T *dphi_min, T *dphi_max,
-                                   const int *indices, F &&function) {
+                                   const int *indices, F &&function, T epsilon) {
   // Since doublet_offsets should be the prefix sum of the
   // number of space points per doublet, we can construct the doublet index
   int doublet_idx = 0;
@@ -82,7 +82,7 @@ __device__ void doublet_cut_loop_unroll_impl(int i, int sum_nb_src_hits_per_doub
   for (int l = indices[module2]; l < indices[module2 + 1]; l++) {
     T z0, phi_slope, deta, dphi;
     hits_geometric_cuts<T>(R_SP1, R[l], z_SP1, z[l], eta_SP1, eta[l], phi_SP1,
-                           phi[l], M_PI, z0, phi_slope, deta, dphi);
+                           phi[l], M_PI, z0, phi_slope, deta, dphi, epsilon);
 
     if (apply_geometric_cuts(doublet_idx, z0, phi_slope, deta, dphi, z0_min,
                              z0_max, deta_min, deta_max, phi_slope_min,
@@ -99,7 +99,7 @@ __global__ void count_doublet_edges_loop_unroll(
     const int *doublet_offsets, const int *modules1, const int *modules2,
     const T *R, const T *z, const T *eta, const T *phi, T *z0_min, T *z0_max,
     T *deta_min, T *deta_max, T *phi_slope_min, T *phi_slope_max, T *dphi_min,
-    T *dphi_max, const int *indices, int *nb_edges_per_src_hit) {
+    T *dphi_max, const int *indices, int *nb_edges_per_src_hit, T epsilon) {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= sum_nb_src_hits_per_doublet) {
     return;
@@ -110,7 +110,7 @@ __global__ void count_doublet_edges_loop_unroll(
                                   doublet_offsets, modules1, modules2, R, z, eta, phi,
                                   z0_min, z0_max, deta_min, deta_max, phi_slope_min,
                                   phi_slope_max, dphi_min, dphi_max, indices,
-                                  [&] __device__(int, int) { edges++; });
+                                  [&] __device__(int, int) { edges++; }, epsilon);
   nb_edges_per_src_hit[i] = edges;
 }
 
@@ -122,7 +122,7 @@ __global__ void build_doublet_edges_loop_unroll(
     const T *R, const T *z, const T *eta, const T *phi, T *z0_min, T *z0_max,
     T *deta_min, T *deta_max, T *phi_slope_min, T *phi_slope_max, T *dphi_min,
     T *dphi_max, const int *indices, int *reduced_M1_hits, int *reduced_M2_hits,
-    int *edge_sum) {
+    int *edge_sum, T epsilon) {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= sum_nb_src_hits_per_doublet) {
     return;
@@ -137,7 +137,7 @@ __global__ void build_doublet_edges_loop_unroll(
                                     reduced_M1_hits[edge_sum[i] + edges] = k;
                                     reduced_M2_hits[edge_sum[i] + edges] = l;
                                     edges++;
-                                  });
+                                  }, epsilon);
 }
 
 __global__ void compute_doublet_edge_sum(int nb_doublets,

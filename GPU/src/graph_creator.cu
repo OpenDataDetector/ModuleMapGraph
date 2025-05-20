@@ -303,7 +303,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
     cudaMalloc(&cuda_nb_src_hits_per_doublet, sizeof(int) * (_nb_doublets + 1));
 
     count_src_hits_per_doublet<<<grid_dim, block_dim>>>(
-        _nb_doublets, _cuda_module_map_doublet.cuda_module1(), cuda_hits.hit_indice(),
+        _nb_doublets, _cuda_module_map_doublet.cuda_module1(), cuda_hits.cuda_hit_indice(),
         cuda_nb_src_hits_per_doublet);
     cudaDeviceSynchronize ();
 
@@ -343,7 +343,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
         _cuda_module_map_doublet.cuda_phi_slope_max(),
         _cuda_module_map_doublet.cuda_dphi_min(),
         _cuda_module_map_doublet.cuda_dphi_max(), cuda_hits.cuda_hit_indice(),
-        cuda_edge_sum_per_src_hit);
+        cuda_edge_sum_per_src_hit, epsilon<T>());
     cudaDeviceSynchronize ();
 
     // Extract the number of edges and copy to host
@@ -379,7 +379,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
         _cuda_module_map_doublet.cuda_dphi_min(),
         _cuda_module_map_doublet.cuda_dphi_max(), cuda_hits.cuda_hit_indice(),
         cuda_reduced_M1_hits, cuda_reduced_M2_hits,
-        cuda_edge_sum_per_src_hit);
+        cuda_edge_sum_per_src_hit, epsilon<T>());
     cudaDeviceSynchronize ();
 
     // Build the prefix sum of the number of edges for the doublets
@@ -424,13 +424,11 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
     cudaMalloc (&cuda_reduced_M1_hits, nb_doublet_edges * sizeof(int));
     cudaMalloc (&cuda_reduced_M2_hits, nb_doublet_edges * sizeof(int));
 
-    doublet_cuts<T><<<grid_dim,block_dim>>> (
-      cuda_reduced_M1_hits, cuda_reduced_M2_hits, _nb_doublets, //thrust::raw_pointer_cast(&_sort_by_size[0]),
-      _cuda_module_map_doublet.cuda_module1(), _cuda_module_map_doublet.cuda_module2(), cuda_hits.cuda_R(), 
-      cuda_hits.cuda_z(), cuda_hits.cuda_eta(), cuda_hits.cuda_phi(),
-      _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(),
-      _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
-      cuda_hits.cuda_hit_indice(), TMath::Pi(), _cuda_edge_sum, epsilon<T>());
+    doublet_cuts<T><<<grid_dim,block_dim>>> (cuda_reduced_M1_hits, cuda_reduced_M2_hits, _nb_doublets, //thrust::raw_pointer_cast(&_sort_by_size[0]),
+                                            _cuda_module_map_doublet.cuda_module1(), _cuda_module_map_doublet.cuda_module2(), cuda_hits.cuda_R(), cuda_hits.cuda_z(), cuda_hits.cuda_eta(), cuda_hits.cuda_phi(),
+                                            _cuda_module_map_doublet.cuda_z0_min(), _cuda_module_map_doublet.cuda_z0_max(), _cuda_module_map_doublet.cuda_deta_min(), _cuda_module_map_doublet.cuda_deta_max(),
+                                            _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
+                                            cuda_hits.cuda_hit_indice(), TMath::Pi(), _cuda_edge_sum, epsilon<T>());
 
     cudaDeviceSynchronize ();
     end_doublets = clock();

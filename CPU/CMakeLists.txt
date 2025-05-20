@@ -151,6 +151,8 @@ endif()
 add_library(CPU INTERFACE)
 target_link_libraries(CPU INTERFACE Hits Particles ModuleMap Graph)
 
+# Add an alias target so we can also link to ModuleMapGraph::CPU when using FetchContent
+add_library(ModuleMapGraph::CPU ALIAS CPU)
 
 # ===============
 # CPU Executables

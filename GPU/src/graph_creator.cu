@@ -386,6 +386,9 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
     compute_doublet_edge_sum<<<grid_dim, block_dim>>>(
         _nb_doublets, cuda_nb_src_hits_per_doublet,
         cuda_edge_sum_per_src_hit, _cuda_edge_sum);
+
+    cudaFree (cuda_nb_src_hits_per_doublet);
+
     cudaDeviceSynchronize ();
     end_doublets = clock();
   } 

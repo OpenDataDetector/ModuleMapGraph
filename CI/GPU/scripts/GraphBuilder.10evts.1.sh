@@ -1,4 +1,4 @@
-GraphBuilder.exe \
+$Tracking_path/build/nvcc/CPU/GraphBuilder.exe \
     --gpu-nb-blocks=512 \
     --input-dir=$Tracking_path/CI/events/events$year-1 \
     --input-filename-pattern=ttbar_uncorr_pu200_v5_event \

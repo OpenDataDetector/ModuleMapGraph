@@ -31,6 +31,9 @@ compare_files() {
 # test on a first dataset of 10 events
 source $Tracking_path/CI/CPU/scripts/GraphBuilder.10evts.1.sh $year 1>/dev/null
 
+echo "Files in $Tracking_path/log:"
+ls $Tracking_path/log
+
 # graph 10 events
 for i in {1..9}
 do

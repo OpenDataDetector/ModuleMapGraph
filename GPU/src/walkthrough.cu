@@ -176,8 +176,7 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
   // log all tracks events filenames
   std::string log_tracks_filenames = "events-tracks.txt";
   std::string cmd_tracks = "ls " + _events_dir + " |grep track |grep " + _event_filename_pattern + " > " + log_tracks_filenames;
-  std::cout << "cmd = " << cmd_tracks << std::endl;
-  system(cmd_edges.c_str());
+  system(cmd_tracks.c_str());
 
   // open files containing events filenames
   std::ifstream v_file (log_vertices_filenames);

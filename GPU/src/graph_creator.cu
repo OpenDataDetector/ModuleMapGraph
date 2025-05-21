@@ -548,8 +548,8 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   std::cout << blue << "CUDA infos: used memory " << (total_memory - free_memory)/pow(1024,3) << " Go / " << total_memory/pow(1024,3) << "Go" << reset;
 */
   std::ofstream outfile;
-//  outfile.open("excel-data.txt", std::ios_base::app);
-  outfile.open("/scratch_ssd/chcollar/Tracking/excel-data.txt", std::ios_base::app);
+  outfile.open("excel-data.txt", std::ios_base::app);
+//  outfile.open("/scratch_ssd/chcollar/Tracking/excel-data.txt", std::ios_base::app);
 
   outfile << (long double)(end_timer - start_timer) / CLOCKS_PER_SEC << ","
             << nb_graph_edges << ","

@@ -13,7 +13,7 @@
 echo -e '\033[31mWelcome to the Tracking program\033[0m'
 
 PS3='please choose a platform: '
-options=("CPU" "GPU" "RTX8000" "NERSC" "None")
+options=("CPU" "GPU" "A100" "RTX8000" "NERSC" "None")
 select opt in "${options[@]}"; do
   case $opt in
     "CPU")
@@ -22,6 +22,10 @@ select opt in "${options[@]}"; do
       ;;
     "GPU")
       source configure.gpu.sh
+      break
+      ;;
+    "A100")
+      source configure.A100.sh
       break
       ;;
     "RTX8000")

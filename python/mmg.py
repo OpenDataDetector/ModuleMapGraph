@@ -52,11 +52,12 @@ class MMG:
         )
 
         # TODO: LINK TO YAML FILES
-        options = (c_char_p * 11)(
+        options = (c_char_p * 12)(
             b"GraphBuilder.cu.exe",
             b"--gpu-nb-blocks=512",
             b"--gpu-nb-events=1",
             b"--gpu-core=0",
+            b"--gpu-loop-unrolling=True",
             # b"--input-module-map=/sps/atlas/s/scaillou/itk/GNN4ITkTeam/sandbox/MMG/ModuleMapGraph/module_map/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10",
             bytes("--input-module-map=" + self.hparams["module_map"], "utf-8"),
 #            b"--input-strip-modules=stripModules_v00_2023-06-07.root",

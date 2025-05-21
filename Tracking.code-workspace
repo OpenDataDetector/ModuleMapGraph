@@ -98,13 +98,18 @@
 			"future": "cpp",
 			"__assertion_handler": "cpp",
 			"fstream": "cpp",
-			"print": "cpp"
+			"print": "cpp",
+			"typeindex": "cpp",
+			"cfenv": "cpp",
+			"csignal": "cpp",
+			"shared_mutex": "cpp"
 		},
 		"workbench.editor.closeOnFileDelete": false,
 		"debug.saveBeforeStart": "none",
 		"testing.saveBeforeTest": true,
 		"cmake.saveBeforeBuild": false,
 		"editor.inlineSuggest.enabled": true,
-		"editor.parameterHints.enabled": true
+		"editor.parameterHints.enabled": true,
+		"editor.hover.enabled": false
 	}
 }

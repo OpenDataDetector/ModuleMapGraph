@@ -15,8 +15,8 @@
 #include <boost/program_options.hpp>
 #include <common_options>
 #include <parameters>
-#include <CUDA_walkthrough>
 #include <colors>
+#include <CUDA_walkthrough>
 #include <cuda_profiler_api.h>
 #include <CUDA_error_check>
 

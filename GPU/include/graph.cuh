@@ -1,7 +1,7 @@
 /***********************************************************************
  * Module Map Graph library
  * Track reconstruction for HEP
- * copyright © 2024 COLLARD Christophe
+ * copyright © 2024,2025 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -28,13 +28,14 @@ template <class T> class CUDA_graph
   private:
     int _vertices_size, _edges_size;
     int *_vertex;
-    int *_sorted_overtex;
+//    int *_sorted_overtex;
     CUDA_edges<T> *_edges;
     clock_t _start, _end;
 
   public:
 
     CUDA_graph (const std::string&, const std::string&, const std::string&);
+    CUDA_graph (int*, int, int*, int*, T*, int);
     ~CUDA_graph ();
 
     __device__ inline int* ivertex () {return (*_edges).source();}

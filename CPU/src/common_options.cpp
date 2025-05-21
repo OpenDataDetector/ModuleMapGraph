@@ -34,6 +34,7 @@ void common_options::add_hardware_options (boost::program_options::options_descr
 { // sequencer options
   opt.add_options() ("gpu-nb-blocks", boost::program_options::value<int>()->default_value(512), "Total number of blocks on graphical card (see GPU hardware specifications)");
   opt.add_options() ("gpu-core", boost::program_options::value<int>()->default_value(0), "Select GPU core to run the code");
+  opt.add_options() ("gpu-loop-unrolling", boost::program_options::value<bool>()->default_value(false), "Whether to use loop unrolling algorithm");
 }
 
 

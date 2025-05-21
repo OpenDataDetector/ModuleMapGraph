@@ -24,7 +24,7 @@ programs=("Graph Builder" "WalkThrough" "MMG" "Return to main menu")
 select opt in "${programs[@]}"; do
   case $opt in
     "Graph Builder")
-      python $MMG_path/python/mmg.py
+      CUDA_LAUNCH_BLOCKING=1 python $MMG_path/python/mmg.py
       ;;
     "WalkThrough")
       python $MMG_path/python/Walkthrough.py

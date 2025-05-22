@@ -14,8 +14,10 @@ target=${1:-'cpu'}
 
 if [[ $target == 'cpu' ]];then
     source setup_cvmfs_lcg.cpu.sh
+    ext="g++/CPU"
 elif [[ $target == 'gpu' ]];then
     source setup_cvmfs_lcg.gpu.sh
+    ext="nvcc/GPU"
 else
     echo "Unsupported target $target, please use either 'cpu'or 'gpu'"
     exit
@@ -24,6 +26,6 @@ fi
 export MMG_path=$(pwd)
 
 [[ ! -d $MMG_path/build ]] && mkdir $MMG_path/build
-export PATH=$PATH:$MMG_path/install/bin
-export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$MMG_path/install/lib:$MMG_path/install/lib64
+export PATH=$PATH:$MMG_path/install/$ext/bin
+export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$MMG_path/install/$ext/lib:$MMG_path/install/$ext/lib64
 echo -e 'installation path:' $MMG_path

@@ -61,9 +61,9 @@ build-gpu-nvcc:
 #     #- source configure.cpu.sh
 #     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/CPU/data.2023 CI/CPU/data.2023
 #     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/events CI/events
-#     - mkdir "$Tracking_path/log"
+#     - mkdir "$MMG_path/log"
 #     - echo  -e "\033[33;34mPlease wait, Module Map tests in progress on the CTD2023 dataset ...\033[0m"
-#     - source $Tracking_path/CI/CPU/scripts/ModuleMap.CI.sh 2023
+#     - source $MMG_path/CI/CPU/scripts/ModuleMap.CI.sh 2023
 
 
 ModuleMap_2024:
@@ -85,7 +85,7 @@ ModuleMap_2024:
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/events CI/events
     - mkdir "$MMG_path/log"
     - echo  -e "\033[33;34mPlease wait, Module Map tests in progress on the 2024 dataset ...\033[0m"
-    - source $Tracking_path/CI/CPU/scripts/ModuleMap.CI.sh 2024
+    - source $MMG_path/CI/CPU/scripts/ModuleMap.CI.sh 2024
 
 
 # GraphBuilder_2024_cpu_g++:
@@ -106,10 +106,10 @@ ModuleMap_2024:
 #     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/CPU/data.2024 CI/CPU/data.2024
 #     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/MM2024 CI/MM2024
 #     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/events CI/events
-#     - export Tracking_path=$(pwd)
-#     - mkdir "$Tracking_path/log"
+#     - export MMG_path=$(pwd)
+#     - mkdir "$MMG_path/log"
 #     - echo  -e "\033[33;34mPlease wait, Graph Builder tests in progress on the CTD2023 dataset ...\033[0m"
-#     - source $Tracking_path/CI/CPU/scripts/GraphBuilder.CI.sh 2024
+#     - source $MMG_path/CI/CPU/scripts/GraphBuilder.CI.sh 2024
 
 
 # GraphBuilder_2024_gpu_nvcc:
@@ -133,12 +133,12 @@ ModuleMap_2024:
 #     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/MM2024 CI/MM2024
 #     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/events CI/events
 #     - export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/lib64
-#     - mkdir "$Tracking_path/log"
+#     - mkdir "$MMG_path/log"
 #     - echo  -e "\033[33;34mPlease wait, Graph Builder tests in progress on the 2024 dataset ...\033[0m"
-#     # - ldd $Tracking_path/build/bin/GraphBuilder.exe
+#     # - ldd $MMG_path/build/bin/GraphBuilder.exe
 #     # - uname -a
 #     # - ls /etc/yum.repos.d
-#     - source $Tracking_path/CI/GPU/scripts/GraphBuilder.CI.sh 2024
+#     - source $MMG_path/CI/GPU/scripts/GraphBuilder.CI.sh 2024
 
 
 # deploy-prod:

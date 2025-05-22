@@ -47,16 +47,17 @@ class MMG:
 
         # GraphBuilder = ctypes.CDLL("./build/lib/GraphBuilder.so", mode=ctypes.RTLD_GLOBAL)
         self.GraphBuilder = ctypes.CDLL(
-            "build/lib/GraphBuilder.double.so",
+            "install/lib64/libCuPyGraphBuilder.so",
             mode=ctypes.RTLD_GLOBAL,
         )
 
         # TODO: LINK TO YAML FILES
-        options = (c_char_p * 11)(
-            b"GraphBuilder.exe",
+        options = (c_char_p * 12)(
+            b"GraphBuilder.cu.exe",
             b"--gpu-nb-blocks=512",
             b"--gpu-nb-events=1",
-            b"--gpu-core=1",
+            b"--gpu-core=0",
+            b"--gpu-loop-unrolling=False",
             # b"--input-module-map=/sps/atlas/s/scaillou/itk/GNN4ITkTeam/sandbox/MMG/ModuleMapGraph/module_map/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10",
             bytes("--input-module-map=" + self.hparams["module_map"], "utf-8"),
 #            b"--input-strip-modules=stripModules_v00_2023-06-07.root",
@@ -357,11 +358,15 @@ class EventDataset(Dataset):
 
 if __name__ == "__main__":
     hparams = {
-        "input_dir": "/scratch_ssd/l2it/atlas/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24_BUGGED/ttbar_uncorr/pu200/v5/feature_store/valset",
+#        "input_dir": "/scratch_ssd/l2it/atlas/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24_BUGGED/ttbar_uncorr/pu200/v5/feature_store/valset",
+#        "input_dir": "/scratch_ssd/l2it/atlas/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24/v9/ttbar_uncorr/pu200/dead_modules/whole_itk/nominal/feature_store/valset",
 #        "input_dir": "/scratch_ssd/l2it/atlas/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24_BUGGED/ttbar_uncorr/pu200/v5/feature_store/trainset",
-        "module_map": "/scratch_ssd/chcollar/Tracking/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10",
+        "input_dir": "/sps/atlas/a/avallier/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24/acorn_outputs/v9/feature_store/ttbar_uncorr/pu200/valset",
+#        "module_map": "/scratch_ssd/chcollar/Tracking/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10",
+        "module_map": "/sps/l2it/collard/Tracking/MM2024/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10",
         "precision": "double",
-        "event_prefix": "ttbar_uncorr_pu200_dumpv5_acorn2.0.0",
+#        "event_prefix": "ttbar_uncorr_pu200_dumpv5_acorn2.0.0",
+        "event_prefix": "ttbar_uncorr_pu200_v9",
         "output_dir": "./OUTPUT_DIR",
         "save-graph-on-disk": False,
     }

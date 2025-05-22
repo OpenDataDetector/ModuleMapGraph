@@ -1,7 +1,7 @@
 /***********************************************************************
  * Module Map Graph library
  * Track reconstruction for HEP
- * copyright © 2024 COLLARD Christophe
+ * copyright © 2024,2025 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -83,13 +83,13 @@ CUDA_graph<T>::CUDA_graph (const std::string& events_dir, const std::string& ver
 
   _start = clock();
   // sort on output vertices
-  std::multimap <int, int> sorted_output_vertices;
-  for (int i=0; i<_edges_size; i++)
-    sorted_output_vertices.insert (std::pair<int,int> (output_vertex[i], i));
+//  std::multimap <int, int> sorted_output_vertices;
+//  for (int i=0; i<_edges_size; i++)
+//    sorted_output_vertices.insert (std::pair<int,int> (output_vertex[i], i));
 
-  std::vector<int> sorted_output_vertices_edges;
-  for (std::pair<int,int> vertex :sorted_output_vertices)
-    sorted_output_vertices_edges.push_back(vertex.second);
+//  std::vector<int> sorted_output_vertices_edges;
+//  for (std::pair<int,int> vertex :sorted_output_vertices)
+//    sorted_output_vertices_edges.push_back(vertex.second);
 
 //for (int i=0; i<vertex.size(); i++)
 //    std::cout << "vertex = " << vertex[i] << std::endl;
@@ -100,12 +100,28 @@ std::cout << "nb edges = " << _edges_size << std::endl;
   // copy data to device
   _edges = new CUDA_edges<T> (_edges_size);
   cudaMalloc (&_vertex, _vertices_size * sizeof(int));
-  cudaMalloc (&_sorted_overtex, _edges_size * sizeof(int));
+//  cudaMalloc (&_sorted_overtex, _edges_size * sizeof(int));
   cudaMemcpy (_vertex, vertex.data(), _vertices_size * sizeof(int), cudaMemcpyHostToDevice);
   cudaMemcpy ((*_edges).source(), input_vertex.data(), _edges_size * sizeof(int), cudaMemcpyHostToDevice);
   cudaMemcpy ((*_edges).target(), output_vertex.data(), _edges_size * sizeof(int), cudaMemcpyHostToDevice);
-  cudaMemcpy (_sorted_overtex, sorted_output_vertices_edges.data(), _edges_size * sizeof(int), cudaMemcpyHostToDevice);
+//  cudaMemcpy (_sorted_overtex, sorted_output_vertices_edges.data(), _edges_size * sizeof(int), cudaMemcpyHostToDevice);
   cudaMemcpy ((*_edges).weight(), weight.data(), _edges_size * sizeof(T), cudaMemcpyHostToDevice);
+}
+
+//-----------------------------------------------------------------------------------------------------------------------------
+template <class T>
+CUDA_graph<T>::CUDA_graph (int *vertices, int nb_vertices, int *edges_source, int *edges_target, T *edges_weight, int nb_edges)
+//-----------------------------------------------------------------------------------------------------------------------------
+{
+  _vertices_size = nb_vertices;
+  _edges_size = nb_edges;
+
+  _edges = new CUDA_edges<T> (_edges_size);
+  cudaMalloc (&_vertex, _vertices_size * sizeof(int));
+  cudaMemcpy (_vertex, vertices, _vertices_size * sizeof(int), cudaMemcpyHostToDevice);
+  cudaMemcpy ((*_edges).source(), edges_source, _edges_size * sizeof(int), cudaMemcpyHostToDevice);
+  cudaMemcpy ((*_edges).target(), edges_target, _edges_size * sizeof(int), cudaMemcpyHostToDevice);
+  cudaMemcpy ((*_edges).weight(), edges_weight, _edges_size * sizeof(T), cudaMemcpyHostToDevice);
 }
 
 //---------------------------
@@ -113,7 +129,7 @@ template <class T>
 CUDA_graph<T>::~CUDA_graph ()
 //---------------------------
 {
-  cudaFree (_sorted_overtex);
+//  cudaFree (_sorted_overtex);
   cudaFree (_vertex);
   delete _edges;
   _end = clock();

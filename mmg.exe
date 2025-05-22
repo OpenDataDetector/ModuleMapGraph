@@ -2,7 +2,7 @@
 #***********************************************************************
  # Module Map Graph library
  # Track reconstruction for HEP
- # copyright © 2024 COLLARD Christophe
+ # copyright © 2024,2025 COLLARD Christophe
  # Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  #
  # This Source Code Form is subject to the terms of the Mozilla Public
@@ -13,7 +13,7 @@
 echo -e '\033[31mWelcome to the Tracking program\033[0m'
 
 PS3='please choose a platform: '
-options=("CPU" "GPU" "RTX8000" "NERSC" "None")
+options=("CPU" "GPU" "A100@CC" "RTX8000" "Perlmutter" "None")
 select opt in "${options[@]}"; do
   case $opt in
     "CPU")
@@ -24,12 +24,16 @@ select opt in "${options[@]}"; do
       source configure.gpu.sh
       break
       ;;
+    "A100@CC")
+      source configure.A100.sh
+      break
+      ;;
     "RTX8000")
       source configure.RTX8000.sh
       break
       ;;
-    "NERSC")
-      source configure.nersc.sh
+    "Perlmutter")
+      source configure.A100.sh
       break
       ;;
     "None")
@@ -38,43 +42,50 @@ select opt in "${options[@]}"; do
   esac
 done
 
-[[ ! -d $Tracking_path/build ]] && mkdir $Tracking_path/build
-export PATH=$PATH:$Tracking_path/build/bin
+export MMG_path=$(pwd)
+
+[[ ! -d $MMG_path/build ]] && mkdir $MMG_path/build
+export PATH=$PATH:$MMG_path/install/bin
+export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$MMG_path/install/lib:$MMG_path/install/lib64
+echo -e 'installation path:' $MMG_path
 
 PS3='please choose what you want to do: '
-options=("compile code" "run g++ version" "run intel version" "run mpi version" "run nvcc version" "run nvc++ version" "profile code" "CI CPU" "CI GPU" "get c++ standard" "Quit")
+options=("compile code" "run g++ version" "run intel version" "run mpi version" "run nvcc version" "run nvc++ version" "run python version" "profile code" "CI CPU" "CI GPU" "get c++ standard" "Quit")
 select opt in "${options[@]}"; do
   case $opt in
     "compile code")
-      source $Tracking_path/scripts/compile.sh
+      source $MMG_path/scripts/compile.sh
       ;;
     "run g++ version")
-      source $Tracking_path/CPU/scripts/run.g++-programs.sh
+      source $MMG_path/CPU/scripts/run.g++-programs.sh
       ;;
     "run intel version")
-      source $Tracking_path/CPU/scripts/run.intel-programs.sh
+      source $MMG_path/CPU/scripts/run.intel-programs.sh
       ;;
     "run mpi version")
-      source $Tracking_path/MPI/scripts/run.mpi-programs.sh
+      source $MMG_path/MPI/scripts/run.mpi-programs.sh
       ;;
     "run nvcc version")
-      source $Tracking_path/GPU/scripts/run.nvcc-programs.sh
+      source $MMG_path/GPU/scripts/run.nvcc-programs.sh
       ;;
     "run nvc++ version")
-      source $Tracking_path/GPU/scripts/run.nvc++-programs.sh
+      source $MMG_path/GPU/scripts/run.nvc++-programs.sh
+      ;;
+    "run python version")
+      source $MMG_path/python/scripts/run.python-programs.sh
       ;;
     "profile code")
-      source $Tracking_path/scripts/profile.sh
+      source $MMG_path/scripts/profile.sh
       ;;
     "CI CPU")
-      source $Tracking_path/CI/CPU/scripts/run.CI.cpu.sh
+      source $MMG_path/CI/CPU/scripts/run.CI.cpu.sh
       ;;
     "CI GPU")
-      source $Tracking_path/CI/GPU/scripts/run.CI.gpu.sh
+      source $MMG_path/CI/GPU/scripts/run.CI.gpu.sh
       ;;
     "get c++ standard")
       echo -en "\033[33mC++ standard: "
-      $Tracking_path/build/bin/c++.vs.exe
+      $MMG_path/build/bin/c++.vs.exe
       echo -e "\033[34mMain Menu\033[0m"
       ;;
     "Quit")

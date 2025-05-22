@@ -10,7 +10,7 @@
  # file, You can obtain one at https://mozilla.org/MPL/2.0/.
  #**********************************************************************/
 
-target={$1:-'cpu'}
+target=${1:-'cpu'}
 
 if [[ $target == 'cpu' ]];then
     source setup_cvmfs_lcg.cpu.sh

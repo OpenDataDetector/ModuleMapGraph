@@ -1,7 +1,7 @@
-$Tracking_path/build/g++/CPU/ModuleMapCreatorDouble.exe \
+ModuleMapCreatorDouble.exe \
     --input-dir=CI/CPU/data.$year/events$year-merge \
     --input-filename-pattern=event \
-    --output-module-map=$Tracking_path/log/ModuleMap.$year.20evts \
+    --output-module-map=$MMG_path/log/ModuleMap.$year.20evts \
     --save-module-map-on-disk-txt=true \
     --output-dir=OUTPUT_DIR_GEN \
     --give-true-graph=True \

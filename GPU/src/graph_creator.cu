@@ -424,7 +424,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
     nb_doublet_edges = scan (_cuda_edge_sum, _cuda_nb_edges, _blocks, _nb_doublets);
     cudaDeviceSynchronize();
     end_count_edges = clock();
-    
+
     // ---------------------------------------------
     // loop over module doublets to kill connections
     // ---------------------------------------------

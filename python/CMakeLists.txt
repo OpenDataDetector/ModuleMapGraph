@@ -17,11 +17,11 @@ target_link_libraries(CuPyGraphBuilder GPU)
 target_link_libraries(CuPyWalkthrough GPU)
 
 target_compile_options (CuPyGraphBuilder INTERFACE -O3)
-target_compile_features (CuPyGraphBuilder INTERFACE cxx_std_17)
+target_compile_features (CuPyGraphBuilder INTERFACE cxx_std_20)
 set_target_properties(CuPyGraphBuilder PROPERTIES VERSION ${ModuleMapGraph_VERSION} SOVERSION ${ModuleMapGraph_VERSION_MAJOR} BUILD_WITH_INSTALL_RPATH ON INSTALL_RPATH_USE_LINK_PATH ON)
 
 target_compile_options (CuPyWalkthrough INTERFACE -O3)
-target_compile_features (CuPyWalkthrough INTERFACE cxx_std_17)
+target_compile_features (CuPyWalkthrough INTERFACE cxx_std_20)
 set_target_properties(CuPyWalkthrough PROPERTIES VERSION ${ModuleMapGraph_VERSION} SOVERSION ${ModuleMapGraph_VERSION_MAJOR} BUILD_WITH_INSTALL_RPATH ON INSTALL_RPATH_USE_LINK_PATH ON)
 
 if(WITH_PYTORCH_EXPORT)

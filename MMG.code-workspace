@@ -102,7 +102,8 @@
 			"typeindex": "cpp",
 			"cfenv": "cpp",
 			"csignal": "cpp",
-			"shared_mutex": "cpp"
+			"shared_mutex": "cpp",
+			"cuda_module_map_triplet": "cpp"
 		},
 		"workbench.editor.closeOnFileDelete": false,
 		"debug.saveBeforeStart": "none",

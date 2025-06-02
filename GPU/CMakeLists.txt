@@ -26,7 +26,7 @@ target_include_directories(GPU PUBLIC
 target_link_libraries(GPU CPU_deps)
 
 target_compile_options (GPU INTERFACE -O3)
-target_compile_features (GPU INTERFACE cxx_std_17)
+target_compile_features (GPU INTERFACE cxx_std_20)
 set_target_properties(GPU PROPERTIES VERSION ${ModuleMapGraph_VERSION} SOVERSION ${ModuleMapGraph_VERSION_MAJOR} BUILD_WITH_INSTALL_RPATH ON INSTALL_RPATH_USE_LINK_PATH ON)
 
 if(USE_CUDA_LAUNCH_BOUNDS)

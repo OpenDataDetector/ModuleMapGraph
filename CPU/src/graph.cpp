@@ -46,7 +46,7 @@ void graph<T>::create (const TTree_hits<T>& TThits, int MMD_size, std::vector<in
     if (hit2vertex[i]) {
       vertices[i] = boost::add_vertex (G);
       TThits.get (i);
-      G[vertices[i]] = vertex<T> (TThits.R() * 0.001, TThits.Phi () / TMath::Pi(), TThits.z() * 0.001, TThits.hit_id());
+      G[vertices[i]] = vertex<T> (TThits.R() * 0.001, TThits.Phi () / std::numbers::pi_v<T>, TThits.z() * 0.001, TThits.hit_id());
       hit2vertex[i] = nb_vertices;
       nb_vertices++;
     }
@@ -67,9 +67,9 @@ vertex_type<T> graph<T>::add_node (const TTree_hits<T>& TThits)
 {
   vertex_type<T> v = boost::add_vertex (G);
   if (TThits.extra_features())
-    G[v] = vertex<T> (TThits.R() * 0.001, TThits.Phi () / TMath::Pi(), TThits.z() * 0.001, TThits.Eta(), TThits.hit_id(), TThits.R_cluster1() * 0.001, TThits.Phi_cluster1 () / TMath::Pi(), TThits.z_cluster1() * 0.001, TThits.Eta_cluster1(), TThits.R_cluster2() * 0.001, TThits.Phi_cluster2 () / TMath::Pi(), TThits.z_cluster2() * 0.001, TThits.Eta_cluster2());
+    G[v] = vertex<T> (TThits.R() * 0.001, TThits.Phi () / std::numbers::pi_v<T>, TThits.z() * 0.001, TThits.Eta(), TThits.hit_id(), TThits.R_cluster1() * 0.001, TThits.Phi_cluster1 () / std::numbers::pi_v<T>, TThits.z_cluster1() * 0.001, TThits.Eta_cluster1(), TThits.R_cluster2() * 0.001, TThits.Phi_cluster2 () / std::numbers::pi_v<T>, TThits.z_cluster2() * 0.001, TThits.Eta_cluster2());
   else
-    G[v] = vertex<T> (TThits.R() * 0.001, TThits.Phi () / TMath::Pi(), TThits.z() * 0.001, TThits.hit_id());
+    G[v] = vertex<T> (TThits.R() * 0.001, TThits.Phi () / std::numbers::pi_v<T>, TThits.z() * 0.001, TThits.hit_id());
 
   return v;
 }
@@ -80,7 +80,7 @@ vertex_type<T> graph<T>::add_vertex (const uint64_t& hit_id, const T& R, const T
 //--------------------------------------------------------------------------------------------------------------
 {
   vertex_type<T> v = boost::add_vertex (G);
-  G[v] = vertex<T> (R * 0.001, phi / TMath::Pi(), z * 0.001, hit_id);
+  G[v] = vertex<T> (R * 0.001, phi / std::numbers::pi_v<T>, z * 0.001, hit_id);
 
   return v;
 }

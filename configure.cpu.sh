@@ -10,20 +10,10 @@
  # file, You can obtain one at https://mozilla.org/MPL/2.0/.
  #**********************************************************************/
 
-source setup_cvmfs_lcg.cpu.sh
-export MMG_path=$(pwd)
-export PATH=$PATH:$MMG_path/build/bin
-[[ ! -d $MMG_path/build ]] && mkdir $MMG_path/build
-#export CUDA_HOME=/usr/local/cuda-12
-echo -e 'installation path:' $MMG_path
-[[ ! -d $MMG_path/build ]] && mkdir $MMG_path/build
-if [[  -d $MMG_path/build/g++/CPU ]]; then
-    export PATH=$PATH:$MMG_path/build/g++/CPU
-fi
-if [[  -d $MMG_path/build/mpi/CPU ]]; then
-    export PATH=$PATH:$MMG_path/build/mpi/CPU
-fi
-#export PATH=$PATH:/sps/l2it/collard/cmake-3.28.2/build/Bootstrap.cmk/
-#export PATH=$PATH:/sps/l2it/collard/boost/boost_1_84_0/
-#module load Compilers/intel/2020
-#module load Libraries/libtorch/1.4
+source /cvmfs/sft.cern.ch/lcg/views/LCG_107/x86_64-el9-gcc11-opt/setup.sh
+#if [[  -d $MMG_path/build/g++/CPU ]]; then
+#    export PATH=$PATH:$MMG_path/build/g++/CPU
+#fi
+#if [[  -d $MMG_path/build/mpi/CPU ]]; then
+#    export PATH=$PATH:$MMG_path/build/mpi/CPU
+#fi

@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 
 # Project's name
 project (ModuleMapGraph
-         VERSION 1.0.11
+         VERSION 1.0.12
          LANGUAGES CXX)
 
 cmake_policy(SET CMP0115 NEW)
@@ -24,7 +24,7 @@ set (boost_version 1.75)
 set (root_version 6.28)
 
 # Set C++ standard
-set(CMAKE_CXX_STANDARD 17 CACHE STRING "C++ standard used for compiling")
+set(CMAKE_CXX_STANDARD 20 CACHE STRING "C++ standard used for compiling")
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 

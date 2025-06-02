@@ -12,7 +12,7 @@ target_include_directories(CPU_deps INTERFACE
 )
 
 target_compile_options (CPU_deps INTERFACE -O3)
-target_compile_features (CPU_deps INTERFACE cxx_std_17)
+target_compile_features (CPU_deps INTERFACE cxx_std_20)
 
 target_link_libraries(CPU_deps INTERFACE
     ROOT::Core ROOT::Tree

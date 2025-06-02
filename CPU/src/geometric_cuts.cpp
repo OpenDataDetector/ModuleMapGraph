@@ -46,8 +46,8 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<V>& TThits, const int& it1, 
   _deta = TThits.Eta(it1) - TThits.Eta(it2);
   _dphi = TThits.Phi(it2) - TThits.Phi(it1);
 
-  if (_dphi > TMath::Pi()) _dphi -= 2 * TMath::Pi();
-  else if (_dphi < -TMath::Pi()) _dphi += 2 * TMath::Pi();
+  if (_dphi > std::numbers::pi_v<T>) _dphi -= 2 * std::numbers::pi_v<T>;
+  else if (_dphi < -std::numbers::pi_v<T>) _dphi += 2 * std::numbers::pi_v<T>;
 
   if (abs(_dr) > epsilon<T>()) {
     _phi_slope = _dphi / _dr;

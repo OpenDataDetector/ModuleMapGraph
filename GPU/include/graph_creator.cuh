@@ -16,7 +16,7 @@
 #include <colors>
 #include <string>
 #include <iostream>
-#include <TMath.h>
+#include <numbers>
 #include <boost/program_options.hpp>
 #include <boost/regex.hpp>
 #include <boost/graph/adjacency_list.hpp>

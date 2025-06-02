@@ -203,7 +203,7 @@ template <class T, class DT>
 T strip_hit_pair<T,DT>::delta_phi (const T& hitOut, const T& hitIn)
 //-----------------------------------------------------------------
 {
-  T kPI = TMath::Pi();
+  T kPI = std::numbers::pi_v<T>;
   T kTWOPI = 2 * kPI;
 
   T Delta_Phi = Phi (hitOut) - Phi(hitIn);
@@ -223,7 +223,7 @@ template <class T, class DT>
 T strip_hit_pair<T,DT>::delta_phi (const std::vector<T>& hitOut, const std::vector<T>& hitIn)
 //-------------------------------------------------------------------------------------------
 {
-  T kPI = TMath::Pi();
+  T kPI = std::numbers::pi_v<T>;
   T kTWOPI = 2 * kPI;
 
   T Delta_Phi = Phi (hitOut) - Phi(hitIn);
@@ -243,7 +243,7 @@ template <class T, class DT>
 T strip_hit_pair<T,DT>::d_phi ()
 //------------------------------
 {
-  T kPI = TMath::Pi();
+  T kPI = std::numbers::pi_v<T>;
   T kTWOPI = 2 * kPI;
 
   T Delta_Phi = Phi (_new_spoint_out) - Phi (_new_spoint_in);

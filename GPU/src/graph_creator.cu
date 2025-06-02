@@ -330,7 +330,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
                                                                       _cuda_module_map_doublet.cuda_deta_min(), _cuda_module_map_doublet.cuda_deta_max(),
                                                                       _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(),
                                                                       _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
-                                                                      cuda_hits.cuda_hit_indice(), TMath::Pi(), epsilon<T>());
+                                                                      cuda_hits.cuda_hit_indice(), std::numbers::pi_v<T>, epsilon<T>());
 
     // Extract the number of edges and copy to host
     thrust::exclusive_scan (thrust::device, cuda_edge_sum_per_src_hit, cuda_edge_sum_per_src_hit + sum_nb_src_hits_per_doublet + 1, cuda_edge_sum_per_src_hit);
@@ -350,7 +350,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
                                                                       _cuda_module_map_doublet.cuda_deta_min(), _cuda_module_map_doublet.cuda_deta_max(),
                                                                       _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(),
                                                                       _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
-                                                                      cuda_hits.cuda_hit_indice(), cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_edge_sum_per_src_hit, TMath::Pi(), epsilon<T>());
+                                                                      cuda_hits.cuda_hit_indice(), cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_edge_sum_per_src_hit, std::numbers::pi_v<T>, epsilon<T>());
 
     // Build the prefix sum of the number of edges for the doublets
     doublet_edge_sum<<<grid_dim, block_dim>>> (_cuda_edge_sum, _nb_doublets, cuda_nb_src_hits_per_doublet, cuda_edge_sum_per_src_hit);
@@ -380,7 +380,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
                                           _cuda_module_map_doublet.cuda_deta_min(), _cuda_module_map_doublet.cuda_deta_max(),
                                           _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), 
                                           _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
-                                          cuda_hits.cuda_hit_indice(), TMath::Pi(), epsilon<T>());
+                                          cuda_hits.cuda_hit_indice(), std::numbers::pi_v<T>, epsilon<T>());
 
     //  thrust_sort (_sort_by_size, _cuda_nb_edges, _nb_doublets, _blocks);
     nb_doublet_edges = scan (_cuda_edge_sum, _cuda_nb_edges, _blocks, _nb_doublets);
@@ -399,7 +399,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
                                             _cuda_module_map_doublet.cuda_module1(), _cuda_module_map_doublet.cuda_module2(), cuda_hits.cuda_R(), cuda_hits.cuda_z(), cuda_hits.cuda_eta(), cuda_hits.cuda_phi(),
                                             _cuda_module_map_doublet.cuda_z0_min(), _cuda_module_map_doublet.cuda_z0_max(), _cuda_module_map_doublet.cuda_deta_min(), _cuda_module_map_doublet.cuda_deta_max(),
                                             _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
-                                            cuda_hits.cuda_hit_indice(), TMath::Pi(), _cuda_edge_sum, epsilon<T>());
+                                            cuda_hits.cuda_hit_indice(), std::numbers::pi_v<T>, _cuda_edge_sum, epsilon<T>());
 
     cudaDeviceSynchronize ();
     end_doublets = clock();
@@ -431,7 +431,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   cudaMalloc (&cuda_deta, nb_doublet_edges * sizeof(T));
   cudaMalloc (&cuda_dphi, nb_doublet_edges * sizeof(T));
   grid_dim = (nb_doublet_edges + _blocks - 1) / _blocks;
-  hits_geometric_cuts<<<grid_dim,block_dim>>> (cuda_z0, cuda_phi_slope, cuda_deta, cuda_dphi, cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_hits.cuda_R(), cuda_hits.cuda_z(), cuda_hits.cuda_eta(), cuda_hits.cuda_phi(), TMath::Pi(), nb_doublet_edges, epsilon<T>());
+  hits_geometric_cuts<<<grid_dim,block_dim>>> (cuda_z0, cuda_phi_slope, cuda_deta, cuda_dphi, cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_hits.cuda_R(), cuda_hits.cuda_z(), cuda_hits.cuda_eta(), cuda_hits.cuda_phi(), std::numbers::pi_v<T>, nb_doublet_edges, epsilon<T>());
 
   CUDA_mask cuda_edge_tag (nb_doublet_edges);
 
@@ -454,7 +454,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
                                           _cuda_module_map_triplet.module23().cuda_z0_min(), _cuda_module_map_triplet.module23().cuda_z0_max(), _cuda_module_map_triplet.module23().cuda_deta_min(), _cuda_module_map_triplet.module23().cuda_deta_max(),
                                           _cuda_module_map_triplet.module23().cuda_phi_slope_min(), _cuda_module_map_triplet.module23().cuda_phi_slope_max(), _cuda_module_map_triplet.module23().cuda_dphi_min(), _cuda_module_map_triplet.module23().cuda_dphi_max(),
                                           _cuda_module_map_triplet.cuda_diff_dydx_min(), _cuda_module_map_triplet.cuda_diff_dydx_max(), _cuda_module_map_triplet.cuda_diff_dzdr_min(), _cuda_module_map_triplet.cuda_diff_dzdr_max(),
-                                          TMath::Pi(), cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_sorted_M2_hits, _cuda_edge_sum, epsilon<T>());
+                                          std::numbers::pi_v<T>, cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_sorted_M2_hits, _cuda_edge_sum, epsilon<T>());
 
   cudaDeviceSynchronize();
   end_triplets = clock();
@@ -479,7 +479,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   int nb_graph_edges = edges.nb_edges();
 
   grid_dim = (nb_graph_edges + _blocks - 1) / _blocks;
-  edge_features<<<grid_dim,_blocks>>> (edges.dR(), edges.dz(), edges.r_phi_slope(), edges.source(), edges.target(), cuda_hits.cuda_vertices_sum(), cuda_hits.cuda_R(), cuda_hits.cuda_z(), edges.phi_slope(), TMath::Pi(), nb_graph_edges);
+  edge_features<<<grid_dim,_blocks>>> (edges.dR(), edges.dz(), edges.r_phi_slope(), edges.source(), edges.target(), cuda_hits.cuda_vertices_sum(), cuda_hits.cuda_R(), cuda_hits.cuda_z(), edges.phi_slope(), std::numbers::pi_v<T>, nb_graph_edges);
 
   cudaDeviceSynchronize();
   end_reduction = clock();
@@ -600,7 +600,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   count_edges<T><<<grid_dim,block_dim>>> (_cuda_nb_edges, _nb_doublets, _cuda_module_map_doublet.cuda_module1(), _cuda_module_map_doublet.cuda_module2(), _cuda_TThits[event].cuda_R(), _cuda_TThits[event].cuda_z(), _cuda_TThits[event].cuda_eta(), _cuda_TThits[event].cuda_phi(),
                                           _cuda_module_map_doublet.cuda_z0_min(), _cuda_module_map_doublet.cuda_z0_max(), _cuda_module_map_doublet.cuda_deta_min(), _cuda_module_map_doublet.cuda_deta_max(),
                                           _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
-                                          _cuda_TThits[event].cuda_hit_indice(), TMath::Pi(), epsilon<T>());
+                                          _cuda_TThits[event].cuda_hit_indice(), std::numbers::pi_v<T>, epsilon<T>());
 
 //  thrust_sort (_sort_by_size, _cuda_nb_edges, _nb_doublets, _blocks);
 //  print_vector<<<1,1>>> (thrust::raw_pointer_cast(&_sort_by_size[0]), 50);
@@ -620,7 +620,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
                                           _cuda_module_map_doublet.cuda_module1(), _cuda_module_map_doublet.cuda_module2(), _cuda_TThits[event].cuda_R(), _cuda_TThits[event].cuda_z(), _cuda_TThits[event].cuda_eta(), _cuda_TThits[event].cuda_phi(),
                                           _cuda_module_map_doublet.cuda_z0_min(), _cuda_module_map_doublet.cuda_z0_max(), _cuda_module_map_doublet.cuda_deta_min(), _cuda_module_map_doublet.cuda_deta_max(),
                                           _cuda_module_map_doublet.cuda_phi_slope_min(), _cuda_module_map_doublet.cuda_phi_slope_max(), _cuda_module_map_doublet.cuda_dphi_min(), _cuda_module_map_doublet.cuda_dphi_max(),
-                                          _cuda_TThits[event].cuda_hit_indice(), TMath::Pi(), _cuda_edge_sum, epsilon<T>());
+                                          _cuda_TThits[event].cuda_hit_indice(), std::numbers::pi_v<T>, _cuda_edge_sum, epsilon<T>());
 
   cudaDeviceSynchronize();
   grid_dim = ((nb_doublet_edges + block_dim.x - 1) / block_dim.x);
@@ -653,7 +653,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   cudaMalloc (&cuda_deta, nb_doublet_edges * sizeof(T));
   cudaMalloc (&cuda_dphi, nb_doublet_edges * sizeof(T));
   grid_dim = ((nb_doublet_edges + block_dim.x - 1) / block_dim.x);
-  hits_geometric_cuts<<<grid_dim,block_dim>>> (cuda_z0, cuda_phi_slope, cuda_deta, cuda_dphi, cuda_reduced_M1_hits, cuda_reduced_M2_hits, _cuda_TThits[event].cuda_R(), _cuda_TThits[event].cuda_z(), _cuda_TThits[event].cuda_eta(), _cuda_TThits[event].cuda_phi(), TMath::Pi(), nb_doublet_edges, epsilon<T>());
+  hits_geometric_cuts<<<grid_dim,block_dim>>> (cuda_z0, cuda_phi_slope, cuda_deta, cuda_dphi, cuda_reduced_M1_hits, cuda_reduced_M2_hits, _cuda_TThits[event].cuda_R(), _cuda_TThits[event].cuda_z(), _cuda_TThits[event].cuda_eta(), _cuda_TThits[event].cuda_phi(), std::numbers::pi_v<T>, nb_doublet_edges, epsilon<T>());
 
   CUDA_mask cuda_edge_tag (nb_doublet_edges);
 
@@ -676,7 +676,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
                                           _cuda_module_map_triplet.module23().cuda_z0_min(), _cuda_module_map_triplet.module23().cuda_z0_max(), _cuda_module_map_triplet.module23().cuda_deta_min(), _cuda_module_map_triplet.module23().cuda_deta_max(),
                                           _cuda_module_map_triplet.module23().cuda_phi_slope_min(), _cuda_module_map_triplet.module23().cuda_phi_slope_max(), _cuda_module_map_triplet.module23().cuda_dphi_min(), _cuda_module_map_triplet.module23().cuda_dphi_max(),
                                           _cuda_module_map_triplet.cuda_diff_dydx_min(), _cuda_module_map_triplet.cuda_diff_dydx_max(), _cuda_module_map_triplet.cuda_diff_dzdr_min(), _cuda_module_map_triplet.cuda_diff_dzdr_max(),
-                                          TMath::Pi(), cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_sorted_M2_hits, _cuda_edge_sum, epsilon<T>());
+                                          std::numbers::pi_v<T>, cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_sorted_M2_hits, _cuda_edge_sum, epsilon<T>());
 
   cudaDeviceSynchronize();
   end_triplets = clock();
@@ -704,7 +704,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   int nb_graph_edges = edges.nb_edges();
 
   grid_dim = ((nb_graph_edges + block_dim.x - 1) / block_dim.x);
-  edge_features<<<grid_dim,_blocks>>> (edges.dR(), edges.dz(), edges.r_phi_slope(), edges.source(), edges.target(), cuda_graph_vertices_sum, _cuda_TThits[event].cuda_R(), _cuda_TThits[event].cuda_z(), edges.phi_slope(), TMath::Pi(), nb_graph_edges);
+  edge_features<<<grid_dim,_blocks>>> (edges.dR(), edges.dz(), edges.r_phi_slope(), edges.source(), edges.target(), cuda_graph_vertices_sum, _cuda_TThits[event].cuda_R(), _cuda_TThits[event].cuda_z(), edges.phi_slope(), std::numbers::pi_v<T>, nb_graph_edges);
 
   cudaDeviceSynchronize();
   end_reduction = clock();

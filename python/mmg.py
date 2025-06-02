@@ -358,18 +358,12 @@ class EventDataset(Dataset):
 
 if __name__ == "__main__":
     hparams = {
-#        "input_dir": "/scratch_ssd/l2it/atlas/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24_BUGGED/ttbar_uncorr/pu200/v5/feature_store/valset",
-#        "input_dir": "/scratch_ssd/l2it/atlas/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24/v9/ttbar_uncorr/pu200/dead_modules/whole_itk/nominal/feature_store/valset",
-#        "input_dir": "/scratch_ssd/l2it/atlas/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24_BUGGED/ttbar_uncorr/pu200/v5/feature_store/trainset",
 #        "input_dir": "/sps/atlas/a/avallier/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24/acorn_outputs/v9/feature_store/ttbar_uncorr/pu200/valset",
         "input_dir": "/scratch_ssd/collard/valset",
-#        "module_map": "/scratch_ssd/chcollar/Tracking/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10",
-#        "module_map": "/sps/l2it/collard/Tracking/MM2024/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10",
         "module_map": "/scratch_ssd/collard/MM.v9/ModuleMap_rel24_ttbar_v9_89809evts_tol1e-10",
 #        "module_map": "/sps/atlas/a/avallier/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24/module_maps/v9/ModuleMap_rel24_ttbar_v9_89809evts_tol1e-10",
 #        "module_map": "/sps/atlas/a/avallier/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24/module_maps/v9/ModuleMap_rel24_ttbar_v9_89809evts_cleaned_mean_rms_replaced_tol1e-10",
         "precision": "double",
-#        "event_prefix": "ttbar_uncorr_pu200_dumpv5_acorn2.0.0",
         "event_prefix": "ttbar_uncorr_pu200_v9",
 #        "event_prefix": "",
         "output_dir": "./OUTPUT_DIR",

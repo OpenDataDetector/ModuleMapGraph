@@ -54,7 +54,7 @@ int main (int argc, char* argv[])
 
   std::string events_path = vm["input-dir"].as<std::string>() + "/";
   std::string event_filename_pattern = vm["input-filename-pattern"].as<std::string> ();
-  std::string log_path = vm["log"].as<std::string>() + "/";
+  std::string log_path = vm["log"].as<std::string>() + "/" ;
   std::cout << "log = " << log_path << std::endl;
   if (log_path != "") {
     system (("mkdir -p " + log_path).c_str());

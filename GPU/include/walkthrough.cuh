@@ -54,9 +54,11 @@ template <class T> class CUDA_walkthrough
 
   public:
     CUDA_walkthrough (boost::program_options::variables_map&);
-    CUDA_walkthrough (CUDA_graph<T>*, const T&, const int&, int);
+    CUDA_walkthrough (CUDA_graph<T>*, const T&, const int&, int, int=30);
     ~CUDA_walkthrough ();
 
+    inline CUDA_graph<T>* graph () {return _G;}
+    inline CUDA_tracks* cuda_tracks () {return _tracks;}
     void build_tracks ();
     void weight_cuts ();
     void first_edges (CUDA_edges<T>&);
@@ -67,4 +69,5 @@ template <class T> class CUDA_walkthrough
     int layers (int=0);
     void layers_duplicate_edges (CUDA_edges<T>*, int);
     void sort (CUDA_edges<T>&, CUDA_edges<T>&);
+    inline std::pair<int*,int*> tracks_nbHits_hitIndices () {return std::pair<int*,int*> ((*_tracks).nb_hits(), (*_tracks).hits());}
 };

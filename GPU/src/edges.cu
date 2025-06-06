@@ -179,7 +179,7 @@ CUDA_edges<T>::CUDA_edges (int n)
 {
   _nb_edges = n;
   _tag = 0;
-  _ACORN = _decorations = false;
+  _ACORN = _ACTS = _decorations = false;
   cudaMalloc (&_edge_source, _nb_edges * sizeof(int));
   cudaMalloc (&_edge_target, _nb_edges * sizeof(int));
   cudaMalloc (&_edge_weight, _nb_edges * sizeof(T));
@@ -192,8 +192,37 @@ template <class T>
 CUDA_edges<T>::CUDA_edges (CUDA_edges<T>* edges, CUDA_mask& mask, int blocks)
 //---------------------------------------------------------------------------
 {
-  _ACORN = _decorations = false;
+  _ACORN = _ACTS = _decorations = false;
   build (edges, mask, blocks);
+}
+
+//------------------------------------------------------------------------------------------
+template <class T>
+CUDA_edges<T>::CUDA_edges (int nb_edges, int *edge_source, int *edge_target, T *edge_weight)
+//------------------------------------------------------------------------------------------
+{
+  _nb_edges = nb_edges;
+  _tag = 0;
+  _ACORN = _ACTS = _decorations = false;
+  cudaMemcpy (_edge_source, edge_source, _nb_edges * sizeof (int), cudaMemcpyDeviceToDevice);
+  cudaMemcpy (_edge_target, edge_target, _nb_edges * sizeof (int), cudaMemcpyDeviceToDevice);
+  cudaMemcpy (_edge_weight, edge_weight, _nb_edges * sizeof (T), cudaMemcpyDeviceToDevice);
+}
+
+//-----------------------------------------------------------------------------------------------------
+template <class T>
+CUDA_edges<T>::CUDA_edges (int nb_edges, int *edge_source, int *edge_target, T *edge_weight, bool ACTS)
+//-----------------------------------------------------------------------------------------------------
+{
+  _nb_edges = nb_edges;
+  _tag = 0;
+  _ACORN = _decorations = false;
+  _ACTS = true;
+  _edge_source = edge_source;
+  _edge_target = edge_target;
+  _edge_weight = edge_weight;
+  cudaMalloc (&_edge_tag, _nb_edges * sizeof(int));
+  cudaMemset (_edge_tag, 0, _nb_edges * sizeof(int));
 }
 
 //---------------------------
@@ -201,7 +230,7 @@ template <class T>
 CUDA_edges<T>::~CUDA_edges ()
 //---------------------------
 {
-  if (_nb_edges) {
+  if (_nb_edges && !_ACTS) {
     if (_tag != -1) cudaFree (_edge_weight);
     if (_ACORN) {
       cudaFree (_ACORN_edge_target);

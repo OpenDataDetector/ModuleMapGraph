@@ -82,7 +82,6 @@ CUDA_graph<T>::CUDA_graph (const std::string& events_dir, const std::string& ver
 
   file_edges.close();
 
-  _start = clock();
   // sort on output vertices
 //  std::multimap <int, int> sorted_output_vertices;
 //  for (int i=0; i<_edges_size; i++)
@@ -92,12 +91,6 @@ CUDA_graph<T>::CUDA_graph (const std::string& events_dir, const std::string& ver
 //  for (std::pair<int,int> vertex :sorted_output_vertices)
 //    sorted_output_vertices_edges.push_back(vertex.second);
 
-//for (int i=0; i<vertex.size(); i++)
-//    std::cout << "vertex = " << vertex[i] << std::endl;
-//for (int i=0; i<_edges_size; i++)
-//    std::cout << "edges = " << input_vertex[i] << " " << output_vertex[i] << std::endl;
-std::cout << "nb vertices = " << _vertices_size << std::endl;
-std::cout << "nb edges = " << edges_size << std::endl;
   // copy data to device
   _memory_allocation = true;
   _edges = new CUDA_edges<T> (edges_size);
@@ -146,12 +139,4 @@ CUDA_graph<T>::~CUDA_graph ()
     cudaFree (_vertex);
     delete _edges;
   }
-  _end = clock();
-
-  std::cout << blue << "1 event walk through cpu time : " << (long double)(_end-_start)/CLOCKS_PER_SEC << std::endl;
-  std::cout << "end read file" << std::endl;
-  int time = (long double)(_end-_start)/CLOCKS_PER_SEC;
-  int min = time / 60;
-  int sec = time - 60 * min;
-  std::cout << green << "1 event walk through cpu time : " << min << "'" << sec << "\"" << reset;
 }

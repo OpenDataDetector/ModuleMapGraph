@@ -30,7 +30,6 @@ template <class T> class CUDA_graph
     bool _memory_allocation;
     int *_vertex;
     CUDA_edges<T> *_edges;
-    clock_t _start, _end;
 
   public:
 

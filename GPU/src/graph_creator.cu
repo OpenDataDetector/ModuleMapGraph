@@ -276,7 +276,6 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   CUDA_hits<T> cuda_hits (_cuda_module_map_doublet, hitID, moduleID, x, y, z, size, _blocks);
   cudaDeviceSynchronize ();
 
-//  _blocks=512;
   start_timer = clock ();
   dim3 block_dim = _blocks;
 
@@ -358,7 +357,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
 
     cudaDeviceSynchronize ();
     end_doublets = clock();
-  } 
+  }
 
   // -----------------------------------
   // Doublet cut without loop unrollilng
@@ -417,7 +416,6 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   grid_dim = ((_nb_doublets + _blocks - 1) / _blocks);
   partial_quick_sort<<<grid_dim,block_dim>>> (cuda_sorted_M2_hits, cuda_reduced_M2_hits, _cuda_edge_sum, _nb_doublets);
   end_sum = clock();
-  GPU_ERROR_CHECK (cudaGetLastError());
 
   // -----------------------------
   // build doublets geometric cuts
@@ -437,7 +435,6 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
 
   cudaDeviceSynchronize();
   end_geocuts = clock();
-  GPU_ERROR_CHECK (cudaGetLastError());
 
   // -------------------------
   // loop over module triplets
@@ -458,7 +455,6 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
 
   cudaDeviceSynchronize();
   end_triplets = clock();
-  GPU_ERROR_CHECK (cudaGetLastError());
 
   //----------------
   // nodes reduction
@@ -474,10 +470,8 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
 
   edges.reduce (cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_deta, cuda_dphi, cuda_phi_slope, cuda_edge_tag, cuda_hits.cuda_ACORN_positions(), _blocks);
   cudaDeviceSynchronize();
-  GPU_ERROR_CHECK (cudaGetLastError());
 
   int nb_graph_edges = edges.nb_edges();
-
   grid_dim = (nb_graph_edges + _blocks - 1) / _blocks;
   edge_features<<<grid_dim,_blocks>>> (edges.dR(), edges.dz(), edges.r_phi_slope(), edges.source(), edges.target(), cuda_hits.cuda_vertices_sum(), cuda_hits.cuda_R(), cuda_hits.cuda_z(), edges.phi_slope(), std::numbers::pi_v<T>, nb_graph_edges);
 

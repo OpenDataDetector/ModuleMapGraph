@@ -127,4 +127,11 @@ void Destructor ()
   if (!_new_event) delete _WT;
 }
 
+//--------------
+int nb_tracks ()
+//--------------
+{
+  return _WT->cuda_tracks()->nb_tracks();
+}
+
 }

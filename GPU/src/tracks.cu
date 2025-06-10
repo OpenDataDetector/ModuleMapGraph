@@ -243,6 +243,17 @@ __global__ void compare_tracks (bool *match_reconstructed, bool *match_real, int
 }
 */
 
+//------------------------------------------------------------------------------------------------
+__global__ void filter_tracks (bool *mask, int *nb_hits_per_track, int nb_min_hits, int nb_tracks)
+//------------------------------------------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= nb_tracks) return;
+
+  mask[i] = (nb_hits_per_track[i] >= nb_min_hits);
+}
+
+
 //=====CPU functions for tracks==============================================
 
 //-------------------------------------------------------
@@ -311,6 +322,33 @@ void CUDA_tracks::reverse_add (CUDA_edges<T>& layer, int blocks)
 {
   dim3 grid_dim ((layer.nb_edges() + blocks - 1) / blocks);
   reverse_add_hits<<<grid_dim,blocks>>> (_nb_hits, _hits, layer.nb_edges(), layer.source(), layer.target(), layer.tags(), _max_tracks, _max_hits_per_track);
+}
+
+//-------------------------------------------------------------------------------------------
+void CUDA_tracks::filter (int min_hits, int blocks)
+//-------------------------------------------------------------------------------------------
+{
+  dim3 grid_dim ((_max_tracks + blocks - 1) / blocks);
+  CUDA_mask tracks_filter (_max_tracks);
+  filter_tracks<<<grid_dim,blocks>>> (tracks_filter.cuda_mask(), _nb_hits, min_hits, _max_tracks);
+
+  int full_size = _size;
+  int full_max_tracks = _max_tracks;
+  _max_tracks = tracks_filter.scan (blocks);
+  _size = _max_tracks * _max_hits_per_track;
+
+  int *reduced_nb_hits;
+  int *reduced_hits;
+  cudaMalloc (&reduced_nb_hits, _max_tracks * sizeof(int));
+  cudaMalloc (&reduced_hits, _size * sizeof(int));
+
+  grid_dim = ((full_max_tracks + blocks - 1) / blocks);
+  compact_stream<<<grid_dim,blocks>>> (reduced_nb_hits, _nb_hits, tracks_filter.cuda_mask(), tracks_filter.cuda_mask_sum(), full_max_tracks);
+  print_vector<<<1,1>>> (reduced_nb_hits, 50);
+//  compact_stream<<<grid_dim,blocks>>> (_reduced_nb_hits, _nb_hits, tracks_filter.cuda_mask_sum(), _nb_hits);
+//delete the following lines once finished
+_size = full_size;
+_max_tracks = full_max_tracks;
 }
 
 //-------------------------------------------------------------------------------------------

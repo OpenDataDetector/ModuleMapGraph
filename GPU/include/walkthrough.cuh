@@ -70,4 +70,5 @@ template <class T> class CUDA_walkthrough
     void layers_duplicate_edges (CUDA_edges<T>*, int);
     void sort (CUDA_edges<T>&, CUDA_edges<T>&);
     inline std::pair<int*,int*> tracks_nbHits_hitIndices () {return std::pair<int*,int*> ((*_tracks).nb_hits(), (*_tracks).hits());}
+    inline void filter () {_tracks->filter (_min_hits, _blocks);}
 };

@@ -82,5 +82,6 @@ if __name__ == '__main__':
     Walkthrough.Walkthrough (len(options), options)
     Walkthrough.read_graph (files_options)
     Walkthrough.build_tracks ()
+    print (Walkthrough.nb_tracks());
 
     Walkthrough.Destructor()

@@ -41,5 +41,6 @@ class CUDA_tracks
     template <class T> void reverse_add (CUDA_edges<T>&, int);
     inline int* nb_hits () {return _nb_hits;}
     inline int* hits () {return _hits;}
+    void filter (int, int);
     void save (int, const std::vector<int>&, std::string&);
 };

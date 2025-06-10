@@ -109,6 +109,8 @@ int main (int argc, char* argv[])
       }
       std::cout << std::endl;
     }
+
+  WT.filter();
   cudaDeviceSynchronize();
   GPU_ERROR_CHECK (cudaGetLastError());
 

@@ -25,7 +25,7 @@ class CUDA_tracks
   private:
     int _max_hits_per_track;
     int _max_tracks; // max nb of tracks
-    int _size;
+    int _size; // _max_hits_per_track * _max_tracks
     int *_nb_hits;
     int *_hits;
 
@@ -35,6 +35,8 @@ class CUDA_tracks
     ~CUDA_tracks ();
 
     inline int size () {return _size;}
+    inline int nb_tracks () {return _max_tracks;}
+    inline int max_hits_per_track () {return _max_hits_per_track;}
     template <class T> void add (CUDA_edges<T>&, int);
     template <class T> void reverse_add (CUDA_edges<T>&, int);
     inline int* nb_hits () {return _nb_hits;}

@@ -209,6 +209,8 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
     // cut low edge weights
     //---------------------
     weight_cuts ();
+//print_vector<<<1,1>>> (_edges->source(), 20);
+//print_vector<<<1,1>>> (_edges->source(), (*_edges).nb_edges()-20, (*_edges).nb_edges());
 
     cudaDeviceSynchronize();
     start_1st_edges = end_cuts = clock();
@@ -220,6 +222,8 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
     // get 1st layer of edges
     // ----------------------
     first_edges (_edge_layers[0]); // (from the center of the detector)
+//print_vector<<<1,1>>> (_edge_layers[0].source(), 0, _edge_layers[0].nb_edges());
+
 //    last_edges (_edge_layers[0]); // (to the center of the detector)
     cudaDeviceSynchronize();
     start_rebuild = end_1st_edges = clock();
@@ -263,9 +267,6 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
     int nb_reconstructed_tracks = _edge_layers[0].layer_tag(); // _edge_layers[0].layer_tag() starts at 1 (0->n = n elements) / tag = 0 not a track or deleted edge
     _tracks = new CUDA_tracks (nb_reconstructed_tracks, nb_layers);
 
-//    std::cout << cyan << "nb tracks = " << _edge_layers[0].layer_tag() << reset;
-    GPU_ERROR_CHECK (cudaGetLastError());
-
     // copy layers to tracks (columns with same tag -> track as a line)
     for (int i=0; i<nb_layers; i++) {
       _edge_layers[i].untag_duplicate_targets (_factor, _blocks);
@@ -274,7 +275,6 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
 
     cudaDeviceSynchronize();
     end = end_rebuild = clock ();
-    std::cout << "end clock" << std::endl;
 
   // get memory info
   size_t free_memory, total_memory;
@@ -312,7 +312,6 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
     real_tracks.read_edges_csv (_events_dir, tracks_filename);
 
     (*_tracks).save (_min_hits, real_tracks.hitID(), filename);
-    GPU_ERROR_CHECK (cudaGetLastError());
 
     // rebuild tracks
     real_tracks.build();
@@ -326,7 +325,6 @@ CUDA_walkthrough<T>::CUDA_walkthrough (boost::program_options::variables_map &po
     init_vector<<<grid,_blocks>>> (tracks_positions, -1, nb_reconstructed_tracks);
 
     // compare build tracks with real tracks
-    GPU_ERROR_CHECK (cudaGetLastError());
     int max_hits_per_tracks = nb_layers + 1; // n layers = n edges = n+1 hits
     CUDA_mask real_tracks_match (cuda_real_tracks.size());
     int blocks_2d = sqrt (2 * _blocks);
@@ -409,18 +407,17 @@ cudaDeviceSynchronize();
 }
 
 
-//----------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-CUDA_walkthrough<T>::CUDA_walkthrough (CUDA_graph<T>* G, const T& weights_cut, const int& min_hits, int blocks)
-//----------------------------------------------------------------------------------
+CUDA_walkthrough<T>::CUDA_walkthrough (CUDA_graph<T>* G, const T& weights_cut, const int& min_hits, int blocks, int max_hits_per_track)
+//-------------------------------------------------------------------------------------------------------------------------------------
 {
   _blocks = blocks;
   _G = G;
   _weights_cut = weights_cut;
   _min_hits = min_hits;
-  _edge_layers = new CUDA_edges<T> [30]; // up to 30 layers of hits
+  _edge_layers = new CUDA_edges<T> [max_hits_per_track]; // nb of hits layers
 }
-
 
 //---------------------------------------
 template <class T>
@@ -430,12 +427,11 @@ CUDA_walkthrough<T>::~CUDA_walkthrough ()
   delete _edges;
 }
 
-//--------------------------------------------------------------
+//---------------------------------------
 template <class T>
 void CUDA_walkthrough<T>::build_tracks ()
-//--------------------------------------------------------------
+//---------------------------------------
 {
-//  std::cout << "graph_size = " << (*_G).size() << std::endl;
   // --------------------
   // cut low edge weights
   //---------------------
@@ -473,9 +469,8 @@ void CUDA_walkthrough<T>::build_tracks ()
 
   for (int i=nb_layers-2; i>=0; i--) {
     if (i+1 < _min_hits) _edge_layers[i].cut_new_edges (_edge_layers[i+1], _blocks);
-//    std::cout << "layer nb edges = " << _edge_layers[i].nb_edges() << reset;
     sort (_edge_layers[i], _edge_layers[i+1]);
-    }
+  }
 
     int nb_reconstructed_tracks = _edge_layers[0].layer_tag(); // _edge_layers[0].layer_tag() starts at 1 (0->n = n elements) / tag = 0 not a track or deleted edge
     _tracks = new CUDA_tracks (nb_reconstructed_tracks, nb_layers);

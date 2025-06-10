@@ -313,9 +313,9 @@ void CUDA_tracks::reverse_add (CUDA_edges<T>& layer, int blocks)
   reverse_add_hits<<<grid_dim,blocks>>> (_nb_hits, _hits, layer.nb_edges(), layer.source(), layer.target(), layer.tags(), _max_tracks, _max_hits_per_track);
 }
 
-//----------------------------------------------------------
+//-------------------------------------------------------------------------------------------
 void CUDA_tracks::save (int min_hits, const std::vector<int>& hitsID,  std::string& filename)
-//----------------------------------------------------------
+//-------------------------------------------------------------------------------------------
 {
   std::cout << "copy data GPU -> CPU" << std::endl;
   std::vector<int> nb_hits(_max_tracks), hits(_size);

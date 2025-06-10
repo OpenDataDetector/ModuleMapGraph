@@ -32,11 +32,12 @@ template <class T>
 CUDA_graph<T>::CUDA_graph (const std::string& events_dir, const std::string& vertices_filename, const std::string& edges_filename)
 //--------------------------------------------------------------------------------------------------------------------------------
 {
-  _vertices_size = _edges_size = 0;
+  int edges_size = 0;
+  _vertices_size = 0;
   char delimiter = ',';
 
   // read nodes
-  std::string path_ReadNodes = events_dir + vertices_filename;
+  std::string path_ReadNodes = events_dir + "/" + vertices_filename;
   std::ifstream file_vertices (path_ReadNodes);
   if (file_vertices.fail()) throw std::invalid_argument ("Cannot open file " + path_ReadNodes);
 
@@ -57,7 +58,7 @@ CUDA_graph<T>::CUDA_graph (const std::string& events_dir, const std::string& ver
   file_vertices.close ();
 
   // read edges
-  std::string path_ReadGraphs = events_dir + edges_filename;
+  std::string path_ReadGraphs = events_dir + "/" + edges_filename;
   std::ifstream file_edges (path_ReadGraphs);
   if (file_edges.fail()) throw std::invalid_argument ("Cannot open file " + path_ReadGraphs);
 
@@ -68,7 +69,7 @@ CUDA_graph<T>::CUDA_graph (const std::string& events_dir, const std::string& ver
   std::vector<T> weight;
   file_edges >> csv_content;  // delete first line = comments
 
-  for (; !file_edges.eof(); _edges_size++) {
+  for (; !file_edges.eof(); edges_size++) {
     std::stringstream ss (csv_content);
     getline (ss, v1, delimiter);
     getline (ss, v2, delimiter);
@@ -81,7 +82,6 @@ CUDA_graph<T>::CUDA_graph (const std::string& events_dir, const std::string& ver
 
   file_edges.close();
 
-  _start = clock();
   // sort on output vertices
 //  std::multimap <int, int> sorted_output_vertices;
 //  for (int i=0; i<_edges_size; i++)
@@ -91,21 +91,16 @@ CUDA_graph<T>::CUDA_graph (const std::string& events_dir, const std::string& ver
 //  for (std::pair<int,int> vertex :sorted_output_vertices)
 //    sorted_output_vertices_edges.push_back(vertex.second);
 
-//for (int i=0; i<vertex.size(); i++)
-//    std::cout << "vertex = " << vertex[i] << std::endl;
-//for (int i=0; i<_edges_size; i++)
-//    std::cout << "edges = " << input_vertex[i] << " " << output_vertex[i] << std::endl;
-std::cout << "nb vertices = " << _vertices_size << std::endl;
-std::cout << "nb edges = " << _edges_size << std::endl;
   // copy data to device
-  _edges = new CUDA_edges<T> (_edges_size);
+  _memory_allocation = true;
+  _edges = new CUDA_edges<T> (edges_size);
   cudaMalloc (&_vertex, _vertices_size * sizeof(int));
 //  cudaMalloc (&_sorted_overtex, _edges_size * sizeof(int));
   cudaMemcpy (_vertex, vertex.data(), _vertices_size * sizeof(int), cudaMemcpyHostToDevice);
-  cudaMemcpy ((*_edges).source(), input_vertex.data(), _edges_size * sizeof(int), cudaMemcpyHostToDevice);
-  cudaMemcpy ((*_edges).target(), output_vertex.data(), _edges_size * sizeof(int), cudaMemcpyHostToDevice);
+  cudaMemcpy ((*_edges).source(), input_vertex.data(), edges_size * sizeof(int), cudaMemcpyHostToDevice);
+  cudaMemcpy ((*_edges).target(), output_vertex.data(), edges_size * sizeof(int), cudaMemcpyHostToDevice);
 //  cudaMemcpy (_sorted_overtex, sorted_output_vertices_edges.data(), _edges_size * sizeof(int), cudaMemcpyHostToDevice);
-  cudaMemcpy ((*_edges).weight(), weight.data(), _edges_size * sizeof(T), cudaMemcpyHostToDevice);
+  cudaMemcpy ((*_edges).weight(), weight.data(), edges_size * sizeof(T), cudaMemcpyHostToDevice);
 }
 
 //-----------------------------------------------------------------------------------------------------------------------------
@@ -114,14 +109,25 @@ CUDA_graph<T>::CUDA_graph (int *vertices, int nb_vertices, int *edges_source, in
 //-----------------------------------------------------------------------------------------------------------------------------
 {
   _vertices_size = nb_vertices;
-  _edges_size = nb_edges;
 
-  _edges = new CUDA_edges<T> (_edges_size);
+  _memory_allocation = true;
+  _edges = new CUDA_edges<T> (nb_edges);
   cudaMalloc (&_vertex, _vertices_size * sizeof(int));
   cudaMemcpy (_vertex, vertices, _vertices_size * sizeof(int), cudaMemcpyHostToDevice);
-  cudaMemcpy ((*_edges).source(), edges_source, _edges_size * sizeof(int), cudaMemcpyHostToDevice);
-  cudaMemcpy ((*_edges).target(), edges_target, _edges_size * sizeof(int), cudaMemcpyHostToDevice);
-  cudaMemcpy ((*_edges).weight(), edges_weight, _edges_size * sizeof(T), cudaMemcpyHostToDevice);
+  cudaMemcpy ((*_edges).source(), edges_source, nb_edges * sizeof(int), cudaMemcpyHostToDevice);
+  cudaMemcpy ((*_edges).target(), edges_target, nb_edges * sizeof(int), cudaMemcpyHostToDevice);
+  cudaMemcpy ((*_edges).weight(), edges_weight, nb_edges * sizeof(T), cudaMemcpyHostToDevice);
+}
+
+//-----------------------------------------------------------------------------------------------------------------------------
+template <class T>
+CUDA_graph<T>::CUDA_graph (int nb_vertices, int *vertices, CUDA_edges<T> *edges)
+//-----------------------------------------------------------------------------------------------------------------------------
+{
+  _memory_allocation = false;
+  _vertices_size = nb_vertices;
+  _vertex = vertices;
+  _edges = edges;
 }
 
 //---------------------------
@@ -129,15 +135,8 @@ template <class T>
 CUDA_graph<T>::~CUDA_graph ()
 //---------------------------
 {
-//  cudaFree (_sorted_overtex);
-  cudaFree (_vertex);
-  delete _edges;
-  _end = clock();
-
-  std::cout << blue << "1 event walk through cpu time : " << (long double)(_end-_start)/CLOCKS_PER_SEC << std::endl;
-  std::cout << "end read file" << std::endl;
-  int time = (long double)(_end-_start)/CLOCKS_PER_SEC;
-  int min = time / 60;
-  int sec = time - 60 * min;
-  std::cout << green << "1 event walk through cpu time : " << min << "'" << sec << "\"" << reset;
+  if (_memory_allocation) {
+    cudaFree (_vertex);
+    delete _edges;
+  }
 }

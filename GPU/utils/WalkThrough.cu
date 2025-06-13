@@ -91,6 +91,7 @@ int main (int argc, char* argv[])
 
   CUDA_walkthrough WT (&G, weights_cut, min_hits, blocks);
   WT.build_tracks ();
+  WT.filter();
 
   int nb_tracks = WT.cuda_tracks()->nb_tracks();
   int max_hits_per_track = WT.cuda_tracks()->max_hits_per_track();
@@ -100,8 +101,8 @@ int main (int argc, char* argv[])
   cudaMemcpy (hits.data(), WT.cuda_tracks()->hits(), tracks_size * sizeof(int), cudaMemcpyDeviceToHost);
   cudaDeviceSynchronize();
 
-  for (int i=0; i<10; i++)
-    if (nb_hits[i] > min_hits) {
+  for (int i=0; i<35; i++) {
+//    if (nb_hits[i] > min_hits) {
       std::cout << "nb hits = " << nb_hits[i] << std::endl;
       for (int j=0; j<nb_hits[i]; j++) {
         int indice = hits[i*max_hits_per_track+j];
@@ -110,7 +111,6 @@ int main (int argc, char* argv[])
       std::cout << std::endl;
     }
 
-  WT.filter();
   cudaDeviceSynchronize();
   GPU_ERROR_CHECK (cudaGetLastError());
 

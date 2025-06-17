@@ -1,7 +1,7 @@
 /***********************************************************************
  * Module Map Graph library
  * Track reconstruction for HEP
- * copyright © 2024 COLLARD Christophe
+ * copyright © 2024,2025 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -19,6 +19,20 @@ __global__ void compact_stream (T *output, T *input, Tintbool *mask, int *mask_s
   if (!mask[i]) return;
 
   output[mask_sum[i]] = input[i];
+}
+
+//------------------------------------------------------------------------------------------------------------
+template <class T>
+__global__ void compact_stream (T *output, T *input, int max_hits_per_track, int *initial_positions, int size)
+//------------------------------------------------------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= size) return;
+
+  int old_pos = initial_positions[i]*max_hits_per_track;
+  int new_pos = i*max_hits_per_track;
+  for (int p=0; p<max_hits_per_track; p++)
+    output[new_pos+p] = input[old_pos+p];
 }
 
 //-------------------------------------------------------------------------------------

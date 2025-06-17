@@ -21,21 +21,24 @@
 #include <parameters>
 #include <colors>
 #include <CUDA_graph>
-#include <CUDA_walkthrough>
+#include <CUDA_edge_layer_connector>
+
+#include <typeinfo>
 
 extern "C" {
   bool _graph = false;
   bool _new_event = true;
   int _blocks;
   int _nb_events = 0;
-  CUDA_walkthrough<data_type1> *_WT;
+  CUDA_edge_layer_connector<data_type1> *_WT;
   CUDA_graph<data_type1> *_G;
   data_type1 _weights_cut;
   int _min_hits;
+  std::vector<int> _nb_hits, _hits;
 
-//---------------------------------------
-void Walkthrough (int argc, char* argv[])
-//---------------------------------------
+//----------------------------------------------
+void EdgeLayerConnector (int argc, char* argv[])
+//----------------------------------------------
 {
   boost::program_options::options_description desc;
   common_options my_common_options (desc);
@@ -47,7 +50,7 @@ void Walkthrough (int argc, char* argv[])
   //  Options::addGraphCreationOptions (desc);
   my_common_options.add_output_options (desc);
   my_common_options.add_graph_options<data_type1> (desc);
-  my_common_options.add_walkthrough_options<data_type1> (desc);
+  my_common_options.add_edge_layer_connector_options<data_type1> (desc);
 
   boost::program_options::variables_map vm = my_common_options.parse (desc, argc, argv);
   //if (vm.empty()) return EXIT_FAILURE;
@@ -56,13 +59,13 @@ void Walkthrough (int argc, char* argv[])
   // build graph //
   /////////////////
 
-  std::cout << red << "-------------------" << reset;
-  std::cout << red << "WalkThrough on GPU" << reset;
-  std::cout << red << "-------------------" << reset;
+  std::cout << red << "---------------------------" << reset;
+  std::cout << red << "Edge Layer Connector on GPU" << reset;
+  std::cout << red << "---------------------------" << reset;
 
   int device = vm["gpu-core"].as<int>();
-  _weights_cut = vm["walkthrough-weights-cut"].as<data_type1>();
-  _min_hits = vm["walkthrough-min-hits"].as<int>();
+  _weights_cut = vm["edge-layer-connector-weights-cut"].as<data_type1>();
+  _min_hits = vm["edge-layer-connector-min-hits"].as<int>();
   _blocks = vm["gpu-nb-blocks"].as<int>();
 
   cudaDeviceReset();
@@ -92,16 +95,16 @@ void build_graph (int *vertices, int nb_vertices, int *edges_source, int *edges_
   _graph = true;
 }
 
-//------------------------------------------------------------------------------------------------------------------------------
+//------------------
 void build_tracks ()
-//------------------------------------------------------------------------------------------------------------------------------
+//------------------
 {
   assert (_new_event);
   _new_event = false;
 
   clock_t start = clock();
 
-  _WT = new CUDA_walkthrough<data_type1> (_G, _weights_cut, _min_hits, _blocks);
+  _WT = new CUDA_edge_layer_connector<data_type1> (_G, _weights_cut, _min_hits, _blocks);
   (*_WT).build_tracks ();
 
   clock_t end = clock();
@@ -119,12 +122,62 @@ void build_tracks ()
   GPU_ERROR_CHECK (cudaGetLastError());
 }
 
+//------------
+void filter ()
+//------------
+{
+  _WT->filter ();
+}
+
 //----------------
 void Destructor ()
 //----------------
 {
   if (_graph) delete _G;
   if (!_new_event) delete _WT;
+}
+
+//--------------
+int nb_tracks ()
+//--------------
+{
+  return _WT->cuda_tracks()->nb_tracks();
+}
+
+//-----------------------
+int max_hits_per_track ()
+//-----------------------
+{
+  return _WT->cuda_tracks()->max_hits_per_track();
+}
+
+//------------------------
+void send_tracks_to_CPU ()
+//------------------------
+{
+  int nb_tracks = _WT->cuda_tracks()->nb_tracks();
+  int max_hits_per_track = _WT->cuda_tracks()->max_hits_per_track();
+  int tracks_size = _WT->cuda_tracks()->size();
+
+  _nb_hits.reserve (nb_tracks);
+  _hits.reserve (tracks_size);
+  cudaMemcpy (_nb_hits.data(), _WT->cuda_tracks()->nb_hits(), nb_tracks * sizeof(int), cudaMemcpyDeviceToHost);
+}
+
+//----------------------------------
+void nb_hits_per_track (int* n_hits)
+//----------------------------------
+{
+  int nb_tracks = _WT->cuda_tracks()->nb_tracks();
+  cudaMemcpy (n_hits, _WT->cuda_tracks()->nb_hits(), nb_tracks * sizeof(int), cudaMemcpyDeviceToHost);
+}
+
+//---------------------
+void tracks (int* hits)
+//---------------------
+{
+  int tracks_size = _WT->cuda_tracks()->size();
+  cudaMemcpy (hits, _WT->cuda_tracks()->hits(), tracks_size * sizeof(int), cudaMemcpyDeviceToHost);
 }
 
 }

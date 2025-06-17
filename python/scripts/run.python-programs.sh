@@ -20,14 +20,14 @@ ln -sf $MMG_path/install/nvcc/lib64 $MMG_path/install/lib64
 mkdir OUTPUT_DIR_GEN
 export ext="cu.exe"
 PS3='please choose a program to execute: '
-programs=("Graph Builder" "WalkThrough" "MMG" "Return to main menu")
+programs=("Graph Builder" "Edge Layer Connector" "MMG" "Return to main menu")
 select opt in "${programs[@]}"; do
   case $opt in
     "Graph Builder")
       CUDA_LAUNCH_BLOCKING=1 python $MMG_path/python/mmg.py
       ;;
-    "WalkThrough")
-      python $MMG_path/python/Walkthrough.py
+    "Edge Layer Connector")
+      python $MMG_path/python/EdgeLayerConnector.py
       ;;
     "MMG")
       python $MMG_path/python/mmg.py

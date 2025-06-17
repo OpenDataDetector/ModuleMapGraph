@@ -10,7 +10,7 @@
  **********************************************************************/
 
 #ifndef __cplusplus
-#error Must use C++ for the type CUDA walkthrough
+#error Must use C++ for the type CUDA edge layer connector
 #endif
 
 #include <string>
@@ -29,9 +29,9 @@
 #include <CUDA_edges>
 #include <CUDA_tracks>
 
-//=======================================
-template <class T> class CUDA_walkthrough
-//=======================================
+//================================================
+template <class T> class CUDA_edge_layer_connector
+//================================================
 {
   private:
     CUDA_graph<T> *_G;
@@ -53,9 +53,9 @@ template <class T> class CUDA_walkthrough
     void read_event (const std::string&);
 
   public:
-    CUDA_walkthrough (boost::program_options::variables_map&);
-    CUDA_walkthrough (CUDA_graph<T>*, const T&, const int&, int, int=30);
-    ~CUDA_walkthrough ();
+    CUDA_edge_layer_connector (boost::program_options::variables_map&);
+    CUDA_edge_layer_connector (CUDA_graph<T>*, const T&, const int&, int, int=30);
+    ~CUDA_edge_layer_connector ();
 
     inline CUDA_graph<T>* graph () {return _G;}
     inline CUDA_tracks* cuda_tracks () {return _tracks;}
@@ -70,4 +70,5 @@ template <class T> class CUDA_walkthrough
     void layers_duplicate_edges (CUDA_edges<T>*, int);
     void sort (CUDA_edges<T>&, CUDA_edges<T>&);
     inline std::pair<int*,int*> tracks_nbHits_hitIndices () {return std::pair<int*,int*> ((*_tracks).nb_hits(), (*_tracks).hits());}
+    inline void filter () {_tracks->filter (_min_hits, _blocks);}
 };

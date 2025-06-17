@@ -44,10 +44,10 @@ if(WITH_PYTORCH_EXPORT)
 endif()
 
 add_executable (GraphBuilder.cu.exe utils/GraphBuilder.cu)
-add_executable (WalkThrough.cu.exe utils/WalkThrough.cu)
+add_executable (EdgeLayerConnector.cu.exe utils/EdgeLayerConnector.cu)
 
 target_link_libraries (GraphBuilder.cu.exe Hits GPU)
-target_link_libraries (WalkThrough.cu.exe Hits GPU)
+target_link_libraries (EdgeLayerConnector.cu.exe Hits GPU)
 
 ### Install
 install(
@@ -58,7 +58,7 @@ install(
   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 install(
-  TARGETS WalkThrough.cu.exe
+  TARGETS EdgeLayerConnector.cu.exe
   EXPORT ModuleMapGraph
   COMPONENT GPU
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}

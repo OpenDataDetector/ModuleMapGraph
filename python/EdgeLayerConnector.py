@@ -19,8 +19,8 @@ from math import prod
 import cupy
 from cupy.cuda.memory import MemoryPointer, UnownedMemory
 
-# extract Walkthrough function pointers in the shared object Walkthrough.so
-Walkthrough = ctypes.CDLL ('install/lib64/libCuPyWalkthrough.so', mode=ctypes.RTLD_GLOBAL)
+# extract EdgeLayerConnector function pointers in the shared object EdgeLayerConnector.so
+EdgeLayerConnector = ctypes.CDLL ('install/lib64/libCuPyEdgeLayerConnector.so', mode=ctypes.RTLD_GLOBAL)
 
 # convenient python wrapper for __cuda_sum
 # it does all job with types convertation
@@ -30,18 +30,15 @@ Walkthrough = ctypes.CDLL ('install/lib64/libCuPyWalkthrough.so', mode=ctypes.RT
 
 # It additionally needs the ctypes type as torch type
 def as_tensor (pointer, shape, torch_type):
-    arr = (pointer._type_ * prod(shape)).from_address(
-        ctypes.addressof(pointer.contents))
+    arr = (pointer._type_ * prod(shape)).from_address (ctypes.addressof(pointer.contents))
     return torch.frombuffer (arr, dtype=torch_type).view(*shape)
 
 def as_vector (pointer, size, torch_type):
-    arr = (pointer._type_ * size).from_address(
-        ctypes.addressof(pointer.contents))
+    arr = (pointer._type_ * size).from_address (ctypes.addressof(pointer.contents))
     return torch.frombuffer (arr, dtype=torch_type).view(size)
 
 def as_gpu_vector (pointer, size, torch_type):
-    arr = (pointer._type_ * size).from_address(
-        ctypes.addressof(pointer.contents))
+    arr = (pointer._type_ * size).from_address (ctypes.addressof(pointer.contents))
     return torch.frombuffer (arr, dtype=torch_type).view(size) #.cuda()
 
 def as_cupy_vector (pointer, size, dtype, owner=None):
@@ -63,13 +60,13 @@ def pDevice2CuPyArray (pDevice, span, dtype, owner=None):
     return cupy.ndarray (span, dtype, memptr)
 
 if __name__ == '__main__':
-    size=int(1024*1024)
+#    size=int(1024*1024)
     options = (c_char_p * 8) (
-      b'Walkthrough.cu.exe',
+      b'EdgeLayerConnector.cu.exe',
       b'--gpu-nb-blocks=512',
       b'--gpu-core=0',
-      b'--walkthrough-min-hits=4',
-      b'--walkthrough-weights-cut=0.01',
+      b'--edge-layer-connector-min-hits=4',
+      b'--edge-layer-connector-weights-cut=0.01',
       b'--input-dir=/scratch_ssd/l2it/atlas/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24/v9/ttbar_uncorr/pu200/dead_modules/whole_itk/nominal/feature_store/valset',
       b'--input-filename-pattern=csv',
       b'--output-dir=OUTPUT_DIR_GEN')
@@ -79,8 +76,24 @@ if __name__ == '__main__':
       b'dump_pyg',
       b'000001150-hit.csv',
       b'000001150-edge.csv')
-    Walkthrough.Walkthrough (len(options), options)
-    Walkthrough.read_graph (files_options)
-    Walkthrough.build_tracks ()
+    EdgeLayerConnector.EdgeLayerConnector (len(options), options)
+    EdgeLayerConnector.read_graph (files_options)
+    EdgeLayerConnector.build_tracks ()
+    EdgeLayerConnector.filter()
+    nb_tracks = EdgeLayerConnector.nb_tracks()
+    print ("nb tracks = ", nb_tracks)
 
-    Walkthrough.Destructor()
+    v = torch.empty (nb_tracks, dtype=torch.int)
+    nb_hits_ptr = ctypes.cast (v.data_ptr(), ctypes.POINTER(ctypes.c_int))
+    EdgeLayerConnector.nb_hits_per_track (nb_hits_ptr)
+    nb_hits_py = as_vector (nb_hits_ptr, nb_tracks, torch.int)
+    print ("first nb hits = ", nb_hits_py)
+
+    max_hits_per_track = EdgeLayerConnector.max_hits_per_track()
+    w = torch.empty (nb_tracks*max_hits_per_track, dtype=torch.int)
+    tracks_ptr = ctypes.cast (w.data_ptr(), ctypes.POINTER(ctypes.c_int))
+    EdgeLayerConnector.tracks (tracks_ptr)
+    tracks_py = as_vector (tracks_ptr, nb_tracks*max_hits_per_track, torch.int)
+    print ("hits = ", tracks_py)
+
+    EdgeLayerConnector.Destructor()

@@ -334,7 +334,6 @@ void phi_slope_cpu (data_type1* phi_slope, int event)
   phi_slope = _edges[event].phi_slope().data();
 }
 
-
 //-------------------------------------------------------
 void r_phi_slope_cpu (data_type1* r_phi_slope, int event)
 //-------------------------------------------------------

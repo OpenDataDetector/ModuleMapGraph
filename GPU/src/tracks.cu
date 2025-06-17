@@ -324,9 +324,9 @@ void CUDA_tracks::reverse_add (CUDA_edges<T>& layer, int blocks)
   reverse_add_hits<<<grid_dim,blocks>>> (_nb_hits, _hits, layer.nb_edges(), layer.source(), layer.target(), layer.tags(), _max_tracks, _max_hits_per_track);
 }
 
-//-------------------------------------------------------------------------------------------
+//-------------------------------------------------
 void CUDA_tracks::filter (int min_hits, int blocks)
-//-------------------------------------------------------------------------------------------
+//-------------------------------------------------
 {
   dim3 grid_dim ((_max_tracks + blocks - 1) / blocks);
   CUDA_mask tracks_filter (_max_tracks);

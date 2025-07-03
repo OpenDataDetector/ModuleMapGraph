@@ -35,6 +35,7 @@ template <class T> class CUDA_edge_layer_connector
 {
   private:
     CUDA_graph<T> *_G;
+    bool *_hits_in_tracks; // hits[indice] = true if the hit is part of an existing track / false elsewhere (avoid track duplication)
     int _nb_layers, _max_layers;
     CUDA_edges<T> *_edges; // full list of edges after the cut of low scores
     CUDA_edges<T> *_edge_layers;

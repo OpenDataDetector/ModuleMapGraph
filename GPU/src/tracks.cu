@@ -158,7 +158,7 @@ __global__ void compare_tracks (bool *match_reconstructed, bool *match_real, int
       }
 
   if (real_tracks[nb_real_tracks[p]] == 112463) {
-    printf ("\033[0;31mreconstructed vs real track \033[0;30m\n");
+    printf ("\033[0;31mreconstructed vs real track \033[0;30m for track ID = %d \n", i+1);
     for (int k=start; k<start+nb_reconstructed_tracks[i]; k++)
       printf ("\033[0;30m%d \033[0;33m%d \033[0;32m%d ", i, k-start, reconstructed_tracks[k]);
     printf ("\n");

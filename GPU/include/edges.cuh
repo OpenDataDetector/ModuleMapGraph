@@ -26,10 +26,11 @@ template <class T> class CUDA_edges
     int _nb_edges;
     int *_edge_source, *_edge_target; // (edge_source = edge input vertex / edge_target = edge output vertex)
     T *_edge_weight;
+    int *_edge_tag;
+//    int *_edge_global_position;
     int *_ACORN_edge_source, *_ACORN_edge_target;
     bool _ACORN, _ACTS, _decorations;
     T *_dR, *_dz, *_deta, *_dphi, *_phi_slope, *_r_phi_slope;
-    int *_edge_tag;
     int _tag;
 
   public:
@@ -48,7 +49,7 @@ template <class T> class CUDA_edges
     void build (CUDA_edges<T>*, CUDA_mask&, int);
     void build (CUDA_edges<T>*, CUDA_mask&, int*, int); // ACORN build
     void tag_edges (int, int=0);
-    void tag_edges (CUDA_edges<T>&, int);
+    void tag_edges (CUDA_edges<T>&, int); 
     void connect_edges (CUDA_edges<T>&, int);
     void connect_edges (CUDA_edges<T>&, T, int);
     void cut_new_edges (CUDA_edges<T>&, int);

@@ -347,6 +347,7 @@ void CUDA_edges<T>::build (CUDA_edges<T>* edges, CUDA_mask& mask, int blocks)
   cudaMalloc (&_edge_target, _nb_edges * sizeof(int));
   cudaMalloc (&_edge_weight, _nb_edges * sizeof(T));
   cudaMalloc (&_edge_tag, _nb_edges * sizeof(int));
+//  cudaMalloc (&_edge_global_position, _nb_edges * sizeof(int));
 
   compact_stream<int><<<grid_dim,blocks>>> (_edge_source, (*edges)._edge_source, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
   compact_stream<int><<<grid_dim,blocks>>> (_edge_target, (*edges)._edge_target, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
@@ -453,6 +454,7 @@ void CUDA_edges<T>::merge_edges (CUDA_edges<T>& next_layer_edges, CUDA_edges<T>&
 //---------------------------------------------------------------------------------------------------------------
 {
   dim3 grid_dim ((_nb_edges + blocks - 1) / blocks);
+  _nb_edges = next_layer_edges._nb_edges + new_edges._nb_edges;
   merge_by_key<<<grid_dim,blocks>>> (_edge_source, next_layer_edges._edge_source, new_edges._edge_source, key, next_layer_edges._nb_edges, _nb_edges);
   merge_by_key<<<grid_dim,blocks>>> (_edge_target, next_layer_edges._edge_target, new_edges._edge_target, key, next_layer_edges._nb_edges, _nb_edges);
   merge_by_key<<<grid_dim,blocks>>> (_edge_weight, next_layer_edges._edge_weight, new_edges._edge_weight, key, next_layer_edges._nb_edges, _nb_edges);

@@ -25,6 +25,16 @@ __global__ void print_tracks (int *nb_hits, int *hits, int max_tracks, int max_h
     }
 }
 
+__global__ void print_track (int *nb_hits, int *hits, int track_nb, int max_hits)
+{
+  printf ("\033[31mTRACKS # %d, nb hits = %d \n", track_nb, nb_hits[track_nb]);
+  if (nb_hits[track_nb]) {
+    for (int j=0; j<nb_hits[track_nb]; j++)
+      printf ("%d ", hits[track_nb * max_hits + j]);
+    printf ("\n");
+  }
+}
+
 __global__ void print_track_reconstruction (int i, bool *match_reconstructed, bool *match_real, int *positions, bool *perfect,
                                             int *reconstructed_tracks, int *nb_reconstructed_tracks, int *real_tracks, int *nb_real_tracks,
                                             int max_hits_per_track, int min_hits_match, int max_tracks)
@@ -126,7 +136,7 @@ __global__ void associate_reconstructed_real_tracks (int *positions,
 
   int start = i * max_hits_per_track;
   int match = 0;
-  if (i<3 && !j) printf ("max tracks = %d start = %d \n", max_hits_per_track, start);
+  if (i<3 && !j) printf ("max tracks = %d max real tracks = %d max hits per track = %d start = %d \n", max_tracks, max_real_tracks, max_hits_per_track, start);
 
   for (int k=start; k<start+nb_reconstructed_tracks[i]-1; k++)
     for (int l=nb_real_tracks[j]; l<nb_real_tracks[j+1]-1; l++)
@@ -135,6 +145,16 @@ __global__ void associate_reconstructed_real_tracks (int *positions,
 
 //  if (positions[i]) printf ("track already exists !!!!!!! \n");
   if (match >= min_hits_match) positions[i] = j;
+
+  if (match >= min_hits_match)
+    if (i==2 || i==7) {
+      printf ("i = %d, j = %d, positions[i] = %d \n", i, j, positions[i]);
+      printf ("match for i = %d j = %d, start = %d, reconstructed_track = %d \n", i, j, start, reconstructed_tracks[start]);
+      for (int k=start; k<start+nb_reconstructed_tracks[i]-1; k++)
+        for (int l=nb_real_tracks[j]; l<nb_real_tracks[j+1]-1; l++)
+          if (reconstructed_tracks[k] == real_tracks[l]  &&  reconstructed_tracks[k+1] == real_tracks[l+1])
+            printf ("i = %d, j = %d, nb_real_tracks[j] = %d, l = %d, reconstructed = %d vs real = %d \n", i, j, nb_real_tracks[j], l, reconstructed_tracks[k], real_tracks[l]);
+    }
 }
 
 //------------------------------------------------------------------------------------------------------------------------------
@@ -158,16 +178,18 @@ __global__ void compare_tracks (bool *match_reconstructed, bool *match_real, int
       }
 
   if (real_tracks[nb_real_tracks[p]] == 112463) {
+    printf ("i = %d, p = %d, nb_real_tracks = %d, real_tracks = %d\n", i, p, nb_real_tracks[p], real_tracks[nb_real_tracks[p]]);
+    printf ("start = %d, positions = %d \n", start, positions[i]);
     printf ("\033[0;31mreconstructed vs real track \033[0;30m for track ID = %d \n", i+1);
     for (int k=start; k<start+nb_reconstructed_tracks[i]; k++)
-      printf ("\033[0;30m%d \033[0;33m%d \033[0;32m%d ", i, k-start, reconstructed_tracks[k]);
+      printf ("\033[0;30m%d \033[0;33m%d \033[0;32m%d ", i+1, k-start, reconstructed_tracks[k]);
     printf ("\n");
-    for (int k=start; k<start+nb_reconstructed_tracks[i]; k++)
-      printf ("\033[0;32m%d ", match_reconstructed[k]);
-    printf ("\n");
-    printf ("nb elements = %d \n", nb_real_tracks[p+1] - nb_real_tracks[p]);
+//    for (int k=start; k<start+nb_reconstructed_tracks[i]; k++)
+//      printf ("\033[0;32m%d ", match_reconstructed[k]);
+//    printf ("\n");
+//    printf ("nb elements = %d \n", nb_real_tracks[p+1] - nb_real_tracks[p]);
     for (int l=nb_real_tracks[p]; l<nb_real_tracks[p+1]; l++)
-      printf ("\033[0;30m%d \033[0;33m%d \033[0;34m%d ", i, l-nb_real_tracks[p], real_tracks[l]);
+      printf ("\033[0;30m%d \033[0;33m%d \033[0;34m%d ", i+1, l-nb_real_tracks[p], real_tracks[l]);
     printf ("\n");
   }
 }
@@ -371,12 +393,16 @@ void CUDA_tracks::save (int min_hits, const std::vector<int>& hitsID,  std::stri
   cudaMemcpy (nb_hits.data(), _nb_hits, _max_tracks * sizeof(int), cudaMemcpyDeviceToHost);
   cudaMemcpy (hits.data(), _hits, _size * sizeof(int), cudaMemcpyDeviceToHost);
 
+  std::cout << "removing file " << filename << std::endl;
+  std::string cmd = "rm " + filename;
+  system (cmd.c_str());
+
   std::cout << "saving data ...." << reset;
   int maxID = hitsID.size();
   std::ofstream outfile;
   outfile.open(filename.c_str(), std::ios_base::app);
   for (int i=0; i<_max_tracks; i++)
-    if (nb_hits[i] > min_hits) {
+    if (nb_hits[i] >= min_hits) {
       for (int j=0; j<nb_hits[i]; j++) {
         int indice = hits[i*_max_hits_per_track+j];
         assert (indice < maxID);

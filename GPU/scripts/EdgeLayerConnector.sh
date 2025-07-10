@@ -3,6 +3,6 @@ EdgeLayerConnector.cu.exe \
     --gpu-core=0 \
     --edge-layer-connector-min-hits=4 \
     --edge-layer-connector-weights-cut=0.01 \
-    --input-dir=1dump_pyg \ # \ #/sps/atlas/s/scaillou/Christophe \ #1event.walkthrough \
+    --input-dir=/scratch_ssd/collard/1dump_pyg \ # \ #/sps/atlas/s/scaillou/Christophe \ #1event.walkthrough \
     --input-filename-pattern=csv \
-    --output-dir=OUTPUT_DIR_GEN \
+    --output-dir=/scratch_ssd/collard/OUTPUT_DIR_GEN \

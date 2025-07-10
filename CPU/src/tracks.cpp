@@ -54,13 +54,20 @@ std::vector<int> tracks::operator [] (int i) const
   return _particleID_track.find (_position_particleID.find(i)->second) -> second;
 }
 
-//-------------------
-void tracks::build ()
-//-------------------
+//-------------------------------
+void tracks::build (int min_hits)
+//-------------------------------
 {
+  assert (min_hits >= 1);
+
   for (std::_Rb_tree_iterator<std::pair<const uint64_t, std::vector<int>>> it = _particleID_EdgeIndices.begin(); it != _particleID_EdgeIndices.end();) {
+    // sort edges by ID
     uint64_t module = it->first;
+
+    // extract edges by ID
     std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, std::vector<int>>>, std::_Rb_tree_iterator<std::pair<const uint64_t, std::vector<int>>>> edges = _particleID_EdgeIndices.equal_range (module);
+
+    // store edge input and edge ouput and count the number of edges (assuming edges are classified by ID)
     std::vector<int> edge_input, edge_output;
     int nb=0;
     for (std::_Rb_tree_iterator<std::pair<const uint64_t, std::vector<int>>> edge = edges.first; edge != edges.second; edge++) {
@@ -69,6 +76,9 @@ void tracks::build ()
       it++;
       nb++;
     }
+
+    if (nb >= min_hits) {
+    // look for first edge -> start track
     bool first_edge = true;
     int nb_first = 0;
     std::vector<int> track;
@@ -106,11 +116,18 @@ void tracks::build ()
       std::cout << std::endl;
     }
 
-    if (module == 6080010723) std::cout << blue << "PARTICLE FOUND !!!!!!!!!!!!!!!!" << " / track nb = " << _nb_tracks+1 << reset;
+//    if (module == 6080010723) std::cout << blue << "PARTICLE FOUND !!!!!!!!!!!!!!!!" << " / track nb = " << _nb_tracks+1 << reset;
+    if (module == 6120010103) {
+      std::cout << blue << "PARTICLE FOUND !!!!!!!!!!!!!!!!" << " / track nb = " << _nb_tracks+1 << reset;
+      for (int n=0; n<track.size(); n++)
+        std::cout << track[n] << " ";
+      std::cout << std::endl;
+    }
     _particleID_track.insert (std::pair<uint64_t, std::vector<int>> (module, track));
     _position_particleID.insert (std::pair<int, uint64_t> (_nb_tracks, module));
     _particleID_TrackSize.insert (std::pair<uint64_t, int> (module, track.size()));
     _nb_tracks++;
+    }
   }
 
   _TrackSizeSum.push_back(0);

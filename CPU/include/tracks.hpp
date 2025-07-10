@@ -40,7 +40,7 @@ class tracks
     std::vector<int>& hits_by_track_sum () {return _TrackSizeSum;};
     inline int nb_tracks () const {return _nb_tracks;}
     inline std::vector<int>& hitID () {return _hitID;}
-    void build ();
+    void build (int=1);
     friend std::ostream& operator << (std::ostream&, const tracks&);
     void read_vertices_csv (const std::string&, const std::string&);
     void read_edges_csv (const std::string&, const std::string&);

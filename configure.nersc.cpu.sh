@@ -9,5 +9,6 @@
  # file, You can obtain one at https://mozilla.org/MPL/2.0/.
  #**********************************************************************/
 
+export MMG_path=$(pwd)
 source /cvmfs/sft.cern.ch/lcg/views/LCG_107/x86_64-el8-gcc11-opt/setup.sh
 

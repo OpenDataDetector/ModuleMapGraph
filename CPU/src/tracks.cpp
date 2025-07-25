@@ -82,6 +82,7 @@ void tracks::build (int min_hits)
     bool first_edge = true;
     int nb_first = 0;
     std::vector<int> track;
+    // find first edge and store it in track
     for (int k=0; k<nb; k++, first_edge=true) {
       for (int l=0; l<nb && first_edge; l++)
         if (edge_input[k] == edge_output[l]) first_edge = false;
@@ -89,17 +90,48 @@ void tracks::build (int min_hits)
         track.push_back (edge_input[k]);
         track.push_back (edge_output[k]);
         nb_first++;
+
+        // sort and store other edges with the same module ID in track
+        int nb_others = nb + nb_first - 1;
+
+        for (int k=track.size()-1; k<nb_others; k++)
+          for (int l=0; l<nb_others; l++)
+            if (track[k] == edge_input[l]) {
+              track.push_back (edge_output[l]);
+              break;
+            }
+
+        _particleID_track.insert (std::pair<uint64_t, std::vector<int>> (module, track));
+        _position_particleID.insert (std::pair<int, uint64_t> (_nb_tracks, module));
+        _particleID_TrackSize.insert (std::pair<uint64_t, int> (module, track.size()));
+        _nb_tracks++;
         }
       }
 
+    if (nb_first > 1) {
+      std::cout << "error: more than 1 first edge" << std::endl;
+      for (int k=0; k<2*nb_first; k++)
+        std::cout << track[k] << " ";
+      std::cout << std::endl;
+      for (int k=0; k<nb; k++)
+        std::cout << edge_input[k] << " ";
+      std::cout << std::endl;
+      for (int k=0; k<nb; k++)
+        std::cout << edge_output[k] << " ";
+      std::cout << std::endl;
+    }
+
+    // sort and store other edges with the same module ID in track
     int nb_others = nb + nb_first - 1;
 
+/*
     for (int k=track.size()-1; k<nb_others; k++)
       for (int l=0; l<nb_others; l++)
         if (track[k] == edge_input[l]) {
           track.push_back (edge_output[l]);
           break;
         }
+*/
 
     if (nb_first != 1) {
       std::cout << red << "error" << reset;
@@ -123,16 +155,14 @@ void tracks::build (int min_hits)
         std::cout << track[n] << " ";
       std::cout << std::endl;
     }
-    _particleID_track.insert (std::pair<uint64_t, std::vector<int>> (module, track));
-    _position_particleID.insert (std::pair<int, uint64_t> (_nb_tracks, module));
-    _particleID_TrackSize.insert (std::pair<uint64_t, int> (module, track.size()));
-    _nb_tracks++;
     }
   }
 
   _TrackSizeSum.push_back(0);
-  for (int i=0; i<_nb_tracks; i++)
-    _TrackSizeSum.push_back (_particleID_TrackSize.find (_position_particleID.find(i)->second) -> second + _TrackSizeSum[i]);
+  for (int i=0; i<_nb_tracks; i++) {
+    _TrackSize.push_back (_particleID_TrackSize.find (_position_particleID.find(i)->second) -> second);
+    _TrackSizeSum.push_back (_TrackSize[i] + _TrackSizeSum[i]);
+  }
 }
 
 //--------------------------------------------------------------
@@ -232,4 +262,45 @@ void tracks::read_edges_csv (const std::string& path, const std::string& filenam
   }
 
   file.close();
+}
+
+void tracks::save (int min_hits,  std::string& filename)
+//-------------------------------------------------------------------------------------------
+{
+  std::cout << "removing file " << filename << std::endl;
+  std::string cmd = "rm " + filename;
+  system (cmd.c_str());
+
+  std::cout << "saving data ...." << reset;
+  int maxID = _hitID.size();
+  std::ofstream outfile;
+  outfile.open(filename.c_str(), std::ios_base::app);
+
+  for (std::_Rb_tree_iterator<std::pair<const uint64_t, std::vector<int>>> it = _particleID_track.begin(); it != _particleID_track.end(); it++) {
+    uint64_t pID = it->first;
+    std::vector<int> track = it->second;
+    for (int i=0; i<track.size(); i++)
+      outfile << track[i] << " ";
+    outfile << std::endl;
+  }
+
+/*
+  std::map<int, uint64_t>::iterator it = _position_particleID.begin();
+  for (int pos=0; pos<_nb_tracks; pos++, it++) {
+    int nb_hits = it->second;
+    uint64_t particleID = _position_particleID.find (pos) -> second;
+    std::Rb_tree_iterator<std::pair <const uint64_t, hit<T> > >td::multimap<uint64_t, std::vector<int>>
+    std::vector<int> track = 
+    if (nb_hits >= min_hits) {
+      for (int j=0; nb_hits; j++) {
+        assert (j < maxID);
+//        outfile << _particleID_track.find (particleID) -> second << " ";
+      }
+      outfile << std::endl;
+    }
+  }
+*/
+  outfile.close();
+
+//  std::cout << "max tracks = " << _max_tracks << std::endl;
 }

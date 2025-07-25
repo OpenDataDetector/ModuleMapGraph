@@ -73,6 +73,18 @@ CUDA_mask::CUDA_mask (int size)
   cudaMemset (_cuda_mask, 0, _size * sizeof(bool));
 }
 
+//-----------------------------------------------------
+CUDA_mask::CUDA_mask (int size, bool value, int blocks)
+//-----------------------------------------------------
+{
+  _size = size;
+  cudaMalloc (&_cuda_mask, _size * sizeof(bool));
+  cudaMalloc (&_cuda_mask_sum, (_size+1) * sizeof(int));
+
+  dim3 grid_dim = (_size + blocks - 1) / blocks;
+  init_vector<<<grid_dim,blocks>>> (_cuda_mask, value, _size);
+}
+
 //----------------------
 CUDA_mask::~CUDA_mask ()
 //----------------------
@@ -92,6 +104,19 @@ void CUDA_mask::init (int size)
   cudaMalloc (&_cuda_mask, _size * sizeof(bool));
   cudaMalloc (&_cuda_mask_sum, (_size+1) * sizeof(int));
   cudaMemset (_cuda_mask, 0, _size * sizeof(bool));
+}
+
+//-----------------------------------------------------
+void CUDA_mask::init (int size, bool value, int blocks)
+//-----------------------------------------------------
+{
+  assert (!_size);
+  _size = size;
+  cudaMalloc (&_cuda_mask, _size * sizeof(bool));
+  cudaMalloc (&_cuda_mask_sum, (_size+1) * sizeof(int));
+
+  dim3 grid_dim = (_size + blocks - 1) / blocks;
+  init_vector<<<grid_dim,blocks>>> (_cuda_mask, value, _size);
 }
 
 //------------------------------

@@ -38,6 +38,7 @@
 #include <hit>
 #include <hits>
 #include <CUDA_vector_tools>
+#include <CUDA_mask>
 #include <CUDA_quick_sort>
 #include <CUDA_sort_vector>
 #include <CUDA_prescan>

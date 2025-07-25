@@ -58,6 +58,7 @@ template <class T> class CUDA_edges
     void merge_edges (CUDA_edges<T>&, CUDA_edges<T>&, int*, int);
     void untag_duplicate_sources (T, int);
     void untag_duplicate_targets (T, int);
+    void filter (CUDA_mask&, CUDA_mask&, CUDA_mask&, int); // exclude edges that are not in edges given as argument => modify mask
     void kill ();
     void DeviceToHost (edges<T>&);
 
@@ -66,6 +67,7 @@ template <class T> class CUDA_edges
     inline int* target () {return _edge_target;}
     int* ACORN_source ();
     int* ACORN_target ();
+//    inline int* edge_global_position () {return _edge_global_position;}
     inline T* dR () {return _dR;}
     inline T* dz () {return _dz;}
     inline T* deta () {return _deta;}

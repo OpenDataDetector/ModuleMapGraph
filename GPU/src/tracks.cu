@@ -51,7 +51,10 @@ __global__ void print_track_reconstruction (int i, bool *match_reconstructed, bo
   }
   if (!i) printf ("associated particle position = %d \n", positions[i]);
 
-  if (positions[i] == -1) return; // no match
+  if (positions[i] == -1) {
+//    printf ("\033[0;35mNO MATCH \033[30m \n");
+    return; // no match
+  }
 
   int p = positions[i];
   int start = i * max_hits_per_track;
@@ -123,11 +126,11 @@ __global__ void reverse_add_hits (int *nb_hits, int *hits, int layer_size, int *
   nb_hits[tag-1]++;
 }
 
-//------------------------------------------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------------------------------------
 __global__ void associate_reconstructed_real_tracks (int *positions,
                                                      int *reconstructed_tracks, int *nb_reconstructed_tracks, int * real_tracks, int *nb_real_tracks,
                                                      int max_hits_per_track, int min_hits_match, int max_tracks, int max_real_tracks)
-//------------------------------------------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   int j = blockIdx.y * blockDim.y + threadIdx.y;
@@ -143,9 +146,11 @@ __global__ void associate_reconstructed_real_tracks (int *positions,
       if (reconstructed_tracks[k] == real_tracks[l]  &&  reconstructed_tracks[k+1] == real_tracks[l+1])
         match++;
 
+
 //  if (positions[i]) printf ("track already exists !!!!!!! \n");
   if (match >= min_hits_match) positions[i] = j;
 
+/*
   if (match >= min_hits_match)
     if (i==2 || i==7) {
       printf ("i = %d, j = %d, positions[i] = %d \n", i, j, positions[i]);
@@ -155,6 +160,7 @@ __global__ void associate_reconstructed_real_tracks (int *positions,
           if (reconstructed_tracks[k] == real_tracks[l]  &&  reconstructed_tracks[k+1] == real_tracks[l+1])
             printf ("i = %d, j = %d, nb_real_tracks[j] = %d, l = %d, reconstructed = %d vs real = %d \n", i, j, nb_real_tracks[j], l, reconstructed_tracks[k], real_tracks[l]);
     }
+*/
 }
 
 //------------------------------------------------------------------------------------------------------------------------------
@@ -177,6 +183,7 @@ __global__ void compare_tracks (bool *match_reconstructed, bool *match_real, int
         match_reconstructed[k+1] = match_real[l+1] = true;
       }
 
+/*
   if (real_tracks[nb_real_tracks[p]] == 112463) {
     printf ("i = %d, p = %d, nb_real_tracks = %d, real_tracks = %d\n", i, p, nb_real_tracks[p], real_tracks[nb_real_tracks[p]]);
     printf ("start = %d, positions = %d \n", start, positions[i]);
@@ -192,6 +199,7 @@ __global__ void compare_tracks (bool *match_reconstructed, bool *match_real, int
       printf ("\033[0;30m%d \033[0;33m%d \033[0;34m%d ", i+1, l-nb_real_tracks[p], real_tracks[l]);
     printf ("\n");
   }
+*/
 }
 
 //--------------------------------------------------------------------------------------------------------------------------------------------
@@ -299,8 +307,8 @@ CUDA_tracks::CUDA_tracks (tracks& cpu_tracks)
   _size = cpu_tracks.hits_by_track_sum()[_max_tracks];
 
   // cp nb hits by track to gpu
-  cudaMalloc (&_nb_hits, (_max_tracks+1) * sizeof(int));
-  cudaMemcpy (_nb_hits, cpu_tracks.hits_by_track_sum().data(), (_max_tracks+1)*sizeof(int), cudaMemcpyHostToDevice);
+  cudaMalloc (&_nb_hits, _max_tracks * sizeof(int));
+  cudaMemcpy (_nb_hits, cpu_tracks.nb_hits_by_track().data(), _max_tracks*sizeof(int), cudaMemcpyHostToDevice);
 
   // cp hits to GPU
   cudaMalloc (&_hits, _size * sizeof(int));
@@ -335,7 +343,6 @@ void CUDA_tracks::add (CUDA_edges<T>& layer, int blocks)
   dim3 grid_dim ((layer.nb_edges() + blocks - 1) / blocks);
   add_hits<<<grid_dim,blocks>>> (_nb_hits, _hits, layer.nb_edges(), layer.source(), layer.target(), layer.tags(), _max_tracks, _max_hits_per_track);
 }
-
 
 //--------------------------------------------------------------
 template <class T>

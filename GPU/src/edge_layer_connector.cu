@@ -359,6 +359,7 @@ CUDA_edge_layer_connector<T>::CUDA_edge_layer_connector (boost::program_options:
     // untag duplicate valid vertices in previous layers
     }
 
+//    print_vector<<<1,1>>> (_edge_layers[0].tags(), _edge_layers[0].nb_edges());
     int nb_reconstructed_tracks = _edge_layers[0].layer_tag(); // _edge_layers[0].layer_tag() starts at 1 (0->n = n elements) / tag = 0 not a track or deleted edge
     _tracks = new CUDA_tracks (nb_reconstructed_tracks, nb_layers);
 
@@ -455,11 +456,12 @@ std::cout << "real tracks filename = " << tracks_filename << std::endl;
 
 
     CUDA_mask perfect (nb_reconstructed_tracks);
+    CUDA_mask partial (nb_reconstructed_tracks);
     int *true_positive, *false_positive, *false_negative;
     cudaMalloc (&true_positive, nb_reconstructed_tracks * sizeof(int));
     cudaMalloc (&false_positive, nb_reconstructed_tracks * sizeof(int));
     cudaMalloc (&false_negative, nb_reconstructed_tracks * sizeof(int));
-    evaluate_track_reconstruction<<<grid_dim,_blocks>>> (true_positive, false_positive, false_negative, perfect.cuda_mask(),
+    evaluate_track_reconstruction<<<grid_dim,_blocks>>> (true_positive, false_positive, false_negative, perfect.cuda_mask(), partial.cuda_mask(),
                                                          tracks_match.cuda_mask(), real_tracks_match.cuda_mask(), tracks_positions,
                                                         (*_tracks).hits(), (*_tracks).nb_hits(), cuda_real_tracks.hits(), nb_hits_sum,
                                                          max_hits_per_tracks, nb_reconstructed_tracks);
@@ -471,11 +473,15 @@ std::cout << "real tracks filename = " << tracks_filename << std::endl;
     }
 
     int nb_perfects = perfect.scan (_blocks);
+    int nb_partials = partial.scan (_blocks);
+    std::cout << "nb first edges = " << _edge_layers[0].nb_edges() << std::endl;
     std::cout << "nb reconstructed tracks = " << nb_reconstructed_tracks << std::endl;
     std::cout << green << "nb perfects = " << nb_perfects << reset;
     std::cout << blue << "% of perfects in reconstructed = " << (float) nb_perfects / (float) nb_reconstructed_tracks * 100  << reset;
     std::cout << blue << "% of perfects in true tracks = " << (float) nb_perfects / (float) real_tracks.nb_tracks() * 100  << reset;
-    std::cout << green << "total GPU time for reco = " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
+    std::cout << magenta << "% of partials in reconstructed = " << (float) nb_partials / (float) nb_reconstructed_tracks * 100  << reset;
+    std::cout << magenta << "% of partials in true tracks = " << (float) nb_partials / (float) real_tracks.nb_tracks() * 100  << reset;
+    std::cout << red << "total GPU time for reco = " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
     std::cout << blue << "cuts = " << (long double)(end_cuts - start_cuts) / CLOCKS_PER_SEC << reset;
     std::cout << blue << "end edges = " << (long double)(end_1st_edges - start_1st_edges) / CLOCKS_PER_SEC << reset;
     std::cout << blue << "rebuild = " << (long double)(end_rebuild - start_rebuild) / CLOCKS_PER_SEC << reset;
@@ -915,7 +921,7 @@ void CUDA_edge_layer_connector<T>::sort (CUDA_edges<T>& layer, CUDA_edges<T>& ne
   edges_mask.reverse (_blocks);
 
   // kill new edges that are not last edges
-  filter_last_edges<<<grid_dim,_blocks>>> (edges_mask.cuda_mask(), _layer_edges_position[layer_nb], last_edges.cuda_mask(), layer_nb_edges);
+//  filter_last_edges<<<grid_dim,_blocks>>> (edges_mask.cuda_mask(), _layer_edges_position[layer_nb], last_edges.cuda_mask(), layer_nb_edges);
 
   // kill new edges that are not end edges (in last_Layer)
 //  int nb_edges = (*_edges).nb_edges();
@@ -929,12 +935,7 @@ void CUDA_edge_layer_connector<T>::sort (CUDA_edges<T>& layer, CUDA_edges<T>& ne
   dim3 grid = (nb_new_edges + _blocks - 1) / _blocks;
 //  print_vector<<<1,1>>> (edges_mask.cuda_mask(), edges_mask.size());
 
-  // kill new edges when source or target hit is already part of a track
-//  filter_existing_hits<<<grid,_blocks>>> (edges_mask.cuda_mask(), layer.target(), _hits_in_tracks, nb_new_edges, next_layer_edges.nb_edges());
-GPU_ERROR_CHECK (cudaGetLastError());
 ////  filter_existing_hits<<<grid,_blocks>>> (edges_mask.cuda_mask(), layer.source(), _layer_edges_position[layer_nb], _hits_in_tracks, nb_new_edges, next_layer_edges.nb_edges());
-GPU_ERROR_CHECK (cudaGetLastError());
-//  print_vector<<<1,1>>> (edges_mask.cuda_mask(), edges_mask.size());
 
   // create new edges
   CUDA_edges<T> new_edges (&layer, edges_mask, _blocks);
@@ -965,7 +966,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   layer.untag_duplicate_sources (_factor, _blocks);
 //  untag_last_edges<<<grid_dim,_blocks>>> (last_edges.cuda_mask(), _layer_edges_position[layer_nb], layer.tags(), layer_nb_edges);
   grid = (layer.nb_edges() + _blocks - 1) / _blocks;
-  tag_hits<<<grid,_blocks>>> (_hits_in_tracks, layer.source(), layer.target(), layer.tags(), layer_nb_edges);
+//  tag_hits<<<grid,_blocks>>> (_hits_in_tracks, layer.source(), layer.target(), layer.tags(), layer_nb_edges);
 //  print_hits_in_tracks<<<1,1>>> (_hits_in_tracks, (*_G).vertices());
 //  print_colored_vector<<<1,1>>> (layer.tags(), layer.nb_edges(), next_layer_edges.nb_edges());
 //  print_last_edges<<<1,1>>> (_layer_edges_position[layer_nb], last_edges.cuda_mask(), (*_edges).source(), (*_edges).target(), layer_nb_edges);

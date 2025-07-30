@@ -41,6 +41,8 @@ template <class T> class CUDA_edge_layer_connector
     int *_edges_position;
     CUDA_edges<T> *_edges; // full list of edges after the cut of low scores
     CUDA_edges<T> *_edge_layers; // list of layers that contains the edges with: next layer edge source = pervious layer edge target
+    T *_edge_layer_weights; // list of weights for each hit on a layer
+    int *_edge_layer_nb_weights; // nb of cummulated weights
 //    CUDA_mask _last_edges_mask; // mask for last edges in *_edges
     int **_layer_edges_position;
     std::string _events_dir, _event_filename_pattern, _output_dir, _module_map_dir;

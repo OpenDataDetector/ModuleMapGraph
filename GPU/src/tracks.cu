@@ -202,12 +202,12 @@ __global__ void compare_tracks (bool *match_reconstructed, bool *match_real, int
 */
 }
 
-//--------------------------------------------------------------------------------------------------------------------------------------------
-__global__ void evaluate_track_reconstruction (int *true_positive, int *false_positive, int *missed, bool *perfect, 
+//----------------------------------------------------------------------------------------------------------------------------------------------
+__global__ void evaluate_track_reconstruction (int *true_positive, int *false_positive, int *missed, bool *perfect, bool *partial,
                                                bool *match_reconstructed, bool *match_real, int *positions,
                                                int *reconstructed_tracks, int *nb_reconstructed_tracks, int *real_tracks, int *nb_real_tracks,
                                                int max_hits_per_track, int max_tracks)
-//--------------------------------------------------------------------------------------------------------------------------------------------
+//----------------------------------------------------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= max_tracks) return;
@@ -236,6 +236,7 @@ __global__ void evaluate_track_reconstruction (int *true_positive, int *false_po
   missed[i] = TN;
 
   perfect[i] = (nb_reconstructed_tracks[i] == nb_real_tracks[p+1] - nb_real_tracks[p]);
+  partial[i] = !perfect[i] && (nb_reconstructed_tracks[i] >= 0.5 * (nb_real_tracks[p+1] - nb_real_tracks[p]));
 }
 
 /*

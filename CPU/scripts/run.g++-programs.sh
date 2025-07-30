@@ -11,7 +11,7 @@
 #***********************************************************************/
 
 [[ -d install/bin ]] && rm install/bin
-ln -sf $MMG_path/install/g++/CPU $MMG_path/install/bin
+ln -sf $MMG_path/install/g++/CPU/bin $MMG_path/install/bin
 [[ -d install/lib ]] && rm install/lib
 ln -sf $MMG_path/install/nvcc/lib $MMG_path/install/lib
 [[ -d install/lib64 ]] && rm install/lib64

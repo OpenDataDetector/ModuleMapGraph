@@ -2,7 +2,7 @@
  * Module Map Graph library
  * Track reconstruction for HEP
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024,2025 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -67,7 +67,7 @@ class common_options
     /// Add common graph-related options.
     template <class T> void add_graph_options (boost::program_options::options_description&);
 
-    template <class T> void add_walkthrough_options (boost::program_options::options_description&);
+    template <class T> void add_edge_layer_connector_options (boost::program_options::options_description&);
 
     /// Parse options and return the resulting variables map.
     ///

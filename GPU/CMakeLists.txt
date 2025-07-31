@@ -1,5 +1,8 @@
 message (STATUS "Compiling CUDA libraries")
 
+# TODO workaround since passing this via target_compile_options did not work
+set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} --extended-lambda")
+
 enable_language(CUDA)
 
 add_library (
@@ -8,6 +11,9 @@ add_library (
     src/graph_creator.cu
     headers/CUDA_graph_creator
 )
+
+# Add an alias target so we can also link to ModuleMapGraph::CPU when using FetchContent
+add_library(ModuleMapGraph::GPU ALIAS GPU)
 
 # TODO change infrastructure such that we can install in subdirectories of include
 target_include_directories(GPU PUBLIC
@@ -20,15 +26,12 @@ target_include_directories(GPU PUBLIC
 target_link_libraries(GPU CPU_deps)
 
 target_compile_options (GPU INTERFACE -O3)
-target_compile_features (GPU INTERFACE cxx_std_17)
+target_compile_features (GPU INTERFACE cxx_std_20)
+set_target_properties(GPU PROPERTIES VERSION ${ModuleMapGraph_VERSION} SOVERSION ${ModuleMapGraph_VERSION_MAJOR} BUILD_WITH_INSTALL_RPATH ON INSTALL_RPATH_USE_LINK_PATH ON)
 
 if(USE_CUDA_LAUNCH_BOUNDS)
   target_compile_definitions (GPU PUBLIC USE_CUDA_LAUNCH_BOUNDS)
 endif()
-
-# target_compile_options (GraphCreator INTERFACE -std=c++17 -lstdc++fs -O3 -allow-unsupported-compiler -lCore -lTree -lRIO -Xlinker -MMD --cudart shared)
-# target_compile_features (GraphCreator INTERFACE cxx_std_17)
-# target_compile_options (GraphCreator INTERFACE -O3 -D_GLIBCXX_USE_CXX11_ABI=1 -ltorch_cpu -lc10)
 
 if(WITH_NUMPY_EXPORT)
   target_compile_definitions(Graph PUBLIC WITH_NUMPY_EXPORT)
@@ -37,16 +40,25 @@ endif()
 
 if(WITH_PYTORCH_EXPORT)
   target_compile_definitions(Graph PUBLIC WITH_PYTORCH_EXPORT)
-  target_link_libraries(Graph PUBLIC ${TORCH_LIBRARIES})
+  target_link_libraries(Graph PUBLIC ${TORCH_LIBRARIES} Boost::program_options)
 endif()
 
 add_executable (GraphBuilder.cu.exe utils/GraphBuilder.cu)
+add_executable (EdgeLayerConnector.cu.exe utils/EdgeLayerConnector.cu)
 
-target_link_libraries (GraphBuilder.cu.exe Hits GraphCreator GPU)
+target_link_libraries (GraphBuilder.cu.exe Hits GPU)
+target_link_libraries (EdgeLayerConnector.cu.exe Hits GPU)
 
 ### Install
 install(
   TARGETS GPU GraphBuilder.cu.exe
+  EXPORT ModuleMapGraph
+  COMPONENT GPU
+  LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+)
+install(
+  TARGETS EdgeLayerConnector.cu.exe
   EXPORT ModuleMapGraph
   COMPONENT GPU
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}

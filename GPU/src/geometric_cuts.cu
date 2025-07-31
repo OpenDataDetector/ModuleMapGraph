@@ -46,11 +46,10 @@ __device__ void findFirstWithBisect (int left, int right, const T &query, int &r
       result = mid;
       break;
     }
-    if (array[mid] < query) {
+    if (array[mid] < query)
       left = mid + 1;
-    } else {
+    else
       right = mid - 1;
-    }
   }
 }
 

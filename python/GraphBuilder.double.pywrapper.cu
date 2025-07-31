@@ -14,19 +14,19 @@
 #include <time.h>
 #include <iostream>
 #include <string>
-#include <torch/torch.h>
+//#include <torch/torch.h>
 #include <boost/program_options.hpp>
 #include <common_options>
 #include <parameters>
+#include <colors>
 #include <CUDA_graph_creator>
 #include <CUDA_nodes>
 #include <CUDA_edges>
-#include <colors>
 #include <cuda_profiler_api.h>
 #include <CUDA_error_check>
 #include <cuda.h>
 #include <cuda_runtime_api.h>
-#include <torch/extension.h>
+//#include <torch/extension.h>
 
 extern "C" {
 

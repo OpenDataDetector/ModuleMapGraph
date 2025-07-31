@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.25)
 
 # Project's name
-project (GraphCreator
-         VERSION 0.2
+project (ModuleMapGraph
+         VERSION 1.0.14
          LANGUAGES CXX)
 
 cmake_policy(SET CMP0115 NEW)
@@ -24,7 +24,7 @@ set (boost_version 1.75)
 set (root_version 6.28)
 
 # Set C++ standard
-set(CMAKE_CXX_STANDARD 17 CACHE STRING "C++ standard used for compiling")
+set(CMAKE_CXX_STANDARD 20 CACHE STRING "C++ standard used for compiling")
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
@@ -33,9 +33,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # Required packages #
 #####################
 
-# NOTE we use boost::filesystem instead of std::filesystem since the later
-# is not uniformly supported even on compilers that nominally support C++17
-find_package (Boost ${boost_version} REQUIRED COMPONENTS filesystem program_options unit_test_framework graph regex)
+find_package (Boost ${boost_version} REQUIRED COMPONENTS program_options unit_test_framework graph regex)
 find_package(ROOT ${root_version} REQUIRED CONFIG COMPONENTS Core Geom GenVector Hist Tree TreePlayer)
 find_package(Threads)
 
@@ -62,9 +60,10 @@ if (${USE_MPI})
 endif()
 
 if(${USE_CUDA})
+  enable_language(CUDA)
   add_subdirectory(GPU)
+  add_subdirectory(python)
 endif()
-
 
 
 # ===================

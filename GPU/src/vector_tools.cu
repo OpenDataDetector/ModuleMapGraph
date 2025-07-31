@@ -119,3 +119,17 @@ __global__ void print_vector (T* vector, int begin, int end)
 
   printf ("\n");
 }
+
+//-----------------------------------------------------------------
+template <class T>
+__global__ void print_double_vector (T* vector, int begin, int end)
+//-----------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i) return;
+
+  for (int i=begin; i<end; i++)
+    printf ("%lf ", vector[i]);
+
+  printf ("\n");
+}

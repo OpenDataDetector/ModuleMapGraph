@@ -19,6 +19,7 @@
 #include <CUDA_TTree_hits>
 #include <CUDA_prescan>
 #include <CUDA_stream_compaction>
+#include <CUDA_hits>
 
 //=================================
 template <class T> class CUDA_nodes

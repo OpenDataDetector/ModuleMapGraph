@@ -9,7 +9,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
- #ifndef __parameters
+#ifndef __parameters
 #define __parameters
 
 #include <typeinfo>
@@ -22,7 +22,6 @@
 #define qs_max_steps 100 // define maximum depth for quick sort algorithm (see explicit_quick_sort kernel in quick_sort.cu)
 
 template <class T> T epsilon () {
-
   int status;
   std::string Tname = typeid(T).name();
   char *demangled_name = abi::__cxa_demangle(Tname.c_str(), NULL, NULL, &status);

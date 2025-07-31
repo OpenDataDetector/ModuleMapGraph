@@ -19,8 +19,8 @@
 
 #include <iostream>
 #include <cmath>
+#include <numbers>
 #include <TTree_hits>
-#include <TMath.h>
 
 //=====================================
 template <class T> class geometric_cuts

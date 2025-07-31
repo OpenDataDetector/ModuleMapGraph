@@ -649,9 +649,9 @@ void module_map_triplet<T>::save_TTree (std::string MM_output)
   TTree* TreeModuleTriplets = new TTree ("TreeModuleTriplet", "Tree containing the module triplet' features");
 
   //Set up the branches
-  TreeModuleTriplets -> Branch ("Module1", &module1, "Module1/g");
-  TreeModuleTriplets -> Branch ("Module2", &module2, "Module2/g");
-  TreeModuleTriplets -> Branch ("Module3", &module3, "Module3/g");
+  TreeModuleTriplets -> Branch ("Module1", &module1);
+  TreeModuleTriplets -> Branch ("Module2", &module2);
+  TreeModuleTriplets -> Branch ("Module3", &module3);
   ModuleTriplet.branch (TreeModuleTriplets);
 
   //Save module per module connection in the MM (because of the 1GB limit per buffer in ROOT)
@@ -677,8 +677,8 @@ void module_map_triplet<T>::save_TTree (std::string MM_output)
   TTree* TreeModuleDoublets = new TTree ("TreeModuleDoublet", "Tree containing the module doublet' features");
 
   // Set up the branches
-  TreeModuleDoublets -> Branch ("Module1", &module1, "Module1/g");
-  TreeModuleDoublets -> Branch ("Module2", &module2, "Module2/g");
+  TreeModuleDoublets -> Branch ("Module1", &module1);//, "Module1/l");
+  TreeModuleDoublets -> Branch ("Module2", &module2);//, "Module2/l");
   ModuleDoublet.branch (TreeModuleDoublets, "12");
 
   size = _module_map_doublet.size();

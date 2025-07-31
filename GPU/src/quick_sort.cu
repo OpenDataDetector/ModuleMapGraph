@@ -9,7 +9,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-# include "vector_tools.cuh"
+# include "quick_sort.cuh"
 
 /*
 template <class T>
@@ -22,10 +22,10 @@ struct tuple_compare
 };
 */
 
-//-----------------------------------------------
+//--------------------------------------------------------------------
 template <class T>
 __global__ void sort (T* sorted_vector, T* vector, int* pos, int size)
-//-----------------------------------------------
+//--------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
 

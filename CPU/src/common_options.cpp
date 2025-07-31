@@ -34,6 +34,7 @@ void common_options::add_hardware_options (boost::program_options::options_descr
 { // sequencer options
   opt.add_options() ("gpu-nb-blocks", boost::program_options::value<int>()->default_value(512), "Total number of blocks on graphical card (see GPU hardware specifications)");
   opt.add_options() ("gpu-core", boost::program_options::value<int>()->default_value(0), "Select GPU core to run the code");
+  opt.add_options() ("gpu-loop-unrolling", boost::program_options::value<bool>()->default_value(false), "Whether to use loop unrolling algorithm");
 }
 
 
@@ -232,13 +233,13 @@ boost::program_options::variables_map common_options::parse (const boost::progra
 }
 
 
-//---------------------------------------------------------------------------------------------
+//------------------------------------------------------------------------------------------------------
 template <class T>
-void common_options::add_walkthrough_options (boost::program_options::options_description& opt)
-//---------------------------------------------------------------------------------------------
+void common_options::add_edge_layer_connector_options (boost::program_options::options_description& opt)
+//------------------------------------------------------------------------------------------------------
 {
-  opt.add_options() ("walkthrough-weights-cut", boost::program_options::value<T>()->default_value(0.), "weight min value for edges cut");
-  opt.add_options() ("walkthrough-min-hits", boost::program_options::value<int>()->default_value(7), "min hits in a trace");
+  opt.add_options() ("edge-layer-connector-weights-cut", boost::program_options::value<T>()->default_value(0.), "weight min value for edges cut");
+  opt.add_options() ("edge-layer-connector-min-hits", boost::program_options::value<int>()->default_value(7), "min hits in a track");
 }
 
 /*

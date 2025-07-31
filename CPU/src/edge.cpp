@@ -91,7 +91,7 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
   assert (_pass_strip_range == 0  ||  _pass_strip_range == 1);
 
   _new_dEta = _strip_hit_pair.d_eta ();
-  _new_dPhi = _strip_hit_pair.d_phi () / TMath::Pi();
+  _new_dPhi = _strip_hit_pair.d_phi () / std::numbers::pi_v<T>;
   _new_dr = _strip_hit_pair.d_r() * 0.001;
   _new_dz = _strip_hit_pair.d_z() * 0.001;
 

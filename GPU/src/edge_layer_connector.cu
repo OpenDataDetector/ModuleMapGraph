@@ -348,25 +348,32 @@ CUDA_edge_layer_connector<T>::CUDA_edge_layer_connector (boost::program_options:
     //--------------------------
     // for each layer sort edges (as edge of an existing track vs new edges) and tag them
     //--------------------------
+    print_double_vector<<<1,1>>> (_edge_layers[0].weight(), 0, 20);
     for (int i=nb_layers-2; i>=0; i--) {
       if (i+1 < _min_hits) _edge_layers[i].cut_new_edges (_edge_layers[i+1], _blocks);
 //      std::cout << "layer nb edges = " << _edge_layers[i].nb_edges() << reset;
       sort (_edge_layers[i], _edge_layers[i+1], last_edges_mask, i);
 //      print_edges<<<1,1>>> (_edge_layers[i].source(), _edge_layers[i].target(), _edge_layers[i].global_edges_position (), (*_edges).tags(), _edge_layers[i].nb_edges());
       cudaDeviceSynchronize();
-//if (i < nb_layers-4) exit(0);
+//if (i < nb_layers-6) exit(0);
   
     // untag duplicate valid vertices in previous layers
     }
 
 //    print_vector<<<1,1>>> (_edge_layers[0].tags(), _edge_layers[0].nb_edges());
+    print_vector<<<1,1>>> (_edge_layers[0].tags(), 0, 20);
+    print_double_vector<<<1,1>>> (_edge_layers[0].weight(), 0, 20);
     int nb_reconstructed_tracks = _edge_layers[0].layer_tag(); // _edge_layers[0].layer_tag() starts at 1 (0->n = n elements) / tag = 0 not a track or deleted edge
     _tracks = new CUDA_tracks (nb_reconstructed_tracks, nb_layers);
+
+    CUDA_mask tracks_tag (nb_reconstructed_tracks);
+    grid = (_edge_layers[0].nb_edges() + _blocks - 1) / _blocks;
+    true_edge_tags <<<grid,_blocks>>> (tracks_tag.cuda_mask(), _edge_layers[0].tags(), _edge_layers[0].nb_edges());
 
     // copy layers to tracks (columns with same tag -> track as a line)
     for (int i=0; i<nb_layers; i++) {
       _edge_layers[i].untag_duplicate_targets (_factor, _blocks);
-      (*_tracks).add (_edge_layers[i], _blocks);
+      (*_tracks).add (_edge_layers[i], tracks_tag, _blocks);
     }
 
     cudaDeviceSynchronize();
@@ -454,7 +461,6 @@ std::cout << "real tracks filename = " << tracks_filename << std::endl;
     compare_tracks <<<grid_dim,_blocks>>> (tracks_match.cuda_mask(), real_tracks_match.cuda_mask(), tracks_positions,
                                           (*_tracks).hits(), (*_tracks).nb_hits(), cuda_real_tracks.hits(), nb_hits_sum, max_hits_per_tracks, _min_hits, nb_reconstructed_tracks, real_tracks.nb_tracks());
 
-
     CUDA_mask perfect (nb_reconstructed_tracks);
     CUDA_mask partial (nb_reconstructed_tracks);
     int *true_positive, *false_positive, *false_negative;
@@ -466,13 +472,17 @@ std::cout << "real tracks filename = " << tracks_filename << std::endl;
                                                         (*_tracks).hits(), (*_tracks).nb_hits(), cuda_real_tracks.hits(), nb_hits_sum,
                                                          max_hits_per_tracks, nb_reconstructed_tracks);
 
+    filename_real = _output_dir + "/tracks-perfects.csv";
+    std::cout << "saving perfects to " << filename_real << std::endl;
+    int nb_perfects = perfect.scan (_blocks);
+    (*_tracks).save (_min_hits, real_tracks.hitID(), perfect, filename_real);
+
     for (int i=0; i<=nb_reconstructed_tracks; i++) {
       print_track_reconstruction <<<1,1>>> (i, tracks_match.cuda_mask(), real_tracks_match.cuda_mask(), tracks_positions, perfect.cuda_mask(),
                                            (*_tracks).hits(), (*_tracks).nb_hits(), cuda_real_tracks.hits(), nb_hits_sum, max_hits_per_tracks, _min_hits, nb_reconstructed_tracks);
 //      print_statistics<<<1,1>>> (i, true_positive, false_positive, false_negative, tracks_positions, (*_tracks).nb_hits(), cuda_real_tracks.nb_hits(), nb_reconstructed_tracks);
     }
 
-    int nb_perfects = perfect.scan (_blocks);
     int nb_partials = partial.scan (_blocks);
     std::cout << "nb first edges = " << _edge_layers[0].nb_edges() << std::endl;
     std::cout << "nb reconstructed tracks = " << nb_reconstructed_tracks << std::endl;

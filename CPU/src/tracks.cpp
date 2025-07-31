@@ -264,8 +264,9 @@ void tracks::read_edges_csv (const std::string& path, const std::string& filenam
   file.close();
 }
 
+//------------------------------------------------------
 void tracks::save (int min_hits,  std::string& filename)
-//-------------------------------------------------------------------------------------------
+//------------------------------------------------------
 {
   std::cout << "removing file " << filename << std::endl;
   std::string cmd = "rm " + filename;

@@ -88,7 +88,7 @@ __global__ void print_statistics (int i, int *true_positive, int *false_positive
 }
 
 //-------------------------------------------------------------------------------------------------------------------------------------------------
-__global__ void add_hits (int *nb_hits, int *hits, int layer_size, int *source_vertex, int *target_vertex, int *tags, int max_tracks, int max_hits)
+__global__ void add_hits (int *nb_hits, int *hits, int layer_size, int *source_vertex, int *target_vertex, int *tags, bool *tags_filter, int max_tracks, int max_hits)
 //-------------------------------------------------------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -96,6 +96,7 @@ __global__ void add_hits (int *nb_hits, int *hits, int layer_size, int *source_v
 
   int tag = tags[i];
   if (!tag) return;
+//  if (!tag || !tags_filter[tag]) return;
 
   tag--; // tag = 0 <-> deleted edge // tag = 1... tag value => stored data at tag-1
   int n = nb_hits[tag];
@@ -338,11 +339,11 @@ CUDA_tracks::~CUDA_tracks ()
 
 //------------------------------------------------------
 template <class T>
-void CUDA_tracks::add (CUDA_edges<T>& layer, int blocks)
+void CUDA_tracks::add (CUDA_edges<T>& layer, CUDA_mask& tags_filter, int blocks)
 //------------------------------------------------------
 {
   dim3 grid_dim ((layer.nb_edges() + blocks - 1) / blocks);
-  add_hits<<<grid_dim,blocks>>> (_nb_hits, _hits, layer.nb_edges(), layer.source(), layer.target(), layer.tags(), _max_tracks, _max_hits_per_track);
+  add_hits<<<grid_dim,blocks>>> (_nb_hits, _hits, layer.nb_edges(), layer.source(), layer.target(), layer.tags(), tags_filter.cuda_mask(), _max_tracks, _max_hits_per_track);
 }
 
 //--------------------------------------------------------------
@@ -419,6 +420,42 @@ void CUDA_tracks::save (int min_hits, const std::vector<int>& hitsID,  std::stri
       outfile << std::endl;
     }
   outfile.close();
+
+  std::cout << "max tracks = " << _max_tracks << std::endl;
+}
+
+//-----------------------------------------------------------------------------------------------------------
+void CUDA_tracks::save (int min_hits, const std::vector<int>& hitsID, CUDA_mask& mask, std::string& filename)
+//-----------------------------------------------------------------------------------------------------------
+{
+  std::cout << "copy data GPU -> CPU" << std::endl;
+  std::vector<int> nb_hits(_max_tracks), hits(_size);
+  bool *track_mask;
+  assert (mask.size());
+  track_mask = new bool [mask.size()];
+  cudaMemcpy (nb_hits.data(), _nb_hits, _max_tracks * sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpy (hits.data(), _hits, _size * sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpy (track_mask, mask.cuda_mask(), _max_tracks * sizeof(bool), cudaMemcpyDeviceToHost);
+
+  std::cout << "removing file " << filename << std::endl;
+  std::string cmd = "rm " + filename;
+  system (cmd.c_str());
+
+  std::cout << "saving data ...." << reset;
+  int maxID = hitsID.size();
+  std::ofstream outfile;
+  outfile.open(filename.c_str(), std::ios_base::app);
+  for (int i=0; i<_max_tracks; i++)
+    if (nb_hits[i] >= min_hits && track_mask[i]) {
+      for (int j=0; j<nb_hits[i]; j++) {
+        int indice = hits[i*_max_hits_per_track+j];
+        assert (indice < maxID);
+        outfile << hitsID[indice] << " ";
+      }
+      outfile << std::endl;
+    }
+  outfile.close();
+  delete track_mask;
 
   std::cout << "max tracks = " << _max_tracks << std::endl;
 }

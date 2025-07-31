@@ -65,6 +65,17 @@ __global__ void tag (int layer_nb_edges, int *layer_target, int *layer_tag, int 
     layer_tag[i] = next_layer_tag [j];
 }
 
+//-----------------------------------------------------------------------------
+__global__ void true_edge_tags (bool *tracks_tag, int *layer_tag, int nb_edges)
+//-----------------------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= nb_edges) return;
+
+  int tag = layer_tag[i];
+  if (tag) tracks_tag[tag] = true;
+}
+
 //----------------------------------------------------------------------------------------------
 template <class T>
 __global__ void duplicate_vertices (int *tag, int *vertex, T* weight, T factor, int nb_vertices)

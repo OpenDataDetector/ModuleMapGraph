@@ -1,10 +1,14 @@
 #!/bin/sh -i
-# install software on computer
-# cmake 3.28.2
-# Python
-# numpy
-# boost 1.84
-# root
+#***********************************************************************
+ # Module Map Graph library
+ # Track reconstruction for HEP
+ # copyright © 2024 COLLARD Christophe
+ # Laboratoire des 2 Infinis - Toulouse - France (L2IT)
+ #
+ # This Source Code Form is subject to the terms of the Mozilla Public
+ # License, v. 2.0. If a copy of the MPL was not distributed with this
+ # file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ #**********************************************************************/
 
 #source setup_cvmfs_lcg.sh
 export Tracking_path=$(pwd)

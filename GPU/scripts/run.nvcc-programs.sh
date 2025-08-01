@@ -1,33 +1,39 @@
 #!/bin/bash
-#***************************************************************
-#* Tracking project library - L2IT
-#* Trace reconstruction in LHC
-#* copyright © 2024 COLLARD Christophe
-#* copyright © 2024 Centre National de la Recherche Scientifique
-#* copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
-#***************************************************************/
+#***********************************************************************
+#* Module Map Graph library
+#* Track reconstruction for HEP
+#* copyright © 2024,2025 COLLARD Christophe
+#* Laboratoire des 2 Infinis - Toulouse - France (L2IT)
+#*
+#* This Source Code Form is subject to the terms of the Mozilla Public
+#* License, v. 2.0. If a copy of the MPL was not distributed with this
+#* file, You can obtain one at https://mozilla.org/MPL/2.0/.
+#***********************************************************************/
 
-[[ -d build/bin ]] && rm build/bin
-ln -sf $Tracking_path/build/nvcc/bin $Tracking_path/build/bin
-[[ -d build/lib ]] && rm build/lib
-ln -sf $Tracking_path/build/nvcc/lib $Tracking_path/build/lib
+[[ -d install/bin ]] && rm install/bin
+ln -sf $MMG_path/install/nvcc/bin $MMG_path/install/bin
+[[ -d install/lib ]] && rm install/lib
+ln -sf $MMG_path/install/nvcc/lib $MMG_path/install/lib
+[[ -d install/lib64 ]] && rm install/lib64
+ln -sf $MMG_path/install/nvcc/lib64 $MMG_path/install/lib64
 [[ -d OUTPUT_DIR_GEN ]] && rm -Rf OUTPUT_DIR_GEN
 mkdir OUTPUT_DIR_GEN
+export ext="cu.exe"
 PS3='please choose a program to execute: '
-programs=("Graph Builder" "Graph Builder (slurm)" "GBH" "Walk Through" "Return to main menu")
+programs=("Graph Builder" "Graph Builder (slurm)" "Edge Layer Connector" "Track Builder" "Return to main menu")
 select opt in "${programs[@]}"; do
   case $opt in
     "Graph Builder")
-      source $Tracking_path/scripts/GraphBuilder.sh
+      source $MMG_path/scripts/GraphBuilder.sh
       ;;
     "Graph Builder (slurm)")
-      source $Tracking_path/GPU/scripts/GraphBuilder.slurm.sh
+      source $MMG_path/GPU/scripts/GraphBuilder.slurm.sh
       ;;
-    "GBH")
-      source $Tracking_path/scripts/GraphBuilder.Heberth.sh
+    "Edge Layer Connector")
+      source $MMG_path/GPU/scripts/EdgeLayerConnector.sh
       ;;
-    "Walk Through")
-      source $Tracking_path/GPU/scripts/WalkThrough.sh
+    "Track Builder")
+      source $MMG_path/CPU/scripts/TrackBuilder.sh
       ;;
     "Return to main menu")
       echo -e "\033[34mMain Menu\033[0m"

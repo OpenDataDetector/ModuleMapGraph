@@ -1,10 +1,13 @@
-/***************************************************************
- * Tracking project library - L2IT
- * Trace reconstruction in LHC
+/***********************************************************************
+ * Module Map Graph library
+ * Track reconstruction for HEP
  * copyright © 2024,2025 COLLARD Christophe
- * copyright © 2024,2025 Centre National de la Recherche Scientifique
- * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ * Laboratoire des 2 Infinis de Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
 
 #include <time.h>
 #include <iostream>
@@ -19,7 +22,6 @@
 #include <CUDA_graph_creator>
 #include <CUDA_nodes>
 #include <colors>
-#include <cuda_profiler_api.h>
 #include <CUDA_error_check>
 
 //-------------------------------
@@ -114,8 +116,8 @@ int main (int argc, char* argv[])
 // --test wrapper-end----
 */
 
-  CUDA_graph_creator<data_type1> my_graph (vm);
-//  CUDA_graph_creator<data_type1,data_type2> my_graph (vm);
+//  CUDA_graph_creator<data_type1> my_graph (vm);
+  CUDA_graph_creator<data_type1,data_type2> my_graph (vm);
   nodes<data_type1> *graph_nodes = new nodes<data_type1> [my_graph.nb_events()];
   edges<data_type1> *graph_edges = new edges<data_type1> [my_graph.nb_events()];
   for (int i=0; i<my_graph.nb_events(); i++) {
@@ -133,7 +135,7 @@ std::cout << yellow << "NB EVENTS = " << my_graph.nb_events() << reset;
   for (int i=0; i<my_graph.nb_events(); i++) {
     std::cout << "saving event ID " << my_graph.eventID()[i] << std::endl;
     graph<data_type1> G (graph_nodes[i], graph_edges[i]);
-    G.save_csv (my_graph.eventID()[i], vm["output-dir"].as<std::string>(), false);
+//    G.save_csv (my_graph.eventID()[i], vm["output-dir"].as<std::string>(), false);
   }
 
   delete [] graph_nodes;

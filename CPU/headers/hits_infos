@@ -1,5 +1,5 @@
-#ifndef TRACKING_HITS_INFOS
-#define TRACKING_HITS_INFOS
+#ifndef MMG_HITS_INFOS
+#define MMG_HITS_INFOS
 #include "hits_infos.cpp"
 #endif
 

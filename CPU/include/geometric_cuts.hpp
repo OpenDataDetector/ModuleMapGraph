@@ -1,19 +1,26 @@
-/***************************************************************
- * Tracking project library - L2IT
- * Trace reconstruction in LHC
+/***********************************************************************
+ * Module Map Graph library
+ * Track reconstruction for HEP
  * copyright © 2023 ROUGIER Charline
  * copyright © 2023,2024,2025 COLLARD Christophe
- * copyright © 2023,2024,2025 Centre National de la Recherche Scientifique
- * copyright © 2023,2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * contributors:
+ * 2024 Alexis Vallier
+ **********************************************************************/
 
 #ifndef __cplusplus
 #error Must use C++ for the type geometric cuts
 #endif
 
 #include <iostream>
+#include <cmath>
+#include <numbers>
 #include <TTree_hits>
-#include <TMath.h>
 
 //=====================================
 template <class T> class geometric_cuts

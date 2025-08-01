@@ -1,11 +1,14 @@
-/***************************************************************
- * Tracking project library - L2IT
- * Trace reconstruction in LHC
+/***********************************************************************
+ * Module Map Graph library
+ * Track reconstruction for HEP
  * copyright © 2022,2023 ROUGIER Charline
  * copyright © 2022,2023,2024 COLLARD Christophe
- * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
- * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
 
 #include "TTree_hits.hpp"
 
@@ -698,7 +701,7 @@ void TTree_hits<T>::push_back (const hit<T>& ht)
     data_type2 r = std::sqrt (pow (x, 2) + pow (y, 2));
     _R.push_back (r);
 
-    data_type2 r3 = std::sqrt (pow(r, 2) + pow(z,2));
+    data_type2 r3 = std::sqrt (pow(r, 2) + pow(z, 2));
     data_type2 theta = 0.5 * acos (z / r3);
     data_type2 eta = -log (tan (theta));
     _eta.push_back (eta);

@@ -1,11 +1,14 @@
 #!/bin/bash
-#***************************************************************
-#* Tracking project library - L2IT
-#* Trace reconstruction in LHC
+#***********************************************************************
+#* Module Map Graph library
+#* Track reconstruction for HEP
 #* copyright © 2024 COLLARD Christophe
-#* copyright © 2024 Centre National de la Recherche Scientifique
-#* copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
-#***************************************************************/
+#* Laboratoire des 2 Infinis - Toulouse - France (L2IT)
+#*
+#* This Source Code Form is subject to the terms of the Mozilla Public
+#* License, v. 2.0. If a copy of the MPL was not distributed with this
+#* file, You can obtain one at https://mozilla.org/MPL/2.0/.
+#***********************************************************************/
 
 export year=$1
 
@@ -26,7 +29,7 @@ compare_files() {
 }
 
 # test on a first dataset of 10 events
-source $Tracking_path/CI/CPU/scripts/GraphBuilder.10evts.1.sh 1>/dev/null
+source $Tracking_path/CI/CPU/scripts/GraphBuilder.10evts.1.sh $year 1>/dev/null
 
 # graph 10 events
 for i in {1..9}
@@ -44,7 +47,7 @@ compare_files $Tracking_path/log/event000000010_TARGET.txt $Tracking_path/CI/CPU
 
 
 # test on a second dataset of 10 events
-source $Tracking_path/CI/CPU/scripts/GraphBuilder.10evts.2.sh 1>/dev/null
+source $Tracking_path/CI/CPU/scripts/GraphBuilder.10evts.2.sh $year 1>/dev/null
 
 # graph 10 events
 for i in {11..20}

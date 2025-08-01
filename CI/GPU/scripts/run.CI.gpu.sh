@@ -1,11 +1,14 @@
 #!/bin/bash
-#***************************************************************
-#* Tracking project library - L2IT
-#* Trace reconstruction in LHC
+#***********************************************************************
+#* Module Map Graph library
+#* Track reconstruction for HEP
 #* copyright © 2024 COLLARD Christophe
-#* copyright © 2024 Centre National de la Recherche Scientifique
-#* copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
-#***************************************************************/
+#* Laboratoire des 2 Infinis - Toulouse - France (L2IT)
+#*
+#* This Source Code Form is subject to the terms of the Mozilla Public
+#* License, v. 2.0. If a copy of the MPL was not distributed with this
+#* file, You can obtain one at https://mozilla.org/MPL/2.0/.
+#***********************************************************************/
 
 #exit on error
 #set -e
@@ -18,8 +21,8 @@ if [[ -d "$Tracking_path/log" ]]; then
 fi
 mkdir $Tracking_path/log
 
-echo  -e "\033[33;34mPlease wait, Graph Builder tests in progress on the CTD2023 dataset ...\033[0m"
-source $Tracking_path/CI/GPU/scripts/GraphBuilder-2023.CI.sh
+echo  -e "\033[33;34mPlease wait, Graph Builder tests in progress on the 2024 dataset ...\033[0m"
+source $Tracking_path/CI/GPU/scripts/GraphBuilder.CI.sh 2024
 
 #genreate dataset and adjust test (non continuouis data filenames)
 #rm $Tracking_path/log/* || true

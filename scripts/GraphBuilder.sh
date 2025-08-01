@@ -1,15 +1,16 @@
-GraphBuilder.exe \
+GraphBuilder.$ext \
     --gpu-nb-blocks=512 \
-    --gpu-core=1 \
+    --gpu-core=0 \
     --gpu-nb-events=1 \
-    --input-dir=100events \ #event.Heberth \ # 1event \ #2024events \ # 100events \ # CTD23  2024events event.acorn \ # 100events events.Jan.J001 \
-    --input-filename-pattern=event \ # ttbar_uncorr_pu200_v5_event \
-    --input-module-map=ModuleMap.90k \ #/sps/atlas/a/avallier/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24/module_maps/v5.1/ModuleMap_closest_all_dr_rel24_89809evts_double \ # ModuleMap.90k \ # /sps/atlas/a/avallier/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24/module_maps/v5.1  \ #ModuleMap.90k \ #ModuleMap_rel24_ttbar_v5_89809evts \ # ModuleMap_rel24_ttbar_v5_89809evts \
+    --gpu-loop-unrolling=False \
+    --input-dir=/sps/l2it/collard/Tracking/2024events \ #2024events \ #event.Heberth \ # 1event \ #2024events \ # 100events \ # CTD23  2024events event.acorn \ # 100events events.Jan.J001 \
+    --input-filename-pattern=ttbar_uncorr_pu200_v5 \ #ttbar_uncorr_pu200_dumpv5_acorn2.0.0_event \ #ttbar_uncorr_pu200_v5_event \
+    --input-module-map=/sps/l2it/collard/Tracking/MM2024/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10 \ # /scratch_ssd/chcollar/Tracking/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10 \ #/sps/atlas/a/avallier/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24/module_maps/v5.1/ModuleMap_closest_all_dr_rel24_89809evts_double \ # ModuleMap.90k \ # /sps/atlas/a/avallier/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24/module_maps/v5.1  \ #ModuleMap.90k \ #ModuleMap_rel24_ttbar_v5_89809evts \ # ModuleMap_rel24_ttbar_v5_89809evts \
     --input-strip-modules=stripModules_v00_2023-06-07.root \
     --strip-hit-pair=False \
     --output-dir=OUTPUT_DIR_GEN \
-    --give-true-graph=True \
-    --save-graph-on-disk-graphml=True \
+    --give-true-graph=False \
+    --save-graph-on-disk-graphml=False \
     --save-graph-on-disk-npz=True \
     --save-graph-on-disk-pyg=True \
     --save-graph-on-disk-csv=True \

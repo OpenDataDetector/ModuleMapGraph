@@ -1,5 +1,5 @@
-#ifndef TRACKING_EDGE
-#define TRACKING_EDGE
+#ifndef MMG_EDGE
+#define MMG_EDGE
 #include "edge.cpp"
 #endif
 

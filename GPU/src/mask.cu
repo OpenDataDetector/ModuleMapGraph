@@ -1,10 +1,13 @@
-/***************************************************************
- * Tracking project library - L2IT
- * Trace reconstruction in LHC
+/***********************************************************************
+ * Module Map Graph library
+ * Track reconstruction for HEP
  * copyright © 2024,2025 COLLARD Christophe
- * copyright © 2024,2025 Centre National de la Recherche Scientifique
- * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
 
 #include "mask.cuh"
 
@@ -67,6 +70,7 @@ CUDA_mask::CUDA_mask (int size)
   _size = size;
   cudaMalloc (&_cuda_mask, _size * sizeof(bool));
   cudaMalloc (&_cuda_mask_sum, (_size+1) * sizeof(int));
+  cudaMemset (_cuda_mask, 0, _size * sizeof(bool));
 }
 
 //----------------------
@@ -83,9 +87,11 @@ CUDA_mask::~CUDA_mask ()
 void CUDA_mask::init (int size)
 //-----------------------------
 {
+  assert (!_size);
   _size = size;
   cudaMalloc (&_cuda_mask, _size * sizeof(bool));
   cudaMalloc (&_cuda_mask_sum, (_size+1) * sizeof(int));
+  cudaMemset (_cuda_mask, 0, _size * sizeof(bool));
 }
 
 //------------------------------

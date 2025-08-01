@@ -1,12 +1,14 @@
 #!/bin/bash
-#***************************************************************
-#* Tracking project library - L2IT
-#* Trace reconstruction in LHC
-#* copyright © 2022,2023 ROUGIER Charline
+#***********************************************************************
+#* Module Map Graph library
+#* Track reconstruction for HEP
 #* copyright © 2022,2023 COLLARD Christophe
-#* copyright © 2022,2023 Centre National de la Recherche Scientifique
-#* copyright © 2022,2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
-#***************************************************************/
+#* Laboratoire des 2 Infinis - Toulouse - France (L2IT)
+#*
+#* This Source Code Form is subject to the terms of the Mozilla Public
+#* License, v. 2.0. If a copy of the MPL was not distributed with this
+#* file, You can obtain one at https://mozilla.org/MPL/2.0/.
+#***********************************************************************/
 
 #
 #SBATCH --job-name=ModuleMapCreator
@@ -46,14 +48,12 @@ echo 'Working directory: ' $1
 source $1/setup_cvmfs_lcg.cpu.sh
 
 #execute program
-$1/build/g++/CPU/ModuleMapCreator.exe \
+$1/build/g++/CPU/ModuleMapCreatorDouble.exe \
     --input-dir=$2 \
     --output-module-map=$3/ModuleMap.$4.root \
     --min-pt-cut=1. \
     --min-nhits=3 \
-    --drsel=$5 \
-    --closest-to-vertex=$6 \
-    --nan2zero=$7 \
+    --closest-to-vertex=true \
     --log=$3   
 
 cd $1

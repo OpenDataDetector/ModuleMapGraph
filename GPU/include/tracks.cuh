@@ -1,34 +1,46 @@
-/***************************************************************
- * Tracking project library - L2IT
- * Trace reconstruction in LHC
- * copyright © 2024 COLLARD Christophe
- * copyright © 2024 Centre National de la Recherche Scientifique
- * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+/***********************************************************************
+ * Module Map Graph library
+ * Track reconstruction for HEP
+ * copyright © 2024,2025 COLLARD Christophe
+ * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
 
 #ifndef __cplusplus
 #error Must use C++ for the type CUDA tracks
 #endif
 
+#include <tracks>
 //#include <CUDA_mask>
 //#include <CUDA_stream_compaction>
 #include <CUDA_edges>
 
-//=================================
+//===============
 class CUDA_tracks
-//=================================
+//===============
 {
   private:
     int _max_hits_per_track;
-    int _max_tracks;
+    int _max_tracks; // max nb of tracks
+    int _size; // _max_hits_per_track * _max_tracks
     int *_nb_hits;
     int *_hits;
 
   public:
     CUDA_tracks (int, int);
+    CUDA_tracks (tracks&);
     ~CUDA_tracks ();
 
+    inline int size () {return _size;}
+    inline int nb_tracks () {return _max_tracks;}
+    inline int max_hits_per_track () {return _max_hits_per_track;}
     template <class T> void add (CUDA_edges<T>&, int);
     template <class T> void reverse_add (CUDA_edges<T>&, int);
-    void save (int, std::string&);
+    inline int* nb_hits () {return _nb_hits;}
+    inline int* hits () {return _hits;}
+    void filter (int, int);
+    void save (int, const std::vector<int>&, std::string&);
 };

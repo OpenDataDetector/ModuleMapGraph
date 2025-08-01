@@ -1,11 +1,14 @@
-/***************************************************************
- * Tracking project library - L2IT
- * Trace reconstruction in LHC
+/***********************************************************************
+ * Module Map Graph library
+ * Track reconstruction for HEP
  * copyright © 2022,2023 ROUGIER Charline
  * copyright © 2022,2023,2024,2025 COLLARD Christophe
- * copyright © 2022,2023,2024,2025 Centre National de la Recherche Scientifique
- * copyright © 2022,2023,2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
 
 #include "common_options.hpp"
 
@@ -31,6 +34,7 @@ void common_options::add_hardware_options (boost::program_options::options_descr
 { // sequencer options
   opt.add_options() ("gpu-nb-blocks", boost::program_options::value<int>()->default_value(512), "Total number of blocks on graphical card (see GPU hardware specifications)");
   opt.add_options() ("gpu-core", boost::program_options::value<int>()->default_value(0), "Select GPU core to run the code");
+  opt.add_options() ("gpu-loop-unrolling", boost::program_options::value<bool>()->default_value(false), "Whether to use loop unrolling algorithm");
 }
 
 
@@ -149,7 +153,7 @@ void common_options::add_graph_options (boost::program_options::options_descript
   opt.add_options () ("drsel", boost::program_options::value<int>()->default_value(-1), "Selection on dr: (-1) all, (0) dr>=0, (1) dr>0 [default -1]");
   opt.add_options () ("closest-to-vertex", boost::program_options::value<bool>()->default_value(false), "When several hit from same particle on same module keep the closest to the vertex instead of the farest");
   opt.add_options () ("extra-features", boost::program_options::value<bool>()->default_value(false), "Reads extra data in hit files to add edge features");
-  opt.add_options () ("strip-hit-pair", boost::program_options::value<bool>()->default_value(true), "Recompute position of barrel-strip hits at edge level, for edge features (enable extra-features option)");
+  opt.add_options () ("strip-hit-pair", boost::program_options::value<bool>()->default_value(false), "Recompute position of barrel-strip hits at edge level, for edge features (enable extra-features option)");
   opt.add_options () ("input-strip-modules", boost::program_options::value<std::string>(), " File containing strip modules DB");
   opt.add_options () ("root-filename", boost::program_options::value<std::string>(), "Name of the root file");
   opt.add_options () ("give-cut-values", boost::program_options::value<bool>()->default_value(false), "Give cuts values");
@@ -174,8 +178,8 @@ void common_options::add_graph_options (boost::program_options::options_descript
   opt.add_options () ("cut1-phi-slice", boost::program_options::value<T>()->default_value(0.), "Lower value of the phi cut");
   opt.add_options () ("cut2-phi-slice", boost::program_options::value<T>()->default_value(0.), "Upper value of the phi cut");
   opt.add_options () ("eta-region", boost::program_options::value<bool>()->default_value(false), "Create a reduced graph by appliying an eta cut");
-  opt.add_options () ("cut1-eta", boost::program_options::value<float>()->default_value(0.), "Lower value of the eta cut");
-  opt.add_options () ("cut2-eta", boost::program_options::value<float>()->default_value(0.), "Upper value of the eta cut");
+  opt.add_options () ("cut1-eta", boost::program_options::value<T>()->default_value(0.), "Lower value of the eta cut");
+  opt.add_options () ("cut2-eta", boost::program_options::value<T>()->default_value(0.), "Upper value of the eta cut");
   opt.add_options () ("not-follow-electron", boost::program_options::value<bool>()->default_value(false), "boolean, whether or not to follow electrons");
   opt.add_options () ("only-this-pdgID", boost::program_options::value<int>()->default_value(-1), "If value != 1, only compute efficiency for this kind of pdgID particle");
   opt.add_options () ("isML", boost::program_options::value<bool>(), "Metric Learning used to create the graphs");
@@ -227,109 +231,11 @@ boost::program_options::variables_map common_options::parse (const boost::progra
 }
 
 
-//---------------------------------------------------------------------------------------------
-void common_options::add_walkthrough_options (boost::program_options::options_description& opt)
-//---------------------------------------------------------------------------------------------
+//------------------------------------------------------------------------------------------------------
+template <class T>
+void common_options::add_edge_layer_connector_options (boost::program_options::options_description& opt)
+//------------------------------------------------------------------------------------------------------
 {
-  opt.add_options() ("walkthrough-weights-cut", boost::program_options::value<float>()->default_value(0.), "weight min value for edges cut");
-  opt.add_options() ("walkthrough-min-hits", boost::program_options::value<int>()->default_value(7), "min hits in a trace");
+  opt.add_options() ("edge-layer-connector-weights-cut", boost::program_options::value<T>()->default_value(0.), "weight min value for edges cut");
+  opt.add_options() ("edge-layer-connector-min-hits", boost::program_options::value<int>()->default_value(7), "min hits in a track");
 }
-
-/*
-Acts::Logging::Level common_options::read_log_level (const boost::program_options::variables_map& vm)
-{
-  return Acts::Logging::Level (vm["loglevel"].as<size_t>());
-}
-
-
-ActsExamples::Sequencer::Config common_options::read_sequencer_config (const boost::program_options::variables_map& vm)
-  {
-    ActsExamples::Sequencer::Config cfg;
-    cfg.skip = vm["skip"].as<size_t>();
-    if (not vm["events"].empty())
-      cfg.events = vm["events"].as<size_t>();
-    cfg.logLevel = read_log_level (vm);
-    cfg.numThreads = vm["jobs"].as<int>();
-    if (!vm["output-dir"].empty())
-      cfg.outputDir = vm["output-dir"].as<std::string>();
-
-  return cfg;
-}
-*/
-
-
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-/*
-void ActsExamples::Options::addOutputOptions(
-    boost::program_options::options_description& opt,
-    OutputFormat formatFlags) {
-  // Add specific options for this example
-  cout << "format flag = " << ACTS_CHECK_BIT(formatFlags, OutputFormat::Root) << endl;
-
-  opt.add_options()("output-dir", value<std::string>()->default_value(""),
-                    "Output directory location.");
-
-  if (ACTS_CHECK_BIT(formatFlags, OutputFormat::Root))
-    { cout << "root file format" << endl;
-      opt.add_options()("output-root", bool_switch(),
-                      "Switch on to write '.root' output file(s).");
-    } 
-
-  if (ACTS_CHECK_BIT(formatFlags, OutputFormat::Csv))
-    { cout << "CSV file format" << endl;
-      opt.add_options()("output-csv", bool_switch(),
-                      "Switch on to write '.csv' output file(s).");
-    }
-
-  if (ACTS_CHECK_BIT(formatFlags, OutputFormat::Obj))
-    { cout << "Obj file format" << endl;
-      opt.add_options()("output-obj", bool_switch(),
-                      "Switch on to write '.obj' ouput file(s).");
-    }
-
-  if (ACTS_CHECK_BIT(formatFlags, OutputFormat::Json))
-    { cout << "Json file format" << endl;
-      opt.add_options()("output-json", bool_switch(),
-                      "Switch on to write '.json' ouput file(s).");
-    }
-
-  if (ACTS_CHECK_BIT(formatFlags, OutputFormat::Txt))
-    { cout << "Txt file format" << endl;
-      opt.add_options()("output-txt", bool_switch(),
-                      "Switch on to write '.txt' ouput file(s).");
-    }
-}
-
-
-Acts::Logging::Level ActsExamples::Options::readLogLevel(
-    const boost::program_options::variables_map& vm) {
-  return Acts::Logging::Level(vm["loglevel"].as<size_t>());
-}
-
-ActsExamples::Sequencer::Config ActsExamples::Options::readSequencerConfig(
-    const boost::program_options::variables_map& vm) {
-  Sequencer::Config cfg;
-  cfg.skip = vm["skip"].as<size_t>();
-  if (not vm["events"].empty()) {
-    cfg.events = vm["events"].as<size_t>();
-  }
-  cfg.logLevel = readLogLevel(vm);
-  cfg.numThreads = vm["jobs"].as<int>();
-  if (not vm["output-dir"].empty()) {
-    cfg.outputDir = vm["output-dir"].as<std::string>();
-  }
-  return cfg;
-}
-
-// Read the random numbers config.
-ActsExamples::RandomNumbers::Config
-ActsExamples::Options::readRandomNumbersConfig(
-    const boost::program_options::variables_map& vm) {
-  ActsExamples::RandomNumbers::Config cfg;
-  cfg.seed = vm["rnd-seed"].as<uint64_t>();
-  return cfg;
-}
-
-*/

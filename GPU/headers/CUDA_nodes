@@ -1,5 +1,5 @@
-#ifndef TRACKING_CUDA_NODES
-#define TRACKING_CUDA_NODES
+#ifndef MMG_CUDA_NODES
+#define MMG_CUDA_NODES
 #include "nodes.cu"
 #endif
 

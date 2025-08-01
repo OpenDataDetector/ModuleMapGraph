@@ -1,10 +1,13 @@
-/***************************************************************
- * Tracking project library - L2IT
- * Trace reconstruction in LHC
+/***********************************************************************
+ * Module Map Graph library
+ * Track reconstruction for HEP
  * copyright © 2024,2025 COLLARD Christophe
- * copyright © 2024,2025 Centre National de la Recherche Scientifique
- * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
 
 #ifndef __cplusplus
 #error Must use C++ for the type CUDA nodes
@@ -16,6 +19,7 @@
 #include <CUDA_TTree_hits>
 #include <CUDA_prescan>
 #include <CUDA_stream_compaction>
+#include <CUDA_hits>
 
 //=================================
 template <class T> class CUDA_nodes
@@ -23,7 +27,6 @@ template <class T> class CUDA_nodes
 {
   private:
     int _nb_nodes;
-//    T *_cuda_x, *_cuda_y, *_cuda_z;
     uint64_t *_cuda_hit_id;
     T *_cuda_R, *_cuda_z, *_cuda_eta, *_cuda_phi;
     int *_cuda_ACORN_positions;
@@ -34,7 +37,7 @@ template <class T> class CUDA_nodes
 
     inline int nb_nodes () {return _nb_nodes;}
     void reduce (CUDA_TTree_hits<T>&, int*, int, int);
-    void reduce (CUDA_hits<T>&, int*, int, int);
+    void reduce (CUDA_hits<T>&, int);
     void kill ();
     inline uint64_t* cuda_hitID () {return _cuda_hit_id;}
     inline T* cuda_R () {return _cuda_R;}

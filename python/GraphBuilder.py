@@ -1,10 +1,13 @@
-#/***************************************************************
-# * Tracking project library - L2IT
-# * Trace reconstruction in LHC
-# * copyright © 2024,2025 COLLARD Christophe
-# * copyright © 2024,2025 Centre National de la Recherche Scientifique
-# * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
-# ***************************************************************/
+#***********************************************************************
+#* Module Map Graph library
+#* Track reconstruction for HEP
+#* copyright © 2024,2025 COLLARD Christophe
+#* Laboratoire des 2 Infinis - Toulouse - France (L2IT)
+#*
+#* This Source Code Form is subject to the terms of the Mozilla Public
+#* License, v. 2.0. If a copy of the MPL was not distributed with this
+#* file, You can obtain one at https://mozilla.org/MPL/2.0/.
+#***********************************************************************/
 
 import numpy as np
 import ctypes
@@ -17,7 +20,7 @@ import cupy
 from cupy.cuda.memory import MemoryPointer, UnownedMemory
 
 # extract GraphBuilder function pointers in the shared object GraphBuilder.so
-GraphBuilder = ctypes.CDLL ('./build/lib/GraphBuilder.so', mode=ctypes.RTLD_GLOBAL)
+GraphBuilder = ctypes.CDLL ('install/lib64/libCuPyGraphBuilder.so', mode=ctypes.RTLD_GLOBAL)
 
 # convenient python wrapper for __cuda_sum
 # it does all job with types convertation
@@ -84,7 +87,7 @@ def pDevice2CuPyArray (pDevice, span, dtype, owner=None):
 if __name__ == '__main__':
     size=int(1024*1024)
     options = (c_char_p * 22) (
-      b'GraphBuilder.exe',
+      b'GraphBuilder.cu.exe',
       b'--gpu-nb-blocks=512',
       b'--gpu-nb-events=1',
       b'--input-dir=1event',

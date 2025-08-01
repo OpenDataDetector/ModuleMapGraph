@@ -1,10 +1,13 @@
-/***************************************************************
- * Tracking project library - L2IT
- * Trace reconstruction in LHC
+/***********************************************************************
+ * Module Map Graph library
+ * Track reconstruction for HEP
  * copyright © 2023 TORRES Heberth
- * copyright © 2023 Centre National de la Recherche Scientifique
- * copyright © 2023 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
 
 #include <strip_hit_pair.hpp>
 
@@ -200,7 +203,7 @@ template <class T, class DT>
 T strip_hit_pair<T,DT>::delta_phi (const T& hitOut, const T& hitIn)
 //-----------------------------------------------------------------
 {
-  T kPI = TMath::Pi();
+  T kPI = std::numbers::pi_v<T>;
   T kTWOPI = 2 * kPI;
 
   T Delta_Phi = Phi (hitOut) - Phi(hitIn);
@@ -220,7 +223,7 @@ template <class T, class DT>
 T strip_hit_pair<T,DT>::delta_phi (const std::vector<T>& hitOut, const std::vector<T>& hitIn)
 //-------------------------------------------------------------------------------------------
 {
-  T kPI = TMath::Pi();
+  T kPI = std::numbers::pi_v<T>;
   T kTWOPI = 2 * kPI;
 
   T Delta_Phi = Phi (hitOut) - Phi(hitIn);
@@ -240,7 +243,7 @@ template <class T, class DT>
 T strip_hit_pair<T,DT>::d_phi ()
 //------------------------------
 {
-  T kPI = TMath::Pi();
+  T kPI = std::numbers::pi_v<T>;
   T kTWOPI = 2 * kPI;
 
   T Delta_Phi = Phi (_new_spoint_out) - Phi (_new_spoint_in);

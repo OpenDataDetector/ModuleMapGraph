@@ -1,13 +1,16 @@
-/***************************************************************
- * Tracking project library - L2IT
- * Trace reconstruction in LHC
+/***********************************************************************
+ * Module Map Graph library
+ * Track reconstruction for HEP
  * copyright © 2024,2025 COLLARD Christophe
- * copyright © 2024,2025 Centre National de la Recherche Scientifique
- * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
 
 #ifndef __cplusplus
-#error Must use C++ for the type hits
+#error Must use C++ for the type CUDA hits
 #endif
 
 #include <thrust/host_vector.h>
@@ -51,6 +54,7 @@ template <class T> class CUDA_hits
     //---------
     int _position;
     int _size;
+    int _blocks;
     std::string _event_ID;
     std::vector<T> _R, _eta, _phi;
 
@@ -62,13 +66,12 @@ template <class T> class CUDA_hits
     T *_cuda_x, *_cuda_y, *_cuda_z;
     T *_cuda_R, *_cuda_eta, *_cuda_phi;
     int *_cuda_hit_indice; // _cuda_hit_indice = indices for pts: _indice_first+1 -> indice_last
-    bool *_cuda_vertices;
+    CUDA_mask _cuda_vertices;
     int* _ACORN_positions;
 
   public:
     CUDA_hits ();
     CUDA_hits (CUDA_module_map_doublet<T>&, uint64_t*, uint64_t*, T*, T*, T*, int, int);
-    CUDA_hits (CUDA_module_map_doublet<T>&, uint64_t*, uint64_t*, T*, T*, T*, int, int, bool);
     CUDA_hits (TTree_hits<T>&, const std::multimap<uint64_t,int>&);
     ~CUDA_hits ();
 
@@ -96,6 +99,8 @@ template <class T> class CUDA_hits
     inline T* cuda_eta () {return _cuda_eta;}
     inline T* cuda_phi () {return _cuda_phi;}
     inline int* cuda_hit_indice () {return _cuda_hit_indice;}
-    inline bool* cuda_vertices () {return _cuda_vertices;}
+    inline bool* cuda_vertices () {return _cuda_vertices.cuda_mask();}
+    inline int* cuda_vertices_sum () {return _cuda_vertices.cuda_mask_sum();}
+    inline int cuda_vertices_scan () {return _cuda_vertices.scan (_blocks);}
     inline int* cuda_ACORN_positions () {return _ACORN_positions;}
 };

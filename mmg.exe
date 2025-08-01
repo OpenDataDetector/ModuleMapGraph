@@ -1,0 +1,99 @@
+#!/bin/bash
+#***********************************************************************
+ # Module Map Graph library
+ # Track reconstruction for HEP
+ # copyright © 2024,2025 COLLARD Christophe
+ # Laboratoire des 2 Infinis - Toulouse - France (L2IT)
+ #
+ # This Source Code Form is subject to the terms of the Mozilla Public
+ # License, v. 2.0. If a copy of the MPL was not distributed with this
+ # file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ #**********************************************************************/
+
+echo -e '\033[31mWelcome to the Tracking program\033[0m'
+
+PS3='please choose a platform: '
+options=("CPU" "GPU" "A100@CC" "RTX8000" "Perlmutter" "None")
+select opt in "${options[@]}"; do
+  case $opt in
+    "CPU")
+      source configure.cpu.sh
+      break
+      ;;
+    "GPU")
+      source configure.gpu.sh
+      break
+      ;;
+    "A100@CC")
+      source configure.A100.sh
+      break
+      ;;
+    "RTX8000")
+      source configure.RTX8000.sh
+      break
+      ;;
+    "Perlmutter")
+      source configure.A100.sh
+      break
+      ;;
+    "None")
+      break
+      ;;
+  esac
+done
+
+export MMG_path=$(pwd)
+
+[[ ! -d $MMG_path/build ]] && mkdir $MMG_path/build
+export PATH=$PATH:$MMG_path/install/bin
+export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$MMG_path/install/lib:$MMG_path/install/lib64
+echo -e 'installation path:' $MMG_path
+
+PS3='please choose what you want to do: '
+options=("compile code" "run g++ version" "run intel version" "run mpi version" "run nvcc version" "run nvc++ version" "run python version" "profile code" "CI CPU" "CI GPU" "get c++ standard" "Quit")
+select opt in "${options[@]}"; do
+  case $opt in
+    "compile code")
+      source $MMG_path/scripts/compile.sh
+      ;;
+    "run g++ version")
+      source $MMG_path/CPU/scripts/run.g++-programs.sh
+      ;;
+    "run intel version")
+      source $MMG_path/CPU/scripts/run.intel-programs.sh
+      ;;
+    "run mpi version")
+      source $MMG_path/MPI/scripts/run.mpi-programs.sh
+      ;;
+    "run nvcc version")
+      source $MMG_path/GPU/scripts/run.nvcc-programs.sh
+      ;;
+    "run nvc++ version")
+      source $MMG_path/GPU/scripts/run.nvc++-programs.sh
+      ;;
+    "run python version")
+      source $MMG_path/python/scripts/run.python-programs.sh
+      ;;
+    "profile code")
+      source $MMG_path/scripts/profile.sh
+      ;;
+    "CI CPU")
+      source $MMG_path/CI/CPU/scripts/run.CI.cpu.sh
+      ;;
+    "CI GPU")
+      source $MMG_path/CI/GPU/scripts/run.CI.gpu.sh
+      ;;
+    "get c++ standard")
+      echo -en "\033[33mC++ standard: "
+      $MMG_path/build/bin/c++.vs.exe
+      echo -e "\033[34mMain Menu\033[0m"
+      ;;
+    "Quit")
+      echo -e "\033[34mUser requested exit\033[0m"
+      break
+      ;;
+    *) echo -e "\033[31minvalid option\033[0m $REPLY"
+      ;;
+  esac
+  REPLY=
+done

@@ -1,11 +1,14 @@
-/***************************************************************
- * Tracking project library - L2IT
- * Trace reconstruction in LHC
+/***********************************************************************
+ * Module Map Graph library
+ * Track reconstruction for HEP
  * copyright © 2022,2023 ROUGIER Charline
  * copyright © 2022,2023,2024 COLLARD Christophe
- * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
- * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
 
 #include "edge.hpp"
 
@@ -88,7 +91,7 @@ void edge<T>::barrel_strip_hit (const TTree_hits<T>& TThits, const int& it1, con
   assert (_pass_strip_range == 0  ||  _pass_strip_range == 1);
 
   _new_dEta = _strip_hit_pair.d_eta ();
-  _new_dPhi = _strip_hit_pair.d_phi () / TMath::Pi();
+  _new_dPhi = _strip_hit_pair.d_phi () / std::numbers::pi_v<T>;
   _new_dr = _strip_hit_pair.d_r() * 0.001;
   _new_dz = _strip_hit_pair.d_z() * 0.001;
 

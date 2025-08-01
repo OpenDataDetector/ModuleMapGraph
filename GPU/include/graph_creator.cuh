@@ -1,19 +1,22 @@
-/***************************************************************
- * Tracking project library - L2IT
- * Trace reconstruction in LHC
+/***********************************************************************
+ * Module Map Graph library
+ * Track reconstruction for HEP
  * copyright © 2024,2025 COLLARD Christophe
- * copyright © 2024,2025 Centre National de la Recherche Scientifique
- * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
 
 #ifndef __cplusplus
-#error Must use C++ for the type graph creator
+#error Must use C++ for the type CUDA graph creator
 #endif
 
 #include <colors>
 #include <string>
 #include <iostream>
-#include <TMath.h>
+#include <numbers>
 #include <boost/program_options.hpp>
 #include <boost/regex.hpp>
 #include <boost/graph/adjacency_list.hpp>
@@ -39,6 +42,7 @@
 #include <CUDA_mask>
 #include <CUDA_stream_compaction>
 #include <CUDA_geometric_cuts>
+#include <CUDA_geometric_cuts_loop_unrolling>
 #include <CUDA_nodes>
 #include <CUDA_edges>
 #include <CUDA_error_check>
@@ -52,6 +56,7 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
     // CPU data
     std::string _events_dir, _output_dir, _module_map_dir;
     bool _true_graph, _save_graph_graphml, _save_graph_npz, _save_graph_pyg, _save_graph_csv;
+    bool _loop_unrolling = false;
     int _nb_events;
     CUDA_TTree_hits<T> *_cuda_TThits;
 //    CUDA_hits<T> *_cuda_hits;
@@ -69,6 +74,7 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
     int _blocks;
     int _start_from, _end_at;
     int *_cuda_nb_edges, *_cuda_edge_sum, *_cuda_module1_hits, *_cuda_module2_hits;
+    thrust::device_vector<int> _sort_by_size;
 
     // CPU and GPU data (mix objects)
     strip_module_DB<data_type2> _strip_module_DB;

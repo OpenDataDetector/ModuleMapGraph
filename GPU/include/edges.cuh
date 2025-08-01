@@ -1,10 +1,13 @@
-/***************************************************************
- * Tracking project library - L2IT
- * Trace reconstruction in LHC
+/***********************************************************************
+ * Module Map Graph library
+ * Track reconstruction for HEP
  * copyright © 2024,2025 COLLARD Christophe
- * copyright © 2024,2025 Centre National de la Recherche Scientifique
- * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
 
 #ifndef __cplusplus
 #error Must use C++ for the type CUDA edges
@@ -13,6 +16,7 @@
 #include <edges>
 #include <CUDA_mask>
 #include <CUDA_stream_compaction>
+//#include <CUDA_quick_sort>
 
 //=================================
 template <class T> class CUDA_edges
@@ -20,26 +24,29 @@ template <class T> class CUDA_edges
 {
   private:
     int _nb_edges;
-    int *_edge_source, *_edge_target;
+    int *_edge_source, *_edge_target; // (edge_source = edge input vertex / edge_target = edge output vertex)
+    T *_edge_weight;
     int *_ACORN_edge_source, *_ACORN_edge_target;
-    bool _ACORN;
+    bool _ACORN, _ACTS, _decorations;
     T *_dR, *_dz, *_deta, *_dphi, *_phi_slope, *_r_phi_slope;
     int *_edge_tag;
     int _tag;
-    T *_edge_weight;
 
   public:
-    CUDA_edges () {_ACORN=false; _nb_edges=0; _tag=-1;}
+    CUDA_edges () {_ACORN=_ACTS=_decorations=false; _nb_edges=0; _tag=-1;}
     CUDA_edges (int);
     CUDA_edges (CUDA_edges<T>*, CUDA_mask&, int);
+    CUDA_edges (int, int*, int*, T*);
+    CUDA_edges (int, int*, int*, T*, bool);
     ~CUDA_edges ();
 
     void reduce (int*, int*, T*, T*, T*, CUDA_mask&, int);
     void reduce (int*, int*, T*, T*, T*, CUDA_mask&, int*, int);
+
     void reduce (CUDA_mask&, int);
     void reduce (CUDA_mask&, int*, int);
     void build (CUDA_edges<T>*, CUDA_mask&, int);
-    void build (CUDA_edges<T>*, CUDA_mask&, int*, int);
+    void build (CUDA_edges<T>*, CUDA_mask&, int*, int); // ACORN build
     void tag_edges (int, int=0);
     void tag_edges (CUDA_edges<T>&, int);
     void connect_edges (CUDA_edges<T>&, int);
@@ -47,6 +54,7 @@ template <class T> class CUDA_edges
     void cut_new_edges (CUDA_edges<T>&, int);
     void update_weights (CUDA_edges<T>&, int);
     void merge_edges (CUDA_edges<T>&, CUDA_edges<T>&, int);
+    void merge_edges (CUDA_edges<T>&, CUDA_edges<T>&, int*, int);
     void untag_duplicate_sources (T, int);
     void untag_duplicate_targets (T, int);
     void kill ();
@@ -71,4 +79,5 @@ template <class T> class CUDA_edges
     
 //    void compact (CUDA_edges<T>&, CUDA_mask&);
 
+    template <class Tf> friend std::ostream& operator << (std::ostream&, const CUDA_edges<Tf>&);
 };

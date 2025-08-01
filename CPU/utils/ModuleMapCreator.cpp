@@ -1,11 +1,14 @@
-/***************************************************************
- * Tracking project library - L2IT
- * Trace reconstruction in LHC
+/***********************************************************************
+ * Module Map Graph library
+ * Track reconstruction for HEP
  * copyright © 2022,2023 ROUGIER Charline
  * copyright © 2022,2023,2024 COLLARD Christophe
- * copyright © 2022,2023,2024 Centre National de la Recherche Scientifique
- * copyright © 2022,2023,2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
 
 #include <time.h>
 #include <iostream>
@@ -51,7 +54,7 @@ int main (int argc, char* argv[])
 
   std::string events_path = vm["input-dir"].as<std::string>() + "/";
   std::string event_filename_pattern = vm["input-filename-pattern"].as<std::string> ();
-  std::string log_path = vm["log"].as<std::string>() + "/";
+  std::string log_path = vm["log"].as<std::string>() + "/" ;
   std::cout << "log = " << log_path << std::endl;
   if (log_path != "") {
     system (("mkdir -p " + log_path).c_str());

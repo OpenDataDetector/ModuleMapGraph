@@ -1,11 +1,14 @@
-/***************************************************************
- * Tracking project library - L2IT
- * Trace reconstruction in LHC
+/***********************************************************************
+ * Module Map Graph library
+ * Track reconstruction for HEP
  * copyright © 2022,2023 ROUGIER Charline
  * copyright © 2022,2023,2024,2025 COLLARD Christophe
- * copyright © 2022,2023,2024,2025 Centre National de la Recherche Scientifique
- * copyright © 2022,2023,2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
 
 #include "module_map_triplet.hpp"
 
@@ -668,9 +671,9 @@ void module_map_triplet<T>::save_TTree (std::string MM_output)
   TTree* TreeModuleTriplets = new TTree ("TreeModuleTriplet", "Tree containing the module triplet' features");
 
   //Set up the branches
-  TreeModuleTriplets -> Branch ("Module1", &module1, "Module1/g");
-  TreeModuleTriplets -> Branch ("Module2", &module2, "Module2/g");
-  TreeModuleTriplets -> Branch ("Module3", &module3, "Module3/g");
+  TreeModuleTriplets -> Branch ("Module1", &module1);
+  TreeModuleTriplets -> Branch ("Module2", &module2);
+  TreeModuleTriplets -> Branch ("Module3", &module3);
   ModuleTriplet.branch (TreeModuleTriplets);
 
   //Save module per module connection in the MM (because of the 1GB limit per buffer in ROOT)
@@ -696,8 +699,8 @@ void module_map_triplet<T>::save_TTree (std::string MM_output)
   TTree* TreeModuleDoublets = new TTree ("TreeModuleDoublet", "Tree containing the module doublet' features");
 
   // Set up the branches
-  TreeModuleDoublets -> Branch ("Module1", &module1, "Module1/g");
-  TreeModuleDoublets -> Branch ("Module2", &module2, "Module2/g");
+  TreeModuleDoublets -> Branch ("Module1", &module1);//, "Module1/l");
+  TreeModuleDoublets -> Branch ("Module2", &module2);//, "Module2/l");
   ModuleDoublet.branch (TreeModuleDoublets, "12");
 
   size = _module_map_doublet.size();

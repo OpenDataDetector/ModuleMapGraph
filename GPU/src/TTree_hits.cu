@@ -1,10 +1,13 @@
-/***************************************************************
- * Tracking project library - L2IT
- * Trace reconstruction in LHC
+/***********************************************************************
+ * Module Map Graph library
+ * Track reconstruction for HEP
  * copyright © 2024,2025 COLLARD Christophe
- * copyright © 2024,2025 Centre National de la Recherche Scientifique
- * copyright © 2024,2025 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+ * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
 
 #include "TTree_hits.cuh"
 
@@ -35,6 +38,29 @@ __global__ void TTree_hits_constants (int nb_hits, T* x, T* y, T* z, T* cuda_R, 
   cuda_phi[i] = atan2 (yi, xi);
 }
 
+/*
+//-------------------------------------------------------------------------------------------------------
+template <class T>
+__global__ void TTree_hits_constants (int nb_hits, T* x, T* y, T* z, T* cuda_R, T* cuda_eta, T* cuda_phi)
+//-------------------------------------------------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= nb_hits) return;
+
+  T xi = x[i];
+  T yi = y[i];
+  T zi = z[i];
+  T R2 = pow (xi, 2) + pow (yi, 2);
+  cuda_R[i] = std::sqrt (R2);
+
+  T r3 = std::sqrt (R2 + pow(zi, 2)) ;
+//  cuda_eta[i] = -log (tan (0.5 * acos (zi / r3)));
+  T theta = zi/r3;
+  cuda_eta[i] = 0.5 * log ((1 + theta) / (1 - theta));
+
+  cuda_phi[i] = atan2 (yi, xi);
+}
+*/
 
 //=====Private methods for TTree hits========================================
 

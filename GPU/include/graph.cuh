@@ -1,10 +1,13 @@
-/***************************************************************
- * Tracking project library - L2IT
- * Trace reconstruction in LHC
- * copyright © 2024 COLLARD Christophe
- * copyright © 2024 Centre National de la Recherche Scientifique
- * copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
- ***************************************************************/
+/***********************************************************************
+ * Module Map Graph library
+ * Track reconstruction for HEP
+ * copyright © 2024,2025 COLLARD Christophe
+ * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
 
 #ifndef __cplusplus
 #error Must use C++ for the type CUDA graph
@@ -23,15 +26,16 @@ template <class T> class CUDA_graph
 //=================================
 {
   private:
-    int _vertices_size, _edges_size;
+    int _vertices_size;
+    bool _memory_allocation;
     int *_vertex;
-    int *_sorted_overtex;
     CUDA_edges<T> *_edges;
-    clock_t _start, _end;
 
   public:
 
     CUDA_graph (const std::string&, const std::string&, const std::string&);
+    CUDA_graph (int*, int, int*, int*, T*, int); // copy data from CPU to GPU
+    CUDA_graph (int, int*, CUDA_edges<T>*); // data are already stored on GPU
     ~CUDA_graph ();
 
     __device__ inline int* ivertex () {return (*_edges).source();}

@@ -1,44 +1,92 @@
 #!/bin/bash
-#***************************************************************
-#* Tracking project library - L2IT
-#* Trace reconstruction in LHC
-#* copyright © 2024 COLLARD Christophe
-#* copyright © 2024 Centre National de la Recherche Scientifique
-#* copyright © 2024 Laboratoire des 2 Infinis de Toulouse (L2IT)
-#***************************************************************/
+#***********************************************************************
+#* Module Map Graph library
+#* Track reconstruction for HEP
+#* copyright © 2024,2025 COLLARD Christophe
+#* Laboratoire des 2 Infinis - Toulouse - France (L2IT)
+#*
+#* This Source Code Form is subject to the terms of the Mozilla Public
+#* License, v. 2.0. If a copy of the MPL was not distributed with this
+#* file, You can obtain one at https://mozilla.org/MPL/2.0/.
+#***********************************************************************/
 
-mkdir $Tracking_path/log
-ln -sf $Tracking_path/build/g++/bin $Tracking_path/build
+mkdir $MMG_path/log
+ln -sf $MMG_path/build/g++/bin $MMG_path/build
 PS3='please choose a program to profile: '
-programs=("Module Map Creator" "Module Map File Merger" "Graph Builder" "Graph Builder (GPU nvprof)" "Graph Builder (GPU nvc)" "Graph Builder (GPU nsys)" "Root Converter" "Return to main menu")
+programs=("Module Map Creator" "Module Map File Merger" "Graph Builder" "Graph Builder (GPU nvprof)" "Graph Builder (GPU ncu)" "Graph Builder (GPU nvc)" "Graph Builder (GPU nsys)" "Root Converter" "Return to main menu")
 select opt in "${programs[@]}"; do
   case $opt in
     "Module Map Creator")
-      gprof source $Tracking_path/scripts/ModuleMapCreator.sh > ModuleMapCreator.gprof
+      gprof source $MMG_path/scripts/ModuleMapCreator.sh > ModuleMapCreator.gprof
       echo -e log written in file ModuleMapCreator.gprof
       ;;
     "Module Map File Merger")
-      gprof source $Tracking_path/MPI/scripts/ModuleMapFileMerger.sh > ModuleMapFileMerger.gprof
+      gprof source $MMG_path/MPI/scripts/ModuleMapFileMerger.sh > ModuleMapFileMerger.gprof
       echo -e log written in file ModuleMapFile Merger.gprof
       ;;
     "Graph Builder")
-      gprof $Tracking_path/build/bin/GraphBuilder.exe > GraphBuilder.gprof
+      gprof $MMG_path/build/bin/GraphBuilder.exe > GraphBuilder.gprof
       echo -e log written in file GraphBuilder.gprof
       ;;
     "Graph Builder (GPU nvprof)")
-      ln -sf $Tracking_path/build/nvcc/bin $Tracking_path/build/bin
-      /usr/local/cuda-12.1/bin/nvprof ./build/bin/GraphBuilder.exe --gpu-nb-blocks=512 --gpu-nb-events=1 --input-dir=1event --input-filename-pattern=event --input-module-map=ModuleMap.90k --input-strip-modules=stripModules_v00_2023-06-07.root --strip-hit-pair=False --output-dir=OUTPUT_DIR_GEN --give-true-graph=True --save-graph-on-disk-graphml=True --save-graph-on-disk-npz=True --save-graph-on-disk-pyg=True --save-graph-on-disk-csv=True --min-pt-cut=1 --min-nhits=3 --phi-slice=False --cut1-phi-slice=0. --cut2-phi-slice=0. --eta-region=False --cut1-eta=0. --cut2-eta=0.
+      ln -sf $MMG_path/build/nvcc/bin $MMG_path/build/bin
+      /usr/local/cuda-12.1/bin/nvprof ./build/bin/GraphBuilder.cu.exe --gpu-nb-blocks=512 --gpu-core=1 --gpu-nb-events=1 \
+                                                                      --input-dir=2024events \
+                                                                      --input-filename-pattern=ttbar_uncorr_pu200_v5_event \
+                                                                      --input-module-map=/scratch_ssd/chcollar/Tracking/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10 \
+                                                                      --input-strip-modules=stripModules_v00_2023-06-07.root \
+                                                                      --strip-hit-pair=False \
+                                                                      --output-dir=OUTPUT_DIR_GEN \
+                                                                      --give-true-graph=True \
+                                                                      --save-graph-on-disk-graphml=True \
+                                                                      --save-graph-on-disk-npz=True \
+                                                                      --save-graph-on-disk-pyg=True \
+                                                                      --save-graph-on-disk-csv=True \
+                                                                      --restart-from=0 \
+                                                                      --end-at=2
+      ;;
+    "Graph Builder (GPU ncu)")
+      ln -sf $MMG_path/build/nvcc/bin $MMG_path/build/
+      /usr/local/cuda-12.1/bin/ncu -o profile --target-processes all ./build/bin/GraphBuilder.cu.exe \
+                                                                --gpu-nb-blocks=512 --gpu-core=1 --gpu-nb-events=1 \
+                                                                --input-dir=2024events \
+                                                                --input-filename-pattern=ttbar_uncorr_pu200_v5_event \
+                                                                --input-module-map=/scratch_ssd/chcollar/Tracking/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10 \
+                                                                --input-strip-modules=stripModules_v00_2023-06-07.root \
+                                                                --strip-hit-pair=False \
+                                                                --output-dir=OUTPUT_DIR_GEN \
+                                                                --give-true-graph=True \
+                                                                --save-graph-on-disk-graphml=True \
+                                                                --save-graph-on-disk-npz=True \
+                                                                --save-graph-on-disk-pyg=True \
+                                                                --save-graph-on-disk-csv=True \
+                                                                --restart-from=0 \
+                                                                --end-at=1
       ;;
     "Graph Builder (GPU nvc)")
-      ln -sf $Tracking_path/build/nvcc/bin $Tracking_path/build/
-      /usr/local/cuda-12.1/bin/ncu ./build/bin/GraphBuilder.exe --gpu-nb-blocks=512 --input-dir=1event --gpu-nb-events=1 --input-filename-pattern=event --input-module-map=ModuleMap.90k --input-strip-modules=stripModules_v00_2023-06-07.root --strip-hit-pair=False --output-dir=OUTPUT_DIR_GEN --give-true-graph=True --save-graph-on-disk-graphml=True --save-graph-on-disk-npz=True --save-graph-on-disk-pyg=True --save-graph-on-disk-csv=True --min-pt-cut=1 --min-nhits=3 --phi-slice=False --cut1-phi-slice=0. --cut2-phi-slice=0. --eta-region=False --cut1-eta=0. --cut2-eta=0.
+      ln -sf $MMG_path/build/nvcc/bin $MMG_path/build/
+      /usr/local/cuda-12.1/bin/ncu ./build/bin/GraphBuilder.cu.exe --gpu-nb-blocks=512 --input-dir=1event --gpu-nb-events=1 --input-filename-pattern=event --input-module-map=ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10 --input-strip-modules=stripModules_v00_2023-06-07.root --strip-hit-pair=False --output-dir=OUTPUT_DIR_GEN --give-true-graph=True --save-graph-on-disk-graphml=True --save-graph-on-disk-npz=True --save-graph-on-disk-pyg=True --save-graph-on-disk-csv=True --min-pt-cut=1 --min-nhits=3 --phi-slice=False --cut1-phi-slice=0. --cut2-phi-slice=0. --eta-region=False --cut1-eta=0. --cut2-eta=0.
       ;;
-   "Graph Builder (GPU nsys)")
-      ln -sf $Tracking_path/build/nvcc/bin $Tracking_path/build/
-      /usr/local/cuda-12.1/bin/nsys profile ./build/bin/GraphBuilder.exe --gpu-nb-blocks=512 --gpu-nb-events=1 --input-dir=1event --input-filename-pattern=event --input-module-map=ModuleMap.90k --input-strip-modules=stripModules_v00_2023-06-07.root --strip-hit-pair=False --output-dir=OUTPUT_DIR_GEN --give-true-graph=True --save-graph-on-disk-graphml=True --save-graph-on-disk-npz=True --save-graph-on-disk-pyg=True --save-graph-on-disk-csv=True --min-pt-cut=1 --min-nhits=3 --phi-slice=False --cut1-phi-slice=0. --cut2-phi-slice=0. --eta-region=False --cut1-eta=0. --cut2-eta=0.
+    "Graph Builder (GPU nsys)")
+      ln -sf $MMG_path/build/nvcc/bin $MMG_path/build/
+      /usr/local/cuda-12.1/bin/nsys profile --stats=true -t cuda --force-overwrite true ./build/bin/GraphBuilder.cu.exe \
+                                                                --gpu-nb-blocks=512 --gpu-core=1 --gpu-nb-events=1 \
+                                                                --input-dir=2024events \
+                                                                --input-filename-pattern=ttbar_uncorr_pu200_v5_event \
+                                                                --input-module-map=/scratch_ssd/chcollar/Tracking/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10 \
+                                                                --input-strip-modules=stripModules_v00_2023-06-07.root \
+                                                                --strip-hit-pair=False \
+                                                                --output-dir=OUTPUT_DIR_GEN \
+                                                                --give-true-graph=True \
+                                                                --save-graph-on-disk-graphml=True \
+                                                                --save-graph-on-disk-npz=True \
+                                                                --save-graph-on-disk-pyg=True \
+                                                                --save-graph-on-disk-csv=True \
+                                                                --restart-from=0 \
+                                                                --end-at=2
       ;;
     "Root Converter")
-      gprof $Tracking_path/GPU/scripts/root_converter.sh > RootConverter.gprof
+      gprof $MMG_path/GPU/scripts/root_converter.sh > RootConverter.gprof
       echo -e log written in file RootConverter.gprof
       ;;
     "Return to main menu")

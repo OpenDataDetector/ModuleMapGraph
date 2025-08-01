@@ -29,23 +29,23 @@ compare_files() {
 }
 
 # test on a first dataset of 10 events
-source $Tracking_path/CI/CPU/scripts/ModuleMapCreator.10evts.1.sh 1>/dev/null
+source $MMG_path/CI/CPU/scripts/ModuleMapCreator.10evts.1.sh 1>/dev/null
 # MM doublet 10 events
-compare_files $Tracking_path/log/ModuleMap.$year.10evts.1.doublets.txt $Tracking_path/CI/CPU/data.$year/MM.$year.10events/ModuleMap.$year.10evts.1.doublets.txt "Module map doublet for 10 events:"
+compare_files $MMG_path/log/ModuleMap.$year.10evts.1.doublets.txt $MMG_path/CI/CPU/data.$year/MM.$year.10events/ModuleMap.$year.10evts.1.doublets.txt "Module map doublet for 10 events:"
 # MM triplet 10 other events
-compare_files $Tracking_path/log/ModuleMap.$year.10evts.1.triplets.txt $Tracking_path/CI/CPU/data.$year/MM.$year.10events/ModuleMap.$year.10evts.1.triplets.txt "Module map triplet for 10 events:"
+compare_files $MMG_path/log/ModuleMap.$year.10evts.1.triplets.txt $MMG_path/CI/CPU/data.$year/MM.$year.10events/ModuleMap.$year.10evts.1.triplets.txt "Module map triplet for 10 events:"
 
 # test on a second dataset of 10 events
-source $Tracking_path/CI/CPU/scripts/ModuleMapCreator.10evts.2.sh 1>/dev/null
+source $MMG_path/CI/CPU/scripts/ModuleMapCreator.10evts.2.sh 1>/dev/null
 # MM doublet 10 events
-compare_files $Tracking_path/log/ModuleMap.$year.10evts.2.doublets.txt $Tracking_path/CI/CPU/data.$year/MM.$year.10events/ModuleMap.$year.10evts.2.doublets.txt "Module map doublet for 10 events:"
+compare_files $MMG_path/log/ModuleMap.$year.10evts.2.doublets.txt $MMG_path/CI/CPU/data.$year/MM.$year.10events/ModuleMap.$year.10evts.2.doublets.txt "Module map doublet for 10 events:"
 # MM triplet 10 other events
-compare_files $Tracking_path/log/ModuleMap.$year.10evts.2.triplets.txt $Tracking_path/CI/CPU/data.$year/MM.$year.10events/ModuleMap.$year.10evts.2.triplets.txt "Module map triplet for 10 events:"
+compare_files $MMG_path/log/ModuleMap.$year.10evts.2.triplets.txt $MMG_path/CI/CPU/data.$year/MM.$year.10events/ModuleMap.$year.10evts.2.triplets.txt "Module map triplet for 10 events:"
 
 # test MM merge
-source $Tracking_path/CI/CPU/scripts/ModuleMapFileMerger.sh 1>/dev/null
+source $MMG_path/CI/CPU/scripts/ModuleMapFileMerger.sh 1>/dev/null
 # MM doublet 20 events
-compare_files $Tracking_path/log/ModuleMap.$year.20evts.doublets.txt $Tracking_path/CI/CPU/data.$year/MM.$year.20events/ModuleMap.$year.20evts.doublets.txt "Module Map File Merger - doublets:"
+compare_files $MMG_path/log/ModuleMap.$year.20evts.doublets.txt $MMG_path/CI/CPU/data.$year/MM.$year.20events/ModuleMap.$year.20evts.doublets.txt "Module Map File Merger - doublets:"
 
 # MM doublet 20 events
-compare_files $Tracking_path/log/ModuleMap.$year.20evts.triplets.txt $Tracking_path/CI/CPU/data.$year/MM.$year.20events/ModuleMap.$year.20evts.triplets.txt "Module Map File Merger - triplets:"
+compare_files $MMG_path/log/ModuleMap.$year.20evts.triplets.txt $MMG_path/CI/CPU/data.$year/MM.$year.20events/ModuleMap.$year.20evts.triplets.txt "Module Map File Merger - triplets:"

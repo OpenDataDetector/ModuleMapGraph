@@ -6,7 +6,7 @@ output_dir=$3 # output directory where the Module Maps will be stored
 mail=${4:-""} # if we want to send email on job status 
 
 #workdir=/sps/atlas/a/avallier/itk/GNN4ITkTeam/ModuleMapGraph
-workdir=${Tracking_path}
+workdir=${MMG_path}
 
 while read -r folder ; do
     slurm_log_dir=logs/

@@ -38,16 +38,16 @@ template <class T> class CUDA_edge_layer_connector
     bool *_hits_in_tracks; // hits[indice] = true if the hit is part of an existing track / false elsewhere (avoid track duplication)
     int _nb_layers, _max_layers;
     int _nb_edges;
-    int *_edges_position;
+//    int *_edges_position;
     CUDA_edges<T> *_edges; // full list of edges after the cut of low scores
     CUDA_edges<T> *_edge_layers; // list of layers that contains the edges with: next layer edge source = pervious layer edge target
 //    CUDA_mask _last_edges_mask; // mask for last edges in *_edges
-    int **_layer_edges_position;
+//    int **_layer_edges_position;
     std::string _events_dir, _event_filename_pattern, _output_dir, _module_map_dir;
     T _weights_cut;
     int _min_hits;
     T _factor;
-    CUDA_tracks *_tracks;
+    CUDA_tracks<T> *_tracks;
 
     // GPU data
     int _blocks;
@@ -63,7 +63,7 @@ template <class T> class CUDA_edge_layer_connector
     ~CUDA_edge_layer_connector ();
 
     inline CUDA_graph<T>* graph () {return _G;}
-    inline CUDA_tracks* cuda_tracks () {return _tracks;}
+    inline CUDA_tracks<T>* cuda_tracks () {return _tracks;}
     void build_tracks ();
     void weight_cuts ();
     void first_edges (CUDA_edges<T>&);

@@ -65,17 +65,6 @@ __global__ void tag (int layer_nb_edges, int *layer_target, int *layer_tag, int 
     layer_tag[i] = next_layer_tag [j];
 }
 
-//-----------------------------------------------------------------------------
-__global__ void true_edge_tags (bool *tracks_tag, int *layer_tag, int nb_edges)
-//-----------------------------------------------------------------------------
-{
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
-  if (i >= nb_edges) return;
-
-  int tag = layer_tag[i];
-  if (tag) tracks_tag[tag] = true;
-}
-
 //----------------------------------------------------------------------------------------------
 template <class T>
 __global__ void duplicate_vertices (int *tag, int *vertex, T* weight, T factor, int nb_vertices)
@@ -84,18 +73,11 @@ __global__ void duplicate_vertices (int *tag, int *vertex, T* weight, T factor, 
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   int j = blockIdx.y * blockDim.y + threadIdx.y;
 
-  if (i >= nb_vertices || j >= nb_vertices || i == j) return;
+  if (i >= nb_vertices || j >= nb_vertices || i >= j) return;
   if (vertex[i] != vertex[j]) return;
 
-  if (factor*weight[i] < weight[j]) {
-    tag[i] = 0;
-    return;
-  }
-
-  if (weight[i] == weight[j]) {
-    int k = (i < j) ? i : j; // select largest chain
-    tag[k] = 0;
-  }
+  int k = (factor*weight[i] < weight[j]) ? i : j;
+  tag[k] = 0;
 }
 
 //---------------------------------------------------------------------------------------------------------------------------------------------------

@@ -46,7 +46,8 @@ int main (int argc, char* argv[])
   if (vm.empty()) return EXIT_FAILURE;
 
   std::string dump_file = vm["input-dump"].as<std::string>();
-  
+  std::string log_path(""), log_particles_filenames(""), log_hits_filenames("");
+
   // Define kind of input : Directly Dump root file, or csv files from acorn data reading stage
   if( dump_file != ""){
     std::cout<<"Computing a module map from dump file "<<dump_file<<std::endl;
@@ -55,7 +56,7 @@ int main (int argc, char* argv[])
 
     std::string events_path = vm["input-dir"].as<std::string>() + "/";
     std::string event_filename_pattern = vm["input-filename-pattern"].as<std::string> ();
-    std::string log_path = vm["log"].as<std::string>() + "/";
+    log_path = vm["log"].as<std::string>() + "/";
     std::cout << "log = " << log_path << std::endl;
     if (log_path != "") {
       system (("mkdir -p " + log_path).c_str());
@@ -63,7 +64,7 @@ int main (int argc, char* argv[])
     
 
     // log all particles events filenames
-    std::string log_particles_filenames = log_path + "events-particles.txt";
+    log_particles_filenames = log_path + "events-particles.txt";
     std::string cmd_particles = "ls " + events_path + "|grep " + event_filename_pattern + " |grep particles.csv > " + log_particles_filenames;
     system (cmd_particles.c_str());
     // open log file
@@ -72,7 +73,7 @@ int main (int argc, char* argv[])
     p_file.close();
 
     // log all hits events filenames
-    std::string log_hits_filenames = log_path + "events-hits.txt";
+    log_hits_filenames = log_path + "events-hits.txt";
     std::string cmd_hits = "ls " + events_path + "|grep " + event_filename_pattern + " |grep hits.csv > " + log_hits_filenames;
     system (cmd_hits.c_str());
     cmd_hits = "ls " + events_path + "|grep " + event_filename_pattern + " |grep truth.csv >> " + log_hits_filenames;
@@ -104,12 +105,13 @@ int main (int argc, char* argv[])
   //////////////////////
 
   start = clock();
+  module_map_triplet<data_type2> my_module_map; 
   
   if(dump_file!=""){
-    module_map_triplet<data_type2> my_module_map (vm);
+    my_module_map = module_map_triplet<data_type2>(vm);
   }
   else{
-    module_map_triplet<data_type2> my_module_map (vm, log_hits_filenames, log_particles_filenames);
+    my_module_map = module_map_triplet<data_type2>(vm, log_hits_filenames, log_particles_filenames);
   }
 
   if (vm["save-module-map-on-disk-root"].as<bool> ())

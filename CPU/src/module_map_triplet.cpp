@@ -69,13 +69,13 @@ module_map_triplet<T>::module_map_triplet(boost::program_options::variables_map&
   TFile* f = TFile::Open(dump_file.c_str());
 
   if(!f){
-    throw std::invalid_argument ("Cannot open dump file "+std::ifstream(dump_file));
+    throw std::invalid_argument ("Cannot open dump file "+dump_file);
   }
 
   TTree* dump_tree = (TTree*) f->Get("GNN4ITk");
 
   if(!dump_tree){
-    throw std::invalid_argument ("Cannot get TTree GNN4ITk in dump file "+std::ifstream(dump_file));
+    throw std::invalid_argument ("Cannot get TTree GNN4ITk in dump file "+dump_file);
   }
 
   int Nevents = dump_tree->GetEntries();

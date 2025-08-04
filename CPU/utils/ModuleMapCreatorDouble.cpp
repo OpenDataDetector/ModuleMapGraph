@@ -45,16 +45,19 @@ int main (int argc, char* argv[])
   boost::program_options::variables_map vm = my_common_options.parse (desc, argc, argv);
   if (vm.empty()) return EXIT_FAILURE;
 
-  std::string dump_file = vm["input-dump"].as<std::string>();
+  // Define kind of input : Directly Dump root file, or csv files from acorn data reading stage
+  const bool from_root_dump = vm.find("input-dump") != vm.end();
+
+  std::string dump_file("");
   std::string log_path(""), log_particles_filenames(""), log_hits_filenames("");
 
-  // Define kind of input : Directly Dump root file, or csv files from acorn data reading stage
-  if( dump_file != ""){
+  if(from_root_dump){
+    dump_file = vm["input-dump"].as<std::string>();
     std::cout<<"Computing a module map from dump file "<<dump_file<<std::endl;
   }
   else{
-
     std::string events_path = vm["input-dir"].as<std::string>() + "/";
+    std::cout<<"Computing a module map from csv files in "<<events_path<<std::endl;
     std::string event_filename_pattern = vm["input-filename-pattern"].as<std::string> ();
     log_path = vm["log"].as<std::string>() + "/";
     std::cout << "log = " << log_path << std::endl;
@@ -105,25 +108,25 @@ int main (int argc, char* argv[])
   //////////////////////
 
   start = clock();
-  module_map_triplet<data_type2> my_module_map; 
+  module_map_triplet<data_type2>* my_module_map(nullptr); 
   
-  if(dump_file!=""){
-    my_module_map = module_map_triplet<data_type2>(vm);
+  if(from_root_dump){
+    my_module_map = new module_map_triplet<data_type2>(vm);
   }
   else{
-    my_module_map = module_map_triplet<data_type2>(vm, log_hits_filenames, log_particles_filenames);
+    my_module_map = new module_map_triplet<data_type2>(vm, log_hits_filenames, log_particles_filenames);
   }
 
   if (vm["save-module-map-on-disk-root"].as<bool> ())
-    my_module_map.save_TTree (vm["output-module-map"].as<std::string>());
+    my_module_map->save_TTree (vm["output-module-map"].as<std::string>());
 
   if (vm["save-module-map-on-disk-txt"].as<bool> ())
-    my_module_map.save_txt (vm["output-module-map"].as<std::string>());
+    my_module_map->save_txt (vm["output-module-map"].as<std::string>());
 
   if( vm["input-module-map"].as<std::string>() != "" ) {
     module_map_triplet<data_type2> charline_module_map;
     charline_module_map.read_TTree (vm["input-module-map"].as<std::string>());
-    if (my_module_map == charline_module_map) std::cout << green << "Module Map Build OK" << reset;
+    if (*my_module_map == charline_module_map) std::cout << green << "Module Map Build OK" << reset;
     else std::cout << red << "Module Map Build FAILED" << reset;
   }
 
@@ -133,7 +136,7 @@ int main (int argc, char* argv[])
   int min = time / 60;
   int sec = time - 60 * min;
   std::cout << green << "module map build cpu time : " << min << "'" << sec << "\"" << reset;
-
+  delete my_module_map;
   std::cout << "end of run"<< std::endl;
 
   return 0;

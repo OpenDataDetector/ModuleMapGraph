@@ -149,9 +149,11 @@ __global__ void filter_tracks (bool *mask, int *last_vertex, int *nb_hits_per_tr
   if (!mask[i] || !mask[j]) return;
   if (last_vertex[i] != last_vertex[j]) return;
 
-//  int k = nb_hits_per_track[i] * weights[i] < nb_hits_per_track[j] * weights[j] ? i : j;
-  int k = nb_hits_per_track[i] < nb_hits_per_track[j] ? i : j;
-  mask[k] = 0;
+  int D_nb_hits = nb_hits_per_track[i] - nb_hits_per_track[j];
+  T D_weight = pow (0.5, D_nb_hits);
+
+  int k = nb_hits_per_track[i] * weights[i] < nb_hits_per_track[j] * weights[j] * D_weight ? i : j;
+//  mask[k] = 0;
 }
 
 //---------------------------------------------------------------------------------------------------------------------------------------------------
@@ -265,6 +267,11 @@ __global__ void evaluate_track_reconstruction (int *true_positive, int *false_po
 
   perfect[i] = (nb_reconstructed_tracks[i] == nb_real_tracks[p+1] - nb_real_tracks[p]);
   partial[i] = !perfect[i] && (nb_reconstructed_tracks[i] >= 0.5 * (nb_real_tracks[p+1] - nb_real_tracks[p]));
+  if (real_tracks[nb_real_tracks[p+1]-1] == 290060) {
+    printf ("i = %d, nb reals tracks = %d \n", i, nb_real_tracks[p+1] - nb_real_tracks[p]);
+    printf ("i = %d, nb reconstructed = %d \n", i, nb_reconstructed_tracks[i]);
+    printf ("i = %d, TP = %d, TN = %d \n", i, TP, TN);
+  }
 }
 
 /*
@@ -409,32 +416,32 @@ void CUDA_tracks<T>::filter (int min_hits, int blocks)
   int *reduced_nb_hits;
   int *reduced_hits;
   int *reduced_initial_positions;
-//  int *reduced_last_vertex; // delete after debug
-//  T * reduced_weights; // delete after debug
+  int *reduced_last_vertex; // delete after debug
+  T * reduced_weights; // delete after debug
   cudaMalloc (&reduced_initial_positions, _max_tracks * sizeof(int));
   cudaMalloc (&reduced_nb_hits, _max_tracks * sizeof(int));
   cudaMalloc (&reduced_hits, _size * sizeof(int));
-//  cudaMalloc (&reduced_last_vertex, _max_tracks * sizeof(int)); // delete after debug
-//  cudaMalloc (&reduced_weights, _max_tracks * sizeof(T)); // delete after debug
+  cudaMalloc (&reduced_last_vertex, _max_tracks * sizeof(int)); // delete after debug
+  cudaMalloc (&reduced_weights, _max_tracks * sizeof(T)); // delete after debug
 
   grid_dim = ((full_max_tracks + blocks - 1) / blocks);
   compact_stream<<<grid_dim,blocks>>> (reduced_initial_positions, initial_positions, tracks_filter.cuda_mask(), tracks_filter.cuda_mask_sum(), full_max_tracks);
   compact_stream<<<grid_dim,blocks>>> (reduced_nb_hits, _nb_hits, tracks_filter.cuda_mask(), tracks_filter.cuda_mask_sum(), full_max_tracks);
-//  compact_stream<<<grid_dim,blocks>>> (reduced_last_vertex, _last_vertex, tracks_filter.cuda_mask(), tracks_filter.cuda_mask_sum(), full_max_tracks); // delete after debug
-//  compact_stream<<<grid_dim,blocks>>> (reduced_weights, _weights, tracks_filter.cuda_mask(), tracks_filter.cuda_mask_sum(), full_max_tracks); // delete after debug
+  compact_stream<<<grid_dim,blocks>>> (reduced_last_vertex, _last_vertex, tracks_filter.cuda_mask(), tracks_filter.cuda_mask_sum(), full_max_tracks); // delete after debug
+  compact_stream<<<grid_dim,blocks>>> (reduced_weights, _weights, tracks_filter.cuda_mask(), tracks_filter.cuda_mask_sum(), full_max_tracks); // delete after debug
 
   grid_dim = ((_max_tracks + blocks - 1) / blocks);
   compact_stream<<<grid_dim,blocks>>> (reduced_hits, _hits, _max_hits_per_track, reduced_initial_positions, _max_tracks);
 
   cudaFree (_nb_hits);
   cudaFree (_hits);
-//  cudaFree (_last_vertex); // delete after debug
-//  cudaFree (_weights); // delete after debug
+  cudaFree (_last_vertex); // delete after debug
+  cudaFree (_weights); // delete after debug
 //  cudaDeviceSynchronize();
   _nb_hits = reduced_nb_hits;
   _hits = reduced_hits;
-//  _last_vertex = reduced_last_vertex; // delete after debug
-//  _weights = reduced_weights; // delete after debug
+  _last_vertex = reduced_last_vertex; // delete after debug
+  _weights = reduced_weights; // delete after debug
 }
 
 //----------------------------------------------------------------------------------------------
@@ -444,12 +451,12 @@ void CUDA_tracks<T>::save (int min_hits, const std::vector<int>& hitsID,  std::s
 {
   std::cout << "copy data GPU -> CPU" << std::endl;
   std::vector<int> nb_hits(_max_tracks), hits(_size);
-//  std::vector<T> weights (_max_tracks); // delete after debug
-//  std::vector<int> last_vertex (_max_tracks); // delete after debug
+  std::vector<T> weights (_max_tracks); // delete after debug
+  std::vector<int> last_vertex (_max_tracks); // delete after debug
   cudaMemcpy (nb_hits.data(), _nb_hits, _max_tracks * sizeof(int), cudaMemcpyDeviceToHost);
   cudaMemcpy (hits.data(), _hits, _size * sizeof(int), cudaMemcpyDeviceToHost);
-//  cudaMemcpy (weights.data(), _weights, _max_tracks * sizeof(T), cudaMemcpyDeviceToHost); // delete after debug
-//  cudaMemcpy (last_vertex.data(), _last_vertex, _max_tracks * sizeof(int), cudaMemcpyDeviceToHost); // delete after debug
+  cudaMemcpy (weights.data(), _weights, _max_tracks * sizeof(T), cudaMemcpyDeviceToHost); // delete after debug
+  cudaMemcpy (last_vertex.data(), _last_vertex, _max_tracks * sizeof(int), cudaMemcpyDeviceToHost); // delete after debug
 
   std::cout << "removing file " << filename << std::endl;
   std::string cmd = "rm " + filename;
@@ -466,7 +473,7 @@ void CUDA_tracks<T>::save (int min_hits, const std::vector<int>& hitsID,  std::s
         assert (indice < maxID);
         outfile << hitsID[indice] << " ";
       }
-//      outfile << " | " << nb_hits[i]*weights[i] << " | " << last_vertex[i]; // delete after debug
+      outfile << " | " << nb_hits[i]*weights[i] << " | " << last_vertex[i]; // delete after debug
       outfile << std::endl;
     }
   outfile.close();

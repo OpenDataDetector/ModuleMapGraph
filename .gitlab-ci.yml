@@ -81,7 +81,7 @@ ModuleMap_2024:
     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/events CI/events
     - mkdir "$MMG_path/log"
     - ls /eos
-    - ls /eos/user/g/gnn4itk/
+    - ls /eos/atlas/atlascerngroupdisk
     - ls /eos/atlas
     - ls /eos/atlas/atlascerngroupdisk
     - ls /eos/atlas/atlascerngroupdisk/perf-idtracking

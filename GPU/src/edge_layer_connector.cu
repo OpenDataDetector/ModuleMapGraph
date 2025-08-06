@@ -381,7 +381,7 @@ CUDA_edge_layer_connector<T>::CUDA_edge_layer_connector (boost::program_options:
       (*_tracks).add (_edge_layers[i], _blocks);
     }
 
-    (*_tracks).filter (_min_hits, _blocks);
+//    (*_tracks).filter (_min_hits, _blocks);
     cudaDeviceSynchronize();
     end = end_tracks = clock ();
 

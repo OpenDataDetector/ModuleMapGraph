@@ -70,7 +70,7 @@ ModuleMap_2024:
   stage: test
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
-    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
+    - echo "${gnn4itk_robot_psswd}" | kinit -f ${gnn4itk_robot_username}@CERN.CH
     - klist -e
     - yum install -y which # needed for LCG setup
     - yum install -y R # needed for LCG setup

@@ -153,27 +153,6 @@ CUDA_hits<T>::CUDA_hits ()
   _size = _position = 0;
 }
 
-//-------------------------
-template <class T>
-CUDA_hits<T>::~CUDA_hits ()
-//-------------------------
-{
-  if (_size) {
-    cudaFree (_ACORN_positions);
-    cudaFree (_cuda_hit_indice);
-    cudaFree (_cuda_phi);
-    cudaFree (_cuda_eta);
-    cudaFree (_cuda_R);
-    cudaFree (_cuda_z);
-    cudaFree (_cuda_y);
-    cudaFree (_cuda_x);
-    //  cudaFree (_cuda_module_id);
-    cudaFree (_cuda_hit_id);
-  }
-
-  _size = _position = 0;
-}
-
 //-------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
 CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, uint64_t* hitID, uint64_t* moduleID, T* x, T* y, T* z, int size, int blocks)
@@ -396,4 +375,88 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, uint64_t* hitID
   std::cout << "initial nb elts = " << size << std::endl;
   std::cout << "nb of elts in MM = " << _size << std::endl;
 */
+}
+
+//-------------------------
+template <class T>
+CUDA_hits<T>::~CUDA_hits ()
+//-------------------------
+{
+  if (_size) {
+    cudaFree (_ACORN_positions);
+    cudaFree (_cuda_hit_indice);
+    cudaFree (_cuda_phi);
+    cudaFree (_cuda_eta);
+    cudaFree (_cuda_R);
+    cudaFree (_cuda_z);
+    cudaFree (_cuda_y);
+    cudaFree (_cuda_x);
+    //  cudaFree (_cuda_module_id);
+    cudaFree (_cuda_hit_id);
+  }
+
+  _size = _position = 0;
+}
+
+//------------------------------------------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_hits<T>::add_event (const std::string& event_id, TTree_hits<T>& TThits, const std::multimap<uint64_t,int>& module_map)
+//------------------------------------------------------------------------------------------------------------------------------
+{
+  assert (!_size);
+
+  std::vector<int> hit_indice;
+  std::vector<uint64_t> hit_id;
+  std::vector<T> x, y, z;
+  hit_indice.push_back (0);
+  _event_ID = event_id;
+
+  std::vector<int> nb_hits (module_map.size(), 0);
+  for (std::pair<uint64_t, int> map : TThits.hits_map()) {
+    std::_Rb_tree_const_iterator<std::pair<const uint64_t, int>> it = module_map.find (map.first);
+    if (it != module_map.end()) {
+      int hit_location = map.second;
+      if (std::find (hit_id.begin(), hit_id.end(), TThits.hit_id(hit_location)) == hit_id.end()) {
+        nb_hits[it->second] += 1;
+        hit_id.push_back (TThits.hit_id (hit_location));
+        x.push_back (TThits.x (hit_location));
+        y.push_back (TThits.y (hit_location));
+        z.push_back (TThits.z (hit_location));
+      }
+    }
+  }
+
+  for (int i=0; i<nb_hits.size(); i++)
+    hit_indice.push_back (hit_indice[i] + nb_hits[i]);
+
+  _size = hit_indice [hit_indice.size()-1];
+
+  if (!_gpu_mem_allocated) {
+    assert (_size > 0);
+    _gpu_mem_allocated = true;
+    cudaMalloc (&_cuda_hit_id, _size * sizeof(uint64_t));
+    cudaMalloc (&_cuda_x, _size * sizeof(T));
+    cudaMalloc (&_cuda_y, _size * sizeof(T));
+    cudaMalloc (&_cuda_z, _size * sizeof(T));
+    cudaMalloc (&_cuda_R, _size * sizeof(T));
+    cudaMalloc (&_cuda_eta, _size * sizeof(T));
+    cudaMalloc (&_cuda_phi, _size * sizeof(T));
+    cudaMalloc (&_cuda_hit_indice, hit_indice.size() * sizeof(int));
+    _cuda_vertices.init (_size);
+
+    cudaMemcpy (_cuda_hit_id, hit_id.data(), _size * sizeof(uint64_t), cudaMemcpyHostToDevice);
+    cudaMemcpy (_cuda_x, x.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
+    cudaMemcpy (_cuda_y, y.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
+    cudaMemcpy (_cuda_z, z.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
+    cudaMemcpy (_cuda_hit_indice, hit_indice.data(), hit_indice.size() * sizeof (int), cudaMemcpyHostToDevice);
+  }
+}
+
+//-------------------------------
+template <class T>
+void CUDA_hits<T>::decorations ()
+//-------------------------------
+{
+  dim3 grid_dim ((_size + _blocks - 1) / _blocks);
+  hits_constants<<<grid_dim,_blocks>>> (_cuda_R, _cuda_eta, _cuda_phi, _cuda_x, _cuda_y, _cuda_z, _size);
 }

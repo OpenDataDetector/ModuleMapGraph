@@ -90,6 +90,8 @@ if __name__ == '__main__':
       b'GraphBuilder.cu.exe',
       b'--gpu-nb-blocks=512',
       b'--gpu-nb-events=1',
+      b"--gpu-core=0",
+      b'--gpu-loop-unrolling=True',
       b'--input-dir=1event',
       b'--input-filename-pattern=event',
       b'--input-module-map=ModuleMap.90k',

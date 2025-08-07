@@ -157,12 +157,11 @@ __global__ void doublet_edge_sum (int *edge_sum, int nb_doublets, const int *dou
   edge_sum[i] = nb_edges_per_src_hit[doublet_offsets[i]];
 }
 
-
 // Kernel that implements the triplet hit counting, necessary for the triplet unrolling
-__global__ void count_triplet_hits(int nb_triplets, const int *modules12_map,
-                                   const int *modules23_map,
-                                   const int *edge_indices,
-                                   int *src_hits_per_triplet) {
+//-----------------------------------------------------------------------------------------------------
+__global__ void count_triplet_hits(int nb_triplets, const int *modules12_map, const int *modules23_map,
+                                   const int *edge_indices, int *src_hits_per_triplet) {
+//-----------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= nb_triplets) {
     return;
@@ -187,22 +186,23 @@ __global__ void count_triplet_hits(int nb_triplets, const int *modules12_map,
 
 // Device function that implements the inner loop body of the triplet cuts.
 // Could be used to unify the implementation of the workflow with and without unrolling
+//-------------------------------------------------------------------------------------------------------------------------------------------------------
 template <typename T>
 __device__ void triplet_cuts_inner_loop_body(
     int i, int k, int last12, int shift23, int ind23, T *x, T *y, T *z, T *R,
-    T *z0, T *phi_slope, T *deta, T *dphi, T *MD12_z0_min, T *MD12_z0_max,
-    T *MD12_deta_min, T *MD12_deta_max, T *MD12_phi_slope_min,
-    T *MD12_phi_slope_max, T *MD12_dphi_min, T *MD12_dphi_max, T *MD23_z0_min,
-    T *MD23_z0_max, T *MD23_deta_min, T *MD23_deta_max, T *MD23_phi_slope_min,
-    T *MD23_phi_slope_max, T *MD23_dphi_min, T *MD23_dphi_max, T *diff_dydx_min,
-    T *diff_dydx_max, T *diff_dzdr_min, T *diff_dzdr_max, T pi, int *M1_SP,
-    int *M2_SP, int *sorted_M2_SP, int *edge_indices, bool *vertices,
-    bool *edge_tag, T epsilon) {
+    T *z0, T *phi_slope, T *deta, T *dphi,
+    T *MD12_z0_min, T *MD12_z0_max, T *MD12_deta_min, T *MD12_deta_max, T *MD12_phi_slope_min, T *MD12_phi_slope_max, T *MD12_dphi_min, T *MD12_dphi_max,
+    T *MD23_z0_min, T *MD23_z0_max, T *MD23_deta_min, T *MD23_deta_max, T *MD23_phi_slope_min, T *MD23_phi_slope_max, T *MD23_dphi_min, T *MD23_dphi_max,
+    T *diff_dydx_min, T *diff_dydx_max, T *diff_dzdr_min, T *diff_dzdr_max, T pi,
+    int *M1_SP, int *M2_SP, int *sorted_M2_SP, int *edge_indices, bool *vertices, bool *edge_tag, T epsilon)
+//-------------------------------------------------------------------------------------------------------------------------------------------------------
+{
   int p = sorted_M2_SP[k];
 
   int SP1 = M1_SP[p];
   int SP2 = M2_SP[p];
   bool next_ind = false;
+
   if (k < last12) {
     next_ind = (SP2 != (M2_SP[sorted_M2_SP[k + 1]]));
   }
@@ -248,30 +248,27 @@ __device__ void triplet_cuts_inner_loop_body(
   }
 }
 
-
+//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <typename T>
 __global__ void triplet_cuts_loop_unrolling(int nb_src_hits_per_triplet_sum, int nb_triplets,
-                      const int *triplet_offsets, const int *modules12_map,
-                      const int *modules23_map, T *x, T *y, T *z, T *R, T *z0,
-                      T *phi_slope, T *deta, T *dphi, T *MD12_z0_min,
-                      T *MD12_z0_max, T *MD12_deta_min, T *MD12_deta_max,
-                      T *MD12_phi_slope_min, T *MD12_phi_slope_max,
-                      T *MD12_dphi_min, T *MD12_dphi_max, T *MD23_z0_min,
-                      T *MD23_z0_max, T *MD23_deta_min, T *MD23_deta_max,
-                      T *MD23_phi_slope_min, T *MD23_phi_slope_max,
-                      T *MD23_dphi_min, T *MD23_dphi_max, T *diff_dydx_min,
-                      T *diff_dydx_max, T *diff_dzdr_min, T *diff_dzdr_max,
+                      const int *triplet_offsets, const int *modules12_map, const int *modules23_map, T *x, T *y, T *z, T *R, T *z0,
+                      T *phi_slope, T *deta, T *dphi,
+                      T *MD12_z0_min, T *MD12_z0_max, T *MD12_deta_min, T *MD12_deta_max, T *MD12_phi_slope_min, T *MD12_phi_slope_max, T *MD12_dphi_min, T *MD12_dphi_max,
+                      T *MD23_z0_min, T *MD23_z0_max, T *MD23_deta_min, T *MD23_deta_max, T *MD23_phi_slope_min, T *MD23_phi_slope_max, T *MD23_dphi_min, T *MD23_dphi_max,
+                      T *diff_dydx_min, T *diff_dydx_max, T *diff_dzdr_min, T *diff_dzdr_max,
                       T pi, int *M1_SP, int *M2_SP, int *sorted_M2_SP,
-                      int *edge_indices, bool *vertices, bool *edge_tag,
-                      T epsilon) {
-  int ii = blockIdx.x * blockDim.x + threadIdx.x;
-  if (ii >= nb_src_hits_per_triplet_sum) {
+                      int *edge_indices, bool *vertices, bool *edge_tag, T epsilon)
+//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= nb_src_hits_per_triplet_sum) {
     return;
   }
 
   // Find triplet index
   int triplet_index = 0;
-  locateInPrefixSumBisect(0, nb_triplets, ii, triplet_index, triplet_offsets);
+
+  locateInPrefixSumBisect(0, nb_triplets, i, triplet_index, triplet_offsets);
 
   int module12 = modules12_map[triplet_index];
   int module23 = modules23_map[triplet_index];
@@ -290,17 +287,13 @@ __global__ void triplet_cuts_loop_unrolling(int nb_src_hits_per_triplet_sum, int
   int ind23 = shift23 + nb_hits_M23;
 
   // TODO does this work???
-  const int k = shift12 + (ii - triplet_offsets[triplet_index]);
+  const int k = shift12 + (i - triplet_offsets[triplet_index]);
 
-  // From here on starts the original kernel, with the loop over k pulled out of
-  // the kernel
+  // From here on starts the original kernel, with the loop over k pulled out of the kernel
   triplet_cuts_inner_loop_body(
-      triplet_index, k, last12, shift23, ind23, x, y, z, R, z0, phi_slope, deta,
-      dphi, MD12_z0_min, MD12_z0_max, MD12_deta_min, MD12_deta_max,
-      MD12_phi_slope_min, MD12_phi_slope_max, MD12_dphi_min, MD12_dphi_max,
-      MD23_z0_min, MD23_z0_max, MD23_deta_min, MD23_deta_max,
-      MD23_phi_slope_min, MD23_phi_slope_max, MD23_dphi_min, MD23_dphi_max,
-      diff_dydx_min, diff_dydx_max, diff_dzdr_min, diff_dzdr_max, pi, M1_SP,
-      M2_SP, sorted_M2_SP, edge_indices, vertices, edge_tag, epsilon);
+      triplet_index, k, last12, shift23, ind23, x, y, z, R, z0, phi_slope, deta, dphi,
+      MD12_z0_min, MD12_z0_max, MD12_deta_min, MD12_deta_max, MD12_phi_slope_min, MD12_phi_slope_max, MD12_dphi_min, MD12_dphi_max,
+      MD23_z0_min, MD23_z0_max, MD23_deta_min, MD23_deta_max, MD23_phi_slope_min, MD23_phi_slope_max, MD23_dphi_min, MD23_dphi_max,
+      diff_dydx_min, diff_dydx_max, diff_dzdr_min, diff_dzdr_max,
+      pi, M1_SP, M2_SP, sorted_M2_SP, edge_indices, vertices, edge_tag, epsilon);
 }
-

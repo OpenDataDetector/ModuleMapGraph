@@ -73,18 +73,11 @@ __global__ void duplicate_vertices (int *tag, int *vertex, T* weight, T factor, 
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   int j = blockIdx.y * blockDim.y + threadIdx.y;
 
-  if (i >= nb_vertices || j >= nb_vertices || i == j) return;
+  if (i >= nb_vertices || j >= nb_vertices || i >= j) return;
   if (vertex[i] != vertex[j]) return;
 
-  if (factor*weight[i] < weight[j]) {
-    tag[i] = 0;
-    return;
-  }
-
-  if (weight[i] == weight[j]) {
-    int k = (i < j) ? i : j; // select largest chain
-    tag[k] = 0;
-  }
+  int k = (factor*weight[i] < weight[j]) ? i : j;
+  tag[k] = 0;
 }
 
 //---------------------------------------------------------------------------------------------------------------------------------------------------
@@ -158,6 +151,22 @@ __global__ void merge_by_key (T *vertex, T *next_layer_vertices, T *new_vertices
 
   vertex[i] = edge_set[k];
 }
+
+/*
+//------------------------------------------------------------------------------------------------------------------------------------------------------
+__global__ void filter_edges (bool *filter_mask, bool *mask, int *source, int *target, int nb_edges ,int *ref_source, int *ref_target, int nb_ref_edges)
+//------------------------------------------------------------------------------------------------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  int j = blockIdx.y * blockDim.y + threadIdx.y;
+
+  if (i >= nb_edges || j >= nb_ref_edges) return;
+  if (!mask[i]) return;
+
+  if (source[i] == ref_source[j]  &&  target[i] == ref_target[j])
+    filter_mask[i] = true;
+}
+*/
 
 //----------------------------------------------------------------------------------------------------------
 __global__ void convert2ACORN (int *ACORN_edge_vertex, int *edge_vertex, int *ACORN_positions, int nb_edges)
@@ -347,11 +356,13 @@ void CUDA_edges<T>::build (CUDA_edges<T>* edges, CUDA_mask& mask, int blocks)
   cudaMalloc (&_edge_target, _nb_edges * sizeof(int));
   cudaMalloc (&_edge_weight, _nb_edges * sizeof(T));
   cudaMalloc (&_edge_tag, _nb_edges * sizeof(int));
+//  cudaMalloc (&_edge_global_position, _nb_edges * sizeof(int));
 
   compact_stream<int><<<grid_dim,blocks>>> (_edge_source, (*edges)._edge_source, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
   compact_stream<int><<<grid_dim,blocks>>> (_edge_target, (*edges)._edge_target, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
   compact_stream<T><<<grid_dim,blocks>>> (_edge_weight, (*edges)._edge_weight, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
   compact_stream<int><<<grid_dim,blocks>>> (_edge_tag, (*edges)._edge_tag, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
+//  compact_stream<int><<<grid_dim,blocks>>> (_edge_global_position, mask.cuda_mask_sum(), mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -453,6 +464,7 @@ void CUDA_edges<T>::merge_edges (CUDA_edges<T>& next_layer_edges, CUDA_edges<T>&
 //---------------------------------------------------------------------------------------------------------------
 {
   dim3 grid_dim ((_nb_edges + blocks - 1) / blocks);
+  _nb_edges = next_layer_edges._nb_edges + new_edges._nb_edges;
   merge_by_key<<<grid_dim,blocks>>> (_edge_source, next_layer_edges._edge_source, new_edges._edge_source, key, next_layer_edges._nb_edges, _nb_edges);
   merge_by_key<<<grid_dim,blocks>>> (_edge_target, next_layer_edges._edge_target, new_edges._edge_target, key, next_layer_edges._nb_edges, _nb_edges);
   merge_by_key<<<grid_dim,blocks>>> (_edge_weight, next_layer_edges._edge_weight, new_edges._edge_weight, key, next_layer_edges._nb_edges, _nb_edges);
@@ -485,6 +497,23 @@ void CUDA_edges<T>::untag_duplicate_targets (T factor, int blocks)
 
   duplicate_vertices<<<grid_dim_2D,block_dim_2D>>> (_edge_tag, _edge_target, _edge_weight, factor, _nb_edges);
 }
+
+/*
+//------------------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_edges<T>::filter (CUDA_mask& mask, CUDA_edges<T>& edges, CUDA_edges<T>& ref_edges, int blocks)
+//------------------------------------------------------------------------------------------------------
+{
+  int nb_edges = mask.size();
+  int blocks = (nb_edges + blocks_2D - 1) / blocks_2D;
+  int block_dim2 = (ref_edges._nb_edges + blocks_2D - 1) / blocks_2D;
+  dim3 grid_dim_2D (block_dim1, block_dim2);
+  CUDA_mask filter_mask (_nb_edges);
+
+  filter_edges<<<grid_dim_2D,block_dim_2D>>> (filter_mask.cuda_mask(), mask.cuda_mask(), _edge_source, _edge_target, _nb_edges, ref_edges._edge_source, ref_edges._edge_target, ref_edges._nb_edges);
+  cudaMemcpy (mask.cuda_mask(), filter_mask.cuda_mask(), _nb_edges * sizeof (bool), cudaMemcpyDeviceToDevice);
+}
+*/
 
 //-------------------------
 template <class T>

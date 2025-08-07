@@ -121,7 +121,7 @@ void CUDA_TTree_hits<T>::add_event (std::string& event_id, TTree_hits<T>& TThits
 //------------------------------------------------------------------------------------------------------------------------------
 {
   assert (! _size);
-  clock_t start =- clock();
+  clock_t start = clock();
 
   _hit_indice.push_back (0);
   _event_ID = event_id;
@@ -150,6 +150,16 @@ void CUDA_TTree_hits<T>::add_event (std::string& event_id, TTree_hits<T>& TThits
   clock_t end = clock();
   std::cout << cyan << "cpu time for TTree_hits allocation: " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
 }
+
+
+////-------------------------------------
+///template <class T>
+//void CUDA_TTree_hits<T>::decorations ()
+////-------------------------------------
+//{
+//  dim3 grid_dim ((_size + _blocks - 1) / _blocks);
+//  hits_constants<<<grid_dim,_blocks>>> (_cuda_R, _cuda_eta, _cuda_phi, _cuda_x, _cuda_y, _cuda_z, _size);
+//}
 
 
 //--------------------------------------

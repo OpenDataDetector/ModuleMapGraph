@@ -10,8 +10,14 @@
 #* file, You can obtain one at https://mozilla.org/MPL/2.0/.
 #***********************************************************************/
 
-[[ -d build/bin ]] && rm build/bin
-ln -sf $MMG_path/build/g++/CPU $MMG_path/build/bin
+[[ -d install/bin ]] && rm install/bin
+ln -sf $MMG_path/install/g++/CPU/bin $MMG_path/install/bin
+[[ -d install/lib ]] && rm install/lib
+ln -sf $MMG_path/install/g++/CPU/lib $MMG_path/install/lib
+[[ -d install/lib64 ]] && rm install/lib64
+ln -sf $MMG_path/install/g++/CPU/lib64 $MMG_path/install/lib64
+[[ -d OUTPUT_DIR_GEN ]] && rm -Rf OUTPUT_DIR_GEN
+mkdir OUTPUT_DIR_GEN
 export ext="exe"
 PS3='please choose a program to execute: '
 programs=("Module Map Creator" "Module Map Creator (slurm)" "Module Map File Merger" "Module Map Cycles Cleaner" "Graph Builder" "Graph Builder (slurm)" "Track Builder" "Root Converter" "Return to main menu")

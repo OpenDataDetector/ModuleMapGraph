@@ -69,8 +69,8 @@ __global__ void print_vector (T* vector, int size)
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i) return;
 
-  for (int i=0; i<size; i++)
-    printf ("%d ", vector[i]);
+  for (int k=0; k<size; k++)
+    printf ("%d ", vector[k]);
 
   printf ("\n");
 }

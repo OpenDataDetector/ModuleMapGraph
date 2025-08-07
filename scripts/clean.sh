@@ -2,7 +2,7 @@
 #***********************************************************************
 #* Module Map Graph library
 #* Track reconstruction for HEP
-#* copyright © 2024 COLLARD Christophe
+#* copyright © 2024,2025 COLLARD Christophe
 #* Laboratoire des 2 Infinis - Toulouse - France (L2IT)
 #*
 #* This Source Code Form is subject to the terms of the Mozilla Public
@@ -15,19 +15,24 @@ compilers=("clean g++ build" "clean intel build" "clean mpi build" "clean nvcc b
 select opt in "${compilers[@]}"; do
   case $opt in
     "clean g++ build")
-        rm -Rf $Tracking_path/build/g++
+        rm -Rf $MMG_path/build/g++
+        rm -Rf $MMG_path/install/g++
         ;;
     "clean intel build")
-        rm -Rf $Tracking_path/build/intel
+        rm -Rf $MMG_path/build/intel
+        rm -Rf $MMG_path/install/intel
         ;;
     "clean mpi build")
-        rm -Rf $Tracking_path/build/mpi
+        rm -Rf $MMG_path/build/mpi
+        rm -Rf $MMG_path/install/mpi
         ;;
     "clean nvcc build")
-        rm -Rf $Tracking_path/build/nvcc
+        rm -Rf $MMG_path/build/nvcc
+        rm -Rf $MMG_path/install/nvcc
         ;;
     "clean nvc++ build")
-        rm -Rf $Tracking_path/build/nvc++
+        rm -Rf $MMG_path/build/nvc++
+        rm -Rf $MMG_path/install/nvc++
         ;;
     "clean all")
       echo -e '\033[31m'
@@ -35,7 +40,7 @@ select opt in "${compilers[@]}"; do
       echo -e '\033[0m'   # (optional) move to a new line
       if [[ $REPLY =~ ^[Yy]$ ]] 
       then
-        rm -Rf $Tracking_path/build
+        rm -Rf $MMG_path/build
       fi
       ;;
     "Return to main menu")

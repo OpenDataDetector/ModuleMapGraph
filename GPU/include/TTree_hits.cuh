@@ -31,17 +31,18 @@
 #include <CUDA_module_map_doublet>
 #include <hit>
 #include <hits>
+#include <CUDA_hits>
 
 
 //=============================================================
-template <class T> class CUDA_TTree_hits : public TTree_hits<T>
+template <class T> class CUDA_TTree_hits : public TTree_hits<T> //, CUDA_hits<T>
 //=============================================================
 {
   using TTree_hits<T>::_size;
   using TTree_hits<T>::_x, TTree_hits<T>::_y, TTree_hits<T>::_z;
 //  using TTree_hits<T>::_true_graph, TTree_hits<T>::_extra_features;
   using TTree_hits<T>::_hit_id;
-//  using TTree_hits<T>::_R, TTree_hits<T>::_eta, TTree_hits<T>::_phi;
+  using TTree_hits<T>::_R, TTree_hits<T>::_eta, TTree_hits<T>::_phi;
 //  using TTree_hits<T>::_moduleID_TTreeHits_map;
 
   private:
@@ -50,12 +51,14 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
     //---------
     std::string _event_ID;
     std::vector<int> _hit_indice; // indices for pts: _indice_first+1 -> indice_last
-    std::vector<T> _R, _eta, _phi;
+//    std::vector<T> _R, _eta, _phi;
 
     //---------
     // GPU data
     //---------
     bool _gpu_mem_allocated;
+//    using CUDA_hits<T>::_size;
+//    using CUDA_hits<T>::_cuda_x, CUDA_hits<T>::_cuda_y, CUDA_hits<T>::_cuda_z;
     T *_cuda_x, *_cuda_y, *_cuda_z;
     T *_cuda_R, *_cuda_eta, *_cuda_phi;
     uint64_t *_cuda_hit_id;
@@ -74,6 +77,7 @@ template <class T> class CUDA_TTree_hits : public TTree_hits<T>
     inline int size() {return _size;}
     void initialize (const std::multimap<uint64_t,int>&);
     void add_event (std::string&, TTree_hits<T>&, const std::multimap<uint64_t,int>&);
+//    void decorations ();
     inline std::string event_id () {return _event_ID;} // change value [0] if multiple id
     inline T R (int i) {return _R[i];}
     inline T eta (int i) const {return _eta[i];}

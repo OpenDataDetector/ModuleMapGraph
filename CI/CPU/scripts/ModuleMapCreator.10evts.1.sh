@@ -1,11 +1,11 @@
-ModuleMapCreator.exe \
+ModuleMapCreatorDouble.exe \
     --input-dir=CI/events/events$year-1 \
     --input-filename-pattern=event \
-    --output-module-map=$Tracking_path/log/ModuleMap.$year.10evts.1 \
+    --output-module-map=$MMG_path/log/ModuleMap.$year.10evts.1 \
     --save-module-map-on-disk-root=true \
     --save-module-map-on-disk-txt=true \
     --output-dir=OUTPUT_DIR_GEN \
-    --log=$Tracking_path/log \
+    --log=$MMG_path/log \
     --give-true-graph=True \
     --save-graph-on-disk-graphml=True \
     --save-graph-on-disk-npz=True \

@@ -420,8 +420,15 @@ GPU_ERROR_CHECK (cudaGetLastError());
   cudaMalloc (&cuda_sorted_M2_hits, nb_doublet_edges * sizeof(int));
   grid_dim = (nb_doublet_edges + _blocks - 1) / _blocks;
   init_vector<<<grid_dim,block_dim>>> (cuda_sorted_M2_hits, nb_doublet_edges);
-  grid_dim = ((_nb_doublets + _blocks - 1) / _blocks);
-  partial_quick_sort<<<grid_dim,block_dim>>> (cuda_sorted_M2_hits, cuda_reduced_M2_hits, _cuda_edge_sum, _nb_doublets);
+  if (_loop_unrolling) {
+    dim3 grid_dim_even_odd = _nb_doublets;
+    dim3 block_dim_even_odd = 64;
+    block_odd_even_sort<<<grid_dim_even_odd, block_dim_even_odd>>>(
+        cuda_reduced_M2_hits, _cuda_edge_sum, cuda_sorted_M2_hits);
+  } else {
+    grid_dim = ((_nb_doublets + _blocks - 1) / _blocks);
+    partial_quick_sort<<<grid_dim,block_dim>>> (cuda_sorted_M2_hits, cuda_reduced_M2_hits, _cuda_edge_sum, _nb_doublets);
+  }
   end_sum = clock();
 
   // -----------------------------

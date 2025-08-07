@@ -88,7 +88,7 @@ ModuleMap_2024:
     - ls /eos/atlas/atlascerngroupdisk
     - ls /eos/atlas/atlascerngroupdisk/perf-idtracking
     - ls CI/events
-    - ls CI/events/events-2024-1
+    - ls CI/events/events2024-1
     - echo  -e "\033[33;34mPlease wait, Module Map tests in progress on the 2024 dataset ...\033[0m"
     - source $MMG_path/CI/CPU/scripts/ModuleMap.CI.sh 2024
 

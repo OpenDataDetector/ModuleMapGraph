@@ -289,16 +289,18 @@ void CUDA_edges<T>::reduce (int* M1, int* M2, T* deta, T* dphi, T* phi_slope, CU
 
 //-------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_edges<T>::reduce (int* M1, int* M2, T* deta, T* dphi, T* phi_slope, CUDA_mask& mask, int * ACORN_positions, int blocks)
+void CUDA_edges<T>::reduce (int* M1, int* M2, T* deta, T* dphi, T* phi_slope, CUDA_mask& mask, CUDA_hits<T>& hits, int blocks)
 //-------------------------------------------------------------------------------------------------------------------------------
 {
   reduce (M1, M2, deta, dphi, phi_slope, mask, blocks);
-  _ACORN = true;
-  cudaMalloc (&_ACORN_edge_source, _nb_edges * sizeof(int));
-  cudaMalloc (&_ACORN_edge_target, _nb_edges * sizeof(int));
-  dim3 grid_dim = (_nb_edges + blocks - 1) / blocks;
-  convert2ACORN<<<grid_dim,blocks>>> (_ACORN_edge_source, _edge_source, ACORN_positions, _nb_edges);
-  convert2ACORN<<<grid_dim,blocks>>> (_ACORN_edge_target, _edge_target, ACORN_positions, _nb_edges);
+  _ACORN = hits.ACORN();
+  if (_ACORN) {
+    cudaMalloc (&_ACORN_edge_source, _nb_edges * sizeof(int));
+    cudaMalloc (&_ACORN_edge_target, _nb_edges * sizeof(int));
+    dim3 grid_dim = (_nb_edges + blocks - 1) / blocks;
+    convert2ACORN<<<grid_dim,blocks>>> (_ACORN_edge_source, _edge_source, hits.cuda_ACORN_positions(), _nb_edges);
+    convert2ACORN<<<grid_dim,blocks>>> (_ACORN_edge_target, _edge_target, hits.cuda_ACORN_positions(), _nb_edges);
+  }
 }
 
 //------------------------------------------------------

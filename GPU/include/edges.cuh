@@ -16,6 +16,7 @@
 #include <edges>
 #include <CUDA_mask>
 #include <CUDA_stream_compaction>
+#include <CUDA_hits>
 //#include <CUDA_quick_sort>
 
 //=================================
@@ -42,7 +43,7 @@ template <class T> class CUDA_edges
     ~CUDA_edges ();
 
     void reduce (int*, int*, T*, T*, T*, CUDA_mask&, int);
-    void reduce (int*, int*, T*, T*, T*, CUDA_mask&, int*, int);
+    void reduce (int*, int*, T*, T*, T*, CUDA_mask&, CUDA_hits<T>&, int);
 
     void reduce (CUDA_mask&, int);
     void reduce (CUDA_mask&, int*, int);

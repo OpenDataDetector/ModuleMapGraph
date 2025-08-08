@@ -117,7 +117,7 @@ void CUDA_graph_creator<T,module_map_type>::read_events (std::ifstream& hits_fil
     else
       throw std::invalid_argument("unknow extension for hit file: " + hits_filename);
 
-    _cuda_hits[count].add_event (event_id, TThits, _cuda_module_map_doublet.module_map());
+    _cuda_hits[count].add_event (event_id, TThits, _cuda_module_map_doublet.module_map(), _blocks);
     _cuda_TThits[count++].add_event (event_id, TThits, _cuda_module_map_doublet.module_map());
     _event_id.push_back (event_id);
   }
@@ -392,6 +392,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
     nb_doublet_edges = scan (_cuda_edge_sum, _cuda_nb_edges, _blocks, _nb_doublets);
     cudaDeviceSynchronize();
     end_count_edges = clock();
+  GPU_ERROR_CHECK (cudaGetLastError());
 
     // ---------------------------------------------
     // loop over module doublets to kill connections
@@ -410,6 +411,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
     cudaDeviceSynchronize ();
     end_doublets = clock();
   }
+  GPU_ERROR_CHECK (cudaGetLastError());
 
   //-----------------------
   // sort by hid id M2 hits
@@ -442,6 +444,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
 
   cudaDeviceSynchronize();
   end_geocuts = clock();
+  GPU_ERROR_CHECK (cudaGetLastError());
 
   // -------------------------
   // loop over module triplets
@@ -473,6 +476,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
       std::cout << "no edges, return" << std::endl;
       return;
     }
+  GPU_ERROR_CHECK (cudaGetLastError());
 
     dim3 grid_dim_shpt =
         ((nb_src_hits_per_triplet_sum + block_dim.x - 1) / block_dim.x);
@@ -514,13 +518,15 @@ GPU_ERROR_CHECK (cudaGetLastError());
   start_reduction = clock();
   nodes.reduce (cuda_hits, _blocks);
   cudaDeviceSynchronize();
+  GPU_ERROR_CHECK (cudaGetLastError());
 
   //----------------
   // edges reduction
   //----------------
 
-  edges.reduce (cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_deta, cuda_dphi, cuda_phi_slope, cuda_edge_tag, cuda_hits.cuda_ACORN_positions(), _blocks);
+  edges.reduce (cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_deta, cuda_dphi, cuda_phi_slope, cuda_edge_tag, cuda_hits, _blocks);
   cudaDeviceSynchronize();
+  GPU_ERROR_CHECK (cudaGetLastError());
 
   int nb_graph_edges = edges.nb_edges();
   grid_dim = (nb_graph_edges + _blocks - 1) / _blocks;
@@ -532,6 +538,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   // get memory info
   size_t free_memory, total_memory;
   cudaMemGetInfo (&free_memory, &total_memory);
+  GPU_ERROR_CHECK (cudaGetLastError());
 
  //-------------------
   // free memory on GPU
@@ -549,6 +556,7 @@ GPU_ERROR_CHECK (cudaGetLastError());
   cudaDeviceSynchronize();
   end_free = clock();
   end = end_timer = clock();
+  GPU_ERROR_CHECK (cudaGetLastError());
 
 /*
   std::cout << "nb edges after MD cuts = " << nb_doublet_edges << std::endl;
@@ -594,9 +602,10 @@ template <class T, class module_map_type>
 void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, std::string eventID, uint64_t* hitID, uint64_t* moduleID, T* x, T* y, T* z, int size)
 //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
-//  CUDA_hits<T> cuda_hits (_cuda_module_map_doublet, hitID, moduleID, x, y, z, size, _blocks);
-//  build (nodes, edges, cuda_hits);
+  CUDA_hits<T> cuda_hits (_cuda_module_map_doublet, hitID, moduleID, x, y, z, size, _blocks);
+  build (nodes, edges, cuda_hits);
 
+/*
   clock_t start_timer, end_timer;
   clock_t start, end;
   clock_t start_deco, end_deco;
@@ -904,6 +913,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   std::cout << blue << "CUDA infos: used memory " << (total_memory - free_memory)/pow(1024,3) << " Go / " << total_memory/pow(1024,3) << "Go" << reset;
 */
 
+/*
   std::ofstream outfile;
   outfile.open("excel-data.txt", std::ios_base::app);
 //  outfile.open("/scratch_ssd/chcollar/Tracking/excel-data.txt", std::ios_base::app);
@@ -922,6 +932,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
             << (total_memory - free_memory)/pow(1024,3)
             << std::endl;
   outfile.close();
+*/
 
   GPU_ERROR_CHECK (cudaGetLastError());
 }
@@ -931,10 +942,9 @@ template <class T, class module_map_type>
 void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, int event)
 //-------------------------------------------------------------------------------------------------------
 {
+  build (nodes, edges, _cuda_hits[event]);
 
-//  build (nodes, edges, _cuda_hits[event]);
-//  return;
-
+/*
   clock_t start, end;
   clock_t start_main, end_main;
   clock_t start_alloc, end_alloc;
@@ -1279,9 +1289,10 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
             << (total_memory - free_memory)/pow(1024,3)
             << std::endl;
   outfile.close();
+*/
 
-  end_main = clock();
-  std::cout << "cpu time for GraphCreatorWriterModuleTriplet: " << (long double)(end_main - start_main) / CLOCKS_PER_SEC << std::endl;
+//  end_main = clock();
+//  std::cout << "cpu time for GraphCreatorWriterModuleTriplet: " << (long double)(end_main - start_main) / CLOCKS_PER_SEC << std::endl;
 GPU_ERROR_CHECK (cudaGetLastError());
 }
 

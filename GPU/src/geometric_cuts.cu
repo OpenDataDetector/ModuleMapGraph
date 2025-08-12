@@ -53,11 +53,12 @@ __device__ void findFirstWithBisect (int left, int right, const T &query, int &r
   }
 }
 
-//--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T>
-__global__ void hits_geometric_cuts (T *z0, T *phi_slope, T *deta, T *dphi, int *SPi, int *SPo, T *R, T *z, T *eta, T *phi, data_type2 pi, int nb_doublets, T epsilon)
-//--------------------------------------------------------------------------------------------------------------------------------------------------------------------
-{
+__global__ void hits_geometric_cuts (T *z0, T *phi_slope, T *deta, T *dphi,
+                                     int *SPi, int *SPo, T *R, T *z, T *eta, T *phi,
+                                     data_type2 pi, T epsilon, int nb_doublets) {
+//---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= nb_doublets) return;
 

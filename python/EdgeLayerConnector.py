@@ -73,7 +73,7 @@ if __name__ == '__main__':
 
     files_options = (c_char_p * 3) (
 #      b'/scratch_sas/l2it/atlas/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24_BUGGED/ttbar_uncorr/pu200/MM_uncleaned_minmax/gnn/LATENT128_LN/dump_pyg/',
-      b'dump_pyg',
+      b'/scratch_ssd/collard/dump_pyg/',
       b'000001150-hit.csv',
       b'000001150-edge.csv')
     EdgeLayerConnector.EdgeLayerConnector (len(options), options)

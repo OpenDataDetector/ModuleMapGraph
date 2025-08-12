@@ -433,7 +433,6 @@ void CUDA_hits<T>::add_event (const std::string& event_id, TTree_hits<T>& TThits
     hit_indice.push_back (hit_indice[i] + nb_hits[i]);
 
   _size = hit_indice [hit_indice.size()-1];
-std::cout << red << "size in add hit event = " << _size << reset;
 
   if (!_gpu_mem_allocated) {
     assert (_size > 0);

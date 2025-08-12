@@ -1,4 +1,4 @@
-cmake -H. -B build/nvcc -DCMAKE_CXX_FLAGS="-w -O3" -DCMAKE_CUDA_FLAGS=" -w -lstdc++fs -O3 -allow-unsupported-compiler" -DCMAKE_POSITION_INDEPENDENT_CODE=OFF -DCMAKE_CXX_COMPILER=g++ -DCMAKE_CUDA_COMPILER=nvcc -DUSE_CUDA=ON -DWITH_PYTORCH_EXPORT=NO -DCMAKE_INSTALL_PREFIX=install/nvcc/
+cmake -H. -B build/nvcc -DCMAKE_CXX_FLAGS="-w -O3" -DCMAKE_CUDA_FLAGS=" -w -lstdc++fs -O3 -allow-unsupported-compiler" -DCMAKE_POSITION_INDEPENDENT_CODE=OFF -DCMAKE_CXX_COMPILER=g++ -DCMAKE_CUDA_COMPILER=nvcc -DUSE_CUDA=ON -DWITH_PYTORCH_EXPORT=NO -DUSE_CUDA_LAUNCH_BOUNDS=YES -DCMAKE_INSTALL_PREFIX=install/nvcc/
 cmake --build build/nvcc --
 cmake --install build/nvcc
 [[ ! -d $MMG_path/build/nvcc ]] && mkdir $MMG_path/build/nvcc

@@ -86,6 +86,9 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
     void get_program_options (boost::program_options::variables_map&);
     void read_events (std::ifstream&, std::ifstream&, const std::string&);
     void initialize (int device);
+    int count_doublets (int*, const int*, const int&, CUDA_hits<T>&);
+    void build_doublets (int*, int*, const int*, int*, int, CUDA_hits<T>&);
+
 
   public:
     CUDA_graph_creator (boost::program_options::variables_map&);

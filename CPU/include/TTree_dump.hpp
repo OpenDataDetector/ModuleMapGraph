@@ -1,0 +1,60 @@
+/***********************************************************************
+ * Module Map Graph library
+ * Track reconstruction for HEP
+ * copyright © 2022,2023 ROUGIER Charline
+ * copyright © 2022-2025 COLLARD Christophe
+ * copyright © 2025 VALLIER Alexis
+ * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
+
+#ifndef TTREE_DUMP
+#define TTREE_DUMP
+
+#include <iostream>
+#include <iomanip>
+#include <vector>
+#include <TTree.h>
+
+class TTree_dump{
+    public:
+        TTree *tree;
+
+        ULong64_t event_number;
+
+        // Particles
+        int nPartEVT;
+        int* subevent;
+        int* barcode;
+        float* pt;
+        float* eta;
+        int* pdg_id;
+        float* vx;
+        float* vy;
+        float* vz;
+
+        // Space points
+        int nSP;
+        int* SPCL1_index;
+        int* SPCL2_index;
+
+        // Clusters
+        int nCL;
+        int* CLindex;
+        std::vector<std::string>* CLhardware;
+        int* CLbarrel_endcap;
+        std::vector<std::vector<int>>* CLparticleLink_barcode;
+
+        TTree_dump(TTree* t);
+        ~TTree_dump();
+
+        void GetEntry(Long64_t entry);
+    
+    private:
+        void Init();
+};
+
+#endif

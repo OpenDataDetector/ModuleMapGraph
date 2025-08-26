@@ -78,12 +78,46 @@ module_map_triplet<T>::module_map_triplet(boost::program_options::variables_map&
     throw std::invalid_argument ("Cannot get TTree GNN4ITk in dump file "+dump_file);
   }
 
+  std::cout<<"Setting up Root Dump reading for file "<<dump_file<<std::endl;
+  TTree_dump dump(dump_tree);
+
   int Nevents = dump_tree->GetEntries();
 
-  // Init dump_dtree banch addresses
-
+  std::cout<<"Processing "<<Nevents<<" events"<<std::endl;
   for(int i(0); i<Nevents; ++i){
-    dump_tree->GetEntry(i);
+    dump.GetEntry(i);
+
+    // Some sanity checks on the event
+    if(dump.nPartEVT==0){
+      std::cout<<"Event "<<dump.event_number<<" has no particle, ignoring it."<<std::endl;
+      continue;
+    }
+
+    if(dump.nSP==0){
+      std::cout<<"Event "<<dump.event_number<<" has no Space Point, ignoring it."<<std::endl;
+      continue;
+    }
+
+    if(dump.nCL==0){
+      std::cout<<"Event "<<dump.event_number<<" has no particle, ignoring it."<<std::endl;
+      continue;
+    }
+
+    int nlinks=0;
+    for(const auto& links : *dump.CLparticleLink_barcode){
+        nlinks += links.size();
+        if(nlinks>0) break; // to speed up the check
+    }
+    if(nlinks==0){
+        std::cout<<"WARNING : CL->particles links are all empty in this event, ignoring it!"<<std::endl;
+        continue;
+    }
+
+    // Make TTree_particles and TTree_hits
+    TTree_particles<T> TTp(dump);
+    // to be continued: make constructo form dump in TTree_hits, make the TTh here, then call add_event
+
+    // Make TTree_particles and TTree_hits, then simply add_event ?
     //edd_event(i,dump_tree) put GetEntyrin adde event?)
   }
   
@@ -804,3 +838,6 @@ void module_map_triplet<T>::read_TTree (std::string MM_input)
   std::cout << "Module Map loaded in memory" << std::endl;
   std::cout << "cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
 }
+
+//template class module_map_triplet<data_type2>;
+//template class module_map_triplet<double>;

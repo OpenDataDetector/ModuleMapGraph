@@ -22,6 +22,7 @@
 #include <TTree.h>
 #include <boost/type_index.hpp>
 #include <particle>
+#include "TTree_dump.hpp"
 
 //======================================
 template <class T> class TTree_particles
@@ -48,10 +49,13 @@ template <class T> class TTree_particles
 
     void allocate_memory();
 
+    uint64_t make_particle_id(const int& subevent, const int& barcode);
+
   public:
     TTree_particles ();
     TTree_particles (const TTree_particles&); // copy constructor
 //    TTree_hits (const string&);  // constructor with TTree build
+    TTree_particles(const TTree_dump&); // constructor from one event in dump
     ~TTree_particles ();
 
     virtual TTree_particles<T>& operator = (const TTree_particles<T>&);

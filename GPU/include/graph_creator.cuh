@@ -42,7 +42,6 @@
 #include <CUDA_mask>
 #include <CUDA_stream_compaction>
 #include <CUDA_geometric_cuts>
-#include <CUDA_geometric_cuts_loop_unrolling>
 #include <CUDA_nodes>
 #include <CUDA_edges>
 #include <CUDA_error_check>

@@ -101,6 +101,7 @@ TTree_hits<T>::TTree_hits (const TTree_dump& dump)
       //Find first the position in the Cluster branch of the clusters corresponding to the clusters 1 and 2
       int cl1_index=dump.SPCL1_index[i];
       int cl2_index=dump.SPCL2_index[i];
+      bool isSTRIP = cl2_index>=0;
       int cl1_position=-1;
       int cl2_position=-1;
       for(int cl(0); cl<dump.nCL; ++cl){
@@ -110,7 +111,7 @@ TTree_hits<T>::TTree_hits (const TTree_dump& dump)
         }
       }
       // Only for strips
-      if(cl2_index>=0){
+      if(isSTRIP){
         for(int cl(0); cl<dump.nCL; ++cl){
           if(dump.CLindex[cl]==cl2_index){
             cl2_position=cl;
@@ -129,7 +130,7 @@ TTree_hits<T>::TTree_hits (const TTree_dump& dump)
       //    phi_module_1%4>1 gives False for petal A, and True for petal B.
       //    The condition (phi_module_1%4>1)!=(phi_module_2%4>1) checks whether the two modules are in different petals, to reject the corresponding space-point.
 
-      if(dump.SPisOverlap[i]>=0){
+      if(isSTRIP){
 
         // Ignore phi overlap SP in barrel
         if(dump.CLbarrel_endcap[cl1_position]==0 && dump.SPisOverlap[i]==2) continue;
@@ -145,47 +146,70 @@ TTree_hits<T>::TTree_hits (const TTree_dump& dump)
         } 
       }
 
-      _hit_id.push_back (dump.SPindex[i]);
-      _x.push_back (dump.SPx[i]);
-      _y.push_back (dump.SPy[i]);
-      _z.push_back (dump.SPz[i]);
-
-      // Determine to which particle we associate the SP ; to be continued!
+      // Determine to which particles we associate the SP
+      // if some clusters correspond to several particles, duplicate the info
+      // how many times it is needed
       std::vector<int> subevents_cl1 = dump.CLparticleLink_eventIndex->at(cl1_position);
-      std::vector<int> subevents_cl2 = dump.CLparticleLink_eventIndex->at(cl2_position);
       std::vector<int> barcodes_cl1 = dump.CLparticleLink_barcode->at(cl1_position);
-      std::vector<int> barcodes_cl2 = dump.CLparticleLink_barcode->at(cl2_position);
-      _particle_ID.push_back ( make_particle_id(0,0) );// TODO: compute it
+      std::vector<uint64_t> particle_ids_1;
+      for(int p(0); p<barcodes_cl1.size(); ++p){
+        particle_ids_1.push_back( make_particle_id(subevents_cl1.at(p),barcodes_cl1.at(p)) );
+      } 
 
-      // TOTOD : look for the postion of the clusters correspinf to SP_CL1_index and same for 2?
-      // to retrive moduleID, hardware, barrel_endcap, PID
-      (*_module_ID).push_back (dump.CLmoduleID[cl1_position]);
-      (*_hardware).push_back (dump.CLhardware->at(cl1_position));
-      (*_barrel_endcap).push_back (dump.CLbarrel_endcap[cl1_position]);
-      //TODO detmeinr if we really want ot fill it
-      (*_particle_ID1).push_back (0);
-      (*_particle_ID2).push_back (0);
+      std::vector<uint64_t> particle_ids_2={};
+      if(isSTRIP){
+        std::vector<int> subevents_cl2 = dump.CLparticleLink_eventIndex->at(cl2_position);
+        std::vector<int> barcodes_cl2 = dump.CLparticleLink_barcode->at(cl2_position);
+        for(int p(0); p<barcodes_cl2.size(); ++p){
+          particle_ids_2.push_back( make_particle_id(subevents_cl2.at(p),barcodes_cl2.at(p)) );
+        } 
+      }
 
-      data_type2 x = dump.SPx[i];
-      data_type2 y = dump.SPy[i];
-      data_type2 z = dump.SPz[i];
-      data_type2 r = std::sqrt (pow (x, 2) + pow (y, 2));
-      _R.push_back (r);
+      std::vector<uint64_t> particle_ids;
+      if(isSTRIP){
+        // In case some clusters are associated to several particles
+        // We keep the SP <-> particle links only in case particles_id_1 == particle_id_2
+        for(const uint64_t& pid1 : particle_ids_1 ){
+          for(const uint64_t& pid2 : particle_ids_2 ){
+            if(pid1==pid2) particle_ids.push_back(pid1);
+          }
+        }
+      }
+      else{
+        particle_ids = particle_ids_1;
+      }
 
-      data_type2 r3 = std::sqrt (pow(r, 2) + pow(z, 2));
-      data_type2 theta = 0.5 * acos (z / r3);
-      data_type2 eta = -log (tan (theta));
-      _eta.push_back (eta);
+      for(const uint64_t& particle_id : particle_ids){
+        _particle_ID.push_back ( particle_id );
+        _hit_id.push_back (dump.SPindex[i]);
+        _x.push_back (dump.SPx[i]);
+        _y.push_back (dump.SPy[i]);
+        _z.push_back (dump.SPz[i]);
+        (*_module_ID).push_back (dump.CLmoduleID[cl1_position]);
+        (*_hardware).push_back (dump.CLhardware->at(cl1_position));
+        (*_barrel_endcap).push_back (dump.CLbarrel_endcap[cl1_position]);
+        //This info is in fact never used downstream, so put null values instead.
+        (*_particle_ID1).push_back (0);
+        (*_particle_ID2).push_back (0);
 
-      data_type2 phi = atan2 (y, x);
-      _phi.push_back (phi);
+        data_type2 x = dump.SPx[i];
+        data_type2 y = dump.SPy[i];
+        data_type2 z = dump.SPz[i];
+        data_type2 r = std::sqrt (pow (x, 2) + pow (y, 2));
+        _R.push_back (r);
 
-      _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> ((dump.CLmoduleID[cl1_position], _size)));
-      // TODO: put proper PID
-      _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (0, _size));
-      _size++;
-      // Make PID from barcode and subevent (as in acorn)
-      //uint64_t particle_id = make_particle_id(dump.subevent[i],dump.barcode[i]);
+        data_type2 r3 = std::sqrt (pow(r, 2) + pow(z, 2));
+        data_type2 theta = 0.5 * acos (z / r3);
+        data_type2 eta = -log (tan (theta));
+        _eta.push_back (eta);
+
+        data_type2 phi = atan2 (y, x);
+        _phi.push_back (phi);
+
+        _moduleID_TTreeHits_map.insert( std::pair<uint64_t, int>(dump.CLmoduleID[cl1_position], _size) );
+        _particleID_TTreeHits_map.insert( std::pair<uint64_t, int>(particle_id, _size) );
+        _size++;
+      }
     }
   }
 }

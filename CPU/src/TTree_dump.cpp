@@ -200,7 +200,7 @@ void TTree_dump::Init(){
     CLbarrel_endcap = new int[max_size_cl];
     CLeta_module = new int[max_size_cl];
     CLphi_module = new int[max_size_cl];
-    CLmoduleID = new unsigned long long int[max_size_cl];
+    CLmoduleID = new uint64_t[max_size_cl];
     CLparticleLink_eventIndex = new std::vector<std::vector<int>>;
     CLparticleLink_barcode = new std::vector<std::vector<int>>;
     

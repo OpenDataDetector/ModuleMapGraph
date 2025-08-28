@@ -71,6 +71,7 @@ template <class T> class module_map_triplet : public TObject
     void init(boost::program_options::variables_map& po_vm);
     void make_module_map_singlet();
     void add_event_triplets (const std::string&, const std::string&, const std::string&, const int&, const T&, const T&);
+    void add_event_triplets (TTree_particles<T>&, TTree_hits<T>&, const int&, const T&, const T&);
 
   public:
     module_map_triplet () {_drsel=ALL_dr;} //p = new _Rb_tree_iterator <pair <const vector<long long unsigned int>, module_triplet<float> > >;}

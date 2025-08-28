@@ -115,12 +115,9 @@ module_map_triplet<T>::module_map_triplet(boost::program_options::variables_map&
 
     // Make TTree_particles and TTree_hits
     TTree_particles<T> TTp(dump);
-    // to be continued: make constructo form dump in TTree_hits, make the TTh here, then call add_event
-
-    // Make TTree_particles and TTree_hits, then simply add_event ?
-    //edd_event(i,dump_tree) put GetEntyrin adde event?)
+    TTree_hits<T> TTh(dump);
+    add_event_triplets (TTp, TTh, _min_N_hits, _min_pt, _max_pt);
   }
-  
 
   // map doublets and modules
   make_module_map_singlet();
@@ -165,40 +162,12 @@ module_map_triplet<T>::module_map_triplet (boost::program_options::variables_map
   make_module_map_singlet();
 }
 
-
 //----------------------------------------------------------------------------------------------------------------------
 template <class T>
-void module_map_triplet<T>::add_event_triplets (const std::string& path, 
-                                                const std::string& hits_filename, const std::string& particles_filename, 
+void module_map_triplet<T>::add_event_triplets (TTree_particles<T>& TTp, TTree_hits<T>& TThits, 
                                                 const int& min_N_hits, const T& min_pt, const T& max_pt)
 //----------------------------------------------------------------------------------------------------------------------
 {
-  // load event hits
-  hits<T> hit_pts;  // define in class data ?
-  TTree_hits<T> TThits;
-  std::filesystem::path hits_path = hits_filename;
-  if (hits_path.extension () == ".csv")
-    { hit_pts.read_csv (path, hits_filename);
-      TThits = hit_pts;
-    }
-  else if (hits_path.extension () == ".root")
-    TThits.read (path + hits_filename);
-  else throw std::invalid_argument ("unknown extension for hit file" + hits_filename);
-
-  // load event particles
-  particles<T> p;
-  TTree_particles<T> TTp;
-  std::filesystem::path particles_path = particles_filename;
-  if (particles_path.extension () == ".csv")
-    { p.read_csv (path, particles_filename);
-      TTp = p;
-    }
-  else if (particles_path.extension () == ".root")
-    TTp.read (path + particles_filename);
-  else throw std::invalid_argument ("unknown extension for particles file" + particles_filename);
-
-  using HitGraphContainer = boost::unordered::unordered_map<long unsigned int, int>::iterator;
-
   // Retrieve the hits info for all particles, with a specific handling of split clusters
   // When several clusters of a same particle are on the same module, 
   // we keep only the farest to the interaction vertex
@@ -208,8 +177,6 @@ void module_map_triplet<T>::add_event_triplets (const std::string& path,
   for (int pID=0; pID<TTp.size(); pID++){
     TTp.get (pID);
     uint64_t particleID = TTp.particle_ID();
-//    T pT = 0.001 * TTp.pT();
-//    std::cout << "PID = " << TTp.particle_ID() << std::endl;
 
     //----------
     // cut on pt
@@ -222,22 +189,26 @@ void module_map_triplet<T>::add_event_triplets (const std::string& path,
     //------------------------------------
     if (TTp.barcode() > 200000) continue;
 
-    //--------------------------------
-    // Do we want to follow electron ?
-    //--------------------------------
-//    if (not_follow_electrons)
-      if (abs (TTp.pdgID()) == 11) continue;
+    //---------------------------
+    // We do not follow electrons
+    //---------------------------
+    if (abs (TTp.pdgID()) == 11) continue;
 
     //-------------------------------------------------
     // Preselection on number of hits (at least 2 hits)
     //-------------------------------------------------
-//    std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> HitRange = TThits.particleID_equal_range (particleID);
     std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> HitRange = HitsInfos.particleID_equal_range (particleID); // test on HitsInfo (should be faster)
     int size = distance (HitRange.first, HitRange.second);
     if (size < min_N_hits) continue; //remove particles leaving less than min_N_hits here
 
+    // --------------------------
+    // Ignore particle of eta > 4
+    // --------------------------
     if (abs (TTp.eta ()) > 4) continue;
 
+    // ------------------------------------------------------------
+    // Ignore particles produced in a radius 260mm away of the beam
+    // ------------------------------------------------------------
     if (std::sqrt(TTp.vx()*TTp.vx() + TTp.vy()*TTp.vy()) > 260) continue;
 
     //--------------------
@@ -276,6 +247,40 @@ void module_map_triplet<T>::add_event_triplets (const std::string& path,
       
     }
   }
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+template <class T>
+void module_map_triplet<T>::add_event_triplets (const std::string& path, 
+                                                const std::string& hits_filename, const std::string& particles_filename, 
+                                                const int& min_N_hits, const T& min_pt, const T& max_pt)
+//----------------------------------------------------------------------------------------------------------------------
+{
+  // load event hits
+  hits<T> hit_pts;  // define in class data ?
+  TTree_hits<T> TThits;
+  std::filesystem::path hits_path = hits_filename;
+  if (hits_path.extension () == ".csv")
+    { hit_pts.read_csv (path, hits_filename);
+      TThits = hit_pts;
+    }
+  else if (hits_path.extension () == ".root")
+    TThits.read (path + hits_filename);
+  else throw std::invalid_argument ("unknown extension for hit file" + hits_filename);
+
+  // load event particles
+  particles<T> p;
+  TTree_particles<T> TTp;
+  std::filesystem::path particles_path = particles_filename;
+  if (particles_path.extension () == ".csv")
+    { p.read_csv (path, particles_filename);
+      TTp = p;
+    }
+  else if (particles_path.extension () == ".root")
+    TTp.read (path + particles_filename);
+  else throw std::invalid_argument ("unknown extension for particles file" + particles_filename);
+
+  add_event_triplets(TTp,TThits,min_N_hits,min_pt,max_pt);
 }
 
 

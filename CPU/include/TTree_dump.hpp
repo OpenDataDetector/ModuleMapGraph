@@ -55,7 +55,7 @@ class TTree_dump{
         int* CLbarrel_endcap;
         int* CLeta_module;
         int* CLphi_module;
-        unsigned long long int* CLmoduleID;
+        uint64_t* CLmoduleID;
         std::vector<std::vector<int>>* CLparticleLink_eventIndex;
         std::vector<std::vector<int>>* CLparticleLink_barcode;
 

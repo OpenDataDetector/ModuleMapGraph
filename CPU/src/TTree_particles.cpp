@@ -71,23 +71,6 @@ TTree_particles<T>::TTree_particles (const TTree_particles<T>& p)
 }
 
 
-//------------------------------------------------------------------------------------
-template <class T>
-uint64_t TTree_particles<T>::make_particle_id(const int& subevent, const int& barcode)
-//------------------------------------------------------------------------------------
-{
-
-  // Utility function to compute the particle ID from subevent number and barcode like in acorn
-  if(barcode>9999999){
-    std::cout<<"Warning, overflow in padding, since barcode "<<barcode<<" has more than 7 digits"<<std::endl;
-  }
-  
-  std::ostringstream oss_barcode;
-  oss_barcode << std::setw(7) << std::setfill('0') << barcode;
-  uint64_t pid = std::stoull(std::to_string(subevent) + oss_barcode.str());
-
-  return pid;
-}
 
 //------------------------------------------------------
 template <class T>

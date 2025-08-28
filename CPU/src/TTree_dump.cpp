@@ -13,6 +13,21 @@
 
 #include "TTree_dump.hpp"
 
+uint64_t make_particle_id(const int& subevent, const int& barcode)
+{
+
+  // Utility function to compute the particle ID from subevent number and barcode like in acorn
+  if(barcode>9999999){
+    std::cout<<"Warning, overflow in padding, since barcode "<<barcode<<" has more than 7 digits"<<std::endl;
+  }
+  
+  std::ostringstream oss_barcode;
+  oss_barcode << std::setw(7) << std::setfill('0') << barcode;
+  uint64_t pid = std::stoull(std::to_string(subevent) + oss_barcode.str());
+
+  return pid;
+}
+
 TTree_dump::TTree_dump(TTree* t){
 
     if(t==nullptr){
@@ -37,14 +52,23 @@ TTree_dump::TTree_dump(TTree* t){
 
     // Space points
     nSP=0;
+    SPindex=0;
+    SPx=0;
+    SPy=0;
+    SPz=0;
     SPCL1_index=0;
     SPCL2_index=0;
+    SPisOverlap=0;
 
     // Clusters
     nCL=0;
     CLindex=0;
     CLhardware=0;
     CLbarrel_endcap=0;
+    CLeta_module=0;
+    CLphi_module=0;
+    CLmoduleID=0;
+    CLparticleLink_eventIndex=0;
     CLparticleLink_barcode=0;
 
 }
@@ -60,13 +84,26 @@ TTree_dump::~TTree_dump(){
     delete vy;
     delete vz;
 
+    delete SPindex;
+    delete SPx;
+    delete SPy;
+    delete SPz;
     delete SPCL1_index;
     delete SPCL2_index;
+    delete SPisOverlap;
 
     delete CLindex;
     CLhardware->clear();
     delete CLbarrel_endcap;
+    delete CLeta_module;
+    delete CLphi_module;
+    delete CLmoduleID;
 
+    for(auto subevents : *CLparticleLink_eventIndex){
+        subevents.clear();
+    }
+    delete CLparticleLink_eventIndex;
+    
     for(auto barcodes : *CLparticleLink_barcode){
         barcodes.clear();
     }
@@ -104,14 +141,23 @@ void TTree_dump::Init(){
 
     // SP
     tree->SetBranchStatus("nSP",true);
+    tree->SetBranchStatus("SPindex",true);
+    tree->SetBranchStatus("SPx",true);
+    tree->SetBranchStatus("SPy",true);
+    tree->SetBranchStatus("SPz",true);
     tree->SetBranchStatus("SPCL1_index",true);
     tree->SetBranchStatus("SPCL2_index",true);
+    tree->SetBranchStatus("SPisOverlap",true);
 
     // CL
     tree->SetBranchStatus("nCL",true);
     tree->SetBranchStatus("CLindex",true);
     tree->SetBranchStatus("CLhardware",true);
     tree->SetBranchStatus("CLbarrel_endcap",true);
+    tree->SetBranchStatus("CLeta_module",true);
+    tree->SetBranchStatus("CLphi_module",true);
+    tree->SetBranchStatus("CLmoduleID",true);
+    tree->SetBranchStatus("CLparticleLink_eventIndex",true);
     tree->SetBranchStatus("CLparticleLink_barcode",true);
     
     // Checking first the max of particles per event
@@ -141,12 +187,21 @@ void TTree_dump::Init(){
     vy = new float[max_size_part];
     vz = new float[max_size_part];
 
+    SPindex = new int[max_size_sp];
+    SPx = new double[max_size_sp];
+    SPy = new double[max_size_sp];
+    SPz = new double[max_size_sp];
     SPCL1_index = new int[max_size_sp];
     SPCL2_index = new int[max_size_sp];
+    SPisOverlap = new int[max_size_sp];
 
     CLindex = new int[max_size_cl];
     CLhardware = new std::vector<std::string>;
     CLbarrel_endcap = new int[max_size_cl];
+    CLeta_module = new int[max_size_cl];
+    CLphi_module = new int[max_size_cl];
+    CLmoduleID = new unsigned long long int[max_size_cl];
+    CLparticleLink_eventIndex = new std::vector<std::vector<int>>;
     CLparticleLink_barcode = new std::vector<std::vector<int>>;
     
     tree->SetBranchAddress("Part_event_number",subevent);
@@ -158,11 +213,20 @@ void TTree_dump::Init(){
     tree->SetBranchAddress("Part_vy",vy);
     tree->SetBranchAddress("Part_vz",vz);
 
+    tree->SetBranchAddress("SPindex",SPindex);
+    tree->SetBranchAddress("SPx",SPx);
+    tree->SetBranchAddress("SPy",SPy);
+    tree->SetBranchAddress("SPz",SPz);
     tree->SetBranchAddress("SPCL1_index",SPCL1_index);
     tree->SetBranchAddress("SPCL2_index",SPCL2_index);
+    tree->SetBranchAddress("SPisOverlap",SPisOverlap);
 
     tree->SetBranchAddress("CLindex",&CLindex);
     tree->SetBranchAddress("CLhardware",&CLhardware);
     tree->SetBranchAddress("CLbarrel_endcap",CLbarrel_endcap);
+    tree->SetBranchAddress("CLeta_module",CLeta_module);
+    tree->SetBranchAddress("CLphi_module",CLphi_module);
+    tree->SetBranchAddress("CLmoduleID",CLmoduleID);
+    tree->SetBranchAddress("CLparticleLink_eventIndex",&CLparticleLink_eventIndex);
     tree->SetBranchAddress("CLparticleLink_barcode",&CLparticleLink_barcode);
 }

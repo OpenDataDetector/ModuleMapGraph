@@ -49,7 +49,6 @@ template <class T> class TTree_particles
 
     void allocate_memory();
 
-    uint64_t make_particle_id(const int& subevent, const int& barcode);
 
   public:
     TTree_particles ();

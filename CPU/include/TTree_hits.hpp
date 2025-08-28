@@ -26,7 +26,7 @@
 #include <TTree.h>
 #include <boost/type_index.hpp>
 #include <hit>
-//#include <hits>
+#include "TTree_dump.hpp"
 
 /*
 //---------------------------------------------------------------------
@@ -90,6 +90,7 @@ template <class T> class TTree_hits
     TTree_hits (bool=false, bool=false);
     TTree_hits (const TTree_hits<T>&); // copy constructor
 //    TTree_hits (hits<T>&);  // cast conversion to hits
+    TTree_hits(const TTree_dump&); // constructor from one event in dump
     ~TTree_hits ();
 
 //    inline TTree_hits<T>& operator [] (const int& i) {get(i); return *this;}

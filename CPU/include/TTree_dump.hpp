@@ -19,6 +19,8 @@
 #include <vector>
 #include <TTree.h>
 
+uint64_t make_particle_id(const int& subevent, const int& barcode);
+
 class TTree_dump{
     public:
         TTree *tree;
@@ -38,14 +40,23 @@ class TTree_dump{
 
         // Space points
         int nSP;
+        int* SPindex;
+        double* SPx;
+        double* SPy;
+        double* SPz;
         int* SPCL1_index;
         int* SPCL2_index;
+        int* SPisOverlap;
 
         // Clusters
         int nCL;
         int* CLindex;
         std::vector<std::string>* CLhardware;
         int* CLbarrel_endcap;
+        int* CLeta_module;
+        int* CLphi_module;
+        unsigned long long int* CLmoduleID;
+        std::vector<std::vector<int>>* CLparticleLink_eventIndex;
         std::vector<std::vector<int>>* CLparticleLink_barcode;
 
         TTree_dump(TTree* t);

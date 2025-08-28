@@ -86,6 +86,109 @@ int i = 0;
 }
 */
 
+//--------------------------------------------------
+template <class T>
+TTree_hits<T>::TTree_hits (const TTree_dump& dump)
+//--------------------------------------------------
+{
+  // For now do not support extra features
+  _extra_features=false;
+  allocate_memory();
+
+  if(dump.nSP){
+    for(int i(0); i<dump.nSP; ++i){
+
+      //Find first the position in the Cluster branch of the clusters corresponding to the clusters 1 and 2
+      int cl1_index=dump.SPCL1_index[i];
+      int cl2_index=dump.SPCL2_index[i];
+      int cl1_position=-1;
+      int cl2_position=-1;
+      for(int cl(0); cl<dump.nCL; ++cl){
+        if(dump.CLindex[cl]==cl1_index){
+          cl1_position=cl;
+          break;
+        }
+      }
+      // Only for strips
+      if(cl2_index>=0){
+        for(int cl(0); cl<dump.nCL; ++cl){
+          if(dump.CLindex[cl]==cl2_index){
+            cl2_position=cl;
+            break;
+          }
+        }
+      }
+
+      // Remove overlap SP that we do not want: need to macth to cl1 and cl2
+      // remove phi overlap SP in:
+      // - barrel,
+      // - endcap in the 3 internal eta physical modules (i.e. eta_module<=9),
+      // - endcap overlap between different petals in the 3 external eta physical modules. Code explanation:
+      //    phi_module_1%4 relabels modules with indexes 0, 1, 2, 3.
+      //    Modules 0 and 1 are in a common petal, lets call it petal A, and modules 2 and 3 are in another common petal, call it petal B.
+      //    phi_module_1%4>1 gives False for petal A, and True for petal B.
+      //    The condition (phi_module_1%4>1)!=(phi_module_2%4>1) checks whether the two modules are in different petals, to reject the corresponding space-point.
+
+      if(dump.SPisOverlap[i]>=0){
+
+        // Ignore phi overlap SP in barrel
+        if(dump.CLbarrel_endcap[cl1_position]==0 && dump.SPisOverlap[i]==2) continue;
+
+        // In endcaps, ignore the 3 internal eta physical modules
+        if(dump.CLbarrel_endcap[cl1_position]!=0 && dump.CLeta_module[cl1_position]<=9) continue;
+
+        // In endcaps, ignore overlap in phi only if modules in different petals
+        if(dump.CLbarrel_endcap[cl1_position]!=0 && dump.CLeta_module[cl1_position]>9){
+          int phi_module_1 = dump.CLphi_module[cl1_position];
+          int phi_module_2 = dump.CLphi_module[cl2_position];
+          if( ((phi_module_1%4) > 1) != ((phi_module_2%4) > 1) ) continue;
+        } 
+      }
+
+      _hit_id.push_back (dump.SPindex[i]);
+      _x.push_back (dump.SPx[i]);
+      _y.push_back (dump.SPy[i]);
+      _z.push_back (dump.SPz[i]);
+
+      // Determine to which particle we associate the SP ; to be continued!
+      std::vector<int> subevents_cl1 = dump.CLparticleLink_eventIndex->at(cl1_position);
+      std::vector<int> subevents_cl2 = dump.CLparticleLink_eventIndex->at(cl2_position);
+      std::vector<int> barcodes_cl1 = dump.CLparticleLink_barcode->at(cl1_position);
+      std::vector<int> barcodes_cl2 = dump.CLparticleLink_barcode->at(cl2_position);
+      _particle_ID.push_back ( make_particle_id(0,0) );// TODO: compute it
+
+      // TOTOD : look for the postion of the clusters correspinf to SP_CL1_index and same for 2?
+      // to retrive moduleID, hardware, barrel_endcap, PID
+      (*_module_ID).push_back (dump.CLmoduleID[cl1_position]);
+      (*_hardware).push_back (dump.CLhardware->at(cl1_position));
+      (*_barrel_endcap).push_back (dump.CLbarrel_endcap[cl1_position]);
+      //TODO detmeinr if we really want ot fill it
+      (*_particle_ID1).push_back (0);
+      (*_particle_ID2).push_back (0);
+
+      data_type2 x = dump.SPx[i];
+      data_type2 y = dump.SPy[i];
+      data_type2 z = dump.SPz[i];
+      data_type2 r = std::sqrt (pow (x, 2) + pow (y, 2));
+      _R.push_back (r);
+
+      data_type2 r3 = std::sqrt (pow(r, 2) + pow(z, 2));
+      data_type2 theta = 0.5 * acos (z / r3);
+      data_type2 eta = -log (tan (theta));
+      _eta.push_back (eta);
+
+      data_type2 phi = atan2 (y, x);
+      _phi.push_back (phi);
+
+      _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> ((dump.CLmoduleID[cl1_position], _size)));
+      // TODO: put proper PID
+      _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (0, _size));
+      _size++;
+      // Make PID from barcode and subevent (as in acorn)
+      //uint64_t particle_id = make_particle_id(dump.subevent[i],dump.barcode[i]);
+    }
+  }
+}
 
 //---------------------------
 template <class T>

@@ -41,10 +41,12 @@ set_target_properties(MMG PROPERTIES VERSION ${ModuleMapGraph_VERSION} SOVERSION
 
 add_library(
 Hits SHARED
+include/TTree_dump.hpp
 include/TTree_hits.hpp
 include/hit.hpp
 include/hits.hpp
 include/hits_infos.hpp
+src/TTree_dump.cpp
 src/TTree_hits.cpp
 src/hit.cpp
 src/hits.cpp

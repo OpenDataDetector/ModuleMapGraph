@@ -152,6 +152,29 @@ __global__ void merge_by_key (T *vertex, T *next_layer_vertices, T *new_vertices
   vertex[i] = edge_set[k];
 }
 
+//-----------------------------------------------------------------------------------------------------------
+template <class T>
+__global__ void edge_features (T *dR, T *dz, T *r_phi_slope, int *M1_SP, int *M2_SP,
+                               int* vertices_sum, T *R, T *z, T *phi_slope, data_type2 pi, int nb_edges)
+//-----------------------------------------------------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= nb_edges) return;
+
+  int SP1 = M1_SP[i];
+  int SP2 = M2_SP[i];
+  T r_sum = 0.5 * (R[SP1] + R[SP2]);
+  dR[i] = R[SP2] - R[SP1];
+  dz[i] = z[SP2] - z[SP1];
+  M1_SP[i] = vertices_sum[SP1];
+  M2_SP[i] = vertices_sum[SP2];
+
+  if (dR)
+    r_phi_slope[i] = r_sum * phi_slope[i];
+  else
+    r_phi_slope[i] = phi_slope[i];
+}
+
 /*
 //------------------------------------------------------------------------------------------------------------------------------------------------------
 __global__ void filter_edges (bool *filter_mask, bool *mask, int *source, int *target, int nb_edges ,int *ref_source, int *ref_target, int nb_ref_edges)

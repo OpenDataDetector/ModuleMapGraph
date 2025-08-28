@@ -35,6 +35,7 @@ __global__ void check_vertex (int *input_vertices, int *output_vertices, int ive
     printf ("vertex found \n");
 }
 
+/*
 //------------------------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
 __global__ void edge_features (T *dR, T *dz, T *r_phi_slope, int *M1_SP, int *M2_SP, int* vertices_sum, T *R, T *z, T *phi_slope, data_type2 pi, int nb_edges)
@@ -56,14 +57,14 @@ __global__ void edge_features (T *dR, T *dz, T *r_phi_slope, int *M1_SP, int *M2
   else
     r_phi_slope[i] = phi_slope[i];
 }
+*/
 
 //=====Private methods for graph creator===============================================================================
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
-void CUDA_graph_creator<T,module_map_type>::get_program_options (boost::program_options::variables_map& po_vm)
+void CUDA_graph_creator<T,module_map_type>::get_program_options (boost::program_options::variables_map& po_vm){
 //---------------------------------------------------------------------------------------------------------------------
-{
   _blocks = po_vm["gpu-nb-blocks"].as<int>();
   _events_dir = po_vm["input-dir"].as<std::string>() + "/";
   _output_dir = po_vm["output-dir"].as<std::string>();
@@ -89,9 +90,8 @@ void CUDA_graph_creator<T,module_map_type>::get_program_options (boost::program_
 //---------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
 void CUDA_graph_creator<T,module_map_type>::read_events (std::ifstream& hits_file, std::ifstream& particles_file,
-                                                         const std::string& pattern)
+                                                         const std::string& pattern){
 //---------------------------------------------------------------------------------------------------------------------
-{
   std::string hits_filename, particles_filename;
   int count = 0;
 
@@ -125,9 +125,8 @@ void CUDA_graph_creator<T,module_map_type>::read_events (std::ifstream& hits_fil
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
-void CUDA_graph_creator<T,module_map_type>::initialize (int device)
+void CUDA_graph_creator<T,module_map_type>::initialize (int device){
 //---------------------------------------------------------------------------------------------------------------------
-{
   if (_module_map_dir.empty())
     throw std::invalid_argument ("Missing Module Map");
 
@@ -163,9 +162,8 @@ void CUDA_graph_creator<T,module_map_type>::initialize (int device)
 template <class T, class module_map_type>
 int CUDA_graph_creator<T,module_map_type>::count_doublets (int *cuda_edge_sum_per_src_hit,
                       const int *cuda_nb_src_hits_per_doublet, const int& sum_nb_src_hits_per_doublet,
-                      CUDA_hits<T>& cuda_hits)
+                      CUDA_hits<T>& cuda_hits){
 //---------------------------------------------------------------------------------------------------------------------
-{
   dim3 grid_dim_shpd = ((sum_nb_src_hits_per_doublet + _blocks - 1) / _blocks);
   CUDA_module_map_doublet<T>* MM = &_cuda_module_map_doublet;
 
@@ -186,20 +184,19 @@ int CUDA_graph_creator<T,module_map_type>::count_doublets (int *cuda_edge_sum_pe
 //---------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
 void CUDA_graph_creator<T,module_map_type>::build_doublets (int *cuda_reduced_M1_hits, int *cuda_reduced_M2_hits,
-                      const int *cuda_nb_src_hits_per_doublet, int *cuda_edge_sum_per_src_hit,
-                      int sum_nb_src_hits_per_doublet, CUDA_hits<T>& cuda_hits)
+                      const int *cuda_nb_src_hits_per_doublet, int *cuda_edge_sum_per_src_hit, CUDA_hits<T>& cuda_hits,
+                      int sum_nb_src_hits_per_doublet){
 //---------------------------------------------------------------------------------------------------------------------
-{
   dim3 grid_dim_shpd = ((sum_nb_src_hits_per_doublet + _blocks - 1) / _blocks);
   CUDA_module_map_doublet<T>* MM = &_cuda_module_map_doublet;
 
   build_doublet_edges<<<grid_dim_shpd,_blocks>>> (cuda_reduced_M1_hits, cuda_reduced_M2_hits,
-                     sum_nb_src_hits_per_doublet, _nb_doublets, cuda_nb_src_hits_per_doublet,
-                     _cuda_module_map_doublet.cuda_module1(), _cuda_module_map_doublet.cuda_module2(),
-                     cuda_hits.cuda_R(), cuda_hits.cuda_z(), cuda_hits.cuda_eta(), cuda_hits.cuda_phi(),
-                     (*MM).cuda_z0_min(), (*MM).cuda_deta_min(), (*MM).cuda_phi_slope_min(), (*MM).cuda_dphi_min(),
-                     (*MM).cuda_z0_max(), (*MM).cuda_deta_max(), (*MM).cuda_phi_slope_max(), (*MM).cuda_dphi_max(),
-                     cuda_hits.cuda_hit_indice(), cuda_edge_sum_per_src_hit, std::numbers::pi_v<T>, epsilon<T>());
+                    _nb_doublets, cuda_nb_src_hits_per_doublet, cuda_hits.cuda_hit_indice(), cuda_edge_sum_per_src_hit,
+                    _cuda_module_map_doublet.cuda_module1(), _cuda_module_map_doublet.cuda_module2(),
+                    cuda_hits.cuda_R(), cuda_hits.cuda_z(), cuda_hits.cuda_eta(), cuda_hits.cuda_phi(),
+                    (*MM).cuda_z0_min(), (*MM).cuda_deta_min(), (*MM).cuda_phi_slope_min(), (*MM).cuda_dphi_min(),
+                    (*MM).cuda_z0_max(), (*MM).cuda_deta_max(), (*MM).cuda_phi_slope_max(), (*MM).cuda_dphi_max(),
+                    std::numbers::pi_v<T>, epsilon<T>(), sum_nb_src_hits_per_doublet);
 
   // Build the prefix sum of the number of edges for the doublets
   dim3 grid_dim ((_nb_doublets + _blocks - 1) / _blocks);
@@ -207,14 +204,40 @@ void CUDA_graph_creator<T,module_map_type>::build_doublets (int *cuda_reduced_M1
                                           cuda_nb_src_hits_per_doublet, cuda_edge_sum_per_src_hit, _nb_doublets);
 }
 
+//---------------------------------------------------------------------------------------------------------------------
+template <class T, class module_map_type>
+void CUDA_graph_creator<T,module_map_type>::build_triplets (CUDA_hits<T>& cuda_hits, CUDA_mask& cuda_edge_tag,
+                       int nb_triplets, int *cuda_src_hits_per_triplet,
+                       T *cuda_z0, T *cuda_phi_slope, T *cuda_deta, T *cuda_dphi,
+                       int *cuda_reduced_M1_hits, int *cuda_reduced_M2_hits, int *cuda_sorted_M2_hits,
+                       int nb_src_hits_per_triplet_sum){
+//---------------------------------------------------------------------------------------------------------------------
+  dim3 grid_dim_shpt = ((nb_src_hits_per_triplet_sum + _blocks - 1) / _blocks);
+
+  CUDA_module_map_doublet<T> *M12 = &_cuda_module_map_triplet.module12();
+  CUDA_module_map_doublet<T> *M23 = &_cuda_module_map_triplet.module23();
+  triplet_cuts_loop_unrolling<T><<<grid_dim_shpt,_blocks>>> (cuda_hits.cuda_vertices(), cuda_edge_tag.cuda_mask(),
+        nb_triplets, cuda_src_hits_per_triplet,
+        _cuda_module_map_triplet.cuda_module12_map(), _cuda_module_map_triplet.cuda_module23_map(),
+        cuda_hits.cuda_x(), cuda_hits.cuda_y(), cuda_hits.cuda_z(), cuda_hits.cuda_R(),
+        cuda_z0, cuda_phi_slope, cuda_deta, cuda_dphi,
+        M12->cuda_z0_min(), M12->cuda_phi_slope_min(), M12->cuda_deta_min(), M12->cuda_dphi_min(),
+        M12->cuda_z0_max(), M12->cuda_phi_slope_max(), M12->cuda_deta_max(), M12->cuda_dphi_max(),
+        M23->cuda_z0_min(), M23->cuda_phi_slope_min(), M23->cuda_deta_min(), M23->cuda_dphi_min(),
+        M23->cuda_z0_max(), M23->cuda_phi_slope_max(), M23->cuda_deta_max(), M23->cuda_dphi_max(),
+        _cuda_module_map_triplet.cuda_diff_dydx_min(), _cuda_module_map_triplet.cuda_diff_dydx_max(),
+        _cuda_module_map_triplet.cuda_diff_dzdr_min(), _cuda_module_map_triplet.cuda_diff_dzdr_max(),
+        cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_sorted_M2_hits,
+        _cuda_edge_sum, std::numbers::pi_v<T>, epsilon<T>(), nb_src_hits_per_triplet_sum);
+}
+
 //=====Public methods for graph creator======================================
 
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
-CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_options::variables_map &po_vm)
+CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_options::variables_map &po_vm){
 //---------------------------------------------------------------------------------------------------------------------
-{
   get_program_options (po_vm);
   initialize (po_vm["gpu-core"].as<int>());
 
@@ -263,18 +286,16 @@ CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_option
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
-CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_options::variables_map &po_vm, bool nofiles)
+CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_options::variables_map &po_vm, bool nofiles){
 //---------------------------------------------------------------------------------------------------------------------
-{
   get_program_options (po_vm);
   initialize (po_vm["gpu-core"].as<int>());
 }
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
-CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (int blocks, int device, const std::string &module_map_dir)
+CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (int blocks, int device, const std::string &module_map_dir){
 //---------------------------------------------------------------------------------------------------------------------
-{
   _blocks = blocks;
   _module_map_dir = module_map_dir;
 
@@ -291,9 +312,8 @@ CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (int blocks, int devic
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
-CUDA_graph_creator<T,module_map_type>::~CUDA_graph_creator ()
+CUDA_graph_creator<T,module_map_type>::~CUDA_graph_creator (){
 //---------------------------------------------------------------------------------------------------------------------
-{
   delete [] _cuda_TThits;
   cudaFree (_cuda_edge_sum);
   cudaFree (_cuda_nb_edges);
@@ -367,7 +387,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   cudaMalloc (&cuda_reduced_M2_hits, nb_doublet_edges * sizeof(int));
 
   build_doublets (cuda_reduced_M1_hits, cuda_reduced_M2_hits,
-                  cuda_nb_src_hits_per_doublet, cuda_edge_sum_per_src_hit, sum_nb_src_hits_per_doublet, cuda_hits);
+                  cuda_nb_src_hits_per_doublet, cuda_edge_sum_per_src_hit, cuda_hits, sum_nb_src_hits_per_doublet);
 
   cudaFree (cuda_edge_sum_per_src_hit);
   cudaFree (cuda_nb_src_hits_per_doublet);
@@ -406,14 +426,12 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   CUDA_mask cuda_edge_tag (nb_doublet_edges);
 
   cudaDeviceSynchronize();
-  end_geocuts = clock();
-  GPU_ERROR_CHECK (cudaGetLastError());
+  end_geocuts = start_triplets = clock();
 
   // -------------------------
   // loop over module triplets
   // -------------------------
 
-  start_triplets = clock();
   int nb_triplets = _cuda_module_map_triplet.size();
   grid_dim = (nb_triplets + _blocks - 1) / _blocks;
 
@@ -422,10 +440,9 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
     int *cuda_src_hits_per_triplet = nullptr;
     cudaMalloc(&cuda_src_hits_per_triplet, (nb_triplets + 1) * sizeof(int));
 
-    count_triplet_hits<<<grid_dim,_blocks>>>(
-        nb_triplets, _cuda_module_map_triplet.cuda_module12_map(),
-        _cuda_module_map_triplet.cuda_module23_map(), _cuda_edge_sum,
-        cuda_src_hits_per_triplet);
+    count_triplet_hits<<<grid_dim,_blocks>>> (cuda_src_hits_per_triplet,
+                      _cuda_module_map_triplet.cuda_module12_map(), _cuda_module_map_triplet.cuda_module23_map(),
+                      _cuda_edge_sum, nb_triplets);
     cudaDeviceSynchronize();
 
     // Perform prefix sum to get the offset for each triplet
@@ -434,26 +451,13 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
       std::cout << "no edges, return" << std::endl;
       return;
     }
-  GPU_ERROR_CHECK (cudaGetLastError());
 
-    dim3 grid_dim_shpt =
-        ((nb_src_hits_per_triplet_sum + _blocks - 1) / _blocks);
+  build_triplets (cuda_hits, cuda_edge_tag,
+                  nb_triplets, cuda_src_hits_per_triplet,
+                  cuda_z0, cuda_phi_slope, cuda_deta, cuda_dphi,
+                  cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_sorted_M2_hits, nb_src_hits_per_triplet_sum);
 
-    triplet_cuts_loop_unrolling<T><<<grid_dim_shpt,_blocks>>>(
-        nb_src_hits_per_triplet_sum, nb_triplets, cuda_src_hits_per_triplet,
-        _cuda_module_map_triplet.cuda_module12_map(), _cuda_module_map_triplet.cuda_module23_map(), cuda_hits.cuda_x(),
-        cuda_hits.cuda_y(), cuda_hits.cuda_z(), cuda_hits.cuda_R(), cuda_z0, cuda_phi_slope, cuda_deta, cuda_dphi,
-        _cuda_module_map_triplet.module12().cuda_z0_min(), _cuda_module_map_triplet.module12().cuda_z0_max(),
-        _cuda_module_map_triplet.module12().cuda_deta_min(), _cuda_module_map_triplet.module12().cuda_deta_max(),
-        _cuda_module_map_triplet.module12().cuda_phi_slope_min(), _cuda_module_map_triplet.module12().cuda_phi_slope_max(),
-        _cuda_module_map_triplet.module12().cuda_dphi_min(), _cuda_module_map_triplet.module12().cuda_dphi_max(),
-        _cuda_module_map_triplet.module23().cuda_z0_min(), _cuda_module_map_triplet.module23().cuda_z0_max(),
-        _cuda_module_map_triplet.module23().cuda_deta_min(), _cuda_module_map_triplet.module23().cuda_deta_max(),
-        _cuda_module_map_triplet.module23().cuda_phi_slope_min(), _cuda_module_map_triplet.module23().cuda_phi_slope_max(),
-        _cuda_module_map_triplet.module23().cuda_dphi_min(), _cuda_module_map_triplet.module23().cuda_dphi_max(),
-        _cuda_module_map_triplet.cuda_diff_dydx_min(), _cuda_module_map_triplet.cuda_diff_dydx_max(),
-        _cuda_module_map_triplet.cuda_diff_dzdr_min(), _cuda_module_map_triplet.cuda_diff_dzdr_max(), std::numbers::pi_v<T>,
-        cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_sorted_M2_hits, _cuda_edge_sum, cuda_hits.cuda_vertices(), cuda_edge_tag.cuda_mask(), epsilon<T>());
+  cudaFree (cuda_src_hits_per_triplet);
   }
 
  else
@@ -489,6 +493,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   int nb_graph_edges = edges.nb_edges();
   grid_dim = (nb_graph_edges + _blocks - 1) / _blocks;
   edge_features<<<grid_dim,_blocks>>> (edges.dR(), edges.dz(), edges.r_phi_slope(), edges.source(), edges.target(), cuda_hits.cuda_vertices_sum(), cuda_hits.cuda_R(), cuda_hits.cuda_z(), edges.phi_slope(), std::numbers::pi_v<T>, nb_graph_edges);
+// edges.features (cuda_hits);
 
   cudaDeviceSynchronize();
   end_reduction = clock();
@@ -516,7 +521,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   end = end_timer = clock();
   GPU_ERROR_CHECK (cudaGetLastError());
 
-/*
+///*
   std::cout << "nb edges after MD cuts = " << nb_doublet_edges << std::endl;
   std::cout << "nb edges after MT cuts = " << nb_graph_edges << std::endl;
 
@@ -531,7 +536,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   std::cout << magenta << "cpu time for global selection: " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
   std::cout << red << "cpu time for graph builder: " << (long double)(end - start_timer) / CLOCKS_PER_SEC << reset;
   std::cout << blue << "CUDA infos: used memory " << (total_memory - free_memory)/pow(1024,3) << " Go / " << total_memory/pow(1024,3) << "Go" << reset;
-*/
+//*/
 
   std::ofstream outfile;
   outfile.open("excel-data.txt", std::ios_base::app);

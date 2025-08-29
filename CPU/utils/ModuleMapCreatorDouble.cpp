@@ -46,7 +46,7 @@ int main (int argc, char* argv[])
   if (vm.empty()) return EXIT_FAILURE;
 
   // Define kind of input : Directly Dump root file, or csv files from acorn data reading stage
-  const bool from_root_dump = vm.find("input-dump") != vm.end();
+  const bool from_root_dump = vm["input-dump"].as<std::string>() != "";
 
   std::string dump_file("");
   std::string log_path(""), log_particles_filenames(""), log_hits_filenames("");

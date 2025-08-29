@@ -1,6 +1,6 @@
 GraphBuilder.$ext \
-    --gpu-nb-blocks=512 \
-    --gpu-core=0 \
+    --gpu-nb-blocks=64 \
+    --gpu-core=1 \
     --gpu-nb-events=0 \
     --gpu-loop-unrolling=True \
     --input-dir=/sps/l2it/collard/Tracking/2024events \ #2024events \ #event.Heberth \ # 1event \ #2024events \ # 100events \ # CTD23  2024events event.acorn \ # 100events events.Jan.J001 \

@@ -42,7 +42,6 @@
 #include <CUDA_mask>
 #include <CUDA_stream_compaction>
 #include <CUDA_geometric_cuts>
-#include <CUDA_geometric_cuts_loop_unrolling>
 #include <CUDA_nodes>
 #include <CUDA_edges>
 #include <CUDA_error_check>
@@ -86,6 +85,9 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
     void get_program_options (boost::program_options::variables_map&);
     void read_events (std::ifstream&, std::ifstream&, const std::string&);
     void initialize (int device);
+    int count_doublets (int*, const int*, const int&, CUDA_hits<T>&);
+    void build_doublets (int*, int*, const int*, int*, CUDA_hits<T>&, int);
+    void build_triplets (CUDA_hits<T>&, CUDA_mask&, int, int*, T*, T*, T*, T*, int*, int*, int*, int);
 
   public:
     CUDA_graph_creator (boost::program_options::variables_map&);

@@ -95,30 +95,21 @@ TTree_hits<T>::TTree_hits (const TTree_dump& dump)
   _extra_features=false;
   allocate_memory();
 
+  // Determine the cl_index -> cluster position in branch mapping
+  std::map<int,int> clIndex2Pos;
+  for(int cl(0); cl<dump.nCL; ++cl){
+    clIndex2Pos[ dump.CLindex[cl] ] = cl;
+  }
+
   if(dump.nSP){
     for(int i(0); i<dump.nSP; ++i){
 
-      //Find first the position in the Cluster branch of the clusters corresponding to the clusters 1 and 2
+      // Determine first the position in the Cluster branch of the clusters corresponding to the clusters 1 and 2
       int cl1_index=dump.SPCL1_index[i];
       int cl2_index=dump.SPCL2_index[i];
       bool isSTRIP = cl2_index>=0;
-      int cl1_position=-1;
-      int cl2_position=-1;
-      for(int cl(0); cl<dump.nCL; ++cl){
-        if(dump.CLindex[cl]==cl1_index){
-          cl1_position=cl;
-          break;
-        }
-      }
-      // Only for strips
-      if(isSTRIP){
-        for(int cl(0); cl<dump.nCL; ++cl){
-          if(dump.CLindex[cl]==cl2_index){
-            cl2_position=cl;
-            break;
-          }
-        }
-      }
+      int cl1_position = clIndex2Pos.at(cl1_index);
+      int cl2_position = (isSTRIP)? clIndex2Pos.at(cl2_index) : -1;
 
       // Remove overlap SP that we do not want: need to macth to cl1 and cl2
       // remove phi overlap SP in:

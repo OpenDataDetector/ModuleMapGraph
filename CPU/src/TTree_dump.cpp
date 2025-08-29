@@ -71,6 +71,7 @@ TTree_dump::TTree_dump(TTree* t){
     CLparticleLink_eventIndex=0;
     CLparticleLink_barcode=0;
 
+    Init();
 }
 
 
@@ -200,7 +201,7 @@ void TTree_dump::Init(){
     CLbarrel_endcap = new int[max_size_cl];
     CLeta_module = new int[max_size_cl];
     CLphi_module = new int[max_size_cl];
-    CLmoduleID = new uint64_t[max_size_cl];
+    CLmoduleID = new ULong64_t[max_size_cl];
     CLparticleLink_eventIndex = new std::vector<std::vector<int>>;
     CLparticleLink_barcode = new std::vector<std::vector<int>>;
     
@@ -208,7 +209,7 @@ void TTree_dump::Init(){
     tree->SetBranchAddress("Part_barcode",barcode);
     tree->SetBranchAddress("Part_pt",pt);
     tree->SetBranchAddress("Part_eta",eta);
-    tree->SetBranchAddress("Part_eta",pdg_id);
+    tree->SetBranchAddress("Part_pdg_id",pdg_id);
     tree->SetBranchAddress("Part_vx",vx);
     tree->SetBranchAddress("Part_vy",vy);
     tree->SetBranchAddress("Part_vz",vz);
@@ -221,7 +222,7 @@ void TTree_dump::Init(){
     tree->SetBranchAddress("SPCL2_index",SPCL2_index);
     tree->SetBranchAddress("SPisOverlap",SPisOverlap);
 
-    tree->SetBranchAddress("CLindex",&CLindex);
+    tree->SetBranchAddress("CLindex",CLindex);
     tree->SetBranchAddress("CLhardware",&CLhardware);
     tree->SetBranchAddress("CLbarrel_endcap",CLbarrel_endcap);
     tree->SetBranchAddress("CLeta_module",CLeta_module);

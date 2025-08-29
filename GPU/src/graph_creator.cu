@@ -194,6 +194,7 @@ void CUDA_graph_creator<T,module_map_type>::build_triplets (CUDA_hits<T>& cuda_h
 
   CUDA_module_map_doublet<T> *M12 = &_cuda_module_map_triplet.module12();
   CUDA_module_map_doublet<T> *M23 = &_cuda_module_map_triplet.module23();
+
   triplet_cuts<T><<<grid_dim_shpt,_blocks>>> (cuda_hits.cuda_vertices(), cuda_edge_tag.cuda_mask(),
         nb_triplets, cuda_src_hits_per_triplet,
         _cuda_module_map_triplet.cuda_module12_map(), _cuda_module_map_triplet.cuda_module23_map(),
@@ -312,7 +313,6 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   clock_t start_triplets, end_triplets;
   clock_t start_reduction, end_reduction;
   clock_t start_free, end_free;
-  clock_t start_memcpy, end_memcpy;
 
   start = clock();
   _event_id.push_back(cuda_hits.event_id());
@@ -471,9 +471,8 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   cudaDeviceSynchronize();
   end_free = clock();
   end = end_timer = clock();
-  GPU_ERROR_CHECK (cudaGetLastError());
 
-///*
+/*
   std::cout << "nb edges after MD cuts = " << nb_doublet_edges << std::endl;
   std::cout << "nb edges after MT cuts = " << edges.nb_edges() << std::endl;
 
@@ -488,7 +487,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   std::cout << magenta << "cpu time for global selection: " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
   std::cout << red << "cpu time for graph builder: " << (long double)(end - start_timer) / CLOCKS_PER_SEC << reset;
   std::cout << blue << "CUDA infos: used memory " << (total_memory - free_memory)/pow(1024,3) << " Go / " << total_memory/pow(1024,3) << "Go" << reset;
-//*/
+*/
 
   std::ofstream outfile;
   outfile.open("excel-data.txt", std::ios_base::app);
@@ -531,21 +530,19 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   build (nodes, edges, _cuda_hits[event]);
 }
 
-//--------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
-std::string& CUDA_graph_creator<T,module_map_type>::get_event_id (int event)
-//--------------------------------------------------------------------------
-{
+std::string& CUDA_graph_creator<T,module_map_type>::get_event_id (int event){
+//---------------------------------------------------------------------------------------------------------------------
   assert (event>0 && event<=_nb_events);
 
   return _event_id[event-1];
 }
 
-//-------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
-void CUDA_graph_creator<T,module_map_type>::save (CUDA_nodes<T>* nodes, CUDA_edges<T>* edges)
-//-------------------------------------------------------------------------------------------
-{
+void CUDA_graph_creator<T,module_map_type>::save (CUDA_nodes<T>* nodes, CUDA_edges<T>* edges){
+//---------------------------------------------------------------------------------------------------------------------
   clock_t start_memcpy, end_memcpy;
 
   for (int event=0; event<_nb_events && event<_event_id.size(); event++)
@@ -624,11 +621,10 @@ void CUDA_graph_creator<T,module_map_type>::save (CUDA_nodes<T>* nodes, CUDA_edg
     }
 }
 
-//----------------------------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
-void CUDA_graph_creator<T,module_map_type>::save (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, std::string eventID)
-//----------------------------------------------------------------------------------------------------------------
-{
+void CUDA_graph_creator<T,module_map_type>::save (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, std::string eventID){
+//---------------------------------------------------------------------------------------------------------------------
   clock_t start_memcpy, end_memcpy;
 
   if (nodes.nb_nodes()) {

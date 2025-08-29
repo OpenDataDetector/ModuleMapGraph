@@ -12,8 +12,6 @@
  * 2025 HUTH Benjamin
  **********************************************************************/
 
-#include <CUDA_geometric_cuts>
-#include <CUDA_prescan>
 
 // If USE_CUDA_LAUNCH_BOUNDS is enabled, we try to force the compiler to optimize
 // the allocation of registers, to fit a certain amount of blocks on a SM

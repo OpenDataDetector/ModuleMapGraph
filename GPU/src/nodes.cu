@@ -80,7 +80,8 @@ void CUDA_nodes<T>::reduce (CUDA_hits<T>& cuda_hits, int blocks)
   compact_stream<<<grid_dim,blocks>>> (_cuda_z, cuda_hits.cuda_z(), cuda_hits.cuda_vertices(), cuda_hits.cuda_vertices_sum(), nb_hits);
   compact_stream<<<grid_dim,blocks>>> (_cuda_eta, cuda_hits.cuda_eta(), cuda_hits.cuda_vertices(), cuda_hits.cuda_vertices_sum(), nb_hits);
   compact_stream<<<grid_dim,blocks>>> (_cuda_phi, cuda_hits.cuda_phi(), cuda_hits.cuda_vertices(), cuda_hits.cuda_vertices_sum(), nb_hits);
-  compact_stream<<<grid_dim,blocks>>> (_cuda_ACORN_positions, cuda_hits.cuda_ACORN_positions(), cuda_hits.cuda_vertices(), cuda_hits.cuda_vertices_sum(), nb_hits);
+  if (cuda_hits.ACORN())
+    compact_stream<<<grid_dim,blocks>>> (_cuda_ACORN_positions, cuda_hits.cuda_ACORN_positions(), cuda_hits.cuda_vertices(), cuda_hits.cuda_vertices_sum(), nb_hits);
 }
 
 //-------------------------

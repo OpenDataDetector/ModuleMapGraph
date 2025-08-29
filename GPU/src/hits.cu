@@ -151,6 +151,7 @@ CUDA_hits<T>::CUDA_hits ()
 //------------------------
 {
   _size = _position = 0;
+  _gpu_mem_allocated = _ACORN = false;
 }
 
 //-------------------------------------------------------------------------------------------------------------------------------------------
@@ -298,7 +299,7 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, uint64_t* hitID
   thrust::sort (thrust::device, sorted_vector.begin(), sorted_vector.end());
   extract_positions<<<grid_dim,blocks>>> (cuda_sorted_hit_module, thrust::raw_pointer_cast(&sorted_vector[0]), _size);
 
-  _gpu_mem_allocated = true;
+  _gpu_mem_allocated = _ACORN = true;
   cudaMalloc (&_cuda_hit_id, _size * sizeof(uint64_t));
   cudaMalloc (&_cuda_x, _size * sizeof(T));
   cudaMalloc (&_cuda_y, _size * sizeof(T));
@@ -382,8 +383,9 @@ template <class T>
 CUDA_hits<T>::~CUDA_hits ()
 //-------------------------
 {
-  if (_size) {
-    cudaFree (_ACORN_positions);
+  if (_size && _gpu_mem_allocated) {
+    if (_ACORN)
+      cudaFree (_ACORN_positions);
     cudaFree (_cuda_hit_indice);
     cudaFree (_cuda_phi);
     cudaFree (_cuda_eta);
@@ -398,10 +400,10 @@ CUDA_hits<T>::~CUDA_hits ()
   _size = _position = 0;
 }
 
-//------------------------------------------------------------------------------------------------------------------------------
+//------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_hits<T>::add_event (const std::string& event_id, TTree_hits<T>& TThits, const std::multimap<uint64_t,int>& module_map)
-//------------------------------------------------------------------------------------------------------------------------------
+void CUDA_hits<T>::add_event (const std::string& event_id, TTree_hits<T>& TThits, const std::multimap<uint64_t,int>& module_map, int blocks)
+//------------------------------------------------------------------------------------------------------------------------------------------
 {
   assert (!_size);
 
@@ -410,6 +412,7 @@ void CUDA_hits<T>::add_event (const std::string& event_id, TTree_hits<T>& TThits
   std::vector<T> x, y, z;
   hit_indice.push_back (0);
   _event_ID = event_id;
+  _blocks = blocks;
 
   std::vector<int> nb_hits (module_map.size(), 0);
   for (std::pair<uint64_t, int> map : TThits.hits_map()) {

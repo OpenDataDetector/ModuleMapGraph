@@ -215,3 +215,45 @@ void thrust_sort (T *vector, int *key, int size, int blocks)
   vector = thrust::raw_pointer_cast(&sorted_vector[0]);
 }
 */
+
+
+//-------------------------------------------------------------------
+__global__ void __launch_bounds__(512, 4)
+    block_odd_even_sort(const int *M2_hits, const int *cuda_edge_sum,
+                        int *M2_idxs)
+//-------------------------------------------------------------------
+{
+  bool sorted{};
+  auto comparison = thrust::less<int>{};
+
+  const int begin = cuda_edge_sum[blockIdx.x];
+  const int end = cuda_edge_sum[blockIdx.x + 1];
+  if (end - begin == 0) {
+    return;
+  }
+
+  do {
+    sorted = true;
+
+    for (std::uint32_t j =
+             begin + 2 * static_cast<std::uint32_t>(threadIdx.x) + 1;
+         j < end - 1; j += 2 * blockDim.x) {
+      if (comparison(M2_hits[M2_idxs[j + 1]], M2_hits[M2_idxs[j]])) {
+        swap(M2_idxs[j + 1], M2_idxs[j]);
+        sorted = false;
+      }
+    }
+
+    __syncthreads();
+
+    for (std::uint32_t j = begin + 2 * static_cast<std::uint32_t>(threadIdx.x);
+         j < end - 1; j += 2 * blockDim.x) {
+      if (comparison(M2_hits[M2_idxs[j + 1]], M2_hits[M2_idxs[j]])) {
+        swap(M2_idxs[j + 1], M2_idxs[j]);
+        sorted = false;
+      }
+    }
+  } while (__syncthreads_or(!sorted));
+}
+
+

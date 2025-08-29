@@ -86,12 +86,11 @@ def pDevice2CuPyArray (pDevice, span, dtype, owner=None):
 
 if __name__ == '__main__':
     size=int(1024*1024)
-    options = (c_char_p * 22) (
+    options = (c_char_p * 21) (
       b'GraphBuilder.cu.exe',
       b'--gpu-nb-blocks=512',
       b'--gpu-nb-events=1',
       b"--gpu-core=1",
-      b'--gpu-loop-unrolling=True',
       b'--input-dir=1event',
       b'--input-filename-pattern=event',
       b'--input-module-map=ModuleMap.90k',

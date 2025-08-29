@@ -56,7 +56,6 @@ void CUDA_graph_creator<T,module_map_type>::get_program_options (boost::program_
   _extra_features = po_vm["extra-features"].as<bool>();
   _start_from = po_vm["restart-from"].as<int>();
   _end_at = po_vm["end-at"].as<int>();
-  _loop_unrolling = po_vm["gpu-loop-unrolling"].as<bool>();
   assert (_end_at >= _start_from);
 
   if (_strip_hit_pair) {
@@ -381,16 +380,13 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   cudaMalloc (&cuda_sorted_M2_hits, nb_doublet_edges * sizeof(int));
   grid_dim = (nb_doublet_edges + _blocks - 1) / _blocks;
   init_vector<<<grid_dim,_blocks>>> (cuda_sorted_M2_hits, nb_doublet_edges);
-  if (_loop_unrolling) {
-    dim3 grid_dim_even_odd = _nb_doublets;
-    dim3 block_dim_even_odd = 64;
-    block_odd_even_sort<<<grid_dim_even_odd, block_dim_even_odd>>> (cuda_sorted_M2_hits,
+
+  dim3 grid_dim_even_odd = _nb_doublets;
+  dim3 block_dim_even_odd = 64;
+  block_odd_even_sort<<<grid_dim_even_odd, block_dim_even_odd>>> (cuda_sorted_M2_hits,
                                                                 cuda_reduced_M2_hits, _cuda_edge_sum, _nb_doublets+1);
-  } else {
-    grid_dim = ((_nb_doublets + _blocks - 1) / _blocks);
-    partial_quick_sort<<<grid_dim,_blocks>>> (cuda_sorted_M2_hits, cuda_reduced_M2_hits, _cuda_edge_sum, _nb_doublets);
-  }
-  end_sum = clock();
+
+  end_sum = start_geocuts = clock();
 
   // -----------------------------
   // build doublets geometric cuts

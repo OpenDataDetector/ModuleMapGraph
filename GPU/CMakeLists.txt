@@ -44,14 +44,16 @@ if(WITH_PYTORCH_EXPORT)
 endif()
 
 add_executable (GraphBuilder.cu.exe utils/GraphBuilder.cu)
+add_executable (GraphBuilder.threads.cu.exe utils/GraphBuilder.threads.cu)
 add_executable (EdgeLayerConnector.cu.exe utils/EdgeLayerConnector.cu)
 
 target_link_libraries (GraphBuilder.cu.exe Hits GPU)
+target_link_libraries (GraphBuilder.threads.cu.exe Hits GPU)
 target_link_libraries (EdgeLayerConnector.cu.exe Hits GPU)
 
 ### Install
 install(
-  TARGETS GPU GraphBuilder.cu.exe
+  TARGETS GPU GraphBuilder.cu.exe GraphBuilder.threads.cu.exe
   EXPORT ModuleMapGraph
   COMPONENT GPU
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}

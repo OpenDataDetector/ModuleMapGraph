@@ -1,5 +1,0 @@
-#ifndef MMG_CUDA_TTREE_HITS
-#define MMG_CUDA_TTREE_HITS
-#include "TTree_hits.cu"
-#endif
-

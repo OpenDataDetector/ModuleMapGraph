@@ -120,20 +120,29 @@ int main (int argc, char* argv[])
   CUDA_graph_creator<data_type1,data_type2> my_graph (vm);
   nodes<data_type1> *graph_nodes = new nodes<data_type1> [my_graph.nb_events()];
   edges<data_type1> *graph_edges = new edges<data_type1> [my_graph.nb_events()];
+
+  CUDA_nodes<data_type1> node [my_graph.nb_events()];
+  CUDA_edges<data_type1> edge [my_graph.nb_events()];
+
+  clock_t start_dev, end_dev, cpu_gpu_time;
+  cpu_gpu_time = 0;
+  cudaDeviceSynchronize();
+  start_dev = clock ();
+
   for (int i=0; i<my_graph.nb_events(); i++) {
-    CUDA_nodes<data_type1> node;
-    CUDA_edges<data_type1> edge;
-    std::cout << red << "building graph for event # " << i << reset;
-//    my_graph.build (nodes[i], edges[i], i);
-    my_graph.build (node, edge, i);
-    node.DeviceToHost (graph_nodes[i]);
-    edge.DeviceToHost (graph_edges[i]);
+    my_graph.build (node[i], edge[i], i);
   }
 
+  cudaDeviceSynchronize();
+  end_dev = clock();
+  std::cout << red << "average cpu/gpu time = " << (long double) (end_dev - start_dev) / CLOCKS_PER_SEC / my_graph.nb_events() << reset;
+
 //my_graph.build (nodes_interactive[0], edges_interactive[0], 0, hit_id, module_id, x, y, z, size, 512); /// delete this line after debug
-std::cout << yellow << "NB EVENTS = " << my_graph.nb_events() << reset;
+  std::cout << yellow << "NB EVENTS = " << my_graph.nb_events() << reset;
   for (int i=0; i<my_graph.nb_events(); i++) {
     std::cout << "saving event ID " << my_graph.eventID()[i] << std::endl;
+    node[i].DeviceToHost (graph_nodes[i]);
+    edge[i].DeviceToHost (graph_edges[i]);
     graph<data_type1> G (graph_nodes[i], graph_edges[i]);
     G.save_csv (my_graph.eventID()[i], vm["output-dir"].as<std::string>(), false);
   }

@@ -55,7 +55,7 @@ class MMG:
         options = (c_char_p * 11)(
             b"GraphBuilder.cu.exe",
             b"--gpu-nb-blocks=64",
-            b"--gpu-nb-events=1",
+            b"--gpu-nb-events=0",
             b"--gpu-core=1",
             # b"--input-module-map=/sps/atlas/s/scaillou/itk/GNN4ITkTeam/sandbox/MMG/ModuleMapGraph/module_map/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10",
             bytes("--input-module-map=" + self.hparams["module_map"], "utf-8"),
@@ -360,6 +360,8 @@ if __name__ == "__main__":
 #        "input_dir": "/sps/atlas/a/avallier/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24/acorn_outputs/v9/feature_store/ttbar_uncorr/pu200/valset",
         "input_dir": "/scratch_ssd/collard/valset",
         "module_map": "/scratch_ssd/collard/MM.v9/ModuleMap_rel24_ttbar_v9_89809evts_tol1e-10",
+#        "input_dir": "/sps/atlas.new/c/collard/valset",
+#        "module_map": "/sps/atlas.new/c/collard/MM.v9/ModuleMap_rel24_ttbar_v9_89809evts_tol1e-10",
 #        "module_map": "/scratch_ssd/collard/MM.v9/ModuleMap_rel24_ttbar_v9_89809evts_cleaned_mean_rms_replaced_tol1e-10_ModuleIDtype_g",
 #        "module_map": "/sps/atlas/a/avallier/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24/module_maps/v9/ModuleMap_rel24_ttbar_v9_89809evts_tol1e-10",
 #        "module_map": "/sps/atlas/a/avallier/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24/module_maps/v9/ModuleMap_rel24_ttbar_v9_89809evts_cleaned_mean_rms_replaced_tol1e-10",

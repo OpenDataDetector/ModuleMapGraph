@@ -66,6 +66,28 @@ void CUDA_graph_creator<T,module_map_type>::get_program_options (boost::program_
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
+void CUDA_graph_creator<T,module_map_type>::read_event
+                              (int event_id, const std::string& hits_filename, const std::string& particles_filename){
+//---------------------------------------------------------------------------------------------------------------------
+  // load event hits
+  hits<T> hit_pts(_true_graph, _extra_features);
+  TTree_hits<T> TThits (_true_graph, _extra_features);
+  std::string file_extension = hits_filename.substr (hits_filename.length() - 4, hits_filename.length());
+  if (file_extension == ".csv" ) {
+    hit_pts.read_csv (_events_dir, hits_filename);
+    TThits = hit_pts;
+  }
+  else if (file_extension == ".root")
+    TThits.read (_events_dir + hits_filename);
+  else
+    throw std::invalid_argument("unknow extension for hit file: " + hits_filename);
+
+  _cuda_hits[0].add_event (event_id, TThits, _cuda_module_map_doublet.module_map(), _blocks);
+  _nb_events = 1;
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+template <class T, class module_map_type>
 void CUDA_graph_creator<T,module_map_type>::read_events (std::ifstream& hits_file, std::ifstream& particles_file,
                                                          const std::string& pattern){
 //---------------------------------------------------------------------------------------------------------------------
@@ -94,8 +116,7 @@ void CUDA_graph_creator<T,module_map_type>::read_events (std::ifstream& hits_fil
     else
       throw std::invalid_argument("unknow extension for hit file: " + hits_filename);
 
-    _cuda_hits[count].add_event (event_id, TThits, _cuda_module_map_doublet.module_map(), _blocks);
-    _cuda_TThits[count++].add_event (event_id, TThits, _cuda_module_map_doublet.module_map());
+    _cuda_hits[count++].add_event (event_id, TThits, _cuda_module_map_doublet.module_map(), _blocks);
   }
   _nb_events = count;
 }
@@ -252,7 +273,6 @@ CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_option
 
   clock_t start_loop, end_loop;
   start_loop = clock();
-  _cuda_TThits = new CUDA_TTree_hits<T> [_nb_events];
   _cuda_hits = new CUDA_hits<T> [_nb_events];
   read_events (h_file, p_file, event_filename_pattern);
   end_loop = clock();
@@ -292,7 +312,6 @@ CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (int blocks, int devic
 template <class T, class module_map_type>
 CUDA_graph_creator<T,module_map_type>::~CUDA_graph_creator (){
 //---------------------------------------------------------------------------------------------------------------------
-  delete [] _cuda_TThits;
   cudaFree (_cuda_edge_sum);
   cudaFree (_cuda_nb_edges);
 }
@@ -594,7 +613,6 @@ void CUDA_graph_creator<T,module_map_type>::save (CUDA_nodes<T>* nodes, CUDA_edg
         G.add_edge (M1_hits[i], M2_hits[i], edg);
       }
 
-      // std::string event_id = _cuda_TThits[event].event_id();
       if (_save_graph_graphml) {
         std::cout << "writing output in directory " << _output_dir << std::endl;
         std::cout << "event id = " << _event_id[event] << std::endl;
@@ -675,7 +693,6 @@ void CUDA_graph_creator<T,module_map_type>::save (CUDA_nodes<T>& nodes, CUDA_edg
       G.add_edge (M1_hits[i], M2_hits[i], edg);
     }
 
-    // std::string event_id = _cuda_TThits[event].event_id();
     if (_save_graph_graphml) {
       std::cout << "writing output in directory " << _output_dir << std::endl;
       std::cout << "event id = " << eventID << std::endl;

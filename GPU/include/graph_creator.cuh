@@ -27,7 +27,6 @@
 #include <hits>
 #include <particles>
 #include <TTree_hits>
-#include <CUDA_TTree_hits>
 #include <CUDA_hits>
 #include <TTree_particles>
 #include <hits_infos>
@@ -55,19 +54,9 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
     // CPU data
     std::string _events_dir, _output_dir, _module_map_dir;
     bool _true_graph, _save_graph_graphml, _save_graph_npz, _save_graph_pyg, _save_graph_csv;
-    bool _loop_unrolling = false;
     int _nb_events;
-    CUDA_TTree_hits<T> *_cuda_TThits;
     CUDA_hits<T> *_cuda_hits;
     bool _strip_hit_pair, _extra_features;
-    T _min_pt, _max_pt;
-    long unsigned int _min_N_hits;
-    bool _phi_slice;
-    T _phi_slice_cut1;
-    T _phi_slice_cut2;
-    bool _eta_region;
-    T _eta_cut1;
-    T _eta_cut2;
 
     // GPU data
     int _blocks;
@@ -83,6 +72,7 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
     CUDA_module_map_triplet<T> _cuda_module_map_triplet;
 
     void get_program_options (boost::program_options::variables_map&);
+    void read_event (int, const std::string&, const std::string&);
     void read_events (std::ifstream&, std::ifstream&, const std::string&);
     void initialize (int device);
     int count_doublets (int*, const int*, const int&, CUDA_hits<T>&);

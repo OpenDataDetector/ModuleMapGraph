@@ -59,6 +59,7 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
     bool _strip_hit_pair, _extra_features;
 
     // GPU data
+    int _device;
     int _blocks;
     int _start_from, _end_at;
     int *_cuda_nb_edges, *_cuda_edge_sum, *_cuda_module1_hits, *_cuda_module2_hits;
@@ -72,20 +73,28 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
     CUDA_module_map_triplet<T> _cuda_module_map_triplet;
 
     void get_program_options (boost::program_options::variables_map&);
-    void read_event (int, const std::string&, const std::string&);
+    void read_event (const std::string&, const std::string&);
     void read_events (std::ifstream&, std::ifstream&, const std::string&);
-    void initialize (int device);
+    void initialize (int);
+    void initialize (int, module_map_triplet<module_map_type>&);
     int count_doublets (int*, const int*, const int&, CUDA_hits<T>&);
     void build_doublets (int*, int*, const int*, int*, CUDA_hits<T>&, int);
     void build_triplets (CUDA_hits<T>&, CUDA_mask&, int, int*, T*, T*, T*, T*, int*, int*, int*, int);
 
   public:
+    CUDA_graph_creator () {_nb_events = 0;}
     CUDA_graph_creator (boost::program_options::variables_map&);
+    CUDA_graph_creator (boost::program_options::variables_map&, int, module_map_triplet<module_map_type>&,
+                        std::string, const std::string&);
     CUDA_graph_creator (boost::program_options::variables_map&, bool);
     CUDA_graph_creator (int, int, const std::string&);
     ~CUDA_graph_creator ();
 
+    void init (boost::program_options::variables_map&, int, module_map_triplet<module_map_type>&,
+               std::string, const std::string&);
+
     inline int nb_events () {return _nb_events;}
+    inline int device() {return _device;}
     inline std::vector<std::string>& eventID () {return _event_id;}
     void build (CUDA_nodes<T>&, CUDA_edges<T>&, CUDA_hits<T>&);
     void build (CUDA_nodes<T>&, CUDA_edges<T>&, int);

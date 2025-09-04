@@ -66,8 +66,7 @@ void CUDA_graph_creator<T,module_map_type>::get_program_options (boost::program_
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
-void CUDA_graph_creator<T,module_map_type>::read_event
-                              (int event_id, const std::string& hits_filename, const std::string& particles_filename){
+void CUDA_graph_creator<T,module_map_type>::read_event (const std::string& event_id, const std::string& hits_filename){
 //---------------------------------------------------------------------------------------------------------------------
   // load event hits
   hits<T> hit_pts(_true_graph, _extra_features);
@@ -128,9 +127,11 @@ void CUDA_graph_creator<T,module_map_type>::initialize (int device){
   if (_module_map_dir.empty())
     throw std::invalid_argument ("Missing Module Map");
 
-  size_t f, t;
+  _device = device;
   cudaDeviceReset();
   cudaSetDevice(device);
+
+  size_t f, t;
   cudaMemGetInfo(&f, &t);
   std::cout << "CUDA infos: free memory " << f/pow(1024,3) << " Go / " << t/pow(1024,3) << "Go" << std::endl;
 
@@ -144,6 +145,30 @@ void CUDA_graph_creator<T,module_map_type>::initialize (int device){
   _cuda_module_map_triplet.init (module_map_triplet);
   _cuda_module_map_triplet.HostToDevice();
   std::cout << "# of modules = " << module_map_triplet.module_map().size() << std::endl;
+
+  clock_t start_alloc, end_alloc;
+  start_alloc = clock ();
+  _nb_doublets = _cuda_module_map_doublet.size();
+  cudaMalloc (&_cuda_nb_edges, _nb_doublets * sizeof(int));
+  cudaMalloc (&_cuda_edge_sum, (_nb_doublets + 1) * sizeof(int));
+  _sort_by_size.reserve (_nb_doublets);
+  end_alloc = clock ();
+  std::cout << cyan << "cpu time for memory allocation: " << (long double)(end_alloc - start_alloc) / CLOCKS_PER_SEC << reset;
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+template <class T, class module_map_type>
+void CUDA_graph_creator<T,module_map_type>::initialize (int device, module_map_triplet<module_map_type>& MMT){
+//---------------------------------------------------------------------------------------------------------------------
+  _device = device;
+  cudaDeviceReset();
+  cudaSetDevice(device);
+
+  _cuda_module_map_doublet.init (MMT);
+  _cuda_module_map_doublet.HostToDevice();
+  _cuda_module_map_triplet.init (MMT);
+  _cuda_module_map_triplet.HostToDevice();
+  std::cout << "# of modules = " << MMT.module_map().size() << std::endl;
 
   clock_t start_alloc, end_alloc;
   start_alloc = clock ();
@@ -282,6 +307,19 @@ CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_option
   p_file.close();
 }
 
+// constructor for multi-threads run
+//---------------------------------------------------------------------------------------------------------------------
+template <class T, class module_map_type>
+CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_options::variables_map &po_vm, int device,
+                                                           module_map_triplet<module_map_type>& MMT,
+                                                           std::string event_id, const std::string& hits_filename){
+//---------------------------------------------------------------------------------------------------------------------
+  get_program_options (po_vm);
+  initialize (device, MMT);
+  _cuda_hits = new CUDA_hits<T>;
+  read_event (event_id, hits_filename);
+}
+
 //---------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
 CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_options::variables_map &po_vm, bool nofiles){
@@ -290,6 +328,7 @@ CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_option
   initialize (po_vm["gpu-core"].as<int>());
 }
 
+// constructor for ACTS and ACORN
 //---------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
 CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (int blocks, int device, const std::string &module_map_dir){
@@ -314,6 +353,19 @@ CUDA_graph_creator<T,module_map_type>::~CUDA_graph_creator (){
 //---------------------------------------------------------------------------------------------------------------------
   cudaFree (_cuda_edge_sum);
   cudaFree (_cuda_nb_edges);
+}
+
+// constructor for multi-threads run
+//---------------------------------------------------------------------------------------------------------------------
+template <class T, class module_map_type>
+void CUDA_graph_creator<T,module_map_type>::init (boost::program_options::variables_map &po_vm, int device,
+                                                  module_map_triplet<module_map_type>& MMT,
+                                                  std::string event_id, const std::string& hits_filename){
+//---------------------------------------------------------------------------------------------------------------------
+  get_program_options (po_vm);
+  initialize (device, MMT);
+  _cuda_hits = new CUDA_hits<T>;
+  read_event (event_id, hits_filename);
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -532,15 +584,13 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   GPU_ERROR_CHECK (cudaGetLastError());
 }
 
+// ACORN and ACTS build function
 //---------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
 void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges,
                        std::string eventID, uint64_t* hitID, uint64_t* moduleID, T* x, T* y, T* z, int size){
 //---------------------------------------------------------------------------------------------------------------------
-  clock_t start_timer = clock();
   CUDA_hits<T> cuda_hits (_cuda_module_map_doublet, hitID, moduleID, x, y, z, size, _blocks);
-  cudaDeviceSynchronize();
-  clock_t end_timer = clock();
   build (nodes, edges, cuda_hits);
 }
 
@@ -548,6 +598,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
 template <class T, class module_map_type>
 void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, int event){
 //---------------------------------------------------------------------------------------------------------------------
+  assert (event < _nb_events);
   build (nodes, edges, _cuda_hits[event]);
 }
 

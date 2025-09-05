@@ -19,7 +19,7 @@
 #include <vector>
 #include <TTree.h>
 
-uint64_t make_particle_id(const int& subevent, const int& barcode);
+uint64_t make_particle_id(const int& subevent, const int& barcode, const uint& width=7);
 
 class TTree_dump{
     public:

@@ -65,10 +65,12 @@ target_link_libraries(Hits PUBLIC CPU_deps)
 
 add_library(
 Particles SHARED
+include/string_utils.hpp
 include/TTree_dump.hpp
 include/TTree_particles.hpp
 include/particle.hpp
 include/particles.hpp
+src/string_utils.cpp
 src/TTree_dump.cpp
 src/TTree_particles.cpp
 src/particle.cpp

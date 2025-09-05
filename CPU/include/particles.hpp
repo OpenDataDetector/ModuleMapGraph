@@ -50,6 +50,7 @@
 #include <boost/regex.hpp>
 #include <particle>
 #include <TTree_particles>
+#include "string_utils.hpp"
 
 //================================
 template <class T> class particles

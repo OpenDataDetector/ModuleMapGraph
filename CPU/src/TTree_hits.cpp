@@ -102,6 +102,8 @@ TTree_hits<T>::TTree_hits (const TTree_dump& dump)
   }
 
   if(dump.nSP){
+    //uint width=(dump.event_number==15 || dump.event_number==140)? 8 : 7;
+
     for(int i(0); i<dump.nSP; ++i){
 
       // Determine first the position in the Cluster branch of the clusters corresponding to the clusters 1 and 2
@@ -121,12 +123,12 @@ TTree_hits<T>::TTree_hits (const TTree_dump& dump)
       //    phi_module_1%4>1 gives False for petal A, and True for petal B.
       //    The condition (phi_module_1%4>1)!=(phi_module_2%4>1) checks whether the two modules are in different petals, to reject the corresponding space-point.
 
-      if(isSTRIP){
+      if(isSTRIP && dump.SPisOverlap[i]==2){
 
         // Ignore phi overlap SP in barrel
-        if(dump.CLbarrel_endcap[cl1_position]==0 && dump.SPisOverlap[i]==2) continue;
+        if(dump.CLbarrel_endcap[cl1_position]==0 ) continue;
 
-        // In endcaps, ignore the 3 internal eta physical modules
+        // In endcaps, ignore phi overlap the 3 internal eta physical modules
         if(dump.CLbarrel_endcap[cl1_position]!=0 && dump.CLeta_module[cl1_position]<=9) continue;
 
         // In endcaps, ignore overlap in phi only if modules in different petals
@@ -144,7 +146,7 @@ TTree_hits<T>::TTree_hits (const TTree_dump& dump)
       std::vector<int> barcodes_cl1 = dump.CLparticleLink_barcode->at(cl1_position);
       std::vector<uint64_t> particle_ids_1;
       for(int p(0); p<barcodes_cl1.size(); ++p){
-        particle_ids_1.push_back( make_particle_id(subevents_cl1.at(p),barcodes_cl1.at(p)) );
+        particle_ids_1.push_back( make_particle_id(subevents_cl1.at(p),barcodes_cl1.at(p),7) );
       } 
 
       std::vector<uint64_t> particle_ids_2={};
@@ -152,7 +154,7 @@ TTree_hits<T>::TTree_hits (const TTree_dump& dump)
         std::vector<int> subevents_cl2 = dump.CLparticleLink_eventIndex->at(cl2_position);
         std::vector<int> barcodes_cl2 = dump.CLparticleLink_barcode->at(cl2_position);
         for(int p(0); p<barcodes_cl2.size(); ++p){
-          particle_ids_2.push_back( make_particle_id(subevents_cl2.at(p),barcodes_cl2.at(p)) );
+          particle_ids_2.push_back( make_particle_id(subevents_cl2.at(p),barcodes_cl2.at(p), 7) );
         } 
       }
 

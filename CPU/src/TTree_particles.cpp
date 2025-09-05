@@ -79,10 +79,13 @@ TTree_particles<T>::TTree_particles(const TTree_dump& dump)
 {
   allocate_memory();
   if(dump.nPartEVT){
+    //uint width=(dump.event_number==15 || dump.event_number==140)? 8 : 7;
     for(int i(0); i<dump.nPartEVT; ++i){
-      (*_event_id).push_back(dump.event_number);
+      
       // Make PID from barcode and subevent (as in acorn)
-      uint64_t particle_id = make_particle_id(dump.subevent[i],dump.barcode[i]);
+      uint64_t particle_id = make_particle_id(dump.subevent[i],dump.barcode[i],7);
+
+      (*_event_id).push_back(dump.event_number);
       (*_particle_ID).push_back (particle_id);
       (*_subevent).push_back (dump.subevent[i]);
       (*_barcode).push_back (dump.barcode[i]);

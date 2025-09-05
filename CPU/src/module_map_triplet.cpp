@@ -173,6 +173,9 @@ void module_map_triplet<T>::add_event_triplets (TTree_particles<T>& TTp, TTree_h
   // we keep only the farest to the interaction vertex
   hits_infos<T> HitsInfos (TThits, TTp, _closest_to_vertex);
 
+
+  //std::ofstream debug_file("debug_particles_seen_event"+std::to_string(TTp.event_ID())+".txt");
+
   // loop on particles (faster - no particles set to 0 like in hits)
   for (int pID=0; pID<TTp.size(); pID++){
     TTp.get (pID);
@@ -211,19 +214,28 @@ void module_map_triplet<T>::add_event_triplets (TTree_particles<T>& TTp, TTree_h
     // ------------------------------------------------------------
     if (std::sqrt(TTp.vx()*TTp.vx() + TTp.vy()*TTp.vy()) > 260) continue;
 
+    //debug_file << particleID << " , " << size << " ; ";//<< std::endl;
+
     //--------------------
     // Module Map creation
     //--------------------
 
     for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> hit = HitRange.first; hit != HitRange.second; hit++){
       int it1 = hit->second;
+      //debug_file<< TThits.hit_id(it1)<<" ";
       std::_Rb_tree_iterator<std::pair<const uint64_t, int>> next_hit, next_next_hit;
       next_next_hit = next_hit = hit;
       int it2 = (++next_hit)->second;
-      if (next_hit == HitRange.second) break;
+      if (next_hit == HitRange.second) {
+        //debug_file<< TThits.hit_id(it2)<<" ";
+        break;
+      }
 
       int it3 = (++(++next_next_hit))->second;
-      if (next_next_hit == HitRange.second) break;
+      if (next_next_hit == HitRange.second){
+        //debug_file<< TThits.hit_id(it2)<<" ";
+        break;
+      } 
 
       uint64_t module1 = TThits.module_ID(it1);
       uint64_t module2 = TThits.module_ID(it2);
@@ -246,7 +258,10 @@ void module_map_triplet<T>::add_event_triplets (TTree_particles<T>& TTp, TTree_h
       add_triplet_occurence (module, TThits, TTp, cuts12, cuts23, diff_dzdr, diff_dydx, it1, it2, it3);
       
     }
+    //debug_file<<std::endl;
   }
+
+  //debug_file.close();
 }
 
 //----------------------------------------------------------------------------------------------------------------------

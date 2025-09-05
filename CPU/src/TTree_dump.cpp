@@ -13,18 +13,12 @@
 
 #include "TTree_dump.hpp"
 
-uint64_t make_particle_id(const int& subevent, const int& barcode)
+uint64_t make_particle_id(const int& subevent, const int& barcode, const uint& width)
 {
-
   // Utility function to compute the particle ID from subevent number and barcode like in acorn
-  if(barcode>9999999){
-    std::cout<<"Warning, overflow in padding, since barcode "<<barcode<<" has more than 7 digits"<<std::endl;
-  }
-  
   std::ostringstream oss_barcode;
-  oss_barcode << std::setw(7) << std::setfill('0') << barcode;
+  oss_barcode << std::setw(width) << std::setfill('0') << barcode;
   uint64_t pid = std::stoull(std::to_string(subevent) + oss_barcode.str());
-
   return pid;
 }
 
@@ -129,6 +123,8 @@ void TTree_dump::Init(){
     // -----------------------------
     tree->SetBranchStatus("*",false);
 
+    tree->SetBranchStatus("event_number",true);
+
     // Particles
     tree->SetBranchStatus("nPartEVT",true);
     tree->SetBranchStatus("Part_event_number",true);
@@ -205,6 +201,8 @@ void TTree_dump::Init(){
     CLparticleLink_eventIndex = new std::vector<std::vector<int>>;
     CLparticleLink_barcode = new std::vector<std::vector<int>>;
     
+    tree->SetBranchAddress("event_number",&event_number);
+
     tree->SetBranchAddress("Part_event_number",subevent);
     tree->SetBranchAddress("Part_barcode",barcode);
     tree->SetBranchAddress("Part_pt",pt);

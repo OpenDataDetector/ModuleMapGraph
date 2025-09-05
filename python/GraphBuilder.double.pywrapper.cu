@@ -72,8 +72,6 @@ void GraphBuilder (int argc, char* argv[])
 
   bool ACORN;
   _graph = new CUDA_graph_creator<data_type1,data_type2> (vm, ACORN);
-  _nb_events = (*_graph).nb_events();
-  std::cout << yellow << "nb events for wrapper = " << _nb_events << reset;
 }
 
 
@@ -143,6 +141,13 @@ data_type1* R ()
   return _cuda_nodes.cuda_R();
 }
 
+
+//--------------------------------------
+void gpu_print (data_type1* v, int size)
+//--------------------------------------
+{
+  print_vector<<<1,1>>> (v, size);
+}
 
 /*
 //-----------------------

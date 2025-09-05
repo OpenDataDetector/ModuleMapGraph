@@ -22,4 +22,4 @@ GraphBuilder.$ext \
     --cut1-eta=0. \
     --cut2-eta=0. \
     --restart-from=0 \
-    --end-at=1 \
+    --end-at=3 \

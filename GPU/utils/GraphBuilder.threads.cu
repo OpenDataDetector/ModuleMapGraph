@@ -168,25 +168,47 @@ std::cout << "filename = " << hits_filename << std::endl;
   CUDA_edges<data_type1> edge [nb_events];
 
   CUDA_graph_creator<data_type1,data_type2> graph1, graph2, graph3, graph4;
+//  std::vector<std::thread> threads;
 
   //------------------------
   // read events in parallel
   //------------------------
 
+//  for(int i=0; i<4; i++)
+//    threads.push_back(std::thread (
+//      // 1st thread on GPU 0
+//      std::thread event1([&](){
+//      std::string event_id = extract_event_id (hits_filename[0], event_filename_pattern);
+//      std::cout << green << "event ID = " << event_id << reset;
+//      int device = 0;
+//      graph1.init (vm, device, module_map_triplet, event_id, hits_filename[0]);
+//    });
+//));
+
   // 1st thread on GPU 0
-  std::thread event1([&](){
-    std::string event_id = extract_event_id (hits_filename[0], event_filename_pattern);
-    std::cout << green << "event ID = " << event_id << reset;
-    int device = 0;
-    graph1.init (vm, device, module_map_triplet, event_id, hits_filename[0]);
-  });
+//  std::string event_id = extract_event_id (hits_filename[0], event_filename_pattern);
+//  std::cout << green << "event ID = " << event_id << reset;
+//  int device = 0;
+  std::vector<CUDA_graph_creator<data_type1,data_type2>> graphs (nb_events);
+  std::vector<std::thread> events;
+  int device = 0;
+
+  std::string event_id = extract_event_id (hits_filename[0], event_filename_pattern);
+  events.push_back(
+    std::thread (&CUDA_graph_creator<data_type1,data_type2>::init, &(graphs[0]),
+                 std::ref(vm), device, std::ref(module_map_triplet), event_id, std::ref(hits_filename[0])));
+
+//  events.push_back(
+//  std::thread ([&](){
+//    std::string event_id = extract_event_id (hits_filename[0], event_filename_pattern);
+//    graphs[0].init (vm, device, module_map_triplet, event_id, hits_filename[0]);
+//  }));
 
   // 1st thread on GPU 1
   std::thread event2([&](){
     std::string event_id = extract_event_id (hits_filename[1], event_filename_pattern);
     std::cout << green << "event ID = " << event_id << reset;
-    int device = 1;
-    graph2.init (vm, device, module_map_triplet, event_id, hits_filename[1]);
+    graphs[1].init (vm, device, module_map_triplet, event_id, hits_filename[1]);
   });
 
   // 2nd thread on GPU 0
@@ -194,19 +216,18 @@ std::cout << "filename = " << hits_filename << std::endl;
   std::thread event3([&](){
     std::string event_id = extract_event_id (hits_filename[2], event_filename_pattern);
     std::cout << green << "event ID = " << event_id << reset;
-    int device = 0;
-    graph3.init (vm, device, module_map_triplet, event_id, hits_filename[2]);
+    graphs[2].init (vm, device, module_map_triplet, event_id, hits_filename[2]);
   });
 
   // 2nd thread on GPU 1
   std::thread event4([&](){
     std::string event_id = extract_event_id (hits_filename[3], event_filename_pattern);
     std::cout << green << "event ID = " << event_id << reset;
-    int device = 1;
-    graph4.init (vm, device, module_map_triplet, event_id, hits_filename[3]);
+    graphs[3].init (vm, device, module_map_triplet, event_id, hits_filename[3]);
   });
 
-  event1.join();
+//  event1.join();
+  events[0].join();
   event2.join();
   event3.join();
   event4.join();
@@ -220,34 +241,43 @@ std::cout << "filename = " << hits_filename << std::endl;
   cudaDeviceSynchronize();
   start_dev = clock ();
 
-  std::thread event1_run([&](){
-    cudaSetDevice(graph1.device());
-    graph1.build (node[0], edge[0], 0);
-  });
+  for (int i=0; i<nb_events; i++)
+    graphs[i].build (node[i], edge[i], 0);
 
-  std::thread event2_run([&](){
-    cudaSetDevice(graph2.device());
-    graph2.build (node[1], edge[1], 0);
-  });
+//  std::thread event1_run([&](){
+//    cudaSetDevice(graph1.device());
+//    graph1.build (node[0], edge[0], 0);
+//  });
 
-  std::thread event3_run([&](){
-    cudaSetDevice(graph3.device());
-    graph3.build (node[2], edge[2], 0);
-  });
+//  std::thread event2_run([&](){
+//    cudaSetDevice(graph2.device());
+//    graph2.build (node[1], edge[1], 0);
+//  });
 
-  std::thread event4_run([&](){
-    cudaSetDevice(graph4.device());
-    graph4.build (node[3], edge[3], 0);
-  });
 
-  event1_run.join();
-  event2_run.join();
-  event3_run.join();
-  event4_run.join();
+//  std::thread event3_run([&](){
+//    cudaSetDevice(graph3.device());
+//    graph3.build (node[2], edge[2], 0);
+//  });
+//  event3_run.detach();
+
+//  std::thread event4_run([&](){
+//    cudaSetDevice(graph4.device());
+//    graph4.build (node[3], edge[3], 0);
+//  });
+
+
+//  event1_run.join();
+//  event2_run.join();
+//  event3_run.join();
+//  event4_run.join();
+  // wait until all threads complete their computation
+//  threads.join_all();
 
   cudaDeviceSynchronize();
   end_dev = clock();
-  std::cout << red << "average cpu/gpu time = " << (long double) (end_dev - start_dev) / CLOCKS_PER_SEC / nb_events << reset;
+  std::cout << yellow << "average cpu/gpu time = " << (long double) (end_dev - start_dev) / CLOCKS_PER_SEC / nb_events << reset;
+  std::cout << green << "full cpu/gpu time = " << (long double) (end_dev - start_dev) / CLOCKS_PER_SEC << reset;
 
 //  for (int i=0; i<my_graph.nb_events(); i++) {
 //    std::thread event_thread (&CUDA_graph_creator<data_type1,data_type2>::build, &my_graph, node[i], edge[i], i);

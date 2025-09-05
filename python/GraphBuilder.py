@@ -83,7 +83,6 @@ def pDevice2CuPyArray (pDevice, span, dtype, owner=None):
     return cupy.ndarray (span, dtype, memptr)
 
 
-
 if __name__ == '__main__':
     size=int(1024*1024)
     options = (c_char_p * 21) (

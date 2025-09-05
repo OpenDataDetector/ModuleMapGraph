@@ -320,6 +320,7 @@ CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_option
   read_event (event_id, hits_filename);
 }
 
+// constructor for ACORN
 //---------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
 CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_options::variables_map &po_vm, bool nofiles){
@@ -328,7 +329,7 @@ CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_option
   initialize (po_vm["gpu-core"].as<int>());
 }
 
-// constructor for ACTS and ACORN
+// constructor for ACTS
 //---------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
 CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (int blocks, int device, const std::string &module_map_dir){
@@ -545,7 +546,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   end_free = clock();
   end = end_timer = clock();
 
-/*
+///*
   std::cout << "nb edges after MD cuts = " << nb_doublet_edges << std::endl;
   std::cout << "nb edges after MT cuts = " << edges.nb_edges() << std::endl;
 
@@ -560,7 +561,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   std::cout << magenta << "cpu time for global selection: " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
   std::cout << red << "cpu time for graph builder: " << (long double)(end - start_timer) / CLOCKS_PER_SEC << reset;
   std::cout << blue << "CUDA infos: used memory " << (total_memory - free_memory)/pow(1024,3) << " Go / " << total_memory/pow(1024,3) << "Go" << reset;
-*/
+//*/
 
   std::ofstream outfile;
   outfile.open("excel-data.txt", std::ios_base::app);

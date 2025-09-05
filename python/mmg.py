@@ -51,6 +51,12 @@ class MMG:
             mode=ctypes.RTLD_GLOBAL,
         )
 
+        # GraphBuilder = ctypes.CDLL("./build/lib/GraphBuilder.so", mode=ctypes.RTLD_GLOBAL)
+        self.GraphBuilder = ctypes.CDLL(
+            "install/lib64/libCuPyGraphBuilder.so",
+            mode=ctypes.RTLD_GLOBAL,
+        )
+
         # TODO: LINK TO YAML FILES
         options = (c_char_p * 11)(
             b"GraphBuilder.cu.exe",

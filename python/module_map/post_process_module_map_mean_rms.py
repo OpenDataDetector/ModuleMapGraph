@@ -11,8 +11,8 @@
 
 import sys
 import os
-from clean_module_map import clean_module_map
-from compute_module_map_mean_rms import compute_mean_rms
+from python.module_map.clean_module_map import clean_module_map
+from python.module_map.compute_module_map_mean_rms import compute_mean_rms
 import argparse
 
 def post_process_module_map_mean_rms(file_in,file_out,threshold_factor_rms=0,tolerance=0):

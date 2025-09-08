@@ -11,9 +11,8 @@
  #**********************************************************************/
 
 source /cvmfs/sft.cern.ch/lcg/views/LCG_107/x86_64-el9-gcc11-opt/setup.sh
-#if [[  -d $MMG_path/build/g++/CPU ]]; then
-#    export PATH=$PATH:$MMG_path/build/g++/CPU
-#fi
-#if [[  -d $MMG_path/build/mpi/CPU ]]; then
-#    export PATH=$PATH:$MMG_path/build/mpi/CPU
-#fi
+script_dir=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
+export MMG_path=$script_dir
+export PATH=$PATH:$MMG_path/install/g++/CPU/bin
+export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$MMG_path/install/g++/CPU/lib:$MMG_path/install/g++/CPU/lib64
+echo -e 'installation path:' $MMG_path

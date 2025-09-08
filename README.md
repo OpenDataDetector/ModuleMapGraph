@@ -73,6 +73,46 @@ cd run
 This will produce two output files `MyNiceModuleMap.triplets.root` and `MyNiceModuleMap.doublets.root`, corresponding to a module map computed for particles with p<sub>T</sub> > 1GeV, leaving at least 3 hits.
 
 
+### From dump root files as input (NOT CSV) with g++ and slurm
+
+You can prepare the list of batches with the script `python/module_map/prepare_mm_batch.py`
+
+To run manually the module map computation over several dump files:
+
+```console
+source configure.cpu.sh
+mkdir run_dir
+cd run_dir
+python ../python/module_map/compute_module_map_from_dumps.py --help
+usage: compute_module_map_from_dumps.py [-h] -i DUMPFILELIST -d OUTPUTDIR -o OUTPUTFILE [-p GRIDPROXYLOC]
+
+From a list of dump files compute a module map for each dump
+
+options:
+  -h, --help            show this help message and exit
+  -i DUMPFILELIST, --dumpFileList DUMPFILELIST
+  -d OUTPUTDIR, --outputDir OUTPUTDIR
+  -o OUTPUTFILE, --outputFile OUTPUTFILE
+  -p GRIDPROXYLOC, --gridProxyLoc GRIDPROXYLOC
+```
+Where `DUMPFILELIST` is a .txt file listing the dump root files to be run on (can be xrootd path, but in thise case do not foget to setup a grid proxy first). 
+
+
+To run several jobs with slurm
+```console
+source configure.cpu.sh
+mkdir run_dir
+cd run_dir
+../slurm/compute_module_map.sh <BATCH_LIST_DIR> <OUTPUR_DIR>
+```
+Where `BATCH_LIST_DIR` is a folder storing the txt files listing the dump for each batch ; `OUTPUT_DIR` is the output directory where the Module Maps for each batch will be stored. Once all jobs are succefull, we need to merge all the small module maps into a big one:
+
+```
+ ModuleMapFileMergerDouble.exe --input-dir=<INPUT_DIR> --output-module-map=<BIG_MODULE_MAP_NAME>
+ ```
+ `INPUT_DIR` shoudl correspond to the `OUTPUT_DIR` of the previous step. `BIG_MODULE_MAP_NAME` will be the base name of the merged module map, the `.triplets.root` and `. doublets.root` extension will be automatically added.
+
+
 ### With MPI compiler and slurm
 
 If from a new session, first configure the package

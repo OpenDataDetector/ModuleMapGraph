@@ -32,8 +32,6 @@ int main (int argc, char* argv[])
 {
   clock_t start, end;
 
-  start = clock();
-
   boost::program_options::options_description desc;
   common_options my_common_options (desc);
   my_common_options.add_hardware_options (desc);
@@ -51,8 +49,6 @@ int main (int argc, char* argv[])
   /////////////////
   // build graph //
   /////////////////
-
-  start = clock();
 
   std::cout << red << "-------------------------------------" << reset;
   std::cout << red << "Build Graphs on GPU (multi-threading)" << reset;
@@ -152,7 +148,7 @@ int main (int argc, char* argv[])
   if (h_file.fail())
     throw std::invalid_argument("Cannot open file " + log_hits_filenames);
 
-  int nb_events = 4;
+  int nb_events = 54;
   std::string hits_filename [nb_events];
   for (int i=0; !h_file.eof() && i<nb_events; i++)
     h_file >> hits_filename[i];
@@ -167,8 +163,9 @@ std::cout << "filename = " << hits_filename << std::endl;
   CUDA_nodes<data_type1> nodes [nb_events];
   CUDA_edges<data_type1> edges [nb_events];
 
-  CUDA_graph_creator<data_type1,data_type2> graph1, graph2, graph3, graph4;
-//  std::vector<std::thread> threads;
+
+  cudaDeviceSynchronize();
+  start = clock();
 
   //------------------------
   // read events in parallel
@@ -197,33 +194,26 @@ std::cout << "filename = " << hits_filename << std::endl;
   cudaDeviceSynchronize();
   start_dev = clock ();
 
-//  for (int i=0; i<nb_events; i++)
-//    graphs[i].build (nodes[i], edges[i], 0);
+  for (int i=0; i<nb_events; i++)
+    graphs[i].build (nodes[i], edges[i], 0);
 
-
+/*
   std::vector<std::thread> builds;
 
   for (int i=0; i<nb_events; i++){
     builds.push_back(
-      std::thread (&CUDA_graph_creator<data_type1,data_type2>::multithread_build, &(graphs[i]),
+      std::thread (&CUDA_graph_creator<data_type1,data_type2>::multithreads_build, &(graphs[i]),
                    std::ref(nodes[i]), std::ref(edges[i])));
   }
 
   for (int i=0; i<nb_events; i++)
     builds[i].join();
+*/
 
   cudaDeviceSynchronize();
-  end_dev = clock();
+  end = end_dev = clock();
   std::cout << yellow << "average cpu/gpu time = " << (long double) (end_dev - start_dev) / CLOCKS_PER_SEC / nb_events << reset;
   std::cout << green << "full cpu/gpu time = " << (long double) (end_dev - start_dev) / CLOCKS_PER_SEC << reset;
-
-//  for (int i=0; i<my_graph.nb_events(); i++) {
-//    std::thread event_thread (&CUDA_graph_creator<data_type1,data_type2>::build, &my_graph, node[i], edge[i], i);
-//    std::thread event_threads ([&](){
-//      multithreadlist.for_each([](auto&& data){ show(data); })
-//    });
-//    my_graph.build (node[i], edge[i], i);
-//  }
 
 
 /*
@@ -241,10 +231,8 @@ std::cout << "filename = " << hits_filename << std::endl;
   delete [] graph_nodes;
   delete [] graph_edges;
 
-  end = clock();
-  std::cout << "graph build cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
-  std::cout << "end read file" << std::endl;
-  int time = (long double)(end-start)/CLOCKS_PER_SEC;
+  long double time = (long double) (end - start) / CLOCKS_PER_SEC;
+  std::cout << "graph build cpu time : " << time << std::endl;
   int min = time / 60;
   int sec = time - 60 * min;
   std::cout << green << "graph build cpu time : " << min << "'" << sec << "\"" << reset;

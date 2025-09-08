@@ -99,7 +99,7 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
     void build (CUDA_nodes<T>&, CUDA_edges<T>&, CUDA_hits<T>&);
     void build (CUDA_nodes<T>&, CUDA_edges<T>&, int); // ACORN build
     void build (CUDA_nodes<T>&, CUDA_edges<T>&, std::string, uint64_t*, uint64_t*, T*, T*, T*, int); // ACTS build
-    inline void multithread_build (CUDA_nodes<T>& n, CUDA_edges<T>& e) {build (n, e, 0);} // multi threads build
+    inline void multithreads_build (CUDA_nodes<T>& n, CUDA_edges<T>& e) {build (n, e, 0);} // multi threads build
     std::string& get_event_id (int);
     void save (CUDA_nodes<T>*, CUDA_edges<T>*);
     void save (CUDA_nodes<T>&, CUDA_edges<T>&, std::string);

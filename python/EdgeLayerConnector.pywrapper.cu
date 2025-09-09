@@ -108,12 +108,12 @@ void build_tracks ()
   (*_WT).build_tracks ();
 
   clock_t end = clock();
-  std::cout << "walk through cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
+  std::cout << "edge layer connector cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
 
   int time = (long double)(end-start)/CLOCKS_PER_SEC;
   int min = time / 60;
   int sec = time - 60 * min;
-  std::cout << green << "walk through cpu time : " << min << "'" << sec << "\"" << reset;
+  std::cout << green << "edge layer connector cpu time : " << min << "'" << sec << "\"" << reset;
 
   size_t f, t;
   cudaMemGetInfo(&f, &t);

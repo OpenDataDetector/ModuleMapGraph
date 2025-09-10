@@ -424,7 +424,7 @@ std::cout << "real edges filename = " << vertices_filename << std::endl;
 std::cout << "real tracks filename = " << tracks_filename << std::endl;
 
     std::cout << "save tracks in " << filename << std::endl;
-    (*_tracks).save (_min_hits, real_tracks.hitID(), filename);
+    save (filename);
  
     // rebuild tracks
     real_tracks.build (_min_hits);
@@ -1061,9 +1061,9 @@ GPU_ERROR_CHECK (cudaGetLastError());
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_edge_layer_connector<T>::save(const std::vector<int>& hitID, const std::string& filename){
+void CUDA_edge_layer_connector<T>::save (const std::string& filename){
 //---------------------------------------------------------------------------------------------------------------------
   assert (_nb_layers);
 
-  (*_tracks).save (_min_hits, hitID, filename);
+  (*_tracks).save (_min_hits, _G->hit_id(), _G->vertices(), filename);
 }

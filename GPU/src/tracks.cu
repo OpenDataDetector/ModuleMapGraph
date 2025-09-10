@@ -444,6 +444,47 @@ void CUDA_tracks<T>::filter (int min_hits, int blocks)
   _weights = reduced_weights; // delete after debug
 }
 
+//---------------------------------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_tracks<T>::save (int min_hits, int* hits_ID, int nb_ID, const std::string& filename)
+//---------------------------------------------------------------------------------------------------------------------
+{
+  std::cout << "copy data GPU -> CPU" << std::endl;
+  std::vector<int> nb_hits(_max_tracks), hits(_size);
+  std::vector<T> weights (_max_tracks); // delete after debug
+  std::vector<int> last_vertex (_max_tracks); // delete after debug
+  std::vector<int> hitsID (nb_ID);
+
+  cudaMemcpy (nb_hits.data(), _nb_hits, _max_tracks * sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpy (hits.data(), _hits, _size * sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpy (weights.data(), _weights, _max_tracks * sizeof(T), cudaMemcpyDeviceToHost); // delete after debug
+  cudaMemcpy (last_vertex.data(), _last_vertex, _max_tracks * sizeof(int), cudaMemcpyDeviceToHost); // delete after debug
+  cudaMemcpy (hitsID.data(), hits_ID, nb_ID * sizeof(int), cudaMemcpyDeviceToHost);
+
+  std::cout << "removing file " << filename << std::endl;
+  std::string cmd = "rm " + filename;
+  std::cout << "cmd = " << cmd;
+  system (cmd.c_str());
+
+  std::cout << "saving data ...." << reset;
+  int maxID = nb_ID;
+  std::ofstream outfile;
+  outfile.open(filename.c_str(), std::ios_base::app);
+  for (int i=0; i<_max_tracks; i++)
+    if (nb_hits[i] >= min_hits) {
+      for (int j=0; j<nb_hits[i]; j++) {
+        int indice = hits[i*_max_hits_per_track+j];
+        assert (indice < maxID);
+        outfile << hitsID[indice] << " ";
+      }
+      outfile << " | " << nb_hits[i]*weights[i] << " | " << last_vertex[i]; // delete after debug
+      outfile << std::endl;
+    }
+  outfile.close();
+
+  std::cout << "max tracks = " << _max_tracks << std::endl;
+}
+
 //----------------------------------------------------------------------------------------------
 template <class T>
 void CUDA_tracks<T>::save (int min_hits, const std::vector<int>& hitsID,  std::string& filename)

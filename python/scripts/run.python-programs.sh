@@ -20,7 +20,7 @@ ln -sf $MMG_path/install/nvcc/lib64 $MMG_path/install/lib64
 mkdir OUTPUT_DIR_GEN
 export ext="cu.exe"
 PS3='please choose a program to execute: '
-programs=("Graph Builder" "Edge Layer Connector" "MMG" "Return to main menu")
+programs=("Graph Builder" "Edge Layer Connector" "MMG" "MMG ELC" "Return to main menu")
 select opt in "${programs[@]}"; do
   case $opt in
     "Graph Builder")
@@ -31,6 +31,9 @@ select opt in "${programs[@]}"; do
       ;;
     "MMG")
       python $MMG_path/python/mmg.py
+      ;;
+    "MMG ELC")
+      python $MMG_path/python/mmg_edge_layer_connector.py
       ;;
     "Return to main menu")
       echo -e "\033[34mMain Menu\033[0m"

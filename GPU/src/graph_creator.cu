@@ -128,7 +128,7 @@ void CUDA_graph_creator<T,module_map_type>::initialize (int device){
     throw std::invalid_argument ("Missing Module Map");
 
   _device = device;
-  cudaDeviceReset();
+//  cudaDeviceReset();
   cudaSetDevice(device);
 
   size_t f, t;
@@ -161,7 +161,7 @@ template <class T, class module_map_type>
 void CUDA_graph_creator<T,module_map_type>::initialize (int device, module_map_triplet<module_map_type>& MMT){
 //---------------------------------------------------------------------------------------------------------------------
   _device = device;
-  cudaDeviceReset();
+//  cudaDeviceReset();
   cudaSetDevice(device);
 
   _cuda_module_map_doublet.init (MMT);
@@ -546,7 +546,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   end_free = clock();
   end = end_timer = clock();
 
-///*
+/*
   std::cout << "nb edges after MD cuts = " << nb_doublet_edges << std::endl;
   std::cout << "nb edges after MT cuts = " << edges.nb_edges() << std::endl;
 
@@ -561,7 +561,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   std::cout << magenta << "cpu time for global selection: " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
   std::cout << red << "cpu time for graph builder: " << (long double)(end - start_timer) / CLOCKS_PER_SEC << reset;
   std::cout << blue << "CUDA infos: used memory " << (total_memory - free_memory)/pow(1024,3) << " Go / " << total_memory/pow(1024,3) << "Go" << reset;
-//*/
+*/
 
   std::ofstream outfile;
   outfile.open("excel-data.txt", std::ios_base::app);

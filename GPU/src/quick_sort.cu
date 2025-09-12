@@ -233,8 +233,8 @@ void thrust_sort (thrust::device_vector<int>& sorted_vector, T* key, int size, i
   dim3 grid_dim = (size + blocks - 1) / blocks;
   init_vector<<<grid_dim, blocks>>> (thrust::raw_pointer_cast(&sorted_vector[0]), size);
 
-  thrust::device_ptr<int> thrust_ptr2 = thrust::device_pointer_cast (key);
-  thrust::device_vector<int> thrust_key (thrust_ptr2, thrust_ptr2 + size);
+  thrust::device_ptr<T> thrust_ptr2 = thrust::device_pointer_cast (key);
+  thrust::device_vector<T> thrust_key (thrust_ptr2, thrust_ptr2 + size);
 
   thrust::sort_by_key (thrust::device, thrust_key.begin(), thrust_key.end(), sorted_vector.begin());
 }

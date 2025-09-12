@@ -116,6 +116,7 @@ void CUDA_graph_creator<T,module_map_type>::read_events (std::ifstream& hits_fil
       throw std::invalid_argument("unknow extension for hit file: " + hits_filename);
 
     _cuda_hits[count++].add_event (event_id, TThits, _cuda_module_map_doublet.module_map(), _blocks);
+//    _cuda_hits[count++].add_event (event_id, TThits, _cuda_module_map_doublet, _blocks);
   }
   _nb_events = count;
 }
@@ -128,18 +129,24 @@ void CUDA_graph_creator<T,module_map_type>::initialize (int device){
     throw std::invalid_argument ("Missing Module Map");
 
   _device = device;
+  int nb_gpu = 0;
+  cudaGetDeviceCount (&nb_gpu);
+  std::cout << blue << "CUDA info: " << nb_gpu <<  " GPU found" << reset;
+
+  assert (device <= nb_gpu);
 //  cudaDeviceReset();
   cudaSetDevice(device);
 
   size_t f, t;
   cudaMemGetInfo(&f, &t);
-  std::cout << "CUDA infos: free memory " << f/pow(1024,3) << " Go / " << t/pow(1024,3) << "Go" << std::endl;
+  std::cout << blue << "CUDA infos: free memory " << f/pow(1024,3) << " Go / " << t/pow(1024,3) << "Go" << reset;
 
   module_map_triplet<module_map_type> module_map_triplet;
   module_map_triplet.read_TTree(_module_map_dir.c_str());
   if (!module_map_triplet)
     throw std::runtime_error("Cannot retrieve ModuleMap from " + _module_map_dir);
 
+  // initialize (device, module_mapp_triplet) // use this function!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   _cuda_module_map_doublet.init (module_map_triplet);
   _cuda_module_map_doublet.HostToDevice();
   _cuda_module_map_triplet.init (module_map_triplet);
@@ -456,7 +463,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   dim3 grid_dim_even_odd = _nb_doublets;
   dim3 block_dim_even_odd = 64;
   block_odd_even_sort<<<grid_dim_even_odd, block_dim_even_odd>>> (cuda_sorted_M2_hits,
-                                                                cuda_reduced_M2_hits, _cuda_edge_sum, _nb_doublets+1);
+                                                                 cuda_reduced_M2_hits, _cuda_edge_sum, _nb_doublets+1);
 
   end_sum = start_geocuts = clock();
 
@@ -546,7 +553,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   end_free = clock();
   end = end_timer = clock();
 
-/*
+///*
   std::cout << "nb edges after MD cuts = " << nb_doublet_edges << std::endl;
   std::cout << "nb edges after MT cuts = " << edges.nb_edges() << std::endl;
 
@@ -561,7 +568,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   std::cout << magenta << "cpu time for global selection: " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
   std::cout << red << "cpu time for graph builder: " << (long double)(end - start_timer) / CLOCKS_PER_SEC << reset;
   std::cout << blue << "CUDA infos: used memory " << (total_memory - free_memory)/pow(1024,3) << " Go / " << total_memory/pow(1024,3) << "Go" << reset;
-*/
+//*/
 
   std::ofstream outfile;
   outfile.open("excel-data.txt", std::ios_base::app);
@@ -591,7 +598,13 @@ template <class T, class module_map_type>
 void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges,
                        std::string eventID, uint64_t* hitID, uint64_t* moduleID, T* x, T* y, T* z, int size){
 //---------------------------------------------------------------------------------------------------------------------
+  cudaDeviceSynchronize();
+  clock_t start = clock();
   CUDA_hits<T> cuda_hits (_cuda_module_map_doublet, hitID, moduleID, x, y, z, size, _blocks);
+  cudaDeviceSynchronize();
+  clock_t end = clock();
+  std::cout << "pre-processing hit cpu time = " << (long double)(end - start) / CLOCKS_PER_SEC << std::endl;
+
   build (nodes, edges, cuda_hits);
 }
 

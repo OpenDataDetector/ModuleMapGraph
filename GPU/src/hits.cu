@@ -11,6 +11,12 @@
 
 #include "hits.cuh"
 
+// tmp fct
+__global__ void set (bool *v)
+{ v[0] = v[2] = v[4] = 1;
+  v[1] = v[3] = 0;
+}
+
 //=====GPU functions for CUDA hits===========================================
 
 //--------------------------------------------------------------------------------------------------------------------------
@@ -243,6 +249,7 @@ void CUDA_hits<T>::classify_hits_on_modules (CUDA_module_map_doublet<T>& module_
   int *cuda_MM_position;
   cudaMalloc (&cuda_MM_position, size * sizeof(int));
   is_module_map_hit <<<grid_dim2d,block_dim_2d>>> (cuda_hits_in_MM.cuda_mask(), cuda_MM_position, module_map.cuda_modules_ID(), nb_modules, cuda_module_id, size);
+  cudaFree (cuda_module_id);
   cudaDeviceSynchronize();
   end_hit2module = clock();
 
@@ -276,57 +283,51 @@ void CUDA_hits<T>::classify_hits_on_modules (CUDA_module_map_doublet<T>& module_
   //-------------------------------------------------------
 
   start_reduction = clock();
-  uint64_t *cuda_reduced_hit_id;
-  //thrust::device_vector<uint64_t> cuda_reduced_module_id (_size);
-  int *cuda_reduced_MM_position;
-  T *cuda_reduced_x, *cuda_reduced_y, *cuda_reduced_z;
-  cudaMalloc (&cuda_reduced_hit_id, _size * sizeof(uint64_t));
-//  cudaMalloc (&cuda_reduced_x, _size * sizeof(T));
-  cudaMalloc (&cuda_reduced_y, _size * sizeof(T));
-  cudaMalloc (&cuda_reduced_z, _size * sizeof(T));
-  cudaMalloc (&cuda_reduced_MM_position, _size * sizeof(T));
-
-  compact_stream<<<grid_dim,blocks>>> (cuda_reduced_hit_id, cuda_hit_id, cuda_hits_in_MM.cuda_mask(), cuda_hits_in_MM.cuda_mask_sum(), size);
-///  compact_stream<<<grid_dim,blocks>>> (thrust::raw_pointer_cast(cuda_reduced_module_id.data()), cuda_module_id, cuda_hits_in_MM, cuda_hits_in_MM_sum, size);
-//  compact_stream<<<grid_dim,blocks>>> (cuda_reduced_x, cuda_x, cuda_hits_in_MM.cuda_mask(), cuda_hits_in_MM.cuda_mask_sum(), size);
-  compact_stream (cuda_x, cuda_hits_in_MM, _size, _blocks);
-  GPU_ERROR_CHECK (cudaGetLastError());
-  compact_stream<<<grid_dim,blocks>>> (cuda_reduced_y, cuda_y, cuda_hits_in_MM.cuda_mask(), cuda_hits_in_MM.cuda_mask_sum(), size);
-  compact_stream<<<grid_dim,blocks>>> (cuda_reduced_z, cuda_z, cuda_hits_in_MM.cuda_mask(), cuda_hits_in_MM.cuda_mask_sum(), size);
-  compact_stream<<<grid_dim,blocks>>> (cuda_reduced_MM_position, cuda_MM_position, cuda_hits_in_MM.cuda_mask(), cuda_hits_in_MM.cuda_mask_sum(), size);
+  compact_stream (&cuda_hit_id, cuda_hits_in_MM, _size, _blocks);
+  compact_stream (&cuda_x, cuda_hits_in_MM, _size, _blocks);
+  compact_stream (&cuda_y, cuda_hits_in_MM, _size, _blocks);
+  compact_stream (&cuda_z, cuda_hits_in_MM, _size, _blocks);
+  compact_stream (&cuda_MM_position, cuda_hits_in_MM, _size, _blocks);
 
   // ACORN part to get original hit table-----------------------------------------------
-  int *positions, *reduced_positions;
+  int *positions;
   cudaMalloc (&positions, size * sizeof(int));
-  cudaMalloc (&reduced_positions, _size * sizeof(int));
   init_vector<<<grid_dim,blocks>>> (positions, size);
-  compact_stream<<<grid_dim,blocks>>> (reduced_positions, positions, cuda_hits_in_MM.cuda_mask(), cuda_hits_in_MM.cuda_mask_sum(), size);
-  cudaFree (positions);
+  compact_stream (&positions, cuda_hits_in_MM, _size, _blocks);
   // -----------------------------------------------------------------------------------
 
   cudaDeviceSynchronize();
   end_reduction = clock();
 
-  start_cudaFree = clock();
-  cudaFree (cuda_MM_position);
-  cudaFree (cuda_z);
-  cudaFree (cuda_y);
-//  cudaFree (cuda_x);
-  cudaFree (cuda_module_id);
-  cudaFree (cuda_hit_id);
-  cudaDeviceSynchronize();
-  end_cudaFree = clock();
-
   //--------------------
   // sort hits by module
   //--------------------
+
+ std::vector<double> v(5), w(5);
+  for (int i=0; i<5; i++) v[i] = i;
+  v[3] = 10;
+  w[0] = 4; w[1] = 7; w[2] = 13; w[3] = 4.5; w[4] = 0.24;
+  double *cv, *cw;
+  cudaMalloc (&cv, 5 * sizeof(double));
+  cudaMalloc (&cw, 5 * sizeof(double));
+  cudaMemcpy (cv, v.data(), 5 * sizeof(double), cudaMemcpyHostToDevice);
+  cudaMemcpy (cw, w.data(), 5 * sizeof(double), cudaMemcpyHostToDevice);
+
+  print_double_vector<<<1,1>>> (cv, 0, 5);
+  print_double_vector<<<1,1>>> (cw, 0, 5);
+  thrust_sort (&cv, cw, 5);
+  print_double_vector<<<1,1>>> (cv, 0, 5);
+  print_double_vector<<<1,1>>> (cw, 0, 5);
+  cudaDeviceSynchronize();
+
 
   start_qs = clock();
   grid_dim = (_size + blocks - 1) / blocks;
   int *cuda_sorted_hit_module;
   cudaMalloc (&cuda_sorted_hit_module, _size * sizeof(int));
   thrust::device_vector<moduleID_map<int>> sorted_vector (_size);
-  init_vector<<<grid_dim, blocks>>> (thrust::raw_pointer_cast(&sorted_vector[0]), cuda_reduced_MM_position, _size);
+//  init_vector<<<grid_dim, blocks>>> (thrust::raw_pointer_cast(&sorted_vector[0]), cuda_reduced_MM_position, _size);
+  init_vector<<<grid_dim, blocks>>> (thrust::raw_pointer_cast(&sorted_vector[0]), cuda_MM_position, _size);
   thrust::sort (thrust::device, sorted_vector.begin(), sorted_vector.end());
   extract_positions<<<grid_dim,blocks>>> (cuda_sorted_hit_module, thrust::raw_pointer_cast(&sorted_vector[0]), _size);
 
@@ -342,19 +343,19 @@ void CUDA_hits<T>::classify_hits_on_modules (CUDA_module_map_doublet<T>& module_
   _cuda_vertices.init (_size);
 
   grid_dim = (_size + blocks - 1) / blocks;
-  sort<<<grid_dim,blocks>>> (_cuda_hit_id, cuda_reduced_hit_id, cuda_sorted_hit_module, _size);
+  sort<<<grid_dim,blocks>>> (_cuda_hit_id, cuda_hit_id, cuda_sorted_hit_module, _size);
 //  sort<<<grid_dim,blocks>>> (_cuda_x, cuda_reduced_x, cuda_sorted_hit_module, _size);
+//  thrust_sort (thrust::device_vector<int>& sorted_vector, T* key, int size, int blocks)
   sort<<<grid_dim,blocks>>> (_cuda_x, cuda_x, cuda_sorted_hit_module, _size);
-  sort<<<grid_dim,blocks>>> (_cuda_y, cuda_reduced_y, cuda_sorted_hit_module, _size);
-  sort<<<grid_dim,blocks>>> (_cuda_z, cuda_reduced_z, cuda_sorted_hit_module, _size);
-  sort<<<grid_dim,blocks>>> (_ACORN_positions, reduced_positions, cuda_sorted_hit_module, _size);
+  sort<<<grid_dim,blocks>>> (_cuda_y, cuda_y, cuda_sorted_hit_module, _size);
+  sort<<<grid_dim,blocks>>> (_cuda_z, cuda_z, cuda_sorted_hit_module, _size);
+  sort<<<grid_dim,blocks>>> (_ACORN_positions, positions, cuda_sorted_hit_module, _size);
 
-  cudaFree (reduced_positions);
-  cudaFree (cuda_reduced_z);
-  cudaFree (cuda_reduced_y);
-//  cudaFree (cuda_reduced_x);
+  cudaFree (positions);
+  cudaFree (cuda_z);
+  cudaFree (cuda_y);
   cudaFree (cuda_x);
-  cudaFree (cuda_reduced_hit_id);
+  cudaFree (cuda_hit_id);
 
   end_qs = clock();
 
@@ -365,13 +366,15 @@ void CUDA_hits<T>::classify_hits_on_modules (CUDA_module_map_doublet<T>& module_
   start_hits_by_module = clock();
   int *cuda_sorted_MM_position;
   cudaMalloc (&cuda_sorted_MM_position, _size * sizeof(int));
-  sort<<<grid_dim,blocks>>> (cuda_sorted_MM_position, cuda_reduced_MM_position, cuda_sorted_hit_module, _size);
+//  sort<<<grid_dim,blocks>>> (cuda_sorted_MM_position, cuda_reduced_MM_position, cuda_sorted_hit_module, _size);
+  sort<<<grid_dim,blocks>>> (cuda_sorted_MM_position, cuda_MM_position, cuda_sorted_hit_module, _size);
   cudaMalloc (&_cuda_hit_indice, (nb_modules+1) * sizeof(int));
   cudaMemset (_cuda_hit_indice, 0, (nb_modules+1) * sizeof(int));
   module_nb_hits<<<grid_dim,blocks>>> (_cuda_hit_indice, cuda_sorted_MM_position, _size);
   cudaFree (cuda_sorted_MM_position);
   cudaFree (cuda_sorted_hit_module);
-  cudaFree (cuda_reduced_MM_position);
+//  cudaFree (cuda_reduced_MM_position);
+  cudaFree (cuda_MM_position);
   cudaDeviceSynchronize();
   end_hits_by_module = clock();
 

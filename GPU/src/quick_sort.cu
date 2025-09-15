@@ -239,6 +239,20 @@ void thrust_sort (thrust::device_vector<int>& sorted_vector, T* key, int size, i
   thrust::sort_by_key (thrust::device, thrust_key.begin(), thrust_key.end(), sorted_vector.begin());
 }
 
+//---------------------------------------------------------------------------------------------------------------------
+template <class T, class V>
+void thrust_sort (V **sorted_vector, T* key, int size){
+//---------------------------------------------------------------------------------------------------------------------
+  thrust::device_ptr<V> thrust_ptr = thrust::device_pointer_cast (*sorted_vector);
+  thrust::device_vector<V> thrust_sorted_vector (thrust_ptr, thrust_ptr + size);
+
+  thrust::device_ptr<T> thrust_ptr2 = thrust::device_pointer_cast (key);
+  thrust::device_vector<T> thrust_key (thrust_ptr2, thrust_ptr2 + size);
+
+  thrust::sort_by_key (thrust::device, thrust_key.begin(), thrust_key.end(), thrust_sorted_vector.begin());
+  *sorted_vector = thrust::raw_pointer_cast (&thrust_sorted_vector[0]);
+}
+
 /*
 //----------------------------------------------------------
 template <class T>

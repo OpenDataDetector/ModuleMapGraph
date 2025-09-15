@@ -32,4 +32,4 @@ if __name__=="__main__":
     parser.add_argument('-n',"--nFilesPerBatch",type=int,required=True)
     args=parser.parse_args()
     
-    split_files_in_batch(args.dumpFileList,args.nJobs)
+    split_files_in_batch(args.dumpFileList,args.nFilesPerBatch)

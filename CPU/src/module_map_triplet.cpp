@@ -26,6 +26,23 @@ void module_map_triplet<T>::init(boost::program_options::variables_map& po_vm)
   _drsel = static_cast<DRsel>(po_vm["drsel"].as<int>());
   _closest_to_vertex = po_vm["closest-to-vertex"].as<bool> ();
 
+  _event_veto = {};
+
+  std::string events_veto = po_vm["event-veto"].as<std::string>();
+  if(events_veto != ""){
+    std::ifstream events_to_ignore(events_veto);
+
+    if (!events_to_ignore.is_open())
+      throw std::invalid_argument("Cannot open file "+events_veto);
+
+    std::cout<<"Ignoring events listed in "<<events_veto<<std::endl;
+    ULong64_t event;
+    while(events_to_ignore >> event){
+      _event_veto.insert(event);
+    }
+    events_to_ignore.close();
+  }
+
   if (_drsel == POS_dr) std::cout << "Keeping only triplets with dr >= 0 " << std::endl;
   if (_drsel == STRICTPOS_dr) std::cout << "Keeping only triplets with dr > 0 " << std::endl;
 }
@@ -111,6 +128,10 @@ module_map_triplet<T>::module_map_triplet(boost::program_options::variables_map&
     if(nlinks==0){
         std::cout<<"WARNING : CL->particles links are all empty in this event, ignoring it!"<<std::endl;
         continue;
+    }
+
+    if(!_event_veto.empty()){
+      if( _event_veto.find(dump.event_number) != _event_veto.end() ) continue;
     }
 
     // Make TTree_particles and TTree_hits

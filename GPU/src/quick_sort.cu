@@ -228,6 +228,24 @@ void order (int* sorted_vector, int *vector, int size, int blocks){
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
+void sort (T **vector, int *positions, int size, int blocks){
+//---------------------------------------------------------------------------------------------------------------------
+  dim3 grid_dim = (size + blocks - 1) / blocks;
+
+  T *sorted_vector;
+  cudaMalloc (&sorted_vector, size*sizeof(T));
+  sort<<<grid_dim,blocks>>> (sorted_vector, *vector, positions, size);
+
+  // swap pointers
+  T *old_vector;
+  old_vector = *vector;
+  *vector = sorted_vector;
+  sorted_vector = old_vector;
+  cudaFree (sorted_vector);
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+template <class T>
 void thrust_sort (thrust::device_vector<int>& sorted_vector, T* key, int size, int blocks){
 //---------------------------------------------------------------------------------------------------------------------
   dim3 grid_dim = (size + blocks - 1) / blocks;
@@ -252,6 +270,7 @@ void thrust_sort (V **sorted_vector, T* key, int size){
   thrust::sort_by_key (thrust::device, thrust_key.begin(), thrust_key.end(), thrust_sorted_vector.begin());
   *sorted_vector = thrust::raw_pointer_cast (&thrust_sorted_vector[0]);
 }
+
 
 /*
 //----------------------------------------------------------

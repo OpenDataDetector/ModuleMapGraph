@@ -82,8 +82,7 @@ template <class T> class CUDA_hits
 
     void initialize (const std::multimap<uint64_t,int>&);
     void classify_hits_on_modules (CUDA_module_map_doublet<T>&, const uint64_t*, const uint64_t*, const T*, const T*, const T*, int, int);
-    void add_event (const std::string&, TTree_hits<T>&, const std::multimap<uint64_t,int>&, int);
-//    void add_event (const std::string&, TTree_hits<T>&, CUDA_module_map_doublet<T>&, int);
+    void add_event (const std::string&, TTree_hits<T>&, CUDA_module_map_doublet<T>&, int);
     void decorations ();
     inline std::string event_id () {return _event_ID;} // change value [0] if multiple id
     inline T R (int i) {return _R[i];}

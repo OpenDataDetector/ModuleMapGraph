@@ -2,7 +2,7 @@
  * Module Map Graph library
  * Track reconstruction for HEP
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024,2025 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -64,7 +64,7 @@ template <class T> class TTree_hits
     std::vector<uint64_t> _hit_id;
     std::vector<T> _x, _y, _z;
     std::vector<uint64_t> _particle_ID;
-    std::vector<uint64_t>* _module_ID;
+    std::vector<uint64_t> _module_ID;
     std::vector<std::string> *_hardware;
     std::vector<int> *_barrel_endcap;
     std::vector<uint64_t> *_particle_ID1;
@@ -110,7 +110,7 @@ template <class T> class TTree_hits
     inline const T& y () const {return _y[_position];}
     inline const T& z () const {return _z[_position];}
     inline const uint64_t& particle_ID () const {return _particle_ID[_position];}
-    inline const uint64_t& module_ID () {return (*_module_ID)[_position];}
+    inline const uint64_t& module_ID () {return _module_ID[_position];}
     inline const std::string& hardware () const {return (*_hardware)[_position];}
     inline const int& barrel_endcap () const {return (*_barrel_endcap)[_position];}
     inline const uint64_t& particle_ID1 () const {return (*_particle_ID1)[_position];}
@@ -147,6 +147,14 @@ template <class T> class TTree_hits
     T R (int) const;
     T Eta (int) const;
     T Phi (int) const;
+
+    // data for cuda code
+    inline const T* event_x () {return _x.data();}
+    inline const T* event_y () {return _y.data();}
+    inline const T* event_z () {return _z.data();}
+    inline const uint64_t* event_hit_ID () {return _hit_id.data();}
+    inline const uint64_t* event_module_ID () {return _module_ID.data();}
+    // end data for cuda code
 
     const std::string& hardware (int) const;
     const int& barrel_endcap (int) const;

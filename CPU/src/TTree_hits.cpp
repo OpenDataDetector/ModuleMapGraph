@@ -2,7 +2,7 @@
  * Module Map Graph library
  * Track reconstruction for HEP
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023,2024 COLLARD Christophe
+ * copyright © 2022,2023,2024,2025 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -18,7 +18,6 @@ template <class T>
 void TTree_hits<T>::allocate_memory ()
 //------------------------------------
 {
-  _module_ID = new std::vector <uint64_t>;
   _hardware = new std::vector<std::string>;
   _barrel_endcap = new std::vector<int>;
   _particle_ID1 = new std::vector<uint64_t>;
@@ -94,7 +93,6 @@ TTree_hits<T>::~TTree_hits ()
 {
   _size = 0;
   _position = -1;
-  delete _module_ID;
   delete _hardware;
   delete _barrel_endcap;
   delete _particle_ID1;
@@ -139,7 +137,7 @@ TTree_hits<T>& TTree_hits<T>::operator = (const TTree_hits<T>& TTh)
   _y = TTh._y;
   _z = TTh._z;
   _particle_ID = TTh._particle_ID;
-  *_module_ID = *TTh._module_ID;
+  _module_ID = TTh._module_ID;
   *_hardware = *TTh._hardware;
   *_barrel_endcap = *TTh._barrel_endcap;
   *_particle_ID1 = *TTh._particle_ID1;
@@ -190,7 +188,7 @@ bool operator == (const TTree_hits<Tf>& TTh1, const TTree_hits<Tf>& TTh2)
     test *= (TTh1._y == TTh2._y);
     test *= (TTh1._z == TTh2._z);
     test *= (TTh1._particle_ID == TTh2._particle_ID);
-    test *= (*TTh1._module_ID == *TTh2._module_ID);
+    test *= (TTh1._module_ID == TTh2._module_ID);
     test *= (*TTh1._hardware == *TTh2._hardware);
     test *= (*TTh1._barrel_endcap == *TTh2._barrel_endcap);
     test *= (*TTh1._particle_ID1 == *TTh2._particle_ID1);
@@ -241,10 +239,10 @@ hit<T> TTree_hits<T>::get_hit ()
 //------------------------------
 {
   if (_extra_features)
-    return hit<T> (_hit_id[_position], _x[_position], _y[_position], _z[_position], _particle_ID[_position], (*_module_ID)[_position], (*_hardware)[_position], (*_barrel_endcap)[_position], (*_particle_ID1)[_position], (*_particle_ID2)[_position],
+    return hit<T> (_hit_id[_position], _x[_position], _y[_position], _z[_position], _particle_ID[_position], _module_ID[_position], (*_hardware)[_position], (*_barrel_endcap)[_position], (*_particle_ID1)[_position], (*_particle_ID2)[_position],
       (*_layer_disk)[_position], (*_eta_module)[_position], (*_phi_module)[_position], (*_cluster1_x)[_position], (*_cluster1_y)[_position], (*_cluster1_z)[_position], (*_cluster2_x)[_position], (*_cluster2_y)[_position], (*_cluster2_z)[_position]);
   else
-    return hit<T> (_hit_id[_position], _x[_position], _y[_position], _z[_position], _particle_ID[_position], (*_module_ID)[_position], (*_hardware)[_position], (*_barrel_endcap)[_position], (*_particle_ID1)[_position], (*_particle_ID2)[_position]);
+    return hit<T> (_hit_id[_position], _x[_position], _y[_position], _z[_position], _particle_ID[_position], _module_ID[_position], (*_hardware)[_position], (*_barrel_endcap)[_position], (*_particle_ID1)[_position], (*_particle_ID2)[_position]);
 }
 
 
@@ -310,7 +308,7 @@ const uint64_t& TTree_hits<T>::module_ID (int i) const
 {
   assert (i>=0 && i<_size);
 
-  return (*_module_ID)[i];
+  return _module_ID[i];
 }
 
 
@@ -689,7 +687,7 @@ void TTree_hits<T>::push_back (const hit<T>& ht)
     _y.push_back (ht.y());
     _z.push_back (ht.z());
     _particle_ID.push_back (ht.particle_id());
-    (*_module_ID).push_back (ht.module_ID());
+    _module_ID.push_back (ht.module_ID());
     (*_hardware).push_back (ht.hardware());
     (*_barrel_endcap).push_back (ht.barrel_endcap());
     (*_particle_ID1).push_back (ht.particle_ID1());
@@ -854,7 +852,7 @@ void TTree_hits<T>::read (const std::string& filename)
       (*_phi_cluster2).push_back (atan2 (yi_cluster2, xi_cluster2));
     }
 
-    _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> ((*_module_ID)[i], i));
+    _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (_module_ID[i], i));
     _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (_particle_ID[i], i));
   }
 

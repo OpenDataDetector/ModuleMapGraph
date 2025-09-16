@@ -552,7 +552,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   end_free = clock();
   end = end_timer = clock();
 
-///*
+/*
   std::cout << "nb edges after MD cuts = " << nb_doublet_edges << std::endl;
   std::cout << "nb edges after MT cuts = " << edges.nb_edges() << std::endl;
 
@@ -567,7 +567,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   std::cout << magenta << "cpu time for global selection: " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
   std::cout << red << "cpu time for graph builder: " << (long double)(end - start_timer) / CLOCKS_PER_SEC << reset;
   std::cout << blue << "CUDA infos: used memory " << (total_memory - free_memory)/pow(1024,3) << " Go / " << total_memory/pow(1024,3) << "Go" << reset;
-//*/
+*/
 
   std::ofstream outfile;
   outfile.open("excel-data.txt", std::ios_base::app);
@@ -602,7 +602,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   CUDA_hits<T> cuda_hits (_cuda_module_map_doublet, hitID, moduleID, x, y, z, size, _blocks);
   cudaDeviceSynchronize();
   clock_t end = clock();
-  std::cout << "pre-processing hit cpu time = " << (long double)(end - start) / CLOCKS_PER_SEC << std::endl;
+//  std::cout << "pre-processing hit cpu time = " << (long double)(end - start) / CLOCKS_PER_SEC << std::endl;
 
   build (nodes, edges, cuda_hits);
 }

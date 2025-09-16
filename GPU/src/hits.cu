@@ -275,7 +275,6 @@ void CUDA_hits<T>::classify_hits_on_modules(
 
   start_scan = clock();
   _size = cuda_hits_in_MM.scan (_blocks);
-  std::cout << "hits size = " << _size << std::endl;  
   end_scan = clock();
 
   //-------------------------------------------------------

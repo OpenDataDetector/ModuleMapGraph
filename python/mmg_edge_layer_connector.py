@@ -35,7 +35,7 @@ from mmg_utils import (
 # extract EdgeLayerConnector function pointers in the shared object EdgeLayerConnector.so
 EdgeLayerConnector = ctypes.CDLL(
     # "install/lib64/libCuPyEdgeLayerConnector.so", mode=ctypes.RTLD_GLOBAL
-    "/sps/atlas/s/scaillou/itk/GNN4ITkTeam/sandbox/MMG/pymodulemapgraph/.test/lib64/python3.11/site-packages/pymmg/libs/libCuPyEdgeLayerConnector.so",
+    "install/lib64/libCuPyEdgeLayerConnector.so",
     mode=ctypes.RTLD_GLOBAL,
 )
 

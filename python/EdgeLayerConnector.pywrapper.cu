@@ -69,7 +69,6 @@ void EdgeLayerConnector (int argc, char* argv[]){
   _blocks = vm["gpu-nb-blocks"].as<int>();
   _output_dir = vm["output-dir"].as<std::string>();
 
-  cudaDeviceReset();
   cudaSetDevice(device);
 }
 

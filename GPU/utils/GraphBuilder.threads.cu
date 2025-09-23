@@ -89,6 +89,10 @@ int main (int argc, char* argv[]){
     throw std::invalid_argument("Cannot open file " + log_hits_filenames);
 
   int nb_events = 54;
+  int blocks = 64;
+  int device = 0;
+  std::vector<cudaStream_t> streams (nb_events);
+
   std::string hits_filename [nb_events];
   for (int i=0; !h_file.eof() && i<nb_events; i++)
     h_file >> hits_filename[i];
@@ -112,15 +116,19 @@ std::cout << "filename = " << hits_filename << std::endl;
   // read events in parallel
   //------------------------
 
+  int nb_gpu = 0;
+  cudaGetDeviceCount (&nb_gpu);
+  std::cout << blue << "CUDA info: " << nb_gpu <<  " GPU found" << reset;
+
   std::vector<CUDA_graph_creator<data_type1,data_type2>> graphs (nb_events);
   std::vector<std::thread> events;
-  int device = 0;
 
   for (int i=0; i<nb_events; i++){
     std::string event_id = extract_event_id (hits_filename[i], event_filename_pattern);
     events.push_back(
       std::thread (&CUDA_graph_creator<data_type1,data_type2>::init, &(graphs[i]),
-                   std::ref(vm), device, std::ref(module_map_triplet), event_id, std::ref(hits_filename[i])));
+                   std::ref(vm), std::ref(module_map_triplet), event_id, std::ref(hits_filename[i]), blocks, device, std::ref(streams[i])));
+//    device = (device + 1) % nb_gpu;)));
   }
 
   for (int i=0; i<nb_events; i++)
@@ -133,9 +141,9 @@ std::cout << "filename = " << hits_filename << std::endl;
   cudaDeviceSynchronize();
   std::chrono::system_clock::time_point start_build = std::chrono::system_clock::now();
 
-/*
   std::vector<std::thread> builds;
 
+/*
   for (int i=0; i<nb_events; i++){
     builds.push_back(
       std::thread (&CUDA_graph_creator<data_type1,data_type2>::multithreads_build, &(graphs[i]),

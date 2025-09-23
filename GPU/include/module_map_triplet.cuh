@@ -82,5 +82,6 @@ template <class T> class CUDA_module_map_triplet
     inline T* cuda_diff_dzdr_max () {return _cuda_diff_dzdr_max;}
     inline CUDA_module_map_doublet<T>& module12 () {return _MD12;}
     inline CUDA_module_map_doublet<T>& module23 () {return _MD23;}
+    void HostToDevice (cudaStream_t&);
     void HostToDevice ();
 };

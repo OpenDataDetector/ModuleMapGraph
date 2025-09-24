@@ -27,6 +27,6 @@ for batch in $batch_list_dir/*.txt; do
         ../python/module_map/compute_module_map_from_dumps.py -i $batch \
         -d $output_dir \
         -o ModuleMap_$subMMtag \
-        -v $event_veto \
+        -v "$event_veto" \
 
 done < "$batch_list_dir"

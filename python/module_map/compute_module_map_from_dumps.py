@@ -6,8 +6,6 @@ import os
 def compute_module_map_from_one_dump_file(dump,outdir,outfile,eventVeto="",proxy=""):
     """Compute a module map from on dump file"""
     
-    #cmd=f"source $MMG_path/configure.cpu.sh ; ModuleMapCreatorDouble.exe --input-dump={dump} --output-module-map={outdir}/{outfile} --min-pt-cut=1. --min-nhits=3 --closest-to-vertex=true --log={outdir}"
-    
     cmd=f"ModuleMapCreatorDouble.exe --input-dump={dump} --output-module-map={outdir}/{outfile} --min-pt-cut=1. --min-nhits=3 --closest-to-vertex=true --log={outdir}"
     
     if eventVeto:

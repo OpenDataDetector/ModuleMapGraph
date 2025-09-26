@@ -34,6 +34,8 @@ def compute_doublets_mm_from_triplets_mm(triplets_mm_file,nTriplets=-1):
     cuts_23 += [ c.replace('max','min') for c in cuts_23 ]    
 
 
+    #print(f"DEBUG : cuts {len(cuts_12)} {len(cuts_23)}")
+
     Nentries = tree_triplets.GetEntries()
     freq = int(Nentries*0.1)
 
@@ -43,7 +45,11 @@ def compute_doublets_mm_from_triplets_mm(triplets_mm_file,nTriplets=-1):
 
     # Collect from root file all doublets in two dictionaries _12 and _23
     # -------------------------------------------------------------------
-    for i,e in enumerate(tree_triplets):
+    i=0
+    tmp_12 = dict()
+    tmp_23 = dict()
+    
+    for e in tree_triplets:
 
         if nTriplets>0 and i>=nTriplets:
             break
@@ -55,14 +61,30 @@ def compute_doublets_mm_from_triplets_mm(triplets_mm_file,nTriplets=-1):
         module2 = e.Module2
         module3 = e.Module3
 
-        tmp_12 = { c:getattr(e,c) for c in cuts_12} 
-        tmp_23 = { c.replace('_23','_12'):getattr(e,c) for c in cuts_23} 
+        ij_12 = (module1,module2)
+        ij_23 = (module2,module3)
+        
+        if ij_12 in doublets_12:
+            for c in cuts_12:
+                tmp_12[c] = max(doublets_12.get(ij_12).get(c), getattr(e,c)) if "max" in c else min(doublets_12.get(ij_12).get(c), getattr(e,c))
+        else:
+            tmp_12 = { c:getattr(e,c) for c in cuts_12} 
+            
+        if ij_23 in doublets_23:
+            for c in cuts_23:
+                tmp_23[c.replace('_23','_12')] = max(doublets_23.get(ij_23).get(c.replace('_23','_12')), getattr(e,c)) if "max" in c else min(doublets_23.get(ij_23).get(c.replace('_23','_12')), getattr(e,c))
+        else:
+            tmp_23 = { c.replace('_23','_12'):getattr(e,c) for c in cuts_23} 
 
-        doublets_12[(module1,module2)] = tmp_12
-        doublets_23[(module2,module3)] = tmp_23
+        doublets_12[(module1,module2)] = tmp_12.copy()
+        doublets_23[(module2,module3)] = tmp_23.copy()
+        
+        tmp_12.clear()
+        tmp_23.clear()
 
+        i+=1
 
-    print(f"{Nentries} of {Nentries} entries processed")
+    print(f"{i} of {Nentries} entries processed")
 
     print(f"Number of '_12' doublets: {len(doublets_12)}")
     print(f"Number of '_23' doublets: {len(doublets_23)}")

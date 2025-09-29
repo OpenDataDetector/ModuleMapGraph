@@ -125,7 +125,7 @@ def compute_doublets_mm_from_triplets_mm(triplets_mm_file,nTriplets=-1):
 
     print(f"Number of doublets in unified doublets maps: {len(doublets)}")
 
-    if nTriplets<200:
+    if nTriplets<200 and nTriplets>0:
         common_doublets = list( set(doublets_12.keys()) & set(doublets_23) )
         print("Common doublets between _12 and _23:")
         print(common_doublets)

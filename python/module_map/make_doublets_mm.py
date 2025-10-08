@@ -10,9 +10,10 @@
 #***********************************************************************/
 
 import ROOT
-ROOT.EnableImplicitMT()
+# ROOT.EnableImplicitMT()
 import argparse
 import numpy as np
+import pandas as pd
 
 def compute_doublets_mm_from_triplets_mm(triplets_mm_file,nTriplets=-1):
     """
@@ -163,10 +164,16 @@ def compute_doublets_mm_from_triplets_mm(triplets_mm_file,nTriplets=-1):
     # to do make sure module index are g and not L
     doublets_for_root = { bname:branch for bname,branch in doublets_for_root.items()}
 
-    rdf = ROOT.RDF.FromNumpy(doublets_for_root)
+    pdf = pd.DataFrame(doublets_for_root)
+    pdf = pdf.sort_values(["Module1", "Module2"], ignore_index=True)
+    mm = { col: pdf[col].to_numpy() for col in pdf.columns }
+
+    rdf = ROOT.RDF.FromNumpy(mm)
+    
+    rdf = rdf.Redefine("Module1", "static_cast<ULong_t>(Module1)")
+    rdf = rdf.Redefine("Module2", "static_cast<ULong_t>(Module2)")
 
     doublets_mm_file = triplets_mm_file.replace("triplets","doublets")
-
     rdf.Snapshot("TreeModuleDoublet",doublets_mm_file)
     print(f"Doublets module map saved in {doublets_mm_file}")
     

@@ -45,5 +45,5 @@ class tracks
     friend std::ostream& operator << (std::ostream&, const tracks&);
     void read_vertices_csv (const std::string&, const std::string&);
     void read_edges_csv (const std::string&, const std::string&);
-void save (int min_hits,  std::string& filename);
+    void save (int min_hits,  std::string& filename);
 };

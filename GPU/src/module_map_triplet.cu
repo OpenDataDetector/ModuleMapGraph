@@ -75,6 +75,23 @@ void CUDA_module_map_triplet<T>::init (module_map_triplet<Tf>& MMT)
     _occurence.push_back (it3->second.occurence());
   }
 }
+//---------------------------------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_module_map_triplet<T>::HostToDevice ()
+//---------------------------------------------------------------------------------------------------------------------
+{
+  allocate_triplets();
+  // send module map doublets data to GPU
+  _MD12.HostToDevice();
+  _MD23.HostToDevice();
+  cudaMemcpyAsync (_cuda_MD12_map, _MD12_map.data(), _nb_triplets * sizeof(int), cudaMemcpyHostToDevice);
+  cudaMemcpyAsync (_cuda_MD23_map, _MD23_map.data(), _nb_triplets * sizeof(int), cudaMemcpyHostToDevice);
+  cudaMemcpyAsync (_cuda_diff_dydx_min, _diff_dydx_min.data(), _nb_triplets * sizeof(T), cudaMemcpyHostToDevice);
+  cudaMemcpyAsync (_cuda_diff_dydx_max, _diff_dydx_max.data(), _nb_triplets * sizeof(T), cudaMemcpyHostToDevice);
+  cudaMemcpyAsync (_cuda_diff_dzdr_min, _diff_dzdr_min.data(), _nb_triplets * sizeof(T), cudaMemcpyHostToDevice);
+  cudaMemcpyAsync (_cuda_diff_dzdr_max, _diff_dzdr_max.data(), _nb_triplets * sizeof(T), cudaMemcpyHostToDevice);
+  cudaDeviceSynchronize ();
+}
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
@@ -91,23 +108,5 @@ void CUDA_module_map_triplet<T>::HostToDevice (cudaStream_t& stream)
   cudaMemcpyAsync (_cuda_diff_dydx_max, _diff_dydx_max.data(), _nb_triplets*sizeof(T), cudaMemcpyHostToDevice, stream);
   cudaMemcpyAsync (_cuda_diff_dzdr_min, _diff_dzdr_min.data(), _nb_triplets*sizeof(T), cudaMemcpyHostToDevice, stream);
   cudaMemcpyAsync (_cuda_diff_dzdr_max, _diff_dzdr_max.data(), _nb_triplets*sizeof(T), cudaMemcpyHostToDevice, stream);
-  cudaDeviceSynchronize ();
-}
-
-//---------------------------------------------------------------------------------------------------------------------
-template <class T>
-void CUDA_module_map_triplet<T>::HostToDevice ()
-//---------------------------------------------------------------------------------------------------------------------
-{
-  allocate_triplets();
-  // send module map doublets data to GPU
-  _MD12.HostToDevice();
-  _MD23.HostToDevice();
-  cudaMemcpyAsync (_cuda_MD12_map, _MD12_map.data(), _nb_triplets * sizeof(int), cudaMemcpyHostToDevice);
-  cudaMemcpyAsync (_cuda_MD23_map, _MD23_map.data(), _nb_triplets * sizeof(int), cudaMemcpyHostToDevice);
-  cudaMemcpyAsync (_cuda_diff_dydx_min, _diff_dydx_min.data(), _nb_triplets * sizeof(T), cudaMemcpyHostToDevice);
-  cudaMemcpyAsync (_cuda_diff_dydx_max, _diff_dydx_max.data(), _nb_triplets * sizeof(T), cudaMemcpyHostToDevice);
-  cudaMemcpyAsync (_cuda_diff_dzdr_min, _diff_dzdr_min.data(), _nb_triplets * sizeof(T), cudaMemcpyHostToDevice);
-  cudaMemcpyAsync (_cuda_diff_dzdr_max, _diff_dzdr_max.data(), _nb_triplets * sizeof(T), cudaMemcpyHostToDevice);
   cudaDeviceSynchronize ();
 }

@@ -78,7 +78,7 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
     void read_events (std::ifstream&, std::ifstream&, const std::string&);
     void initialize (int);
     void initialize (int, module_map_triplet<module_map_type>&);
-    void initialize (module_map_triplet<module_map_type>&, int, int, cudaStream_t&);
+    void initialize (module_map_triplet<module_map_type>&, int, int);
     int count_doublets (int*, const int*, const int&, CUDA_hits<T>&);
     void build_doublets (int*, int*, const int*, int*, CUDA_hits<T>&, int);
     void build_triplets (CUDA_hits<T>&, CUDA_mask&, int, int*, T*, T*, T*, T*, int*, int*, int*, int);
@@ -101,7 +101,7 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
     void build (CUDA_nodes<T>&, CUDA_edges<T>&, CUDA_hits<T>&);
     void build (CUDA_nodes<T>&, CUDA_edges<T>&, int); // ACORN build
     void build (CUDA_nodes<T>&, CUDA_edges<T>&, std::string, uint64_t*, uint64_t*, T*, T*, T*, int); // ACTS build
-    inline void multithreads_build (CUDA_nodes<T>& n, CUDA_edges<T>& e) {build (n, e, 0);} // multi threads build
+    inline void multithreads_build (CUDA_nodes<T>&, CUDA_edges<T>&, cudaStream_t&);
     std::string& get_event_id (int);
     void save (CUDA_nodes<T>*, CUDA_edges<T>*);
     void save (CUDA_nodes<T>&, CUDA_edges<T>&, std::string);

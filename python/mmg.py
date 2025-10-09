@@ -374,7 +374,7 @@ if __name__ == "__main__":
         "precision": "double",
         "event_prefix": "ttbar_uncorr_pu200_v9",
 #        "event_prefix": "",
-        "output_dir": "./OUTPUT_DIR",
+        "output_dir": "./OUTPUT_DIR_GEN",
         "save-graph-on-disk": False,
     }
     print(hparams)

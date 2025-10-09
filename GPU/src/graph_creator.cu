@@ -144,7 +144,7 @@ void CUDA_graph_creator<T,module_map_type>::initialize (int device, module_map_t
   cudaGetDeviceCount (&nb_gpu);
   assert (_device <= nb_gpu);
   std::cout << blue << "CUDA info: " << nb_gpu <<  " GPU found" << reset;
-  cudaStreamCreate(&_stream);
+//  cudaStreamCreate(&_stream);
   _device = device;
   cudaSetDevice(device);
 //  thrust::cuda::par.on(_stream);
@@ -153,10 +153,15 @@ void CUDA_graph_creator<T,module_map_type>::initialize (int device, module_map_t
   cudaMemGetInfo(&f, &t);
   std::cout << blue << "CUDA infos: free memory " << f/pow(1024,3) << " Go / " << t/pow(1024,3) << "Go" << reset;
 
+  cudaStream_t stream1, stream2;
+  cudaStreamCreate(&stream1);
+  cudaStreamCreate(&stream2);
   _cuda_module_map_doublet.init (MMT);
-  _cuda_module_map_doublet.HostToDevice(_stream);
+  _cuda_module_map_doublet.HostToDevice(stream1);
   _cuda_module_map_triplet.init (MMT);
-  _cuda_module_map_triplet.HostToDevice();
+  _cuda_module_map_triplet.HostToDevice(stream2);
+  cudaStreamDestroy(stream1);
+  cudaStreamDestroy(stream2);
   std::cout << "# of modules = " << MMT.module_map().size() << std::endl;
 
   clock_t start_alloc, end_alloc;
@@ -172,7 +177,7 @@ void CUDA_graph_creator<T,module_map_type>::initialize (int device, module_map_t
 //---------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
 void CUDA_graph_creator<T,module_map_type>::initialize (module_map_triplet<module_map_type>& MMT,
-                                                        int blocks, int device, cudaStream_t& stream){
+                                                        int blocks, int device){
 //---------------------------------------------------------------------------------------------------------------------
   int nb_gpu = 0;
   cudaGetDeviceCount (&nb_gpu);
@@ -186,8 +191,8 @@ void CUDA_graph_creator<T,module_map_type>::initialize (module_map_triplet<modul
   _blocks = blocks;
   _device = device;
   cudaSetDevice(device);
-  _stream = stream;
-  cudaStreamCreate(&_stream);
+//  _stream = stream;
+//  cudaStreamCreate(&_stream);
 //  thrust::cuda::par.on(_stream);
 
   _cuda_module_map_doublet.init (MMT);
@@ -398,9 +403,11 @@ void CUDA_graph_creator<T,module_map_type>::init (boost::program_options::variab
                                                   int blocks, int device, cudaStream_t& stream){
 //---------------------------------------------------------------------------------------------------------------------
   get_program_options (po_vm);
-  initialize (MMT, blocks, device, stream);
+  initialize (MMT, blocks, device);
   _cuda_hits = new CUDA_hits<T>;
   read_event (event_id, hits_filename);
+//  _stream = stream;
+//  cudaStreamCreate(&_stream);
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -420,9 +427,11 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   clock_t start_free, end_free;
 
   start = clock();
+  std::chrono::system_clock::time_point start_real = std::chrono::system_clock::now();
   _event_id.push_back(cuda_hits.event_id());
 
   cudaDeviceSynchronize ();
+//  cudaStreamSynchronize (_stream);
   start_timer = start_deco = clock ();
 
   // ------------------------------
@@ -430,8 +439,10 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   // ------------------------------
 
   cuda_hits.decorations();
+//  cuda_hits.decorations (_device, _stream);
 
   cudaDeviceSynchronize ();
+//  cudaStreamSynchronize (_stream);
   end_deco = start_count_edges = clock ();
 
   // ----------------------------------------
@@ -446,6 +457,9 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
 
   count_source_hits_per_doublet<<<grid_dim,_blocks>>> (cuda_nb_src_hits_per_doublet,
                                _cuda_module_map_doublet.cuda_module1(), cuda_hits.cuda_hit_indice(), _nb_doublets);
+//  count_source_hits_per_doublet<<<grid_dim,_blocks,_device,_stream>>> (cuda_nb_src_hits_per_doublet,
+//                               _cuda_module_map_doublet.cuda_module1(), cuda_hits.cuda_hit_indice(), _nb_doublets);
+//  cudaStreamSynchronize(_stream);
 
   int sum_nb_src_hits_per_doublet = thrust_scan (cuda_nb_src_hits_per_doublet, _nb_doublets);
 
@@ -579,6 +593,8 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   cudaDeviceSynchronize();
   end_free = clock();
   end = end_timer = clock();
+  std::chrono::system_clock::time_point end_real = std::chrono::system_clock::now();
+
 
 /*
   std::cout << "nb edges after MD cuts = " << nb_doublet_edges << std::endl;
@@ -602,6 +618,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
 //  outfile.open("/scratch_ssd/chcollar/Tracking/excel-data.txt", std::ios_base::app);
 
   outfile << (long double)(end_timer - start_timer) / CLOCKS_PER_SEC << ","
+            << std::chrono::duration_cast<std::chrono::milliseconds>(end_real - start_real).count() << ","
             << edges.nb_edges() << ","
             << nodes.nb_nodes() << ","
             << (long double)(end_deco - start_deco) / CLOCKS_PER_SEC << ","
@@ -641,6 +658,19 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
 //---------------------------------------------------------------------------------------------------------------------
   assert (event < _nb_events);
   build (nodes, edges, _cuda_hits[event]);
+}
+
+// multi threads build
+//---------------------------------------------------------------------------------------------------------------------
+template <class T, class module_map_type>
+void CUDA_graph_creator<T,module_map_type>::multithreads_build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges,
+                                                                cudaStream_t& stream){
+//---------------------------------------------------------------------------------------------------------------------
+// read event here
+//  read_event (event_id, hits_filename);
+// create cuda_hit here
+  build (nodes, edges, 0);
+//  cudaStreamDestroy(_stream);
 }
 
 //---------------------------------------------------------------------------------------------------------------------

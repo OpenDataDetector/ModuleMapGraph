@@ -103,7 +103,7 @@ void CUDA_mask::init (int size)
   _size = size;
   cudaMalloc (&_cuda_mask, _size * sizeof(bool));
   cudaMalloc (&_cuda_mask_sum, (_size+1) * sizeof(int));
-  cudaMemset (_cuda_mask, 0, _size * sizeof(bool));
+  cudaMemsetAsync (_cuda_mask, 0, _size * sizeof(bool));
 }
 
 //-----------------------------------------------------

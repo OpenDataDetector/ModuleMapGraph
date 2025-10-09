@@ -27,6 +27,16 @@
 #include <thread>
 #include <chrono>
 
+/*
+void task (int nb)
+{
+  std::this_thread::sleep_for(std::chrono::seconds(10-nb));
+  std::cout << "task #: " << nb << std::endl;
+  int addr;
+  std::cout << "addr = " << &addr << std::endl;
+}
+*/
+
 //---------------------------------------------------------------------------------------------------------------------
 int main (int argc, char* argv[]){
 //---------------------------------------------------------------------------------------------------------------------
@@ -88,7 +98,7 @@ int main (int argc, char* argv[]){
   if (h_file.fail())
     throw std::invalid_argument("Cannot open file " + log_hits_filenames);
 
-  int nb_events = 54;
+  int nb_events = 2;
   int blocks = 64;
   int device = 0;
   std::vector<cudaStream_t> streams (nb_events);
@@ -123,6 +133,20 @@ std::cout << "filename = " << hits_filename << std::endl;
   std::vector<CUDA_graph_creator<data_type1,data_type2>> graphs (nb_events);
   std::vector<std::thread> events;
 
+/*
+  std::vector<std::thread> worker;
+  // Constructs the new thread and runs it. Does not block execution.
+  for (int i=0; i<10; i++)
+    worker.push_back (
+      std::thread (task, i));
+
+    // Do other things...
+
+    // Makes the main thread wait for the new thread to finish execution, therefore blocks its own execution.
+  for (int i=0; i<10; i++)
+    worker[i].join();
+*/
+
   for (int i=0; i<nb_events; i++){
     std::string event_id = extract_event_id (hits_filename[i], event_filename_pattern);
     events.push_back(
@@ -138,40 +162,44 @@ std::cout << "filename = " << hits_filename << std::endl;
   // run graph construction in parallel
   //-----------------------------------
 
+//  CUDA_graph_creator<data_type1,data_type2> graph (vm, module_map_triplet, blocks, device);
+
   cudaDeviceSynchronize();
   std::chrono::system_clock::time_point start_build = std::chrono::system_clock::now();
 
-  std::vector<std::thread> builds;
+  std::vector<std::thread> workers;
 
-/*
+///* reprendre ici          reprendre ici          reprendre ici          reprendre ici          reprendre ici          reprendre ici          reprendre ici          reprendre ici
   for (int i=0; i<nb_events; i++){
-    builds.push_back(
+    std::string event_id = extract_event_id (hits_filename[i], event_filename_pattern);
+    workers.push_back(
       std::thread (&CUDA_graph_creator<data_type1,data_type2>::multithreads_build, &(graphs[i]),
-                   std::ref(nodes[i]), std::ref(edges[i])));
+                   std::ref(nodes[i]), std::ref(edges[i]), std::ref(streams[i])));
   }
 
   for (int i=0; i<nb_events; i++)
-    builds[i].join();
-*/
+    workers[i].join();
+//*/
 
-  for (int i=0; i<nb_events; i++)
-    graphs[i].multithreads_build (nodes[i], edges[i]);
+
+//  for (int i=0; i<nb_events; i++)
+//    graphs[i].multithreads_build (nodes[i], edges[i], streams[i]);
 
 //  for (int i=0; i<nb_events; i++){
 //    std::thread (&CUDA_graph_creator<data_type1,data_type2>::multithreads_build, &(graphs[i]),
 //                 std::ref(nodes[i]), std::ref(edges[i])).detach();
 //  }
 
+
   cudaDeviceSynchronize();
   std::chrono::system_clock::time_point end_build = std::chrono::system_clock::now();
-
 
   cudaDeviceSynchronize();
   std::chrono::system_clock::time_point end_time = std::chrono::system_clock::now();
   std::cout << green << "real cpu/gpu time = " << std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time).count() << " ms"<< reset;
   std::cout << green << "real cpu/gpu time = " << std::chrono::duration_cast<std::chrono::seconds>(end_time - start_time).count() << " s"<< reset;
+  std::cout << yellow << "real cpu/gpu time to build graphs = " << std::chrono::duration_cast<std::chrono::milliseconds>(end_build - start_build).count() << " ms" << reset;
   std::cout << yellow << "average cpu/gpu time to build graphs = " << std::chrono::duration_cast<std::chrono::milliseconds>(end_build - start_build).count() / nb_events << " ms" << reset;
-
 
 /*
 //my_graph.build (nodes_interactive[0], edges_interactive[0], 0, hit_id, module_id, x, y, z, size, 512); /// delete this line after debug

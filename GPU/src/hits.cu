@@ -162,7 +162,8 @@ CUDA_hits<T>::CUDA_hits ()
 
 //-------------------------------------------------------------------------------------------------------------------------------------------
 template <class T>
-CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, const uint64_t* hitID, const uint64_t* moduleID, const T* x, const T* y, const T* z, int size, int blocks){
+CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, const uint64_t* hitID, const uint64_t* moduleID,
+                         const T* x, const T* y, const T* z, int size, int blocks){
 //-------------------------------------------------------------------------------------------------------------------------------------------
   classify_hits_on_modules (module_map, hitID, moduleID, x, y, z, size, blocks);
 }
@@ -455,4 +456,13 @@ void CUDA_hits<T>::decorations ()
 {
   dim3 grid_dim ((_size + _blocks - 1) / _blocks);
   hits_constants<<<grid_dim,_blocks>>> (_cuda_R, _cuda_eta, _cuda_phi, _cuda_x, _cuda_y, _cuda_z, _size);
+}
+
+//-------------------------------
+template <class T>
+void CUDA_hits<T>::decorations (int device, cudaStream_t& stream)
+//-------------------------------
+{
+  dim3 grid_dim ((_size + _blocks - 1) / _blocks);
+  hits_constants<<<grid_dim,_blocks,device,stream>>> (_cuda_R, _cuda_eta, _cuda_phi, _cuda_x, _cuda_y, _cuda_z, _size);
 }

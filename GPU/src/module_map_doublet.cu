@@ -137,27 +137,6 @@ void CUDA_module_map_doublet<T>::build_doublets (module_map_triplet<Tf>& MMT, st
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_module_map_doublet<T>::HostToDevice (cudaStream_t& stream)
-//---------------------------------------------------------------------------------------------------------------------
-{
-  allocate_doublets();
-  // send module map doublets data to GPU
-  if (_modulesID.size())
-    cudaMemcpyAsync (_cuda_modulesID, _modulesID.data(), _modulesID.size() * sizeof(uint64_t), cudaMemcpyHostToDevice, stream);
-  cudaMemcpyAsync (_cuda_module1, _module1.data(), _nb_doublets * sizeof(int), cudaMemcpyHostToDevice, stream);
-  cudaMemcpyAsync (_cuda_module2, _module2.data(), _nb_doublets * sizeof(int), cudaMemcpyHostToDevice, stream);
-  cudaMemcpyAsync (_cuda_z0_min, _z0_min.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice, stream);
-  cudaMemcpyAsync (_cuda_z0_max, _z0_max.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice, stream);
-  cudaMemcpyAsync (_cuda_dphi_min, _dphi_min.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice, stream);
-  cudaMemcpyAsync (_cuda_dphi_max, _dphi_max.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice, stream);
-  cudaMemcpyAsync (_cuda_phi_slope_min, _phi_slope_min.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice, stream);
-  cudaMemcpyAsync (_cuda_phi_slope_max, _phi_slope_max.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice, stream);
-  cudaMemcpyAsync (_cuda_deta_min, _deta_min.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice, stream);
-  cudaMemcpyAsync (_cuda_deta_max, _deta_max.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice, stream);
-}
-
-//---------------------------------------------------------------------------------------------------------------------
-template <class T>
 void CUDA_module_map_doublet<T>::HostToDevice ()
 //---------------------------------------------------------------------------------------------------------------------
 {
@@ -175,4 +154,25 @@ void CUDA_module_map_doublet<T>::HostToDevice ()
   cudaMemcpyAsync (_cuda_phi_slope_max, _phi_slope_max.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice);
   cudaMemcpyAsync (_cuda_deta_min, _deta_min.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice);
   cudaMemcpyAsync (_cuda_deta_max, _deta_max.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice);
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_module_map_doublet<T>::HostToDevice (cudaStream_t& stream)
+//---------------------------------------------------------------------------------------------------------------------
+{
+  allocate_doublets();
+  // send module map doublets data to GPU
+  if (_modulesID.size())
+    cudaMemcpyAsync (_cuda_modulesID, _modulesID.data(), _modulesID.size() * sizeof(uint64_t), cudaMemcpyHostToDevice, stream);
+  cudaMemcpyAsync (_cuda_module1, _module1.data(), _nb_doublets * sizeof(int), cudaMemcpyHostToDevice, stream);
+  cudaMemcpyAsync (_cuda_module2, _module2.data(), _nb_doublets * sizeof(int), cudaMemcpyHostToDevice, stream);
+  cudaMemcpyAsync (_cuda_z0_min, _z0_min.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice, stream);
+  cudaMemcpyAsync (_cuda_z0_max, _z0_max.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice, stream);
+  cudaMemcpyAsync (_cuda_dphi_min, _dphi_min.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice, stream);
+  cudaMemcpyAsync (_cuda_dphi_max, _dphi_max.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice, stream);
+  cudaMemcpyAsync (_cuda_phi_slope_min, _phi_slope_min.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice, stream);
+  cudaMemcpyAsync (_cuda_phi_slope_max, _phi_slope_max.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice, stream);
+  cudaMemcpyAsync (_cuda_deta_min, _deta_min.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice, stream);
+  cudaMemcpyAsync (_cuda_deta_max, _deta_max.data(), _nb_doublets * sizeof(T), cudaMemcpyHostToDevice, stream);
 }

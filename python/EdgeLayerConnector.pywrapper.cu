@@ -27,7 +27,7 @@
 
 extern "C" {
   bool _graph = false;
-  bool _new_event = true;
+  bool _new_event = false;
   int _blocks;
   int _nb_events = 0;
   CUDA_edge_layer_connector<data_type1> *_WT;
@@ -69,6 +69,7 @@ void EdgeLayerConnector (int argc, char* argv[]){
   _blocks = vm["gpu-nb-blocks"].as<int>();
   _output_dir = vm["output-dir"].as<std::string>();
 
+  cudaDeviceReset();
   cudaSetDevice(device);
 }
 
@@ -98,14 +99,15 @@ void build_graph (int *vertices, int nb_vertices,
 //---------------------------------------------------------------------------------------------------------------------
 void build_tracks (){
 //---------------------------------------------------------------------------------------------------------------------
-  assert (_new_event);
-  _new_event = false;
+  assert (!_new_event);
+  _new_event = true;
 
   clock_t start = clock();
 
   _WT = new CUDA_edge_layer_connector<data_type1> (_G, _weights_cut, _min_hits, _blocks);
   (*_WT).build_tracks ();
 
+/*
   clock_t end = clock();
   std::cout << "edge layer connector cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
 
@@ -117,8 +119,10 @@ void build_tracks (){
   size_t f, t;
   cudaMemGetInfo(&f, &t);
   std::cout << "CUDA infos: free memory " << f/pow(1024,3) << " Go / " << t/pow(1024,3) << "Go" << std::endl;
+*/
 
   GPU_ERROR_CHECK (cudaGetLastError());
+  cudaDeviceSynchronize();
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -131,7 +135,9 @@ void filter (){
 void Destructor (){
 //---------------------------------------------------------------------------------------------------------------------
   if (_graph) delete _G;
-  if (!_new_event) delete _WT;
+  if (_new_event) delete _WT;
+  _new_event = false;
+  _graph = false;
 }
 
 //---------------------------------------------------------------------------------------------------------------------

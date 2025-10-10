@@ -120,11 +120,11 @@ class EdgeLayerConnector:
         output_dir = os.path.join(self.hparams["stage_dir"], data_name)
         os.makedirs(output_dir, exist_ok=True)
 
-        print(f"Saving tracks to {output_dir}")
+#        print(f"Saving tracks to {output_dir}")
 
         for event in tqdm(dataset, desc=f"Reconstructing tracks for {data_name} data"):
             tracks = self._build_tracks_one_evt(event, output_dir=output_dir)
-            print("(2) tracks[0]:", tracks[0])
+#            print("(2) tracks[0]:", tracks[0])
             if self.hparams.get("save_tracks_on_disk", True):
                 self.save_tracks(
                     event,
@@ -135,6 +135,7 @@ class EdgeLayerConnector:
                 #    tracks,
                 #    os.path.join(output_dir, f"event{event.event_id}_tracks.txt"),
                 # )
+            self.EdgeLayerConnector.Destructor();
 
     def _build_tracks_one_evt(self, graph, output_dir):
         vertices = graph.hit_id.numpy().astype(np.int32)
@@ -174,9 +175,9 @@ class EdgeLayerConnector:
         nb_hits_py = as_vector(nb_hits_ptr, nb_tracks, torch.int)
 
         max_hits_per_track = self.EdgeLayerConnector.max_hits_per_track()
-        print(
-            f"Number of tracks found: {nb_tracks} with max hits per track = {max_hits_per_track}"
-        )
+#        print(
+#            f"Number of tracks found: {nb_tracks} with max hits per track = {max_hits_per_track}"
+#        )
         w = torch.empty(nb_tracks * max_hits_per_track, dtype=torch.int)
         tracks_ptr = ctypes.cast(w.data_ptr(), ctypes.POINTER(ctypes.c_int))
         self.EdgeLayerConnector.tracks(tracks_ptr)
@@ -187,7 +188,7 @@ class EdgeLayerConnector:
         tracks = [
             trim_trailing_zeros(track).numpy().astype(np.int32) for track in tracks
         ]
-        print("(1) tracks[0]:", tracks[0])
+#        print("(1) tracks[0]:", tracks[0])
         return tracks
 
     def save_tracks(self, graph, tracks, output_dir):
@@ -214,7 +215,7 @@ class EdgeLayerConnector:
             filename = f"{self.event_prefix}event{graph.event_id[0]}.txt"
 
         output_file = os.path.join(tracks_dir, filename)
-        print("tracks[0]:", tracks[0])
+#        print("tracks[0]:", tracks[0])
         with open(output_file, "w") as f:
             csv.writer(f, delimiter=_delimiter).writerows(tracks)
 
@@ -319,19 +320,23 @@ class GraphDataset(Dataset):
 if __name__ == "__main__":
 
     hparams = {
-        "input_dir": "/scratch_ssd/wguerin/gnn4itk/ATLAS-P2-RUN4-03-00-00/v9/ttbar_uncorr_pu200/nominal/meanrms/gnn/valset",
-        "gpu_nb_blocks": "512",
+#        "input_dir": "/scratch_ssd/wguerin/gnn4itk/ATLAS-P2-RUN4-03-00-00/v9/ttbar_uncorr_pu200/nominal/meanrms/gnn/valset",
+#        "input_dir": "/sps/atlas.new/w/wguerin/phd/workplace/run/gnn4itk/pub_note/data/v9/ATLAS-P2-RUN4-03-00-00/ttbar_eft_pu200/nominal/meanrms/relaxed_cuts/acorn_stages/edge_classifier_stage/datasets/valset",
+        "input_dir": "/scratch_ssd/data/gnn4itk/CTD25/v9/ATLAS-P2-RUN4-03-00-00/ttbar_eft_pu200/nominal/meanrms/relaxed_cuts/acorn_stages/edge_classifier_stage/datasets/valset",
+        "gpu_nb_blocks": "1024",
         "gpu_core": "0",
         "edge_layer_connector_min_hits": "4",
         "edge_layer_connector_weights_cut": "0.01",
-        "stage_dir": "./OUTPUT_DIR_TRACKS",
+#        "stage_dir": "./OUTPUT_DIR_TRACKS",
+        "stage_dir": "/scratch_ssd/collard/OUTPUT_DIR_TRACKS",
         "save-graph-on-disk": True,
     }
 
-    print("hparams = ", hparams)
+#    print("hparams = ", hparams)
 
-    data = GraphDataset(input_dir=hparams["input_dir"], num_events=10, hparams=hparams)
-    print("Number of graphs in the dataset = ", len(data))
+    data = GraphDataset(input_dir=hparams["input_dir"], num_events=1000, hparams=hparams)
+#    print("Number of graphs in the dataset = ", len(data))
 
     edge_layer_connector = EdgeLayerConnector(hparams)
     edge_layer_connector.build_tracks(data, data_name="valset")
+

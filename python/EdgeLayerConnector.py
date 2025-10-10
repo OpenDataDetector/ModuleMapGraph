@@ -96,5 +96,4 @@ if __name__ == '__main__':
     tracks_py = as_vector (tracks_ptr, nb_tracks*max_hits_per_track, torch.int)
     print ("hits = ", tracks_py)
     EdgeLayerConnector.save ()
-
     EdgeLayerConnector.Destructor()

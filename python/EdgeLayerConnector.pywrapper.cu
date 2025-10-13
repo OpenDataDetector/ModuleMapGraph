@@ -34,6 +34,7 @@ extern "C" {
   CUDA_graph<data_type1> *_G;
   data_type1 _weights_cut;
   int _min_hits;
+  int _max_hits_per_track;
   std::vector<int> _nb_hits, _hits;
   std::string _output_dir, _tracks_filename;
 
@@ -66,6 +67,7 @@ void EdgeLayerConnector (int argc, char* argv[]){
   int device = vm["gpu-core"].as<int>();
   _weights_cut = vm["edge-layer-connector-weights-cut"].as<data_type1>();
   _min_hits = vm["edge-layer-connector-min-hits"].as<int>();
+//  _max_hits_per_track = vm["max-hits-per-track"].as<int>();
   _blocks = vm["gpu-nb-blocks"].as<int>();
   _output_dir = vm["output-dir"].as<std::string>();
 

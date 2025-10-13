@@ -10,6 +10,7 @@
 # ***********************************************************************/
 
 import os
+from pathlib import Path
 from tqdm import tqdm
 import csv
 import numpy as np
@@ -123,19 +124,22 @@ class EdgeLayerConnector:
 #        print(f"Saving tracks to {output_dir}")
 
         for event in tqdm(dataset, desc=f"Reconstructing tracks for {data_name} data"):
-            tracks = self._build_tracks_one_evt(event, output_dir=output_dir)
-#            print("(2) tracks[0]:", tracks[0])
-            if self.hparams.get("save_tracks_on_disk", True):
-                self.save_tracks(
-                    event,
-                    tracks,
-                    output_dir,
-                )
-                # write_tracks(
-                #    tracks,
-                #    os.path.join(output_dir, f"event{event.event_id}_tracks.txt"),
-                # )
-            self.EdgeLayerConnector.Destructor();
+            if (event != None) and (event.event_id[0] not in ['000002747', '000002983', '000007859', '000008753', '000009694', '000009825']) :
+ #           if (event != None):
+#                print(event.event_id)
+                tracks = self._build_tracks_one_evt(event, output_dir=output_dir)
+    #            print("(2) tracks[0]:", tracks[0])
+                if self.hparams.get("save_tracks_on_disk", True):
+                    self.save_tracks(
+                        event,
+                        tracks,
+                        output_dir,
+                    )
+                    # write_tracks(
+                    #    tracks,
+                    #    os.path.join(output_dir, f"event{event.event_id}_tracks.txt"),
+                    # )
+                self.EdgeLayerConnector.Destructor();
 
     def _build_tracks_one_evt(self, graph, output_dir):
         vertices = graph.hit_id.numpy().astype(np.int32)
@@ -257,6 +261,10 @@ class GraphDataset(Dataset):
 
     def get(self, idx):
         event_path = self.input_paths[idx]
+        #print(Path(event_path).stem.lstrip('event').lstrip('0') + ".csv")
+        if os.path.isfile(os.path.join(self.hparams["stage_dir"], "valset_tracks", Path(event_path).stem.lstrip('event').lstrip('0') + ".csv")):
+            #print(f"Tracks for event {event_path} already exist. Skipping...")
+            return None
         event = torch.load(
             event_path, map_location=torch.device("cpu"), weights_only=False
         )
@@ -326,15 +334,16 @@ if __name__ == "__main__":
         "gpu_nb_blocks": "1024",
         "gpu_core": "0",
         "edge_layer_connector_min_hits": "4",
+#        "max_hits_per_track": "30",
         "edge_layer_connector_weights_cut": "0.01",
 #        "stage_dir": "./OUTPUT_DIR_TRACKS",
-        "stage_dir": "/scratch_ssd/collard/OUTPUT_DIR_TRACKS",
+        "stage_dir": "/scratch_ssd/collard/OUTPUT_DIR_TRACKS_WARREN",
         "save-graph-on-disk": True,
     }
 
 #    print("hparams = ", hparams)
 
-    data = GraphDataset(input_dir=hparams["input_dir"], num_events=1000, hparams=hparams)
+    data = GraphDataset(input_dir=hparams["input_dir"], num_events=10000, hparams=hparams)
 #    print("Number of graphs in the dataset = ", len(data))
 
     edge_layer_connector = EdgeLayerConnector(hparams)

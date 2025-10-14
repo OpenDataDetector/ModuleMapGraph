@@ -35,7 +35,6 @@ template <class T> class CUDA_edge_layer_connector
 {
   private:
     CUDA_graph<T> *_G;
-    bool *_hits_in_layers; // hits_in_layers[indice] = true if the hit is already part of a layer - avoid cycles in track reconstruction
     bool *_hits_in_tracks; // hits[indice] = true if the hit is part of an existing track / false elsewhere (avoid track duplication)
     int _nb_layers, _max_layers;
     int _nb_edges; // try to delete -> included in (*edges).nb_edges()
@@ -66,7 +65,6 @@ template <class T> class CUDA_edge_layer_connector
 
     inline CUDA_graph<T>* graph () {return _G;}
     inline CUDA_tracks<T>* cuda_tracks () {return _tracks;}
-    void build_tracks_dev ();
     void build_tracks ();
     void weight_cuts ();
     void first_edges (CUDA_edges<T>&);

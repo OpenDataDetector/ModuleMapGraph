@@ -124,8 +124,8 @@ class EdgeLayerConnector:
 #        print(f"Saving tracks to {output_dir}")
 
         for event in tqdm(dataset, desc=f"Reconstructing tracks for {data_name} data"):
-            if (event != None) and (event.event_id[0] not in ['000002747', '000002983', '000007859', '000008753', '000009694', '000009825']) :
- #           if (event != None):
+            if (event != None):#  and (event.event_id[0] not in ['000002747', '000002983', '000007859', '000008753', '000009694', '000009825']) :
+#           if (event != None):0
 #                print(event.event_id)
                 tracks = self._build_tracks_one_evt(event, output_dir=output_dir)
     #            print("(2) tracks[0]:", tracks[0])
@@ -337,7 +337,7 @@ if __name__ == "__main__":
 #        "max_hits_per_track": "30",
         "edge_layer_connector_weights_cut": "0.01",
 #        "stage_dir": "./OUTPUT_DIR_TRACKS",
-        "stage_dir": "/scratch_ssd/collard/OUTPUT_DIR_TRACKS_WARREN",
+        "stage_dir": "/scratch_ssd/collard/OUTPUT_DIR_TRACKS_WARREN_2",
         "save-graph-on-disk": True,
     }
 

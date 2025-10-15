@@ -32,9 +32,8 @@ common_options::common_options (boost::program_options::options_description& opt
 void common_options::add_hardware_options (boost::program_options::options_description& opt)
 //------------------------------------------------------------------------------------------
 { // sequencer options
-  opt.add_options() ("gpu-nb-blocks", boost::program_options::value<int>()->default_value(512), "Total number of blocks on graphical card (see GPU hardware specifications)");
+  opt.add_options() ("gpu-nb-blocks", boost::program_options::value<int>()->default_value(64), "Total number of blocks on graphical card (see GPU hardware specifications)");
   opt.add_options() ("gpu-core", boost::program_options::value<int>()->default_value(0), "Select GPU core to run the code");
-  opt.add_options() ("gpu-loop-unrolling", boost::program_options::value<bool>()->default_value(false), "Whether to use loop unrolling algorithm");
 }
 
 
@@ -152,6 +151,7 @@ void common_options::add_graph_options (boost::program_options::options_descript
   opt.add_options () ("min-pt-cut", boost::program_options::value<T>()->default_value(0.), "Min cut on the generated particles");
   opt.add_options () ("max-pt-cut", boost::program_options::value<T>()->default_value(0.), "Max cut on the generated particles");
   opt.add_options () ("min-nhits", boost::program_options::value<long unsigned int>()->default_value(2), "Min cut of number of hits of generated particles");
+  opt.add_options () ("max-hits-per-track", boost::program_options::value<long unsigned int>()->default_value(30), "Max hits in any track");
   opt.add_options () ("drsel", boost::program_options::value<int>()->default_value(-1), "Selection on dr: (-1) all, (0) dr>=0, (1) dr>0 [default -1]");
   opt.add_options () ("closest-to-vertex", boost::program_options::value<bool>()->default_value(false), "When several hit from same particle on same module keep the closest to the vertex instead of the farest");
   opt.add_options () ("extra-features", boost::program_options::value<bool>()->default_value(false), "Reads extra data in hit files to add edge features");

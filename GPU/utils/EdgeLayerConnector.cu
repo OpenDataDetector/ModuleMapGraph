@@ -61,6 +61,8 @@ int main (int argc, char* argv[])
   int min = time / 60;
   int sec = time - 60 * min;
   std::cout << green << "tracks reconstruction cpu time : " << min << "'" << sec << "\"" << reset;
+cudaDeviceSynchronize();
+exit(0);
 
   // same but with arguments
   std::string event_dir, vertices_filename, edges_filename;

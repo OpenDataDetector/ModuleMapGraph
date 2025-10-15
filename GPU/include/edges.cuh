@@ -16,6 +16,7 @@
 #include <edges>
 #include <CUDA_mask>
 #include <CUDA_stream_compaction>
+#include <CUDA_hits>
 //#include <CUDA_quick_sort>
 
 //=================================
@@ -26,10 +27,11 @@ template <class T> class CUDA_edges
     int _nb_edges;
     int *_edge_source, *_edge_target; // (edge_source = edge input vertex / edge_target = edge output vertex)
     T *_edge_weight;
+    int *_edge_tag;
+//    int *_edge_global_position;
     int *_ACORN_edge_source, *_ACORN_edge_target;
     bool _ACORN, _ACTS, _decorations;
     T *_dR, *_dz, *_deta, *_dphi, *_phi_slope, *_r_phi_slope;
-    int *_edge_tag;
     int _tag;
 
   public:
@@ -41,14 +43,14 @@ template <class T> class CUDA_edges
     ~CUDA_edges ();
 
     void reduce (int*, int*, T*, T*, T*, CUDA_mask&, int);
-    void reduce (int*, int*, T*, T*, T*, CUDA_mask&, int*, int);
+    void reduce (int*, int*, T*, T*, T*, CUDA_mask&, CUDA_hits<T>&, int);
 
     void reduce (CUDA_mask&, int);
     void reduce (CUDA_mask&, int*, int);
     void build (CUDA_edges<T>*, CUDA_mask&, int);
     void build (CUDA_edges<T>*, CUDA_mask&, int*, int); // ACORN build
     void tag_edges (int, int=0);
-    void tag_edges (CUDA_edges<T>&, int);
+    void tag_edges (CUDA_edges<T>&, int); 
     void connect_edges (CUDA_edges<T>&, int);
     void connect_edges (CUDA_edges<T>&, T, int);
     void cut_new_edges (CUDA_edges<T>&, int);
@@ -57,6 +59,8 @@ template <class T> class CUDA_edges
     void merge_edges (CUDA_edges<T>&, CUDA_edges<T>&, int*, int);
     void untag_duplicate_sources (T, int);
     void untag_duplicate_targets (T, int);
+    void filter (CUDA_mask&, CUDA_mask&, CUDA_mask&, int); // exclude edges that are not in edges given as argument => modify mask
+    void features (CUDA_hits<T>&, int);
     void kill ();
     void DeviceToHost (edges<T>&);
 
@@ -65,6 +69,7 @@ template <class T> class CUDA_edges
     inline int* target () {return _edge_target;}
     int* ACORN_source ();
     int* ACORN_target ();
+//    inline int* edge_global_position () {return _edge_global_position;}
     inline T* dR () {return _dR;}
     inline T* dz () {return _dz;}
     inline T* deta () {return _deta;}

@@ -15,9 +15,9 @@
 
 #include <string>
 #include <iostream>
-//#include <boost/regex.hpp>
 #include <colors>
 #include <CUDA_prescan>
+#include <CUDA_vector_tools>
 
 //=============
 class CUDA_mask
@@ -31,9 +31,11 @@ class CUDA_mask
   public:
     CUDA_mask () {_size = 0;}
     CUDA_mask (int);
+    CUDA_mask (int, bool, int);
     ~CUDA_mask ();
 
     void init (int);
+    void init (int, bool, int);
     int scan (int);
     void reverse (int);
 

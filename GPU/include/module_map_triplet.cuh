@@ -83,4 +83,5 @@ template <class T> class CUDA_module_map_triplet
     inline CUDA_module_map_doublet<T>& module12 () {return _MD12;}
     inline CUDA_module_map_doublet<T>& module23 () {return _MD23;}
     void HostToDevice ();
+    void HostToDevice (cudaStream_t&);
 };

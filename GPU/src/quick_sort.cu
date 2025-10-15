@@ -7,6 +7,9 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * contributors:
+ * 2025 HUTH Benjamin
  **********************************************************************/
 
 # include "quick_sort.cuh"
@@ -22,32 +25,21 @@ struct tuple_compare
 };
 */
 
-//--------------------------------------------------------------------
-template <class T>
-__global__ void sort (T* sorted_vector, T* vector, int* pos, int size)
-//--------------------------------------------------------------------
-{
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
+//=====GPU Device Kernels==========GPU Device Kernels==========GPU Device Kernels==========GPU Device Kernels==========
 
-  if (i < size)
-    sorted_vector[i] = vector[pos[i]];
-}
-
-//-----------------------------------
-__device__ void swap (int &a, int &b)
-//-----------------------------------
-{
+//---------------------------------------------------------------------------------------------------------------------
+__device__ void swap (int &a, int &b){
+//---------------------------------------------------------------------------------------------------------------------
   if (a == b) return;
   int t = a;
   a = b;
   b = t;
 }
 
-//------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T>
-__device__ void recursive_quick_sort (int *sorted_SP, T *SP, int start, int end)
-//------------------------------------------------------------------------------
-{
+__device__ void recursive_quick_sort (int *sorted_SP, T *SP, int start, int end){
+//---------------------------------------------------------------------------------------------------------------------
   if (start > end) return;
 
   // select the lefttmost element as pivot
@@ -74,20 +66,9 @@ __device__ void recursive_quick_sort (int *sorted_SP, T *SP, int start, int end)
   recursive_quick_sort (sorted_SP, SP, high+1, end);
 }
 
-//-----------------------------------------------------------------------------------------------------
-__global__ void partial_recursive_quick_sort (int *sorted_vector, int *vector, int *mask_sum, int size)
-//-----------------------------------------------------------------------------------------------------
-{
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
-  if ((i >= size) || (mask_sum[i+1] - mask_sum[i] < 2)) return;
-
-  recursive_quick_sort (sorted_vector, vector, mask_sum[i], mask_sum[i+1]);
-}
-
-//----------------------------------------------------------------------
-__device__ void quick_sort (int *sorted_SP, int *SP, int start, int end)
-//----------------------------------------------------------------------
-{
+//---------------------------------------------------------------------------------------------------------------------
+__device__ void quick_sort (int *sorted_SP, int *SP, int start, int end){
+//---------------------------------------------------------------------------------------------------------------------
   if (start > end) return;
 
   // select the lefttmost element as pivot
@@ -130,10 +111,32 @@ __device__ void quick_sort (int *sorted_SP, int *SP, int start, int end)
   }
 }
 
-//-------------------------------------------------------------------------------------------
-__global__ void partial_quick_sort (int *sorted_vector, int *vector, int *mask_sum, int size)
-//-------------------------------------------------------------------------------------------
-{
+
+//=====GPU Kernels==========GPU Kernels==========GPU Kernels==========GPU Kernels==========GPU Kernels=================
+
+
+//---------------------------------------------------------------------------------------------------------------------
+template <class T>
+__global__ void sort (T* sorted_vector, T* vector, int* pos, int size){
+//---------------------------------------------------------------------------------------------------------------------
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+
+  if (i < size)
+    sorted_vector[i] = vector[pos[i]];
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+__global__ void partial_recursive_quick_sort (int *sorted_vector, int *vector, int *mask_sum, int size){
+//---------------------------------------------------------------------------------------------------------------------
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if ((i >= size) || (mask_sum[i+1] - mask_sum[i] < 2)) return;
+
+  recursive_quick_sort (sorted_vector, vector, mask_sum[i], mask_sum[i+1]);
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+__global__ void partial_quick_sort (int *sorted_vector, int *vector, int *mask_sum, int size){
+//---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if ((i >= size) || (mask_sum[i+1] - mask_sum[i] < 2)) return;
 
@@ -161,17 +164,59 @@ __global__ void thrust_partial_quick_sort (int *sorted_indices, T *vector, int *
 }
 */
 
-//--------------------------------------------------------------------
-__global__ void quick_sort (int *sorted_vector, int *vector, int size)
-//--------------------------------------------------------------------
-{
+//---------------------------------------------------------------------------------------------------------------------
+__global__ void quick_sort (int *sorted_vector, int *vector, int size){
+//---------------------------------------------------------------------------------------------------------------------
   quick_sort (sorted_vector, vector, 0, size-1);
 }
 
-//----------------------------------------------------------------
-void order (int* sorted_vector, int *vector, int size, int blocks)
-//----------------------------------------------------------------
-{
+//---------------------------------------------------------------------------------------------------------------------
+__global__ void __launch_bounds__(512, 4)
+    block_odd_even_sort (int *M2_idxs, const int *M2_hits, const int *cuda_edge_sum, int size){
+//---------------------------------------------------------------------------------------------------------------------
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= size) return;
+
+  bool sorted{};
+  auto comparison = thrust::less<int>{};
+
+  const int begin = cuda_edge_sum[blockIdx.x];
+  const int end = cuda_edge_sum[blockIdx.x + 1];
+  if (end - begin == 0) {
+    return;
+  }
+
+  do {
+    sorted = true;
+
+    for (std::uint32_t j =
+             begin + 2 * static_cast<std::uint32_t>(threadIdx.x) + 1;
+         j < end - 1; j += 2 * blockDim.x) {
+      if (comparison(M2_hits[M2_idxs[j + 1]], M2_hits[M2_idxs[j]])) {
+        swap(M2_idxs[j + 1], M2_idxs[j]);
+        sorted = false;
+      }
+    }
+
+    __syncthreads();
+
+    for (std::uint32_t j = begin + 2 * static_cast<std::uint32_t>(threadIdx.x);
+         j < end - 1; j += 2 * blockDim.x) {
+      if (comparison(M2_hits[M2_idxs[j + 1]], M2_hits[M2_idxs[j]])) {
+        swap(M2_idxs[j + 1], M2_idxs[j]);
+        sorted = false;
+      }
+    }
+  } while (__syncthreads_or(!sorted));
+}
+
+
+//=====CPU Functions==========CPU Functions==========CPU Functions==========CPU Functions==========CPU Functions=======
+
+
+//---------------------------------------------------------------------------------------------------------------------
+void order (int* sorted_vector, int *vector, int size, int blocks){
+//---------------------------------------------------------------------------------------------------------------------
   int *sorted_positions;
   cudaMalloc (&sorted_positions, size * sizeof(int));
   dim3 grid_dim = ((size + blocks - 1) / blocks);
@@ -181,19 +226,51 @@ void order (int* sorted_vector, int *vector, int size, int blocks)
   cudaFree (sorted_positions);
 }
 
-//----------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T>
-void thrust_sort (thrust::device_vector<int>& sorted_vector, T* key, int size, int blocks)
-//----------------------------------------------------------------------------------------
-{
+void sort (T **vector, int *positions, int size, int blocks){
+//---------------------------------------------------------------------------------------------------------------------
+  dim3 grid_dim = (size + blocks - 1) / blocks;
+
+  T *sorted_vector;
+  cudaMalloc (&sorted_vector, size*sizeof(T));
+  sort<<<grid_dim,blocks>>> (sorted_vector, *vector, positions, size);
+
+  // swap pointers
+  T *old_vector;
+  old_vector = *vector;
+  *vector = sorted_vector;
+  sorted_vector = old_vector;
+  cudaFree (sorted_vector);
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+template <class T>
+void thrust_sort (thrust::device_vector<int>& sorted_vector, T* key, int size, int blocks){
+//---------------------------------------------------------------------------------------------------------------------
   dim3 grid_dim = (size + blocks - 1) / blocks;
   init_vector<<<grid_dim, blocks>>> (thrust::raw_pointer_cast(&sorted_vector[0]), size);
 
-  thrust::device_ptr<int> thrust_ptr2 = thrust::device_pointer_cast (key);
-  thrust::device_vector<int> thrust_key (thrust_ptr2, thrust_ptr2 + size);
+  thrust::device_ptr<T> thrust_ptr2 = thrust::device_pointer_cast (key);
+  thrust::device_vector<T> thrust_key (thrust_ptr2, thrust_ptr2 + size);
 
   thrust::sort_by_key (thrust::device, thrust_key.begin(), thrust_key.end(), sorted_vector.begin());
 }
+
+//---------------------------------------------------------------------------------------------------------------------
+template <class T, class V>
+void thrust_sort (V **sorted_vector, T* key, int size){
+//---------------------------------------------------------------------------------------------------------------------
+  thrust::device_ptr<V> thrust_ptr = thrust::device_pointer_cast (*sorted_vector);
+  thrust::device_vector<V> thrust_sorted_vector (thrust_ptr, thrust_ptr + size);
+
+  thrust::device_ptr<T> thrust_ptr2 = thrust::device_pointer_cast (key);
+  thrust::device_vector<T> thrust_key (thrust_ptr2, thrust_ptr2 + size);
+
+  thrust::sort_by_key (thrust::device, thrust_key.begin(), thrust_key.end(), thrust_sorted_vector.begin());
+  *sorted_vector = thrust::raw_pointer_cast (&thrust_sorted_vector[0]);
+}
+
 
 /*
 //----------------------------------------------------------
@@ -215,3 +292,4 @@ void thrust_sort (T *vector, int *key, int size, int blocks)
   vector = thrust::raw_pointer_cast(&sorted_vector[0]);
 }
 */
+

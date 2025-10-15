@@ -90,4 +90,5 @@ template <class T> class CUDA_module_map_doublet
     inline T* cuda_deta_min () {return _cuda_deta_min;}
     inline T* cuda_deta_max () {return _cuda_deta_max;}
     void HostToDevice ();
+    void HostToDevice (cudaStream_t&);
 };

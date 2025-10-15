@@ -38,6 +38,7 @@
 #include <hit>
 #include <hits>
 #include <CUDA_vector_tools>
+#include <CUDA_mask>
 #include <CUDA_quick_sort>
 #include <CUDA_sort_vector>
 #include <CUDA_prescan>
@@ -67,18 +68,23 @@ template <class T> class CUDA_hits
     T *_cuda_R, *_cuda_eta, *_cuda_phi;
     int *_cuda_hit_indice; // _cuda_hit_indice = indices for pts: _indice_first+1 -> indice_last
     CUDA_mask _cuda_vertices;
+    bool _ACORN; // true = uses ACORN dataset
     int* _ACORN_positions;
 
   public:
     CUDA_hits ();
-    CUDA_hits (CUDA_module_map_doublet<T>&, uint64_t*, uint64_t*, T*, T*, T*, int, int);
-    CUDA_hits (TTree_hits<T>&, const std::multimap<uint64_t,int>&);
+    CUDA_hits (CUDA_module_map_doublet<T>&, const uint64_t*, const uint64_t*, const T*, const T*, const T*, int, int);
+//    CUDA_hits (const TTree_hits<T>&, const std::multimap<uint64_t,int>&);
+
     ~CUDA_hits ();
 
 //    inline void build_R () {std::transform (std::execution::par_unseq, std::begin(_x), std::end(_x), std::begin(_y), std::begin(_R), [](data_type2 xi, data_type2 yi) {return sqrt (xi * xi + yi * yi);});}
 
-    void initialize (const std::multimap<uint64_t,int>&);
-    void add_event (std::string&, TTree_hits<T>&, const std::multimap<uint64_t,int>&);
+//    void initialize (const std::multimap<uint64_t,int>&);
+    void classify_hits_on_modules (CUDA_module_map_doublet<T>&, const uint64_t*, const uint64_t*, const T*, const T*, const T*, int, int);
+    void add_event (const std::string&, TTree_hits<T>&, CUDA_module_map_doublet<T>&, int);
+    void decorations ();
+    void decorations (int, cudaStream_t&);
     inline std::string event_id () {return _event_ID;} // change value [0] if multiple id
     inline T R (int i) {return _R[i];}
     inline T eta (int i) const {return _eta[i];}
@@ -91,6 +97,7 @@ template <class T> class CUDA_hits
     void HostToDevice();
     void cuda_free();
     inline int size () {return _size;}
+    inline bool ACORN () const {return _ACORN;}
     inline uint64_t* cuda_hit_id () {return _cuda_hit_id;}
     inline T* cuda_x () {return _cuda_x;}
     inline T* cuda_y () {return _cuda_y;}

@@ -16,7 +16,6 @@
 #include <string>
 #include <iostream>
 #include <nodes>
-#include <CUDA_TTree_hits>
 #include <CUDA_prescan>
 #include <CUDA_stream_compaction>
 #include <CUDA_hits>
@@ -36,7 +35,6 @@ template <class T> class CUDA_nodes
     ~CUDA_nodes ();
 
     inline int nb_nodes () {return _nb_nodes;}
-    void reduce (CUDA_TTree_hits<T>&, int*, int, int);
     void reduce (CUDA_hits<T>&, int);
     void kill ();
     inline uint64_t* cuda_hitID () {return _cuda_hit_id;}

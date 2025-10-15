@@ -69,11 +69,11 @@ if __name__ == '__main__':
       b'--edge-layer-connector-weights-cut=0.01',
       b'--input-dir=/scratch_ssd/l2it/atlas/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24/v9/ttbar_uncorr/pu200/dead_modules/whole_itk/nominal/feature_store/valset',
       b'--input-filename-pattern=csv',
-      b'--output-dir=OUTPUT_DIR_GEN')
+      b'--output-dir=/scratch_ssd/collard/OUTPUT_DIR_GEN')
 
     files_options = (c_char_p * 3) (
 #      b'/scratch_sas/l2it/atlas/itk/GNN4ITkTeam/data/ATLAS-P2-RUN4-03-00-00_Rel.24_BUGGED/ttbar_uncorr/pu200/MM_uncleaned_minmax/gnn/LATENT128_LN/dump_pyg/',
-      b'dump_pyg',
+      b'/scratch_ssd/collard/dump_pyg/',
       b'000001150-hit.csv',
       b'000001150-edge.csv')
     EdgeLayerConnector.EdgeLayerConnector (len(options), options)
@@ -95,5 +95,5 @@ if __name__ == '__main__':
     EdgeLayerConnector.tracks (tracks_ptr)
     tracks_py = as_vector (tracks_ptr, nb_tracks*max_hits_per_track, torch.int)
     print ("hits = ", tracks_py)
-
+    EdgeLayerConnector.save ()
     EdgeLayerConnector.Destructor()

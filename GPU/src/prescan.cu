@@ -12,6 +12,7 @@
  **********************************************************************/
 
 #include <stdio.h>
+#include <thrust/execution_policy.h>
 #include <thrust/scan.h>
 #include <thrust/device_ptr.h>
 #include <CUDA_vector_tools>
@@ -177,6 +178,19 @@ int scan (int *output, I *input, int blocks, int n)
 
 	recursive_scan (output, input, blocks, n);
 	cudaMemcpy (&sum, &output[n], sizeof (int), cudaMemcpyDeviceToHost);
+	cudaDeviceSynchronize();
+
+	return sum;
+}
+
+//--------------------------------
+template <class T>
+int thrust_scan (T *vector, int n)
+//--------------------------------
+{
+	int sum = 0;
+  thrust::exclusive_scan (thrust::device, vector, vector+n+1, vector);
+  cudaMemcpyAsync (&sum, &vector[n], sizeof(T), cudaMemcpyDeviceToHost);
 	cudaDeviceSynchronize();
 
 	return sum;

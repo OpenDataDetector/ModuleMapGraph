@@ -103,7 +103,8 @@
 			"cfenv": "cpp",
 			"csignal": "cpp",
 			"shared_mutex": "cpp",
-			"cuda_module_map_triplet": "cpp"
+			"cuda_module_map_triplet": "cpp",
+			"cuda_stream_compaction": "cpp"
 		},
 		"workbench.editor.closeOnFileDelete": false,
 		"debug.saveBeforeStart": "none",

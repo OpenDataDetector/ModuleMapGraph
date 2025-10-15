@@ -12,5 +12,3 @@
 #ifndef __cplusplus
 #error Must use C++ for the type CUDA vector tools
 #endif
-
-#include <CUDA_mask>

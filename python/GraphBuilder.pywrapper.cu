@@ -219,8 +219,25 @@ void build_all_events ()
 data_type1* R ()
 //--------------
 {
+  std::cout << "print vector" << std::endl;
   return _cuda_nodes.cuda_R();
 }
+
+//------------------------
+void R_gpu (data_type1 *v)
+//------------------------
+{
+  std::cout << "print vector " << std::endl;
+  v = _cuda_nodes.cuda_R();
+}
+
+//--------------------------------------
+void gpu_print (data_type1* v, int size)
+//--------------------------------------
+{
+  print_vector<<<1,1>>> (v, size);
+}
+
 
 /*
 //-----------------------

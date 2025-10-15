@@ -46,7 +46,6 @@ template <class T> class CUDA_edge_layer_connector
     std::string _events_dir, _event_filename_pattern, _output_dir, _module_map_dir;
     T _weights_cut;
     int _min_hits;
-    int _max_hits_per_track;
     T _factor;
     CUDA_tracks<T> *_tracks;
 
@@ -69,7 +68,6 @@ template <class T> class CUDA_edge_layer_connector
     void weight_cuts ();
     void first_edges (CUDA_edges<T>&);
     void last_edges (CUDA_edges<T>&);
-    void end_edges (CUDA_edges<T>&, CUDA_edges<T>&); // old fct
     void end_edges (CUDA_mask&);
     void next_edges (CUDA_mask&, int);
     void previous_edges (CUDA_edges<T>&, CUDA_edges<T>&);

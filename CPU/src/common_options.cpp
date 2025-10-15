@@ -86,7 +86,8 @@ void common_options::add_module_map_options (boost::program_options::options_des
   // Add specific options for this example
   
   opt.add_options() ("save-module-map-on-disk-root", boost::program_options::value<bool>()->default_value(true), "Switch on to write '.root' output file(s).")
-                    ("save-module-map-on-disk-txt", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.txt' ouput file(s).");
+                    ("save-module-map-on-disk-txt", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.txt' ouput file(s).")
+                    ("input-file-dead-modules", boost::program_options::value<std::string>()->default_value(""), "Input text file containing modules ID to mask");
 }
 
 

@@ -26,6 +26,8 @@ void module_map_triplet<T>::init(boost::program_options::variables_map& po_vm)
   _drsel = static_cast<DRsel>(po_vm["drsel"].as<int>());
   _closest_to_vertex = po_vm["closest-to-vertex"].as<bool> ();
 
+  // Initialise list of events to be ignored
+  // ---------------------------------------
   _event_veto = {};
 
   std::string events_veto = po_vm["event-veto"].as<std::string>();
@@ -36,11 +38,29 @@ void module_map_triplet<T>::init(boost::program_options::variables_map& po_vm)
       throw std::invalid_argument("Cannot open file "+events_veto);
 
     std::cout<<"Ignoring events listed in "<<events_veto<<std::endl;
-    ULong64_t event;
+    ULong64_t event(0);
     while(events_to_ignore >> event){
       _event_veto.insert(event);
     }
     events_to_ignore.close();
+  }
+
+  // Initialise list of modules to be ignored
+  // ----------------------------------------
+  _dead_module_ids = {};
+  std::string  list_dead_modules = po_vm["input-file-dead-modules"].as<std::string>();
+  if(list_dead_modules != ""){
+    std::ifstream modules_to_ignore(list_dead_modules);
+
+    if(!modules_to_ignore.is_open())
+      throw std::invalid_argument("Cannot open file "+list_dead_modules);
+
+    std::cout<<"Ignoring modules listed in "<<list_dead_modules<<std::endl;
+    uint64_t module_ID(0);    
+    while(modules_to_ignore >> module_ID){
+      _dead_module_ids.insert(module_ID);
+    }
+    modules_to_ignore.close();
   }
 
   if (_drsel == POS_dr) std::cout << "Keeping only triplets with dr >= 0 " << std::endl;
@@ -136,7 +156,15 @@ module_map_triplet<T>::module_map_triplet(boost::program_options::variables_map&
 
     // Make TTree_particles and TTree_hits
     TTree_particles<T> TTp(dump);
-    TTree_hits<T> TTh(dump);
+    TTree_hits<T> TTh(dump,_dead_module_ids);
+
+    // Sanity check in case we are ignoring some modules,
+    // we can end up without any space points
+    if(!_dead_module_ids.empty() && TTh.size()==0){
+      std::cout<<"WARNING : After ignorning some modules, no space points are left ignoring event "<<dump.event_number<<std::endl;
+      continue;
+    }
+
     add_event_triplets (TTp, TTh, _min_N_hits, _min_pt, _max_pt);
   }
 

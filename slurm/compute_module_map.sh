@@ -13,20 +13,23 @@
 
 batch_list_dir=$1 # folder storing the txt files listing the dump for each batch
 output_dir=$2 # output directory where the Module Maps will be stored
-event_veto=${3:-""} # event listing the events to ignore
+dead_modules=${3:-""} # file listing the modules to ignore
+event_veto=${4:-""} # file listing the events to ignore
 
 for batch in $batch_list_dir/*.txt; do
 
     subMMtag=$(basename "$batch" .txt)
-
+    dead_modules_tag=$(basename "$dead_modules" .txt)
+    event_veto_tag=$(basename "$event_veto" .txt)
     echo $batch
     echo $subMMtag
     echo ModuleMap_$subMMtag
     echo
-    sbatch -n 1 -p hpc -L sps -J ModuleMap -o log/compute_module_map_$subMMtag.log -t 4:00:00 --mem 8000 -A atlas \
+    sbatch -n 1 -p hpc -L sps -J ModuleMap -o "log/compute_module_map_$subMMtag$dead_modules_tag$event_veto_tag.log" -t 4:00:00 --mem 8000 -A atlas \
         ../python/module_map/compute_module_map_from_dumps.py -i $batch \
         -d $output_dir \
         -o ModuleMap_$subMMtag \
+        -m "$dead_modules" \
         -v "$event_veto" \
 
 done < "$batch_list_dir"

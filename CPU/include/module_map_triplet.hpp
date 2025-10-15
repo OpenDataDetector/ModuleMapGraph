@@ -69,6 +69,7 @@ template <class T> class module_map_triplet : public TObject
     T _max_pt;
 
     std::set<ULong64_t> _event_veto;
+    std::set<uint64_t> _dead_module_ids;
 
     void init(boost::program_options::variables_map& po_vm);
     void make_module_map_singlet();

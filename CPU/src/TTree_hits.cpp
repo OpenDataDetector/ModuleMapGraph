@@ -88,7 +88,7 @@ int i = 0;
 
 //--------------------------------------------------
 template <class T>
-TTree_hits<T>::TTree_hits (const TTree_dump& dump)
+TTree_hits<T>::TTree_hits (const TTree_dump& dump, const std::set<uint64_t>& dead_module_ids)
 //--------------------------------------------------
 {
   // For now do not support extra features
@@ -112,6 +112,12 @@ TTree_hits<T>::TTree_hits (const TTree_dump& dump)
       bool isSTRIP = cl2_index>=0;
       int cl1_position = clIndex2Pos.at(cl1_index);
       int cl2_position = (isSTRIP)? clIndex2Pos.at(cl2_index) : -1;
+
+      // Check if we are on a dead module and we should ignore the SP
+      if(!dead_module_ids.empty()){
+        uint64_t module_ID = dump.CLmoduleID[cl1_position];
+        if( dead_module_ids.find(module_ID) != dead_module_ids.end() ) continue;
+      }
 
       // Remove overlap SP that we do not want: need to macth to cl1 and cl2
       // remove phi overlap SP in:

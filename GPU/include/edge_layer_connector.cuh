@@ -66,14 +66,14 @@ template <class T> class CUDA_edge_layer_connector
     inline CUDA_tracks<T>* cuda_tracks () {return _tracks;}
     void build_tracks ();
     void weight_cuts ();
-    void first_edges (CUDA_edges<T>&);
+    void first_edges ();
     void last_edges (CUDA_edges<T>&);
     void end_edges (CUDA_mask&);
-    void next_edges (CUDA_mask&, int);
+    void next_edges (int);
     void previous_edges (CUDA_edges<T>&, CUDA_edges<T>&);
-    int layers (CUDA_mask&, int=0);
+    int layers (int=0);
     void layers_duplicate_edges (CUDA_edges<T>*, int);
-    void sort (CUDA_edges<T>&, CUDA_edges<T>&, CUDA_mask&, int);
+    void sort (CUDA_edges<T>&, CUDA_edges<T>&, int);
     void sort_dev (CUDA_edges<T>&, CUDA_edges<T>&, CUDA_mask&, int);
     inline std::pair<int*,int*> tracks_nbHits_hitIndices () {return std::pair<int*,int*> ((*_tracks).nb_hits(), (*_tracks).hits());}
     inline void filter () {_tracks->filter (_min_hits, _blocks);}

@@ -1,6 +1,41 @@
 ---
 # clang-format configuration for ModuleMapGraph
-# Simple style based on LLVM with 120 column limit
+# Designed to minimize changes to existing codebase
 
 BasedOnStyle: LLVM
+Language: Cpp
 ColumnLimit: 120
+SortIncludes: false
+
+# Indentation (4 spaces base, access modifiers at 2 spaces)
+IndentWidth: 2
+AccessModifierOffset: -2
+
+# Space before parentheses - preserve existing style
+SpaceBeforeParens: Always
+
+# Pointer and reference alignment - keep with type (T& not T &)
+PointerAlignment: Left
+ReferenceAlignment: Left
+
+# Template declarations - keep on same line as class
+BreakTemplateDeclarations: Leave
+
+# Inline functions - try to preserve single-line format
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortBlocksOnASingleLine: Empty
+
+# Brace spacing - try to minimize changes
+SpaceInEmptyBlock: false
+SpacesInAngles: Never
+
+# Operator spacing
+SpaceBeforeAssignmentOperators: true
+
+# Break settings - try to preserve existing formatting
+AlwaysBreakAfterReturnType: None
+AlwaysBreakAfterDefinitionReturnType: None
+
+# Other formatting
+KeepEmptyLinesAtTheStartOfBlocks: false
+MaxEmptyLinesToKeep: 2

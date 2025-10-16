@@ -1,0 +1,10 @@
+# Pre-commit configuration for ModuleMapGraph
+# See https://pre-commit.com for more information
+
+repos:
+  - repo: https://github.com/pre-commit/mirrors-clang-format
+    rev: v19.1.4
+    hooks:
+      - id: clang-format
+        types_or: [c++, c, cuda]
+        args: ['-i']

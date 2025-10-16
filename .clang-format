@@ -1,0 +1,6 @@
+---
+# clang-format configuration for ModuleMapGraph
+# Simple style based on LLVM with 120 column limit
+
+BasedOnStyle: LLVM
+ColumnLimit: 120

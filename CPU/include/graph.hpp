@@ -22,12 +22,12 @@
 #include <edge>
 #include <edges>
 
-#ifdef WITH_NUMPY_EXPORT
+#ifdef MMG_WITH_NUMPY_EXPORT
 #include <boost/python/numpy.hpp>
 #include <Python.h>
 #endif
 
-#ifdef WITH_PYTORCH_EXPORT
+#ifdef MMG_WITH_PYTORCH_EXPORT
 #include <torch/torch.h>
 #endif
 
@@ -63,10 +63,10 @@ template <class T> class graph
     inline std::pair<edge_type<T>, bool> get_edge (vertex_type<T>& v1, vertex_type<T>& v2) {return boost::edge (v1, v2, G);}
     void save (const std::string&, const std::string&, const bool&);
 
-#ifdef WITH_NUMPY_EXPORT
+#ifdef MMG_WITH_NUMPY_EXPORT
     void save_npz (const std::string&, const std::string&, const bool&);
 #endif
-#ifdef WITH_PYTORCH_EXPORT
+#ifdef MMG_WITH_PYTORCH_EXPORT
     void save_pyg (const std::string&, const std::string&, const bool&);
 #endif
     void save_csv (const std::string&, const std::string&, const bool&);

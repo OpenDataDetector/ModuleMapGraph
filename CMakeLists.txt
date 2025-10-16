@@ -11,11 +11,11 @@ cmake_policy(SET CMP0115 NEW)
 include(GNUInstallDirs)
 
 # Setup compile options
-option(USE_MPI OFF "Build MPI version")
-option(USE_CUDA OFF "Build CUDA version")
-option(USE_CUDA_LAUNCH_BOUNDS "Whether to use launch bounds to optimize performance")
-option(WITH_NUMPY_EXPORT ON "Add methods to export to numpy *.npz")
-option(WITH_PYTORCH_EXPORT OFF "Add methods to export to pytorch *.pyg")
+option(MMG_USE_MPI OFF "Build MPI version")
+option(MMG_USE_CUDA OFF "Build CUDA version")
+option(MMG_USE_CUDA_LAUNCH_BOUNDS "Whether to use launch bounds to optimize performance")
+option(MMG_WITH_NUMPY_EXPORT ON "Add methods to export to numpy *.npz")
+option(MMG_WITH_PYTORCH_EXPORT OFF "Add methods to export to pytorch *.pyg")
 
 # minimal dependency versions. they are defined here in a single place so
 # they can be easily upgraded, although they might not be used if the
@@ -37,13 +37,13 @@ find_package (Boost ${boost_version} REQUIRED COMPONENTS program_options unit_te
 find_package(ROOT ${root_version} REQUIRED CONFIG COMPONENTS Core Geom GenVector Hist Tree TreePlayer)
 find_package(Threads)
 
-if(WITH_NUMPY_EXPORT)
+if(MMG_WITH_NUMPY_EXPORT)
   message(STATUS "Compile with numpy export enabled")
   find_package (Boost ${boost_version} REQUIRED COMPONENTS python numpy)
   find_package(Python COMPONENTS Interpreter Development NumPy)
 endif()
 
-if(WITH_PYTORCH_EXPORT)
+if(MMG_WITH_PYTORCH_EXPORT)
   message(STATUS "Compile with pytorch export enabled")
   find_package(Torch REQUIRED)
 endif()
@@ -55,11 +55,11 @@ endif()
 
 add_subdirectory(CPU)
 
-if (${USE_MPI})
+if (${MMG_USE_MPI})
   add_subdirectory(MPI)
 endif()
 
-if(${USE_CUDA})
+if(${MMG_USE_CUDA})
   enable_language(CUDA)
   add_subdirectory(GPU)
   add_subdirectory(python)

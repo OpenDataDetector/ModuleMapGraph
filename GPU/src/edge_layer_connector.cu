@@ -275,7 +275,7 @@ CUDA_edge_layer_connector<T>::CUDA_edge_layer_connector (boost::program_options:
   null_kernel<<<1,1>>> ();
   cudaDeviceSynchronize();
   clock_t end_null = clock();
-  std::cout << red << "init card cpu time : " << (long double)(end_null-start_null)/CLOCKS_PER_SEC << reset;
+  std::cout << red << "init card cpu time : " << (double)(end_null-start_null)/CLOCKS_PER_SEC << reset;
 
   for (; !e_file.eof() && !v_file.eof() && !t_file.eof();) {
     std::cout << "vertices filename = " << vertices_filename << std::endl;
@@ -298,7 +298,7 @@ CUDA_edge_layer_connector<T>::CUDA_edge_layer_connector (boost::program_options:
     size_t free_memory, total_memory;
     cudaMemGetInfo (&free_memory, &total_memory);
 
-    std::cout << red << "edge layer connector cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << reset;
+    std::cout << red << "edge layer connector cpu time : " << (double)(end-start)/CLOCKS_PER_SEC << reset;
     std::cout << "-----------------------------------------------------------------------------------" << std::endl;
 //    CUDA_graph<T> G(_events_dir, vertices_filename, edges_filename);
 //    incoming_vertex(G);
@@ -318,7 +318,7 @@ CUDA_edge_layer_connector<T>::CUDA_edge_layer_connector (boost::program_options:
     outfile << (*_edges).nb_edges() << ","
             << _edge_layers[0].layer_tag() << ","
             << _nb_layers << ","
-            << (long double)(end - start) / CLOCKS_PER_SEC << ","
+            << (double)(end - start) / CLOCKS_PER_SEC << ","
             << (total_memory - free_memory)/pow(1024,3)
             << std::endl;
     outfile.close();
@@ -406,7 +406,7 @@ std::cout << "real tracks filename = " << tracks_filename << std::endl;
     std::cout << blue << "% of perfects in true tracks = " << (float) nb_perfects / (float) real_tracks.nb_tracks() * 100  << reset;
     std::cout << magenta << "% of partials in reconstructed = " << (float) nb_partials / (float) nb_reconstructed_tracks * 100  << reset;
     std::cout << magenta << "% of partials in true tracks = " << (float) nb_partials / (float) real_tracks.nb_tracks() * 100  << reset;
-    std::cout << red << "total GPU time for reco = " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
+    std::cout << red << "total GPU time for reco = " << (double)(end - start) / CLOCKS_PER_SEC << reset;
     std::cout << green << "memory = " << (total_memory - free_memory)/pow(1024,3) << reset;
 cudaDeviceSynchronize();
     cudaFree (nb_hits_sum);
@@ -771,7 +771,7 @@ void CUDA_edge_layer_connector<T>::end_edges (CUDA_mask& cuda_last_edges_mask)
                                            (*_edges).source(), (*_edges).target(), _nb_edges);
 //cudaDeviceSynchronize();
 //clock_t end_clock = clock();
-//std::cout << red << "connect edges cpu time : " << (long double)(end_clock-start)/CLOCKS_PER_SEC << reset;
+//std::cout << red << "connect edges cpu time : " << (double)(end_clock-start)/CLOCKS_PER_SEC << reset;
 
   //----------------
   // build 1st edges

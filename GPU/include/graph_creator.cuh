@@ -57,6 +57,7 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
     int _nb_events;
     CUDA_hits<T> *_cuda_hits;
     bool _strip_hit_pair, _extra_features;
+    bool _measure_timing; // enable timing measurements
 
     // GPU data
     int _blocks;
@@ -84,7 +85,7 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
     void build_triplets (CUDA_hits<T>&, CUDA_mask&, int, int*, T*, T*, T*, T*, int*, int*, int*, int);
 
   public:
-    CUDA_graph_creator () {_nb_events = 0;}
+    CUDA_graph_creator () {_nb_events = 0; _measure_timing = false;}
     CUDA_graph_creator (boost::program_options::variables_map&);
     CUDA_graph_creator (boost::program_options::variables_map&, int, module_map_triplet<module_map_type>&,
                         std::string, const std::string&);

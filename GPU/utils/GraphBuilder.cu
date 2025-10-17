@@ -124,8 +124,7 @@ int main (int argc, char* argv[])
   CUDA_nodes<data_type1> node [my_graph.nb_events()];
   CUDA_edges<data_type1> edge [my_graph.nb_events()];
 
-  clock_t start_dev, end_dev, cpu_gpu_time;
-  cpu_gpu_time = 0;
+  clock_t start_dev, end_dev;
   cudaDeviceSynchronize();
   start_dev = clock ();
 
@@ -135,7 +134,7 @@ int main (int argc, char* argv[])
 
   cudaDeviceSynchronize();
   end_dev = clock();
-  std::cout << red << "average cpu/gpu time = " << (long double) (end_dev - start_dev) / CLOCKS_PER_SEC / my_graph.nb_events() << reset;
+  std::cout << red << "average cpu/gpu time = " << (double) (end_dev - start_dev) / CLOCKS_PER_SEC / my_graph.nb_events() << reset;
 
 //my_graph.build (nodes_interactive[0], edges_interactive[0], 0, hit_id, module_id, x, y, z, size, 512); /// delete this line after debug
   std::cout << yellow << "NB EVENTS = " << my_graph.nb_events() << reset;
@@ -151,9 +150,9 @@ int main (int argc, char* argv[])
   delete [] graph_edges;
 
   end = clock();
-  std::cout << "graph build cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
+  std::cout << "graph build cpu time : " << (double)(end-start)/CLOCKS_PER_SEC << std::endl;
   std::cout << "end read file" << std::endl;
-  int time = (long double)(end-start)/CLOCKS_PER_SEC;
+  int time = (double)(end-start)/CLOCKS_PER_SEC;
   int min = time / 60;
   int sec = time - 60 * min;
   std::cout << green << "graph build cpu time : " << min << "'" << sec << "\"" << reset;

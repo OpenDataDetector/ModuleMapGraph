@@ -158,6 +158,7 @@ CUDA_hits<T>::CUDA_hits ()
 {
   _size = _position = 0;
   _gpu_mem_allocated = _ACORN = false;
+  _measure_timing = false;
 }
 
 //-------------------------------------------------------------------------------------------------------------------------------------------
@@ -165,6 +166,9 @@ template <class T>
 CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, const uint64_t* hitID, const uint64_t* moduleID,
                          const T* x, const T* y, const T* z, int size, int blocks){
 //-------------------------------------------------------------------------------------------------------------------------------------------
+  _size = _position = 0;
+  _gpu_mem_allocated = _ACORN = false;
+  _measure_timing = false;
   classify_hits_on_modules (module_map, hitID, moduleID, x, y, z, size, blocks);
 }
 
@@ -205,15 +209,14 @@ void CUDA_hits<T>::classify_hits_on_modules(
   clock_t start_reduction, end_reduction;
   clock_t start_qs, end_qs;
   clock_t start_hits_by_module, end_hits_by_module;
-  clock_t start_cudaFree, end_cudaFree;
 
-  start = clock();
+  if (_measure_timing) start = clock();
   _position = 0;
   _blocks = blocks;
 
   //-------------------------------- get direct access from gpu in wrapped code
 
-  start_cp2gpu = clock();
+  if (_measure_timing) start_cp2gpu = clock();
 
   uint64_t *cuda_module_id;
 
@@ -230,7 +233,7 @@ void CUDA_hits<T>::classify_hits_on_modules(
   cudaMemcpy (_cuda_z, z, size * sizeof(T), cudaMemcpyHostToDevice);
 
   cudaDeviceSynchronize();
-  end_cp2gpu = clock();
+  if (_measure_timing) end_cp2gpu = clock();
 
 // ------------------end
 
@@ -238,7 +241,7 @@ void CUDA_hits<T>::classify_hits_on_modules(
   // assign hits to module
   //----------------------
 
-  start_hit2module = clock();
+  if (_measure_timing) start_hit2module = clock();
   int nb_modules = module_map.module_map().size();
 
   CUDA_mask cuda_hits_in_MM (size);
@@ -253,20 +256,20 @@ void CUDA_hits<T>::classify_hits_on_modules(
   is_module_map_hit <<<grid_dim2d,block_dim_2d>>> (cuda_hits_in_MM.cuda_mask(), cuda_MM_position, module_map.cuda_modules_ID(), nb_modules, cuda_module_id, size);
   cudaFree (cuda_module_id);
   cudaDeviceSynchronize();
-  end_hit2module = clock();
+  if (_measure_timing) end_hit2module = clock();
 
   //-----------------------
   // kill duplicate hit IDs
   //-----------------------
 
-  start_kill_duplicates = clock();
+  if (_measure_timing) start_kill_duplicates = clock();
   dim3 grid_dim_2d (grid_hits, 0.5*(grid_hits+1));
   kill_duplicate_hitID<<<grid_dim_2d,block_dim_2d>>> (cuda_hits_in_MM.cuda_mask(), _cuda_hit_id, size);
 
 //  dim3 grid_dim ((size + blocks - 1) / blocks);
 //  kill_duplicate_classified_hitID<<<grid_dim,blocks>>> (cuda_hits_in_MM.cuda_mask(), _cuda_hit_id, size);
 //  cudaDeviceSynchronize();
-  end_kill_duplicates = clock();
+  if (_measure_timing) end_kill_duplicates = clock();
 
   dim3 grid_dim ((size + _blocks - 1) / _blocks); // delete this line if the previous ones are uncommented
 
@@ -274,15 +277,15 @@ void CUDA_hits<T>::classify_hits_on_modules(
   // get nb of hits in MM (some hits may not be part of the MM or can be duplicate hits)
   //------------------------------------------------------------------------------------
 
-  start_scan = clock();
+  if (_measure_timing) start_scan = clock();
   _size = cuda_hits_in_MM.scan (_blocks);
-  end_scan = clock();
+  if (_measure_timing) end_scan = clock();
 
   //-------------------------------------------------------
   // delete hits that are not on a module or duplicate hits
   //-------------------------------------------------------
 
-  start_reduction = clock();
+  if (_measure_timing) start_reduction = clock();
   compact_stream (&_cuda_hit_id, cuda_hits_in_MM, _size, _blocks);
   compact_stream (&_cuda_x, cuda_hits_in_MM, _size, _blocks);
   compact_stream (&_cuda_y, cuda_hits_in_MM, _size, _blocks);
@@ -297,13 +300,13 @@ void CUDA_hits<T>::classify_hits_on_modules(
   // -----------------------------------------------------------------------------------
 
   cudaDeviceSynchronize();
-  end_reduction = clock();
+  if (_measure_timing) end_reduction = clock();
 
   //--------------------
   // sort hits by module
   //--------------------
 
-  start_qs = clock();
+  if (_measure_timing) start_qs = clock();
   grid_dim = (_size + _blocks - 1) / _blocks;
   int *cuda_sorted_hit_module;
   cudaMalloc (&cuda_sorted_hit_module, _size * sizeof(int));
@@ -328,13 +331,13 @@ void CUDA_hits<T>::classify_hits_on_modules(
 
   cudaFree (positions);
 
-  end_qs = clock();
+  if (_measure_timing) end_qs = clock();
 
   //-----------------------------------------------------------------
   // build vector with nb of hits by module (no matter the module ID)
   //-----------------------------------------------------------------
 
-  start_hits_by_module = clock();
+  if (_measure_timing) start_hits_by_module = clock();
   int *cuda_sorted_MM_position;
   cudaMalloc (&cuda_sorted_MM_position, _size * sizeof(int));
   sort<<<grid_dim,_blocks>>> (cuda_sorted_MM_position, cuda_MM_position, cuda_sorted_hit_module, _size);
@@ -346,7 +349,7 @@ void CUDA_hits<T>::classify_hits_on_modules(
   cudaFree (cuda_sorted_hit_module);
   cudaFree (cuda_MM_position);
   cudaDeviceSynchronize();
-  end_hits_by_module = clock();
+  if (_measure_timing) end_hits_by_module = clock();
 
   // -------------------------
   // look for inactive modules
@@ -355,31 +358,29 @@ void CUDA_hits<T>::classify_hits_on_modules(
   grid_dim = (nb_modules + _blocks - 1) / _blocks;
   bool *mask;
   int *mask_sum;
-  int mask_size;
   cudaMalloc (&mask, nb_modules * sizeof(bool));
   cudaMalloc (&mask_sum, (nb_modules+1) * sizeof(int));
   init_vector<<<grid_dim,_blocks>>> (mask, true, nb_modules);
   fill_empty_module_indices<<<grid_dim,_blocks>>> (_cuda_hit_indice, nb_modules);
-  mask_size = scan (mask_sum, mask, _blocks, nb_modules);
+  scan (mask_sum, mask, _blocks, nb_modules);
 
   cudaFree (mask_sum);
   cudaFree (mask);
 
-  end = clock ();
+  if (_measure_timing) end = clock ();
 
-/*
-  std::cout << magenta << "cpu time for " << size << " hits in event: " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time to copy data to GPU: " << (long double)(end_cp2gpu - start_cp2gpu) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time to assign hits to modules: " << (long double)(end_hit2module - start_hit2module) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time to kill duplicate hits: " << (long double)(end_kill_duplicates - start_kill_duplicates) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time for scan: " << (long double)(end_scan - start_scan) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time for reduction: " << (long double)(end_reduction - start_reduction) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time for cudaFree: " << (long double)(end_cudaFree - start_cudaFree) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time for quick sort: " << (long double)(end_qs - start_qs) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time for hits by module: " << (long double)(end_hits_by_module - start_hits_by_module) / CLOCKS_PER_SEC << reset;
-  std::cout << "initial nb elts = " << size << std::endl;
-  std::cout << "nb of elts in MM = " << _size << std::endl;
-*/
+  if (_measure_timing) {
+    std::cout << magenta << "cpu time for " << size << " hits in event: " << (double)(end - start) / CLOCKS_PER_SEC << reset;
+    std::cout << cyan << "cpu time to copy data to GPU: " << (double)(end_cp2gpu - start_cp2gpu) / CLOCKS_PER_SEC << reset;
+    std::cout << cyan << "cpu time to assign hits to modules: " << (double)(end_hit2module - start_hit2module) / CLOCKS_PER_SEC << reset;
+    std::cout << cyan << "cpu time to kill duplicate hits: " << (double)(end_kill_duplicates - start_kill_duplicates) / CLOCKS_PER_SEC << reset;
+    std::cout << cyan << "cpu time for scan: " << (double)(end_scan - start_scan) / CLOCKS_PER_SEC << reset;
+    std::cout << cyan << "cpu time for reduction: " << (double)(end_reduction - start_reduction) / CLOCKS_PER_SEC << reset;
+    std::cout << cyan << "cpu time for quick sort: " << (double)(end_qs - start_qs) / CLOCKS_PER_SEC << reset;
+    std::cout << cyan << "cpu time for hits by module: " << (double)(end_hits_by_module - start_hits_by_module) / CLOCKS_PER_SEC << reset;
+    std::cout << "initial nb elts = " << size << std::endl;
+    std::cout << "nb of elts in MM = " << _size << std::endl;
+  }
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -390,7 +391,8 @@ void CUDA_hits<T>::add_event (
 {
   assert (!_size);
   cudaDeviceSynchronize();
-  clock_t start = clock();
+  clock_t start, end;
+  if (_measure_timing) start = clock();
   classify_hits_on_modules (module_map, TThits.event_hit_ID(), TThits.event_module_ID(),
                             TThits.event_x(), TThits.event_y(), TThits.event_z(), TThits.size(), blocks);
 
@@ -445,8 +447,10 @@ void CUDA_hits<T>::add_event (
 */
 
   cudaDeviceSynchronize();
-  clock_t end = clock();
-  std::cout << "pre-processing hit cpu time = " << (long double)(end - start) / CLOCKS_PER_SEC << std::endl;
+  if (_measure_timing) {
+    end = clock();
+    std::cout << "pre-processing hit cpu time = " << (double)(end - start) / CLOCKS_PER_SEC << std::endl;
+  }
 }
 
 //-------------------------------

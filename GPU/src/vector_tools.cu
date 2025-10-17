@@ -53,7 +53,7 @@ __global__ void compare_vectors (T* v1, T* v2, int size)
     result *= v1[i] == v2[i];
     if (v1[i] != v2[i]) {
 //      printf ("error at %d v1 = %d v2 = %d \n", i-1, v1[i-1], v2[i-1]);
-      printf ("error at %d v1 = %d v2 = %d \n", i, v1[i], v2[i]);
+      printf ("error at %d v1 = %d v2 = %d \n", i, (int)v1[i], (int)v2[i]);
 //      printf ("error at %d v1 = %d v2 = %d \n", i+1, v1[i+1], v2[i+1]);
       assert(0);
     }
@@ -70,7 +70,7 @@ __global__ void print_vector (T* vector, int size)
   if (i) return;
 
   for (int k=0; k<size; k++)
-    printf ("%d ", vector[k]);
+    printf ("%d ", (int)vector[k]);
 
   printf ("\n");
 }
@@ -84,9 +84,9 @@ __global__ void print_colored_vector (T* vector, int size, int nb)
   if (i) return;
 
   for (int i=0; i<nb; i++)
-    printf ("\033[32m%d ", vector[i]);
+    printf ("\033[32m%d ", (int)vector[i]);
     for (int i=nb; i<size; i++)
-    printf ("\033[31m%d ", vector[i]);
+    printf ("\033[31m%d ", (int)vector[i]);
 
   printf ("\033[0;30m\n");
 }
@@ -115,7 +115,7 @@ __global__ void print_vector (T* vector, int begin, int end)
   if (i) return;
 
   for (int i=begin; i<end; i++)
-    printf ("%d ", vector[i]);
+    printf ("%d ", (int)vector[i]);
 
   printf ("\n");
 }

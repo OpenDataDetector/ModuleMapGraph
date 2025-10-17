@@ -58,6 +58,7 @@ template <class T> class CUDA_hits
     int _blocks;
     std::string _event_ID;
     std::vector<T> _R, _eta, _phi;
+    bool _measure_timing; // enable timing measurements
 
     //---------
     // GPU data

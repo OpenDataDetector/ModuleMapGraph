@@ -18,7 +18,7 @@
 #include <CUDA_quick_sort>
 
 template <class T>
-__device__ struct moduleID_map {
+struct moduleID_map {
   int indice;
   T *moduleID;
 };

@@ -79,12 +79,13 @@ __global__ void duplicate_vertices (int *tag, int *vertex, T* weight, T factor, 
   tag[k] = 0;
 }
 
-//---------------------------------------------------------------------------------------------------------------------
-template <class T>
-__global__ void connect_edges (T *mask,
-                               int nb_source_edges, int *SourceLayer_target_vertices,
-                               int nb_target_edges, int *TargetLayer_source_vertices){
-//---------------------------------------------------------------------------------------------------------------------
+// get target vertices of the source layer that are connected  to the source vertices of the target layer                    // -----o--o--o--o--     Target Layer - Target vertices    outer
+//---------------------------------------------------------------------------------------------------------------------      //      |  |  |  |             Target layer                  |
+template <class T>                                                                                                           // -----o--o--o--o--     Target Layer - Source vertices      |
+__global__ void connect_edges (T *mask,                                                                                      //                                                           | ATLAS detector
+                               int nb_source_edges, int *SourceLayer_target_vertices,                                        // --o--o--o--o--o--o--  Source Layer - Target vertices      |
+                               int nb_target_edges, int *TargetLayer_source_vertices){                                       //   |  |  |  |  |  |           Source layer                  |
+//---------------------------------------------------------------------------------------------------------------------      // --o--o--o--o--o--o--  Source Layer - Source vertices    inner
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   int j = blockIdx.y * blockDim.y + threadIdx.y;
 
@@ -92,6 +93,7 @@ __global__ void connect_edges (T *mask,
 
   if (SourceLayer_target_vertices[i] == TargetLayer_source_vertices[j])
     mask[i] = true;
+
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -212,7 +214,7 @@ CUDA_edges<T>::CUDA_edges (int n){
   cudaMalloc (&_edge_target, _nb_edges * sizeof(int));
   cudaMalloc (&_edge_weight, _nb_edges * sizeof(T));
   cudaMalloc (&_edge_tag, _nb_edges * sizeof(int));
-  cudaMemset (_edge_tag, 0, _nb_edges * sizeof(int));
+  cudaMemsetAsync (_edge_tag, 0, _nb_edges * sizeof(int));
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -230,9 +232,9 @@ CUDA_edges<T>::CUDA_edges (int nb_edges, int *edge_source, int *edge_target, T *
   _nb_edges = nb_edges;
   _tag = 0;
   _ACORN = _ACTS = _decorations = false;
-  cudaMemcpy (_edge_source, edge_source, _nb_edges * sizeof (int), cudaMemcpyDeviceToDevice);
-  cudaMemcpy (_edge_target, edge_target, _nb_edges * sizeof (int), cudaMemcpyDeviceToDevice);
-  cudaMemcpy (_edge_weight, edge_weight, _nb_edges * sizeof (T), cudaMemcpyDeviceToDevice);
+  cudaMemcpyAsync (_edge_source, edge_source, _nb_edges * sizeof (int), cudaMemcpyDeviceToDevice);
+  cudaMemcpyAsync (_edge_target, edge_target, _nb_edges * sizeof (int), cudaMemcpyDeviceToDevice);
+  cudaMemcpyAsync (_edge_weight, edge_weight, _nb_edges * sizeof (T), cudaMemcpyDeviceToDevice);
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -247,7 +249,7 @@ CUDA_edges<T>::CUDA_edges (int nb_edges, int *edge_source, int *edge_target, T *
   _edge_target = edge_target;
   _edge_weight = edge_weight;
   cudaMalloc (&_edge_tag, _nb_edges * sizeof(int));
-  cudaMemset (_edge_tag, 0, _nb_edges * sizeof(int));
+  cudaMemsetAsync (_edge_tag, 0, _nb_edges * sizeof(int));
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -361,8 +363,6 @@ void CUDA_edges<T>::reduce (CUDA_mask& mask, int *ACORN_positions, int blocks){
 template <class T>
 void CUDA_edges<T>::build (CUDA_edges<T>* edges, CUDA_mask& mask, int blocks){
 //---------------------------------------------------------------------------------------------------------------------
-  dim3 grid_dim (((*edges)._nb_edges + blocks - 1) / blocks);
-
   _nb_edges = mask.scan (blocks);
 
   _tag = (*edges)._tag;
@@ -372,6 +372,7 @@ void CUDA_edges<T>::build (CUDA_edges<T>* edges, CUDA_mask& mask, int blocks){
   cudaMalloc (&_edge_tag, _nb_edges * sizeof(int));
 //  cudaMalloc (&_edge_global_position, _nb_edges * sizeof(int));
 
+  dim3 grid_dim (((*edges)._nb_edges + blocks - 1) / blocks);
   compact_stream<int><<<grid_dim,blocks>>> (_edge_source, (*edges)._edge_source, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
   compact_stream<int><<<grid_dim,blocks>>> (_edge_target, (*edges)._edge_target, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
   compact_stream<T><<<grid_dim,blocks>>> (_edge_weight, (*edges)._edge_weight, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
@@ -452,8 +453,13 @@ void CUDA_edges<T>::cut_new_edges (CUDA_edges<T>& target_edges_layer, int blocks
 
   CUDA_mask mask (_nb_edges);
   cudaMemset (mask.cuda_mask(), false, _nb_edges * sizeof (bool));
+cudaDeviceSynchronize();
+clock_t start = clock ();
   ::connect_edges<<<grid_dim_2D,block_dim_2D>>>(mask.cuda_mask(),
                                 nb_source_edges, _edge_target, nb_target_edges, target_edges_layer._edge_source);
+cudaDeviceSynchronize();
+clock_t end_clock = clock();
+std::cout << red << "cut new edges cpu time : " << (long double)(end_clock-start)/CLOCKS_PER_SEC*1000 << " ms" << reset;
   (*this).reduce (mask, blocks);
 }
 
@@ -478,7 +484,7 @@ void CUDA_edges<T>::merge_edges (CUDA_edges<T>& next_layer_edges, CUDA_edges<T>&
   merge_by_key<<<grid_dim,blocks>>> (_edge_source, next_layer_edges._edge_source, new_edges._edge_source, key, next_layer_edges._nb_edges, _nb_edges);
   merge_by_key<<<grid_dim,blocks>>> (_edge_target, next_layer_edges._edge_target, new_edges._edge_target, key, next_layer_edges._nb_edges, _nb_edges);
   merge_by_key<<<grid_dim,blocks>>> (_edge_weight, next_layer_edges._edge_weight, new_edges._edge_weight, key, next_layer_edges._nb_edges, _nb_edges);
-  merge_by_key<<<grid_dim,blocks>>> (_edge_tag, next_layer_edges._edge_tag, new_edges._edge_tag, key, next_layer_edges._nb_edges, _nb_edges);
+  merge<<<grid_dim,blocks>>> (_edge_tag, next_layer_edges._edge_tag, new_edges._edge_tag, next_layer_edges._nb_edges, _nb_edges); // tags of next_layer_edges are already reordered (done in sort)
   _tag = new_edges._tag;
 }
 
@@ -565,14 +571,14 @@ void CUDA_edges<T>::DeviceToHost (edges<T>& e){
 //---------------------------------------------------------------------------------------------------------------------
   e = edges<T> (_nb_edges);
   assert (_decorations);
-  cudaMemcpy (e.edge_source().data(), _edge_source, _nb_edges * sizeof(int), cudaMemcpyDeviceToHost);
-  cudaMemcpy (e.edge_target().data(), _edge_target, _nb_edges * sizeof(int), cudaMemcpyDeviceToHost);
-  cudaMemcpy (e.dR().data(), _dR, _nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
-  cudaMemcpy (e.dz().data(), _dz, _nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
-  cudaMemcpy (e.deta().data(), _deta, _nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
-  cudaMemcpy (e.dphi().data(), _dphi, _nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
-  cudaMemcpy (e.phi_slope().data(), _phi_slope, _nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
-  cudaMemcpy (e.r_phi_slope().data(), _r_phi_slope, _nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpyAsync (e.edge_source().data(), _edge_source, _nb_edges * sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpyAsync (e.edge_target().data(), _edge_target, _nb_edges * sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpyAsync (e.dR().data(), _dR, _nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpyAsync (e.dz().data(), _dz, _nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpyAsync (e.deta().data(), _deta, _nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpyAsync (e.dphi().data(), _dphi, _nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpyAsync (e.phi_slope().data(), _phi_slope, _nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
+  cudaMemcpyAsync (e.r_phi_slope().data(), _r_phi_slope, _nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
 }
 
 //---------------------------------------------------------------------------------------------------------------------

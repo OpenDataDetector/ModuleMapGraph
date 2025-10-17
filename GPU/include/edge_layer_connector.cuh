@@ -71,7 +71,7 @@ template <class T> class CUDA_edge_layer_connector
     void end_edges (CUDA_mask&);
     void next_edges (int);
     void previous_edges (CUDA_edges<T>&, CUDA_edges<T>&);
-    int layers (int=0);
+    int layers ();
     void layers_duplicate_edges (CUDA_edges<T>*, int);
     void sort (CUDA_edges<T>&, CUDA_edges<T>&, int);
     void sort_dev (CUDA_edges<T>&, CUDA_edges<T>&, CUDA_mask&, int);

@@ -23,8 +23,7 @@ __global__ void reverse_mask (T* mask, int size)
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= size) return;
 
-  T value = mask[i];
-  mask[i] = !value;
+  mask[i] = !mask[i];
 }
 
 //--------------------------------------------------------
@@ -70,7 +69,7 @@ CUDA_mask::CUDA_mask (int size)
   _size = size;
   cudaMalloc (&_cuda_mask, _size * sizeof(bool));
   cudaMalloc (&_cuda_mask_sum, (_size+1) * sizeof(int));
-  cudaMemset (_cuda_mask, 0, _size * sizeof(bool));
+  cudaMemsetAsync (_cuda_mask, 0, _size * sizeof(bool));
 }
 
 //-----------------------------------------------------
@@ -126,6 +125,7 @@ int CUDA_mask::scan (int blocks)
   assert (_size);
   int sum;
   ::scan (_cuda_mask_sum, _cuda_mask, blocks, _size);
+//  thrust::exclusive_scan (thrust::device, _cuda_mask, _cuda_mask+_size+1, _cuda_mask_sum);
   cudaMemcpy (&sum, &_cuda_mask_sum[_size], sizeof(int), cudaMemcpyDeviceToHost);
   cudaDeviceSynchronize();
 

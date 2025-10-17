@@ -271,6 +271,16 @@ void thrust_sort (V **sorted_vector, T* key, int size){
   *sorted_vector = thrust::raw_pointer_cast (&thrust_sorted_vector[0]);
 }
 
+//---------------------------------------------------------------------------------------------------------------------
+template <class T>
+void thrust_sort (int* sorted_vector, T* key, int size, int blocks){
+//---------------------------------------------------------------------------------------------------------------------
+  dim3 grid_dim = (size + blocks - 1) / blocks;
+  init_vector<<<grid_dim, blocks>>> (sorted_vector, size);
+
+  // key and values are reordered
+  thrust::sort_by_key (thrust::device, key, key+size, sorted_vector);
+}
 
 /*
 //----------------------------------------------------------

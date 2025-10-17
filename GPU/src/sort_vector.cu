@@ -9,24 +9,23 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-# include "sort_vector.cuh"
+#include "sort_vector.cuh"
 
 //=====GPU functions for CUDA sort vector=====================================
 
 template <class T>
-__global__ void print_value (moduleID_map<T> *map, int size)
-{
+__global__ void print_value (moduleID_map<T>* map, int size) {
   printf ("!!!!!!!print vector from sort_vector.cu!!!!!!! \n");
-  for (int i=0; i<size; i++)
+  for (int i = 0; i < size; i++)
     printf ("\033[32m%d ", map[i].indice);
-  for (int i=0; i<size; i++)
+  for (int i = 0; i < size; i++)
     printf ("\033[33m%lu ", map[i].moduleID[map[i].indice]);
   printf ("\n");
 }
 
 //---------------------------------------------------------------------------------
 template <class T>
-__device__ bool operator < (const moduleID_map<T>& lhs, const moduleID_map<T> &rhs)
+__device__ bool operator< (const moduleID_map<T>& lhs, const moduleID_map<T>& rhs)
 //---------------------------------------------------------------------------------
 {
   return lhs.moduleID[lhs.indice] < rhs.moduleID[rhs.indice];
@@ -34,7 +33,7 @@ __device__ bool operator < (const moduleID_map<T>& lhs, const moduleID_map<T> &r
 
 //---------------------------------------------------------------------
 template <class T>
-__global__ void init_vector (moduleID_map<T> *map, T* vector, int size)
+__global__ void init_vector (moduleID_map<T>* map, T* vector, int size)
 //---------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -47,7 +46,7 @@ __global__ void init_vector (moduleID_map<T> *map, T* vector, int size)
 
 //--------------------------------------------------------------------------------
 template <class T>
-__global__ void extract_positions (int* positions, moduleID_map<T> *map, int size)
+__global__ void extract_positions (int* positions, moduleID_map<T>* map, int size)
 //--------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;

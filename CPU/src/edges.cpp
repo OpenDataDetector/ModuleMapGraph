@@ -19,8 +19,8 @@ edges<T>::edges (int n)
   _nb_edges = n;
   _edge_source = std::vector<int> (_nb_edges);
   _edge_target = std::vector<int> (_nb_edges);
-  //std::vector<int> _ACORN_edge_source, _ACORN_edge_target;
-  //  bool _ACORN;
+  // std::vector<int> _ACORN_edge_source, _ACORN_edge_target;
+  //   bool _ACORN;
   _dR = std::vector<T> (_nb_edges);
   _dz = std::vector<T> (_nb_edges);
   _deta = std::vector<T> (_nb_edges);

@@ -20,5 +20,5 @@
 template <class T>
 __device__ struct moduleID_map {
   int indice;
-  T *moduleID;
+  T* moduleID;
 };

@@ -26,7 +26,7 @@ edge_true<T>::edge_true (const int& is_segment_true, const T& pt_particle, const
 
 //------------------------------------------------------------
 template <class T>
-edge_true<T>& edge_true<T>::operator = (const edge_true<T>& e)
+edge_true<T>& edge_true<T>::operator= (const edge_true<T>& e)
 //------------------------------------------------------------
 {
   _is_segment_true = e._is_segment;

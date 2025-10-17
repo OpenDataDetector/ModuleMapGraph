@@ -33,7 +33,7 @@
 #include <graph>
 #include <vertex>
 #include <edge>
-//#include <graph_true>
+// #include <graph_true>
 #include <strip_hit_pair>
 #include <strip_module_DB>
 #include <CUDA_quick_sort>
@@ -47,62 +47,62 @@
 
 
 //==================================================================
-template <class T, class module_map_type=T> class CUDA_graph_creator
+template <class T, class module_map_type = T> class CUDA_graph_creator
 //==================================================================
 {
-  private:
-    // CPU data
-    std::string _events_dir, _output_dir, _module_map_dir;
-    bool _true_graph, _save_graph_graphml, _save_graph_npz, _save_graph_pyg, _save_graph_csv;
-    int _nb_events;
-    CUDA_hits<T> *_cuda_hits;
-    bool _strip_hit_pair, _extra_features;
+private:
+  // CPU data
+  std::string _events_dir, _output_dir, _module_map_dir;
+  bool _true_graph, _save_graph_graphml, _save_graph_npz, _save_graph_pyg, _save_graph_csv;
+  int _nb_events;
+  CUDA_hits<T>* _cuda_hits;
+  bool _strip_hit_pair, _extra_features;
 
-    // GPU data
-    int _blocks;
-    int _device;
-    cudaStream_t _stream;
-    int _start_from, _end_at;
-    int *_cuda_nb_edges, *_cuda_edge_sum, *_cuda_module1_hits, *_cuda_module2_hits;
-    thrust::device_vector<int> _sort_by_size;
+  // GPU data
+  int _blocks;
+  int _device;
+  cudaStream_t _stream;
+  int _start_from, _end_at;
+  int *_cuda_nb_edges, *_cuda_edge_sum, *_cuda_module1_hits, *_cuda_module2_hits;
+  thrust::device_vector<int> _sort_by_size;
 
-    // CPU and GPU data (mix objects)
-    strip_module_DB<data_type2> _strip_module_DB;
-    int _nb_doublets, _nb_triplets;
-    std::vector<std::string> _event_id;
-    CUDA_module_map_doublet<T> _cuda_module_map_doublet;
-    CUDA_module_map_triplet<T> _cuda_module_map_triplet;
+  // CPU and GPU data (mix objects)
+  strip_module_DB<data_type2> _strip_module_DB;
+  int _nb_doublets, _nb_triplets;
+  std::vector<std::string> _event_id;
+  CUDA_module_map_doublet<T> _cuda_module_map_doublet;
+  CUDA_module_map_triplet<T> _cuda_module_map_triplet;
 
-    void get_program_options (boost::program_options::variables_map&);
-    void read_event (const std::string&, const std::string&);
-    void read_events (std::ifstream&, std::ifstream&, const std::string&);
-    void initialize (int);
-    void initialize (int, module_map_triplet<module_map_type>&);
-    void initialize (module_map_triplet<module_map_type>&, int, int);
-    int count_doublets (int*, const int*, const int&, CUDA_hits<T>&);
-    void build_doublets (int*, int*, const int*, int*, CUDA_hits<T>&, int);
-    void build_triplets (CUDA_hits<T>&, CUDA_mask&, int, int*, T*, T*, T*, T*, int*, int*, int*, int);
+  void get_program_options (boost::program_options::variables_map&);
+  void read_event (const std::string&, const std::string&);
+  void read_events (std::ifstream&, std::ifstream&, const std::string&);
+  void initialize (int);
+  void initialize (int, module_map_triplet<module_map_type>&);
+  void initialize (module_map_triplet<module_map_type>&, int, int);
+  int count_doublets (int*, const int*, const int&, CUDA_hits<T>&);
+  void build_doublets (int*, int*, const int*, int*, CUDA_hits<T>&, int);
+  void build_triplets (CUDA_hits<T>&, CUDA_mask&, int, int*, T*, T*, T*, T*, int*, int*, int*, int);
 
-  public:
-    CUDA_graph_creator () {_nb_events = 0;}
-    CUDA_graph_creator (boost::program_options::variables_map&);
-    CUDA_graph_creator (boost::program_options::variables_map&, int, module_map_triplet<module_map_type>&,
-                        std::string, const std::string&);
-    CUDA_graph_creator (boost::program_options::variables_map&, bool);
-    CUDA_graph_creator (int, int, const std::string&);
-    ~CUDA_graph_creator ();
+public:
+  CUDA_graph_creator () { _nb_events = 0; }
+  CUDA_graph_creator (boost::program_options::variables_map&);
+  CUDA_graph_creator (boost::program_options::variables_map&, int, module_map_triplet<module_map_type>&, std::string,
+                      const std::string&);
+  CUDA_graph_creator (boost::program_options::variables_map&, bool);
+  CUDA_graph_creator (int, int, const std::string&);
+  ~CUDA_graph_creator ();
 
-    void init (boost::program_options::variables_map&, module_map_triplet<module_map_type>&,
-               std::string, const std::string&, int, int, cudaStream_t&);
+  void init (boost::program_options::variables_map&, module_map_triplet<module_map_type>&, std::string,
+             const std::string&, int, int, cudaStream_t&);
 
-    inline int nb_events () {return _nb_events;}
-    inline int device() {return _device;}
-    inline std::vector<std::string>& eventID () {return _event_id;}
-    void build (CUDA_nodes<T>&, CUDA_edges<T>&, CUDA_hits<T>&);
-    void build (CUDA_nodes<T>&, CUDA_edges<T>&, int); // ACORN build
-    void build (CUDA_nodes<T>&, CUDA_edges<T>&, std::string, uint64_t*, uint64_t*, T*, T*, T*, int); // ACTS build
-    inline void multithreads_build (CUDA_nodes<T>&, CUDA_edges<T>&, cudaStream_t&);
-    std::string& get_event_id (int);
-    void save (CUDA_nodes<T>*, CUDA_edges<T>*);
-    void save (CUDA_nodes<T>&, CUDA_edges<T>&, std::string);
+  inline int nb_events () { return _nb_events; }
+  inline int device () { return _device; }
+  inline std::vector<std::string>& eventID () { return _event_id; }
+  void build (CUDA_nodes<T>&, CUDA_edges<T>&, CUDA_hits<T>&);
+  void build (CUDA_nodes<T>&, CUDA_edges<T>&, int);                                                // ACORN build
+  void build (CUDA_nodes<T>&, CUDA_edges<T>&, std::string, uint64_t*, uint64_t*, T*, T*, T*, int); // ACTS build
+  inline void multithreads_build (CUDA_nodes<T>&, CUDA_edges<T>&, cudaStream_t&);
+  std::string& get_event_id (int);
+  void save (CUDA_nodes<T>*, CUDA_edges<T>*);
+  void save (CUDA_nodes<T>&, CUDA_edges<T>&, std::string);
 };

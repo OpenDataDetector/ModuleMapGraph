@@ -27,14 +27,14 @@ int main (int argc, char* argv[])
 {
   clock_t start, end;
 
-  start = clock();
+  start = clock ();
 
   boost::program_options::options_description desc;
   common_options my_common_options (desc);
   my_common_options.add_hardware_options (desc);
   my_common_options.add_sequencer_options (desc);
   // Options::addGeometryOptions (desc);
-  //Options::addMaterialOptions (desc);
+  // Options::addMaterialOptions (desc);
   my_common_options.add_input_options (desc);
   //  Options::addGraphCreationOptions (desc);
   my_common_options.add_output_options (desc);
@@ -42,7 +42,8 @@ int main (int argc, char* argv[])
   my_common_options.add_edge_layer_connector_options<data_type1> (desc);
 
   boost::program_options::variables_map vm = my_common_options.parse (desc, argc, argv);
-  if (vm.empty()) return EXIT_FAILURE;
+  if (vm.empty ())
+    return EXIT_FAILURE;
 
   /////////////////
   // build graph //
@@ -52,17 +53,17 @@ int main (int argc, char* argv[])
   std::cout << red << "Edge layer connector on GPU" << reset;
   std::cout << red << "---------------------------" << reset;
 
-  start = clock();
+  start = clock ();
   CUDA_edge_layer_connector<data_type1> MM_graph (vm);
-  end = clock();
+  end = clock ();
 
-  std::cout << "tracks reconstruction cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
-  int time = (long double)(end-start)/CLOCKS_PER_SEC;
+  std::cout << "tracks reconstruction cpu time : " << (long double)(end - start) / CLOCKS_PER_SEC << std::endl;
+  int time = (long double)(end - start) / CLOCKS_PER_SEC;
   int min = time / 60;
   int sec = time - 60 * min;
   std::cout << green << "tracks reconstruction cpu time : " << min << "'" << sec << "\"" << reset;
-cudaDeviceSynchronize();
-exit(0);
+  cudaDeviceSynchronize ();
+  exit (0);
 
   // same but with arguments
   std::string event_dir, vertices_filename, edges_filename;
@@ -72,15 +73,15 @@ exit(0);
   CUDA_graph<data_type1> G_from_file (event_dir, vertices_filename, edges_filename);
   int nb_vertices, nb_edges;
   int *vertices, *edges_source, *edges_target;
-  data_type1 *edges_weight;
+  data_type1* edges_weight;
 
-  //cp data from MM_graph
-  nb_vertices = G_from_file.vertices();
-  nb_edges = G_from_file.size();
-  vertices = G_from_file.hit_id();
-  edges_source = G_from_file.vertices_in();
-  edges_target = G_from_file.vertices_out();
-  edges_weight = G_from_file.weights();
+  // cp data from MM_graph
+  nb_vertices = G_from_file.vertices ();
+  nb_edges = G_from_file.size ();
+  vertices = G_from_file.hit_id ();
+  edges_source = G_from_file.vertices_in ();
+  edges_target = G_from_file.vertices_out ();
+  edges_weight = G_from_file.weights ();
 
   // create graph (from GNN scored edges)
   bool ACTS = true;
@@ -93,28 +94,28 @@ exit(0);
 
   CUDA_edge_layer_connector WT (&G, weights_cut, min_hits, blocks);
   WT.build_tracks ();
-  WT.filter();
+  WT.filter ();
 
-  int nb_tracks = WT.cuda_tracks()->nb_tracks();
-  int max_hits_per_track = WT.cuda_tracks()->max_hits_per_track();
-  int tracks_size = WT.cuda_tracks()->size();
-  std::vector<int> nb_hits(nb_tracks), hits(tracks_size);
-  cudaMemcpy (nb_hits.data(), WT.cuda_tracks()->nb_hits(), nb_tracks * sizeof(int), cudaMemcpyDeviceToHost);
-  cudaMemcpy (hits.data(), WT.cuda_tracks()->hits(), tracks_size * sizeof(int), cudaMemcpyDeviceToHost);
-  cudaDeviceSynchronize();
+  int nb_tracks = WT.cuda_tracks ()->nb_tracks ();
+  int max_hits_per_track = WT.cuda_tracks ()->max_hits_per_track ();
+  int tracks_size = WT.cuda_tracks ()->size ();
+  std::vector<int> nb_hits (nb_tracks), hits (tracks_size);
+  cudaMemcpy (nb_hits.data (), WT.cuda_tracks ()->nb_hits (), nb_tracks * sizeof (int), cudaMemcpyDeviceToHost);
+  cudaMemcpy (hits.data (), WT.cuda_tracks ()->hits (), tracks_size * sizeof (int), cudaMemcpyDeviceToHost);
+  cudaDeviceSynchronize ();
 
-  for (int i=0; i<35; i++) {
-//    if (nb_hits[i] > min_hits) {
-      std::cout << "nb hits = " << nb_hits[i] << std::endl;
-      for (int j=0; j<nb_hits[i]; j++) {
-        int indice = hits[i*max_hits_per_track+j];
-        std::cout << indice << " ";
-      }
-      std::cout << std::endl;
+  for (int i = 0; i < 35; i++) {
+    //    if (nb_hits[i] > min_hits) {
+    std::cout << "nb hits = " << nb_hits[i] << std::endl;
+    for (int j = 0; j < nb_hits[i]; j++) {
+      int indice = hits[i * max_hits_per_track + j];
+      std::cout << indice << " ";
     }
+    std::cout << std::endl;
+  }
 
-  cudaDeviceSynchronize();
-  GPU_ERROR_CHECK (cudaGetLastError());
+  cudaDeviceSynchronize ();
+  GPU_ERROR_CHECK (cudaGetLastError ());
 
   return 0;
 };

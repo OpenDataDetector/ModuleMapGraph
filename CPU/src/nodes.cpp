@@ -22,5 +22,6 @@ nodes<T>::nodes (int n)
   _z = std::vector<T> (_nb_nodes);
   _eta = std::vector<T> (_nb_nodes);
   _phi = std::vector<T> (_nb_nodes);
-  _ACORN_positions = std::vector<int> (_nb_nodes);;
+  _ACORN_positions = std::vector<int> (_nb_nodes);
+  ;
 }

@@ -9,7 +9,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
- #ifndef EVENT_ID
+#ifndef EVENT_ID
 #define EVENT_ID
 
 #include <string>

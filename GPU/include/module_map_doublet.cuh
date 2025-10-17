@@ -42,53 +42,57 @@
 template <class T> class CUDA_module_map_doublet
 //==============================================
 {
-  private:
-    //---------
-    // CPU data
-    //---------
-    bool _memory_allocation;
-    int _nb_doublets;
+private:
+  //---------
+  // CPU data
+  //---------
+  bool _memory_allocation;
+  int _nb_doublets;
 
-    //geometric cuts for doublets
-    std::vector<T> _z0_min, _z0_max, _dphi_min, _dphi_max, _phi_slope_min, _phi_slope_max, _deta_min, _deta_max;
+  // geometric cuts for doublets
+  std::vector<T> _z0_min, _z0_max, _dphi_min, _dphi_max, _phi_slope_min, _phi_slope_max, _deta_min, _deta_max;
 
-    std::vector<int> _module1, _module2;
-    std::multimap<uint64_t, int> _module_map;
-    std::vector<uint64_t> _modulesID;
-    unsigned* map_addresses;
+  std::vector<int> _module1, _module2;
+  std::multimap<uint64_t, int> _module_map;
+  std::vector<uint64_t> _modulesID;
+  unsigned* map_addresses;
 
-    void allocate_doublets ();
+  void allocate_doublets ();
 
-    //---------
-    // GPU data
-    //---------
-    T *_cuda_z0_min, *_cuda_z0_max, *_cuda_dphi_min, *_cuda_dphi_max, *_cuda_phi_slope_min, *_cuda_phi_slope_max, *_cuda_deta_min, *_cuda_deta_max;
-    int *_cuda_module1, *_cuda_module2;
-    uint64_t *_cuda_modulesID;
+  //---------
+  // GPU data
+  //---------
+  T *_cuda_z0_min, *_cuda_z0_max, *_cuda_dphi_min, *_cuda_dphi_max, *_cuda_phi_slope_min, *_cuda_phi_slope_max,
+      *_cuda_deta_min, *_cuda_deta_max;
+  int *_cuda_module1, *_cuda_module2;
+  uint64_t* _cuda_modulesID;
 
-  public:
-    CUDA_module_map_doublet () {_nb_doublets=0; _memory_allocation = false;}
-    template <class Tf> CUDA_module_map_doublet (module_map_triplet<Tf>&);
-    ~CUDA_module_map_doublet ();
+public:
+  CUDA_module_map_doublet () {
+    _nb_doublets = 0;
+    _memory_allocation = false;
+  }
+  template <class Tf> CUDA_module_map_doublet (module_map_triplet<Tf>&);
+  ~CUDA_module_map_doublet ();
 
-    template <class Tf> void init (module_map_triplet<Tf>&);
-    template <class Tf> void build_doublets (module_map_triplet<Tf>&, std::string);
-    inline int size () const {return _nb_doublets;}
-    inline const std::multimap <uint64_t, int>& module_map () const {return _module_map;}
-    inline std::vector<int> module1 () {return _module1;}
-    inline std::vector<int> module2 () {return _module2;}
+  template <class Tf> void init (module_map_triplet<Tf>&);
+  template <class Tf> void build_doublets (module_map_triplet<Tf>&, std::string);
+  inline int size () const { return _nb_doublets; }
+  inline const std::multimap<uint64_t, int>& module_map () const { return _module_map; }
+  inline std::vector<int> module1 () { return _module1; }
+  inline std::vector<int> module2 () { return _module2; }
 
-    inline int* cuda_module1 () {return _cuda_module1;}
-    inline int* cuda_module2 () {return _cuda_module2;}
-    inline uint64_t* cuda_modules_ID () const {return _cuda_modulesID;}
-    inline T* cuda_z0_min () {return _cuda_z0_min;}
-    inline T* cuda_z0_max () {return _cuda_z0_max;}
-    inline T* cuda_dphi_min () {return _cuda_dphi_min;}
-    inline T* cuda_dphi_max () {return _cuda_dphi_max;}
-    inline T* cuda_phi_slope_min () {return _cuda_phi_slope_min;}
-    inline T* cuda_phi_slope_max () {return _cuda_phi_slope_max;}
-    inline T* cuda_deta_min () {return _cuda_deta_min;}
-    inline T* cuda_deta_max () {return _cuda_deta_max;}
-    void HostToDevice ();
-    void HostToDevice (cudaStream_t&);
+  inline int* cuda_module1 () { return _cuda_module1; }
+  inline int* cuda_module2 () { return _cuda_module2; }
+  inline uint64_t* cuda_modules_ID () const { return _cuda_modulesID; }
+  inline T* cuda_z0_min () { return _cuda_z0_min; }
+  inline T* cuda_z0_max () { return _cuda_z0_max; }
+  inline T* cuda_dphi_min () { return _cuda_dphi_min; }
+  inline T* cuda_dphi_max () { return _cuda_dphi_max; }
+  inline T* cuda_phi_slope_min () { return _cuda_phi_slope_min; }
+  inline T* cuda_phi_slope_max () { return _cuda_phi_slope_max; }
+  inline T* cuda_deta_min () { return _cuda_deta_min; }
+  inline T* cuda_deta_max () { return _cuda_deta_max; }
+  void HostToDevice ();
+  void HostToDevice (cudaStream_t&);
 };

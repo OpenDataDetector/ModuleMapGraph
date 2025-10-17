@@ -23,23 +23,23 @@
 class CUDA_mask
 //=============
 {
-  private:
-    int _size;
-    bool *_cuda_mask;
-    int *_cuda_mask_sum;
+private:
+  int _size;
+  bool* _cuda_mask;
+  int* _cuda_mask_sum;
 
-  public:
-    CUDA_mask () {_size = 0;}
-    CUDA_mask (int);
-    CUDA_mask (int, bool, int);
-    ~CUDA_mask ();
+public:
+  CUDA_mask () { _size = 0; }
+  CUDA_mask (int);
+  CUDA_mask (int, bool, int);
+  ~CUDA_mask ();
 
-    void init (int);
-    void init (int, bool, int);
-    int scan (int);
-    void reverse (int);
+  void init (int);
+  void init (int, bool, int);
+  int scan (int);
+  void reverse (int);
 
-    inline int size () {return _size;}
-    inline bool* cuda_mask () {return _cuda_mask;}
-    inline int* cuda_mask_sum () {return _cuda_mask_sum;}
+  inline int size () { return _size; }
+  inline bool* cuda_mask () { return _cuda_mask; }
+  inline int* cuda_mask_sum () { return _cuda_mask_sum; }
 };

@@ -38,7 +38,8 @@ __global__ void vector_empty_elements (bool* mask, int* vector, int size)
 //-----------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
-  if (i>= size) return;
+  if (i >= size)
+    return;
 
   mask[i] = (vector[i] != 0);
 }
@@ -49,13 +50,13 @@ __global__ void compare_vectors (T* v1, T* v2, int size)
 //------------------------------------------------------
 {
   bool result = true;
-  for (int i=0; i<size && result; i++) {
+  for (int i = 0; i < size && result; i++) {
     result *= v1[i] == v2[i];
     if (v1[i] != v2[i]) {
-//      printf ("error at %d v1 = %d v2 = %d \n", i-1, v1[i-1], v2[i-1]);
+      //      printf ("error at %d v1 = %d v2 = %d \n", i-1, v1[i-1], v2[i-1]);
       printf ("error at %d v1 = %d v2 = %d \n", i, v1[i], v2[i]);
-//      printf ("error at %d v1 = %d v2 = %d \n", i+1, v1[i+1], v2[i+1]);
-      assert(0);
+      //      printf ("error at %d v1 = %d v2 = %d \n", i+1, v1[i+1], v2[i+1]);
+      assert (0);
     }
   }
   printf ("test result = %d \n", result);
@@ -67,9 +68,10 @@ __global__ void print_vector (T* vector, int size)
 //------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
-  if (i) return;
+  if (i)
+    return;
 
-  for (int k=0; k<size; k++)
+  for (int k = 0; k < size; k++)
     printf ("%d ", vector[k]);
 
   printf ("\n");
@@ -81,11 +83,12 @@ __global__ void print_colored_vector (T* vector, int size, int nb)
 //----------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
-  if (i) return;
+  if (i)
+    return;
 
-  for (int i=0; i<nb; i++)
+  for (int i = 0; i < nb; i++)
     printf ("\033[32m%d ", vector[i]);
-    for (int i=nb; i<size; i++)
+  for (int i = nb; i < size; i++)
     printf ("\033[31m%d ", vector[i]);
 
   printf ("\033[0;30m\n");
@@ -96,11 +99,12 @@ __global__ void print_colored_double_vector (double* vector, int size, int nb)
 //----------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
-  if (i) return;
+  if (i)
+    return;
 
-  for (int i=0; i<nb; i++)
+  for (int i = 0; i < nb; i++)
     printf ("\033[32m%lf ", vector[i]);
-    for (int i=nb; i<size; i++)
+  for (int i = nb; i < size; i++)
     printf ("\033[31m%lf ", vector[i]);
 
   printf ("\033[0;30m\n");
@@ -112,9 +116,10 @@ __global__ void print_vector (T* vector, int begin, int end)
 //----------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
-  if (i) return;
+  if (i)
+    return;
 
-  for (int i=begin; i<end; i++)
+  for (int i = begin; i < end; i++)
     printf ("%d ", vector[i]);
 
   printf ("\n");
@@ -126,9 +131,10 @@ __global__ void print_double_vector (T* vector, int begin, int end)
 //-----------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
-  if (i) return;
+  if (i)
+    return;
 
-  for (int i=begin; i<end; i++)
+  for (int i = begin; i < end; i++)
     printf ("%lf ", vector[i]);
 
   printf ("\n");

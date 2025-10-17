@@ -74,7 +74,7 @@ inline std::ostream& blue (std::ostream& s)
   return s;
 }
 
- 
+
 //--------------------------------------------
 inline std::ostream& magenta (std::ostream& s)
 //--------------------------------------------

@@ -23,25 +23,29 @@
 
 
 //=====================================================================
-template <class T> class hits_infos : TTree_hits<T>, TTree_particles<T>
+template <class T> class hits_infos : TTree_hits<T>,
+                                      TTree_particles<T>
 //=====================================================================
 {
-//  friend hits;
+  //  friend hits;
 
-  private:
-    int _size;
-    int _position;
-//    std::vector<T> r;
-//    std::vector<int> particle;
-//    vector<T> _x_v, _y_v, _z_v;
-    std::multimap<uint64_t, int> _particleID_TTreeHits_map;
+private:
+  int _size;
+  int _position;
+  //    std::vector<T> r;
+  //    std::vector<int> particle;
+  //    vector<T> _x_v, _y_v, _z_v;
+  std::multimap<uint64_t, int> _particleID_TTreeHits_map;
 
-    // particles properties for std root files compatibility only
+  // particles properties for std root files compatibility only
 
-  public:
-    hits_infos ();
-    hits_infos (TTree_hits<T>&, TTree_particles<T>&, bool=false);
-    inline int size () {return _size;}
-    inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> particleID_equal_range (const uint64_t& ID) {return _particleID_TTreeHits_map.equal_range(ID);}
-
+public:
+  hits_infos ();
+  hits_infos (TTree_hits<T>&, TTree_particles<T>&, bool = false);
+  inline int size () { return _size; }
+  inline std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>,
+                   std::_Rb_tree_iterator<std::pair<const uint64_t, int>>>
+  particleID_equal_range (const uint64_t& ID) {
+    return _particleID_TTreeHits_map.equal_range (ID);
+  }
 };

@@ -25,27 +25,26 @@
 template <class T> class CUDA_graph
 //=================================
 {
-  private:
-    int _vertices_size;
-    bool _memory_allocation;
-    int *_vertex;
-    CUDA_edges<T> *_edges;
+private:
+  int _vertices_size;
+  bool _memory_allocation;
+  int* _vertex;
+  CUDA_edges<T>* _edges;
 
-  public:
+public:
+  CUDA_graph (const std::string&, const std::string&, const std::string&);
+  CUDA_graph (int*, int, int*, int*, T*, int); // copy data from CPU to GPU
+  CUDA_graph (int, int*, CUDA_edges<T>*);      // data are already stored on GPU
+  ~CUDA_graph ();
 
-    CUDA_graph (const std::string&, const std::string&, const std::string&);
-    CUDA_graph (int*, int, int*, int*, T*, int); // copy data from CPU to GPU
-    CUDA_graph (int, int*, CUDA_edges<T>*); // data are already stored on GPU
-    ~CUDA_graph ();
+  __device__ inline int* ivertex () { return (*_edges).source (); }
+  __device__ inline int* overtex () { return (*_edges).target (); }
 
-    __device__ inline int* ivertex () {return (*_edges).source();}
-    __device__ inline int* overtex () {return (*_edges).target();}
-
-    inline CUDA_edges<T>* edges () const {return _edges;}
-    inline int vertices () const {return _vertices_size;}
-    inline int size () const {return (*_edges).nb_edges();}
-    inline int* vertices_in () const {return (*_edges).source();}
-    inline int* vertices_out () const {return (*_edges).target();}
-    inline T* weights () const {return (*_edges).weight();}
-    inline int* hit_id () const {return _vertex;}
+  inline CUDA_edges<T>* edges () const { return _edges; }
+  inline int vertices () const { return _vertices_size; }
+  inline int size () const { return (*_edges).nb_edges (); }
+  inline int* vertices_in () const { return (*_edges).source (); }
+  inline int* vertices_out () const { return (*_edges).target (); }
+  inline T* weights () const { return (*_edges).weight (); }
+  inline int* hit_id () const { return _vertex; }
 };

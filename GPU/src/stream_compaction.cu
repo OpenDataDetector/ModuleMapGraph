@@ -13,51 +13,55 @@
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T, class Tintbool>
-__global__ void compact_stream (T *output, T *input, Tintbool *mask, int *mask_sum, int size){
-//---------------------------------------------------------------------------------------------------------------------
+__global__ void compact_stream (T* output, T* input, Tintbool* mask, int* mask_sum, int size) {
+  //---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
-  if (i >= size) return;
-  if (!mask[i]) return;
+  if (i >= size)
+    return;
+  if (!mask[i])
+    return;
 
   output[mask_sum[i]] = input[i];
 }
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
-__global__ void compact_stream (T *output, T *input, int max_hits_per_track, int *initial_positions, int size){
-//---------------------------------------------------------------------------------------------------------------------
+__global__ void compact_stream (T* output, T* input, int max_hits_per_track, int* initial_positions, int size) {
+  //---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
-  if (i >= size) return;
+  if (i >= size)
+    return;
 
-  int old_pos = initial_positions[i]*max_hits_per_track;
-  int new_pos = i*max_hits_per_track;
-  for (int p=0; p<max_hits_per_track; p++)
-    output[new_pos+p] = input[old_pos+p];
+  int old_pos = initial_positions[i] * max_hits_per_track;
+  int new_pos = i * max_hits_per_track;
+  for (int p = 0; p < max_hits_per_track; p++)
+    output[new_pos + p] = input[old_pos + p];
 }
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
-__global__ void compact_stream (T *output, T *input, int *mask_sum, int step, int size){
-//---------------------------------------------------------------------------------------------------------------------
+__global__ void compact_stream (T* output, T* input, int* mask_sum, int step, int size) {
+  //---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
-  if (i >= size) return;
+  if (i >= size)
+    return;
 
   int shift = i * step;
 
-  for (int k=mask_sum[i]; k<mask_sum[i+1]; k++, shift++)
+  for (int k = mask_sum[i]; k < mask_sum[i + 1]; k++, shift++)
     output[k] = input[shift];
 }
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
-void compact_stream (T **vector, CUDA_mask& mask, int new_size, int blocks){
-//---------------------------------------------------------------------------------------------------------------------
-  int size = mask.size();
+void compact_stream (T** vector, CUDA_mask& mask, int new_size, int blocks) {
+  //---------------------------------------------------------------------------------------------------------------------
+  int size = mask.size ();
   dim3 grid_dim ((size + blocks - 1) / blocks);
 
   T *reduced_vector, *old_vector;
-  cudaMalloc (&reduced_vector, new_size * sizeof(T));
-  compact_stream<<<grid_dim,blocks>>> (reduced_vector, *vector, mask.cuda_mask(), mask.cuda_mask_sum(), size);
+  cudaMalloc (&reduced_vector, new_size * sizeof (T));
+  compact_stream<<<grid_dim, blocks>>> (reduced_vector, *vector, mask.cuda_mask (), mask.cuda_mask_sum (), size);
 
   // swap pointers
   old_vector = *vector;

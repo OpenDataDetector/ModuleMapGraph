@@ -15,36 +15,36 @@
 
 #include <tracks>
 #include <CUDA_mask>
-//#include <CUDA_stream_compaction>
+// #include <CUDA_stream_compaction>
 #include <CUDA_edges>
 
 //==================================
 template <class T> class CUDA_tracks
 //==================================
 {
-  private:
-    int _max_hits_per_track;
-    int _max_tracks; // max nb of tracks
-    int _size; // _max_hits_per_track * _max_tracks
-    int *_nb_hits;
-    int *_hits;
-    T *_weights;
-    int *_last_vertex;
+private:
+  int _max_hits_per_track;
+  int _max_tracks; // max nb of tracks
+  int _size;       // _max_hits_per_track * _max_tracks
+  int* _nb_hits;
+  int* _hits;
+  T* _weights;
+  int* _last_vertex;
 
-  public:
-    CUDA_tracks (int, int);
-    CUDA_tracks (tracks&);
-    ~CUDA_tracks ();
+public:
+  CUDA_tracks (int, int);
+  CUDA_tracks (tracks&);
+  ~CUDA_tracks ();
 
-    inline int size () {return _size;}
-    inline int nb_tracks () {return _max_tracks;}
-    inline int max_hits_per_track () {return _max_hits_per_track;}
-    void add (CUDA_edges<T>&, int);
-    void reverse_add (CUDA_edges<T>&, int);
-    inline int* nb_hits () {return _nb_hits;}
-    inline int* hits () {return _hits;}
-    void filter (int, int);
-    void save (int, const std::string&);
-    void save (int, const std::vector<int>&, std::string&);
-    void save (int, CUDA_mask&, std::string&);
+  inline int size () { return _size; }
+  inline int nb_tracks () { return _max_tracks; }
+  inline int max_hits_per_track () { return _max_hits_per_track; }
+  void add (CUDA_edges<T>&, int);
+  void reverse_add (CUDA_edges<T>&, int);
+  inline int* nb_hits () { return _nb_hits; }
+  inline int* hits () { return _hits; }
+  void filter (int, int);
+  void save (int, const std::string&);
+  void save (int, const std::vector<int>&, std::string&);
+  void save (int, CUDA_mask&, std::string&);
 };

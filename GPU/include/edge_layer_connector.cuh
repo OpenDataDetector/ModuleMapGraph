@@ -33,51 +33,55 @@
 template <class T> class CUDA_edge_layer_connector
 //================================================
 {
-  private:
-    CUDA_graph<T> *_G;
-    bool *_hits_in_tracks; // hits[indice] = true if the hit is part of an existing track / false elsewhere (avoid track duplication)
-    int _nb_layers, _max_layers;
-    int _nb_edges; // try to delete -> included in (*edges).nb_edges()
-//    int *_edges_position;
-    CUDA_edges<T> *_edges; // full list of edges after the cut of low scores
-    CUDA_edges<T> *_edge_layers; // list of layers that contains the edges with: next layer edge source = pervious layer edge target
-//    CUDA_mask _last_edges_mask; // mask for last edges in *_edges
-//    int **_layer_edges_position;
-    std::string _events_dir, _event_filename_pattern, _output_dir, _module_map_dir;
-    T _weights_cut;
-    int _min_hits;
-    int _max_hits_per_track;
-    T _factor;
-    CUDA_tracks<T> *_tracks;
+private:
+  CUDA_graph<T>* _G;
+  bool* _hits_in_tracks; // hits[indice] = true if the hit is part of an existing track / false elsewhere (avoid track
+                         // duplication)
+  int _nb_layers, _max_layers;
+  int _nb_edges;         // try to delete -> included in (*edges).nb_edges()
+                         //    int *_edges_position;
+  CUDA_edges<T>* _edges; // full list of edges after the cut of low scores
+  CUDA_edges<T>*
+      _edge_layers; // list of layers that contains the edges with: next layer edge source = pervious layer edge target
+                    //    CUDA_mask _last_edges_mask; // mask for last edges in *_edges
+                    //    int **_layer_edges_position;
+  std::string _events_dir, _event_filename_pattern, _output_dir, _module_map_dir;
+  T _weights_cut;
+  int _min_hits;
+  int _max_hits_per_track;
+  T _factor;
+  CUDA_tracks<T>* _tracks;
 
-    // GPU data
-    int _blocks;
+  // GPU data
+  int _blocks;
 
-    CUDA_module_map_doublet<T> _cuda_module_map_doublet;
-    CUDA_module_map_triplet<T> _cuda_module_map_triplet;
+  CUDA_module_map_doublet<T> _cuda_module_map_doublet;
+  CUDA_module_map_triplet<T> _cuda_module_map_triplet;
 
-    void read_event (const std::string&);
+  void read_event (const std::string&);
 
-  public:
-    CUDA_edge_layer_connector (boost::program_options::variables_map&);
-    CUDA_edge_layer_connector (CUDA_graph<T>*, const T&, const int&, int, int=30);
-    ~CUDA_edge_layer_connector ();
+public:
+  CUDA_edge_layer_connector (boost::program_options::variables_map&);
+  CUDA_edge_layer_connector (CUDA_graph<T>*, const T&, const int&, int, int = 30);
+  ~CUDA_edge_layer_connector ();
 
-    inline CUDA_graph<T>* graph () {return _G;}
-    inline CUDA_tracks<T>* cuda_tracks () {return _tracks;}
-    void build_tracks ();
-    void weight_cuts ();
-    void first_edges (CUDA_edges<T>&);
-    void last_edges (CUDA_edges<T>&);
-    void end_edges (CUDA_edges<T>&, CUDA_edges<T>&); // old fct
-    void end_edges (CUDA_mask&);
-    void next_edges (CUDA_mask&, int);
-    void previous_edges (CUDA_edges<T>&, CUDA_edges<T>&);
-    int layers (CUDA_mask&, int=0);
-    void layers_duplicate_edges (CUDA_edges<T>*, int);
-    void sort (CUDA_edges<T>&, CUDA_edges<T>&, CUDA_mask&, int);
-    void sort_dev (CUDA_edges<T>&, CUDA_edges<T>&, CUDA_mask&, int);
-    inline std::pair<int*,int*> tracks_nbHits_hitIndices () {return std::pair<int*,int*> ((*_tracks).nb_hits(), (*_tracks).hits());}
-    inline void filter () {_tracks->filter (_min_hits, _blocks);}
-    void save (const std::string&);
+  inline CUDA_graph<T>* graph () { return _G; }
+  inline CUDA_tracks<T>* cuda_tracks () { return _tracks; }
+  void build_tracks ();
+  void weight_cuts ();
+  void first_edges (CUDA_edges<T>&);
+  void last_edges (CUDA_edges<T>&);
+  void end_edges (CUDA_edges<T>&, CUDA_edges<T>&); // old fct
+  void end_edges (CUDA_mask&);
+  void next_edges (CUDA_mask&, int);
+  void previous_edges (CUDA_edges<T>&, CUDA_edges<T>&);
+  int layers (CUDA_mask&, int = 0);
+  void layers_duplicate_edges (CUDA_edges<T>*, int);
+  void sort (CUDA_edges<T>&, CUDA_edges<T>&, CUDA_mask&, int);
+  void sort_dev (CUDA_edges<T>&, CUDA_edges<T>&, CUDA_mask&, int);
+  inline std::pair<int*, int*> tracks_nbHits_hitIndices () {
+    return std::pair<int*, int*> ((*_tracks).nb_hits (), (*_tracks).hits ());
+  }
+  inline void filter () { _tracks->filter (_min_hits, _blocks); }
+  void save (const std::string&);
 };

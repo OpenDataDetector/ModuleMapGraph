@@ -41,7 +41,7 @@ module_doublet<T>::module_doublet (const geometric_cuts<T>& cuts)
 
 //-----------------------------------------------------------------------------
 template <class Tf>
-bool operator == (const module_doublet<Tf>& mt1, const module_doublet<Tf>& mt2)
+bool operator== (const module_doublet<Tf>& mt1, const module_doublet<Tf>& mt2)
 //-----------------------------------------------------------------------------
 {
   return (mt1._cuts_min == mt2._cuts_min) && (mt1._cuts_max == mt2._cuts_max);
@@ -50,7 +50,7 @@ bool operator == (const module_doublet<Tf>& mt1, const module_doublet<Tf>& mt2)
 
 //-----------------------------------------------------------------------------
 template <class Tf>
-bool operator != (const module_doublet<Tf>& md1, const module_doublet<Tf>& md2)
+bool operator!= (const module_doublet<Tf>& md1, const module_doublet<Tf>& md2)
 //-----------------------------------------------------------------------------
 {
   return !(md1 == md2);
@@ -59,18 +59,18 @@ bool operator != (const module_doublet<Tf>& md1, const module_doublet<Tf>& md2)
 
 //-----------------------------------------------------------------------
 template <class Tf>
-std::ostream& operator << (std::ostream& s, const module_doublet<Tf>& md)
+std::ostream& operator<< (std::ostream& s, const module_doublet<Tf>& md)
 //-----------------------------------------------------------------------
 {
-//  s << "occurence # " << mt.occurence << std::endl;
-  s << "z0 max 12 = " << md._cuts_max.z0() << std::endl;
-  s << "z0 min 12 = " << md._cuts_min.z0() << std::endl;
-  s << "d_phi max 12 = " << md._cuts_max.d_phi() << std::endl;
-  s << "d_phi min 12 = " << md._cuts_min.d_phi() << std::endl;
-  s << "phi slope max 12 = " << md._cuts_max.phi_slope() << std::endl;
-  s << "phi slope min 12 = " << md._cuts_min.phi_slope() << std::endl;
-  s << "delta max 12 = " << md._cuts_max.d_eta() << std::endl;
-  s << "delta min 12 = " << md._cuts_min.d_eta() << std::endl;
+  //  s << "occurence # " << mt.occurence << std::endl;
+  s << "z0 max 12 = " << md._cuts_max.z0 () << std::endl;
+  s << "z0 min 12 = " << md._cuts_min.z0 () << std::endl;
+  s << "d_phi max 12 = " << md._cuts_max.d_phi () << std::endl;
+  s << "d_phi min 12 = " << md._cuts_min.d_phi () << std::endl;
+  s << "phi slope max 12 = " << md._cuts_max.phi_slope () << std::endl;
+  s << "phi slope min 12 = " << md._cuts_min.phi_slope () << std::endl;
+  s << "delta max 12 = " << md._cuts_max.d_eta () << std::endl;
+  s << "delta min 12 = " << md._cuts_min.d_eta () << std::endl;
 
   return s;
 }
@@ -98,8 +98,8 @@ void module_doublet<T>::set_branch_address (TTree* treeModuleDoublets, const std
 
   // For backward compatibility, if sum and sumSq branches are not present
   // do not try to read them
-  TObjArray* branches = treeModuleDoublets->GetListOfBranches();
-  if (branches->FindObject ( (std::string ("z0sum") + std::string("_") + modules).c_str() )) {
+  TObjArray* branches = treeModuleDoublets->GetListOfBranches ();
+  if (branches->FindObject ((std::string ("z0sum") + std::string ("_") + modules).c_str ())) {
     _cuts_sum.set_branch_address (treeModuleDoublets, modules, "sum");
     _cuts_sumSq.set_branch_address (treeModuleDoublets, modules, "sumSq");
   }
@@ -111,7 +111,8 @@ template <class T>
 bool module_doublet<T>::add_occurence (const geometric_cuts<T>& cuts)
 //-------------------------------------------------------------------
 {
-  if (!cuts.check_cut_values()) return false;
+  if (!cuts.check_cut_values ())
+    return false;
   _cuts_min.min (cuts);
   _cuts_max.max (cuts);
   _cuts_sum.sum (cuts);
@@ -142,6 +143,6 @@ template <class T>
 void module_doublet<T>::add_numerical_error ()
 //--------------------------------------------
 {
-  _cuts_min.add_numerical_error (-epsilon<T>());
-  _cuts_max.add_numerical_error (epsilon<T>());
+  _cuts_min.add_numerical_error (-epsilon<T> ());
+  _cuts_max.add_numerical_error (epsilon<T> ());
 }

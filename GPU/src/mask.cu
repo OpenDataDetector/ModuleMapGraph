@@ -21,7 +21,8 @@ __global__ void reverse_mask (T* mask, int size)
 //----------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
-  if (i >= size) return;
+  if (i >= size)
+    return;
 
   T value = mask[i];
   mask[i] = !value;
@@ -57,7 +58,7 @@ __global__ void tag_mask (T* mask, int* vector, int size)
   int i = blockIdx.x * blockDim.x + threadIdx.x;
 
   if (i < size)
-    mask[vector[i]] = true;  
+    mask[vector[i]] = true;
 }
 
 
@@ -68,9 +69,9 @@ CUDA_mask::CUDA_mask (int size)
 //-----------------------------
 {
   _size = size;
-  cudaMalloc (&_cuda_mask, _size * sizeof(bool));
-  cudaMalloc (&_cuda_mask_sum, (_size+1) * sizeof(int));
-  cudaMemset (_cuda_mask, 0, _size * sizeof(bool));
+  cudaMalloc (&_cuda_mask, _size * sizeof (bool));
+  cudaMalloc (&_cuda_mask_sum, (_size + 1) * sizeof (int));
+  cudaMemset (_cuda_mask, 0, _size * sizeof (bool));
 }
 
 //-----------------------------------------------------
@@ -78,11 +79,11 @@ CUDA_mask::CUDA_mask (int size, bool value, int blocks)
 //-----------------------------------------------------
 {
   _size = size;
-  cudaMalloc (&_cuda_mask, _size * sizeof(bool));
-  cudaMalloc (&_cuda_mask_sum, (_size+1) * sizeof(int));
+  cudaMalloc (&_cuda_mask, _size * sizeof (bool));
+  cudaMalloc (&_cuda_mask_sum, (_size + 1) * sizeof (int));
 
   dim3 grid_dim = (_size + blocks - 1) / blocks;
-  init_vector<<<grid_dim,blocks>>> (_cuda_mask, value, _size);
+  init_vector<<<grid_dim, blocks>>> (_cuda_mask, value, _size);
 }
 
 //----------------------
@@ -101,9 +102,9 @@ void CUDA_mask::init (int size)
 {
   assert (!_size);
   _size = size;
-  cudaMalloc (&_cuda_mask, _size * sizeof(bool));
-  cudaMalloc (&_cuda_mask_sum, (_size+1) * sizeof(int));
-  cudaMemsetAsync (_cuda_mask, 0, _size * sizeof(bool));
+  cudaMalloc (&_cuda_mask, _size * sizeof (bool));
+  cudaMalloc (&_cuda_mask_sum, (_size + 1) * sizeof (int));
+  cudaMemsetAsync (_cuda_mask, 0, _size * sizeof (bool));
 }
 
 //-----------------------------------------------------
@@ -112,11 +113,11 @@ void CUDA_mask::init (int size, bool value, int blocks)
 {
   assert (!_size);
   _size = size;
-  cudaMalloc (&_cuda_mask, _size * sizeof(bool));
-  cudaMalloc (&_cuda_mask_sum, (_size+1) * sizeof(int));
+  cudaMalloc (&_cuda_mask, _size * sizeof (bool));
+  cudaMalloc (&_cuda_mask_sum, (_size + 1) * sizeof (int));
 
   dim3 grid_dim = (_size + blocks - 1) / blocks;
-  init_vector<<<grid_dim,blocks>>> (_cuda_mask, value, _size);
+  init_vector<<<grid_dim, blocks>>> (_cuda_mask, value, _size);
 }
 
 //------------------------------
@@ -126,8 +127,8 @@ int CUDA_mask::scan (int blocks)
   assert (_size);
   int sum;
   ::scan (_cuda_mask_sum, _cuda_mask, blocks, _size);
-  cudaMemcpy (&sum, &_cuda_mask_sum[_size], sizeof(int), cudaMemcpyDeviceToHost);
-  cudaDeviceSynchronize();
+  cudaMemcpy (&sum, &_cuda_mask_sum[_size], sizeof (int), cudaMemcpyDeviceToHost);
+  cudaDeviceSynchronize ();
 
   return sum;
 }
@@ -138,5 +139,5 @@ void CUDA_mask::reverse (int blocks)
 {
   assert (_size);
   dim3 grid_dim = (_size + blocks - 1) / blocks;
-  reverse_mask<<<grid_dim,blocks>>> (_cuda_mask, _size);
+  reverse_mask<<<grid_dim, blocks>>> (_cuda_mask, _size);
 }

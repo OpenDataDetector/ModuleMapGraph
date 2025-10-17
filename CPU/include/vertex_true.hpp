@@ -24,12 +24,12 @@ template <class T> class vertex_true : public vertex<T>
 {
   friend void graph_true<T>::save (const std::string&, const std::string&);
 
-  protected:
-    T _pt_particle;
-    T _eta;
+protected:
+  T _pt_particle;
+  T _eta;
 
-  public:
-    vertex_true () : vertex<T>() {_pt_particle = _eta = 0;}
-    T& pT () {return _pt_particle;}
-    T& eta () {return _eta;}
+public:
+  vertex_true () : vertex<T> () { _pt_particle = _eta = 0; }
+  T& pT () { return _pt_particle; }
+  T& eta () { return _eta; }
 };

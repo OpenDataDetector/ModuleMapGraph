@@ -32,10 +32,10 @@
 #include <strip_hit_pair>
 #include <strip_module_DB>
 
-//#include "Acts/Utilities/Logger.hpp"
-// #include "ModuleMapCreatorWriter.hpp"
-// #include "GraphCreatorWriter.hpp"
-// #include "ActsExamples/Utilities/OptionsFwd.hpp"
+// #include "Acts/Utilities/Logger.hpp"
+//  #include "ModuleMapCreatorWriter.hpp"
+//  #include "GraphCreatorWriter.hpp"
+//  #include "ActsExamples/Utilities/OptionsFwd.hpp"
 
 /// Add GraphCreation options.
 ///
@@ -43,34 +43,34 @@
 
 // cf GraphCreationUtil.hpp
 
-//typedef boost::graph_traits<graphdef>::vertex_descriptor vertex;
-//typedef boost::graph_traits<graphdef>::edge_descriptor edge;
-typedef boost::unordered_map<uint64_t,int> mapB;
+// typedef boost::graph_traits<graphdef>::vertex_descriptor vertex;
+// typedef boost::graph_traits<graphdef>::edge_descriptor edge;
+typedef boost::unordered_map<uint64_t, int> mapB;
 
 //====================================
 template <class T> class graph_creator
 //====================================
 {
-  private:
-    std::string _events_dir, _event_filename_pattern, _output_dir, _module_map_dir;
-    bool _true_graph, _save_graph_graphml, _save_graph_npz, _save_graph_pyg, _save_graph_csv;
-    bool _strip_hit_pair, _extra_features;
-    T _min_pt, _max_pt;
-    long unsigned int _min_N_hits;
-    bool _phi_slice;
-    T _phi_slice_cut1;
-    T _phi_slice_cut2;
-    bool _eta_region;
-    T _eta_cut1;
-    T _eta_cut2;
-    strip_module_DB<data_type2> _strip_module_DB;
+private:
+  std::string _events_dir, _event_filename_pattern, _output_dir, _module_map_dir;
+  bool _true_graph, _save_graph_graphml, _save_graph_npz, _save_graph_pyg, _save_graph_csv;
+  bool _strip_hit_pair, _extra_features;
+  T _min_pt, _max_pt;
+  long unsigned int _min_N_hits;
+  bool _phi_slice;
+  T _phi_slice_cut1;
+  T _phi_slice_cut2;
+  bool _eta_region;
+  T _eta_cut1;
+  T _eta_cut2;
+  strip_module_DB<data_type2> _strip_module_DB;
 
-    module_map_triplet<T> _module_map_triplet;
-    DRsel _drsel;
+  module_map_triplet<T> _module_map_triplet;
+  DRsel _drsel;
 
-  public:
-    graph_creator (boost::program_options::variables_map&);
-    ~graph_creator () {}
+public:
+  graph_creator (boost::program_options::variables_map&);
+  ~graph_creator () {}
 
-    void build (std::string, std::string);
+  void build (std::string, std::string);
 };

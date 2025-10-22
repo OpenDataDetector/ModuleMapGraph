@@ -11,6 +11,13 @@
 
 #include "mask.cuh"
 
+__global__ void convert (int* output, bool* input, int size){
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= size) return;
+
+  output[i] = input[i];
+}
+
 
 //=====GPU functions for mask================================================
 
@@ -60,16 +67,16 @@ __global__ void tag_mask (T* mask, int* vector, int size)
 }
 
 
-//=====GPU functions for mask================================================
+//=====GPU functions for mask======================================================================
 
-//-----------------------------
+//-------------------------------------------------------------------------------------------------
 CUDA_mask::CUDA_mask (int size)
-//-----------------------------
+//-------------------------------------------------------------------------------------------------
 {
   _size = size;
-  cudaMalloc (&_cuda_mask, _size * sizeof(bool));
+  cudaMalloc (&_cuda_mask, _size * sizeof(int));
   cudaMalloc (&_cuda_mask_sum, (_size+1) * sizeof(int));
-  cudaMemsetAsync (_cuda_mask, 0, _size * sizeof(bool));
+  cudaMemsetAsync (_cuda_mask, 0, _size * sizeof(int));
 }
 
 //-----------------------------------------------------
@@ -77,7 +84,7 @@ CUDA_mask::CUDA_mask (int size, bool value, int blocks)
 //-----------------------------------------------------
 {
   _size = size;
-  cudaMalloc (&_cuda_mask, _size * sizeof(bool));
+  cudaMalloc (&_cuda_mask, _size * sizeof(int));
   cudaMalloc (&_cuda_mask_sum, (_size+1) * sizeof(int));
 
   dim3 grid_dim = (_size + blocks - 1) / blocks;
@@ -100,9 +107,9 @@ void CUDA_mask::init (int size)
 {
   assert (!_size);
   _size = size;
-  cudaMalloc (&_cuda_mask, _size * sizeof(bool));
+  cudaMalloc (&_cuda_mask, _size * sizeof(int));
   cudaMalloc (&_cuda_mask_sum, (_size+1) * sizeof(int));
-  cudaMemsetAsync (_cuda_mask, 0, _size * sizeof(bool));
+  cudaMemsetAsync (_cuda_mask, 0, _size * sizeof(int));
 }
 
 //-----------------------------------------------------
@@ -111,7 +118,7 @@ void CUDA_mask::init (int size, bool value, int blocks)
 {
   assert (!_size);
   _size = size;
-  cudaMalloc (&_cuda_mask, _size * sizeof(bool));
+  cudaMalloc (&_cuda_mask, _size * sizeof(int));
   cudaMalloc (&_cuda_mask_sum, (_size+1) * sizeof(int));
 
   dim3 grid_dim = (_size + blocks - 1) / blocks;
@@ -125,7 +132,6 @@ int CUDA_mask::scan (int blocks)
   assert (_size);
   int sum;
   ::scan (_cuda_mask_sum, _cuda_mask, blocks, _size);
-//  thrust::exclusive_scan (thrust::device, _cuda_mask, _cuda_mask+_size+1, _cuda_mask_sum);
   cudaMemcpy (&sum, &_cuda_mask_sum[_size], sizeof(int), cudaMemcpyDeviceToHost);
   cudaDeviceSynchronize();
 

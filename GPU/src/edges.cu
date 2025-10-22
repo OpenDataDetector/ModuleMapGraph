@@ -481,11 +481,16 @@ void CUDA_edges<T>::merge_edges (CUDA_edges<T>& next_layer_edges, CUDA_edges<T>&
 //---------------------------------------------------------------------------------------------------------------------
   dim3 grid_dim ((_nb_edges + blocks - 1) / blocks);
   _nb_edges = next_layer_edges._nb_edges + new_edges._nb_edges;
+
   merge_by_key<<<grid_dim,blocks>>> (_edge_source, next_layer_edges._edge_source, new_edges._edge_source, key, next_layer_edges._nb_edges, _nb_edges);
   merge_by_key<<<grid_dim,blocks>>> (_edge_target, next_layer_edges._edge_target, new_edges._edge_target, key, next_layer_edges._nb_edges, _nb_edges);
   merge_by_key<<<grid_dim,blocks>>> (_edge_weight, next_layer_edges._edge_weight, new_edges._edge_weight, key, next_layer_edges._nb_edges, _nb_edges);
   merge<<<grid_dim,blocks>>> (_edge_tag, next_layer_edges._edge_tag, new_edges._edge_tag, next_layer_edges._nb_edges, _nb_edges); // tags of next_layer_edges are already reordered (done in sort)
-  _tag = new_edges._tag;
+
+  if (new_edges._nb_edges)
+    _tag = new_edges._tag;
+  else
+    _tag = next_layer_edges._tag;
 }
 
 //---------------------------------------------------------------------------------------------------------------------

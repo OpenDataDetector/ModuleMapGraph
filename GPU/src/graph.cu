@@ -113,7 +113,7 @@ CUDA_graph<T>::CUDA_graph (int *vertices, int nb_vertices, int *edges_source, in
   _edges = new CUDA_edges<T> (nb_edges);
   cudaMalloc (&_vertex, _vertices_size * sizeof(int));
   cudaMemcpy (_vertex, vertices, _vertices_size * sizeof(int), cudaMemcpyHostToDevice);
-print_vector<<<1,1>>> (_vertex, 306207, 306210);
+print_vector<<<1,1>>> (_vertex, 343671, 343672);
   cudaMemcpy ((*_edges).source(), edges_source, nb_edges * sizeof(int), cudaMemcpyHostToDevice);
   cudaMemcpy ((*_edges).target(), edges_target, nb_edges * sizeof(int), cudaMemcpyHostToDevice);
   cudaMemcpy ((*_edges).weight(), edges_weight, nb_edges * sizeof(T), cudaMemcpyHostToDevice);

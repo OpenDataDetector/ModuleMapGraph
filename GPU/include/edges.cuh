@@ -47,8 +47,9 @@ template <class T> class CUDA_edges
 
     void reduce (CUDA_mask&, int);
     void reduce (CUDA_mask&, int*, int);
-    void build (CUDA_edges<T>*, CUDA_mask&, int);
+    void build (const CUDA_edges<T>*, CUDA_mask&, int);
     void build (CUDA_edges<T>*, CUDA_mask&, int*, int); // ACORN build
+    void build_reverse_mask (const CUDA_edges<T>*, CUDA_mask&, int);
     void tag_edges (int, int=0);
     void tag_edges (CUDA_edges<T>&, int); 
     void connect_edges (CUDA_edges<T>&, int);

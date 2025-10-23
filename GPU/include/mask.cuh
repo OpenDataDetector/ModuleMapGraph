@@ -25,11 +25,12 @@ class CUDA_mask
 {
   private:
     int _size;
+    int _sum;
     bool *_cuda_mask;
     int *_cuda_mask_sum;
 
   public:
-    CUDA_mask () {_size = 0;}
+    CUDA_mask () {_size = _sum = 0;}
     CUDA_mask (int);
     CUDA_mask (int, bool, int);
     ~CUDA_mask ();
@@ -40,6 +41,7 @@ class CUDA_mask
     void reverse (int);
 
     inline int size () {return _size;}
+    inline int sum () {return _sum;}
     inline bool* cuda_mask () {return _cuda_mask;}
     inline int* cuda_mask_sum () {return _cuda_mask_sum;}
 };

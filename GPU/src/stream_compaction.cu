@@ -13,7 +13,8 @@
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T, class Tintbool>
-__global__ void compact_stream (T *output, T *input, Tintbool *mask, int *mask_sum, int size){
+__global__ void compact_stream (T *output,
+                                const T *input, const Tintbool *mask, const int *mask_sum, int size){
 //---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= size) return;
@@ -24,7 +25,8 @@ __global__ void compact_stream (T *output, T *input, Tintbool *mask, int *mask_s
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
-__global__ void compact_stream (T *output, T *input, int max_hits_per_track, int *initial_positions, int size){
+__global__ void compact_stream (T *output,
+                                const T *input, int max_hits_per_track, const int *initial_positions, int size){
 //---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= size) return;
@@ -37,7 +39,8 @@ __global__ void compact_stream (T *output, T *input, int max_hits_per_track, int
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
-__global__ void compact_stream (T *output, T *input, int *mask_sum, int step, int size){
+__global__ void compact_stream (T *output,
+                                const T *input, const int *mask_sum, int step, int size){
 //---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= size) return;
@@ -65,3 +68,18 @@ void compact_stream (T **vector, CUDA_mask& mask, int new_size, int blocks){
   reduced_vector = old_vector;
   cudaFree (reduced_vector);
 }
+
+//---------------------------------------------------------------------------------------------------------------------
+template <class T, class Tintbool>
+__global__ void compact_stream_reverse_mask (T *output,
+                                             const T *input, const Tintbool *mask, const int *mask_sum, int size){
+//---------------------------------------------------------------------------------------------------------------------
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= size) return;
+
+  if (mask[i]) return;
+
+  int p = i - mask_sum[i];
+  output[p] = input[i];
+}
+

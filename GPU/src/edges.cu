@@ -44,7 +44,8 @@ __global__ void print_edges (int *source, int *target, int * global_edges_positi
 
 
 //---------------------------------------------------------------------------------------------------------------------
-__global__ void tag (int *layer, int tag, int size){
+__global__ void tag (int *layer,
+                     int tag, int size){
 //---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= size) return;
@@ -361,9 +362,10 @@ void CUDA_edges<T>::reduce (CUDA_mask& mask, int *ACORN_positions, int blocks){
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_edges<T>::build (CUDA_edges<T>* edges, CUDA_mask& mask, int blocks){
+void CUDA_edges<T>::build (const CUDA_edges<T>* edges, CUDA_mask& mask, int blocks){
 //---------------------------------------------------------------------------------------------------------------------
   _nb_edges = mask.scan (blocks);
+  if (!_nb_edges) return;
 
   _tag = (*edges)._tag;
   cudaMalloc (&_edge_source, _nb_edges * sizeof(int));
@@ -373,11 +375,14 @@ void CUDA_edges<T>::build (CUDA_edges<T>* edges, CUDA_mask& mask, int blocks){
 //  cudaMalloc (&_edge_global_position, _nb_edges * sizeof(int));
 
   dim3 grid_dim (((*edges)._nb_edges + blocks - 1) / blocks);
-  compact_stream<int><<<grid_dim,blocks>>> (_edge_source, (*edges)._edge_source, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
-  compact_stream<int><<<grid_dim,blocks>>> (_edge_target, (*edges)._edge_target, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
-  compact_stream<T><<<grid_dim,blocks>>> (_edge_weight, (*edges)._edge_weight, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
-  compact_stream<int><<<grid_dim,blocks>>> (_edge_tag, (*edges)._edge_tag, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
-//  compact_stream<int><<<grid_dim,blocks>>> (_edge_global_position, mask.cuda_mask_sum(), mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
+  compact_stream<<<grid_dim,blocks>>> (_edge_source,
+                                    (*edges)._edge_source, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
+  compact_stream<<<grid_dim,blocks>>> (_edge_target,
+                                    (*edges)._edge_target, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
+  compact_stream<<<grid_dim,blocks>>> (_edge_weight,
+                                    (*edges)._edge_weight, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
+  compact_stream<<<grid_dim,blocks>>> (_edge_tag,
+                                    (*edges)._edge_tag, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -393,6 +398,31 @@ void CUDA_edges<T>::build (CUDA_edges<T>* edges, CUDA_mask& mask, int *ACORN_pos
   dim3 grid_dim = (_nb_edges + blocks - 1) / blocks;
   convert2ACORN<<<grid_dim,blocks>>> (_ACORN_edge_source, _edge_source, ACORN_positions, _nb_edges);
   convert2ACORN<<<grid_dim,blocks>>> (_ACORN_edge_target, _edge_target, ACORN_positions, _nb_edges);
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_edges<T>::build_reverse_mask (const CUDA_edges<T>* edges, CUDA_mask& mask, int blocks){
+//---------------------------------------------------------------------------------------------------------------------
+  _nb_edges = mask.size() - mask.sum();
+  if (!_nb_edges) return;
+
+  _tag = (*edges)._tag;
+  cudaMalloc (&_edge_source, _nb_edges * sizeof(int));
+  cudaMalloc (&_edge_target, _nb_edges * sizeof(int));
+  cudaMalloc (&_edge_weight, _nb_edges * sizeof(T));
+  cudaMalloc (&_edge_tag, _nb_edges * sizeof(int));
+//  cudaMalloc (&_edge_global_position, _nb_edges * sizeof(int));
+
+  dim3 grid (((*edges)._nb_edges + blocks - 1) / blocks);
+  compact_stream_reverse_mask<<<grid,blocks>>> (_edge_source,
+                                    (*edges)._edge_source, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
+  compact_stream_reverse_mask<<<grid,blocks>>> (_edge_target,
+                                    (*edges)._edge_target, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
+  compact_stream_reverse_mask<<<grid,blocks>>> (_edge_weight,
+                                    (*edges)._edge_weight, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
+  compact_stream_reverse_mask<<<grid,blocks>>> (_edge_tag,
+                                    (*edges)._edge_tag, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -467,11 +497,15 @@ std::cout << red << "cut new edges cpu time : " << (long double)(end_clock-start
 template <class T>
 void CUDA_edges<T>::merge_edges (CUDA_edges<T>& next_layer_edges, CUDA_edges<T>& new_edges, int blocks){
 //---------------------------------------------------------------------------------------------------------------------
-  dim3 grid_dim ((_nb_edges + blocks - 1) / blocks);
-  merge<<<grid_dim,blocks>>> (_edge_source, next_layer_edges._edge_source, new_edges._edge_source, next_layer_edges._nb_edges, _nb_edges);
-  merge<<<grid_dim,blocks>>> (_edge_target, next_layer_edges._edge_target, new_edges._edge_target, next_layer_edges._nb_edges, _nb_edges);
-  merge<<<grid_dim,blocks>>> (_edge_weight, next_layer_edges._edge_weight, new_edges._edge_weight, next_layer_edges._nb_edges, _nb_edges);
-  merge<<<grid_dim,blocks>>> (_edge_tag, next_layer_edges._edge_tag, new_edges._edge_tag, next_layer_edges._nb_edges, _nb_edges);
+  dim3 grid ((_nb_edges + blocks - 1) / blocks);
+  merge<<<grid,blocks>>> (_edge_source,
+                         next_layer_edges._edge_source, new_edges._edge_source, next_layer_edges._nb_edges, _nb_edges);
+  merge<<<grid,blocks>>> (_edge_target,
+                         next_layer_edges._edge_target, new_edges._edge_target, next_layer_edges._nb_edges, _nb_edges);
+  merge<<<grid,blocks>>> (_edge_weight,
+                         next_layer_edges._edge_weight, new_edges._edge_weight, next_layer_edges._nb_edges, _nb_edges);
+  merge<<<grid,blocks>>> (_edge_tag,
+                         next_layer_edges._edge_tag, new_edges._edge_tag, next_layer_edges._nb_edges, _nb_edges);
   _tag = new_edges._tag;
 }
 

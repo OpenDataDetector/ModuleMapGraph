@@ -19,47 +19,46 @@ __global__ void convert (int* output, bool* input, int size){
 }
 
 
-//=====GPU functions for mask================================================
+//=====GPU functions for mask======================================================================
 
-//----------------------------------------------
+//-------------------------------------------------------------------------------------------------
 // do not call this function directly for mask objects - use the "reverse" method
 template <class T>
-__global__ void reverse_mask (T* mask, int size)
-//----------------------------------------------
-{
+__global__ void reverse_mask (T* mask, int size){
+//-------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= size) return;
 
   mask[i] = !mask[i];
 }
 
-//--------------------------------------------------------
+//-------------------------------------------------------------------------------------------------
 template <class T>
-__global__ void reverse_mask (T* rmask, T* mask, int size)
-//--------------------------------------------------------
-{
+__global__ void reverse_mask (T* rmask,
+                              const T* mask, int size){
+//-------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
 
   if (i < size)
     rmask[i] = !mask[i];
 }
 
-//------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------
 template <class T>
-__global__ void merge_masks (T* merged_mask, T* mask1, T* mask2, int size)
-//------------------------------------------------------------------------
-{
+__global__ void merge_masks (T* merged_mask,
+                             const T* mask1, const T* mask2, int size){
+//-------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
 
   if (i < size)
     merged_mask[i] = mask1[i] || mask2[i];
 }
 
-//-------------------------------------------------------
+//-------------------------------------------------------------------------------------------------
 template <class T>
-__global__ void tag_mask (T* mask, int* vector, int size)
-//-------------------------------------------------------
-{
+__global__ void tag_mask (T* mask,
+                          const int* vector, int size){
+//-------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
 
   if (i < size)
@@ -70,20 +69,20 @@ __global__ void tag_mask (T* mask, int* vector, int size)
 //=====GPU functions for mask======================================================================
 
 //-------------------------------------------------------------------------------------------------
-CUDA_mask::CUDA_mask (int size)
+CUDA_mask::CUDA_mask (int size){
 //-------------------------------------------------------------------------------------------------
-{
   _size = size;
+  _sum = 0;
   cudaMalloc (&_cuda_mask, _size * sizeof(int));
   cudaMalloc (&_cuda_mask_sum, (_size+1) * sizeof(int));
   cudaMemsetAsync (_cuda_mask, 0, _size * sizeof(int));
 }
 
-//-----------------------------------------------------
-CUDA_mask::CUDA_mask (int size, bool value, int blocks)
-//-----------------------------------------------------
-{
+//-------------------------------------------------------------------------------------------------
+CUDA_mask::CUDA_mask (int size, bool value, int blocks){
+//-------------------------------------------------------------------------------------------------
   _size = size;
+  _sum = 0;
   cudaMalloc (&_cuda_mask, _size * sizeof(int));
   cudaMalloc (&_cuda_mask_sum, (_size+1) * sizeof(int));
 
@@ -91,33 +90,34 @@ CUDA_mask::CUDA_mask (int size, bool value, int blocks)
   init_vector<<<grid_dim,blocks>>> (_cuda_mask, value, _size);
 }
 
-//----------------------
-CUDA_mask::~CUDA_mask ()
-//----------------------
-{
+//-------------------------------------------------------------------------------------------------
+CUDA_mask::~CUDA_mask (){
+//-------------------------------------------------------------------------------------------------
   if (_size) {
     cudaFree (_cuda_mask_sum);
     cudaFree (_cuda_mask);
   }
 }
 
-//-----------------------------
+//-------------------------------------------------------------------------------------------------
 void CUDA_mask::init (int size)
-//-----------------------------
+//-------------------------------------------------------------------------------------------------
 {
   assert (!_size);
   _size = size;
+  _sum = 0;
   cudaMalloc (&_cuda_mask, _size * sizeof(int));
   cudaMalloc (&_cuda_mask_sum, (_size+1) * sizeof(int));
   cudaMemsetAsync (_cuda_mask, 0, _size * sizeof(int));
 }
 
-//-----------------------------------------------------
+//-------------------------------------------------------------------------------------------------
 void CUDA_mask::init (int size, bool value, int blocks)
-//-----------------------------------------------------
+//-------------------------------------------------------------------------------------------------
 {
   assert (!_size);
   _size = size;
+  _sum = 0;
   cudaMalloc (&_cuda_mask, _size * sizeof(int));
   cudaMalloc (&_cuda_mask_sum, (_size+1) * sizeof(int));
 
@@ -125,24 +125,24 @@ void CUDA_mask::init (int size, bool value, int blocks)
   init_vector<<<grid_dim,blocks>>> (_cuda_mask, value, _size);
 }
 
-//------------------------------
+//-------------------------------------------------------------------------------------------------
 int CUDA_mask::scan (int blocks)
-//------------------------------
+//-------------------------------------------------------------------------------------------------
 {
   assert (_size);
-  int sum;
   ::scan (_cuda_mask_sum, _cuda_mask, blocks, _size);
-  cudaMemcpy (&sum, &_cuda_mask_sum[_size], sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpy (&_sum, &_cuda_mask_sum[_size], sizeof(int), cudaMemcpyDeviceToHost);
   cudaDeviceSynchronize();
 
-  return sum;
+  return _sum;
 }
 
-//----------------------------------
+//-------------------------------------------------------------------------------------------------
 void CUDA_mask::reverse (int blocks)
-//----------------------------------
+//-------------------------------------------------------------------------------------------------
 {
   assert (_size);
   dim3 grid_dim = (_size + blocks - 1) / blocks;
   reverse_mask<<<grid_dim,blocks>>> (_cuda_mask, _size);
+  _sum = 0;
 }

@@ -615,7 +615,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
 */
 
   std::ofstream outfile;
-  outfile.open("excel-data.txt", std::ios_base::app);
+  outfile.open("GB.excel-data.txt", std::ios_base::app);
 //  outfile.open("/scratch_ssd/chcollar/Tracking/excel-data.txt", std::ios_base::app);
 
   outfile << (long double)(end_timer - start_timer) / CLOCKS_PER_SEC << ","

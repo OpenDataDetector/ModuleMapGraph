@@ -34,20 +34,20 @@ template <class T> class CUDA_edge_layer_connector
 //================================================
 {
   private:
-    CUDA_graph<T> *_G;
-    bool *_hits_in_tracks; // hits[indice] = true if the hit is part of an existing track / false elsewhere (avoid track duplication)
+    CUDA_graph<T> *_G=nullptr;
+    bool *_hits_in_tracks=nullptr; // hits[indice] = true if the hit is part of an existing track / false elsewhere (avoid track duplication)
     int _nb_layers, _max_layers;
     int _nb_edges; // try to delete -> included in (*edges).nb_edges()
 //    int *_edges_position;
-    CUDA_edges<T> *_edges; // full list of edges after the cut of low scores
-    CUDA_edges<T> *_edge_layers; // list of layers that contains the edges with: next layer edge source = pervious layer edge target
+    CUDA_edges<T> *_edges=nullptr; // full list of edges after the cut of low scores
+    CUDA_edges<T> *_edge_layers=nullptr; // list of layers that contains the edges with: next layer edge source = pervious layer edge target
 //    CUDA_mask _last_edges_mask; // mask for last edges in *_edges
 //    int **_layer_edges_position;
     std::string _events_dir, _event_filename_pattern, _output_dir, _module_map_dir;
     T _weights_cut;
     int _min_hits;
     T _factor;
-    CUDA_tracks<T> *_tracks;
+    CUDA_tracks<T> *_tracks=nullptr;
 
     // GPU data
     int _blocks;
@@ -74,7 +74,6 @@ template <class T> class CUDA_edge_layer_connector
     int layers ();
     void layers_duplicate_edges (CUDA_edges<T>*, int);
     void sort (CUDA_edges<T>&, CUDA_edges<T>&, int);
-    void sort_dev (CUDA_edges<T>&, CUDA_edges<T>&, CUDA_mask&, int);
     inline std::pair<int*,int*> tracks_nbHits_hitIndices () {return std::pair<int*,int*> ((*_tracks).nb_hits(), (*_tracks).hits());}
     inline void filter () {_tracks->filter (_min_hits, _blocks);}
     void save (const std::string&);

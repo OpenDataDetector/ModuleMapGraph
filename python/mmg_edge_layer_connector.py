@@ -344,6 +344,7 @@ if __name__ == "__main__":
 #    print("hparams = ", hparams)
 
     data = GraphDataset(input_dir=hparams["input_dir"], num_events=6, hparams=hparams)
+#    data = GraphDataset(input_dir=hparams["input_dir"], num_events=10000, hparams=hparams)
 #    print("Number of graphs in the dataset = ", len(data))
 
     edge_layer_connector = EdgeLayerConnector(hparams)

@@ -362,6 +362,27 @@ void CUDA_edges<T>::reduce (CUDA_mask& mask, int *ACORN_positions, int blocks){
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
+void CUDA_edges<T>::reverse_reduce (CUDA_mask& rmask, int blocks){
+//---------------------------------------------------------------------------------------------------------------------
+  if (!_nb_edges) return;
+
+  CUDA_edges<T> new_edges;
+  new_edges.reverse_build (this, rmask, blocks);
+  cudaFree (_edge_tag);
+  cudaFree (_edge_weight);
+  cudaFree (_edge_target);
+  cudaFree (_edge_source);
+  _nb_edges = new_edges._nb_edges;
+  _tag = 0;
+  _edge_source = new_edges._edge_source;
+  _edge_target = new_edges._edge_target;
+  _edge_weight = new_edges._edge_weight;
+  _edge_tag = new_edges._edge_tag;
+  new_edges._nb_edges = 0; // to avoid memory deletion of temporary object (reallocated to current object)
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+template <class T>
 void CUDA_edges<T>::build (const CUDA_edges<T>* edges, CUDA_mask& mask, int blocks){
 //---------------------------------------------------------------------------------------------------------------------
   _nb_edges = mask.scan (blocks);
@@ -402,9 +423,9 @@ void CUDA_edges<T>::build (CUDA_edges<T>* edges, CUDA_mask& mask, int *ACORN_pos
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_edges<T>::build_reverse_mask (const CUDA_edges<T>* edges, CUDA_mask& mask, int blocks){
+void CUDA_edges<T>::reverse_build (const CUDA_edges<T>* edges, CUDA_mask& rmask, int blocks){
 //---------------------------------------------------------------------------------------------------------------------
-  _nb_edges = mask.size() - mask.sum();
+  _nb_edges = rmask.size() - rmask.sum();
   if (!_nb_edges) return;
 
   _tag = (*edges)._tag;
@@ -416,13 +437,13 @@ void CUDA_edges<T>::build_reverse_mask (const CUDA_edges<T>* edges, CUDA_mask& m
 
   dim3 grid (((*edges)._nb_edges + blocks - 1) / blocks);
   compact_stream_reverse_mask<<<grid,blocks>>> (_edge_source,
-                                    (*edges)._edge_source, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
+                                  (*edges)._edge_source, rmask.cuda_mask(), rmask.cuda_mask_sum(), (*edges)._nb_edges);
   compact_stream_reverse_mask<<<grid,blocks>>> (_edge_target,
-                                    (*edges)._edge_target, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
+                                  (*edges)._edge_target, rmask.cuda_mask(), rmask.cuda_mask_sum(), (*edges)._nb_edges);
   compact_stream_reverse_mask<<<grid,blocks>>> (_edge_weight,
-                                    (*edges)._edge_weight, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
+                                  (*edges)._edge_weight, rmask.cuda_mask(), rmask.cuda_mask_sum(), (*edges)._nb_edges);
   compact_stream_reverse_mask<<<grid,blocks>>> (_edge_tag,
-                                    (*edges)._edge_tag, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
+                                  (*edges)._edge_tag, rmask.cuda_mask(), rmask.cuda_mask_sum(), (*edges)._nb_edges);
 }
 
 //---------------------------------------------------------------------------------------------------------------------

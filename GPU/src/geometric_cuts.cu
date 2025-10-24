@@ -13,10 +13,10 @@
  **********************************************************************/
 
 
-// If USE_CUDA_LAUNCH_BOUNDS is enabled, we try to force the compiler to optimize
+// If MMG_USE_CUDA_LAUNCH_BOUNDS is enabled, we try to force the compiler to optimize
 // the allocation of registers, to fit a certain amount of blocks on a SM
 // Note that this requires hardcoding the blockdim at compiletime
-#ifdef USE_CUDA_LAUNCH_BOUNDS
+#ifdef MMG_USE_CUDA_LAUNCH_BOUNDS
 #define MMG_LAUNCH_BOUNDS(MAX_THREADS_PER_BLOCK, MIN_BLOCKS_PER_MP) __launch_bounds__(MAX_THREADS_PER_BLOCK, MIN_BLOCKS_PER_MP)
 #else
 #define MMG_LAUNCH_BOUNDS(blockdim, blocks) /*nothing*/

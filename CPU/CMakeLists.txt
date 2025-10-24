@@ -21,7 +21,7 @@ target_link_libraries(CPU_deps INTERFACE
 )
 
 add_library(
-MMG SHARED
+ModuleMapGraphMMG SHARED
 include/colors.hpp
 include/common_options.hpp
 src/common_options.cpp
@@ -30,17 +30,17 @@ headers/common_options
 headers/parameters
 )
 
-target_link_libraries(MMG PUBLIC CPU_deps)
-target_compile_options(MMG PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:-Xcompiler -Werror>)
-target_compile_options (MMG INTERFACE -O3 -D_GLIBCXX_USE_CXX11_ABI=1 -ltorch_cpu -lc10)
-set_target_properties(MMG PROPERTIES VERSION ${ModuleMapGraph_VERSION} SOVERSION ${ModuleMapGraph_VERSION_MAJOR})
+target_link_libraries(ModuleMapGraphMMG PUBLIC CPU_deps)
+target_compile_options(ModuleMapGraphMMG PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:-Xcompiler -Werror>)
+target_compile_options (ModuleMapGraphMMG INTERFACE -O3 -D_GLIBCXX_USE_CXX11_ABI=1 -ltorch_cpu -lc10)
+set_target_properties(ModuleMapGraphMMG PROPERTIES VERSION ${ModuleMapGraph_VERSION} SOVERSION ${ModuleMapGraph_VERSION_MAJOR})
 
 # ============
 # Hits Library
 # ============
 
 add_library(
-Hits SHARED
+ModuleMapGraphHits SHARED
 include/TTree_hits.hpp
 include/hit.hpp
 include/hits.hpp
@@ -55,14 +55,14 @@ headers/hits
 headers/hits_infos
 )
 
-target_link_libraries(Hits PUBLIC CPU_deps)
+target_link_libraries(ModuleMapGraphHits PUBLIC CPU_deps)
 
 # =================
 # Particles Library
 # =================
 
 add_library(
-Particles SHARED
+ModuleMapGraphParticles SHARED
 include/TTree_particles.hpp
 include/particle.hpp
 include/particles.hpp
@@ -74,14 +74,14 @@ headers/particle
 headers/particles
 )
 
-target_link_libraries(Particles PUBLIC CPU_deps)
+target_link_libraries(ModuleMapGraphParticles PUBLIC CPU_deps)
 
 # ==================
 # Module Map Library
 # ==================
 
 add_library(
-ModuleMap SHARED
+ModuleMapGraphModuleMap SHARED
 include/module_doublet.hpp
 include/module_triplet.hpp
 include/module_map_triplet.hpp
@@ -93,14 +93,14 @@ headers/module_triplet
 headers/module_map_triplet
 )
 
-target_link_libraries(ModuleMap PUBLIC CPU_deps)
+target_link_libraries(ModuleMapGraphModuleMap PUBLIC CPU_deps)
 
 # =============
 # Graph Library
 # =============
 
 add_library(
-Graph SHARED
+ModuleMapGraphGraph SHARED
 include/edge.hpp
 include/edge_true.hpp
 include/vertex.hpp
@@ -134,22 +134,22 @@ headers/strip_hit_pair
 headers/strip_module_DB
 )
 
-target_link_libraries(Graph PUBLIC CPU_deps)
+target_link_libraries(ModuleMapGraphGraph PUBLIC CPU_deps)
 
-if(WITH_NUMPY_EXPORT)
-  target_compile_definitions(Graph PUBLIC WITH_NUMPY_EXPORT)
-  target_link_libraries(Graph PUBLIC Boost::python Boost::numpy Python::Python Python::NumPy)
+if(MMG_WITH_NUMPY_EXPORT)
+  target_compile_definitions(ModuleMapGraphGraph PUBLIC MMG_WITH_NUMPY_EXPORT)
+  target_link_libraries(ModuleMapGraphGraph PUBLIC Boost::python Boost::numpy Python::Python Python::NumPy)
 endif()
 
-if(WITH_PYTORCH_EXPORT)
-  target_compile_definitions(Graph PUBLIC WITH_PYTORCH_EXPORT)
-  target_link_libraries(Graph PUBLIC ${TORCH_LIBRARIES})
+if(MMG_WITH_PYTORCH_EXPORT)
+  target_compile_definitions(ModuleMapGraphGraph PUBLIC MMG_WITH_PYTORCH_EXPORT)
+  target_link_libraries(ModuleMapGraphGraph PUBLIC ${TORCH_LIBRARIES})
 endif()
 
 # This library allows conveiently adding all the sublibraries as one target
 # TODO maybe refactor them into one actual shared library?
 add_library(CPU INTERFACE)
-target_link_libraries(CPU INTERFACE Hits Particles ModuleMap Graph)
+target_link_libraries(CPU INTERFACE ModuleMapGraphHits ModuleMapGraphParticles ModuleMapGraphModuleMap ModuleMapGraphGraph)
 
 # Add an alias target so we can also link to ModuleMapGraph::CPU when using FetchContent
 add_library(ModuleMapGraph::CPU ALIAS CPU)
@@ -168,10 +168,10 @@ add_executable (ModuleMapCyclesCleaner.exe utils/ModuleMapCyclesCleaner.cpp)
 add_executable (ModuleMapRoot2Txt.exe utils/ModuleMapRoot2Txt.cpp)
 
 target_link_libraries (c++.vs.exe)
-target_link_libraries (ModuleMapCreator.exe Hits Particles MMG ModuleMap)
-target_link_libraries (ModuleMapCreatorDouble.exe Hits Particles MMG ModuleMap)
-target_link_libraries (GraphBuilder.exe Hits Particles MMG Graph)
-target_link_libraries (converter.exe Hits Particles MMG)
+target_link_libraries (ModuleMapCreator.exe ModuleMapGraphHits ModuleMapGraphParticles ModuleMapGraphMMG ModuleMapGraphModuleMap)
+target_link_libraries (ModuleMapCreatorDouble.exe ModuleMapGraphHits ModuleMapGraphParticles ModuleMapGraphMMG ModuleMapGraphModuleMap)
+target_link_libraries (GraphBuilder.exe ModuleMapGraphHits ModuleMapGraphParticles ModuleMapGraphMMG ModuleMapGraphGraph)
+target_link_libraries (converter.exe ModuleMapGraphHits ModuleMapGraphParticles ModuleMapGraphMMG)
 target_link_libraries (ModuleMapFileMerger.exe CPU_deps)
 target_link_libraries (ModuleMapFileMergerDouble.exe CPU_deps)
 target_link_libraries (ModuleMapCyclesCleaner.exe CPU_deps)
@@ -183,7 +183,7 @@ target_link_libraries (ModuleMapRoot2Txt.exe CPU_deps)
 
 install(
   TARGETS
-    CPU CPU_deps MMG Hits Graph Particles ModuleMap
+    CPU CPU_deps ModuleMapGraphMMG ModuleMapGraphHits ModuleMapGraphGraph ModuleMapGraphParticles ModuleMapGraphModuleMap
     c++.vs.exe ModuleMapCreator.exe ModuleMapCreatorDouble.exe GraphBuilder.exe converter.exe
     ModuleMapFileMerger.exe ModuleMapFileMergerDouble.exe ModuleMapCyclesCleaner.exe ModuleMapRoot2Txt.exe
   EXPORT ModuleMapGraph

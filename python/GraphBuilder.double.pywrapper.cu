@@ -44,9 +44,6 @@ void GraphBuilder (int argc, char* argv[])
 //----------------------------------------
 {
   assert (!_nb_events);
-  clock_t start, end;
-
-  start = clock();
 
   boost::program_options::options_description desc;
   common_options my_common_options (desc);
@@ -70,7 +67,7 @@ void GraphBuilder (int argc, char* argv[])
   std::cout << red << "MMG: build Graphs on GPU" << reset;
   std::cout << red << "------------------------" << reset;
 
-  bool ACORN;
+  bool ACORN = false;
   _graph = new CUDA_graph_creator<data_type1,data_type2> (vm, ACORN);
 }
 
@@ -163,56 +160,6 @@ at::Tensor R (int event)
 }
 */
 
-
-// copy R GPU->CPU and sent it to python wrapper (temporary function / directly copy the pointer to GPU card)
-//------------------------------
-void hitID_cpu (uint64_t* hitID)
-//------------------------------
-{
-  hitID = _nodes.hitID().data();
-}
-
-
-//------------------------
-void R_cpu (data_type1* R)
-//------------------------
-{
-  R = _nodes.R().data();
-}
-
-
-//------------------------
-void z_cpu (data_type1* z)
-//------------------------
-{
-  z = _nodes.z().data();
-}
-
-
-//----------------------------
-void eta_cpu (data_type1* eta)
-//----------------------------
-{
-  eta = _nodes.eta().data();
-}
-
-
-//----------------------------
-void phi_cpu (data_type1* phi)
-//----------------------------
-{
-  phi = _nodes.phi().data();
-}
-
-
-//--------------------------------
-void edge_source_cpu (int* source)
-//--------------------------------
-{
-  source = _edges.edge_source().data();
-}
-
-
 //--------------------------------------
 void ACORN_edge_source_cpu (int* source)
 //--------------------------------------
@@ -221,14 +168,6 @@ void ACORN_edge_source_cpu (int* source)
   int nb_edges = _cuda_edges.nb_edges();
   cudaMemcpy (source, _cuda_edges.ACORN_source(), nb_edges * sizeof(int), cudaMemcpyDeviceToHost);
   cudaDeviceSynchronize();
-}
-
-
-//--------------------------------
-void edge_target_cpu (int* target)
-//--------------------------------
-{
-  target = _edges.edge_target().data();
 }
 
 

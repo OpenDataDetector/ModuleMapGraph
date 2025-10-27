@@ -29,6 +29,10 @@ target_compile_options (ModuleMapGraphGPU INTERFACE -O3)
 target_compile_features (ModuleMapGraphGPU INTERFACE cxx_std_20)
 set_target_properties(ModuleMapGraphGPU PROPERTIES VERSION ${ModuleMapGraph_VERSION} SOVERSION ${ModuleMapGraph_VERSION_MAJOR} BUILD_WITH_INSTALL_RPATH ON INSTALL_RPATH_USE_LINK_PATH ON)
 
+if(MMG_ENABLE_TIMING)
+  target_compile_definitions (ModuleMapGraphGPU PUBLIC MMG_ENABLE_TIMING)
+endif()
+
 if(MMG_USE_CUDA_LAUNCH_BOUNDS)
   target_compile_definitions (ModuleMapGraphGPU PUBLIC MMG_USE_CUDA_LAUNCH_BOUNDS)
 endif()

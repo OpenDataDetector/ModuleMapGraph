@@ -2,7 +2,7 @@
  * Module Map Graph library
  * Track reconstruction for HEP
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023 COLLARD Christophe
+ * copyright © 2022,2025 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -50,6 +50,7 @@
 #include <boost/regex.hpp>
 #include <particle>
 #include <TTree_particles>
+#include <string_utils>
 
 //================================
 template <class T> class particles

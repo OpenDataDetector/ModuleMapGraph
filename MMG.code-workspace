@@ -104,7 +104,8 @@
 			"csignal": "cpp",
 			"shared_mutex": "cpp",
 			"cuda_module_map_triplet": "cpp",
-			"cuda_stream_compaction": "cpp"
+			"cuda_stream_compaction": "cpp",
+			"ttree_dump": "cpp"
 		},
 		"workbench.editor.closeOnFileDelete": false,
 		"debug.saveBeforeStart": "none",

@@ -12,7 +12,7 @@
 import ROOT
 import argparse
 
-def compute_mean_rms(file_in,file_out,threshold_factor_rms,tolerance):
+def compute_mean_rms(file_in,file_out,threshold_factor_rms=0,tolerance=0):
     """
     From one module map with sum and sumSq of features, compute the mean and rms
     If a rms threshold factor is provided, the min/max values in the module map

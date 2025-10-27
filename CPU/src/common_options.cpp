@@ -64,7 +64,9 @@ void common_options::add_input_options (boost::program_options::options_descript
                     ("input-json", boost::program_options::value<bool>()->default_value(false), "Switch on to read '.json' file(s).")
                     ("log", boost::program_options::value<std::string>()->default_value(""), "Log directory location.")
                     ("restart-from", boost::program_options::value<int>()->default_value(0), "Restart program execution from given step.")
-                    ("end-at", boost::program_options::value<int>()->default_value(0), "Stop program execution at a given step.");
+                    ("end-at", boost::program_options::value<int>()->default_value(0), "Stop program execution at a given step.")
+                    ("input-dump", boost::program_options::value<std::string>()->default_value(""), "Input dump root file.")
+                    ("event-veto", boost::program_options::value<std::string>()->default_value(""), "Txt file listing the events to ignore.");
 }
 
 
@@ -82,11 +84,9 @@ void common_options::add_module_map_options (boost::program_options::options_des
 {
   // Add specific options for this example
   
-  opt.add_options() ("save-module-map-on-disk-root", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.root' output file(s).")
-//                    ("output-csv", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.csv' output file(s).")
-//                    ("output-obj", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.obj' ouput file(s).")
-//                    ("output-json", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.json' ouput file(s).")
-                    ("save-module-map-on-disk-txt", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.txt' ouput file(s).");
+  opt.add_options() ("save-module-map-on-disk-root", boost::program_options::value<bool>()->default_value(true), "Switch on to write '.root' output file(s).")
+                    ("save-module-map-on-disk-txt", boost::program_options::value<bool>()->default_value(false), "Switch on to write '.txt' ouput file(s).")
+                    ("input-file-dead-modules", boost::program_options::value<std::string>()->default_value(""), "Input text file containing modules ID to mask");
 }
 
 
@@ -241,102 +241,3 @@ void common_options::add_edge_layer_connector_options (boost::program_options::o
   opt.add_options() ("edge-layer-connector-weights-cut", boost::program_options::value<T>()->default_value(0.), "weight min value for edges cut");
   opt.add_options() ("edge-layer-connector-min-hits", boost::program_options::value<int>()->default_value(7), "min hits in a track");
 }
-
-/*
-Acts::Logging::Level common_options::read_log_level (const boost::program_options::variables_map& vm)
-{
-  return Acts::Logging::Level (vm["loglevel"].as<size_t>());
-}
-
-
-ActsExamples::Sequencer::Config common_options::read_sequencer_config (const boost::program_options::variables_map& vm)
-  {
-    ActsExamples::Sequencer::Config cfg;
-    cfg.skip = vm["skip"].as<size_t>();
-    if (not vm["events"].empty())
-      cfg.events = vm["events"].as<size_t>();
-    cfg.logLevel = read_log_level (vm);
-    cfg.numThreads = vm["jobs"].as<int>();
-    if (!vm["output-dir"].empty())
-      cfg.outputDir = vm["output-dir"].as<std::string>();
-
-  return cfg;
-}
-*/
-
-
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-/*
-void ActsExamples::Options::addOutputOptions(
-    boost::program_options::options_description& opt,
-    OutputFormat formatFlags) {
-  // Add specific options for this example
-  cout << "format flag = " << ACTS_CHECK_BIT(formatFlags, OutputFormat::Root) << endl;
-
-  opt.add_options()("output-dir", value<std::string>()->default_value(""),
-                    "Output directory location.");
-
-  if (ACTS_CHECK_BIT(formatFlags, OutputFormat::Root))
-    { cout << "root file format" << endl;
-      opt.add_options()("output-root", bool_switch(),
-                      "Switch on to write '.root' output file(s).");
-    } 
-
-  if (ACTS_CHECK_BIT(formatFlags, OutputFormat::Csv))
-    { cout << "CSV file format" << endl;
-      opt.add_options()("output-csv", bool_switch(),
-                      "Switch on to write '.csv' output file(s).");
-    }
-
-  if (ACTS_CHECK_BIT(formatFlags, OutputFormat::Obj))
-    { cout << "Obj file format" << endl;
-      opt.add_options()("output-obj", bool_switch(),
-                      "Switch on to write '.obj' ouput file(s).");
-    }
-
-  if (ACTS_CHECK_BIT(formatFlags, OutputFormat::Json))
-    { cout << "Json file format" << endl;
-      opt.add_options()("output-json", bool_switch(),
-                      "Switch on to write '.json' ouput file(s).");
-    }
-
-  if (ACTS_CHECK_BIT(formatFlags, OutputFormat::Txt))
-    { cout << "Txt file format" << endl;
-      opt.add_options()("output-txt", bool_switch(),
-                      "Switch on to write '.txt' ouput file(s).");
-    }
-}
-
-
-Acts::Logging::Level ActsExamples::Options::readLogLevel(
-    const boost::program_options::variables_map& vm) {
-  return Acts::Logging::Level(vm["loglevel"].as<size_t>());
-}
-
-ActsExamples::Sequencer::Config ActsExamples::Options::readSequencerConfig(
-    const boost::program_options::variables_map& vm) {
-  Sequencer::Config cfg;
-  cfg.skip = vm["skip"].as<size_t>();
-  if (not vm["events"].empty()) {
-    cfg.events = vm["events"].as<size_t>();
-  }
-  cfg.logLevel = readLogLevel(vm);
-  cfg.numThreads = vm["jobs"].as<int>();
-  if (not vm["output-dir"].empty()) {
-    cfg.outputDir = vm["output-dir"].as<std::string>();
-  }
-  return cfg;
-}
-
-// Read the random numbers config.
-ActsExamples::RandomNumbers::Config
-ActsExamples::Options::readRandomNumbersConfig(
-    const boost::program_options::variables_map& vm) {
-  ActsExamples::RandomNumbers::Config cfg;
-  cfg.seed = vm["rnd-seed"].as<uint64_t>();
-  return cfg;
-}
-
-*/

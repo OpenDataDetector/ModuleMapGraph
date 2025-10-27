@@ -15,52 +15,62 @@
 
 //=====Private methods for module map triplet===========================================
 
-
-//=====Public methods for module map triplet============================================
-
-
-//-------------------------------------------------------------------------------------------------------------------------
 template <class T>
-module_map_triplet<T>::module_map_triplet (boost::program_options::variables_map& po_vm, const std::string& hits_filenames, 
-                                           const std::string& particles_filenames)
-//-------------------------------------------------------------------------------------------------------------------------
+void module_map_triplet<T>::init(boost::program_options::variables_map& po_vm)
 {
-  std::string events_path = po_vm["input-dir"].as<std::string> () + "/";
-  std::string module_map_dir = po_vm["input-module-map"].template as<std::string> ();
-  int min_N_hits = po_vm["min-nhits"].as<long unsigned int> ();
-  T min_pt = po_vm["min-pt-cut"].as<T> ();
-  T max_pt = po_vm["max-pt-cut"].as<T> ();
+  _min_N_hits = po_vm["min-nhits"].as<long unsigned int> ();
+  _min_pt = po_vm["min-pt-cut"].as<T> ();
+  _max_pt = po_vm["max-pt-cut"].as<T> ();
+
   _strip_hit_pair = po_vm["strip-hit-pair"].as<bool> ();
   _drsel = static_cast<DRsel>(po_vm["drsel"].as<int>());
   _closest_to_vertex = po_vm["closest-to-vertex"].as<bool> ();
 
-  if (_drsel == POS_dr) std::cout << "Keeping only triplets with dr >= 0 " << std::endl;
-  if (_drsel == STRICTPOS_dr) std::cout << "Keeping only triplets with dr > 0 " << std::endl;
+  // Initialise list of events to be ignored
+  // ---------------------------------------
+  _event_veto = {};
 
-  // open files containing events filenames
-  std::ifstream h_file (hits_filenames);
-  if (h_file.fail()) throw std::invalid_argument ("Cannot open file " + hits_filenames);
-  std::ifstream p_file (particles_filenames);
-  if (p_file.fail()) throw std::invalid_argument ("Cannot open file " + particles_filenames);
+  std::string events_veto = po_vm["event-veto"].as<std::string>();
+  if(events_veto != ""){
+    std::ifstream events_to_ignore(events_veto);
 
-  std::string hits_filename, particles_filename;
-  h_file >> hits_filename;
-  p_file >> particles_filename;
+    if (!events_to_ignore.is_open())
+      throw std::invalid_argument("Cannot open file "+events_veto);
 
-  for (; !h_file.eof() && !p_file.eof();) {
-    std::string event_id = boost::regex_replace (hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
-    if (event_id != boost::regex_replace (particles_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1")))
-      throw std::invalid_argument ("hits and particules file are not part of the same event");
-
-    add_event_triplets (events_path, hits_filename, particles_filename, min_N_hits, min_pt, max_pt);
-    h_file >> hits_filename;
-    p_file >> particles_filename;
+    std::cout<<"Ignoring events listed in "<<events_veto<<std::endl;
+    ULong64_t event(0);
+    while(events_to_ignore >> event){
+      _event_veto.insert(event);
+    }
+    events_to_ignore.close();
   }
 
-  h_file.close();
-  p_file.close();
+  // Initialise list of modules to be ignored
+  // ----------------------------------------
+  _dead_module_ids = {};
+  std::string  list_dead_modules = po_vm["input-file-dead-modules"].as<std::string>();
+  if(list_dead_modules != ""){
+    std::ifstream modules_to_ignore(list_dead_modules);
 
-  // map doublets and modules
+    if(!modules_to_ignore.is_open())
+      throw std::invalid_argument("Cannot open file "+list_dead_modules);
+
+    std::cout<<"Ignoring modules listed in "<<list_dead_modules<<std::endl;
+    uint64_t module_ID(0);    
+    while(modules_to_ignore >> module_ID){
+      _dead_module_ids.insert(module_ID);
+    }
+    modules_to_ignore.close();
+  }
+
+  if (_drsel == POS_dr) std::cout << "Keeping only triplets with dr >= 0 " << std::endl;
+  if (_drsel == STRICTPOS_dr) std::cout << "Keeping only triplets with dr > 0 " << std::endl;
+}
+
+
+template <class T>
+void module_map_triplet<T>::make_module_map_singlet()
+{
   int loop = 0;
   for (std::pair<std::vector<uint64_t>, module_doublet<T>> ModuleDoublet : _module_map_doublet) {
     
@@ -80,35 +90,228 @@ module_map_triplet<T>::module_map_triplet (boost::program_options::variables_map
   std::cout << green << "# modules in MM = " << _module_map.size() << reset;
 }
 
+//=====Public methods for module map triplet============================================
 
-/*
-//---------------------------------------------------------------------------------
+// -----------------------------------------------------
+// To build a module map directly from a Root Dump file
+// -----------------------------------------------------
 template <class T>
-template <class Tf>
-module_map_triplet<T>::module_map_triplet (module_map_triplet<Tf>& ModuleMap)
-//---------------------------------------------------------------------------------
+module_map_triplet<T>::module_map_triplet(boost::program_options::variables_map& po_vm)
 {
-//    TTree_particles<T> _ModMap_particles;
-//    std::vector<geometric_cuts<T>> _cuts12, _cuts23;
-    std::transform(ModuleMap.cuts12().begin(), ModuleMap.cuts12().end(), std::back_inserter(_cuts12), [] (const int value)
-    { 
-      return static_cast<data_type1> (value); 
-    });
+  // Basic initialization
+  init(po_vm);
 
-//    std::multimap <std::vector<uint64_t>, module_triplet<T>> _module_map_triplet;
-//    std::multimap <std::vector<uint64_t>, module_doublet<T>> _module_map_doublet;
-//    std::multimap <std::vector<uint64_t>, int> _module_map_pairs;
-//    std::multimap <uint64_t, int> _module_map;
+  // Open dump file
+  std::string dump_file = po_vm["input-dump"].as<std::string>();
+  TFile* f = TFile::Open(dump_file.c_str());
 
-//    std::multimap <std::vector<uint64_t>, unsigned int> _module_map_doublet;
-//    module_doublet<T> *_module_doublets;
-    ///    std::multimap <std::vector<uint64_t>, std::vector<int>> _moduleID_particles;
-//    std::multimap <std::vector<uint64_t>, std::vector<int>> _modules_particles; // module1, module2, module3 <-> particles position in TTp
-//    std::multimap <std::vector<uint64_t>, std::vector<T>> _modules_particlesKey; // probasbly useless ?
-//    std::multimap <std::vector<T>, int> _particlesSPECS_TTp_link;
+  if(!f){
+    throw std::invalid_argument ("Cannot open dump file "+dump_file);
+  }
+
+  TTree* dump_tree = (TTree*) f->Get("GNN4ITk");
+
+  if(!dump_tree){
+    throw std::invalid_argument ("Cannot get TTree GNN4ITk in dump file "+dump_file);
+  }
+
+  std::cout<<"Setting up Root Dump reading for file "<<dump_file<<std::endl;
+  TTree_dump dump(dump_tree);
+
+  int Nevents = dump_tree->GetEntries();
+
+  std::cout<<"Processing "<<Nevents<<" events"<<std::endl;
+  for(int i(0); i<Nevents; ++i){
+    dump.GetEntry(i);
+
+    // Some sanity checks on the event
+    if(dump.nPartEVT==0){
+      std::cout<<"Event "<<dump.event_number<<" has no particle, ignoring it."<<std::endl;
+      continue;
+    }
+
+    if(dump.nSP==0){
+      std::cout<<"Event "<<dump.event_number<<" has no Space Point, ignoring it."<<std::endl;
+      continue;
+    }
+
+    if(dump.nCL==0){
+      std::cout<<"Event "<<dump.event_number<<" has no particle, ignoring it."<<std::endl;
+      continue;
+    }
+
+    int nlinks=0;
+    for(const auto& links : *dump.CLparticleLink_barcode){
+        nlinks += links.size();
+        if(nlinks>0) break; // to speed up the check
+    }
+    if(nlinks==0){
+        std::cout<<"WARNING : CL->particles links are all empty in this event, ignoring it!"<<std::endl;
+        continue;
+    }
+
+    if(!_event_veto.empty()){
+      if( _event_veto.find(dump.event_number) != _event_veto.end() ) continue;
+    }
+
+    // Make TTree_particles and TTree_hits
+    TTree_particles<T> TTp(dump);
+    TTree_hits<T> TTh(dump,_dead_module_ids);
+
+    // Sanity check in case we are ignoring some modules,
+    // we can end up without any space points
+    if(!_dead_module_ids.empty() && TTh.size()==0){
+      std::cout<<"WARNING : After ignorning some modules, no space points are left ignoring event "<<dump.event_number<<std::endl;
+      continue;
+    }
+
+    add_event_triplets (TTp, TTh, _min_N_hits, _min_pt, _max_pt);
+  }
+
+  // map doublets and modules
+  make_module_map_singlet();
 }
-*/
 
+//-------------------------------------------------------------------------------------------------------------------------
+template <class T>
+module_map_triplet<T>::module_map_triplet (boost::program_options::variables_map& po_vm, const std::string& hits_filenames, 
+                                           const std::string& particles_filenames)
+//-------------------------------------------------------------------------------------------------------------------------
+{
+  std::string events_path = po_vm["input-dir"].as<std::string> () + "/";
+  std::string module_map_dir = po_vm["input-module-map"].template as<std::string> ();
+  
+  // Basic initialization
+  init(po_vm);
+
+  // open files containing events filenames
+  std::ifstream h_file (hits_filenames);
+  if (h_file.fail()) throw std::invalid_argument ("Cannot open file " + hits_filenames);
+  std::ifstream p_file (particles_filenames);
+  if (p_file.fail()) throw std::invalid_argument ("Cannot open file " + particles_filenames);
+
+  std::string hits_filename, particles_filename;
+  h_file >> hits_filename;
+  p_file >> particles_filename;
+
+  for (; !h_file.eof() && !p_file.eof();) {
+    std::string event_id = boost::regex_replace (hits_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
+    if (event_id != boost::regex_replace (particles_filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1")))
+      throw std::invalid_argument ("hits and particules file are not part of the same event");
+
+    add_event_triplets (events_path, hits_filename, particles_filename, _min_N_hits, _min_pt, _max_pt);
+    h_file >> hits_filename;
+    p_file >> particles_filename;
+  }
+
+  h_file.close();
+  p_file.close();
+
+  // map doublets and modules
+  make_module_map_singlet();
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+template <class T>
+void module_map_triplet<T>::add_event_triplets (TTree_particles<T>& TTp, TTree_hits<T>& TThits, 
+                                                const int& min_N_hits, const T& min_pt, const T& max_pt)
+//----------------------------------------------------------------------------------------------------------------------
+{
+  // Retrieve the hits info for all particles, with a specific handling of split clusters
+  // When several clusters of a same particle are on the same module, 
+  // we keep only the farest to the interaction vertex
+  hits_infos<T> HitsInfos (TThits, TTp, _closest_to_vertex);
+
+
+  //std::ofstream debug_file("debug_particles_seen_event"+std::to_string(TTp.event_ID())+".txt");
+
+  // loop on particles (faster - no particles set to 0 like in hits)
+  for (int pID=0; pID<TTp.size(); pID++){
+    TTp.get (pID);
+    uint64_t particleID = TTp.particle_ID();
+
+    //----------
+    // cut on pt
+    //----------
+    if (0.001*TTp.pT() < min_pt) continue;
+    if (max_pt && 0.001*TTp.pT() > max_pt) continue;
+
+    //------------------------------------
+    // cut on barcode (ignore secondaries)
+    //------------------------------------
+    if (TTp.barcode() > 200000) continue;
+
+    //---------------------------
+    // We do not follow electrons
+    //---------------------------
+    if (abs (TTp.pdgID()) == 11) continue;
+
+    //-------------------------------------------------
+    // Preselection on number of hits (at least 2 hits)
+    //-------------------------------------------------
+    std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> HitRange = HitsInfos.particleID_equal_range (particleID); // test on HitsInfo (should be faster)
+    int size = distance (HitRange.first, HitRange.second);
+    if (size < min_N_hits) continue; //remove particles leaving less than min_N_hits here
+
+    // --------------------------
+    // Ignore particle of eta > 4
+    // --------------------------
+    if (abs (TTp.eta ()) > 4) continue;
+
+    // ------------------------------------------------------------
+    // Ignore particles produced in a radius 260mm away of the beam
+    // ------------------------------------------------------------
+    if (std::sqrt(TTp.vx()*TTp.vx() + TTp.vy()*TTp.vy()) > 260) continue;
+
+    //debug_file << particleID << " , " << size << " ; ";//<< std::endl;
+
+    //--------------------
+    // Module Map creation
+    //--------------------
+
+    for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> hit = HitRange.first; hit != HitRange.second; hit++){
+      int it1 = hit->second;
+      //debug_file<< TThits.hit_id(it1)<<" ";
+      std::_Rb_tree_iterator<std::pair<const uint64_t, int>> next_hit, next_next_hit;
+      next_next_hit = next_hit = hit;
+      int it2 = (++next_hit)->second;
+      if (next_hit == HitRange.second) {
+        //debug_file<< TThits.hit_id(it2)<<" ";
+        break;
+      }
+
+      int it3 = (++(++next_next_hit))->second;
+      if (next_next_hit == HitRange.second){
+        //debug_file<< TThits.hit_id(it2)<<" ";
+        break;
+      } 
+
+      uint64_t module1 = TThits.module_ID(it1);
+      uint64_t module2 = TThits.module_ID(it2);
+      uint64_t module3 = TThits.module_ID(it3);
+      const std::vector<uint64_t> module = {module1, module2, module3};
+
+      geometric_cuts<T> cuts12 (TThits, it1, it2);
+      geometric_cuts<T> cuts23 (TThits, it2, it3);
+
+      cuts12.check_cut_values ();
+      cuts23.check_cut_values ();
+
+      // If desired, ignore triplets going backwards or with dr==0
+      if (_drsel == POS_dr && (cuts12.dr()<0 || cuts23.dr()<0)) continue;
+      if (_drsel == STRICTPOS_dr && (cuts12.dr()<=0 || cuts23.dr()<=0)) continue;
+
+      T diff_dzdr = Diff_dzdr (TThits, it1, it2, it3);
+      T diff_dydx = Diff_dydx (TThits, it1, it2, it3);
+
+      add_triplet_occurence (module, TThits, TTp, cuts12, cuts23, diff_dzdr, diff_dydx, it1, it2, it3);
+      
+    }
+    //debug_file<<std::endl;
+  }
+
+  //debug_file.close();
+}
 
 //----------------------------------------------------------------------------------------------------------------------
 template <class T>
@@ -141,85 +344,7 @@ void module_map_triplet<T>::add_event_triplets (const std::string& path,
     TTp.read (path + particles_filename);
   else throw std::invalid_argument ("unknown extension for particles file" + particles_filename);
 
-  using HitGraphContainer = boost::unordered::unordered_map<long unsigned int, int>::iterator;
-
-  // Retrieve the hits info for all particles, with a specific handling of split clusters
-  // When several clusters of a same particle are on the same module, 
-  // we keep only the farest to the interaction vertex
-  hits_infos<T> HitsInfos (TThits, TTp, _closest_to_vertex);
-
-  // loop on particles (faster - no particles set to 0 like in hits)
-  for (int pID=0; pID<TTp.size(); pID++){
-    TTp.get (pID);
-    uint64_t particleID = TTp.particle_ID();
-//    T pT = 0.001 * TTp.pT();
-//    std::cout << "PID = " << TTp.particle_ID() << std::endl;
-
-    //----------
-    // cut on pt
-    //----------
-    if (0.001*TTp.pT() < min_pt) continue;
-    if (max_pt && 0.001*TTp.pT() > max_pt) continue;
-
-    //------------------------------------
-    // cut on barcode (ignore secondaries)
-    //------------------------------------
-    if (TTp.barcode() > 200000) continue;
-
-    //--------------------------------
-    // Do we want to follow electron ?
-    //--------------------------------
-//    if (not_follow_electrons)
-      if (abs (TTp.pdgID()) == 11) continue;
-
-    //-------------------------------------------------
-    // Preselection on number of hits (at least 2 hits)
-    //-------------------------------------------------
-//    std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> HitRange = TThits.particleID_equal_range (particleID);
-    std::pair<std::_Rb_tree_iterator<std::pair<const uint64_t, int>>, std::_Rb_tree_iterator<std::pair<const uint64_t, int>>> HitRange = HitsInfos.particleID_equal_range (particleID); // test on HitsInfo (should be faster)
-    int size = distance (HitRange.first, HitRange.second);
-    if (size < min_N_hits) continue; //remove particles leaving less than min_N_hits here
-
-    if (abs (TTp.eta ()) > 4) continue;
-
-    if (std::sqrt(TTp.vx()*TTp.vx() + TTp.vy()*TTp.vy()) > 260) continue;
-
-    //--------------------
-    // Module Map creation
-    //--------------------
-
-    for (std::_Rb_tree_iterator<std::pair<const uint64_t, int>> hit = HitRange.first; hit != HitRange.second; hit++){
-      int it1 = hit->second;
-      std::_Rb_tree_iterator<std::pair<const uint64_t, int>> next_hit, next_next_hit;
-      next_next_hit = next_hit = hit;
-      int it2 = (++next_hit)->second;
-      if (next_hit == HitRange.second) break;
-
-      int it3 = (++(++next_next_hit))->second;
-      if (next_next_hit == HitRange.second) break;
-
-      uint64_t module1 = TThits.module_ID(it1);
-      uint64_t module2 = TThits.module_ID(it2);
-      uint64_t module3 = TThits.module_ID(it3);
-      const std::vector<uint64_t> module = {module1, module2, module3};
-
-      geometric_cuts<T> cuts12 (TThits, it1, it2);
-      geometric_cuts<T> cuts23 (TThits, it2, it3);
-
-      cuts12.check_cut_values ();
-      cuts23.check_cut_values ();
-
-      // If desired, ignore triplets going backwards or with dr==0
-      if (_drsel == POS_dr && (cuts12.dr()<0 || cuts23.dr()<0)) continue;
-      if (_drsel == STRICTPOS_dr && (cuts12.dr()<=0 || cuts23.dr()<=0)) continue;
-
-      T diff_dzdr = Diff_dzdr (TThits, it1, it2, it3);
-      T diff_dydx = Diff_dydx (TThits, it1, it2, it3);
-
-      add_triplet_occurence (module, TThits, TTp, cuts12, cuts23, diff_dzdr, diff_dydx, it1, it2, it3);
-      
-    }
-  }
+  add_event_triplets(TTp,TThits,min_N_hits,min_pt,max_pt);
 }
 
 
@@ -782,3 +907,6 @@ void module_map_triplet<T>::read_TTree (std::string MM_input)
   std::cout << "Module Map loaded in memory" << std::endl;
   std::cout << "cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
 }
+
+//template class module_map_triplet<data_type2>;
+//template class module_map_triplet<double>;

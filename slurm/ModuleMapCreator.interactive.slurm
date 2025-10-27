@@ -48,14 +48,12 @@ echo 'Working directory: ' $1
 source $1/setup_cvmfs_lcg.cpu.sh
 
 #execute program
-$1/build/g++/CPU/ModuleMapCreator.exe \
+$1/build/g++/CPU/ModuleMapCreatorDouble.exe \
     --input-dir=$2 \
     --output-module-map=$3/ModuleMap.$4.root \
     --min-pt-cut=1. \
     --min-nhits=3 \
-    --drsel=$5 \
-    --closest-to-vertex=$6 \
-    --nan2zero=$7 \
+    --closest-to-vertex=true \
     --log=$3   
 
 cd $1

@@ -296,7 +296,7 @@ CUDA_edge_layer_connector<T>::CUDA_edge_layer_connector (boost::program_options:
   null_kernel<<<1,1>>> ();
   cudaDeviceSynchronize();
   clock_t end_null = clock();
-  std::cout << red << "init card cpu time : " << (long double)(end_null-start_null)/CLOCKS_PER_SEC << reset;
+  std::cout << red << "init card cpu time : " << (double)(end_null-start_null)/CLOCKS_PER_SEC << reset;
 
   for (; !e_file.eof() && !v_file.eof() && !t_file.eof();) {
     std::cout << "vertices filename = " << vertices_filename << std::endl;
@@ -429,7 +429,7 @@ std::cout << "real tracks filename = " << tracks_filename << std::endl;
     std::cout << blue << "% of perfects in true tracks = " << (float) nb_perfects / (float) real_tracks.nb_tracks() * 100  << reset;
     std::cout << magenta << "% of partials in reconstructed = " << (float) nb_partials / (float) nb_reconstructed_tracks * 100  << reset;
     std::cout << magenta << "% of partials in true tracks = " << (float) nb_partials / (float) real_tracks.nb_tracks() * 100  << reset;
-    std::cout << red << "total GPU time for reco = " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
+    std::cout << red << "total GPU time for reco = " << (double)(end - start) / CLOCKS_PER_SEC << reset;
     std::cout << green << "memory = " << (total_memory - free_memory)/pow(1024,3) << reset;
 cudaDeviceSynchronize();
     cudaFree (nb_hits_sum);

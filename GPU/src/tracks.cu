@@ -80,11 +80,11 @@ __global__ void print_statistics (int i, int *true_positive, int *false_positive
 
   int p = positions[i];
   float TP = (float) true_positive[i] / (float) (nb_real_tracks[p+1] - nb_real_tracks[p]) * 100;
-  printf ("True Positive = %.2f\%\n", TP);
+  printf ("True Positive = %.2f%%\n", TP);
   float FP = (float) false_positive[i] / (float) (nb_real_tracks[p+1] - nb_real_tracks[p]) * 100;
-  printf ("False Positive = %.2f\%\n", FP);
+  printf ("False Positive = %.2f%%\n", FP);
   float FN = (float) missed[i] / (float) (nb_real_tracks[p+1] - nb_real_tracks[p]) * 100;
-  printf ("False Positive = %.2f\%\n", FN);
+  printf ("False Positive = %.2f%%\n", FN);
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -415,7 +415,6 @@ void CUDA_tracks<T>::filter (int min_hits, int blocks)
   cudaMalloc (&initial_positions, _max_tracks * sizeof(int));
   init_vector<<<grid_dim,blocks>>> (initial_positions, _max_tracks);
 
-  int full_size = _size;
   int full_max_tracks = _max_tracks;
   _max_tracks = tracks_filter.scan (blocks);
   _size = _max_tracks * _max_hits_per_track;

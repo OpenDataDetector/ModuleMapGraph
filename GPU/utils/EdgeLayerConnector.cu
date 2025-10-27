@@ -56,8 +56,8 @@ int main (int argc, char* argv[])
   CUDA_edge_layer_connector<data_type1> MM_graph (vm);
   end = clock();
 
-  std::cout << "tracks reconstruction cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
-  int time = (long double)(end-start)/CLOCKS_PER_SEC;
+  std::cout << "tracks reconstruction cpu time : " << (double)(end-start)/CLOCKS_PER_SEC << std::endl;
+  int time = (double)(end-start)/CLOCKS_PER_SEC;
   int min = time / 60;
   int sec = time - 60 * min;
   std::cout << green << "tracks reconstruction cpu time : " << min << "'" << sec << "\"" << reset;

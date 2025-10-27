@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 
 # Project's name
 project (ModuleMapGraph
-         VERSION 1.1.5
+         VERSION 1.1.7
          LANGUAGES CXX)
 
 cmake_policy(SET CMP0115 NEW)
@@ -13,6 +13,7 @@ include(GNUInstallDirs)
 # Setup compile options
 option(MMG_USE_MPI OFF "Build MPI version")
 option(MMG_USE_CUDA OFF "Build CUDA version")
+option(MMG_ENABLE_TIMING OFF "Enable code timing measurements")
 option(MMG_USE_CUDA_LAUNCH_BOUNDS "Whether to use launch bounds to optimize performance")
 option(MMG_WITH_NUMPY_EXPORT ON "Add methods to export to numpy *.npz")
 option(MMG_WITH_PYTORCH_EXPORT OFF "Add methods to export to pytorch *.pyg")

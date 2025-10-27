@@ -71,6 +71,38 @@ TTree_particles<T>::TTree_particles (const TTree_particles<T>& p)
 }
 
 
+
+//---------------------------------------------------------
+template <class T>
+TTree_particles<T>::TTree_particles(const TTree_dump& dump)
+//---------------------------------------------------------
+{
+  allocate_memory();
+  if(dump.nPartEVT){
+    //uint width=(dump.event_number==15 || dump.event_number==140)? 8 : 7;
+    for(int i(0); i<dump.nPartEVT; ++i){
+      
+      // Make PID from barcode and subevent (as in acorn)
+      uint64_t particle_id = make_particle_id(dump.subevent[i],dump.barcode[i],7);
+
+      (*_event_id).push_back(dump.event_number);
+      (*_particle_ID).push_back (particle_id);
+      (*_subevent).push_back (dump.subevent[i]);
+      (*_barcode).push_back (dump.barcode[i]);
+      (*_pdgID).push_back (dump.pdg_id[i]);
+      (*_eta).push_back (dump.eta[i]);
+      (*_pT).push_back (dump.pt[i]);
+      (*_vx).push_back (dump.vx[i]);
+      (*_vy).push_back (dump.vy[i]);
+      (*_vz).push_back (dump.vz[i]);
+
+      _particleID_TTreeParticles_map.insert (std::pair<uint64_t, int> (particle_id, _size));
+      _size++;
+    }
+  }
+}
+
+
 //-------------------------------------
 template <class T>
 TTree_particles<T>::~TTree_particles ()
@@ -339,3 +371,5 @@ void TTree_particles<T>::read (const std::string& filename)
   for (int i=0; i<_size; i++)
     _particleID_TTreeParticles_map.insert (std::pair<uint64_t, int> ((*_particle_ID)[i], i));
 }
+
+//template class TTree_particles<double>;

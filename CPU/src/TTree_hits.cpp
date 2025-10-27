@@ -13,10 +13,10 @@
 #include "TTree_hits.hpp"
 
 
-//------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T>
 void TTree_hits<T>::allocate_memory ()
-//------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 {
   _hardware = new std::vector<std::string>;
   _barrel_endcap = new std::vector<int>;
@@ -47,10 +47,10 @@ void TTree_hits<T>::allocate_memory ()
 }
 
 
-//----------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T>
 TTree_hits<T>::TTree_hits (bool true_graph, bool extra_feat)
-//----------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 {
   _true_graph = true_graph;
   _extra_features = extra_feat;
@@ -58,10 +58,10 @@ TTree_hits<T>::TTree_hits (bool true_graph, bool extra_feat)
 }
 
 
-//--------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T>
 TTree_hits<T>::TTree_hits (const TTree_hits<T>& TTh)
-//--------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 {
   _size = 0;
   _position = -1;
@@ -85,11 +85,137 @@ int i = 0;
 }
 */
 
+//---------------------------------------------------------------------------------------------------------------------
+template <class T>
+TTree_hits<T>::TTree_hits (const TTree_dump& dump, const std::set<uint64_t>& dead_module_ids)
+//---------------------------------------------------------------------------------------------------------------------
+{
+  // For now do not support extra features
+  _extra_features=false;
+  allocate_memory();
 
-//---------------------------
+  // Determine the cl_index -> cluster position in branch mapping
+  std::map<int,int> clIndex2Pos;
+  for(int cl(0); cl<dump.nCL; ++cl){
+    clIndex2Pos[ dump.CLindex[cl] ] = cl;
+  }
+
+  if(dump.nSP){
+    //uint width=(dump.event_number==15 || dump.event_number==140)? 8 : 7;
+
+    for(int i(0); i<dump.nSP; ++i){
+
+      // Determine first the position in the Cluster branch of the clusters corresponding to the clusters 1 and 2
+      int cl1_index=dump.SPCL1_index[i];
+      int cl2_index=dump.SPCL2_index[i];
+      bool isSTRIP = cl2_index>=0;
+      int cl1_position = clIndex2Pos.at(cl1_index);
+      int cl2_position = (isSTRIP)? clIndex2Pos.at(cl2_index) : -1;
+
+      // Check if we are on a dead module and we should ignore the SP
+      if(!dead_module_ids.empty()){
+        uint64_t module_ID = dump.CLmoduleID[cl1_position];
+        if( dead_module_ids.find(module_ID) != dead_module_ids.end() ) continue;
+      }
+
+      // Remove overlap SP that we do not want: need to macth to cl1 and cl2
+      // remove phi overlap SP in:
+      // - barrel,
+      // - endcap in the 3 internal eta physical modules (i.e. eta_module<=9),
+      // - endcap overlap between different petals in the 3 external eta physical modules. Code explanation:
+      //    phi_module_1%4 relabels modules with indexes 0, 1, 2, 3.
+      //    Modules 0 and 1 are in a common petal, lets call it petal A, and modules 2 and 3 are in another common petal, call it petal B.
+      //    phi_module_1%4>1 gives False for petal A, and True for petal B.
+      //    The condition (phi_module_1%4>1)!=(phi_module_2%4>1) checks whether the two modules are in different petals, to reject the corresponding space-point.
+
+      if(isSTRIP && dump.SPisOverlap[i]==2){
+
+        // Ignore phi overlap SP in barrel
+        if(dump.CLbarrel_endcap[cl1_position]==0 ) continue;
+
+        // In endcaps, ignore phi overlap the 3 internal eta physical modules
+        if(dump.CLbarrel_endcap[cl1_position]!=0 && dump.CLeta_module[cl1_position]<=9) continue;
+
+        // In endcaps, ignore overlap in phi only if modules in different petals
+        if(dump.CLbarrel_endcap[cl1_position]!=0 && dump.CLeta_module[cl1_position]>9){
+          int phi_module_1 = dump.CLphi_module[cl1_position];
+          int phi_module_2 = dump.CLphi_module[cl2_position];
+          if( ((phi_module_1%4) > 1) != ((phi_module_2%4) > 1) ) continue;
+        } 
+      }
+
+      // Determine to which particles we associate the SP
+      // if some clusters correspond to several particles, duplicate the info
+      // how many times it is needed
+      std::vector<int> subevents_cl1 = dump.CLparticleLink_eventIndex->at(cl1_position);
+      std::vector<int> barcodes_cl1 = dump.CLparticleLink_barcode->at(cl1_position);
+      std::vector<uint64_t> particle_ids_1;
+      for(int p(0); p<barcodes_cl1.size(); ++p){
+        particle_ids_1.push_back( make_particle_id(subevents_cl1.at(p),barcodes_cl1.at(p),7) );
+      } 
+
+      std::vector<uint64_t> particle_ids_2={};
+      if(isSTRIP){
+        std::vector<int> subevents_cl2 = dump.CLparticleLink_eventIndex->at(cl2_position);
+        std::vector<int> barcodes_cl2 = dump.CLparticleLink_barcode->at(cl2_position);
+        for(int p(0); p<barcodes_cl2.size(); ++p){
+          particle_ids_2.push_back( make_particle_id(subevents_cl2.at(p),barcodes_cl2.at(p), 7) );
+        } 
+      }
+
+      std::vector<uint64_t> particle_ids;
+      if(isSTRIP){
+        // In case some clusters are associated to several particles
+        // We keep the SP <-> particle links only in case particles_id_1 == particle_id_2
+        for(const uint64_t& pid1 : particle_ids_1 ){
+          for(const uint64_t& pid2 : particle_ids_2 ){
+            if(pid1==pid2) particle_ids.push_back(pid1);
+          }
+        }
+      }
+      else{
+        particle_ids = particle_ids_1;
+      }
+
+      for(const uint64_t& particle_id : particle_ids){
+        _particle_ID.push_back ( particle_id );
+        _hit_id.push_back (dump.SPindex[i]);
+        _x.push_back (dump.SPx[i]);
+        _y.push_back (dump.SPy[i]);
+        _z.push_back (dump.SPz[i]);
+        _module_ID.push_back (dump.CLmoduleID[cl1_position]);
+        (*_hardware).push_back (dump.CLhardware->at(cl1_position));
+        (*_barrel_endcap).push_back (dump.CLbarrel_endcap[cl1_position]);
+        //This info is in fact never used downstream, so put null values instead.
+        (*_particle_ID1).push_back (0);
+        (*_particle_ID2).push_back (0);
+
+        data_type2 x = dump.SPx[i];
+        data_type2 y = dump.SPy[i];
+        data_type2 z = dump.SPz[i];
+        data_type2 r = std::sqrt (pow (x, 2) + pow (y, 2));
+        _R.push_back (r);
+
+        data_type2 r3 = std::sqrt (pow(r, 2) + pow(z, 2));
+        data_type2 theta = 0.5 * acos (z / r3);
+        data_type2 eta = -log (tan (theta));
+        _eta.push_back (eta);
+
+        data_type2 phi = atan2 (y, x);
+        _phi.push_back (phi);
+
+        _moduleID_TTreeHits_map.insert( std::pair<uint64_t, int>(dump.CLmoduleID[cl1_position], _size) );
+        _particleID_TTreeHits_map.insert( std::pair<uint64_t, int>(particle_id, _size) );
+        _size++;
+      }
+    }
+  }
+}
+
+//---------------------------------------------------------------------------------------------------------------------
 template <class T>
 TTree_hits<T>::~TTree_hits ()
-//---------------------------
+//---------------------------------------------------------------------------------------------------------------------
 {
   _size = 0;
   _position = -1;
@@ -118,10 +244,10 @@ TTree_hits<T>::~TTree_hits ()
 }
 
 
-//-----------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T>
 TTree_hits<T>& TTree_hits<T>::operator = (const TTree_hits<T>& TTh)
-//-----------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 {
   assert (!_size || _size == TTh._size);
   assert (TTh._size);
@@ -173,10 +299,10 @@ TTree_hits<T>& TTree_hits<T>::operator = (const TTree_hits<T>& TTh)
 }
 
 
-//-----------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class Tf>
 bool operator == (const TTree_hits<Tf>& TTh1, const TTree_hits<Tf>& TTh2)
-//-----------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 {
   bool test = (TTh1._size >= 0);
   test *= (TTh1._size == TTh2._size);
@@ -214,19 +340,19 @@ bool operator == (const TTree_hits<Tf>& TTh1, const TTree_hits<Tf>& TTh2)
 }
 
 
-//-----------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class Tf>
 bool operator != (const TTree_hits<Tf>& TTh1, const TTree_hits<Tf>& TTh2)
-//-----------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 {
   return !(TTh1==TTh2);
 }
 
 
-//-----------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T>
 void TTree_hits<T>::get (int i) const
-//-----------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 {
   assert (i>=0 && i<_size);
   _position = i;

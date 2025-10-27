@@ -1,6 +1,6 @@
 EdgeLayerConnector.cu.exe \
     --gpu-nb-blocks=1024 \
-    --gpu-core=0 \
+    --gpu-core=1 \
     --edge-layer-connector-min-hits=5 \
     --max-hits-per-track=30 \
     --edge-layer-connector-weights-cut=0.01 \

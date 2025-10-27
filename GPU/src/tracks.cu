@@ -87,10 +87,13 @@ __global__ void print_statistics (int i, int *true_positive, int *false_positive
   printf ("False Positive = %.2f%%\n", FN);
 }
 
-//-------------------------------------------------------------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T>
-__global__ void add_hits (int *nb_hits, int *hits, T *weights, int *last_vertex, int layer_size, int *source_vertex, int *target_vertex, T *layer_weights, int *tags, int max_tracks, int max_hits)
-//-------------------------------------------------------------------------------------------------------------------------------------------------
+__global__ void add_hits (int *nb_hits, int *hits, T *weights,
+                          int *last_vertex, int layer_size,
+                          int *source_vertex, int *target_vertex, T *layer_weights, int *tags,
+                          int max_tracks, int max_hits)
+//---------------------------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= layer_size) return;
@@ -111,9 +114,11 @@ __global__ void add_hits (int *nb_hits, int *hits, T *weights, int *last_vertex,
   nb_hits[tag] = n+1;
 }
 
-//---------------------------------------------------------------------------------------------------------------------------------------------------------
-__global__ void reverse_add_hits (int *nb_hits, int *hits, int layer_size, int *source_vertex, int *target_vertex, int *tags, int max_tracks, int max_hits)
-//---------------------------------------------------------------------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
+__global__ void reverse_add_hits (int *nb_hits, int *hits,
+                                  int layer_size, int *source_vertex, int *target_vertex, int *tags,
+                                  int max_tracks, int max_hits)
+//---------------------------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   int tag = tags[i];
@@ -371,22 +376,24 @@ CUDA_tracks<T>::~CUDA_tracks ()
   cudaFree (_nb_hits);
 }
 
-//---------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_tracks<T>::add (CUDA_edges<T>& layer, int blocks)
-//---------------------------------------------------------
-{
+void CUDA_tracks<T>::add (CUDA_edges<T>& layer, int blocks){
+//---------------------------------------------------------------------------------------------------------------------
   dim3 grid_dim ((layer.nb_edges() + blocks - 1) / blocks);
-  add_hits<<<grid_dim,blocks>>> (_nb_hits, _hits, _weights, _last_vertex, layer.nb_edges(), layer.source(), layer.target(), layer.weight(), layer.tags(), _max_tracks, _max_hits_per_track);
+  add_hits<<<grid_dim,blocks>>> (_nb_hits, _hits, _weights, _last_vertex,
+                                layer.nb_edges(), layer.source(), layer.target(), layer.weight(), layer.tags(),
+                                _max_tracks, _max_hits_per_track);
 }
 
-//-----------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_tracks<T>::reverse_add (CUDA_edges<T>& layer, int blocks)
-//-----------------------------------------------------------------
-{
+void CUDA_tracks<T>::reverse_add (CUDA_edges<T>& layer, int blocks){
+//---------------------------------------------------------------------------------------------------------------------
   dim3 grid_dim ((layer.nb_edges() + blocks - 1) / blocks);
-  reverse_add_hits<<<grid_dim,blocks>>> (_nb_hits, _hits, layer.nb_edges(), layer.source(), layer.target(), layer.tags(), _max_tracks, _max_hits_per_track);
+  reverse_add_hits<<<grid_dim,blocks>>> (_nb_hits, _hits,
+                                         layer.nb_edges(), layer.source(), layer.target(), layer.tags(),
+                                         _max_tracks, _max_hits_per_track);
 }
 
 //----------------------------------------------------

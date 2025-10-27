@@ -170,7 +170,7 @@ class EdgeLayerConnector:
         )
 
         self.EdgeLayerConnector.build_tracks()
-        self.EdgeLayerConnector.filter()
+#        self.EdgeLayerConnector.filter()
         nb_tracks = self.EdgeLayerConnector.nb_tracks()
 
         v = torch.empty(nb_tracks, dtype=torch.int)
@@ -334,16 +334,17 @@ if __name__ == "__main__":
         "gpu_nb_blocks": "1024",
         "gpu_core": "0",
         "edge_layer_connector_min_hits": "4",
-#        "max_hits_per_track": "30",
+#        "edge_layer_connector_max_hits_per_track": "30",
         "edge_layer_connector_weights_cut": "0.01",
 #        "stage_dir": "./OUTPUT_DIR_TRACKS",
-        "stage_dir": "/scratch_ssd/collard/OUTPUT_DIR_TRACKS_WARREN_2",
+        "stage_dir": "/scratch_ssd/collard/OUTPUT_DIR_TRACKS_WARREN_3",
         "save-graph-on-disk": True,
     }
 
 #    print("hparams = ", hparams)
 
-    data = GraphDataset(input_dir=hparams["input_dir"], num_events=10000, hparams=hparams)
+    data = GraphDataset(input_dir=hparams["input_dir"], num_events=6, hparams=hparams)
+#    data = GraphDataset(input_dir=hparams["input_dir"], num_events=10000, hparams=hparams)
 #    print("Number of graphs in the dataset = ", len(data))
 
     edge_layer_connector = EdgeLayerConnector(hparams)

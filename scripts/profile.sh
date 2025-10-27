@@ -13,7 +13,7 @@
 mkdir $MMG_path/log
 ln -sf $MMG_path/build/g++/bin $MMG_path/build
 PS3='please choose a program to profile: '
-programs=("Module Map Creator" "Module Map File Merger" "Graph Builder" "Graph Builder (GPU nvprof)" "Graph Builder (GPU ncu)" "Graph Builder (GPU nvc)" "Graph Builder (GPU nsys)" "Root Converter" "Return to main menu")
+programs=("Module Map Creator" "Module Map File Merger" "Graph Builder" "Graph Builder (GPU nvprof)" "Graph Builder (GPU ncu)" "Graph Builder (GPU nvc)" "Graph Builder (GPU nsys)" "Edge Layer Connector (ncu)" "Root Converter" "Return to main menu")
 select opt in "${programs[@]}"; do
   case $opt in
     "Module Map Creator")
@@ -46,15 +46,12 @@ select opt in "${programs[@]}"; do
                                                                       --end-at=2
       ;;
     "Graph Builder (GPU ncu)")
-      ln -sf $MMG_path/build/nvcc/bin $MMG_path/build/
-      /usr/local/cuda-12.1/bin/ncu -o profile --target-processes all ./build/bin/GraphBuilder.cu.exe \
-                                                                --gpu-nb-blocks=512 --gpu-core=1 --gpu-nb-events=1 \
-                                                                --input-dir=2024events \
-                                                                --input-filename-pattern=ttbar_uncorr_pu200_v5_event \
-                                                                --input-module-map=/scratch_ssd/chcollar/Tracking/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10 \
-                                                                --input-strip-modules=stripModules_v00_2023-06-07.root \
-                                                                --strip-hit-pair=False \
-                                                                --output-dir=OUTPUT_DIR_GEN \
+      /usr/local/cuda-12.4/bin/ncu -o profile --target-processes all ./install/bin/GraphBuilder.cu.exe \
+                                                                --gpu-nb-blocks=64 --gpu-core=1 --gpu-nb-events=1 \
+                                                                --input-dir=/scratch_ssd/collard/valset \
+                                                                --input-filename-pattern=ttbar_uncorr_pu200_v9 \
+                                                                --input-module-map=/scratch_ssd/collard/MM.v9/ModuleMap_rel24_ttbar_v9_89809evts_tol1e-10 \
+                                                                --output-dir=/scratch_ssd/collard/OUTPUT_DIR_GEN \
                                                                 --give-true-graph=True \
                                                                 --save-graph-on-disk-graphml=True \
                                                                 --save-graph-on-disk-npz=True \
@@ -84,6 +81,17 @@ select opt in "${programs[@]}"; do
                                                                 --save-graph-on-disk-csv=True \
                                                                 --restart-from=0 \
                                                                 --end-at=2
+      ;;
+    "Edge Layer Connector (ncu)")
+      /usr/local/cuda-12.4/bin/ncu -o profile-ELC --target-processes all ./install/bin/EdgeLayerConnector.cu.exe \
+                                                                  --gpu-nb-blocks=1024 \
+                                                                  --gpu-core=0 \
+                                                                  --edge-layer-connector-min-hits=5 \
+                                                                  --max-hits-per-track=30 \
+                                                                  --edge-layer-connector-weights-cut=0.01 \
+                                                                  --input-dir=/scratch_ssd/collard/1dump_pyg \
+                                                                  --input-filename-pattern=csv \
+                                                                  --output-dir=/scratch_ssd/collard/OUTPUT_DIR_GEN
       ;;
     "Root Converter")
       gprof $MMG_path/GPU/scripts/root_converter.sh > RootConverter.gprof

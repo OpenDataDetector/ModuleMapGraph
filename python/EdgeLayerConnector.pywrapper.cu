@@ -30,8 +30,8 @@ extern "C" {
   bool _new_event = false;
   int _blocks;
   int _nb_events = 0;
-  CUDA_edge_layer_connector<data_type1> *_WT;
-  CUDA_graph<data_type1> *_G;
+  CUDA_edge_layer_connector<data_type1> *_WT(nullptr);
+  CUDA_graph<data_type1> *_G(nullptr);
   data_type1 _weights_cut;
   int _min_hits;
   int _max_hits_per_track;
@@ -67,12 +67,21 @@ void EdgeLayerConnector (int argc, char* argv[]){
   int device = vm["gpu-core"].as<int>();
   _weights_cut = vm["edge-layer-connector-weights-cut"].as<data_type1>();
   _min_hits = vm["edge-layer-connector-min-hits"].as<int>();
-//  _max_hits_per_track = vm["max-hits-per-track"].as<int>();
+//  _max_hits_per_track = vm["edge-layer-connector-max-hits-per-track"].as<int>();
   _blocks = vm["gpu-nb-blocks"].as<int>();
   _output_dir = vm["output-dir"].as<std::string>();
 
   cudaDeviceReset();
   cudaSetDevice(device);
+
+  // warm up GPU card
+  cudaDeviceSynchronize();
+  clock_t start_null = clock();
+  cudaDeviceSynchronize();
+  null_kernel<<<1,1>>> ();
+  cudaDeviceSynchronize();
+  clock_t end_null = clock();
+  std::cout << red << "init card cpu time : " << (long double)(end_null-start_null)/CLOCKS_PER_SEC << reset;
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -104,26 +113,31 @@ void build_tracks (){
   assert (!_new_event);
   _new_event = true;
 
-  clock_t start = clock();
+  cudaDeviceSynchronize();
+  std::chrono::system_clock::time_point start_time = std::chrono::system_clock::now();
+  cudaDeviceSynchronize();
 
   _WT = new CUDA_edge_layer_connector<data_type1> (_G, _weights_cut, _min_hits, _blocks);
   (*_WT).build_tracks ();
 
-/*
-  clock_t end = clock();
-  std::cout << "edge layer connector cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
-
-  int time = (long double)(end-start)/CLOCKS_PER_SEC;
-  int min = time / 60;
-  int sec = time - 60 * min;
-  std::cout << green << "edge layer connector cpu time : " << min << "'" << sec << "\"" << reset;
-
-  size_t f, t;
-  cudaMemGetInfo(&f, &t);
-  std::cout << "CUDA infos: free memory " << f/pow(1024,3) << " Go / " << t/pow(1024,3) << "Go" << std::endl;
-*/
-
+  cudaDeviceSynchronize();
+  std::chrono::system_clock::time_point end_time = std::chrono::system_clock::now();
+  cudaDeviceSynchronize();
   GPU_ERROR_CHECK (cudaGetLastError());
+
+  // get memory info
+  size_t free_memory, total_memory;
+  cudaMemGetInfo (&free_memory, &total_memory);
+
+  std::ofstream outfile;
+  outfile.open("excel-edge-layer-connector-data.txt", std::ios_base::app);
+
+  outfile << std::chrono::duration_cast<std::chrono::microseconds>(end_time - start_time).count()*0.001 << ","
+          << (total_memory - free_memory)/pow(1024,2) << ","
+          << _WT->cuda_tracks()->nb_tracks()
+          << std::endl;
+  outfile.close();
+
   cudaDeviceSynchronize();
 }
 
@@ -136,10 +150,13 @@ void filter (){
 //---------------------------------------------------------------------------------------------------------------------
 void Destructor (){
 //---------------------------------------------------------------------------------------------------------------------
+  cudaDeviceSynchronize();
   if (_graph) delete _G;
-  if (_new_event) delete _WT;
+  if (_new_event) _WT;
   _new_event = false;
   _graph = false;
+  _G = nullptr;
+  _WT = nullptr;
 }
 
 //---------------------------------------------------------------------------------------------------------------------

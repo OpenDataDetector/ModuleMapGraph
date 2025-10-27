@@ -41,7 +41,7 @@ __global__ void check_vertex (int *input_vertices, int *output_vertices, int ive
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
-void CUDA_graph_creator<T,module_map_type>::get_program_options (boost::program_options::variables_map& po_vm){
+void CUDA_graph_creator<T,module_map_type>::get_program_options (const boost::program_options::variables_map& po_vm){
 //---------------------------------------------------------------------------------------------------------------------
   _blocks = po_vm["gpu-nb-blocks"].as<int>();
   _device = po_vm["gpu-core"].as<int>();
@@ -297,7 +297,7 @@ void CUDA_graph_creator<T,module_map_type>::build_triplets (CUDA_hits<T>& cuda_h
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
-CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_options::variables_map &po_vm){
+CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (const boost::program_options::variables_map &po_vm){
 //---------------------------------------------------------------------------------------------------------------------
   get_program_options (po_vm);
   initialize (po_vm["gpu-core"].as<int>());
@@ -347,8 +347,8 @@ CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_option
 // constructor for multi-threads run
 //---------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
-CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_options::variables_map &po_vm, int device,
-                                                           module_map_triplet<module_map_type>& MMT,
+CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (const boost::program_options::variables_map &po_vm,
+                                                           int device, module_map_triplet<module_map_type>& MMT,
                                                            std::string event_id, const std::string& hits_filename){
 //---------------------------------------------------------------------------------------------------------------------
   get_program_options (po_vm);
@@ -360,7 +360,8 @@ CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_option
 // constructor for ACORN
 //---------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
-CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_options::variables_map &po_vm, bool nofiles){
+CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (const boost::program_options::variables_map &po_vm,
+                                                           bool nofiles){
 //---------------------------------------------------------------------------------------------------------------------
   get_program_options (po_vm);
   initialize (po_vm["gpu-core"].as<int>());
@@ -397,7 +398,7 @@ CUDA_graph_creator<T,module_map_type>::~CUDA_graph_creator (){
 // constructor for multi-threads run
 //---------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
-void CUDA_graph_creator<T,module_map_type>::init (boost::program_options::variables_map &po_vm,
+void CUDA_graph_creator<T,module_map_type>::init (const boost::program_options::variables_map &po_vm,
                                                   module_map_triplet<module_map_type>& MMT,
                                                   std::string event_id, const std::string& hits_filename,
                                                   int blocks, int device, cudaStream_t& stream){
@@ -634,7 +635,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   std::cout << blue << "CUDA infos: used memory " << (total_memory - free_memory)/pow(1024,3) << " Go / " << total_memory/pow(1024,3) << "Go" << reset;
 
   std::ofstream outfile;
-  outfile.open("excel-data.txt", std::ios_base::app);
+  outfile.open("GB.excel-data.txt", std::ios_base::app);
 //  outfile.open("/scratch_ssd/chcollar/Tracking/excel-data.txt", std::ios_base::app);
 
   outfile << (double)(end_timer - start_timer) / CLOCKS_PER_SEC << ","

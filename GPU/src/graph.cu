@@ -44,7 +44,6 @@ CUDA_graph<T>::CUDA_graph (const std::string& events_dir, const std::string& ver
   std::string csv_content;
   file_vertices >> csv_content;  // delete first line = comments
 
-
   std::string v;
   std::vector<int> vertex;
   file_vertices >> csv_content;  // read 1st non comment line

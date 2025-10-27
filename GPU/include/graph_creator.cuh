@@ -73,7 +73,7 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
     CUDA_module_map_doublet<T> _cuda_module_map_doublet;
     CUDA_module_map_triplet<T> _cuda_module_map_triplet;
 
-    void get_program_options (boost::program_options::variables_map&);
+    void get_program_options (const boost::program_options::variables_map&);
     void read_event (const std::string&, const std::string&);
     void read_events (std::ifstream&, std::ifstream&, const std::string&);
     void initialize (int);
@@ -85,14 +85,14 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
 
   public:
     CUDA_graph_creator () {_nb_events = 0;}
-    CUDA_graph_creator (boost::program_options::variables_map&);
-    CUDA_graph_creator (boost::program_options::variables_map&, int, module_map_triplet<module_map_type>&,
+    CUDA_graph_creator (const boost::program_options::variables_map&);
+    CUDA_graph_creator (const boost::program_options::variables_map&, int, module_map_triplet<module_map_type>&,
                         std::string, const std::string&);
-    CUDA_graph_creator (boost::program_options::variables_map&, bool);
+    CUDA_graph_creator (const boost::program_options::variables_map&, bool);
     CUDA_graph_creator (int, int, const std::string&);
     ~CUDA_graph_creator ();
 
-    void init (boost::program_options::variables_map&, module_map_triplet<module_map_type>&,
+    void init (const boost::program_options::variables_map&, module_map_triplet<module_map_type>&,
                std::string, const std::string&, int, int, cudaStream_t&);
 
     inline int nb_events () {return _nb_events;}

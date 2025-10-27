@@ -13,8 +13,9 @@
 
 #include "TTree_dump.hpp"
 
-uint64_t make_particle_id(const int& subevent, const int& barcode, const uint& width)
-{
+//---------------------------------------------------------------------------------------------------------------------
+uint64_t make_particle_id(const int& subevent, const int& barcode, const uint& width){
+//---------------------------------------------------------------------------------------------------------------------
   // Utility function to compute the particle ID from subevent number and barcode like in acorn
   std::ostringstream oss_barcode;
   oss_barcode << std::setw(width) << std::setfill('0') << barcode;
@@ -22,8 +23,9 @@ uint64_t make_particle_id(const int& subevent, const int& barcode, const uint& w
   return pid;
 }
 
+//---------------------------------------------------------------------------------------------------------------------
 TTree_dump::TTree_dump(TTree* t){
-
+//---------------------------------------------------------------------------------------------------------------------
     if(t==nullptr){
         std::cout<<"Error : trying to make a TTree_dump object with a null TTree!"<<std::endl;
         exit(1);
@@ -68,8 +70,9 @@ TTree_dump::TTree_dump(TTree* t){
     Init();
 }
 
-
+//---------------------------------------------------------------------------------------------------------------------
 TTree_dump::~TTree_dump(){
+//---------------------------------------------------------------------------------------------------------------------
     delete subevent;
     delete barcode;
     delete pt;
@@ -105,8 +108,9 @@ TTree_dump::~TTree_dump(){
     delete CLparticleLink_barcode;
 }
 
-
+//---------------------------------------------------------------------------------------------------------------------
 void TTree_dump::GetEntry(Long64_t entry){
+//---------------------------------------------------------------------------------------------------------------------
     if(tree){
         tree->GetEntry(entry);
     }
@@ -115,8 +119,9 @@ void TTree_dump::GetEntry(Long64_t entry){
     }
 }
 
-
+//---------------------------------------------------------------------------------------------------------------------
 void TTree_dump::Init(){
+//---------------------------------------------------------------------------------------------------------------------
     if(!tree) return;
 
     // Activate only needed branches

@@ -24,10 +24,13 @@ add_library(
 ModuleMapGraphMMG SHARED
 include/colors.hpp
 include/common_options.hpp
+include/string_utils.hpp
 src/common_options.cpp
+src/string_utils.cpp
 headers/colors
 headers/common_options
 headers/parameters
+headers/string_utils
 )
 
 target_link_libraries(ModuleMapGraphMMG PUBLIC CPU_deps)
@@ -41,6 +44,7 @@ set_target_properties(ModuleMapGraphMMG PROPERTIES VERSION ${ModuleMapGraph_VERS
 
 add_library(
 ModuleMapGraphHits SHARED
+include/TTree_dump.hpp
 include/TTree_hits.hpp
 include/hit.hpp
 include/hits.hpp
@@ -50,6 +54,7 @@ src/TTree_hits.cpp
 src/hit.cpp
 src/hits.cpp
 src/hits_infos.cpp
+headers/TTree_dump
 headers/TTree_hits
 headers/hit
 headers/hits
@@ -67,8 +72,6 @@ ModuleMapGraphParticles SHARED
 include/TTree_particles.hpp
 include/particle.hpp
 include/particles.hpp
-src/string_utils.cpp
-src/TTree_dump.cpp
 src/TTree_particles.cpp
 src/particle.cpp
 src/particles.cpp

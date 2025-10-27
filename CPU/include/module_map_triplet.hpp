@@ -34,7 +34,7 @@
 #include <module_triplet>
 #include <edge>
 #include <iterator>
-#include "TTree_dump.hpp"
+#include <TTree_dump>
 
 enum DRsel {ALL_dr=-1, POS_dr=0, STRICTPOS_dr=1};
 

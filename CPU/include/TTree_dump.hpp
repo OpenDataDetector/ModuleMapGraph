@@ -11,9 +11,6 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-#ifndef TTREE_DUMP
-#define TTREE_DUMP
-
 #include <iostream>
 #include <iomanip>
 #include <vector>
@@ -21,7 +18,9 @@
 
 uint64_t make_particle_id(const int& subevent, const int& barcode, const uint& width=7);
 
+//=====================================================================================================================
 class TTree_dump{
+//=====================================================================================================================
     public:
         TTree *tree;
 
@@ -67,5 +66,3 @@ class TTree_dump{
     private:
         void Init();
 };
-
-#endif

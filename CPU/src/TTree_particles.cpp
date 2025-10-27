@@ -72,10 +72,10 @@ TTree_particles<T>::TTree_particles (const TTree_particles<T>& p)
 
 
 
-//------------------------------------------------------
+//---------------------------------------------------------
 template <class T>
 TTree_particles<T>::TTree_particles(const TTree_dump& dump)
-//------------------------------------------------------
+//---------------------------------------------------------
 {
   allocate_memory();
   if(dump.nPartEVT){

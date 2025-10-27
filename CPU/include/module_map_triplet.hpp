@@ -34,6 +34,7 @@
 #include <module_triplet>
 #include <edge>
 #include <iterator>
+#include "TTree_dump.hpp"
 
 enum DRsel {ALL_dr=-1, POS_dr=0, STRICTPOS_dr=1};
 
@@ -63,12 +64,23 @@ template <class T> class module_map_triplet : public TObject
 
     DRsel _drsel;
 
+    long unsigned int _min_N_hits;
+    T _min_pt;
+    T _max_pt;
+
+    std::set<ULong64_t> _event_veto;
+    std::set<uint64_t> _dead_module_ids;
+
+    void init(boost::program_options::variables_map& po_vm);
+    void make_module_map_singlet();
     void add_event_triplets (const std::string&, const std::string&, const std::string&, const int&, const T&, const T&);
+    void add_event_triplets (TTree_particles<T>&, TTree_hits<T>&, const int&, const T&, const T&);
 
   public:
     module_map_triplet () {_drsel=ALL_dr;} //p = new _Rb_tree_iterator <pair <const vector<long long unsigned int>, module_triplet<float> > >;}
 //    template <class Tf> module_map_triplet (module_map_triplet<Tf>&);
     module_map_triplet (boost::program_options::variables_map&, const std::string&, const std::string&);
+    module_map_triplet (boost::program_options::variables_map&); // constructor for Root Dump as input 
     ~module_map_triplet () {} //delete p;}
 
     bool operator ! () {return !_module_map_triplet.size();}
@@ -88,7 +100,8 @@ template <class T> class module_map_triplet : public TObject
     inline int map_pair (const std::vector<uint64_t>& modules) {return _module_map_pairs.find (modules)->second;}
     inline std::multimap <uint64_t, int> module_map () {return _module_map;}
     inline std::multimap <std::vector<uint64_t> , module_doublet<T> >& map_doublet () {return _module_map_doublet;}
-    inline std::vector<T> particles_key (const std::vector<uint64_t>& modules) {return _modules_particlesKey.find(modules);} // probably useless
+    //inline std::vector<T> particles_key (const std::vector<uint64_t>& modules) {return _modules_particlesKey.find(modules);} // probably useless
+    //std::vector<T> particles_key (const std::vector<uint64_t>& modules) {return _modules_particlesKey.find(modules);} // probably useless
     inline std::vector<int>& particles_position (const std::vector<uint64_t>& modules) {return _modules_particles.find(modules)->second;}
 //    bool add_triplet_occurence (const std::vector<uint64_t>&, const TTree_hits<T>&, const TTree_particles<T>&, const geometric_cuts<T>&, const geometric_cuts<T>&, const T&, const T&);
     bool add_triplet_occurence (const std::vector<uint64_t>&, const TTree_hits<T>&, const TTree_particles<T>&, const geometric_cuts<T>&, const geometric_cuts<T>&, const T&, const T&, int, int, int);

@@ -178,7 +178,7 @@ void particles<T>::read_csv (const std::string& path, const std::string& filenam
 //--------------------------------------------------------------------------------
 {
   // get event_id from filename
-  std::string event_id = boost::regex_replace (filename, boost::regex("[^0-9]*([0-9]+).*"), std::string("\\1"));
+  std::string event_id = extract_event_id_from_filename(filename);
   std::stringstream ID;
   ID << event_id;
   ID >> _event_id;

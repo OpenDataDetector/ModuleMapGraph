@@ -171,7 +171,7 @@ void CUDA_graph_creator<T,module_map_type>::initialize (int device, module_map_t
   cudaMalloc (&_cuda_edge_sum, (_nb_doublets + 1) * sizeof(int));
   _sort_by_size.reserve (_nb_doublets);
   end_alloc = clock ();
-  std::cout << cyan << "cpu time for memory allocation: " << (long double)(end_alloc - start_alloc) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for memory allocation: " << (double)(end_alloc - start_alloc) / CLOCKS_PER_SEC << reset;
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -214,7 +214,7 @@ void CUDA_graph_creator<T,module_map_type>::initialize (module_map_triplet<modul
   cudaMalloc (&_cuda_edge_sum, (_nb_doublets + 1) * sizeof(int));
   _sort_by_size.reserve (_nb_doublets);
   end_alloc = clock ();
-  std::cout << cyan << "cpu time for memory allocation: " << (long double)(end_alloc - start_alloc) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for memory allocation: " << (double)(end_alloc - start_alloc) / CLOCKS_PER_SEC << reset;
 }
 
 // Count the number of edges while parallelizing over the source hits
@@ -338,7 +338,7 @@ CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_option
   _cuda_hits = new CUDA_hits<T> [_nb_events];
   read_events (h_file, p_file, event_filename_pattern);
   end_loop = clock();
-  std::cout << cyan << "cpu time for " << _nb_events << " events: " << (long double)(end_loop - start_loop) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for " << _nb_events << " events: " << (double)(end_loop - start_loop) / CLOCKS_PER_SEC << reset;
 
   h_file.close();
   p_file.close();
@@ -426,13 +426,19 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   clock_t start_reduction, end_reduction;
   clock_t start_free, end_free;
 
+#ifdef MMG_ENABLE_TIMING
+  cudaDeviceSynchronize();
   start = clock();
   std::chrono::system_clock::time_point start_real = std::chrono::system_clock::now();
+#endif
+
   _event_id.push_back(cuda_hits.event_id());
 
-  cudaDeviceSynchronize ();
 //  cudaStreamSynchronize (_stream);
+#ifdef MMG_ENABLE_TIMING
+  cudaDeviceSynchronize ();
   start_timer = start_deco = clock ();
+#endif
 
   // ------------------------------
   // compute hits decoration values
@@ -441,9 +447,11 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   cuda_hits.decorations();
 //  cuda_hits.decorations (_device, _stream);
 
-  cudaDeviceSynchronize ();
 //  cudaStreamSynchronize (_stream);
+#ifdef MMG_ENABLE_TIMING
+  cudaDeviceSynchronize ();
   end_deco = start_count_edges = clock ();
+#endif
 
   // ----------------------------------------
   // doublet cuts in the loop unrolling style
@@ -474,8 +482,10 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   int nb_doublet_edges = count_doublets (cuda_edge_sum_per_src_hit,
                                          cuda_nb_src_hits_per_doublet, sum_nb_src_hits_per_doublet, cuda_hits);
 
+#ifdef MMG_ENABLE_TIMING
   cudaDeviceSynchronize();
   end_count_edges = start_doublets = clock();
+#endif
 
   // Build the doublet edges
 
@@ -489,8 +499,10 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   cudaFree (cuda_edge_sum_per_src_hit);
   cudaFree (cuda_nb_src_hits_per_doublet);
 
+#ifdef MMG_ENABLE_TIMING
   cudaDeviceSynchronize ();
   end_doublets = start_sum = clock();
+#endif
 
   //-----------------------
   // sort by hid id M2 hits
@@ -506,7 +518,10 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   block_odd_even_sort<<<grid_dim_even_odd, block_dim_even_odd>>> (cuda_sorted_M2_hits,
                                                                  cuda_reduced_M2_hits, _cuda_edge_sum, _nb_doublets+1);
 
+#ifdef MMG_ENABLE_TIMING
+  cudaDeviceSynchronize();
   end_sum = start_geocuts = clock();
+#endif
 
   // -----------------------------
   // build doublets geometric cuts
@@ -523,8 +538,10 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
                      cuda_hits.cuda_R(), cuda_hits.cuda_z(), cuda_hits.cuda_eta(), cuda_hits.cuda_phi(),
                      std::numbers::pi_v<T>, epsilon<T>(), nb_doublet_edges);
 
+#ifdef MMG_ENABLE_TIMING
   cudaDeviceSynchronize();
   end_geocuts = start_triplets = clock();
+#endif
 
   // -------------------------
   // loop over module triplets
@@ -556,21 +573,23 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
 
   cudaFree (cuda_src_hits_per_triplet);
 
+#ifdef MMG_ENABLE_TIMING
   cudaDeviceSynchronize();
-  end_triplets = clock();
+  end_triplets = start_reduction = clock();
+#endif
 
   //--------------------------
   // nodes and edges reduction
   //--------------------------
 
-  start_reduction = clock();
-
   nodes.reduce (cuda_hits, _blocks);
   edges.reduce (cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_deta, cuda_dphi, cuda_phi_slope, cuda_edge_tag, cuda_hits, _blocks);
   edges.features (cuda_hits, _blocks);
 
+#ifdef MMG_ENABLE_TIMING
   cudaDeviceSynchronize();
   end_reduction = clock();
+#endif
 
   // get memory info
   size_t free_memory, total_memory;
@@ -581,7 +600,10 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   // free memory on GPU
   //-------------------
 
+#ifdef MMG_ENABLE_TIMING
+  cudaDeviceSynchronize();
   start_free = clock();
+#endif
 
   cudaFree (cuda_dphi);
   cudaFree (cuda_deta);
@@ -590,48 +612,47 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   cudaFree (cuda_sorted_M2_hits);
   cudaFree (cuda_reduced_M2_hits);
   cudaFree (cuda_reduced_M1_hits);
+
+#ifdef MMG_ENABLE_TIMING
   cudaDeviceSynchronize();
-  end_free = clock();
-  end = end_timer = clock();
+  end_free = end = end_timer = clock();
   std::chrono::system_clock::time_point end_real = std::chrono::system_clock::now();
 
-
-/*
   std::cout << "nb edges after MD cuts = " << nb_doublet_edges << std::endl;
   std::cout << "nb edges after MT cuts = " << edges.nb_edges() << std::endl;
 
-  std::cout << cyan << "cpu time for hits decorations: " << (long double)(end_deco - start_deco) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time to calculate the nb of edges: " << (long double)(end_count_edges - start_count_edges) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time for doublets selection: " << (long double)(end_doublets - start_doublets) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time for sum edges: " << (long double)(end_sum - start_sum) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time for geometric cuts (doublets only): " << (long double)(end_geocuts - start_geocuts) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time for geometric cuts (triplets only): " << (long double)(end_triplets - start_triplets) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time for reduction: " << (long double)(end_reduction - start_reduction) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time to free memory: " << (long double)(end_free - start_free) / CLOCKS_PER_SEC << reset;
-  std::cout << magenta << "cpu time for global selection: " << (long double)(end - start) / CLOCKS_PER_SEC << reset;
-  std::cout << red << "cpu time for graph builder: " << (long double)(end - start_timer) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for hits decorations: " << (double)(end_deco - start_deco) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time to calculate the nb of edges: " << (double)(end_count_edges - start_count_edges) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for doublets selection: " << (double)(end_doublets - start_doublets) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for sum edges: " << (double)(end_sum - start_sum) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for geometric cuts (doublets only): " << (double)(end_geocuts - start_geocuts) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for geometric cuts (triplets only): " << (double)(end_triplets - start_triplets) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for reduction: " << (double)(end_reduction - start_reduction) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time to free memory: " << (double)(end_free - start_free) / CLOCKS_PER_SEC << reset;
+  std::cout << magenta << "cpu time for global selection: " << (double)(end - start) / CLOCKS_PER_SEC << reset;
+  std::cout << red << "cpu time for graph builder: " << (double)(end - start_timer) / CLOCKS_PER_SEC << reset;
   std::cout << blue << "CUDA infos: used memory " << (total_memory - free_memory)/pow(1024,3) << " Go / " << total_memory/pow(1024,3) << "Go" << reset;
-*/
 
   std::ofstream outfile;
   outfile.open("excel-data.txt", std::ios_base::app);
 //  outfile.open("/scratch_ssd/chcollar/Tracking/excel-data.txt", std::ios_base::app);
 
-  outfile << (long double)(end_timer - start_timer) / CLOCKS_PER_SEC << ","
-            << std::chrono::duration_cast<std::chrono::milliseconds>(end_real - start_real).count() << ","
-            << edges.nb_edges() << ","
-            << nodes.nb_nodes() << ","
-            << (long double)(end_deco - start_deco) / CLOCKS_PER_SEC << ","
-            << (long double)(end_count_edges - start_count_edges) / CLOCKS_PER_SEC << ","
-            << (long double)(end_doublets - start_doublets) / CLOCKS_PER_SEC << ","
-            << (long double)(end_sum - start_sum) / CLOCKS_PER_SEC << ","
-            << (long double)(end_geocuts - start_geocuts) / CLOCKS_PER_SEC << ","
-            << (long double)(end_triplets - start_triplets) / CLOCKS_PER_SEC << ","
-            << (long double)(end_reduction - start_reduction) / CLOCKS_PER_SEC << ","
-            << (long double)(end_free - start_free) / CLOCKS_PER_SEC << ","
-            << (total_memory - free_memory)/pow(1024,3)
-            << std::endl;
+  outfile << (double)(end_timer - start_timer) / CLOCKS_PER_SEC << ","
+          << std::chrono::duration_cast<std::chrono::microseconds>(end_real - start_real).count() * 0.001 << ","
+          << edges.nb_edges() << ","
+          << nodes.nb_nodes() << ","
+          << (double)(end_deco - start_deco) / CLOCKS_PER_SEC << ","
+          << (double)(end_count_edges - start_count_edges) / CLOCKS_PER_SEC << ","
+          << (double)(end_doublets - start_doublets) / CLOCKS_PER_SEC << ","
+          << (double)(end_sum - start_sum) / CLOCKS_PER_SEC << ","
+          << (double)(end_geocuts - start_geocuts) / CLOCKS_PER_SEC << ","
+          << (double)(end_triplets - start_triplets) / CLOCKS_PER_SEC << ","
+          << (double)(end_reduction - start_reduction) / CLOCKS_PER_SEC << ","
+          << (double)(end_free - start_free) / CLOCKS_PER_SEC << ","
+          << (total_memory - free_memory)/pow(1024,3)
+          << std::endl;
   outfile.close();
+#endif
 
   GPU_ERROR_CHECK (cudaGetLastError());
 }
@@ -647,7 +668,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   CUDA_hits<T> cuda_hits (_cuda_module_map_doublet, hitID, moduleID, x, y, z, size, _blocks);
   cudaDeviceSynchronize();
   clock_t end = clock();
-//  std::cout << "pre-processing hit cpu time = " << (long double)(end - start) / CLOCKS_PER_SEC << std::endl;
+//  std::cout << "pre-processing hit cpu time = " << (double)(end - start) / CLOCKS_PER_SEC << std::endl;
 
   build (nodes, edges, cuda_hits);
 }
@@ -686,8 +707,6 @@ std::string& CUDA_graph_creator<T,module_map_type>::get_event_id (int event){
 template <class T, class module_map_type>
 void CUDA_graph_creator<T,module_map_type>::save (CUDA_nodes<T>* nodes, CUDA_edges<T>* edges){
 //---------------------------------------------------------------------------------------------------------------------
-  clock_t start_memcpy, end_memcpy;
-
   for (int event=0; event<_nb_events && event<_event_id.size(); event++)
     if (nodes[event].nb_nodes()) {
       int nb_nodes = nodes[event].nb_nodes();
@@ -696,8 +715,6 @@ void CUDA_graph_creator<T,module_map_type>::save (CUDA_nodes<T>* nodes, CUDA_edg
       // --------------------
       // copy data GPU -> CPU
       // --------------------
-
-      start_memcpy = clock();
 
       std::vector<uint64_t> hitsID (nb_nodes);
       std::vector<T> R(nb_nodes), z(nb_nodes), eta(nb_nodes), phi(nb_nodes);
@@ -721,7 +738,6 @@ void CUDA_graph_creator<T,module_map_type>::save (CUDA_nodes<T>* nodes, CUDA_edg
       cudaMemcpy (r_phi_slope.data(), edges[event].r_phi_slope(), nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
 
       cudaDeviceSynchronize();
-      end_memcpy = clock();
 
       std::cout << green << "nb nodes = " << nb_nodes << reset;
 
@@ -742,7 +758,7 @@ void CUDA_graph_creator<T,module_map_type>::save (CUDA_nodes<T>* nodes, CUDA_edg
 //        if (_true_graph) G_true.save (event_id, _output_dir);
       }
 
-#ifdef WITH_NUMPY_EXPORT
+#ifdef MMG_WITH_NUMPY_EXPORT
       if (_save_graph_npz) {
       G.save_npz (_event_id[event], _output_dir, _extra_features);
 //      if (_true_graph) G_true.save_npz (event_id, _output_dir);
@@ -767,8 +783,6 @@ void CUDA_graph_creator<T,module_map_type>::save (CUDA_nodes<T>* nodes, CUDA_edg
 template <class T, class module_map_type>
 void CUDA_graph_creator<T,module_map_type>::save (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, std::string eventID){
 //---------------------------------------------------------------------------------------------------------------------
-  clock_t start_memcpy, end_memcpy;
-
   if (nodes.nb_nodes()) {
     int nb_nodes = nodes.nb_nodes();
     int nb_edges = edges.nb_edges();
@@ -776,8 +790,6 @@ void CUDA_graph_creator<T,module_map_type>::save (CUDA_nodes<T>& nodes, CUDA_edg
     // --------------------
     // copy data GPU -> CPU
     // --------------------
-
-    start_memcpy = clock();
 
     std::vector<uint64_t> hitsID (nb_nodes);
     std::vector<T> R(nb_nodes), z(nb_nodes), eta(nb_nodes), phi(nb_nodes);
@@ -801,7 +813,6 @@ void CUDA_graph_creator<T,module_map_type>::save (CUDA_nodes<T>& nodes, CUDA_edg
     cudaMemcpy (r_phi_slope.data(), edges.r_phi_slope(), nb_edges * sizeof(T), cudaMemcpyDeviceToHost);
 
     cudaDeviceSynchronize();
-    end_memcpy = clock();
 
     std::cout << green << "nb nodes = " << nb_nodes << reset;
 
@@ -822,7 +833,7 @@ void CUDA_graph_creator<T,module_map_type>::save (CUDA_nodes<T>& nodes, CUDA_edg
 //        if (_true_graph) G_true.save (event_id, _output_dir);
     }
 
-#ifdef WITH_NUMPY_EXPORT
+#ifdef MMG_WITH_NUMPY_EXPORT
       if (_save_graph_npz) {
       G.save_npz (eventID, _output_dir, _extra_features);
 //      if (_true_graph) G_true.save_npz (event_id, _output_dir);

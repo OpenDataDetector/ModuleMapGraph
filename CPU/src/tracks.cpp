@@ -202,8 +202,7 @@ void tracks::read_vertices_csv (const std::string& path, const std::string& file
 
   file >> content;
 
-  for (bool eof = false; !file.eof(); file>>content) {
-    eof = (file.eof());
+  for (; !file.eof(); file>>content) {
     std::stringstream ss (content);
     std::vector<std::string> column_id;
     std::string line;
@@ -241,8 +240,7 @@ void tracks::read_edges_csv (const std::string& path, const std::string& filenam
 
   file >> content;
 
-  for (bool eof = false; !file.eof(); file>>content) {
-    eof = (file.eof());
+  for (; !file.eof(); file>>content) {
     std::stringstream ss (content);
     std::vector<std::string> column_id;
     std::string line;

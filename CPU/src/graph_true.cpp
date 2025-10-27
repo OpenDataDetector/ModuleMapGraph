@@ -192,7 +192,7 @@ void graph_true<T>::save (const std::string& event_id, const std::string& output
 }
 
 
-#ifdef WITH_NUMPY_EXPORT
+#ifdef MMG_WITH_NUMPY_EXPORT
 //---------------------------------------------------------------------------------------
 template <class T>
 void graph_true<T>::save_npz (const std::string& event_id, const std::string& output_dir)

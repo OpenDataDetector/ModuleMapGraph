@@ -743,7 +743,7 @@ void CUDA_graph_creator<T,module_map_type>::save (CUDA_nodes<T>* nodes, CUDA_edg
 //        if (_true_graph) G_true.save (event_id, _output_dir);
       }
 
-#ifdef WITH_NUMPY_EXPORT
+#ifdef MMG_WITH_NUMPY_EXPORT
       if (_save_graph_npz) {
       G.save_npz (_event_id[event], _output_dir, _extra_features);
 //      if (_true_graph) G_true.save_npz (event_id, _output_dir);
@@ -823,7 +823,7 @@ void CUDA_graph_creator<T,module_map_type>::save (CUDA_nodes<T>& nodes, CUDA_edg
 //        if (_true_graph) G_true.save (event_id, _output_dir);
     }
 
-#ifdef WITH_NUMPY_EXPORT
+#ifdef MMG_WITH_NUMPY_EXPORT
       if (_save_graph_npz) {
       G.save_npz (eventID, _output_dir, _extra_features);
 //      if (_true_graph) G_true.save_npz (event_id, _output_dir);

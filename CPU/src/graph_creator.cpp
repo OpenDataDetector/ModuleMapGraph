@@ -512,20 +512,20 @@ nb_triplets++;
   }
 
   if (_save_graph_npz) {
-#ifdef WITH_NUMPY_EXPORT
+#ifdef MMG_WITH_NUMPY_EXPORT
     G.save_npz (event_id, _output_dir, _extra_features);
     if (_true_graph) G_true.save_npz (event_id, _output_dir);
 #else
-    std::cout << "Numpy export not compiled, enable by WITH_NUMPY_EXPORT=ON in cmake" << std::endl;
+    std::cout << "Numpy export not compiled, enable by MMG_WITH_NUMPY_EXPORT=ON in cmake" << std::endl;
 #endif
   }
 
   if (_save_graph_pyg) {
-#ifdef WITH_PYTORCH_EXPORT
+#ifdef MMG_WITH_PYTORCH_EXPORT
     G.save_pyg (event_id, _output_dir, _extra_features);
     //if (_true_graph) G_true.save_pyg (event_id, _output_dir);
 #else
-    std::cout << "Pytorch export not compiled, enable by WITH_PYTORCH_EXPORT=ON in cmake" << std::endl;
+    std::cout << "Pytorch export not compiled, enable by MMG_WITH_PYTORCH_EXPORT=ON in cmake" << std::endl;
 #endif
   }
 

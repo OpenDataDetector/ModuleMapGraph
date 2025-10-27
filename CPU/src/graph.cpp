@@ -12,12 +12,12 @@
 
 #include "graph.hpp"
 
-#ifdef WITH_NUMPY_EXPORT
+#ifdef MMG_WITH_NUMPY_EXPORT
 #include <boost/python/numpy.hpp>
 #include <Python.h>
 #endif
 
-#ifdef WITH_PYTORCH_EXPORT
+#ifdef MMG_WITH_PYTORCH_EXPORT
 #include <torch/torch.h>
 #endif
 
@@ -175,7 +175,7 @@ void graph<T>::save (const std::string& event_id, const std::string& output_dir,
 }
 
 
-#ifdef WITH_NUMPY_EXPORT
+#ifdef MMG_WITH_NUMPY_EXPORT
 //--------------------------------------------------------------------------------------------------------------
 template <class T>
 void graph<T>::save_npz (const std::string& event_id, const std::string& output_dir, const bool& strip_hit_pair)
@@ -285,7 +285,7 @@ void graph<T>::save_npz (const std::string& event_id, const std::string& output_
 }
 #endif
 
-#ifdef WITH_PYTORCH_EXPORT
+#ifdef MMG_WITH_PYTORCH_EXPORT
 //--------------------------------------------------------------------------------------------------------------
 template <class T>
 void graph<T>::save_pyg (const std::string& event_id, const std::string& output_dir, const bool& strip_hit_pair)

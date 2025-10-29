@@ -47,13 +47,13 @@ class MMG:
 
         # GraphBuilder = ctypes.CDLL("./build/lib/GraphBuilder.so", mode=ctypes.RTLD_GLOBAL)
         self.GraphBuilder = ctypes.CDLL(
-            "install/lib64/libCuPyGraphBuilder.so",
+            "install/lib64/libModuleMapGraphCuPyGraphBuilder.so",
             mode=ctypes.RTLD_GLOBAL,
         )
 
         # GraphBuilder = ctypes.CDLL("./build/lib/GraphBuilder.so", mode=ctypes.RTLD_GLOBAL)
         self.GraphBuilder = ctypes.CDLL(
-            "install/lib64/libCuPyGraphBuilder.so",
+            "install/lib64/libModuleMapGraphCuPyGraphBuilder.so",
             mode=ctypes.RTLD_GLOBAL,
         )
 

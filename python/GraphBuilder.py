@@ -20,7 +20,7 @@ import cupy
 from cupy.cuda.memory import MemoryPointer, UnownedMemory
 
 # extract GraphBuilder function pointers in the shared object GraphBuilder.so
-GraphBuilder = ctypes.CDLL ('install/lib64/libCuPyGraphBuilder.so', mode=ctypes.RTLD_GLOBAL)
+GraphBuilder = ctypes.CDLL ('install/lib64/libModuleMapGraphCuPyGraphBuilder.so', mode=ctypes.RTLD_GLOBAL)
 
 # convenient python wrapper for __cuda_sum
 # it does all job with types convertation

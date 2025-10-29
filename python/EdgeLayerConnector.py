@@ -20,7 +20,7 @@ import cupy
 from cupy.cuda.memory import MemoryPointer, UnownedMemory
 
 # extract EdgeLayerConnector function pointers in the shared object EdgeLayerConnector.so
-EdgeLayerConnector = ctypes.CDLL ('install/lib64/libCuPyEdgeLayerConnector.so', mode=ctypes.RTLD_GLOBAL)
+EdgeLayerConnector = ctypes.CDLL ('install/lib64/libModuleMapGraphCuPyEdgeLayerConnector.so', mode=ctypes.RTLD_GLOBAL)
 
 # convenient python wrapper for __cuda_sum
 # it does all job with types convertation

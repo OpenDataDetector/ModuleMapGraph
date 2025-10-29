@@ -709,13 +709,13 @@ void CUDA_edge_layer_connector<T>::weight_cuts ()
 template <class T>
 void CUDA_edge_layer_connector<T>::first_edges ()
 //---------------------------------------------------------------------------------------------------------------------
-{
+{ int blocks = 32;
+//  int blocks = (_nb_edges - 1) / (CUDA_SM() - 1) + 1;
   CUDA_mask cuda_first_vertex_mask (_nb_edges);
 
-  dim3 grid = (_nb_edges + _blocks - 1) / _blocks;
-
-  first_vertex<<<grid,_blocks>>> (cuda_first_vertex_mask.cuda_mask(),
-                                  (*_edges).source(), (*_edges).target(), _nb_edges);
+  dim3 grid = (_nb_edges + blocks - 1) / blocks;
+  first_vertex<<<grid,blocks>>> (cuda_first_vertex_mask.cuda_mask(),
+                                (*_edges).source(), (*_edges).target(), _nb_edges);
 
   // build 1st edges
   _edge_layers[0].build (_edges, cuda_first_vertex_mask, _blocks);
@@ -799,9 +799,10 @@ void CUDA_edge_layer_connector<T>::next_edges (int step){
   GPU_ERROR_CHECK (cudaGetLastError());
 
   // find next edges in _edges
-  dim3 grid = (_nb_edges + _blocks - 1) / _blocks;
-  next_vertex<<<grid,_blocks>>> (cuda_next_vertex_mask.cuda_mask(),
-                                 _edge_layers[step-1].target(), _edge_layers[step-1].nb_edges(), (*_edges).source(), _nb_edges);
+  int blocks = 32;
+  dim3 grid = (_nb_edges + blocks - 1) / blocks;
+  next_vertex<<<grid,blocks>>> (cuda_next_vertex_mask.cuda_mask(),
+                                _edge_layers[step-1].target(), _edge_layers[step-1].nb_edges(), (*_edges).source(), _nb_edges);
   cudaDeviceSynchronize();
   GPU_ERROR_CHECK (cudaGetLastError());
 
@@ -927,6 +928,12 @@ void CUDA_edge_layer_connector<T>::sort (CUDA_edges<T>& layer,
 
   layer.merge_edges (next_layer_edges, new_edges, sorted_vector_positions, _blocks); // pb with sorted_vector size ?
   layer.untag_duplicate_sources (_factor, _blocks);
+
+//if (layer_nb > 18){
+//  print_vector<<<1,1>>> (layer.target(), layer.nb_edges());
+//  print_vector<<<1,1>>> (layer.source(), layer.nb_edges());
+//  print_vector<<<1,1>>> (layer.tags(), layer.nb_edges());
+//}
 }
 
 //---------------------------------------------------------------------------------------------------------------------

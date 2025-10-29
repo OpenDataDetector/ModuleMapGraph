@@ -480,6 +480,7 @@ void CUDA_edges<T>::connect_edges (CUDA_edges<T>& next_layer, T factor, int bloc
   _tag = next_layer._tag;
 
   int blocks_2D = sqrt (blocks);
+//  int blocks_2D = blocks;
   dim3 block_dim_2D (blocks_2D, blocks_2D);
   int layer_size = (_nb_edges + blocks_2D - 1) / blocks_2D;
   int next_layer_size = (next_layer._nb_edges + blocks_2D - 1) / blocks_2D;
@@ -495,6 +496,7 @@ template <class T>
 void CUDA_edges<T>::cut_new_edges (CUDA_edges<T>& target_edges_layer, int blocks){
 //---------------------------------------------------------------------------------------------------------------------
   int blocks_2D = sqrt (blocks);
+//  int blocks_2D = blocks;
   dim3 block_dim_2D (blocks_2D, blocks_2D);
   int nb_source_edges = _nb_edges;
   int nb_target_edges = target_edges_layer.nb_edges();
@@ -503,7 +505,7 @@ void CUDA_edges<T>::cut_new_edges (CUDA_edges<T>& target_edges_layer, int blocks
   dim3 grid_dim_2D (size_source, size_target);
 
   CUDA_mask mask (_nb_edges);
-  cudaMemset (mask.cuda_mask(), false, _nb_edges * sizeof (bool));
+  cudaMemsetAsync (mask.cuda_mask(), false, _nb_edges * sizeof (bool));
 cudaDeviceSynchronize();
 clock_t start = clock ();
   ::connect_edges<<<grid_dim_2D,block_dim_2D>>>(mask.cuda_mask(),
@@ -553,6 +555,7 @@ template <class T>
 void CUDA_edges<T>::untag_duplicate_sources (T factor, int blocks){
 //---------------------------------------------------------------------------------------------------------------------
   int blocks_2D = sqrt (blocks);
+//  int blocks_2D = blocks;
   dim3 block_dim_2D (blocks_2D, blocks_2D);
   int block_dim = (_nb_edges + blocks_2D - 1) / blocks_2D;
   dim3 grid_dim_2D (block_dim, block_dim);
@@ -565,6 +568,7 @@ template <class T>
 void CUDA_edges<T>::untag_duplicate_targets (T factor, int blocks){
 //---------------------------------------------------------------------------------------------------------------------
   int blocks_2D = sqrt (blocks);
+//  int blocks_2D = blocks;
   dim3 block_dim_2D (blocks_2D, blocks_2D);
   int block_dim = (_nb_edges + blocks_2D - 1) / blocks_2D;
   dim3 grid_dim_2D (block_dim, block_dim);

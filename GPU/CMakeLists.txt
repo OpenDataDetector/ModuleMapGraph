@@ -8,6 +8,7 @@ enable_language(CUDA)
 add_library (
     ModuleMapGraphGPU SHARED
     include/graph_creator.cuh
+    src/cuda_tools.cu
     src/graph_creator.cu
     headers/CUDA_graph_creator
 )

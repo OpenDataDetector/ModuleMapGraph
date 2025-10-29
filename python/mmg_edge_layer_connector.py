@@ -36,7 +36,7 @@ from mmg_utils import (
 # extract EdgeLayerConnector function pointers in the shared object EdgeLayerConnector.so
 EdgeLayerConnector = ctypes.CDLL(
     # "install/lib64/libCuPyEdgeLayerConnector.so", mode=ctypes.RTLD_GLOBAL
-    "install/lib64/libCuPyEdgeLayerConnector.so",
+    "install/lib64/libModuleMapGraphCuPyEdgeLayerConnector.so",
     mode=ctypes.RTLD_GLOBAL,
 )
 
@@ -94,7 +94,7 @@ class EdgeLayerConnector:
 
     def init_edge_layer_connector(self, hparams):
         self.EdgeLayerConnector = ctypes.CDLL(
-            "install/lib64/libCuPyEdgeLayerConnector.so",
+            "install/lib64/libModuleMapGraphCuPyEdgeLayerConnector.so",
             mode=ctypes.RTLD_GLOBAL,
         )
         options = (c_char_p * 8)(

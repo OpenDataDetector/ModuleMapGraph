@@ -59,7 +59,7 @@ template <class T> class CUDA_edge_layer_connector
     void read_event (const std::string&);
 
   public:
-    CUDA_edge_layer_connector (boost::program_options::variables_map&);
+    CUDA_edge_layer_connector (const boost::program_options::variables_map&);
     CUDA_edge_layer_connector (CUDA_graph<T>*, const T&, const int&, int, int=30);
     ~CUDA_edge_layer_connector ();
 

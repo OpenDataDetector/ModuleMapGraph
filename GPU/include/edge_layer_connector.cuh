@@ -70,7 +70,7 @@ template <class T> class CUDA_edge_layer_connector
     void first_edges ();
     void last_edges (CUDA_edges<T>&);
     void end_edges (CUDA_mask&);
-    void next_edges (int);
+    void next_edges (CUDA_mask&, int);
     void previous_edges (CUDA_edges<T>&, CUDA_edges<T>&);
     int layers ();
     void layers_duplicate_edges (CUDA_edges<T>*, int);

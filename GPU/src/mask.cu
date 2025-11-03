@@ -142,7 +142,7 @@ int CUDA_mask::scan (int blocks)
 {
   assert (_size);
   ::scan (_cuda_mask_sum, _cuda_mask, blocks, _size);
-  cudaMemcpy (&_sum, &_cuda_mask_sum[_size], sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpyAsync (&_sum, &_cuda_mask_sum[_size], sizeof(int), cudaMemcpyDeviceToHost);
   cudaDeviceSynchronize();
 
   return _sum;

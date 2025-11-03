@@ -78,8 +78,8 @@ __global__ void tag (int *layer,
 
 //---------------------------------------------------------------------------------------------------------------------
 __global__ void tag (int *layer_tag,
-                     int layer_nb_edges, int *layer_target,
-                      int *next_layer_tag, int next_layer_nb_edges, int *next_layer_source){
+                     int layer_nb_edges, const int *layer_target,
+                     const int *next_layer_tag, int next_layer_nb_edges, const int *next_layer_source){
 //---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   int j = blockIdx.y * blockDim.y + threadIdx.y;
@@ -93,7 +93,7 @@ __global__ void tag (int *layer_tag,
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
 __global__ void duplicate_vertices (int *tag,
-                                    int *vertex, T* weight, int nb_vertices){
+                                    const int *vertex, const T* weight, int nb_vertices){
 //---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   int j = blockIdx.y * blockDim.y + threadIdx.y;
@@ -108,7 +108,7 @@ __global__ void duplicate_vertices (int *tag,
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
 __global__ void duplicate_vertices (bool* kill_mask,
-                                    bool *mask, int *vertex, T* weight, int nb_vertices){
+                                    const bool *mask, const int *vertex, const T* weight, int nb_vertices){
 //---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   int j = blockIdx.y * blockDim.y + threadIdx.y;
@@ -131,7 +131,7 @@ __global__ void duplicate_vertices (bool* kill_mask,
 template <class T>                                                                                                           // -----o--o--o--o--     Target Layer - Source vertices      |
 __global__ void connect_edges_tags (T *mask,                                                                                 //                                                           | ATLAS detector
                                     int nb_source_edges, const int *SourceLayer_target_vertices,                             // --o--o--o--o--o--o--  Source Layer - Target vertices      |
-                                    int nb_target_edges, const int *TargetLayer_source_vertices){                            //   |  |  |  |  |  |           Source layer                  |
+                                    int nb_target_edges, const int *TargetLayer_source_vertices){                            //   |  |  |  |  |  |           Source layer                 |
 //---------------------------------------------------------------------------------------------------------------------      // --o--o--o--o--o--o--  Source Layer - Source vertices    inner
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   int j = blockIdx.y * blockDim.y + threadIdx.y;
@@ -146,15 +146,17 @@ __global__ void connect_edges_tags (T *mask,                                    
 //---------------------------------------------------------------------------------------------------------------------
 // connect edges -> update tag and weight
 template <class T>
-__global__ void connect_edges (int layer_nb_edges, int *layer_target, T *layer_weight, int *layer_tag,
-                          int next_layer_nb_edges, int *next_layer_source, T *next_layer_weight, int* next_layer_tag){
+__global__ void connect_edges (
+                                int layer_nb_edges, int *layer_target, T *layer_weight, int *layer_tag,
+                                int next_layer_nb_edges, int *next_layer_source, T *next_layer_weight, int* next_layer_tag){
 //---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   int j = blockIdx.y * blockDim.y + threadIdx.y;
 
   if (i >= layer_nb_edges || j >= next_layer_nb_edges) return;
 
-  if (layer_target[i] == next_layer_source[j] && next_layer_tag[j]) {
+//  if (layer_target[i] == next_layer_source[j] && next_layer_tag[j]) {
+  if (layer_target[i] == next_layer_source[j]) {
     layer_tag[i] = next_layer_tag [j];
     layer_weight[i] *= next_layer_weight[j];
   }
@@ -222,22 +224,6 @@ __global__ void edge_features (T *dR, T *dz, T *r_phi_slope, int *M1_SP, int *M2
   else
     r_phi_slope[i] = phi_slope[i];
 }
-
-/*
-//------------------------------------------------------------------------------------------------------------------------------------------------------
-__global__ void filter_edges (bool *filter_mask, bool *mask, int *source, int *target, int nb_edges ,int *ref_source, int *ref_target, int nb_ref_edges)
-//------------------------------------------------------------------------------------------------------------------------------------------------------
-{
-  int i = blockIdx.x * blockDim.x + threadIdx.x;
-  int j = blockIdx.y * blockDim.y + threadIdx.y;
-
-  if (i >= nb_edges || j >= nb_ref_edges) return;
-  if (!mask[i]) return;
-
-  if (source[i] == ref_source[j]  &&  target[i] == ref_target[j])
-    filter_mask[i] = true;
-}
-*/
 
 //---------------------------------------------------------------------------------------------------------------------
 __global__ void convert2ACORN (int *ACORN_edge_vertex,

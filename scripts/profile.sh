@@ -84,7 +84,7 @@ select opt in "${programs[@]}"; do
       ;;
     "Edge Layer Connector (ncu)")
       /usr/local/cuda-12.4/bin/ncu -o profile-ELC --target-processes all ./install/bin/EdgeLayerConnector.cu.exe \
-                                                                  --gpu-nb-blocks=32 \
+                                                                  --gpu-nb-blocks=1024 \
                                                                   --gpu-core=0 \
                                                                   --edge-layer-connector-min-hits=5 \
                                                                   --max-hits-per-track=30 \

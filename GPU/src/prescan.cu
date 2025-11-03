@@ -29,10 +29,10 @@
   #define CONFLICT_FREE_OFFSET(n) ((n) >> LOG_NUM_BANKS)
 #endif
 
-//------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class I>
-__global__ void prescan_large (int *output, I *input, int size, int *sums, int blocks)
-//------------------------------------------------------------------------------------
+__global__ void prescan_large (int *output, const I *input, int size, int *sums, int blocks)
+//---------------------------------------------------------------------------------------------------------------------
 {
 	extern __shared__ int temp[];
 
@@ -96,10 +96,11 @@ __global__ void prescan_large (int *output, I *input, int size, int *sums, int b
 		sums[blockID] = partial_sum;
 }
 
-//--------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class I>
-__global__ void scan_sum (int *output, I *input, int size)
-//--------------------------------------------------------
+__global__ void scan_sum (int *output,
+													const I *input, int size)
+//---------------------------------------------------------------------------------------------------------------------
 {
 	int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i) return;
@@ -112,10 +113,10 @@ __global__ void scan_sum (int *output, I *input, int size)
 	}
 }
 
-//--------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class I>
 __global__ void scan_sum (I *vector, int size)
-//--------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 {
 	int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i) return;
@@ -125,9 +126,10 @@ __global__ void scan_sum (I *vector, int size)
 	}
 }
 
-//-------------------------------------------------------------
-__global__ void add (int *output, int length, int *n, int size)
-//-------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
+__global__ void add (int *output,
+										 int length, const int *n, int size)
+//---------------------------------------------------------------------------------------------------------------------
 {
 	int blockID = blockIdx.x;
 	int threadID = threadIdx.x;
@@ -137,10 +139,10 @@ __global__ void add (int *output, int length, int *n, int size)
 	output[blockOffset + threadID] += n[blockID];
 }
 
-//----------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class I>
-void recursive_scan (int *output, I *input, int blocks, int n, bool last_call=false)
-//----------------------------------------------------------------------------------
+void recursive_scan (int *output, const I *input, int blocks, int n, bool last_call=false)
+//---------------------------------------------------------------------------------------------------------------------
 {
   int *sums;
   int nb_blocks_input = (n + blocks - 1) / blocks; // = nb of elements for 'sums' (nb of elements to store 'input' elements)
@@ -169,24 +171,24 @@ void recursive_scan (int *output, I *input, int blocks, int n, bool last_call=fa
 	cudaFree (sums);
 }
 
-//-------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class I>
 int scan (int *output, I *input, int blocks, int n)
-//-------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 {
 	int sum;
 
 	recursive_scan (output, input, blocks, n);
-	cudaMemcpy (&sum, &output[n], sizeof (int), cudaMemcpyDeviceToHost);
+	cudaMemcpyAsync (&sum, &output[n], sizeof (int), cudaMemcpyDeviceToHost);
 	cudaDeviceSynchronize();
 
 	return sum;
 }
 
-//--------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T>
 int thrust_scan (T *vector, int n)
-//--------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 {
 	int sum = 0;
   thrust::exclusive_scan (thrust::device, vector, vector+n+1, vector);

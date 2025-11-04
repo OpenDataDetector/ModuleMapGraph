@@ -334,6 +334,7 @@ CUDA_edge_layer_connector<T>::CUDA_edge_layer_connector (const boost::program_op
     build_tracks ();
  // _edge_layers[0].layer_tag() starts at 1 (0->n = n elements) / tag = 0 not a track or deleted edge
     int nb_reconstructed_tracks = _edge_layers[0].layer_tag();
+    std::cout << "nb tags = " << nb_reconstructed_tracks << reset;
 
     cudaDeviceSynchronize();
     std::chrono::system_clock::time_point end_time = std::chrono::system_clock::now();
@@ -768,10 +769,10 @@ void CUDA_edge_layer_connector<T>::next_edges (CUDA_mask& cuda_next_vertex_mask,
   int blocks = 32;
   dim3 grid = (_nb_edges + blocks - 1) / blocks;
   next_vertex<<<grid,blocks>>> (cuda_next_vertex_mask.cuda_mask(),
-                                _edge_layers[step-1].target(), _edge_layers[step-1].nb_edges(), (*_edges).source(), _nb_edges);
+                                _edge_layers[step].target(), _edge_layers[step].nb_edges(), (*_edges).source(), _nb_edges);
 
   // build next edges
-  _edge_layers[step].build (_edges, cuda_next_vertex_mask, _blocks); // build the new layer of edges with a link to the global edges position
+  _edge_layers[step+1].build (_edges, cuda_next_vertex_mask, _blocks); // build the new layer of edges with a link to the global edges position
 }
 
 /*
@@ -800,14 +801,14 @@ void CUDA_edge_layer_connector<T>::previous_edges (CUDA_edges<T>& cuda_next_edge
 template <class T>
 int CUDA_edge_layer_connector<T>::layers (){
 //---------------------------------------------------------------------------------------------------------------------
-  int step = 1;
+  int step = 0;
   CUDA_mask cuda_next_vertex_mask (_nb_edges);
 
-  for (; step < _max_layers && _edge_layers[step-1].nb_edges(); step++){
+  for (; step < _max_layers && _edge_layers[step].nb_edges(); step++){
     next_edges (cuda_next_vertex_mask, step);
   }
 
-  return step-1;
+  return step;
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -877,6 +878,7 @@ void CUDA_edge_layer_connector<T>::sort (CUDA_edges<T>& layer,
   CUDA_edges<T> new_edges;
 
   if (layer_nb+2 >= _min_hits){ // layer 0 = 2 hits, layer 1 = 3 hits, layer 2 = 4 hits, layer 3 = 5 hits ...
+
     // kill edges with duplicate sources (based on edges weigths - except if edge is linked to an edge of the next layer)
     mask_reverse_filter<<<grid_dim,_blocks>>> (edges_mask.cuda_mask(), duplicate_sources.cuda_mask(), layer_nb_edges);
 

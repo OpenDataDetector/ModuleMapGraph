@@ -57,9 +57,9 @@ __global__ void kill_duplicate_hitID (bool *mask,
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   int j = i + 1 + blockIdx.y * blockDim.y + threadIdx.y;
   if (i >= nb_hits || j >= nb_hits) return;
-  if (!mask[i] || !mask[j] || hit_ID[i] != hit_ID[j]) return;
 
-  mask[j] = false;
+  if (hit_ID[i] == hit_ID[j])
+    mask[j] = false;
 }
 
 //---------------------------------------------------------------------------------------------------------------------

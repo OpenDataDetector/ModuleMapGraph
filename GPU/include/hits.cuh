@@ -73,7 +73,8 @@ template <class T> class CUDA_hits
 
   public:
     CUDA_hits ();
-    CUDA_hits (CUDA_module_map_doublet<T>&, const uint64_t*, const uint64_t*, const T*, const T*, const T*, int, int);
+    CUDA_hits (CUDA_module_map_doublet<T>&, const uint64_t*, const uint64_t*, const T*, const T*, const T*,
+               int, int, int);
 //    CUDA_hits (const TTree_hits<T>&, const std::multimap<uint64_t,int>&);
 
     ~CUDA_hits ();
@@ -81,8 +82,9 @@ template <class T> class CUDA_hits
 //    inline void build_R () {std::transform (std::execution::par_unseq, std::begin(_x), std::end(_x), std::begin(_y), std::begin(_R), [](data_type2 xi, data_type2 yi) {return sqrt (xi * xi + yi * yi);});}
 
 //    void initialize (const std::multimap<uint64_t,int>&);
-    void classify_hits_on_modules (CUDA_module_map_doublet<T>&, const uint64_t*, const uint64_t*, const T*, const T*, const T*, int, int);
-    void add_event (const std::string&, TTree_hits<T>&, CUDA_module_map_doublet<T>&, int);
+    void classify_hits_on_modules (CUDA_module_map_doublet<T>&,
+                                   const uint64_t*, const uint64_t*, const T*, const T*, const T*, int, int, int);
+    void add_event (const std::string&, TTree_hits<T>&, CUDA_module_map_doublet<T>&, int, int);
     void decorations ();
     void decorations (int, cudaStream_t&);
     inline std::string event_id () {return _event_ID;} // change value [0] if multiple id

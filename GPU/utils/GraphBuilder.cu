@@ -24,10 +24,20 @@
 #include <colors>
 #include <CUDA_error_check>
 
+__global__ void null_kernel(){}
+
 //-------------------------------
 int main (int argc, char* argv[])
 //-------------------------------
 {
+  // warm up GPU card
+  cudaDeviceSynchronize();
+  std::chrono::system_clock::time_point start_null = std::chrono::system_clock::now();
+  null_kernel<<<1,1>>> ();
+  cudaDeviceSynchronize();
+  std::chrono::system_clock::time_point end_null = std::chrono::system_clock::now();
+  std::cout << red << "init card cpu time : " << std::chrono::duration_cast<std::chrono::microseconds>(end_null - start_null).count() * 0.001 << " ms" << reset;
+
   clock_t start, end;
 
   start = clock();

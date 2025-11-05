@@ -44,6 +44,7 @@ template <class T, class module_map_type>
 void CUDA_graph_creator<T,module_map_type>::get_program_options (const boost::program_options::variables_map& po_vm){
 //---------------------------------------------------------------------------------------------------------------------
   _blocks = po_vm["gpu-nb-blocks"].as<int>();
+  _max_blocks = po_vm["gpu-max-blocks"].as<int>();
   _device = po_vm["gpu-core"].as<int>();
   _events_dir = po_vm["input-dir"].as<std::string>() + "/";
   _output_dir = po_vm["output-dir"].as<std::string>();
@@ -58,6 +59,7 @@ void CUDA_graph_creator<T,module_map_type>::get_program_options (const boost::pr
   _start_from = po_vm["restart-from"].as<int>();
   _end_at = po_vm["end-at"].as<int>();
   assert (_end_at >= _start_from);
+  assert (_max_blocks);
 
   if (_strip_hit_pair) {
     _strip_module_DB = strip_module_DB<data_type2>(po_vm["input-strip-modules"].as<std::string>());
@@ -82,7 +84,7 @@ void CUDA_graph_creator<T,module_map_type>::read_event (const std::string& event
   else
     throw std::invalid_argument("unknow extension for hit file: " + hits_filename);
 
-  _cuda_hits[0].add_event (event_id, TThits, _cuda_module_map_doublet, _blocks);
+  _cuda_hits[0].add_event (event_id, TThits, _cuda_module_map_doublet, _blocks, _max_blocks);
   _nb_events = 1;
 }
 
@@ -116,7 +118,7 @@ void CUDA_graph_creator<T,module_map_type>::read_events (std::ifstream& hits_fil
     else
       throw std::invalid_argument("unknow extension for hit file: " + hits_filename);
 
-    _cuda_hits[count++].add_event (event_id, TThits, _cuda_module_map_doublet, _blocks);
+    _cuda_hits[count++].add_event (event_id, TThits, _cuda_module_map_doublet, _blocks, _max_blocks);
   }
   _nb_events = count;
 }
@@ -177,11 +179,12 @@ void CUDA_graph_creator<T,module_map_type>::initialize (int device, module_map_t
 //---------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
 void CUDA_graph_creator<T,module_map_type>::initialize (module_map_triplet<module_map_type>& MMT,
-                                                        int blocks, int device){
+                                                        int blocks, int max_blocks, int device){
 //---------------------------------------------------------------------------------------------------------------------
   int nb_gpu = 0;
   cudaGetDeviceCount (&nb_gpu);
   assert (_device <= nb_gpu);
+  assert (max_blocks);
   std::cout << blue << "CUDA info: " << nb_gpu <<  " GPU found" << reset;
 
   size_t f, t;
@@ -189,6 +192,7 @@ void CUDA_graph_creator<T,module_map_type>::initialize (module_map_triplet<modul
   std::cout << blue << "CUDA infos: free memory " << f/pow(1024,3) << " Go / " << t/pow(1024,3) << "Go" << reset;
 
   _blocks = blocks;
+  _max_blocks = max_blocks;
   _device = device;
   cudaSetDevice(device);
 //  _stream = stream;
@@ -401,10 +405,10 @@ template <class T, class module_map_type>
 void CUDA_graph_creator<T,module_map_type>::init (const boost::program_options::variables_map &po_vm,
                                                   module_map_triplet<module_map_type>& MMT,
                                                   std::string event_id, const std::string& hits_filename,
-                                                  int blocks, int device, cudaStream_t& stream){
+                                                  int blocks, int max_blocks, int device, cudaStream_t& stream){
 //---------------------------------------------------------------------------------------------------------------------
   get_program_options (po_vm);
-  initialize (MMT, blocks, device);
+  initialize (MMT, blocks, max_blocks, device);
   _cuda_hits = new CUDA_hits<T>;
   read_event (event_id, hits_filename);
 //  _stream = stream;
@@ -666,7 +670,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
 //---------------------------------------------------------------------------------------------------------------------
   cudaDeviceSynchronize();
   clock_t start = clock();
-  CUDA_hits<T> cuda_hits (_cuda_module_map_doublet, hitID, moduleID, x, y, z, size, _blocks);
+  CUDA_hits<T> cuda_hits (_cuda_module_map_doublet, hitID, moduleID, x, y, z, size, _blocks, _max_blocks);
   cudaDeviceSynchronize();
   clock_t end = clock();
 //  std::cout << "pre-processing hit cpu time = " << (double)(end - start) / CLOCKS_PER_SEC << std::endl;

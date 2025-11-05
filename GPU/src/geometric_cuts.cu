@@ -13,10 +13,10 @@
  **********************************************************************/
 
 
-// If MMG_USE_CUDA_LAUNCH_BOUNDS is enabled, we try to force the compiler to optimize
+// If USE_CUDA_LAUNCH_BOUNDS is enabled, we try to force the compiler to optimize
 // the allocation of registers, to fit a certain amount of blocks on a SM
 // Note that this requires hardcoding the blockdim at compiletime
-#ifdef MMG_USE_CUDA_LAUNCH_BOUNDS
+#ifdef USE_CUDA_LAUNCH_BOUNDS
 #define MMG_LAUNCH_BOUNDS(MAX_THREADS_PER_BLOCK, MIN_BLOCKS_PER_MP) __launch_bounds__(MAX_THREADS_PER_BLOCK, MIN_BLOCKS_PER_MP)
 #else
 #define MMG_LAUNCH_BOUNDS(blockdim, blocks) /*nothing*/
@@ -57,7 +57,7 @@ __device__ void findFirstWithBisect (int left, int right, const T &query, int &r
 __device__ void locateInPrefixSumBisect (int left, int right, int i, int &result, const int *prefix_sum){
 //---------------------------------------------------------------------------------------------------------------------
   while (left <= right) {
-    int mid = left + (right - left) / 2;
+    int mid = left + 0.5 * (right - left);
     if (i >= prefix_sum[mid] && i < prefix_sum[mid + 1]) {
       result = mid;
       break;

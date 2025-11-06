@@ -43,6 +43,22 @@ __global__ void which_module_map (int *hit_indices,
 
 //---------------------------------------------------------------------------------------------------------------------
 __global__ void kill_duplicate_hitID (bool *mask,
+                                      int* nb_hits, uint64_t *hit_ID, int nb_modules){
+//---------------------------------------------------------------------------------------------------------------------
+  // general procedure if hits are not arranged by hit ID
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= nb_modules) return;
+
+  int limit = nb_hits[i+1];
+
+  for (int j=nb_hits[i]; j<limit; j++)
+    for (int k=j+1; k<limit; k++)
+      if (hit_ID[k] == hit_ID[j])
+        mask[k] = false;
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+__global__ void kill_duplicate_hitID (bool *mask,
                                       uint64_t *hit_ID, int nb_hits){
 //---------------------------------------------------------------------------------------------------------------------
   // general procedure if hits are not arranged by hit ID
@@ -199,6 +215,7 @@ void CUDA_hits<T>::classify_hits_on_modules(CUDA_module_map_doublet<T>& module_m
   clock_t start_reduction, end_reduction;
   clock_t start_qs, end_qs;
   clock_t start_hits_by_module, end_hits_by_module;
+  clock_t start_kill_duplicate_hits, end_kill_duplicate_hits;
 
 #ifdef MMG_ENABLE_TIMING
   cudaDeviceSynchronize();
@@ -263,11 +280,11 @@ void CUDA_hits<T>::classify_hits_on_modules(CUDA_module_map_doublet<T>& module_m
   int grid_hits = ((size + blocks2D.x - 1) / blocks2D.x);
   int grid_MM = ((nb_modules + blocks2D.y - 1) / blocks2D.y);
   dim3 grid_dim_2d (grid_hits, 0.5*(grid_hits+1));
-  kill_duplicate_hitID<<<grid_dim_2d,blocks2D>>> (cuda_hits_in_MM.cuda_mask(), _cuda_hit_id, size);
+  // kill_duplicate_hitID<<<grid_dim_2d,blocks2D>>> (cuda_hits_in_MM.cuda_mask(), _cuda_hit_id, size);
 
 //  dim3 grid_dim ((size + blocks - 1) / blocks);
 //  kill_duplicate_classified_hitID<<<grid_dim,blocks>>> (cuda_hits_in_MM.cuda_mask(), _cuda_hit_id, size);
-//
+
 #ifdef MMG_ENABLE_TIMING
   cudaDeviceSynchronize();
   end_kill_duplicates = start_scan = clock();
@@ -379,6 +396,51 @@ void CUDA_hits<T>::classify_hits_on_modules(CUDA_module_map_doublet<T>& module_m
 
 #ifdef MMG_ENABLE_TIMING
   cudaDeviceSynchronize();
+  start_kill_duplicate_hits = clock();
+#endif
+
+  //---------------------------------
+  // kill duplicate hit IDs by module (low combinatory)
+  //---------------------------------
+
+  CUDA_mask cuda_duplicate_hits (_size);
+  kill_duplicate_hitID<<<grid_dim,_blocks>>> (cuda_duplicate_hits.cuda_mask(), _cuda_hit_indice, _cuda_hit_id, nb_modules);
+
+  //------------------------------------------------------------------------------------
+  // get nb of hits in MM (some hits may not be part of the MM or can be duplicate hits)
+  //------------------------------------------------------------------------------------
+
+  int delta = 0;//_size;
+  int new_size = cuda_duplicate_hits.scan (_blocks);
+  std::cout << "new size = " << new_size << reset;
+  //delta -= size;
+
+  if (delta){
+    //-------------------------------------------------------
+    // delete hits that are not on a module or duplicate hits
+    //-------------------------------------------------------
+
+    compact_stream (&_cuda_hit_id, cuda_hits_in_MM, _size, _blocks);
+    compact_stream (&_cuda_x, cuda_hits_in_MM, _size, _blocks);
+    compact_stream (&_cuda_y, cuda_hits_in_MM, _size, _blocks);
+    compact_stream (&_cuda_z, cuda_hits_in_MM, _size, _blocks);
+    compact_stream (&cuda_MM_position, cuda_hits_in_MM, _size, _blocks);
+
+  // ACORN part to get original hit table-----------------------------------------------
+//  int *positions;
+//  cudaMalloc (&positions, size * sizeof(int));
+//  init_vector<<<grid_dim,_blocks>>> (positions, size);
+//  compact_stream (&positions, cuda_hits_in_MM, _size, _blocks);
+  // -----------------------------------------------------------------------------------
+  }
+
+#ifdef MMG_ENABLE_TIMING
+  cudaDeviceSynchronize();
+  end_kill_duplicate_hits = clock();
+#endif
+
+#ifdef MMG_ENABLE_TIMING
+  cudaDeviceSynchronize();
   std::chrono::system_clock::time_point end_real = std::chrono::system_clock::now();
   end = clock ();
 
@@ -391,6 +453,7 @@ void CUDA_hits<T>::classify_hits_on_modules(CUDA_module_map_doublet<T>& module_m
   std::cout << cyan << "cpu time for reduction: " << (double)(end_reduction - start_reduction) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for quick sort: " << (double)(end_qs - start_qs) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for hits by module: " << (double)(end_hits_by_module - start_hits_by_module) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time to kill duplicate hits: " << (double)(end_kill_duplicate_hits - start_kill_duplicate_hits) / CLOCKS_PER_SEC << reset;
   std::cout << "initial nb elts = " << size << std::endl;
   std::cout << "nb of elts in MM = " << _size << std::endl;
 #endif

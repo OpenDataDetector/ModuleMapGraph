@@ -71,7 +71,8 @@ __global__ void compact_stream_reverse_mask (T *output,
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
-void compact_stream (T **vector, CUDA_mask& mask, int new_size, int blocks){
+void compact_stream (T **vector,
+                     CUDA_mask& mask, int new_size, int blocks){
 //---------------------------------------------------------------------------------------------------------------------
   int size = mask.size();
   dim3 grid_dim ((size + blocks - 1) / blocks);
@@ -87,3 +88,21 @@ void compact_stream (T **vector, CUDA_mask& mask, int new_size, int blocks){
   cudaFree (reduced_vector);
 }
 
+//---------------------------------------------------------------------------------------------------------------------
+template <class T>
+void compact_stream_reverse_mask (T **vector,
+                                  CUDA_mask& mask, int new_size, int blocks){
+//---------------------------------------------------------------------------------------------------------------------
+  int size = mask.size();
+  dim3 grid_dim ((size + blocks - 1) / blocks);
+
+  T *reduced_vector, *old_vector;
+  cudaMalloc (&reduced_vector, new_size * sizeof(T));
+  compact_stream_reverse_mask<<<grid_dim,blocks>>> (reduced_vector, *vector, mask.cuda_mask(), mask.cuda_mask_sum(), size);
+
+  // swap pointers
+  old_vector = *vector;
+  *vector = reduced_vector;
+  reduced_vector = old_vector;
+  cudaFree (reduced_vector);
+}

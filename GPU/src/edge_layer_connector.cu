@@ -11,7 +11,6 @@
 
 #include "edge_layer_connector.cuh"
 
-
 template <class T>
 __global__ void print (T* vector, int* mask, int size)
 {
@@ -46,6 +45,19 @@ __global__ void print_layer (int *connected_edges, int size_ce, int *new_edges, 
     printf ("\033[32m%d ", connected_edges[i]);
   for (int i=0; i<size_ne; i++)
     printf ("\033[31m%d ", new_edges[i]);
+
+  printf ("\033[0;30m\n");
+}
+
+__global__ void print_layer_double (data_type1 *connected_edges, int size_ce, data_type1 *new_edges, int size_ne)
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i) return;
+
+  for (int i=0; i<size_ce; i++)
+    printf ("\033[32m%f ", connected_edges[i]);
+  for (int i=0; i<size_ne; i++)
+    printf ("\033[31m%f ", new_edges[i]);
 
   printf ("\033[0;30m\n");
 }
@@ -126,7 +138,7 @@ __global__ void end_vertex (bool* first_vertex, bool* last_vertex,
 }
 
 //---------------------------------------------------------------------------------------------------------------------
-__global__ void next_vertex (bool *next_vertex,
+__global__ void next_vertex (bool *next_vertex_mask,
                              const int* layer_overtex, int layer_size, const int* edges_ivertex, int edges_size){
 //---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -138,7 +150,7 @@ __global__ void next_vertex (bool *next_vertex,
     if (layer_overtex[q] == ivertex)
       new_vertex = true;
 
-  next_vertex[i] = new_vertex;
+  next_vertex_mask[i] = new_vertex;
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -197,7 +209,8 @@ __global__ void filter_existing_hits (bool *mask,
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= nb_edges) return;
 
-  if (hits_in_tracks[hits[shift+i]]) mask[shift+i] = false; // if targets is from an edge of an existing track, mask[i] is already set to 0 (reverse mask)
+  if (hits_in_tracks[hits[shift+i]]) mask[shift+i] = false;
+  // if targets is from an edge of an existing track, mask[i] is already set to 0 (reverse mask)
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -209,6 +222,16 @@ __global__ void untag_last_edges (bool *last_edges_mask,
   if (!tags[i]) return;
 
   last_edges_mask[positions[i]] = false;
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+__global__ void tag_tags (bool *mask,
+                          const int *tag, int n){
+//---------------------------------------------------------------------------------------------------------------------
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= n) return;
+
+  mask[tag[i]] = true;
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -229,12 +252,12 @@ __global__ void indices2hitID (int *indices,
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
-CUDA_edge_layer_connector<T>::CUDA_edge_layer_connector (boost::program_options::variables_map &po_vm)
+CUDA_edge_layer_connector<T>::CUDA_edge_layer_connector (const boost::program_options::variables_map &po_vm){
 //---------------------------------------------------------------------------------------------------------------------
-{
   _nb_layers = 0;
 
-  clock_t start, end;
+  double total_time = 0;
+  int nb_events = 0;
   _blocks = po_vm["gpu-nb-blocks"].as<int>();
   _events_dir = po_vm["input-dir"].as<std::string>() + "/";
   _event_filename_pattern = po_vm["input-filename-pattern"].as<std::string> ();
@@ -291,14 +314,13 @@ CUDA_edge_layer_connector<T>::CUDA_edge_layer_connector (boost::program_options:
 
   // warm up GPU card
   cudaDeviceSynchronize();
-  clock_t start_null = clock();
-  cudaDeviceSynchronize();
+  std::chrono::system_clock::time_point start_null = std::chrono::system_clock::now();
   null_kernel<<<1,1>>> ();
   cudaDeviceSynchronize();
-  clock_t end_null = clock();
-  std::cout << red << "init card cpu time : " << (double)(end_null-start_null)/CLOCKS_PER_SEC << reset;
+  std::chrono::system_clock::time_point end_null = std::chrono::system_clock::now();
+  std::cout << red << "init card cpu time : " << std::chrono::duration_cast<std::chrono::microseconds>(end_null - start_null).count() * 0.001 << reset;
 
-  for (; !e_file.eof() && !v_file.eof() && !t_file.eof();) {
+  for (; !e_file.eof() && !v_file.eof() && !t_file.eof(); nb_events++) {
     std::cout << "vertices filename = " << vertices_filename << std::endl;
     std::cout << "edges filename = " << edges_filename << std::endl;
     std::cout << "tracks filename = " << tracks_filename << std::endl;
@@ -307,11 +329,12 @@ CUDA_edge_layer_connector<T>::CUDA_edge_layer_connector (boost::program_options:
     std::cout << "start time" << std::endl;
     cudaDeviceSynchronize();
     std::chrono::system_clock::time_point start_time = std::chrono::system_clock::now();
-    cudaDeviceSynchronize();
 
     _edge_layers = new CUDA_edges<T> [_max_layers];
     build_tracks ();
-    int nb_reconstructed_tracks = _edge_layers[0].layer_tag(); // _edge_layers[0].layer_tag() starts at 1 (0->n = n elements) / tag = 0 not a track or deleted edge
+ // _edge_layers[0].layer_tag() starts at 1 (0->n = n elements) / tag = 0 not a track or deleted edge
+    int nb_reconstructed_tracks = _edge_layers[0].layer_tag();
+    std::cout << "nb tags = " << nb_reconstructed_tracks << reset;
 
     cudaDeviceSynchronize();
     std::chrono::system_clock::time_point end_time = std::chrono::system_clock::now();
@@ -320,6 +343,7 @@ CUDA_edge_layer_connector<T>::CUDA_edge_layer_connector (boost::program_options:
     size_t free_memory, total_memory;
     cudaMemGetInfo (&free_memory, &total_memory);
 
+    total_time += std::chrono::duration_cast<std::chrono::microseconds>(end_time - start_time).count() * 0.001;
     std::cout << red << "edge layer connector cpu time : " << std::chrono::duration_cast<std::chrono::microseconds>(end_time - start_time).count() * 0.001 << " ms"<< reset;
     std::cout << "-----------------------------------------------------------------------------------" << std::endl;
 //    CUDA_graph<T> G(_events_dir, vertices_filename, edges_filename);
@@ -327,8 +351,6 @@ CUDA_edge_layer_connector<T>::CUDA_edge_layer_connector (boost::program_options:
 ///    std::cout << "end step" << std::endl;
 ///    std::cout << "nb layers = " << nb_layers << std::endl;
 
-    for (int i=0; i<_nb_layers; i++)
-      std::cout << "final dim of layer #" << i << " = " << _edge_layers[i].nb_edges() << std::endl;
     std::string filename = _output_dir + "/tracks-" + edges_filename; // pass as parameter when calling executable
     std::string filename_real = _output_dir + "/real-tracks-" + edges_filename; // pass as parameter when calling executable
     std::cout << "save tracks in " << filename << std::endl;
@@ -451,14 +473,17 @@ cudaDeviceSynchronize();
     _edges = nullptr;
     _edge_layers = nullptr;
     _tracks = nullptr;
-//    cudaFree (_hits_in_tracks);
     _nb_layers = 0;
+    cudaDeviceSynchronize();
+    GPU_ERROR_CHECK (cudaGetLastError());
   }
 
   v_file.close();
   e_file.close();
   t_file.close();
 
+  std::cout << blue << "total time for " << nb_events << " events = " << total_time << reset;
+  std::cout << blue << "average time per event = " << total_time / nb_events << reset;
   // get memory info
   size_t free_memory, total_memory;
   cudaMemGetInfo (&free_memory, &total_memory);
@@ -481,9 +506,8 @@ cudaDeviceSynchronize();
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
 CUDA_edge_layer_connector<T>::CUDA_edge_layer_connector (CUDA_graph<T>* G, const T& weights_cut, const int& min_hits,
-                                                         int blocks, int max_hits_per_track)
+                                                         int blocks, int max_hits_per_track){
 //---------------------------------------------------------------------------------------------------------------------
-{
   _blocks = blocks;
   _G = G;
   _weights_cut = weights_cut;
@@ -493,11 +517,11 @@ CUDA_edge_layer_connector<T>::CUDA_edge_layer_connector (CUDA_graph<T>* G, const
   _nb_layers = 0;
 }
 
-//---------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T>
-CUDA_edge_layer_connector<T>::~CUDA_edge_layer_connector ()
-//---------------------------------------------------------
-{ if (_nb_layers) {
+CUDA_edge_layer_connector<T>::~CUDA_edge_layer_connector (){
+//---------------------------------------------------------------------------------------------------------------------
+  if (_nb_layers) {
     delete _edges;
     delete [] _edge_layers;
     delete _tracks;
@@ -507,23 +531,15 @@ CUDA_edge_layer_connector<T>::~CUDA_edge_layer_connector ()
   }
 }
 
-//------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_edge_layer_connector<T>::build_tracks ()
-//------------------------------------------------
-{
-///cudaDeviceSynchronize();
-///clock_t start = clock ();
-///clock_t start_clock = clock ();
-///cudaDeviceSynchronize();
+void CUDA_edge_layer_connector<T>::build_tracks (){
+//---------------------------------------------------------------------------------------------------------------------
 
+  //---------------------
   // cut low edge weights
   //---------------------
   weight_cuts ();
-
-///cudaDeviceSynchronize();
-///clock_t end_clock = clock();
-///std::cout << blue << "weight cuts cpu time : " << (long double)(end_clock-start_clock)/CLOCKS_PER_SEC*1000 << " ms" << reset;
 
   // define hit indices as not included in a layer
   int nb_hits = (*_G).vertices();
@@ -533,99 +549,60 @@ void CUDA_edge_layer_connector<T>::build_tracks ()
   // (from the center of the detector)
   // ---------------------------------
 
-///cudaDeviceSynchronize();
-///start_clock = clock ();
-///cudaDeviceSynchronize();
-
   first_edges ();
-
-///cudaDeviceSynchronize();
-///end_clock = clock();
-///std::cout << blue << "first edges cpu time : " << (long double)(end_clock-start_clock)/CLOCKS_PER_SEC*1000 << " ms" << reset;
-
-  // define hit indices as not included in a rebuilt track
-//  cudaMalloc (&_hits_in_tracks, nb_hits * sizeof(bool));
-//  cudaMemsetAsync (_hits_in_tracks, false, nb_hits * sizeof(bool));
 
   //------------------
   // build edge layers (output last edge vertex -> input next edge)
   //------------------
-///cudaDeviceSynchronize();
-///start_clock = clock ();
-///cudaDeviceSynchronize();
 
   _nb_layers = layers ();
-
-///cudaDeviceSynchronize();
-///end_clock = clock();
-///std::cout << blue << "layers cpu time : " << (long double)(end_clock-start_clock)/CLOCKS_PER_SEC*1000 << " ms" << reset;
 
   //-----------------------------------------
   // tag first layer edges from 0 to nb edges (close to the outer part of the detector)
   //-----------------------------------------
-///cudaDeviceSynchronize();
-///start_clock = clock ();
-///cudaDeviceSynchronize();
 
   _edge_layers[_nb_layers-1].tag_edges (_blocks);
 
-///cudaDeviceSynchronize();
-///end_clock = clock();
-///std::cout << blue << "tag 1st layer cpu time : " << (long double)(end_clock-start_clock)/CLOCKS_PER_SEC*1000 << " ms" << reset;
-
-  int nb_edges_last_layer = _edge_layers[_nb_layers-1].nb_edges();
-//  dim3 grid = (nb_edges_last_layer + _blocks - 1) / _blocks;
-//  tag_hits<<<grid,_blocks>>> (_hits_in_tracks, _edge_layers[_nb_layers-1].source(), _edge_layers[_nb_layers-1].target(), nb_edges_last_layer);
-
-  _factor = 1;
   //--------------------------
   // for each layer sort edges (as edge of an existing track vs new edges) and tag them
   //--------------------------
-///cudaDeviceSynchronize();
-///start_clock = clock ();
-///cudaDeviceSynchronize();
 
   for (int i=_nb_layers-2; i>=0; i--)
+    //sort_old (_edge_layers[i], _edge_layers[i+1], i);
     sort (_edge_layers[i], _edge_layers[i+1], i);
 
-///cudaDeviceSynchronize();
-///end_clock = clock();
-///std::cout << blue << "sort cpu time : " << (long double)(end_clock-start_clock)/CLOCKS_PER_SEC*1000 << " ms" << reset;
+  //---------------------------------------------------
+  // mark the tags which reach the first layer as valid (others are not valid => kill outliers)
+  //---------------------------------------------------
 
-  int nb_reconstructed_tracks = _edge_layers[0].layer_tag(); // _edge_layers[0].layer_tag() starts at 1 (0->n = n elements) / tag = 0 not a track or deleted edge
+  int max_tags = _edge_layers[0].layer_tag();
+  CUDA_mask tag_mask (max_tags+1);
+  dim3 grid = (max_tags + _blocks - 1) / _blocks;
+  tag_tags<<<grid,_blocks>>> (tag_mask.cuda_mask(),
+                              _edge_layers[0].tags(), max_tags);
+
+  //----------------------
+  // tracks reconstruction
+  //----------------------
+
+  int nb_reconstructed_tracks = _edge_layers[0].layer_tag();
+//  int nb_reconstructed_tracks = tag_mask.scan(_blocks);
   _tracks = new CUDA_tracks<T> (nb_reconstructed_tracks, _nb_layers);
 
   // copy layers to tracks (columns with same tag -> track as a line)
-///cudaDeviceSynchronize();
-///start_clock = clock ();
-///cudaDeviceSynchronize();
+
   for (int i=0; i<_nb_layers; i++) {
-    _edge_layers[i].untag_duplicate_targets (_factor, _blocks);
+    _edge_layers[i].untag_duplicate_targets (_blocks);
     (*_tracks).add (_edge_layers[i], _blocks);
   }
-///cudaDeviceSynchronize();
-///end_clock = clock ();
-///cudaDeviceSynchronize();
-///std::cout << blue << "tracks cpu time : " << (long double)(end_clock-start_clock)/CLOCKS_PER_SEC*1000 << " ms" << reset;
 
-///cudaDeviceSynchronize();
-///start_clock = clock ();
-///cudaDeviceSynchronize();
+  //-------------------------
   // convert indices to hitID
+  //-------------------------
+
   int tracks_size = _tracks->size();
-  dim3 grid = (tracks_size + _blocks - 1) / _blocks;
+  grid = (tracks_size + _blocks - 1) / _blocks;
   indices2hitID<<<grid,_blocks>>> (_tracks->hits(), _G->hit_id(), _G->vertices(), tracks_size);
-///cudaDeviceSynchronize();
-///end_clock = clock ();
-///cudaDeviceSynchronize();
-///std::cout << blue << "indices 2 hitIDs cpu time : " << (long double)(end_clock-start_clock)/CLOCKS_PER_SEC*1000 << " ms" << reset;
-
-///cudaDeviceSynchronize();
-///clock_t end = clock();
-///cudaDeviceSynchronize();
-
-  cudaDeviceSynchronize();
-  GPU_ERROR_CHECK (cudaGetLastError());
 
   //--------------------------
   // for each layer sort edges (as edge of an existing track vs new edges) and tag them
@@ -692,9 +669,8 @@ void CUDA_edge_layer_connector<T>::build_tracks ()
 //---------------------------------------------------------------------------------------------------------------------
 // cuts on edge weight (weights are issued by the GNN algorithm)
 template <class T>
-void CUDA_edge_layer_connector<T>::weight_cuts ()
+void CUDA_edge_layer_connector<T>::weight_cuts (){
 //---------------------------------------------------------------------------------------------------------------------
-{
   int nb_edges = (*_G).size();
   dim3 grid_dim = (nb_edges + _blocks - 1) / _blocks;
 
@@ -707,27 +683,24 @@ void CUDA_edge_layer_connector<T>::weight_cuts ()
 //---------------------------------------------------------------------------------------------------------------------
 // extract first vertices
 template <class T>
-void CUDA_edge_layer_connector<T>::first_edges ()
+void CUDA_edge_layer_connector<T>::first_edges (){
 //---------------------------------------------------------------------------------------------------------------------
-{
   CUDA_mask cuda_first_vertex_mask (_nb_edges);
+  int blocks = 64;
 
-  dim3 grid = (_nb_edges + _blocks - 1) / _blocks;
-
-  first_vertex<<<grid,_blocks>>> (cuda_first_vertex_mask.cuda_mask(),
-                                  (*_edges).source(), (*_edges).target(), _nb_edges);
+  dim3 grid = (_nb_edges + blocks - 1) / blocks;
+  first_vertex<<<grid,blocks>>> (cuda_first_vertex_mask.cuda_mask(),
+                                (*_edges).source(), (*_edges).target(), _nb_edges);
 
   // build 1st edges
   _edge_layers[0].build (_edges, cuda_first_vertex_mask, _blocks);
 }
 
-
 //---------------------------------------------------------------------------------------------------------------------
 // extract last vertices
 template <class T>
-void CUDA_edge_layer_connector<T>::last_edges (CUDA_edges<T>& cuda_first_edges)
+void CUDA_edge_layer_connector<T>::last_edges (CUDA_edges<T>& cuda_first_edges){
 //---------------------------------------------------------------------------------------------------------------------
-{
   int nb_edges = (*_edges).nb_edges();
   dim3 grid_dim = (nb_edges + _blocks - 1) / _blocks;
   CUDA_mask cuda_last_vertex_mask;
@@ -773,9 +746,8 @@ void CUDA_edge_layer_connector<T>::last_edges (CUDA_edges<T>& cuda_first_edges)
 //---------------------------------------------------------------------------------------------------------------------
 // extract end vertices (first and last)
 template <class T>
-void CUDA_edge_layer_connector<T>::end_edges (CUDA_mask& cuda_last_edges_mask)
+void CUDA_edge_layer_connector<T>::end_edges (CUDA_mask& cuda_last_edges_mask){
 //---------------------------------------------------------------------------------------------------------------------
-{
 //  dim3 grid_dim = (_nb_edges + _blocks - 1) / _blocks;
   CUDA_mask edge_masks (_nb_edges);
   cuda_last_edges_mask.init (_nb_edges, true, _blocks);
@@ -788,27 +760,19 @@ void CUDA_edge_layer_connector<T>::end_edges (CUDA_mask& cuda_last_edges_mask)
   _edge_layers[0].build (_edges, edge_masks, _blocks);
 }
 
-
 //---------------------------------------------------------------------------------------------------------------------
 // extract next edge
 template <class T>
-void CUDA_edge_layer_connector<T>::next_edges (int step){
+void CUDA_edge_layer_connector<T>::next_edges (CUDA_mask& cuda_next_vertex_mask, int step){
 //---------------------------------------------------------------------------------------------------------------------
-  CUDA_mask cuda_next_vertex_mask (_nb_edges);
-  cudaDeviceSynchronize();
-  GPU_ERROR_CHECK (cudaGetLastError());
-
   // find next edges in _edges
-  dim3 grid = (_nb_edges + _blocks - 1) / _blocks;
-  next_vertex<<<grid,_blocks>>> (cuda_next_vertex_mask.cuda_mask(),
-                                 _edge_layers[step-1].target(), _edge_layers[step-1].nb_edges(), (*_edges).source(), _nb_edges);
-  cudaDeviceSynchronize();
-  GPU_ERROR_CHECK (cudaGetLastError());
+  int blocks = 32;
+  dim3 grid = (_nb_edges + blocks - 1) / blocks;
+  next_vertex<<<grid,blocks>>> (cuda_next_vertex_mask.cuda_mask(),
+                                _edge_layers[step].target(), _edge_layers[step].nb_edges(), (*_edges).source(), _nb_edges);
 
   // build next edges
-  _edge_layers[step].build (_edges, cuda_next_vertex_mask, _blocks); // build the new layer of edges with a link to the global edges position
-  cudaDeviceSynchronize();
-  GPU_ERROR_CHECK (cudaGetLastError());
+  _edge_layers[step+1].build (_edges, cuda_next_vertex_mask, _blocks); // build the new layer of edges with a link to the global edges position
 }
 
 /*
@@ -837,25 +801,21 @@ void CUDA_edge_layer_connector<T>::previous_edges (CUDA_edges<T>& cuda_next_edge
 template <class T>
 int CUDA_edge_layer_connector<T>::layers (){
 //---------------------------------------------------------------------------------------------------------------------
-  int step = 1;
-  cudaDeviceSynchronize();
-  GPU_ERROR_CHECK (cudaGetLastError());
-  for (; step < _max_layers && _edge_layers[step-1].nb_edges(); step++){
-    next_edges (step);
+  int step = 0;
+  CUDA_mask cuda_next_vertex_mask (_nb_edges);
+
+  for (; step < _max_layers && _edge_layers[step].nb_edges(); step++){
+    next_edges (cuda_next_vertex_mask, step);
   }
-  cudaDeviceSynchronize();
-  GPU_ERROR_CHECK (cudaGetLastError());
 
-  return step-1;
+  return step;
 }
-
 
 //---------------------------------------------------------------------------------------------------------------------
 // extract end vertices (first and last)
 template <class T>
-void CUDA_edge_layer_connector<T>::layers_duplicate_edges (CUDA_edges<T> *edge_layers, int nb_layers)
+void CUDA_edge_layer_connector<T>::layers_duplicate_edges (CUDA_edges<T> *edge_layers, int nb_layers){
 //---------------------------------------------------------------------------------------------------------------------
-{
   int blocks_2d = sqrt (2 * _blocks);
   dim3 block_dim_2d (blocks_2d, blocks_2d);
   bool *duplicates;
@@ -876,16 +836,81 @@ void CUDA_edge_layer_connector<T>::layers_duplicate_edges (CUDA_edges<T> *edge_l
       init_vector<<<grid_dim,_blocks>>> (L2_mask.cuda_mask(), true, L2_nb_edges);
 
       dim3 grid_dim_2d (size1, size2);
-      cuda_layers_duplicate_edges<<<grid_dim_2d,_blocks>>> (duplicates, L1_mask.cuda_mask(), L2_mask.cuda_mask(), L1_nb_edges, edge_layers[i].source(), edge_layers[i].target(), L2_nb_edges, edge_layers[j].source(), edge_layers[j].target());
+      cuda_layers_duplicate_edges<<<grid_dim_2d,_blocks>>> (duplicates, L1_mask.cuda_mask(), L2_mask.cuda_mask(),
+                                                            L1_nb_edges, edge_layers[i].source(), edge_layers[i].target(),
+                                                            L2_nb_edges, edge_layers[j].source(), edge_layers[j].target());
     }
   }
+
   cudaFree (duplicates);
 }
 
 //-------------------------------------------------------------------------------------------------
 template <class T>
 void CUDA_edge_layer_connector<T>::sort (CUDA_edges<T>& layer,
-                                         CUDA_edges<T>& next_layer, int layer_nb)
+                                         CUDA_edges<T>& next_layer, int layer_nb){
+//-------------------------------------------------------------------------------------------------
+  int layer_nb_edges = layer.nb_edges();
+  dim3 grid_dim ((layer_nb_edges + _blocks - 1) / _blocks);
+  CUDA_mask edges_mask (layer_nb_edges);
+
+  //--------------------------------------------------------------------
+  // sort in layer the edges connected to next_layer edges and new edges
+  //--------------------------------------------------------------------
+
+  // create edges mask with 0 if layer.target is not in next_layer.source (new egde) and 1 if layer.target is in next_layer.source (existing edge)
+  layer.connect_layer_edges (edges_mask, next_layer, _blocks);
+
+  // untag duplicate sources
+  CUDA_mask duplicate_sources (layer_nb_edges);
+  layer.untag_duplicate_sources (duplicate_sources, edges_mask, _blocks);
+
+  // modify filter to avoid duplicate edges
+  mask_filter<<<grid_dim,_blocks>>> (edges_mask.cuda_mask(),
+                                     duplicate_sources.cuda_mask(), layer_nb_edges);
+
+  // create next_layer_edges from layer: separate layer edges (connected to next layer edges) and new edges
+  CUDA_edges<T> next_layer_edges (&layer, edges_mask, _blocks); // next_layer_edges <-> (layer target edges == next layer source edges)
+
+  // get edges layer tag from next_layer edges tag
+  next_layer_edges.copy_tags (next_layer, _blocks);
+
+  CUDA_edges<T> new_edges;
+
+  if (layer_nb+2 >= _min_hits){ // layer 0 = 2 hits, layer 1 = 3 hits, layer 2 = 4 hits, layer 3 = 5 hits ...
+
+    // kill edges with duplicate sources (based on edges weigths - except if edge is linked to an edge of the next layer)
+    mask_reverse_filter<<<grid_dim,_blocks>>> (edges_mask.cuda_mask(), duplicate_sources.cuda_mask(), layer_nb_edges);
+
+//    CUDA_mask duplicate_sources (layer_nb_edges);
+//    layer.untag_duplicate_sources (duplicate_sources, edges_mask, _blocks);
+
+    // kill new edges when they have a duplicate source with an existing track
+
+    // get new edges on layer
+    new_edges.reverse_build (&layer, edges_mask, _blocks);
+
+///    new_edges.reverse_build (&layer, duplicate_sources, _blocks);
+//    new_edges.tag_edges (_blocks, next_layer_edges.layer_tag());
+
+//    CUDA_mask duplicates_mask (new_edges.nb_edges());
+//    new_edges.reverse_reduce (duplicates_mask, _blocks);
+    new_edges.tag_edges (_blocks, next_layer_edges.layer_tag());
+  }
+
+  // sort edges by tag (=> edges are ordered by track)
+  int *sorted_vector_positions;
+  cudaMalloc (&sorted_vector_positions, next_layer_edges.nb_edges() * sizeof(int));
+  thrust_sort (sorted_vector_positions, next_layer_edges.tags(), next_layer_edges.nb_edges(), _blocks);
+
+  layer.merge_edges (next_layer_edges, new_edges, sorted_vector_positions, _blocks); // pb with sorted_vector size ?
+//  layer.untag_duplicate_sources (_blocks);
+}
+
+//-------------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_edge_layer_connector<T>::sort_old (CUDA_edges<T>& layer,
+                                             CUDA_edges<T>& next_layer, int layer_nb)
 //-------------------------------------------------------------------------------------------------
 {
   int layer_nb_edges = layer.nb_edges();
@@ -910,7 +935,7 @@ void CUDA_edge_layer_connector<T>::sort (CUDA_edges<T>& layer,
   CUDA_edges<T> next_layer_edges (&layer, edges_mask, _blocks); // next_layer_edges <-> (layer target edges == next layer source edges)
 
   // get edges layer tag from next_layer edges tag
-  next_layer_edges.connect_edges (next_layer, _factor, _blocks); // MODIFY this part: _factor is not used and edge tag is aleatory (and so not deterministic)
+  next_layer_edges.connect_edges (next_layer, _blocks); // MODIFY this part: _factor is not used and edge tag is aleatory (and so not deterministic)
 
   // sort edges by tag (=> edges are ordered by track)
   int *sorted_vector_positions;
@@ -926,7 +951,15 @@ void CUDA_edge_layer_connector<T>::sort (CUDA_edges<T>& layer,
   }
 
   layer.merge_edges (next_layer_edges, new_edges, sorted_vector_positions, _blocks); // pb with sorted_vector size ?
-  layer.untag_duplicate_sources (_factor, _blocks);
+  layer.untag_duplicate_sources (_blocks);
+
+/*
+if (layer_nb > 17){
+  print_vector<<<1,1>>> (layer.target(), layer.nb_edges());
+  print_vector<<<1,1>>> (layer.source(), layer.nb_edges());
+  print_vector<<<1,1>>> (layer.tags(), layer.nb_edges());
+}
+*/
 }
 
 //---------------------------------------------------------------------------------------------------------------------

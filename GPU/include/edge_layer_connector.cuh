@@ -18,6 +18,7 @@
 #include <tracks>
 #include <boost/regex.hpp>
 #include <thrust/device_vector.h>
+#include <CUDA_tools>
 #include <CUDA_vector_tools>
 #include <CUDA_graph>
 #include <CUDA_module_map_doublet>
@@ -58,7 +59,7 @@ template <class T> class CUDA_edge_layer_connector
     void read_event (const std::string&);
 
   public:
-    CUDA_edge_layer_connector (boost::program_options::variables_map&);
+    CUDA_edge_layer_connector (const boost::program_options::variables_map&);
     CUDA_edge_layer_connector (CUDA_graph<T>*, const T&, const int&, int, int=30);
     ~CUDA_edge_layer_connector ();
 
@@ -69,11 +70,12 @@ template <class T> class CUDA_edge_layer_connector
     void first_edges ();
     void last_edges (CUDA_edges<T>&);
     void end_edges (CUDA_mask&);
-    void next_edges (int);
+    void next_edges (CUDA_mask&, int);
     void previous_edges (CUDA_edges<T>&, CUDA_edges<T>&);
     int layers ();
     void layers_duplicate_edges (CUDA_edges<T>*, int);
     void sort (CUDA_edges<T>&, CUDA_edges<T>&, int);
+    void sort_old (CUDA_edges<T>&, CUDA_edges<T>&, int);
     inline std::pair<int*,int*> tracks_nbHits_hitIndices () {return std::pair<int*,int*> ((*_tracks).nb_hits(), (*_tracks).hits());}
     inline void filter () {_tracks->filter (_min_hits, _blocks);}
     void save (const std::string&);

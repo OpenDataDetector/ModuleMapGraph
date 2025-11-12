@@ -32,7 +32,8 @@ common_options::common_options (boost::program_options::options_description& opt
 void common_options::add_hardware_options (boost::program_options::options_description& opt)
 //------------------------------------------------------------------------------------------
 { // sequencer options
-  opt.add_options() ("gpu-nb-blocks", boost::program_options::value<int>()->default_value(64), "Total number of blocks on graphical card (see GPU hardware specifications)");
+  opt.add_options() ("gpu-nb-blocks", boost::program_options::value<int>()->default_value(64), "Nb of blocks used to run kernels");
+  opt.add_options() ("gpu-max-blocks", boost::program_options::value<int>()->default_value(0), "Total number of blocks on graphical card (see GPU hardware specifications)");
   opt.add_options() ("gpu-core", boost::program_options::value<int>()->default_value(0), "Select GPU core to run the code");
 }
 

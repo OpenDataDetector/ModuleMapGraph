@@ -115,6 +115,34 @@ __global__ void add_hits (int *nb_hits, int *hits, T *weights,
 }
 
 //---------------------------------------------------------------------------------------------------------------------
+template <class T>
+__global__ void add_hits (int *nb_hits, int *hits, T *weights,
+                          int *last_vertex, int layer_size,
+                          int *source_vertex, int *target_vertex, T *layer_weights, int *tags,
+                          const bool* mask, int max_tracks, int max_hits)
+//---------------------------------------------------------------------------------------------------------------------
+{
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= layer_size) return;
+
+  int tag = tags[i];
+  if (!tag) return;
+  if (!mask[tag]) return;
+
+  tag--; // tag = 0 <-> deleted edge // tag = 1... tag value => stored data at tag-1
+  int n = nb_hits[tag];
+  int pos = tag * max_hits;
+  if (!n) {
+    hits[pos] = source_vertex[i];
+    weights[tag] = layer_weights[i];
+    n++;
+  }
+
+  hits[pos+n] = last_vertex[tag] = target_vertex[i];
+  nb_hits[tag] = n+1;
+}
+
+//---------------------------------------------------------------------------------------------------------------------
 __global__ void reverse_add_hits (int *nb_hits, int *hits,
                                   int layer_size, int *source_vertex, int *target_vertex, int *tags,
                                   int max_tracks, int max_hits)
@@ -384,6 +412,16 @@ void CUDA_tracks<T>::add (CUDA_edges<T>& layer, int blocks){
   add_hits<<<grid_dim,blocks>>> (_nb_hits, _hits, _weights, _last_vertex,
                                 layer.nb_edges(), layer.source(), layer.target(), layer.weight(), layer.tags(),
                                 _max_tracks, _max_hits_per_track);
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_tracks<T>::add (CUDA_edges<T>& layer, CUDA_mask& mask, int blocks){
+//---------------------------------------------------------------------------------------------------------------------
+  dim3 grid_dim ((layer.nb_edges() + blocks - 1) / blocks);
+  add_hits<<<grid_dim,blocks>>> (_nb_hits, _hits, _weights, _last_vertex,
+                                layer.nb_edges(), layer.source(), layer.target(), layer.weight(), layer.tags(),
+                                mask.cuda_mask(), _max_tracks, _max_hits_per_track);
 }
 
 //---------------------------------------------------------------------------------------------------------------------

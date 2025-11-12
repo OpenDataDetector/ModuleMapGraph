@@ -59,7 +59,7 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
     bool _strip_hit_pair, _extra_features;
 
     // GPU data
-    int _blocks;
+    int _blocks, _max_blocks;
     int _device;
     cudaStream_t _stream;
     int _start_from, _end_at;
@@ -78,10 +78,10 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
     void read_events (std::ifstream&, std::ifstream&, const std::string&);
     void initialize (int);
     void initialize (int, module_map_triplet<module_map_type>&);
-    void initialize (module_map_triplet<module_map_type>&, int, int);
+    void initialize (module_map_triplet<module_map_type>&, int, int, int);
     int count_doublets (int*, const int*, const int&, CUDA_hits<T>&);
     void build_doublets (int*, int*, const int*, int*, CUDA_hits<T>&, int);
-    void build_triplets (CUDA_hits<T>&, CUDA_mask&, int, int*, T*, T*, T*, T*, int*, int*, int*, int);
+    void build_triplets (CUDA_hits<T>&, CUDA_mask&, int, int*, T*, T*, T*, T*, int*, int*, int);
 
   public:
     CUDA_graph_creator () {_nb_events = 0;}
@@ -93,7 +93,7 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
     ~CUDA_graph_creator ();
 
     void init (const boost::program_options::variables_map&, module_map_triplet<module_map_type>&,
-               std::string, const std::string&, int, int, cudaStream_t&);
+               std::string, const std::string&, int, int, int, cudaStream_t&);
 
     inline int nb_events () {return _nb_events;}
     inline int device() {return _device;}

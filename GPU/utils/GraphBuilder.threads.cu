@@ -100,6 +100,7 @@ int main (int argc, char* argv[]){
 
   int nb_events = 2;
   int blocks = 64;
+  int max_blocks = 1024; // device related
   int device = 0;
   std::vector<cudaStream_t> streams (nb_events);
 
@@ -151,7 +152,7 @@ std::cout << "filename = " << hits_filename << std::endl;
     std::string event_id = extract_event_id (hits_filename[i], event_filename_pattern);
     events.push_back(
       std::thread (&CUDA_graph_creator<data_type1,data_type2>::init, &(graphs[i]),
-                   std::ref(vm), std::ref(module_map_triplet), event_id, std::ref(hits_filename[i]), blocks, device, std::ref(streams[i])));
+                   std::ref(vm), std::ref(module_map_triplet), event_id, std::ref(hits_filename[i]), blocks, max_blocks, device, std::ref(streams[i])));
 //    device = (device + 1) % nb_gpu;)));
   }
 

@@ -1,4 +1,5 @@
 GraphBuilder.$ext \
+    --gpu-max-blocks=1024 \
     --gpu-nb-blocks=64 \
     --gpu-core=1 \
     --gpu-nb-events=0 \

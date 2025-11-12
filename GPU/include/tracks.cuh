@@ -40,6 +40,7 @@ template <class T> class CUDA_tracks
     inline int nb_tracks () {return _max_tracks;}
     inline int max_hits_per_track () {return _max_hits_per_track;}
     void add (CUDA_edges<T>&, int);
+    void add (CUDA_edges<T>&, CUDA_mask&, int);
     void reverse_add (CUDA_edges<T>&, int);
     inline int* nb_hits () {return _nb_hits;}
     inline int* hits () {return _hits;}

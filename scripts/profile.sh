@@ -46,19 +46,20 @@ select opt in "${programs[@]}"; do
                                                                       --end-at=2
       ;;
     "Graph Builder (GPU ncu)")
-      /usr/local/cuda-12.4/bin/ncu -o profile --target-processes all ./install/bin/GraphBuilder.cu.exe \
-                                                                --gpu-nb-blocks=64 --gpu-core=1 --gpu-nb-events=1 \
-                                                                --input-dir=/scratch_ssd/collard/valset \
-                                                                --input-filename-pattern=ttbar_uncorr_pu200_v9 \
-                                                                --input-module-map=/scratch_ssd/collard/MM.v9/ModuleMap_rel24_ttbar_v9_89809evts_tol1e-10 \
-                                                                --output-dir=/scratch_ssd/collard/OUTPUT_DIR_GEN \
-                                                                --give-true-graph=True \
-                                                                --save-graph-on-disk-graphml=True \
-                                                                --save-graph-on-disk-npz=True \
-                                                                --save-graph-on-disk-pyg=True \
-                                                                --save-graph-on-disk-csv=True \
-                                                                --restart-from=0 \
-                                                                --end-at=1
+      /usr/local/cuda-12.4/bin/ncu -o profile-GB --target-processes all ./install/bin/GraphBuilder.cu.exe \
+                                                 --gpu-nb-blocks=64 --gpu-core=1 --gpu-nb-events=1 \
+                                                 --gpu-max-blocks=1024 \
+                                                 --input-dir=/scratch_ssd/collard/valset \
+                                                 --input-filename-pattern=ttbar_uncorr_pu200_v9 \
+                                                 --input-module-map=/scratch_ssd/collard/MM.v9/ModuleMap_rel24_ttbar_v9_89809evts_tol1e-10 \
+                                                 --output-dir=/scratch_ssd/collard/OUTPUT_DIR_GEN \
+                                                 --give-true-graph=True \
+                                                 --save-graph-on-disk-graphml=True \
+                                                 --save-graph-on-disk-npz=True \
+                                                 --save-graph-on-disk-pyg=True \
+                                                 --save-graph-on-disk-csv=True \
+                                                 --restart-from=0 \
+                                                 --end-at=1
       ;;
     "Graph Builder (GPU nvc)")
       ln -sf $MMG_path/build/nvcc/bin $MMG_path/build/
@@ -67,20 +68,21 @@ select opt in "${programs[@]}"; do
     "Graph Builder (GPU nsys)")
       ln -sf $MMG_path/build/nvcc/bin $MMG_path/build/
       /usr/local/cuda-12.1/bin/nsys profile --stats=true -t cuda --force-overwrite true ./build/bin/GraphBuilder.cu.exe \
-                                                                --gpu-nb-blocks=512 --gpu-core=1 --gpu-nb-events=1 \
-                                                                --input-dir=2024events \
-                                                                --input-filename-pattern=ttbar_uncorr_pu200_v5_event \
-                                                                --input-module-map=/scratch_ssd/chcollar/Tracking/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10 \
-                                                                --input-strip-modules=stripModules_v00_2023-06-07.root \
-                                                                --strip-hit-pair=False \
-                                                                --output-dir=OUTPUT_DIR_GEN \
-                                                                --give-true-graph=True \
-                                                                --save-graph-on-disk-graphml=True \
-                                                                --save-graph-on-disk-npz=True \
-                                                                --save-graph-on-disk-pyg=True \
-                                                                --save-graph-on-disk-csv=True \
-                                                                --restart-from=0 \
-                                                                --end-at=2
+                                                                 --gpu-nb-blocks=512 --gpu-core=1 --gpu-nb-events=1 \
+                                                                 --gpu-max-blocks=1024 \
+                                                                 --input-dir=2024events \
+                                                                 --input-filename-pattern=ttbar_uncorr_pu200_v5_event \
+                                                                 --input-module-map=/scratch_ssd/chcollar/Tracking/ModuleMap_closest_all_dr_rel24_89809evts_double.tol1e-10 \
+                                                                 --input-strip-modules=stripModules_v00_2023-06-07.root \
+                                                                 --strip-hit-pair=False \
+                                                                 --output-dir=OUTPUT_DIR_GEN \
+                                                                 --give-true-graph=True \
+                                                                 --save-graph-on-disk-graphml=True \
+                                                                 --save-graph-on-disk-npz=True \
+                                                                 --save-graph-on-disk-pyg=True \
+                                                                 --save-graph-on-disk-csv=True \
+                                                                 --restart-from=0 \
+                                                                 --end-at=2
       ;;
     "Edge Layer Connector (ncu)")
       /usr/local/cuda-12.4/bin/ncu -o profile-ELC --target-processes all ./install/bin/EdgeLayerConnector.cu.exe \

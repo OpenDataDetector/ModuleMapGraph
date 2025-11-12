@@ -36,7 +36,7 @@ from mmg_utils import (
 # extract EdgeLayerConnector function pointers in the shared object EdgeLayerConnector.so
 EdgeLayerConnector = ctypes.CDLL(
     # "install/lib64/libCuPyEdgeLayerConnector.so", mode=ctypes.RTLD_GLOBAL
-    "install/lib64/libCuPyEdgeLayerConnector.so",
+    "install/lib64/libModuleMapGraphCuPyEdgeLayerConnector.so",
     mode=ctypes.RTLD_GLOBAL,
 )
 
@@ -94,7 +94,7 @@ class EdgeLayerConnector:
 
     def init_edge_layer_connector(self, hparams):
         self.EdgeLayerConnector = ctypes.CDLL(
-            "install/lib64/libCuPyEdgeLayerConnector.so",
+            "install/lib64/libModuleMapGraphCuPyEdgeLayerConnector.so",
             mode=ctypes.RTLD_GLOBAL,
         )
         options = (c_char_p * 8)(
@@ -337,13 +337,13 @@ if __name__ == "__main__":
 #        "edge_layer_connector_max_hits_per_track": "30",
         "edge_layer_connector_weights_cut": "0.01",
 #        "stage_dir": "./OUTPUT_DIR_TRACKS",
-        "stage_dir": "/scratch_ssd/collard/OUTPUT_DIR_TRACKS_WARREN_3",
+        "stage_dir": "/scratch_ssd/collard/OUTPUT_DIR_TRACKS_WARREN_5",
         "save-graph-on-disk": True,
     }
 
 #    print("hparams = ", hparams)
 
-    data = GraphDataset(input_dir=hparams["input_dir"], num_events=6, hparams=hparams)
+    data = GraphDataset(input_dir=hparams["input_dir"], num_events=10000, hparams=hparams)
 #    data = GraphDataset(input_dir=hparams["input_dir"], num_events=10000, hparams=hparams)
 #    print("Number of graphs in the dataset = ", len(data))
 

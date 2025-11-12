@@ -43,15 +43,26 @@ __global__ void reverse_mask (T* rmask,
     rmask[i] = !mask[i];
 }
 
-//-------------------------------------------------------------------------------------------------
-template <class T>
-__global__ void merge_masks (T* merged_mask,
-                             const T* mask1, const T* mask2, int size){
+//-------------------------------------------------------------------------------------------------     // mask          1 1 0 0 1 0 1 0 1 1 0 0 0 0 1 0 1
+__global__ void mask_filter (bool* mask,                                                                // filter        1 0 0 1 0 0 0 1 1 0 0 0 0 0 1 0 0
+                             const bool* filter, int size){                                             // filtered mask 0 1 0 0 1 0 1 0 0 1 0 0 0 0 0 0 1
 //-------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i > size) return;
 
-  if (i < size)
-    merged_mask[i] = mask1[i] || mask2[i];
+  if (filter[i])
+    mask[i] = false;
+}
+
+//-------------------------------------------------------------------------------------------------     // mask          0 1 0 0 1 0 1 0 0 1 0 0 0 0 0 0 1 (already filtered)
+__global__ void mask_reverse_filter (bool* mask,                                                        // filter        1 0 0 1 0 0 0 1 1 0 0 0 0 0 1 0 0
+                                    const bool* filter, int size){                                      // rev filt mask 1 1 0 1 1 0 1 1 1 1 0 0 0 0 1 0 1
+//-------------------------------------------------------------------------------------------------
+  int i = blockIdx.x * blockDim.x + threadIdx.x;                                                        // mask          1 1 0 0 1 0 1 0 1 1 0 0 0 0 1 0 1 (origin)
+  if (i > size) return;                                                                                 // filter        1 0 0 1 0 0 0 1 1 0 0 0 0 0 1 0 0
+                                                                                                        // rev filt mask 1 1 0 1 1 0 1 1 1 1 0 0 0 0 1 0 1
+  if (filter[i])
+    mask[i] = true;
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -131,7 +142,7 @@ int CUDA_mask::scan (int blocks)
 {
   assert (_size);
   ::scan (_cuda_mask_sum, _cuda_mask, blocks, _size);
-  cudaMemcpy (&_sum, &_cuda_mask_sum[_size], sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpyAsync (&_sum, &_cuda_mask_sum[_size], sizeof(int), cudaMemcpyDeviceToHost);
   cudaDeviceSynchronize();
 
   return _sum;

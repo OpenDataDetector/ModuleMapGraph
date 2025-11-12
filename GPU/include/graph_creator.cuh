@@ -81,7 +81,7 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
     void initialize (module_map_triplet<module_map_type>&, int, int, int);
     int count_doublets (int*, const int*, const int&, CUDA_hits<T>&);
     void build_doublets (int*, int*, const int*, int*, CUDA_hits<T>&, int);
-    void build_triplets (CUDA_hits<T>&, CUDA_mask&, int, int*, T*, T*, T*, T*, int*, int*, int*, int);
+    void build_triplets (CUDA_hits<T>&, CUDA_mask&, int, int*, T*, T*, T*, T*, int*, int*, int);
 
   public:
     CUDA_graph_creator () {_nb_events = 0;}

@@ -375,19 +375,17 @@ __device__ void triplet_cuts_inner_loop_body (bool *vertices, bool *edge_tag,
                                         T *MD23_z0_min, T *MD23_deta_min, T *MD23_phi_slope_min, T *MD23_dphi_min,
                                         T *MD23_z0_max, T *MD23_deta_max, T *MD23_phi_slope_max, T *MD23_dphi_max,
                                         T *diff_dydx_min, T *diff_dydx_max, T *diff_dzdr_min, T *diff_dzdr_max,
-                                        int *M1_SP, int *M2_SP, int *sorted_M2_SP, int *edge_indices, T pi, T epsilon){
+                                        int *M1_SP, int *M2_SP, int *edge_indices, T pi, T epsilon){
 //---------------------------------------------------------------------------------------------------------------------
-  int p = sorted_M2_SP[k];
-
-  int SP1 = M1_SP[p];
-  int SP2 = M2_SP[p];
+  int SP1 = M1_SP[k];
+  int SP2 = M2_SP[k];
   bool next_ind = false;
 
   if (k < last12) {
-    next_ind = (SP2 != (M2_SP[sorted_M2_SP[k + 1]]));
+    next_ind = (SP2 != (M2_SP[k + 1]));
   }
 
-  if (!apply_geometric_cuts (i, z0[p], phi_slope[p], deta[p], dphi[p],
+  if (!apply_geometric_cuts (i, z0[k], phi_slope[k], deta[k], dphi[k],
                             MD12_z0_min, MD12_phi_slope_min, MD12_deta_min, MD12_dphi_min,
                             MD12_z0_max, MD12_phi_slope_max, MD12_deta_max, MD12_dphi_max)) {
     return;
@@ -419,7 +417,7 @@ __device__ void triplet_cuts_inner_loop_body (bool *vertices, bool *edge_tag,
     new_elt = true;
   }
   if (new_elt) {
-    edge_tag[p] = vertices[SP1] = vertices[SP2] = true;
+    edge_tag[k] = vertices[SP1] = vertices[SP2] = true;
   }
   if (next_ind && new_elt) {
     shift23 = l;
@@ -437,8 +435,7 @@ __global__ void triplet_cuts (bool *vertices, bool *edge_tag,
                       T *MD23_z0_min, T *MD23_phi_slope_min, T *MD23_deta_min, T *MD23_dphi_min,
                       T *MD23_z0_max, T *MD23_phi_slope_max, T *MD23_deta_max, T *MD23_dphi_max,
                       T *diff_dydx_min, T *diff_dydx_max, T *diff_dzdr_min, T *diff_dzdr_max,
-                      int *M1_SP, int *M2_SP, int *sorted_M2_SP,
-                      int *edge_indices, T pi, T epsilon, int nb_src_hits_per_triplet_sum){
+                      int *M1_SP, int *M2_SP, int *edge_indices, T pi, T epsilon, int nb_src_hits_per_triplet_sum){
 //---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= nb_src_hits_per_triplet_sum) {
@@ -475,5 +472,5 @@ __global__ void triplet_cuts (bool *vertices, bool *edge_tag,
       MD23_z0_min, MD23_deta_min, MD23_phi_slope_min, MD23_dphi_min,
       MD23_z0_max, MD23_deta_max, MD23_phi_slope_max, MD23_dphi_max,
       diff_dydx_min, diff_dydx_max, diff_dzdr_min, diff_dzdr_max,
-      M1_SP, M2_SP, sorted_M2_SP, edge_indices, pi, epsilon);
+      M1_SP, M2_SP, edge_indices, pi, epsilon);
 }

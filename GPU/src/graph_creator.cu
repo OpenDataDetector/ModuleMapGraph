@@ -2,6 +2,7 @@
  * Module Map Graph library
  * Track reconstruction for HEP
  * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2025 PIGOU Maxime
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -273,8 +274,7 @@ template <class T, class module_map_type>
 void CUDA_graph_creator<T,module_map_type>::build_triplets (CUDA_hits<T>& cuda_hits, CUDA_mask& cuda_edge_tag,
                        int nb_triplets, int *cuda_src_hits_per_triplet,
                        T *cuda_z0, T *cuda_phi_slope, T *cuda_deta, T *cuda_dphi,
-                       int *cuda_reduced_M1_hits, int *cuda_reduced_M2_hits, int *cuda_sorted_M2_hits,
-                       int nb_src_hits_per_triplet_sum){
+                       int *cuda_reduced_M1_hits, int *cuda_reduced_M2_hits, int nb_src_hits_per_triplet_sum){
 //---------------------------------------------------------------------------------------------------------------------
   dim3 grid_dim_shpt = ((nb_src_hits_per_triplet_sum + _blocks - 1) / _blocks);
 
@@ -292,7 +292,7 @@ void CUDA_graph_creator<T,module_map_type>::build_triplets (CUDA_hits<T>& cuda_h
         M23->cuda_z0_max(), M23->cuda_phi_slope_max(), M23->cuda_deta_max(), M23->cuda_dphi_max(),
         _cuda_module_map_triplet.cuda_diff_dydx_min(), _cuda_module_map_triplet.cuda_diff_dydx_max(),
         _cuda_module_map_triplet.cuda_diff_dzdr_min(), _cuda_module_map_triplet.cuda_diff_dzdr_max(),
-        cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_sorted_M2_hits,
+        cuda_reduced_M1_hits, cuda_reduced_M2_hits,
         _cuda_edge_sum, std::numbers::pi_v<T>, epsilon<T>(), nb_src_hits_per_triplet_sum);
 }
 
@@ -509,20 +509,6 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   end_doublets = start_sum = clock();
 #endif
 
-  //-----------------------
-  // sort by hid id M2 hits
-  //-----------------------
-
-  int *cuda_sorted_M2_hits;
-  cudaMalloc (&cuda_sorted_M2_hits, nb_doublet_edges * sizeof(int));
-  grid_dim = (nb_doublet_edges + _blocks - 1) / _blocks;
-  init_vector<<<grid_dim,_blocks>>> (cuda_sorted_M2_hits, nb_doublet_edges);
-
-//  dim3 grid_dim_even_odd = _nb_doublets;
-//  dim3 block_dim_even_odd = 64;
-//  block_odd_even_sort<<<grid_dim_even_odd, block_dim_even_odd>>> (cuda_sorted_M2_hits,
-//                                                                 cuda_reduced_M2_hits, _cuda_edge_sum, _nb_doublets+1);
-
 #ifdef MMG_ENABLE_TIMING
   cudaDeviceSynchronize();
   end_sum = start_geocuts = clock();
@@ -574,7 +560,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   build_triplets (cuda_hits, cuda_edge_tag,
                   nb_triplets, cuda_src_hits_per_triplet,
                   cuda_z0, cuda_phi_slope, cuda_deta, cuda_dphi,
-                  cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_sorted_M2_hits, nb_src_hits_per_triplet_sum);
+                  cuda_reduced_M1_hits, cuda_reduced_M2_hits, nb_src_hits_per_triplet_sum);
 
   cudaFree (cuda_src_hits_per_triplet);
 
@@ -614,7 +600,6 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   cudaFree (cuda_deta);
   cudaFree (cuda_phi_slope);
   cudaFree (cuda_z0);
-  cudaFree (cuda_sorted_M2_hits);
   cudaFree (cuda_reduced_M2_hits);
   cudaFree (cuda_reduced_M1_hits);
 

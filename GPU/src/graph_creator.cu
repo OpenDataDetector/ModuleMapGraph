@@ -469,9 +469,9 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   cudaMalloc (&cuda_nb_src_hits_per_doublet, (_nb_doublets + 1) * sizeof(int));
 
   count_source_hits_per_doublet<<<grid_dim,_blocks>>> (cuda_nb_src_hits_per_doublet,
-                               _cuda_module_map_doublet.cuda_module1(), cuda_hits.cuda_hit_indice(), _nb_doublets);
+                               _cuda_module_map_doublet.cuda_module1(), cuda_hits.cuda_hit_indice(), _nb_doublets+1);
 //  count_source_hits_per_doublet<<<grid_dim,_blocks,_device,_stream>>> (cuda_nb_src_hits_per_doublet,
-//                               _cuda_module_map_doublet.cuda_module1(), cuda_hits.cuda_hit_indice(), _nb_doublets);
+//                               _cuda_module_map_doublet.cuda_module1(), cuda_hits.cuda_hit_indice(), _nb_doublets+1);
 //  cudaStreamSynchronize(_stream);
 
   int sum_nb_src_hits_per_doublet = thrust_scan (cuda_nb_src_hits_per_doublet, _nb_doublets);
@@ -518,10 +518,10 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   grid_dim = (nb_doublet_edges + _blocks - 1) / _blocks;
   init_vector<<<grid_dim,_blocks>>> (cuda_sorted_M2_hits, nb_doublet_edges);
 
-  dim3 grid_dim_even_odd = _nb_doublets;
-  dim3 block_dim_even_odd = 64;
-  block_odd_even_sort<<<grid_dim_even_odd, block_dim_even_odd>>> (cuda_sorted_M2_hits,
-                                                                 cuda_reduced_M2_hits, _cuda_edge_sum, _nb_doublets+1);
+//  dim3 grid_dim_even_odd = _nb_doublets;
+//  dim3 block_dim_even_odd = 64;
+//  block_odd_even_sort<<<grid_dim_even_odd, block_dim_even_odd>>> (cuda_sorted_M2_hits,
+//                                                                 cuda_reduced_M2_hits, _cuda_edge_sum, _nb_doublets+1);
 
 #ifdef MMG_ENABLE_TIMING
   cudaDeviceSynchronize();
@@ -623,6 +623,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   end_free = end = end_timer = clock();
   std::chrono::system_clock::time_point end_real = std::chrono::system_clock::now();
 
+/*
   std::cout << "nb edges after MD cuts = " << nb_doublet_edges << std::endl;
   std::cout << "nb edges after MT cuts = " << edges.nb_edges() << std::endl;
 
@@ -637,6 +638,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   std::cout << magenta << "cpu time for global selection: " << (double)(end - start) / CLOCKS_PER_SEC << reset;
   std::cout << red << "cpu time for graph builder: " << (double)(end - start_timer) / CLOCKS_PER_SEC << reset;
   std::cout << blue << "CUDA infos: used memory " << (total_memory - free_memory)/pow(1024,3) << " Go / " << total_memory/pow(1024,3) << "Go" << reset;
+*/
 
   std::ofstream outfile;
   outfile.open("GB.excel-data.txt", std::ios_base::app);

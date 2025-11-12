@@ -429,6 +429,7 @@ void CUDA_hits<T>::classify_hits_on_modules(CUDA_module_map_doublet<T>& module_m
   std::chrono::system_clock::time_point end_real = std::chrono::system_clock::now();
   end = clock ();
 
+/*
   std::cout << magenta << "cpu time for " << size << " hits in event: " << (double)(end - start) / CLOCKS_PER_SEC * 1000 << " ms" << reset;
   std::cout << red << "cpu real time: " <<  std::chrono::duration_cast<std::chrono::microseconds>(end_real - start_real).count() * 0.001 << " ms" << reset;
   std::cout << cyan << "cpu time to copy data to GPU: " << (double)(end_cp2gpu - start_cp2gpu) / CLOCKS_PER_SEC << reset;
@@ -441,6 +442,7 @@ void CUDA_hits<T>::classify_hits_on_modules(CUDA_module_map_doublet<T>& module_m
   std::cout << cyan << "cpu time to kill duplicate hits: " << (double)(end_kill_duplicate_hits - start_kill_duplicate_hits) / CLOCKS_PER_SEC << reset;
   std::cout << "initial nb elts = " << size << std::endl;
   std::cout << "nb of elts in MM = " << _size << std::endl;
+*/
 #endif
 }
 

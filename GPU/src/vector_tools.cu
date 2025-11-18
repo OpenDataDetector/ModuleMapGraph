@@ -147,3 +147,15 @@ __global__ void print_double_vector (T* vector, int begin, int end){
 
   printf ("\n");
 }
+
+//---------------------------------------------------------------------------------------------------------------------
+__global__ void print_uint64_vector (uint64_t* vector, int begin, int end){
+//---------------------------------------------------------------------------------------------------------------------
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i) return;
+
+  for (int i=begin; i<end; i++)
+    printf ("%lld ", vector[i]);
+
+  printf ("\n");
+}

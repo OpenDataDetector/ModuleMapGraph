@@ -155,8 +155,8 @@ __global__ void connect_edges (
 
   if (i >= layer_nb_edges || j >= next_layer_nb_edges) return;
 
-//  if (layer_target[i] == next_layer_source[j] && next_layer_tag[j]) {
-  if (layer_target[i] == next_layer_source[j]) {
+  if (layer_target[i] == next_layer_source[j] && next_layer_tag[j]) {
+//  if (layer_target[i] == next_layer_source[j]) {
     layer_tag[i] = next_layer_tag [j];
     layer_weight[i] *= next_layer_weight[j];
   }

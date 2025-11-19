@@ -573,8 +573,6 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   //--------------------------
   // nodes and edges reduction
   //--------------------------
-  cudaDeviceSynchronize();
-  GPU_ERROR_CHECK (cudaGetLastError());
 
   nodes.reduce (cuda_hits, _blocks);
   edges.reduce (cuda_reduced_M1_hits, cuda_reduced_M2_hits, cuda_deta, cuda_dphi, cuda_phi_slope, cuda_edge_tag, cuda_hits, _blocks);
@@ -588,7 +586,6 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   // get memory info
   size_t free_memory, total_memory;
   cudaMemGetInfo (&free_memory, &total_memory);
-  cudaDeviceSynchronize();
   GPU_ERROR_CHECK (cudaGetLastError());
 
   //-------------------

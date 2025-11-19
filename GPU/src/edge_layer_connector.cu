@@ -568,8 +568,8 @@ void CUDA_edge_layer_connector<T>::build_tracks (){
   //--------------------------
 
   for (int i=_nb_layers-2; i>=0; i--)
-    //sort_old (_edge_layers[i], _edge_layers[i+1], i);
-    sort (_edge_layers[i], _edge_layers[i+1], i);
+    sort_old (_edge_layers[i], _edge_layers[i+1], i);
+//    sort (_edge_layers[i], _edge_layers[i+1], i);
 
   //---------------------------------------------------
   // mark the tags which reach the first layer as valid (others are not valid => kill outliers)

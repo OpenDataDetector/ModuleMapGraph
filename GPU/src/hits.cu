@@ -131,9 +131,8 @@ __global__ void module_nb_hits (int *module_nb_hits,
     module_nb_hits[module[i]+1] = i+1;
 }
 
-/*
 //---------------------------------------------------------------------------------------------------------------------
-__global__ void modules_hits (int *module_nb_hits, //bool *active_module,
+__global__ void modules_hits (int *module_nb_hits, bool *active_module,
                               int *module, int nb_hits){
 //---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -141,10 +140,9 @@ __global__ void modules_hits (int *module_nb_hits, //bool *active_module,
 
   if (module[i] != module[i+1] || i == nb_hits-1){
     module_nb_hits[module[i]+1] = i+1;
-//    active_module[module[i]] = true;
+    active_module[module[i]] = true;
   }
 }
-*/
 
 //---------------------------------------------------------------------------------------------------------------------
 __global__ void fill_empty_module_indices (int *module_nb_hits,
@@ -573,10 +571,9 @@ void CUDA_hits<T>::classify_hits_on_modules(CUDA_module_map_doublet<T>& module_m
   cudaMalloc (&_cuda_hit_indice, (nb_modules+1) * sizeof(int));
   cudaMemsetAsync (_cuda_hit_indice, 0, (nb_modules+1) * sizeof(int));
   CUDA_mask modules_mask (nb_modules);
-  module_nb_hits<<<grid_dim,_blocks>>> (_cuda_hit_indice, //modules_mask.cuda_mask(),
+  modules_hits<<<grid_dim,_blocks>>> (_cuda_hit_indice, _cuda_active_modules.cuda_mask(),
                                       cuda_sorted_MM_position, _size);
-//  int nb_active_modules = modules_mask.scan(_blocks);
-//  std::cout << "nb active modules = " << nb_active_modules << reset;
+//  int nb_active_modules = _cuda_active_modules.scan(_blocks);
 
   cudaFree (cuda_sorted_MM_position);
   cudaFree (cuda_sorted_hit_module);
@@ -620,6 +617,7 @@ void CUDA_hits<T>::classify_hits_on_modules(CUDA_module_map_doublet<T>& module_m
     compact_stream_reverse_mask (&_cuda_x, cuda_duplicate_hits, _size, _blocks);
     compact_stream_reverse_mask (&_cuda_y, cuda_duplicate_hits, _size, _blocks);
     compact_stream_reverse_mask (&_cuda_z, cuda_duplicate_hits, _size, _blocks);
+    // reduce modules_mask.cuda_mask() and modules_mask.cuda_mask_sum()
 
     // ACORN part to get original hit table-----------------------------------------------
     compact_stream_reverse_mask (&_ACORN_positions, cuda_duplicate_hits, _size, _blocks);

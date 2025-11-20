@@ -568,8 +568,9 @@ void CUDA_edge_layer_connector<T>::build_tracks (){
   //--------------------------
 
   for (int i=_nb_layers-2; i>=0; i--)
-    sort_old (_edge_layers[i], _edge_layers[i+1], i);
+    //sort_old (_edge_layers[i], _edge_layers[i+1], i);
 //    sort (_edge_layers[i], _edge_layers[i+1], i);
+    sort_new (_edge_layers[i], _edge_layers[i+1], i);
 
   //---------------------------------------------------
   // mark the tags which reach the first layer as valid (others are not valid => kill outliers)
@@ -949,6 +950,79 @@ void CUDA_edge_layer_connector<T>::sort_old (CUDA_edges<T>& layer,
     new_edges.reverse_build (&layer, edges_mask, _blocks);
     new_edges.tag_edges (_blocks, next_layer_edges.layer_tag());
   }
+
+  layer.merge_edges (next_layer_edges, new_edges, sorted_vector_positions, _blocks); // pb with sorted_vector size ?
+  layer.untag_duplicate_sources (_blocks);
+
+/*
+if (layer_nb > 17){
+  print_vector<<<1,1>>> (layer.target(), layer.nb_edges());
+  print_vector<<<1,1>>> (layer.source(), layer.nb_edges());
+  print_vector<<<1,1>>> (layer.tags(), layer.nb_edges());
+}
+*/
+}
+
+//-------------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_edge_layer_connector<T>::sort_new (CUDA_edges<T>& layer,
+                                             CUDA_edges<T>& next_layer, int layer_nb)
+//-------------------------------------------------------------------------------------------------
+{
+  int layer_nb_edges = layer.nb_edges();
+  dim3 grid_dim ((layer_nb_edges + _blocks - 1) / _blocks);
+  CUDA_mask edges_mask (layer_nb_edges);
+
+  //--------------------------------------------------------------------
+  // sort in layer the edges connected to next_layer edges and new edges
+  //--------------------------------------------------------------------
+
+  // create edges mask with 0 if layer.target is not in next_layer.source (new egde) and 1 if layer.target is in next_layer.source (existing edge)
+  layer.connect_layer_edges (edges_mask, next_layer, _blocks);
+
+  // untag duplicate sources
+  CUDA_mask duplicate_sources (layer_nb_edges);
+  layer.find_duplicate_sources (duplicate_sources, edges_mask, _blocks);
+
+  // modify filter to avoid duplicate edges
+//  mask_filter<<<grid_dim,_blocks>>> (edges_mask.cuda_mask(),
+//                                     duplicate_sources.cuda_mask(), layer_nb_edges);
+
+  // create next_layer_edges from layer: separate layer edges (connected to next layer edges) and new edges
+  CUDA_edges<T> next_layer_edges (&layer, edges_mask, _blocks); // next_layer_edges <-> (layer target edges == next layer source edges)
+
+  // get edges layer tag from next_layer edges tag
+  next_layer_edges.copy_tags (next_layer, _blocks);
+
+  CUDA_edges<T> new_edges;
+
+  if (layer_nb+2 >= _min_hits){ // layer 0 = 2 hits, layer 1 = 3 hits, layer 2 = 4 hits, layer 3 = 5 hits ...
+
+    edges_mask.reverse (_blocks);
+
+    // kill edges with duplicate sources (based on edges weigths - except if edge is linked to an edge of the next layer)
+    mask_filter<<<grid_dim,_blocks>>> (edges_mask.cuda_mask(), duplicate_sources.cuda_mask(), layer_nb_edges);
+
+//    CUDA_mask duplicate_sources (layer_nb_edges);
+//    layer.untag_duplicate_sources (duplicate_sources, edges_mask, _blocks);
+
+    // kill new edges when they have a duplicate source with an existing track
+
+    // get new edges on layer
+    new_edges.build (&layer, edges_mask, _blocks);
+
+///    new_edges.reverse_build (&layer, duplicate_sources, _blocks);
+    new_edges.tag_edges (_blocks, next_layer_edges.layer_tag());
+
+//    CUDA_mask duplicates_mask (new_edges.nb_edges());
+//    new_edges.reverse_reduce (duplicates_mask, _blocks);
+///    new_edges.tag_edges (_blocks, next_layer_edges.layer_tag());
+  }
+
+  // sort edges by tag (=> edges are ordered by track)
+  int *sorted_vector_positions;
+  cudaMalloc (&sorted_vector_positions, next_layer_edges.nb_edges() * sizeof(int));
+  thrust_sort (sorted_vector_positions, next_layer_edges.tags(), next_layer_edges.nb_edges(), _blocks);
 
   layer.merge_edges (next_layer_edges, new_edges, sorted_vector_positions, _blocks); // pb with sorted_vector size ?
   layer.untag_duplicate_sources (_blocks);

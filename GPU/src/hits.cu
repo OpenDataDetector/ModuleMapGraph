@@ -132,7 +132,7 @@ __global__ void module_nb_hits (int *module_nb_hits,
 }
 
 //---------------------------------------------------------------------------------------------------------------------
-__global__ void modules_hits (int *module_nb_hits, bool *active_module,
+__global__ void modules_hits (int *module_nb_hits, //bool *active_module,
                               int *module, int nb_hits){
 //---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -140,7 +140,7 @@ __global__ void modules_hits (int *module_nb_hits, bool *active_module,
 
   if (module[i] != module[i+1] || i == nb_hits-1){
     module_nb_hits[module[i]+1] = i+1;
-    active_module[module[i]] = true;
+//    active_module[module[i]] = true;
   }
 }
 
@@ -570,10 +570,11 @@ void CUDA_hits<T>::classify_hits_on_modules(CUDA_module_map_doublet<T>& module_m
   sort<<<grid_dim,_blocks>>> (cuda_sorted_MM_position, cuda_MM_position, cuda_sorted_hit_module, _size);
   cudaMalloc (&_cuda_hit_indice, (nb_modules+1) * sizeof(int));
   cudaMemsetAsync (_cuda_hit_indice, 0, (nb_modules+1) * sizeof(int));
-  CUDA_mask modules_mask (nb_modules);
-  modules_hits<<<grid_dim,_blocks>>> (_cuda_hit_indice, _cuda_active_modules.cuda_mask(),
+//  CUDA_mask modules_mask (nb_modules);
+  modules_hits<<<grid_dim,_blocks>>> (_cuda_hit_indice, //modules_mask.cuda_mask(),
                                       cuda_sorted_MM_position, _size);
-//  int nb_active_modules = _cuda_active_modules.scan(_blocks);
+//  int nb_active_modules = modules_mask.scan(_blocks);
+
 
   cudaFree (cuda_sorted_MM_position);
   cudaFree (cuda_sorted_hit_module);

@@ -358,7 +358,7 @@ CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (const boost::program_
 //---------------------------------------------------------------------------------------------------------------------
   get_program_options (po_vm);
   initialize (device, MMT);
-  _cuda_hits = new CUDA_hits<T>;
+//  _cuda_hits = new CUDA_hits<T>;
   read_event (event_id, hits_filename);
 }
 

@@ -170,7 +170,7 @@ class EdgeLayerConnector:
         )
 
         self.EdgeLayerConnector.build_tracks()
-#        self.EdgeLayerConnector.filter()
+        self.EdgeLayerConnector.filter()
         nb_tracks = self.EdgeLayerConnector.nb_tracks()
 
         v = torch.empty(nb_tracks, dtype=torch.int)

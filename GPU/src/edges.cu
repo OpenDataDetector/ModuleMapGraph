@@ -606,7 +606,7 @@ void CUDA_edges<T>::merge_edges (CUDA_edges<T>& next_layer_edges, CUDA_edges<T>&
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_edges<T>::untag_duplicate_sources (CUDA_mask& duplicate_sources,
+void CUDA_edges<T>::find_duplicate_sources (CUDA_mask& duplicate_sources,
                                              CUDA_mask& known_sources, int blocks){
 //---------------------------------------------------------------------------------------------------------------------
   int blocks_2D = sqrt (blocks);

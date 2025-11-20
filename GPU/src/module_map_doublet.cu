@@ -97,6 +97,7 @@ void CUDA_module_map_doublet<T>::init (module_map_triplet<Tf>& MMT){
   }
 }
 
+/*
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
 void CUDA_module_map_doublet<T>::filter_doublets (const CUDA_mask& hits_mask, int blocks){
@@ -105,6 +106,7 @@ void CUDA_module_map_doublet<T>::filter_doublets (const CUDA_mask& hits_mask, in
 //  filter<<<grid,blocks>>> (_active_doublets.cuda_mask(),
 //                           hits_mask.cuda_mask(), _cuda_module1, _cuda_module2, _nb_doublets);
 }
+*/
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>

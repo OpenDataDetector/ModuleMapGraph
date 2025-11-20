@@ -61,7 +61,7 @@ template <class T> class CUDA_edges
     void update_weights (CUDA_edges<T>&, int);
     void merge_edges (CUDA_edges<T>&, CUDA_edges<T>&, int);
     void merge_edges (CUDA_edges<T>&, CUDA_edges<T>&, int*, int);
-    void untag_duplicate_sources (CUDA_mask&, CUDA_mask&, int);
+    void find_duplicate_sources (CUDA_mask&, CUDA_mask&, int);
     void untag_duplicate_sources (int);
     void untag_duplicate_targets (int);
     void filter (CUDA_mask&, CUDA_mask&, CUDA_mask&, int); // exclude edges that are not in edges given as argument => modify mask

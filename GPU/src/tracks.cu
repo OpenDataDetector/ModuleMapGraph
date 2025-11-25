@@ -443,11 +443,11 @@ void CUDA_tracks<T>::filter (int min_hits, int blocks)
   CUDA_mask tracks_filter (_max_tracks);
   filter_tracks<<<grid_dim,blocks>>> (tracks_filter.cuda_mask(), _nb_hits, min_hits, _max_tracks);
 
-  int blocks_2D = sqrt (2 * blocks);
-  dim3 block_dim_2D (blocks_2D, blocks_2D);
-  int track_size = (_max_tracks + blocks_2D - 1) / blocks_2D;
-  dim3 grid_dim_2D (track_size, track_size);
-  filter_tracks<<<grid_dim_2D,block_dim_2D>>> (tracks_filter.cuda_mask(), _last_vertex, _nb_hits, _weights, _max_tracks);
+//  int blocks_2D = sqrt (2 * blocks);
+//  dim3 block_dim_2D (blocks_2D, blocks_2D);
+//  int track_size = (_max_tracks + blocks_2D - 1) / blocks_2D;
+//  dim3 grid_dim_2D (track_size, track_size);
+//  filter_tracks<<<grid_dim_2D,block_dim_2D>>> (tracks_filter.cuda_mask(), _last_vertex, _nb_hits, _weights, _max_tracks);
 
   int *initial_positions;
   cudaMalloc (&initial_positions, _max_tracks * sizeof(int));
@@ -461,7 +461,7 @@ void CUDA_tracks<T>::filter (int min_hits, int blocks)
   int *reduced_hits;
   int *reduced_initial_positions;
   int *reduced_last_vertex; // delete after debug
-  T * reduced_weights; // delete after debug
+  T *reduced_weights; // delete after debug
   cudaMalloc (&reduced_initial_positions, _max_tracks * sizeof(int));
   cudaMalloc (&reduced_nb_hits, _max_tracks * sizeof(int));
   cudaMalloc (&reduced_hits, _size * sizeof(int));
@@ -477,6 +477,7 @@ void CUDA_tracks<T>::filter (int min_hits, int blocks)
   grid_dim = ((_max_tracks + blocks - 1) / blocks);
   compact_stream<<<grid_dim,blocks>>> (reduced_hits, _hits, _max_hits_per_track, reduced_initial_positions, _max_tracks);
 
+  cudaFree (reduced_initial_positions);
   cudaFree (_nb_hits);
   cudaFree (_hits);
   cudaFree (_last_vertex); // delete after debug
@@ -486,6 +487,14 @@ void CUDA_tracks<T>::filter (int min_hits, int blocks)
   _hits = reduced_hits;
   _last_vertex = reduced_last_vertex; // delete after debug
   _weights = reduced_weights; // delete after debug
+
+  reduced_nb_hits=nullptr;
+  reduced_hits=nullptr;
+  reduced_last_vertex=nullptr;
+  reduced_weights=nullptr;
+
+  cudaDeviceSynchronize();
+  GPU_ERROR_CHECK (cudaGetLastError());
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -592,7 +601,7 @@ void CUDA_tracks<T>::save (int min_hits, CUDA_mask& mask, std::string& filename)
       outfile << std::endl;
     }
   outfile.close();
-  delete track_mask;
+  delete [] track_mask;
 
   std::cout << "max tracks = " << _max_tracks << std::endl;
 }

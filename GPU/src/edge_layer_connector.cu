@@ -474,8 +474,6 @@ cudaDeviceSynchronize();
     _edge_layers = nullptr;
     _tracks = nullptr;
     _nb_layers = 0;
-    cudaDeviceSynchronize();
-    GPU_ERROR_CHECK (cudaGetLastError());
   }
 
   v_file.close();
@@ -528,6 +526,24 @@ CUDA_edge_layer_connector<T>::~CUDA_edge_layer_connector (){
     _edges = nullptr;
     _edge_layers = nullptr;
     _tracks = nullptr;
+    _G = nullptr;
+    _nb_layers = 0;
+  }
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_edge_layer_connector<T>::free (){
+//---------------------------------------------------------------------------------------------------------------------
+  if (_nb_layers) {
+    delete _edges;
+    delete [] _edge_layers;
+    delete _tracks;
+    _edges = nullptr;
+    _edge_layers = nullptr;
+    _tracks = nullptr;
+    _G = nullptr;
+    _nb_layers=0;
   }
 }
 
@@ -539,6 +555,7 @@ void CUDA_edge_layer_connector<T>::build_tracks (){
   //---------------------
   // cut low edge weights
   //---------------------
+
   weight_cuts ();
 
   // define hit indices as not included in a layer
@@ -665,6 +682,8 @@ void CUDA_edge_layer_connector<T>::build_tracks (){
       (*_tracks).add (_edge_layers[i], _blocks);
     }
 */
+  cudaDeviceSynchronize();
+  GPU_ERROR_CHECK (cudaGetLastError());
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -906,6 +925,7 @@ void CUDA_edge_layer_connector<T>::sort (CUDA_edges<T>& layer,
 
   layer.merge_edges (next_layer_edges, new_edges, sorted_vector_positions, _blocks); // pb with sorted_vector size ?
 //  layer.untag_duplicate_sources (_blocks);
+  cudaFree (sorted_vector_positions);
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -954,6 +974,7 @@ void CUDA_edge_layer_connector<T>::sort_old (CUDA_edges<T>& layer,
   layer.merge_edges (next_layer_edges, new_edges, sorted_vector_positions, _blocks); // pb with sorted_vector size ?
   layer.untag_duplicate_sources (_blocks);
 
+  cudaFree (sorted_vector_positions);
 /*
 if (layer_nb > 17){
   print_vector<<<1,1>>> (layer.target(), layer.nb_edges());
@@ -1001,7 +1022,8 @@ void CUDA_edge_layer_connector<T>::sort_new (CUDA_edges<T>& layer,
     edges_mask.reverse (_blocks);
 
     // kill edges with duplicate sources (based on edges weigths - except if edge is linked to an edge of the next layer)
-    mask_filter<<<grid_dim,_blocks>>> (edges_mask.cuda_mask(), duplicate_sources.cuda_mask(), layer_nb_edges);
+    mask_filter<<<grid_dim,_blocks>>> (edges_mask.cuda_mask(),
+                                       duplicate_sources.cuda_mask(), layer_nb_edges);
 
 //    CUDA_mask duplicate_sources (layer_nb_edges);
 //    layer.untag_duplicate_sources (duplicate_sources, edges_mask, _blocks);
@@ -1026,6 +1048,8 @@ void CUDA_edge_layer_connector<T>::sort_new (CUDA_edges<T>& layer,
 
   layer.merge_edges (next_layer_edges, new_edges, sorted_vector_positions, _blocks); // pb with sorted_vector size ?
   layer.untag_duplicate_sources (_blocks);
+
+  cudaFree (sorted_vector_positions);
 
 /*
 if (layer_nb > 17){

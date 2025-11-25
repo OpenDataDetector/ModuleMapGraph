@@ -97,13 +97,18 @@ class EdgeLayerConnector:
             "install/lib64/libModuleMapGraphCuPyEdgeLayerConnector.so",
             mode=ctypes.RTLD_GLOBAL,
         )
-        options = (c_char_p * 8)(
+        options = (c_char_p * 9)(
             b"EdgeLayerConnector.cu.exe",
             bytes("--gpu-nb-blocks=" + hparams["gpu_nb_blocks"], "utf-8"),
             bytes("--gpu-core=" + hparams["gpu_core"], "utf-8"),
             bytes(
                 "--edge-layer-connector-min-hits="
                 + hparams["edge_layer_connector_min_hits"],
+                "utf-8",
+            ),
+            bytes(
+                "--max-hits-per-track="
+                + hparams["edge_layer_connector_max_hits_per_track"],
                 "utf-8",
             ),
             bytes(
@@ -124,7 +129,9 @@ class EdgeLayerConnector:
 #        print(f"Saving tracks to {output_dir}")
 
         for event in tqdm(dataset, desc=f"Reconstructing tracks for {data_name} data"):
-            if (event != None):#  and (event.event_id[0] not in ['000002747', '000002983', '000007859', '000008753', '000009694', '000009825']) :
+            print(event.event_id[0])
+            if (event != None and (event.event_id[0] not in ['000002747', '000002983', '000008753', '000009694'])) : #, '000002983', '000007859', '000008753', '000009694', '000009825']) :
+#            if (event != None):#  and (event.event_id[0] not in ['000002747', '000002983', '000007859', '000008753', '000009694', '000009825']) :
 #           if (event != None):0
 #                print(event.event_id)
                 tracks = self._build_tracks_one_evt(event, output_dir=output_dir)
@@ -333,11 +340,11 @@ if __name__ == "__main__":
         "input_dir": "/scratch_ssd/data/gnn4itk/CTD25/v9/ATLAS-P2-RUN4-03-00-00/ttbar_eft_pu200/nominal/meanrms/relaxed_cuts/acorn_stages/edge_classifier_stage/datasets/valset",
         "gpu_nb_blocks": "1024",
         "gpu_core": "0",
-        "edge_layer_connector_min_hits": "4",
-#        "edge_layer_connector_max_hits_per_track": "30",
+        "edge_layer_connector_min_hits": "5",
+        "edge_layer_connector_max_hits_per_track": "30",
         "edge_layer_connector_weights_cut": "0.01",
 #        "stage_dir": "./OUTPUT_DIR_TRACKS",
-        "stage_dir": "/scratch_ssd/collard/OUTPUT_DIR_TRACKS_WARREN_5",
+        "stage_dir": "/scratch_ssd/collard/OUTPUT_DIR_TRACKS_WARREN_7",
         "save-graph-on-disk": True,
     }
 
@@ -345,7 +352,7 @@ if __name__ == "__main__":
 
     data = GraphDataset(input_dir=hparams["input_dir"], num_events=10000, hparams=hparams)
 #    data = GraphDataset(input_dir=hparams["input_dir"], num_events=10000, hparams=hparams)
-#    print("Number of graphs in the dataset = ", len(data))
+    print("Number of graphs in the dataset = ", len(data))
 
     edge_layer_connector = EdgeLayerConnector(hparams)
     edge_layer_connector.build_tracks(data, data_name="valset")

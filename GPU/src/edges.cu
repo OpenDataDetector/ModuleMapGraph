@@ -293,7 +293,10 @@ template <class T>
 CUDA_edges<T>::~CUDA_edges (){
 //---------------------------------------------------------------------------------------------------------------------
   if (_nb_edges && !_ACTS) {
-    if (_tag != -1) cudaFree (_edge_weight);
+    if (_tag != -1) {
+      cudaFree (_edge_weight);
+      cudaFree (_edge_tag);
+    }
     if (_ACORN) {
       cudaFree (_ACORN_edge_target);
       cudaFree (_ACORN_edge_source);
@@ -308,7 +311,6 @@ CUDA_edges<T>::~CUDA_edges (){
     }
     cudaFree (_edge_target);
     cudaFree (_edge_source);
-    if (_tag != -1) cudaFree (_edge_tag);
   }
   _ACORN = _decorations = false;
   _nb_edges = 0;

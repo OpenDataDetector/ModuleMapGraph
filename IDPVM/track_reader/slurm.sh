@@ -18,7 +18,6 @@ MAX_EVTS=$5
 SKIP_EVTS=$6
 echo $TMPDIR
 
-#set --
 # Pour setup ATLAS
 export ATLAS_LOCAL_ROOT_BASE=/cvmfs/atlas.cern.ch/repo/ATLASLocalRootBase
 source $ATLAS_LOCAL_ROOT_BASE/user/atlasLocalSetup.sh
@@ -55,5 +54,4 @@ Reco_tf.py --CA 'all:True' --autoConfiguration 'everything' \
 # flags.Tracking.ITkGNNPass.minClusters = [9,8,7]; \
 # flags.Tracking.ITkGNNPass.maxHoles = [2,2,2]; \
 
-mv $TMPDIR/$AOD_FILE $OUT_DIR/$AODFILE
-ls $TMPDIR/$USER
+mv $TMPDIR/$AOD_FILE $OUT_DIR/../events/$AODFILE

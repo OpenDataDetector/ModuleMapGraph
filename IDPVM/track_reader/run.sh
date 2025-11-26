@@ -11,7 +11,7 @@ CURRENT_DIR=$(pwd)
 
 RDO_FILE="/sps/atlas.new/w/wguerin/phd/ressources/rdo/ATLAS-P2-RUN4-03-00-00/mc21_14TeV.601229.PhPy8EG_A14_ttbar_hdamp258p75_SingleLep.recon.RDO.e8514_s4345_r15583/*" # Dir où tu as les RDO du valset
 
-TRACK_DIR="/sps/atlas.new/c/collard/ModuleMapGraph/OUTPUT_DIR_TRACKS_WARREN_6/valset_tracks" # Dir où tu as les fichiers csv des traces
+TRACK_DIR="/sps/atlas.new/c/collard/ModuleMapGraph/OUTPUT_DIR_TRACKS_WARREN_7/valset_tracks" # Dir où tu as les fichiers csv des traces
 
 AOD_FILENAME="ttbar_v9_eft_module_map_edge_layer_connector_relaxed_selection" # corp du nom du fichier AOD
 
@@ -19,12 +19,14 @@ MAX_EVTS="100"
 SKIP_EVTS="0"
 
 ########################### main
-OUT_DIR="${SCRIPT_DIR}/../run2/trkreader_log"
-mkdir -p $OUT_DIR
-cd $OUT_DIR
+mkdir ${SCRIPT_DIR}/../run2
+mkdir ${SCRIPT_DIR}/../run2/events
 
-for i in $(seq 0 0);
+for i in $(seq 0 99);
 do
+  OUT_DIR=${SCRIPT_DIR}/../run2/trkreader_${i}_log
+  mkdir -p $OUT_DIR
+  cd $OUT_DIR
   SKIP_EVTS=$((100*$i))
   AOD_FILE=${AOD_FILENAME}.pool.$i.root
 #  echo -e $SKIP_EVTS

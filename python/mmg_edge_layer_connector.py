@@ -88,7 +88,7 @@ class EdgeLayerConnector:
     def __init__(self, hparams):
         self.init_edge_layer_connector(hparams)
         self.hparams = hparams
-        self.event_prefix = hparams.get("event_prefix", "")
+        self.event_prefix = hparams.get("event_prefix", "track_350200")
         if self.event_prefix != "":
             self.event_prefix += "_"
 
@@ -129,11 +129,9 @@ class EdgeLayerConnector:
 #        print(f"Saving tracks to {output_dir}")
 
         for event in tqdm(dataset, desc=f"Reconstructing tracks for {data_name} data"):
-            print(event.event_id[0])
-            if (event != None and (event.event_id[0] not in ['000002747', '000002983', '000008753', '000009694'])) : #, '000002983', '000007859', '000008753', '000009694', '000009825']) :
-#            if (event != None):#  and (event.event_id[0] not in ['000002747', '000002983', '000007859', '000008753', '000009694', '000009825']) :
-#           if (event != None):0
-#                print(event.event_id)
+#            if (event != None and event.event_id[0] not in ['000002747', '000002983', '000007859', '000008753', '000009694', '000009825']) :
+            if (event != None):
+                print(event.event_id[0])
                 tracks = self._build_tracks_one_evt(event, output_dir=output_dir)
     #            print("(2) tracks[0]:", tracks[0])
                 if self.hparams.get("save_tracks_on_disk", True):
@@ -269,7 +267,7 @@ class GraphDataset(Dataset):
     def get(self, idx):
         event_path = self.input_paths[idx]
         #print(Path(event_path).stem.lstrip('event').lstrip('0') + ".csv")
-        if os.path.isfile(os.path.join(self.hparams["stage_dir"], "valset_tracks", Path(event_path).stem.lstrip('event').lstrip('0') + ".csv")):
+        if os.path.isfile(os.path.join(self.hparams["stage_dir"], "valset_tracks", "track_350200_"+Path(event_path).stem.lstrip('event').lstrip('0') + ".csv")):
             #print(f"Tracks for event {event_path} already exist. Skipping...")
             return None
         event = torch.load(
@@ -340,11 +338,11 @@ if __name__ == "__main__":
         "input_dir": "/scratch_ssd/data/gnn4itk/CTD25/v9/ATLAS-P2-RUN4-03-00-00/ttbar_eft_pu200/nominal/meanrms/relaxed_cuts/acorn_stages/edge_classifier_stage/datasets/valset",
         "gpu_nb_blocks": "1024",
         "gpu_core": "0",
-        "edge_layer_connector_min_hits": "5",
+        "edge_layer_connector_min_hits": "4",
         "edge_layer_connector_max_hits_per_track": "30",
         "edge_layer_connector_weights_cut": "0.01",
 #        "stage_dir": "./OUTPUT_DIR_TRACKS",
-        "stage_dir": "/scratch_ssd/collard/OUTPUT_DIR_TRACKS_WARREN_7",
+        "stage_dir": "/scratch_ssd/collard/OUTPUT_DIR_TRACKS_WARREN_8",
         "save-graph-on-disk": True,
     }
 
@@ -356,4 +354,3 @@ if __name__ == "__main__":
 
     edge_layer_connector = EdgeLayerConnector(hparams)
     edge_layer_connector.build_tracks(data, data_name="valset")
-

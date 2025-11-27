@@ -35,12 +35,12 @@
 #include <boost/type_index.hpp>
 #include <TTree_hits>
 #include <CUDA_module_map_doublet>
+#include <CUDA_geometric_cuts>
 #include <hit>
 #include <hits>
 #include <CUDA_vector_tools>
 #include <CUDA_mask>
 #include <CUDA_quick_sort>
-#include <CUDA_sort_vector>
 #include <CUDA_prescan>
 #include <CUDA_stream_compaction>
 
@@ -68,7 +68,7 @@ template <class T> class CUDA_hits
     T *_cuda_x, *_cuda_y, *_cuda_z;
     T *_cuda_R, *_cuda_eta, *_cuda_phi;
     int *_cuda_hit_indice; // _cuda_hit_indice = indices for pts: _indice_first+1 -> indice_last
-    CUDA_mask _cuda_vertices, _cuda_active_modules;
+    CUDA_mask _cuda_vertices;
     bool _ACORN; // true = uses ACORN dataset
     int* _ACORN_positions;
 
@@ -82,7 +82,6 @@ template <class T> class CUDA_hits
 
 //    inline void build_R () {std::transform (std::execution::par_unseq, std::begin(_x), std::end(_x), std::begin(_y), std::begin(_R), [](data_type2 xi, data_type2 yi) {return sqrt (xi * xi + yi * yi);});}
 
-    const CUDA_mask& active_modules () {return _cuda_active_modules;}
     void count_hits_by_module (CUDA_module_map_doublet<T>&,
                                const uint64_t*, const uint64_t*, const T*, const T*, const T*, int, int, int);
     void classify_hits_on_modules (CUDA_module_map_doublet<T>&,

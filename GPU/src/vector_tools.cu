@@ -13,7 +13,7 @@
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
-__global__ void init_vector (T* vector, int size){
+__global__ void init_vector (T *vector, int size){
 //---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
 
@@ -23,7 +23,7 @@ __global__ void init_vector (T* vector, int size){
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
-__global__ void init_vector (T* vector, T value, int size){
+__global__ void init_vector (T *vector, T value, int size){
 //---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
 
@@ -54,7 +54,7 @@ __global__ void compare_vectors (T* v1, T* v2, int size){
       assert(0);
     }
   }
-  printf ("test result = %d \n", result);
+//  printf ("test result = %d \n", result);
 }
 
 //---------------------------------------------------------------------------------------------------------------------

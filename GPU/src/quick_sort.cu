@@ -282,6 +282,20 @@ void thrust_sort (int* sorted_vector, T* key, int size, int blocks){
   thrust::sort_by_key (thrust::device, key, key+size, sorted_vector);
 }
 
+//---------------------------------------------------------------------------------------------------------------------
+template <class T>
+void thrust_sort_nokeysort (int* sorted_vector, T* key, int size, int blocks){
+//---------------------------------------------------------------------------------------------------------------------
+  dim3 grid_dim = (size + blocks - 1) / blocks;
+  init_vector<<<grid_dim, blocks>>> (sorted_vector, size);
+  T *key_copy;
+  cudaMalloc (&key_copy, size * sizeof(T));
+  cudaMemcpyAsync (key_copy, key, size * sizeof(T), cudaMemcpyDeviceToDevice);
+
+  // key_copy and values are reordered
+  thrust::sort_by_key (thrust::device, key_copy, key_copy+size, sorted_vector);
+  cudaFree (key_copy);
+}
 /*
 //----------------------------------------------------------
 template <class T>

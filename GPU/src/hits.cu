@@ -54,12 +54,32 @@ __global__ void is_module_map_hit (bool *mask, int *hit_indices,
 
   if (i >= nb_hits) return;
 
+  int j;
+  findFirstWithBisect (0, MMsize, hit_ID[i], j, MM_ID);
+  mask[i] = true;
+  hit_indices[i] = j;
+
+/*
   for (int j=0; j<MMsize; j++)
     if (MM_ID[j] == hit_ID[i]) {
       mask[i] = true;
       hit_indices[i] = j;
+      assert (j==k);
       return;
     }
+*/
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+__global__ void fast_is_module_map_hit (int *hit_indices,
+                                        const uint64_t *MM_ID, int MMsize, const uint64_t *hit_ID, int nb_hits){
+//---------------------------------------------------------------------------------------------------------------------
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= nb_hits) return;
+
+  int j;
+  findFirstWithBisect (0, MMsize, hit_ID[i], j, MM_ID);
+  hit_indices[i] = j;
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -471,7 +491,6 @@ void CUDA_hits<T>::classify_hits_on_modules(CUDA_module_map_doublet<T>& module_m
   int nb_modules = module_map.module_map().size();
 
   CUDA_mask cuda_hits_in_MM (size);
-  int blocks_2d = sqrt(max_blocks);
 
   int *cuda_MM_position;
   cudaMalloc (&cuda_MM_position, size * sizeof(int));
@@ -525,6 +544,7 @@ void CUDA_hits<T>::classify_hits_on_modules(CUDA_module_map_doublet<T>& module_m
     compact_stream (&_cuda_z, cuda_hits_in_MM, _size, _blocks);
     compact_stream (&cuda_MM_position, cuda_hits_in_MM, _size, _blocks);
     compact_stream (&positions, cuda_hits_in_MM, _size, _blocks);
+    grid_dim = (_size + _blocks - 1) / _blocks;
   }
 
 #ifdef MMG_ENABLE_TIMING
@@ -536,18 +556,13 @@ void CUDA_hits<T>::classify_hits_on_modules(CUDA_module_map_doublet<T>& module_m
   // sort hits by module
   //--------------------
 
-  grid_dim = (_size + _blocks - 1) / _blocks;
   int *cuda_sorted_hit_module;
   cudaMalloc (&cuda_sorted_hit_module, _size * sizeof(int));
-  thrust::device_vector<moduleID_map<int>> sorted_vector (_size);
-  init_vector<<<grid_dim,_blocks>>> (thrust::raw_pointer_cast(&sorted_vector[0]), cuda_MM_position, _size);
-  thrust::sort (thrust::device, sorted_vector.begin(), sorted_vector.end());
-  extract_positions<<<grid_dim,_blocks>>> (cuda_sorted_hit_module, thrust::raw_pointer_cast(&sorted_vector[0]), _size);
+  thrust_sort_nokeysort (cuda_sorted_hit_module, cuda_MM_position, _size, _blocks);
 
   _ACORN = true;
   cudaMalloc (&_ACORN_positions, _size * sizeof(int));
 
-  grid_dim = (_size + _blocks - 1) / _blocks;
   sort (&_cuda_hit_id, cuda_sorted_hit_module, _size, _blocks);
   sort (&_cuda_x, cuda_sorted_hit_module, _size, _blocks);
   sort (&_cuda_y, cuda_sorted_hit_module, _size, _blocks);
@@ -574,7 +589,6 @@ void CUDA_hits<T>::classify_hits_on_modules(CUDA_module_map_doublet<T>& module_m
   modules_hits<<<grid_dim,_blocks>>> (_cuda_hit_indice, //modules_mask.cuda_mask(),
                                       cuda_sorted_MM_position, _size);
 //  int nb_active_modules = modules_mask.scan(_blocks);
-
 
   cudaFree (cuda_sorted_MM_position);
   cudaFree (cuda_sorted_hit_module);
@@ -645,7 +659,7 @@ void CUDA_hits<T>::classify_hits_on_modules(CUDA_module_map_doublet<T>& module_m
   end = clock ();
 
   std::cout << magenta << "cpu time for " << size << " hits in event: " << (double)(end - start) / CLOCKS_PER_SEC * 1000 << " ms" << reset;
-  std::cout << red << "cpu real time: " <<  std::chrono::duration_cast<std::chrono::microseconds>(end_real - start_real).count() * 0.001 << " ms" << reset;
+  std::cout << yellow << "cpu real time: " <<  std::chrono::duration_cast<std::chrono::microseconds>(end_real - start_real).count() * 0.001 << " ms" << reset;
   std::cout << cyan << "cpu time to copy data to GPU: " << (double)(end_cp2gpu - start_cp2gpu) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time to assign hits to modules: " << (double)(end_hit2module - start_hit2module) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time to kill duplicate hits: " << (double)(end_kill_duplicates - start_kill_duplicates) / CLOCKS_PER_SEC << reset;

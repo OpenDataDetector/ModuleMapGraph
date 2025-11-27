@@ -145,8 +145,6 @@ int main (int argc, char* argv[])
   cudaDeviceSynchronize();
   end_dev = clock();
   std::cout << red << "average cpu/gpu time = " << (double) (end_dev - start_dev) / CLOCKS_PER_SEC / my_graph.nb_events() << reset;
-
-//my_graph.build (nodes_interactive[0], edges_interactive[0], 0, hit_id, module_id, x, y, z, size, 512); /// delete this line after debug
   std::cout << yellow << "NB EVENTS = " << my_graph.nb_events() << reset;
   for (int i=0; i<my_graph.nb_events(); i++) {
     std::cout << "saving event ID " << my_graph.eventID()[i] << std::endl;

@@ -155,8 +155,8 @@ __global__ void connect_edges (
 
   if (i >= layer_nb_edges || j >= next_layer_nb_edges) return;
 
-//  if (layer_target[i] == next_layer_source[j] && next_layer_tag[j]) {
-  if (layer_target[i] == next_layer_source[j]) {
+  if (layer_target[i] == next_layer_source[j] && next_layer_tag[j]) {
+//  if (layer_target[i] == next_layer_source[j]) {
     layer_tag[i] = next_layer_tag [j];
     layer_weight[i] *= next_layer_weight[j];
   }
@@ -293,7 +293,10 @@ template <class T>
 CUDA_edges<T>::~CUDA_edges (){
 //---------------------------------------------------------------------------------------------------------------------
   if (_nb_edges && !_ACTS) {
-    if (_tag != -1) cudaFree (_edge_weight);
+    if (_tag != -1) {
+      cudaFree (_edge_weight);
+      cudaFree (_edge_tag);
+    }
     if (_ACORN) {
       cudaFree (_ACORN_edge_target);
       cudaFree (_ACORN_edge_source);
@@ -308,7 +311,6 @@ CUDA_edges<T>::~CUDA_edges (){
     }
     cudaFree (_edge_target);
     cudaFree (_edge_source);
-    if (_tag != -1) cudaFree (_edge_tag);
   }
   _ACORN = _decorations = false;
   _nb_edges = 0;
@@ -606,7 +608,7 @@ void CUDA_edges<T>::merge_edges (CUDA_edges<T>& next_layer_edges, CUDA_edges<T>&
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_edges<T>::untag_duplicate_sources (CUDA_mask& duplicate_sources,
+void CUDA_edges<T>::find_duplicate_sources (CUDA_mask& duplicate_sources,
                                              CUDA_mask& known_sources, int blocks){
 //---------------------------------------------------------------------------------------------------------------------
   int blocks_2D = sqrt (blocks);

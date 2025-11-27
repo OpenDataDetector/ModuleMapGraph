@@ -103,6 +103,7 @@ void CUDA_graph_creator<T,module_map_type>::read_events (std::ifstream& hits_fil
     if (hits_file.eof() || particles_file.eof() || (_end_at && (i<_start_from || i>_end_at))) continue;
 
     std::string event_id = extract_event_id (hits_filename, pattern);
+    _event_id.push_back(event_id);
     std::cout << green << "event location " << _events_dir + hits_filename << reset;
     std::cout << "Event ID = " << event_id << std::endl;
 
@@ -296,7 +297,7 @@ void CUDA_graph_creator<T,module_map_type>::build_triplets (CUDA_hits<T>& cuda_h
         _cuda_edge_sum, std::numbers::pi_v<T>, epsilon<T>(), nb_src_hits_per_triplet_sum);
 }
 
-//=====Public methods for graph creator======================================
+//=====Public methods for graph creator================================================================================
 
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -357,7 +358,7 @@ CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (const boost::program_
 //---------------------------------------------------------------------------------------------------------------------
   get_program_options (po_vm);
   initialize (device, MMT);
-  _cuda_hits = new CUDA_hits<T>;
+//  _cuda_hits = new CUDA_hits<T>;
   read_event (event_id, hits_filename);
 }
 
@@ -608,7 +609,6 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   end_free = end = end_timer = clock();
   std::chrono::system_clock::time_point end_real = std::chrono::system_clock::now();
 
-/*
   std::cout << "nb edges after MD cuts = " << nb_doublet_edges << std::endl;
   std::cout << "nb edges after MT cuts = " << edges.nb_edges() << std::endl;
 
@@ -623,7 +623,6 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   std::cout << magenta << "cpu time for global selection: " << (double)(end - start) / CLOCKS_PER_SEC << reset;
   std::cout << red << "cpu time for graph builder: " << (double)(end - start_timer) / CLOCKS_PER_SEC << reset;
   std::cout << blue << "CUDA infos: used memory " << (total_memory - free_memory)/pow(1024,3) << " Go / " << total_memory/pow(1024,3) << "Go" << reset;
-*/
 
   std::ofstream outfile;
   outfile.open("GB.excel-data.txt", std::ios_base::app);

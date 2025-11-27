@@ -48,7 +48,7 @@ __global__ void mask_filter (bool* mask,                                        
                              const bool* filter, int size){                                             // filtered mask 0 1 0 0 1 0 1 0 0 1 0 0 0 0 0 0 1
 //-------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
-  if (i > size) return;
+  if (i >= size) return;
 
   if (filter[i])
     mask[i] = false;
@@ -59,7 +59,7 @@ __global__ void mask_reverse_filter (bool* mask,                                
                                     const bool* filter, int size){                                      // rev filt mask 1 1 0 1 1 0 1 1 1 1 0 0 0 0 1 0 1
 //-------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;                                                        // mask          1 1 0 0 1 0 1 0 1 1 0 0 0 0 1 0 1 (origin)
-  if (i > size) return;                                                                                 // filter        1 0 0 1 0 0 0 1 1 0 0 0 0 0 1 0 0
+  if (i >= size) return;                                                                                 // filter        1 0 0 1 0 0 0 1 1 0 0 0 0 0 1 0 0
                                                                                                         // rev filt mask 1 1 0 1 1 0 1 1 1 1 0 0 0 0 1 0 1
   if (filter[i])
     mask[i] = true;

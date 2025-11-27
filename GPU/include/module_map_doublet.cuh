@@ -72,6 +72,7 @@ template <class T> class CUDA_module_map_doublet
     ~CUDA_module_map_doublet ();
 
     template <class Tf> void init (module_map_triplet<Tf>&);
+//    void filter_doublets (const CUDA_mask&, int);
     template <class Tf> void build_doublets (module_map_triplet<Tf>&, std::string);
     inline int size () const {return _nb_doublets;}
     inline const std::multimap <uint64_t, int>& module_map () const {return _module_map;}

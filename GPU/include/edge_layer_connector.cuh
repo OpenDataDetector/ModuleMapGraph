@@ -36,7 +36,7 @@ template <class T> class CUDA_edge_layer_connector
 {
   private:
     CUDA_graph<T> *_G=nullptr;
-    bool *_hits_in_tracks=nullptr; // hits[indice] = true if the hit is part of an existing track / false elsewhere (avoid track duplication)
+//    bool *_hits_in_tracks=nullptr; // hits[indice] = true if the hit is part of an existing track / false elsewhere (avoid track duplication)
     int _nb_layers, _max_layers;
     int _nb_edges; // try to delete -> included in (*edges).nb_edges()
 //    int *_edges_position;
@@ -63,6 +63,7 @@ template <class T> class CUDA_edge_layer_connector
     CUDA_edge_layer_connector (CUDA_graph<T>*, const T&, const int&, int, int=30);
     ~CUDA_edge_layer_connector ();
 
+    void free ();
     inline CUDA_graph<T>* graph () {return _G;}
     inline CUDA_tracks<T>* cuda_tracks () {return _tracks;}
     void build_tracks ();
@@ -76,6 +77,7 @@ template <class T> class CUDA_edge_layer_connector
     void layers_duplicate_edges (CUDA_edges<T>*, int);
     void sort (CUDA_edges<T>&, CUDA_edges<T>&, int);
     void sort_old (CUDA_edges<T>&, CUDA_edges<T>&, int);
+    void sort_new (CUDA_edges<T>&, CUDA_edges<T>&, int);
     inline std::pair<int*,int*> tracks_nbHits_hitIndices () {return std::pair<int*,int*> ((*_tracks).nb_hits(), (*_tracks).hits());}
     inline void filter () {_tracks->filter (_min_hits, _blocks);}
     void save (const std::string&);

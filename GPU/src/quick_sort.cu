@@ -296,6 +296,7 @@ void thrust_sort_nokeysort (int* sorted_vector, T* key, int size, int blocks){
   thrust::sort_by_key (thrust::device, key_copy, key_copy+size, sorted_vector);
   cudaFree (key_copy);
 }
+
 /*
 //----------------------------------------------------------
 template <class T>

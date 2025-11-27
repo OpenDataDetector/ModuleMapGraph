@@ -686,10 +686,10 @@ void CUDA_hits<T>::add_event (const std::string& event_id, TTree_hits<T>& TThits
   start = clock();
 #endif
 
-  count_hits_by_module (module_map, TThits.event_hit_ID(), TThits.event_module_ID(),
-                            TThits.event_x(), TThits.event_y(), TThits.event_z(), TThits.size(), blocks, max_blocks);
-//  classify_hits_on_modules (module_map, TThits.event_hit_ID(), TThits.event_module_ID(),
+//  count_hits_by_module (module_map, TThits.event_hit_ID(), TThits.event_module_ID(),
 //                            TThits.event_x(), TThits.event_y(), TThits.event_z(), TThits.size(), blocks, max_blocks);
+  classify_hits_on_modules (module_map, TThits.event_hit_ID(), TThits.event_module_ID(),
+                            TThits.event_x(), TThits.event_y(), TThits.event_z(), TThits.size(), blocks, max_blocks);
 
 // uncomment to use same method as the one used for CPU
 /*

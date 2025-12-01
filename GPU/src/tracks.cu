@@ -457,41 +457,18 @@ void CUDA_tracks<T>::filter (int min_hits, int blocks)
   _max_tracks = tracks_filter.scan (blocks);
   _size = _max_tracks * _max_hits_per_track;
 
-  int *reduced_nb_hits;
-  int *reduced_hits;
-  int *reduced_initial_positions;
-  int *reduced_last_vertex; // delete after debug
-  T *reduced_weights; // delete after debug
-  cudaMalloc (&reduced_initial_positions, _max_tracks * sizeof(int));
-  cudaMalloc (&reduced_nb_hits, _max_tracks * sizeof(int));
-  cudaMalloc (&reduced_hits, _size * sizeof(int));
-  cudaMalloc (&reduced_last_vertex, _max_tracks * sizeof(int)); // delete after debug
-  cudaMalloc (&reduced_weights, _max_tracks * sizeof(T)); // delete after debug
-
-  grid_dim = ((full_max_tracks + blocks - 1) / blocks);
-  compact_stream<<<grid_dim,blocks>>> (reduced_initial_positions, initial_positions, tracks_filter.cuda_mask(), tracks_filter.cuda_mask_sum(), full_max_tracks);
-  compact_stream<<<grid_dim,blocks>>> (reduced_nb_hits, _nb_hits, tracks_filter.cuda_mask(), tracks_filter.cuda_mask_sum(), full_max_tracks);
-  compact_stream<<<grid_dim,blocks>>> (reduced_last_vertex, _last_vertex, tracks_filter.cuda_mask(), tracks_filter.cuda_mask_sum(), full_max_tracks); // delete after debug
-  compact_stream<<<grid_dim,blocks>>> (reduced_weights, _weights, tracks_filter.cuda_mask(), tracks_filter.cuda_mask_sum(), full_max_tracks); // delete after debug
+  compact_stream (&initial_positions, tracks_filter , _max_tracks, blocks);
+  compact_stream (&_nb_hits, tracks_filter, _max_tracks, blocks);
+  compact_stream (&_last_vertex, tracks_filter, _max_tracks, blocks); // delete after debug
+  compact_stream (&_weights, tracks_filter, _max_tracks, blocks); // delete after debug
 
   grid_dim = ((_max_tracks + blocks - 1) / blocks);
-  compact_stream<<<grid_dim,blocks>>> (reduced_hits, _hits, _max_hits_per_track, reduced_initial_positions, _max_tracks);
-
-  cudaFree (reduced_initial_positions);
-  cudaFree (_nb_hits);
+  int *reduced_hits;
+  cudaMalloc (&reduced_hits, _size * sizeof(int));
+  compact_stream<<<grid_dim,blocks>>> (reduced_hits, _hits, _max_hits_per_track, initial_positions, _max_tracks);
   cudaFree (_hits);
-  cudaFree (_last_vertex); // delete after debug
-  cudaFree (_weights); // delete after debug
-//  cudaDeviceSynchronize();
-  _nb_hits = reduced_nb_hits;
   _hits = reduced_hits;
-  _last_vertex = reduced_last_vertex; // delete after debug
-  _weights = reduced_weights; // delete after debug
-
-  reduced_nb_hits=nullptr;
   reduced_hits=nullptr;
-  reduced_last_vertex=nullptr;
-  reduced_weights=nullptr;
 
   cudaDeviceSynchronize();
   GPU_ERROR_CHECK (cudaGetLastError());

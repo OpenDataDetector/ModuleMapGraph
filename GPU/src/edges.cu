@@ -62,6 +62,20 @@ __global__ void print_edges (int *source, int *target, int * global_edges_positi
     printf ("@%d global position = %d, source = %d, target = %d, edge tag = %d \n", i, global_edges_position[i], source[i], target[i], global_edges_tag [global_edges_position[i]]);
 }
 
+__global__ void find_edge (int *source, int *target, int indice, int size){
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= size) return;
+
+//  if (source[i] == indice){
+//    printf ("\033[32m%d ", source[i]);
+//    printf ("\033[31m%d ", target[i]);
+//    printf ("\033[0;30m\n");
+//  }
+
+  if (target[i] == indice)
+    printf ("\033[31m%d \033[32m%d \033[0;30m\n", source[i], target[i]);
+}
+
 
 //=====GPU functions for edges=========================================================================================
 

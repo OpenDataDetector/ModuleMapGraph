@@ -332,6 +332,7 @@ CUDA_edge_layer_connector<T>::CUDA_edge_layer_connector (const boost::program_op
 
     _edge_layers = new CUDA_edges<T> [_max_layers];
     build_tracks ();
+    (*_tracks).filter (_min_hits, _blocks);
  // _edge_layers[0].layer_tag() starts at 1 (0->n = n elements) / tag = 0 not a track or deleted edge
     int nb_reconstructed_tracks = _edge_layers[0].layer_tag();
     std::cout << "nb tags = " << nb_reconstructed_tracks << reset;
@@ -367,7 +368,6 @@ CUDA_edge_layer_connector<T>::CUDA_edge_layer_connector (const boost::program_op
             << std::endl;
     outfile.close();
 
-/*
    // load real tracks
     tracks real_tracks;
     real_tracks.read_vertices_csv (_events_dir, vertices_filename);
@@ -376,6 +376,7 @@ std::cout << "real edges event dir = " << _events_dir << std::endl;
 std::cout << "real edges filename = " << vertices_filename << std::endl;
 std::cout << "real tracks filename = " << tracks_filename << std::endl;
 
+/*
     // rebuild tracks
     real_tracks.build (_min_hits);
 
@@ -451,8 +452,6 @@ std::cout << "real tracks filename = " << tracks_filename << std::endl;
     std::cout << blue << "% of perfects in true tracks = " << (float) nb_perfects / (float) real_tracks.nb_tracks() * 100  << reset;
     std::cout << magenta << "% of partials in reconstructed = " << (float) nb_partials / (float) nb_reconstructed_tracks * 100  << reset;
     std::cout << magenta << "% of partials in true tracks = " << (float) nb_partials / (float) real_tracks.nb_tracks() * 100  << reset;
-    std::cout << red << "total GPU time for reco = " << (double)(end - start) / CLOCKS_PER_SEC << reset;
-    std::cout << green << "memory = " << (total_memory - free_memory)/pow(1024,3) << reset;
 cudaDeviceSynchronize();
     cudaFree (nb_hits_sum);
     cudaFree (false_negative);
@@ -585,9 +584,9 @@ void CUDA_edge_layer_connector<T>::build_tracks (){
   //--------------------------
 
   for (int i=_nb_layers-2; i>=0; i--)
-    //sort_old (_edge_layers[i], _edge_layers[i+1], i);
-//    sort (_edge_layers[i], _edge_layers[i+1], i);
-    sort_new (_edge_layers[i], _edge_layers[i+1], i);
+    //sort_v1 (_edge_layers[i], _edge_layers[i+1], i);
+//    sort_v2 (_edge_layers[i], _edge_layers[i+1], i);
+    sort_v1 (_edge_layers[i], _edge_layers[i+1], i);
 
   //---------------------------------------------------
   // mark the tags which reach the first layer as valid (others are not valid => kill outliers)
@@ -867,7 +866,7 @@ void CUDA_edge_layer_connector<T>::layers_duplicate_edges (CUDA_edges<T> *edge_l
 
 //-------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_edge_layer_connector<T>::sort (CUDA_edges<T>& layer,
+void CUDA_edge_layer_connector<T>::sort_v2 (CUDA_edges<T>& layer,
                                          CUDA_edges<T>& next_layer, int layer_nb){
 //-------------------------------------------------------------------------------------------------
   int layer_nb_edges = layer.nb_edges();
@@ -930,7 +929,7 @@ void CUDA_edge_layer_connector<T>::sort (CUDA_edges<T>& layer,
 
 //-------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_edge_layer_connector<T>::sort_old (CUDA_edges<T>& layer,
+void CUDA_edge_layer_connector<T>::sort_v1 (CUDA_edges<T>& layer,
                                              CUDA_edges<T>& next_layer, int layer_nb)
 //-------------------------------------------------------------------------------------------------
 {
@@ -986,7 +985,7 @@ if (layer_nb > 17){
 
 //-------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_edge_layer_connector<T>::sort_new (CUDA_edges<T>& layer,
+void CUDA_edge_layer_connector<T>::sort_v3 (CUDA_edges<T>& layer,
                                              CUDA_edges<T>& next_layer, int layer_nb)
 //-------------------------------------------------------------------------------------------------
 {

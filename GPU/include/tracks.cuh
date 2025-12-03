@@ -45,6 +45,7 @@ template <class T> class CUDA_tracks
     inline int* nb_hits () {return _nb_hits;}
     inline int* hits () {return _hits;}
     void filter (int, int);
+    void read (const std::string&, const std::string&, int);
     void save (int, const std::string&);
     void save (int, const std::vector<int>&, std::string&);
     void save (int, CUDA_mask&, std::string&);

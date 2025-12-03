@@ -272,18 +272,18 @@ void hits<T>::read_csv (const std::string& path, const std::string& filename)
   char delim = ',';
   std::map<std::string,int> index;
   for (int i=0; getline (ssi, line, delim); i++)
-      index[line] = i;
+    index[line] = i;
 
-  for (bool eof = false; !eof;)
-    { hit<T> ht (_extra_features);
-      eof = ht.read_csv (index, file);
-      _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.module_ID(), ht));
+  for (bool eof = false; !eof;){
+    hit<T> ht (_extra_features);
+    eof = ht.read_csv (index, file);
+    _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.module_ID(), ht));
 ///        { _HitsMap.insert (std::pair<uint64_t, hit<T>> (ht.hit_id(), ht));
 //          _TTreeHits.push_back (ht);
-      _size++;
+    _size++;
 //          _moduleID_TTreeHits_map.insert (std::pair<uint64_t, int> (_TTreeHits.module_ID(), _size));
 //          _particleID_TTreeHits_map.insert (std::pair<uint64_t, int> (_TTreeHits.particle_ID(), _size));
-    }
+  }
 
   file.close();
 }

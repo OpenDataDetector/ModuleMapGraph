@@ -121,8 +121,8 @@ __global__ void duplicate_vertices (int *tag,
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
-__global__ void duplicate_vertices (bool* kill_mask,
-                                    const bool *mask, const int *vertex, const T* weight, int nb_vertices){
+__global__ void find_duplicate_vertices (bool* kill_mask,
+                                         const bool *mask, const int *vertex, const T* weight, int nb_vertices){
 //---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   int j = blockIdx.y * blockDim.y + threadIdx.y;
@@ -130,14 +130,13 @@ __global__ void duplicate_vertices (bool* kill_mask,
   if (i >= nb_vertices || j >= nb_vertices || i >= j) return;
   if (vertex[i] != vertex[j]) return;
 
-  if (mask[i] != mask[j]){
-    int k = i*mask[j] + j*mask[i];
-    kill_mask[k] = true; // tag the edge to kill
-  }
-  else {
-    int k = (weight[i] < weight[j]) ? i : j;
-    kill_mask[k] = true; // tag the edge with the lowest score (to kill)
-  }
+  int k;
+  if (mask[i] != mask[j])
+    k = i*mask[j] + j*mask[i]; // edge to kill
+  else 
+    k = (weight[i] < weight[j]) ? i : j; // tag the edge with the lowest score (to kill)
+
+  kill_mask[k] = true; // tag the edge to kill
 }
 
 // get target vertices of the source layer that are connected  to the source vertices of the target layer                    // -----o--o--o--o--     Target Layer - Target vertices    outer
@@ -161,8 +160,8 @@ __global__ void connect_edges_tags (T *mask,                                    
 // connect edges -> update tag and weight
 template <class T>
 __global__ void connect_edges (
-                                int layer_nb_edges, int *layer_target, T *layer_weight, int *layer_tag,
-                                int next_layer_nb_edges, int *next_layer_source, T *next_layer_weight, int* next_layer_tag){
+                           int layer_nb_edges, int *layer_target, T *layer_weight, int *layer_tag,
+                           int next_layer_nb_edges, int *next_layer_source, T *next_layer_weight, int* next_layer_tag){
 //---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   int j = blockIdx.y * blockDim.y + threadIdx.y;
@@ -631,7 +630,7 @@ void CUDA_edges<T>::find_duplicate_sources (CUDA_mask& duplicate_sources,
   int block_dim = (_nb_edges + blocks_2D - 1) / blocks_2D;
   dim3 grid_dim_2D (block_dim, block_dim);
 
-  duplicate_vertices<<<grid_dim_2D,block_dim_2D>>> (duplicate_sources.cuda_mask(),
+  find_duplicate_vertices<<<grid_dim_2D,block_dim_2D>>> (duplicate_sources.cuda_mask(),
                                                     known_sources.cuda_mask(), _edge_source, _edge_weight, _nb_edges);
 }
 

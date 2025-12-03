@@ -20,7 +20,7 @@ ln -sf $MMG_path/install/nvcc/lib64 $MMG_path/install/lib64
 mkdir OUTPUT_DIR_GEN
 export ext="cu.exe"
 PS3='please choose a program to execute: '
-programs=("Graph Builder" "Graph Builder (threads)" "Graph Builder (slurm)" "Edge Layer Connector" "Track Builder" "Return to main menu")
+programs=("Graph Builder" "Graph Builder (threads)" "Graph Builder (slurm)" "Edge Layer Connector" "Track Diff" "Return to main menu")
 select opt in "${programs[@]}"; do
   case $opt in
     "Graph Builder")
@@ -37,8 +37,8 @@ select opt in "${programs[@]}"; do
     "Edge Layer Connector")
       source $MMG_path/GPU/scripts/EdgeLayerConnector.sh
       ;;
-    "Track Builder")
-      source $MMG_path/CPU/scripts/TrackBuilder.sh
+    "Track Diff")
+      source $MMG_path/GPU/scripts/TrackDiff.sh
       ;;
     "Return to main menu")
       echo -e "\033[34mMain Menu\033[0m"

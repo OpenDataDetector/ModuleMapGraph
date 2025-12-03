@@ -92,9 +92,8 @@ template <class T>
 __global__ void add_hits (int *nb_hits, int *hits, T *weights,
                           int *last_vertex, int layer_size,
                           int *source_vertex, int *target_vertex, T *layer_weights, int *tags,
-                          int max_tracks, int max_hits)
+                          int max_tracks, int max_hits){
 //---------------------------------------------------------------------------------------------------------------------
-{
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= layer_size) return;
 
@@ -114,14 +113,14 @@ __global__ void add_hits (int *nb_hits, int *hits, T *weights,
   nb_hits[tag] = n+1;
 }
 
+// convert layers to tracks
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
 __global__ void add_hits (int *nb_hits, int *hits, T *weights,
                           int *last_vertex, int layer_size,
                           int *source_vertex, int *target_vertex, T *layer_weights, int *tags,
-                          const bool* mask, int max_tracks, int max_hits)
+                          const bool* mask, int max_tracks, int max_hits){
 //---------------------------------------------------------------------------------------------------------------------
-{
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= layer_size) return;
 
@@ -132,12 +131,14 @@ __global__ void add_hits (int *nb_hits, int *hits, T *weights,
   tag--; // tag = 0 <-> deleted edge // tag = 1... tag value => stored data at tag-1
   int n = nb_hits[tag];
   int pos = tag * max_hits;
+  // store edge sources for layer 0
   if (!n) {
     hits[pos] = source_vertex[i];
     weights[tag] = layer_weights[i];
     n++;
   }
 
+  // store edge targets for all layers
   hits[pos+n] = last_vertex[tag] = target_vertex[i];
   nb_hits[tag] = n+1;
 }
@@ -145,9 +146,8 @@ __global__ void add_hits (int *nb_hits, int *hits, T *weights,
 //---------------------------------------------------------------------------------------------------------------------
 __global__ void reverse_add_hits (int *nb_hits, int *hits,
                                   int layer_size, int *source_vertex, int *target_vertex, int *tags,
-                                  int max_tracks, int max_hits)
+                                  int max_tracks, int max_hits){
 //---------------------------------------------------------------------------------------------------------------------
-{
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   int tag = tags[i];
   if (i >= layer_size || !tag) return;
@@ -161,10 +161,9 @@ __global__ void reverse_add_hits (int *nb_hits, int *hits,
   nb_hits[tag-1]++;
 }
 
-//------------------------------------------------------------------------------------------------
-__global__ void filter_tracks (bool *mask, int *nb_hits_per_track, int nb_min_hits, int nb_tracks)
-//------------------------------------------------------------------------------------------------
-{
+//---------------------------------------------------------------------------------------------------------------------
+__global__ void filter_tracks (bool *mask, int *nb_hits_per_track, int nb_min_hits, int nb_tracks){
+//---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= nb_tracks) return;
 
@@ -192,9 +191,8 @@ __global__ void filter_tracks (bool *mask, int *last_vertex, int *nb_hits_per_tr
 //---------------------------------------------------------------------------------------------------------------------------------------------------
 __global__ void associate_reconstructed_real_tracks (int *positions,
                                                      int *reconstructed_tracks, int *nb_reconstructed_tracks, int * real_tracks, int *nb_real_tracks,
-                                                     int max_hits_per_track, int min_hits_match, int max_tracks, int max_real_tracks)
+                                                     int max_hits_per_track, int min_hits_match, int max_tracks, int max_real_tracks){
 //---------------------------------------------------------------------------------------------------------------------------------------------------
-{
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   int j = blockIdx.y * blockDim.y + threadIdx.y;
   if (i >= max_tracks) return;
@@ -229,9 +227,8 @@ __global__ void associate_reconstructed_real_tracks (int *positions,
 //------------------------------------------------------------------------------------------------------------------------------
 __global__ void compare_tracks (bool *match_reconstructed, bool *match_real, int *positions,
                                 int *reconstructed_tracks, int *nb_reconstructed_tracks, int * real_tracks, int *nb_real_tracks,
-                                int max_hits_per_track, int min_hits_match, int max_tracks, int max_real_tracks)
+                                int max_hits_per_track, int min_hits_match, int max_tracks, int max_real_tracks){
 //------------------------------------------------------------------------------------------------------------------------------
-{
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= max_tracks) return;
 
@@ -269,9 +266,8 @@ __global__ void compare_tracks (bool *match_reconstructed, bool *match_real, int
 __global__ void evaluate_track_reconstruction (int *true_positive, int *false_positive, int *missed, bool *perfect, bool *partial,
                                                bool *match_reconstructed, bool *match_real, int *positions,
                                                int *reconstructed_tracks, int *nb_reconstructed_tracks, int *real_tracks, int *nb_real_tracks,
-                                               int max_hits_per_track, int max_tracks)
+                                               int max_hits_per_track, int max_tracks){
 //----------------------------------------------------------------------------------------------------------------------------------------------
-{
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= max_tracks) return;
 
@@ -345,11 +341,10 @@ __global__ void compare_tracks (bool *match_reconstructed, bool *match_real, int
 
 //=====CPU functions for tracks==============================================
 
-//----------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T>
-CUDA_tracks<T>::CUDA_tracks (int max_tracks, int max_layers)
-//----------------------------------------------------------
-{
+CUDA_tracks<T>::CUDA_tracks (int max_tracks, int max_layers){
+//---------------------------------------------------------------------------------------------------------------------
   _max_hits_per_track = max_layers+1; // nb hits = nb layers (source -> target) + 1
   _max_tracks = max_tracks;
   _size = _max_tracks * _max_hits_per_track;
@@ -362,11 +357,10 @@ CUDA_tracks<T>::CUDA_tracks (int max_tracks, int max_layers)
   cudaMalloc (&_last_vertex, _max_tracks * sizeof(int));
 }
 
-//----------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T>
-CUDA_tracks<T>::CUDA_tracks (tracks& cpu_tracks)
-//----------------------------------------------
-{
+CUDA_tracks<T>::CUDA_tracks (tracks& cpu_tracks){
+//---------------------------------------------------------------------------------------------------------------------
   _max_tracks = cpu_tracks.nb_tracks();
   _size = cpu_tracks.hits_by_track_sum()[_max_tracks];
   cudaMalloc (&_weights, _max_tracks * sizeof (T));
@@ -393,11 +387,10 @@ CUDA_tracks<T>::CUDA_tracks (tracks& cpu_tracks)
   print_vector<<<1,1>>> (_nb_hits, 4);
 }
 
-//-----------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T>
-CUDA_tracks<T>::~CUDA_tracks ()
-//-----------------------------
-{
+CUDA_tracks<T>::~CUDA_tracks (){
+//---------------------------------------------------------------------------------------------------------------------
   cudaFree (_last_vertex);
   cudaFree (_weights);
   cudaFree (_hits);
@@ -434,11 +427,10 @@ void CUDA_tracks<T>::reverse_add (CUDA_edges<T>& layer, int blocks){
                                          _max_tracks, _max_hits_per_track);
 }
 
-//----------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_tracks<T>::filter (int min_hits, int blocks)
-//----------------------------------------------------
-{
+void CUDA_tracks<T>::filter (int min_hits, int blocks){
+//---------------------------------------------------------------------------------------------------------------------
   dim3 grid_dim ((_max_tracks + blocks - 1) / blocks);
   CUDA_mask tracks_filter (_max_tracks);
   filter_tracks<<<grid_dim,blocks>>> (tracks_filter.cuda_mask(), _nb_hits, min_hits, _max_tracks);
@@ -457,7 +449,7 @@ void CUDA_tracks<T>::filter (int min_hits, int blocks)
   _max_tracks = tracks_filter.scan (blocks);
   _size = _max_tracks * _max_hits_per_track;
 
-  compact_stream (&initial_positions, tracks_filter , _max_tracks, blocks);
+  compact_stream (&initial_positions, tracks_filter, _max_tracks, blocks);
   compact_stream (&_nb_hits, tracks_filter, _max_tracks, blocks);
   compact_stream (&_last_vertex, tracks_filter, _max_tracks, blocks); // delete after debug
   compact_stream (&_weights, tracks_filter, _max_tracks, blocks); // delete after debug
@@ -476,9 +468,71 @@ void CUDA_tracks<T>::filter (int min_hits, int blocks)
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_tracks<T>::save (int min_hits, const std::string& filename)
+void CUDA_tracks<T>::read (const std::string& path, const std::string& filename, int min_hits){
 //---------------------------------------------------------------------------------------------------------------------
-{
+  std::vector<int> nb_hits (_max_tracks, 0);
+  std::vector<int> hits (_size, 0);
+  std::vector<int> last_vertex (_max_tracks, 0);
+
+  std::string full_filename = path + "/" + filename;
+  // get the nb of tracks in file <filename>
+  std::string log_tracks_filenames = "log/" + filename + ".log";
+  std::string cmd_tracks = "wc -l " + full_filename + " >> " + log_tracks_filenames;
+  system (cmd_tracks.c_str());
+
+  std::ifstream log_file (log_tracks_filenames);
+  if (log_file.fail())
+    throw std::invalid_argument("Cannot open file " + log_tracks_filenames);
+
+  int max_tracks;
+  log_file >> max_tracks;
+  log_file.close();
+  std::cout << "nb tracks in file = " << max_tracks << reset;
+
+  // read all the tracks as a text file
+  std::ostringstream ss;
+  std::ifstream file (full_filename);
+  if (file.fail()) throw std::invalid_argument ("Cannot open file " + full_filename);
+
+  // block reading
+  ss << file.rdbuf();
+  file.close ();
+
+  std::istringstream sstream (ss.str());
+  std::string content, hitID;
+  char delim = ',';
+
+  int nb_tracks = 0;
+  for (;getline (sstream, content);){   // read 1 line of text
+    std::stringstream ssi (content);    // convert line to stream
+    std::vector<int> track;
+    for (int i=0; getline (ssi, hitID, delim); i++) // read line content
+      track.push_back(std::stoi(hitID));            // store hitsID in track vector
+
+    int n = track.size();
+    if (n >= min_hits) {
+      nb_hits[nb_tracks] = n;
+      for (int i=0; i<n; i++){
+        hits[nb_tracks*_max_hits_per_track+i] = track[i];
+//        std::cout << track[i] << " ";
+      }
+      last_vertex[nb_tracks] = track[n-1];
+      nb_tracks++;
+      assert (nb_tracks <= _max_tracks);
+//      std::cout << reset;
+    }
+  }
+
+  std::cout << "nb tracks = " << nb_tracks << reset;
+  cudaMemcpyAsync (_nb_hits, nb_hits.data(), _max_tracks*sizeof(int), cudaMemcpyHostToDevice);
+  cudaMemcpyAsync (_hits, hits.data(), _size*sizeof(int), cudaMemcpyHostToDevice);
+  cudaMemcpyAsync (_last_vertex, last_vertex.data(), _size*sizeof(int), cudaMemcpyHostToDevice);
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_tracks<T>::save (int min_hits, const std::string& filename){
+//---------------------------------------------------------------------------------------------------------------------
   std::cout << "copy data GPU -> CPU" << std::endl;
   std::vector<int> nb_hits(_max_tracks), hits(_size);
   std::vector<T> weights (_max_tracks); // delete after debug
@@ -511,11 +565,10 @@ void CUDA_tracks<T>::save (int min_hits, const std::string& filename)
   std::cout << "max tracks = " << _max_tracks << std::endl;
 }
 
-//----------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_tracks<T>::save (int min_hits, const std::vector<int>& hitsID,  std::string& filename)
-//----------------------------------------------------------------------------------------------
-{
+void CUDA_tracks<T>::save (int min_hits, const std::vector<int>& hitsID,  std::string& filename){
+//---------------------------------------------------------------------------------------------------------------------
   std::cout << "copy data GPU -> CPU" << std::endl;
   std::vector<int> nb_hits(_max_tracks), hits(_size);
   std::vector<T> weights (_max_tracks); // delete after debug
@@ -550,9 +603,8 @@ void CUDA_tracks<T>::save (int min_hits, const std::vector<int>& hitsID,  std::s
 
 //--------------------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_tracks<T>::save (int min_hits, CUDA_mask& mask, std::string& filename)
+void CUDA_tracks<T>::save (int min_hits, CUDA_mask& mask, std::string& filename){
 //--------------------------------------------------------------------------------------------------------------
-{
   std::cout << "copy data GPU -> CPU" << std::endl;
   std::vector<int> nb_hits(_max_tracks), hits(_size);
   bool *track_mask;

@@ -1,0 +1,42 @@
+/***********************************************************************
+ * Module Map Graph library
+ * Track reconstruction for HEP
+ * copyright © 2025 COLLARD Christophe
+ * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ **********************************************************************/
+
+#include <time.h>
+#include <iostream>
+#include <string>
+#include <boost/program_options.hpp>
+#include <common_options>
+#include <parameters>
+#include <colors>
+#include <CUDA_edge_layer_connector>
+#include <cuda_profiler_api.h>
+#include <CUDA_vector_tools>
+#include <CUDA_error_check>
+
+//---------------------------------------------------------------------------------------------------------------------
+int main (int argc, char* argv[]){
+//---------------------------------------------------------------------------------------------------------------------
+  clock_t start, end;
+  int max_layers = 30;
+  int max_tracks = 4000;
+  int min_hits_per_track = 5;
+  std::string filename = "track_350200_1.csv";
+
+  // CC and Walk tracks
+  std::string path = "/sps/atlas.new/w/wguerin/phd/workplace/run/gnn4itk/pub_note/data/v9/ATLAS-P2-RUN4-03-00-00/ttbar_eft_pu200/nominal/meanrms/relaxed_cuts/acorn_stages/track_building_stage/datasets/valset_tracks";
+  CUDA_tracks<data_type1> CC_WALK_tracks (max_tracks, max_layers);
+  CC_WALK_tracks.read (path, filename, min_hits_per_track);
+
+  // Edge Layer Connector
+  path = "/scratch_ssd/collard/OUTPUT_DIR_TRACKS_WARREN_7/valset_tracks";
+  CUDA_tracks<data_type1> ELC_tracks (max_tracks, max_layers);
+  ELC_tracks.read (path, filename, min_hits_per_track);
+}

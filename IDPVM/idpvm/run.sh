@@ -3,7 +3,7 @@
 SCRIPT_PATH="$(realpath "$0")"
 SCRIPT_DIR="$(dirname "$SCRIPT_PATH")"
 CURRENT_DIR=$(pwd)
-RUN_DIR=run2
+RUN_DIR=run3
 
 ########################### args
 #INFILE="${SCRIPT_DIR}/../run/trkreader_log/*.root" # Path du fichier AOD créer par la TrackReading stage dans Athena

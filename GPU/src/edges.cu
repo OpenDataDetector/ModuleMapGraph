@@ -62,6 +62,14 @@ __global__ void print_edges (int *source, int *target, int * global_edges_positi
     printf ("@%d global position = %d, source = %d, target = %d, edge tag = %d \n", i, global_edges_position[i], source[i], target[i], global_edges_tag [global_edges_position[i]]);
 }
 
+template <class T>
+__global__ void print_edge (int *source, int *target, T *weight, int value, int nb_edges)
+{
+  for (int i=0; i<nb_edges; i++)
+    if (source[i] == value || target[i] == value)
+      printf ("source = %d, target = %d, weight = %f \n", source[i], target[i], weight[i]);
+}
+
 __global__ void find_edge (int *source, int *target, int indice, int size){
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= size) return;
@@ -133,7 +141,7 @@ __global__ void find_duplicate_vertices (bool* kill_mask,
   int k;
   if (mask[i] != mask[j])
     k = i*mask[j] + j*mask[i]; // edge to kill
-  else 
+  else
     k = (weight[i] < weight[j]) ? i : j; // tag the edge with the lowest score (to kill)
 
   kill_mask[k] = true; // tag the edge to kill
@@ -756,11 +764,25 @@ template <class Tf> std::ostream& operator << (std::ostream& s, const CUDA_edges
   return s;
 }
 
+//---------------------------------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_edges<T>::save (const std::string& path, const std::string& filename){
+//---------------------------------------------------------------------------------------------------------------------
+  std::string full_filename = path + "/" + filename;
+  std::ofstream outfile;
+  outfile.open(full_filename.c_str(), std::ios_base::app);
 
+  std::vector<int> source(_nb_edges), target(_nb_edges);
+  std::vector<T> weight (_nb_edges);
+  cudaMemcpyAsync (source.data(), _edge_source, _nb_edges * sizeof (int), cudaMemcpyDeviceToHost);
+  cudaMemcpyAsync (target.data(), _edge_target, _nb_edges * sizeof (int), cudaMemcpyDeviceToHost);
+  cudaMemcpyAsync (weight.data(), _edge_weight, _nb_edges * sizeof (T), cudaMemcpyDeviceToHost);
 
+  for (int i=0; i<_nb_edges; i++)
+    outfile << source[i] << "," << target[i] << "," << weight[i] << std::endl;
 
-
-
+  outfile.close();
+}
 
 //delete this
 //---------------------------------------------------------------------------------------------------------------------

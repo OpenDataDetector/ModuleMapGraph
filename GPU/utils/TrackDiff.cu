@@ -36,7 +36,9 @@ int main (int argc, char* argv[]){
   CC_WALK_tracks.read (path, filename, min_hits_per_track);
 
   // Edge Layer Connector
-  path = "/scratch_ssd/collard/OUTPUT_DIR_TRACKS_WARREN_7/valset_tracks";
+  path = "/scratch_ssd/collard/OUTPUT_DIR_TRACKS_WARREN_8/valset_tracks";
   CUDA_tracks<data_type1> ELC_tracks (max_tracks, max_layers);
   ELC_tracks.read (path, filename, min_hits_per_track);
+
+  diff (ELC_tracks, CC_WALK_tracks, 1024);
 }

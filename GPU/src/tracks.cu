@@ -11,7 +11,7 @@
 
 #include "tracks.cuh"
 
-//=====GPU functions for tracks==============================================
+//=====GPU functions for tracks========================================================================================
 
 __global__ void print_tracks (int *nb_hits, int *hits, int max_tracks, int max_hits)
 {
@@ -32,6 +32,61 @@ __global__ void print_track (int *nb_hits, int *hits, int track_nb, int max_hits
     for (int j=0; j<nb_hits[track_nb]; j++)
       printf ("%d ", hits[track_nb * max_hits + j]);
     printf ("\n");
+  }
+}
+
+__global__ void print_tracks (int i, int *positions,
+                              bool *match_reconstructed, int *reconstructed_tracks, int *nb_reconstructed_tracks,
+                              bool *match_real, int *real_tracks, int *nb_real_tracks,
+                              int max_hits_per_track, int max_tracks)
+{
+  printf ("%d,%d\n", i, positions[i]-1);
+//  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= max_tracks) return;
+
+  printf ("tracks # %d \n", i);
+  int p = i * max_hits_per_track;
+  for (int k=0; k<nb_reconstructed_tracks[i]; k++)
+    if (match_reconstructed[p+k]) printf ("\033[0;32m%d ", reconstructed_tracks[p+k]);
+    else printf ("\033[0;31m%d ", reconstructed_tracks[p+k]);
+  printf ("\033[30m \n");
+
+  int position = positions[i]-1;
+  if (position >= 0){
+    printf ("linked tracks # %d \n", position);
+    int q = position * max_hits_per_track;
+    for (int k=0; k<nb_real_tracks[position]; k++)
+      if (match_real[q+k]) printf ("\033[0;32m%d ", real_tracks[q+k]);
+      else printf ("\033[0;31m%d ", real_tracks[q+k]);
+    printf ("\033[30m \n");
+  }
+}
+
+__global__ void print_tracks_error (int i, int *positions, bool *perfect,
+                                    bool *match_reconstructed, int *reconstructed_tracks, int *nb_reconstructed_tracks,
+                                    bool *match_real, int *real_tracks, int *nb_real_tracks,
+                                    int max_hits_per_track, int max_tracks)
+{
+//  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= max_tracks) return;
+  if (!nb_reconstructed_tracks[i]) return;
+  if (perfect[i]) return;
+
+  printf ("tracks # %d \n", i);
+  int p = i * max_hits_per_track;
+  for (int k=0; k<nb_reconstructed_tracks[i]; k++)
+    if (match_reconstructed[p+k]) printf ("\033[0;32m%d ", reconstructed_tracks[p+k]);
+    else printf ("\033[0;31m%d ", reconstructed_tracks[p+k]);
+  printf ("\033[30m \n");
+
+  int position = positions[i]-1;
+  if (position >= 0){
+    printf ("linked tracks # %d \n", position);
+    int q = position * max_hits_per_track;
+    for (int k=0; k<nb_real_tracks[position]; k++)
+      if (match_real[q+k]) printf ("\033[0;32m%d ", real_tracks[q+k]);
+      else printf ("\033[0;31m%d ", real_tracks[q+k]);
+    printf ("\033[30m \n");
   }
 }
 
@@ -181,10 +236,15 @@ __global__ void filter_tracks (bool *mask, int *last_vertex, int *nb_hits_per_tr
   if (!mask[i] || !mask[j]) return;
   if (last_vertex[i] != last_vertex[j]) return;
 
-  int D_nb_hits = nb_hits_per_track[i] - nb_hits_per_track[j];
-  T D_weight = pow (0.5, D_nb_hits);
+  int k = nb_hits_per_track[i] < nb_hits_per_track[j] ? i : j;
+  mask[k] = 0;
 
-  int k = nb_hits_per_track[i] * weights[i] < nb_hits_per_track[j] * weights[j] * D_weight ? i : j;
+//    printf ("weights %f / %f vs normalized weights %f / %f \n", weights[i], weights[j], weights[j]*nb_hits_per_track[j]);
+
+//  int D_nb_hits = nb_hits_per_track[i] - nb_hits_per_track[j];
+//  T D_weight = pow (0.5, D_nb_hits);
+
+//  int k = nb_hits_per_track[i] * weights[i] < nb_hits_per_track[j] * weights[j] * D_weight ? i : j;
 //  mask[k] = 0;
 }
 
@@ -338,8 +398,36 @@ __global__ void compare_tracks (bool *match_reconstructed, bool *match_real, int
 }
 */
 
+//----------------------------------------------------------------------------------------------------------------------------------------------
+__global__ void link_tracks (int *link, bool *link_tracks1, bool *link_tracks2, bool *perfect,
+                             int *tracks1_nb_hits, int *tracks1_hits, int tracks1_max_track, int tracks1_max_hits_per_track,
+                             int *tracks2_nb_hits, int *tracks2_hits, int tracks2_max_track, int tracks2_max_hits_per_track){
+//----------------------------------------------------------------------------------------------------------------------------------------------
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  int j = blockIdx.y * blockDim.y + threadIdx.y;
+  if (i >= tracks1_max_track || j >= tracks2_max_track) return;
+  if (!tracks1_nb_hits[i] || !tracks2_nb_hits[j]) return;
 
-//=====CPU functions for tracks==============================================
+  int nb_linked_hits = 0;
+
+  int p = i * tracks1_max_hits_per_track;
+  int q = j * tracks2_max_hits_per_track;
+
+  for (int k=0; k<tracks1_nb_hits[i]; k++)
+    for (int l=0; l<tracks2_nb_hits[j]; l++)
+      if (tracks1_hits[p+k] == tracks2_hits[q+l]){
+          link_tracks1[p+k] = link_tracks2[q+l] = true;
+        nb_linked_hits++;
+      }
+
+  if (nb_linked_hits > 3)
+    link[i] = j+1;
+
+  if (tracks1_nb_hits[i] == tracks2_nb_hits[j]  &&  tracks1_nb_hits[i] == nb_linked_hits)
+    perfect[i] = true;
+}
+
+//=====CPU functions for tracks========================================================================================
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
@@ -435,11 +523,11 @@ void CUDA_tracks<T>::filter (int min_hits, int blocks){
   CUDA_mask tracks_filter (_max_tracks);
   filter_tracks<<<grid_dim,blocks>>> (tracks_filter.cuda_mask(), _nb_hits, min_hits, _max_tracks);
 
-//  int blocks_2D = sqrt (2 * blocks);
-//  dim3 block_dim_2D (blocks_2D, blocks_2D);
-//  int track_size = (_max_tracks + blocks_2D - 1) / blocks_2D;
-//  dim3 grid_dim_2D (track_size, track_size);
-//  filter_tracks<<<grid_dim_2D,block_dim_2D>>> (tracks_filter.cuda_mask(), _last_vertex, _nb_hits, _weights, _max_tracks);
+  int blocks_2D = sqrt (blocks);
+  dim3 block_dim_2D (blocks_2D, blocks_2D);
+  int track_size = (_max_tracks + blocks_2D - 1) / blocks_2D;
+  dim3 grid_dim_2D (track_size, track_size);
+  filter_tracks<<<grid_dim_2D,block_dim_2D>>> (tracks_filter.cuda_mask(), _last_vertex, _nb_hits, _weights, _max_tracks);
 
   int *initial_positions;
   cudaMalloc (&initial_positions, _max_tracks * sizeof(int));
@@ -467,6 +555,52 @@ void CUDA_tracks<T>::filter (int min_hits, int blocks){
 }
 
 //---------------------------------------------------------------------------------------------------------------------
+template <class Tf>
+void diff (const CUDA_tracks<Tf>& tracks1, const CUDA_tracks<Tf>& tracks2, int blocks){
+//---------------------------------------------------------------------------------------------------------------------
+  assert (tracks1._max_hits_per_track == tracks2._max_hits_per_track);
+  assert (tracks1._max_tracks == tracks2._max_tracks);
+
+  int size = tracks1._max_tracks;
+  int *links;
+  bool *link_tracks1, *link_tracks2;
+  cudaMalloc (&links, tracks1._max_tracks * sizeof(int));
+  cudaMalloc (&link_tracks1, tracks1._size * sizeof(bool));
+  cudaMalloc (&link_tracks2, tracks2._size * sizeof(bool));
+  cudaMemsetAsync (links, 0, tracks1._max_tracks * sizeof(int));
+  cudaMemsetAsync (link_tracks1, 0, tracks1._size * sizeof(bool));
+  cudaMemsetAsync (link_tracks2, 0, tracks2._size * sizeof(bool));
+  CUDA_mask perfect (tracks1._max_tracks);
+
+  dim3 blocks2D (sqrt(blocks), sqrt(blocks));
+  int trk1_dim = (tracks1._max_tracks + blocks2D.x - 1) / blocks2D.x;
+  int trk2_dim = (tracks2._max_tracks + blocks2D.y - 1) / blocks2D.y;
+  dim3 grid_dim2D (trk1_dim, trk2_dim);
+  link_tracks<<<grid_dim2D,blocks2D>>> (links, link_tracks1, link_tracks2, perfect.cuda_mask(),
+                                        tracks1._nb_hits, tracks1._hits, tracks1._max_tracks, tracks1._max_hits_per_track,
+                                        tracks2._nb_hits, tracks2._hits, tracks2._max_tracks, tracks2._max_hits_per_track);
+
+  int nb_perfects = perfect.scan(blocks);
+  std::cout << "nb perfects = " << nb_perfects << reset;
+
+//  dim3 grid ((tracks1._max_tracks + blocks - 1) / blocks);
+  for (int i=0; i<tracks1._max_tracks; i++)
+//  for (int i=0; tracks1._nb_hits[i]; i++)
+    print_tracks_error<<<1,1>>> (i, links, perfect.cuda_mask(),
+                                 link_tracks1, tracks1._hits, tracks1._nb_hits,
+                                 link_tracks2, tracks2._hits, tracks2._nb_hits,
+                                 tracks1._max_hits_per_track, tracks1._max_tracks);
+
+/*
+  int i = 0;
+  print_tracks<<<1,1>>>(i, links,
+                        link_tracks1, tracks1._hits, tracks1._nb_hits,
+                        link_tracks2, tracks2._hits, tracks2._nb_hits,
+                        tracks1._max_hits_per_track, tracks1._max_tracks);
+*/
+}
+
+//---------------------------------------------------------------------------------------------------------------------
 template <class T>
 void CUDA_tracks<T>::read (const std::string& path, const std::string& filename, int min_hits){
 //---------------------------------------------------------------------------------------------------------------------
@@ -477,7 +611,9 @@ void CUDA_tracks<T>::read (const std::string& path, const std::string& filename,
   std::string full_filename = path + "/" + filename;
   // get the nb of tracks in file <filename>
   std::string log_tracks_filenames = "log/" + filename + ".log";
-  std::string cmd_tracks = "wc -l " + full_filename + " >> " + log_tracks_filenames;
+  std::string cmd_tracks = "rm " + log_tracks_filenames;
+  system (cmd_tracks.c_str());
+  cmd_tracks = "wc -l " + full_filename + " >> " + log_tracks_filenames;
   system (cmd_tracks.c_str());
 
   std::ifstream log_file (log_tracks_filenames);

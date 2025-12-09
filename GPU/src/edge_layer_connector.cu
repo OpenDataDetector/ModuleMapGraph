@@ -557,6 +557,13 @@ void CUDA_edge_layer_connector<T>::build_tracks (){
 
   weight_cuts ();
 
+  //delete the following line after debug
+//  (*_edges).save("/scratch_ssd/collard/OUTPUT_DIR_GEN", "1.csv");
+//  cudaDeviceSynchronize();
+//  exit(0);
+  // end of debug
+
+
   // define hit indices as not included in a layer
   int nb_hits = (*_G).vertices();
 
@@ -1061,6 +1068,9 @@ void CUDA_edge_layer_connector<T>::sort_v4 (CUDA_edges<T>& layer,
   int layer_nb_edges = layer.nb_edges();
   dim3 grid_dim ((layer_nb_edges + _blocks - 1) / _blocks);
   CUDA_mask edges_mask (layer_nb_edges);
+//if (!layer_nb) print_edge<<<1,1>>> (next_layer.source(), next_layer.target(), next_layer.weight(), 127254, next_layer.nb_edges());
+//if (!layer_nb) print_edge<<<1,1>>> (next_layer.source(), next_layer.target(), next_layer.weight(), 127275, next_layer.nb_edges());
+//if (!layer_nb) print_edge<<<1,1>>> (layer.source(), layer.target(), layer.weight(), 120222, layer.nb_edges());
 
   //--------------------------------------------------------------------
   // sort in layer the edges connected to next_layer edges and new edges
@@ -1074,8 +1084,8 @@ void CUDA_edge_layer_connector<T>::sort_v4 (CUDA_edges<T>& layer,
   layer.find_duplicate_sources (duplicate_sources, edges_mask, _blocks);
 
   // modify filter to avoid duplicate edges
-  mask_filter<<<grid_dim,_blocks>>> (edges_mask.cuda_mask(),
-                                     duplicate_sources.cuda_mask(), layer_nb_edges);
+//  mask_filter<<<grid_dim,_blocks>>> (edges_mask.cuda_mask(),
+//                                     duplicate_sources.cuda_mask(), layer_nb_edges);
 
   // create layer_connected_edges from layer: separate layer edges (connected to next layer edges) and new edges
   CUDA_edges<T> layer_connected_edges (&layer, edges_mask, _blocks); // layer_connected_edges <-> (layer target edges == next layer source edges)
@@ -1083,12 +1093,16 @@ void CUDA_edge_layer_connector<T>::sort_v4 (CUDA_edges<T>& layer,
   // get edges layer tag from next_layer edges tag
   layer_connected_edges.copy_tags (next_layer, _blocks);
 
+  // filter on cummulated weights existing edges
+  layer_connected_edges.untag_duplicate_sources (_blocks);
+
   CUDA_edges<T> new_edges;
 
   if (layer_nb+2 >= _min_hits){ // layer 0 = 2 hits, layer 1 = 3 hits, layer 2 = 4 hits, layer 3 = 5 hits ...
 
     // kill new edges with duplicate sources (based on edges weigths - except if edge is linked to an edge of the next layer)
-    mask_reverse_filter<<<grid_dim,_blocks>>> (edges_mask.cuda_mask(), duplicate_sources.cuda_mask(), layer_nb_edges);
+    mask_reverse_filter<<<grid_dim,_blocks>>> (edges_mask.cuda_mask(),
+                                               duplicate_sources.cuda_mask(), layer_nb_edges);
 
     // get new edges on layer
     new_edges.reverse_build (&layer, edges_mask, _blocks);

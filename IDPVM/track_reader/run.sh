@@ -19,12 +19,12 @@ MAX_EVTS="100"
 SKIP_EVTS="0"
 
 ########################### main
-mkdir ${SCRIPT_DIR}/../run2
-mkdir ${SCRIPT_DIR}/../run2/events
+mkdir ${SCRIPT_DIR}/../run3
+mkdir ${SCRIPT_DIR}/../run3/events
 
 for i in $(seq 0 99);
 do
-  OUT_DIR=${SCRIPT_DIR}/../run2/trkreader_${i}_log
+  OUT_DIR=${SCRIPT_DIR}/../run3/trkreader_${i}_log
   mkdir -p $OUT_DIR
   cd $OUT_DIR
   SKIP_EVTS=$((100*$i))

@@ -45,6 +45,8 @@ template <class T> class CUDA_tracks
     inline int* nb_hits () {return _nb_hits;}
     inline int* hits () {return _hits;}
     void filter (int, int);
+    template <class Tf>
+      friend void diff (const CUDA_tracks<Tf>&, const CUDA_tracks<Tf>&, int);
     void read (const std::string&, const std::string&, int);
     void save (int, const std::string&);
     void save (int, const std::vector<int>&, std::string&);

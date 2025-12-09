@@ -86,6 +86,7 @@ template <class T> class CUDA_edges
     inline int layer_tag () {return _tag;}
     inline void set_source (int* source) {_edge_source = source;}
     inline void set_target (int* target) {_edge_target = target;}
+    void save (const std::string&, const std::string&);
     
 //    void compact (CUDA_edges<T>&, CUDA_mask&);
 

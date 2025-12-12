@@ -47,7 +47,10 @@ template <class T> class CUDA_tracks
     void filter (int, int);
     template <class Tf>
       friend void diff (const CUDA_tracks<Tf>&, const CUDA_tracks<Tf>&, int);
+    template <class Tf>
+      friend void diff3 (const CUDA_tracks<Tf>&, const CUDA_tracks<Tf>&, const CUDA_tracks<Tf>&, int);
     void read (const std::string&, const std::string&, int);
+    void read_real_tracks (const std::string&, const std::string&, int);
     void save (int, const std::string&);
     void save (int, const std::vector<int>&, std::string&);
     void save (int, CUDA_mask&, std::string&);

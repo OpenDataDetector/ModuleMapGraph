@@ -36,9 +36,17 @@ int main (int argc, char* argv[]){
   CC_WALK_tracks.read (path, filename, min_hits_per_track);
 
   // Edge Layer Connector
-  path = "/scratch_ssd/collard/OUTPUT_DIR_TRACKS_WARREN_8/valset_tracks";
+  path = "/scratch_ssd/collard/OUTPUT_DIR_TRACKS_WARREN_9/valset_tracks";
   CUDA_tracks<data_type1> ELC_tracks (max_tracks, max_layers);
   ELC_tracks.read (path, filename, min_hits_per_track);
 
-  diff (ELC_tracks, CC_WALK_tracks, 1024);
+  // real edges
+  path = "/scratch_ssd/data/gnn4itk/CTD25/v9/ATLAS-P2-RUN4-03-00-00/ttbar_eft_pu200/nominal/meanrms/relaxed_cuts/acorn_stages/edge_classifier_stage/dump_pyg2csv";
+  filename = "000000001-edge.csv";
+  CUDA_tracks<data_type1> real_tracks (2*max_tracks, 2*max_layers);
+  real_tracks.read_real_tracks (path, filename, min_hits_per_track);
+
+
+//  diff (ELC_tracks, CC_WALK_tracks, 1024);
+  diff3 (ELC_tracks, CC_WALK_tracks, real_tracks, 1024);
 }

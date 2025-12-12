@@ -54,7 +54,7 @@ template <class T> class CUDA_edges
     void reverse_build (const CUDA_edges<T>*, CUDA_mask&, int);
     void tag_edges (int, int=0);
     void tag_edges (CUDA_edges<T>&, int);
-    void copy_tags (CUDA_edges<T>&, int);
+    void copy_tags (const CUDA_edges<T>&, int);
     void connect_layer_edges (CUDA_mask&, const CUDA_edges<T>&, int);
     void connect_edges (CUDA_edges<T>&, int);
     void cut_new_edges (CUDA_edges<T>&, int);
@@ -64,7 +64,8 @@ template <class T> class CUDA_edges
     void find_duplicate_sources (CUDA_mask&, CUDA_mask&, int);
     void untag_duplicate_sources (int);
     void untag_duplicate_targets (int);
-    void filter (CUDA_mask&, CUDA_mask&, CUDA_mask&, int); // exclude edges that are not in edges given as argument => modify mask
+    void filter_last_edges (CUDA_mask&, CUDA_edges<T>&, int);
+//    void filter (CUDA_mask&, CUDA_mask&, CUDA_mask&, int); // exclude edges that are not in edges given as argument => modify mask
     void features (CUDA_hits<T>&, int);
     void kill ();
     void DeviceToHost (edges<T>&);

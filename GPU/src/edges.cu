@@ -63,11 +63,38 @@ __global__ void print_edges (int *source, int *target, int * global_edges_positi
 }
 
 template <class T>
-__global__ void print_edge (int *source, int *target, T *weight, int value, int nb_edges)
+__global__ void print_edge (int *source, int *target, T *weight, int *tags, int value, int nb_edges)
+{
+  for (int i=0; i<nb_edges; i++){
+    if (source[i] == value)
+      printf ("i=%d, source = \033[0;34m%d\033[0m, target = %d, weight = %f, tag = %d \n", i, source[i], target[i], weight[i], tags[i]);
+    if (target[i] == value)
+      printf ("i=%d, source = %d, target = \033[0;34m%d\033[0m, weight = %f, tag = %d \n", i, source[i], target[i], weight[i], tags[i]);
+  }
+}
+
+template <class T>
+__global__ void print_edge_source (int *source, int *target, T *weight, int *tags, int value, int nb_edges)
 {
   for (int i=0; i<nb_edges; i++)
-    if (source[i] == value || target[i] == value)
-      printf ("source = %d, target = %d, weight = %f \n", source[i], target[i], weight[i]);
+    if (source[i] == value)
+      printf ("i=%d, source = \033[0;34m%d\033[0m, target = %d, weight = %f, tag = %d \n", i, source[i], target[i], weight[i], tags[i]);
+}
+
+template <class T>
+__global__ void print_edge_target (int *source, int *target, T *weight, int *tags, int value, int nb_edges)
+{
+  for (int i=0; i<nb_edges; i++)
+    if (target[i] == value)
+      printf ("i=%d, source = %d, target = \033[0;34m%d\033[0m, weight = %f, tag = %d \n", i, source[i], target[i], weight[i], tags[i]);
+}
+
+template <class T>
+__global__ void print_edge_tag (int *source, int *target, T *weight, int *tags, int value, int nb_edges)
+{
+  for (int i=0; i<nb_edges; i++)
+    if (tags[i] == value)
+      printf ("i=%d, source = \033[0;34m%d\033[0m, target = %d, weight = %f, tag = %d \n", i, source[i], target[i], weight[i], tags[i]);
 }
 
 __global__ void find_edge (int *source, int *target, int indice, int size){
@@ -122,6 +149,7 @@ __global__ void duplicate_vertices (int *tag,
 
   if (i >= nb_vertices || j >= nb_vertices || i >= j) return;
   if (vertex[i] != vertex[j]) return;
+  if (weight[i] * weight[j] > 0.81) return; // shared hit -> /////define a table in which shared hits are tagged for the previous layer when going down
 
   int k = (weight[i] < weight[j]) ? i : j;
   tag[k] = 0;
@@ -181,6 +209,47 @@ __global__ void connect_edges (
     layer_tag[i] = next_layer_tag [j];
     layer_weight[i] *= next_layer_weight[j];
   }
+}
+
+/*
+//---------------------------------------------------------------------------------------------------------------------
+__global__ void  filter_last_vertices (bool *mask,
+                                       int *source, int *target, int nb_edges,
+                                       int *last_edges_source, int *last_edges_target, int last_edges_nb_edges){
+//---------------------------------------------------------------------------------------------------------------------
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  int j = blockIdx.y * blockDim.y + threadIdx.y;
+
+  if (i >= nb_edges || j >= last_edges_nb_edges) return;
+  if (source[i] == 205516 && target[i] == 203702) printf ("edge found\n");
+  if (mask[j]) return;
+  if (source[i] == 205516 && target[i] == 203702) printf ("edge found\n");
+
+  if (source[i] == last_edges_source[j]  &&  target[i] == last_edges_target[j])
+    last_edges_target[j] = -1;
+  else
+    mask[j] = true;
+}
+*/
+
+//---------------------------------------------------------------------------------------------------------------------
+__global__ void  filter_last_vertices (bool *rev_mask,
+                                       int *source, int *target, int nb_edges,
+                                       int *last_edges_source, int *last_edges_target, int last_edges_nb_edges){
+//---------------------------------------------------------------------------------------------------------------------
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+
+  if (i >= nb_edges) return;
+  if (rev_mask[i]) return;
+
+  bool not_last_edge = true;
+  for (int j=0; j<last_edges_nb_edges; j++)
+    if (source[i] == last_edges_source[j]  &&  target[i] == last_edges_target[j]){
+      last_edges_target[j] = -1;
+      not_last_edge = false;
+    }
+
+  rev_mask[i] = not_last_edge;
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -533,6 +602,20 @@ void CUDA_edges<T>::tag_edges (CUDA_edges<T>& next_layer, int blocks){
                                      next_layer._edge_tag, next_layer._nb_edges, next_layer._edge_source);
 }
 
+/*
+//---------------------------------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_edges<T>::tag_new_edges (CUDA_edges<T>& last_edges, int blocks, int next_layer_tags){
+//---------------------------------------------------------------------------------------------------------------------
+  _tag = next_layer_tags;
+
+  dim3 grid_dim = (_nb_edges + blocks - 1) / blocks;
+  if (_nb_edges)
+    tag<<<grid_dim,blocks>>> (_edge_tag, _tag, _nb_edges);
+  _tag += _nb_edges;
+}
+*/
+
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
 void CUDA_edges<T>::connect_layer_edges (CUDA_mask& edges_mask,
@@ -552,7 +635,7 @@ void CUDA_edges<T>::connect_layer_edges (CUDA_mask& edges_mask,
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_edges<T>::copy_tags (CUDA_edges<T>& next_layer, int blocks){
+void CUDA_edges<T>::copy_tags (const CUDA_edges<T>& next_layer, int blocks){
 //---------------------------------------------------------------------------------------------------------------------
   _tag = next_layer._tag;
 
@@ -667,6 +750,31 @@ void CUDA_edges<T>::untag_duplicate_targets (int blocks){
   dim3 grid_dim_2D (block_dim, block_dim);
 
   duplicate_vertices<<<grid_dim_2D,block_dim_2D>>> (_edge_tag, _edge_target, _edge_weight, _nb_edges);
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_edges<T>::filter_last_edges (CUDA_mask& rev_mask, CUDA_edges<T>& last_edges, int blocks){
+//---------------------------------------------------------------------------------------------------------------------
+  dim3 grid = (last_edges._nb_edges + blocks - 1) / blocks;
+  filter_last_vertices<<<grid,blocks>>>(rev_mask.cuda_mask(),
+                                        _edge_source, _edge_target, _nb_edges,
+                                        last_edges._edge_source, last_edges._edge_target, last_edges._nb_edges);
+}
+
+/*
+//---------------------------------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_edges<T>::filter_last_edges (CUDA_mask& rev_mask, CUDA_edges<T>& last_edges, int blocks){
+//---------------------------------------------------------------------------------------------------------------------
+  int blocks_2D = sqrt (blocks);
+  dim3 block_dim_2D (blocks_2D, blocks_2D);
+  int block_dim1 = (_nb_edges + blocks_2D - 1) / blocks_2D;
+  int block_dim2 = (last_edges._nb_edges + blocks_2D - 1) / blocks_2D;
+  dim3 grid_dim_2D (block_dim1, block_dim2);
+  filter_last_vertices<<<grid_dim_2D,block_dim_2D>>> (rev_mask.cuda_mask(),
+                                              _edge_source, _edge_target, _nb_edges,
+                                              last_edges._edge_source, last_edges._edge_target, last_edges._nb_edges);
 }
 
 /*

@@ -146,8 +146,10 @@ __global__ void duplicate_vertices (int *tag,
 //---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   int j = blockIdx.y * blockDim.y + threadIdx.y;
-
   if (i >= nb_vertices || j >= nb_vertices || i >= j) return;
+
+// if tag[i] != tag[j]) return;
+
   if (vertex[i] != vertex[j]) return;
   if (weight[i] * weight[j] > 0.81) return; // shared hit -> /////define a table in which shared hits are tagged for the previous layer when going down
 
@@ -250,6 +252,21 @@ __global__ void  filter_last_vertices (bool *rev_mask,
     }
 
   rev_mask[i] = not_last_edge;
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+__global__ void  filter_last_vertices_2D (bool *last_edge,
+                                       int *source, int *target, int nb_edges,
+                                       int *last_edges_source, int *last_edges_target, int last_edges_nb_edges){
+//---------------------------------------------------------------------------------------------------------------------
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  int j = blockIdx.y * blockDim.y + threadIdx.y;
+  if (i >= nb_edges || j >= last_edges_nb_edges) return;
+
+  if (source[i] == last_edges_source[j]  &&  target[i] == last_edges_target[j]){
+    last_edge[i] = true;
+    last_edges_target[j] = -1;
+  }
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -752,6 +769,7 @@ void CUDA_edges<T>::untag_duplicate_targets (int blocks){
   duplicate_vertices<<<grid_dim_2D,block_dim_2D>>> (_edge_tag, _edge_target, _edge_weight, _nb_edges);
 }
 
+/*
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
 void CUDA_edges<T>::filter_last_edges (CUDA_mask& rev_mask, CUDA_edges<T>& last_edges, int blocks){
@@ -761,8 +779,8 @@ void CUDA_edges<T>::filter_last_edges (CUDA_mask& rev_mask, CUDA_edges<T>& last_
                                         _edge_source, _edge_target, _nb_edges,
                                         last_edges._edge_source, last_edges._edge_target, last_edges._nb_edges);
 }
+*/
 
-/*
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
 void CUDA_edges<T>::filter_last_edges (CUDA_mask& rev_mask, CUDA_edges<T>& last_edges, int blocks){
@@ -772,9 +790,17 @@ void CUDA_edges<T>::filter_last_edges (CUDA_mask& rev_mask, CUDA_edges<T>& last_
   int block_dim1 = (_nb_edges + blocks_2D - 1) / blocks_2D;
   int block_dim2 = (last_edges._nb_edges + blocks_2D - 1) / blocks_2D;
   dim3 grid_dim_2D (block_dim1, block_dim2);
-  filter_last_vertices<<<grid_dim_2D,block_dim_2D>>> (rev_mask.cuda_mask(),
+
+  dim3 grid = (_nb_edges + blocks - 1) / blocks;
+  bool *is_last_edge;
+  cudaMalloc (&is_last_edge, _nb_edges * sizeof (bool));
+  cudaMemsetAsync (is_last_edge, 0, _nb_edges * sizeof(bool));
+  filter_last_vertices_2D<<<grid_dim_2D,block_dim_2D>>> (is_last_edge,
                                               _edge_source, _edge_target, _nb_edges,
                                               last_edges._edge_source, last_edges._edge_target, last_edges._nb_edges);
+
+  reverse_mask_reverse_filter<<<grid,blocks>>> (rev_mask.cuda_mask(), is_last_edge, _nb_edges);
+  cudaFree (is_last_edge);
 }
 
 /*

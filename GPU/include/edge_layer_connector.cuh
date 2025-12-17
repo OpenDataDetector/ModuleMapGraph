@@ -79,8 +79,8 @@ template <class T> class CUDA_edge_layer_connector
     void sort_v1 (CUDA_edges<T>&, CUDA_edges<T>&, int);
     void sort_v3 (CUDA_edges<T>&, CUDA_edges<T>&, int);
     void sort_v4 (CUDA_edges<T>&, CUDA_edges<T>&, int);
-//    void sort_v5 (CUDA_edges<T>&, CUDA_edges<T>&, int);
-    void sort_v5 (CUDA_edges<T>&, CUDA_edges<T>&, CUDA_edges<T>&, int);
+    void sort_v5 (CUDA_edges<T>&, CUDA_edges<T>&, int);
+//    void sort_v5 (CUDA_edges<T>&, CUDA_edges<T>&, CUDA_edges<T>&, int);
     inline std::pair<int*,int*> tracks_nbHits_hitIndices () {return std::pair<int*,int*> ((*_tracks).nb_hits(), (*_tracks).hits());}
     inline void filter () {_tracks->filter (_min_hits, _blocks);}
     void save (const std::string&);

@@ -189,8 +189,8 @@ __global__ void print_statistics (int i, int *true_positive, int *false_positive
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
-__global__ void add_hits (int *nb_hits, int *hits, T *weights,
-                          int *last_vertex, int layer_size,
+__global__ void add_hits (int *nb_hits, int *hits, T *weights, int *last_vertex,
+                          int layer_size,
                           int *source_vertex, int *target_vertex, T *layer_weights, int *tags,
                           int max_tracks, int max_hits){
 //---------------------------------------------------------------------------------------------------------------------
@@ -270,10 +270,10 @@ __global__ void filter_tracks (bool *mask, int *nb_hits_per_track, int nb_min_hi
   mask[i] = (nb_hits_per_track[i] >= nb_min_hits);
 }
 
-//--------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T>
 __global__ void filter_tracks (bool *mask, int *last_vertex, int *nb_hits_per_track, T *weights, int nb_tracks)
-//--------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   int j = blockIdx.y * blockDim.y + threadIdx.y;
@@ -281,8 +281,13 @@ __global__ void filter_tracks (bool *mask, int *last_vertex, int *nb_hits_per_tr
   if (!mask[i] || !mask[j]) return;
   if (last_vertex[i] != last_vertex[j]) return;
 
-  int k = nb_hits_per_track[i] < nb_hits_per_track[j] ? i : j;
+  if (last_vertex[i] == 279546)
+    printf ("weights %f vs %f  and size %d vs %d \n", weights[i], weights[j], nb_hits_per_track[i], nb_hits_per_track[j]);
+//  int k = nb_hits_per_track[i] < nb_hits_per_track[j] ? i : j;
+  int k = weights[i] * nb_hits_per_track[i] < weights[j] * nb_hits_per_track[j] ? i : j;
   mask[k] = 0;
+  if (last_vertex[i] == 279546)
+    printf ("kill chain %d in %d vs %d \n", nb_hits_per_track[k], nb_hits_per_track[i], nb_hits_per_track[j]);
 
 //    printf ("weights %f / %f vs normalized weights %f / %f \n", weights[i], weights[j], weights[j]*nb_hits_per_track[j]);
 
@@ -511,28 +516,28 @@ __global__ void link_tracks_v2 (int *link, bool *link_tracks1, bool *link_tracks
 //----------------------------------------------------------------------------------------------------------------------------------------------
 __global__ void link_tracks (int *link13, bool *link_tracks13, bool *link_tracks31, bool *link_tracks23, bool *link_tracks32,
                              int *link12,
-                             int *tracks1_nb_hits, int *tracks1_hits, int tracks1_max_track, int tracks1_max_hits_per_track,
-                             int *tracks2_nb_hits, int *tracks2_hits, int tracks2_max_track, int tracks2_max_hits_per_track,
-                             int *tracks3_nb_hits, int *tracks3_hits, int tracks3_max_track, int tracks3_max_hits_per_track){
+                             int *tracks1_nb_hits, int *tracks1_hits, int tracks1_max_tracks, int tracks1_max_hits_per_track,
+                             int *tracks2_nb_hits, int *tracks2_hits, int tracks2_max_tracks, int tracks2_max_hits_per_track,
+                             int *tracks3_nb_hits, int *tracks3_hits, int tracks3_max_tracks, int tracks3_max_hits_per_track){
 //----------------------------------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   int j = blockIdx.y * blockDim.y + threadIdx.y;
-  if (i >= tracks1_max_track || j >= tracks3_max_track) return;
+  if (i >= tracks1_max_tracks || j >= tracks3_max_tracks) return;
   if (!tracks1_nb_hits[i] || !tracks3_nb_hits[j]) return;
-  int min_hits = 3;
 
-  int nb_linked_hits = 0;
+  int min_hits = 3;
 
   int p = i * tracks1_max_hits_per_track;
   int q = j * tracks3_max_hits_per_track;
   int r = (link12[i]-1) * tracks2_max_hits_per_track;
 
+  int nb_linked_hits = 0;
   for (int k=0; k<tracks1_nb_hits[i]; k++)
     for (int l=0; l<tracks3_nb_hits[j]; l++)
       if (tracks1_hits[p+k] == tracks3_hits[q+l]){
 //          link_tracks1[p+k] = link_tracks2[q+l] = true;
         nb_linked_hits++;
-      if (nb_linked_hits > min_hits) break;
+//      if (nb_linked_hits > min_hits) break;
       }
 
   if (nb_linked_hits > min_hits){
@@ -754,6 +759,7 @@ void diff3(const CUDA_tracks<Tf>& tracks1, const CUDA_tracks<Tf>& tracks2, const
   int nb_perfects = perfect.scan(blocks);
   std::cout << "nb perfects = " << nb_perfects << reset;
 
+  std::cout << "real tracks size = " << tracks3._max_tracks << reset;
 ///*
   int *links13;
   cudaMalloc (&links13, tracks1._max_tracks * sizeof(int));
@@ -766,16 +772,23 @@ void diff3(const CUDA_tracks<Tf>& tracks1, const CUDA_tracks<Tf>& tracks2, const
   cudaMemsetAsync (link_tracks31, 0, tracks2._size * sizeof(bool));
   cudaMemsetAsync (link_tracks23, 0, tracks1._size * sizeof(bool));
   cudaMemsetAsync (link_tracks32, 0, tracks2._size * sizeof(bool));
-  grid_dim2D = (trk1_dim, trk3_dim);
-  link_tracks<<<grid_dim2D,blocks2D>>> (links13, link_tracks13, link_tracks31, link_tracks23, link_tracks32,
+  dim3 grid_dim_2D (trk1_dim, trk3_dim);
+std::cout << "grid size = " << trk1_dim << " " << trk3_dim << reset;
+std::cout << "block size = " << blocks2D.x << "," << blocks2D.y << reset;
+std::cout << "nb elements = " << grid_dim2D.y * blocks2D.y << reset;
+//  print_track<<<1,1>>> (tracks3._nb_hits, tracks3._hits, 0, tracks3._max_hits_per_track);
+//  print_track<<<1,1>>> (tracks3._nb_hits, tracks3._hits, 1, tracks3._max_hits_per_track);
+//  print_track<<<1,1>>> (tracks3._nb_hits, tracks3._hits, 2, tracks3._max_hits_per_track);
+
+  link_tracks<<<grid_dim_2D,blocks2D>>> (links13, link_tracks13, link_tracks31, link_tracks23, link_tracks32,
                                     links12,
                                     tracks1._nb_hits, tracks1._hits, tracks1._max_tracks, tracks1._max_hits_per_track,
                                     tracks2._nb_hits, tracks2._hits, tracks2._max_tracks, tracks2._max_hits_per_track,
                                     tracks3._nb_hits, tracks3._hits, tracks3._max_tracks, tracks3._max_hits_per_track);
 //*/
 //  dim3 grid ((tracks1._max_tracks + blocks - 1) / blocks);
-  for (int i=0; i<tracks1._max_tracks; i++)
-//  for (int i=0; tracks1._nb_hits[i]; i++)
+//  for (int i=0; i<tracks1._max_tracks; i++)
+  for (int i=0; i<200; i++)
     print_tracks_error<<<1,1>>> (i, links12, links13, perfect.cuda_mask(),
                                  link_tracks12, tracks1._hits, tracks1._nb_hits,
                                  link_tracks21, tracks2._hits, tracks2._nb_hits,
@@ -862,7 +875,34 @@ void CUDA_tracks<T>::read (const std::string& path, const std::string& filename,
 template <class T>
 void CUDA_tracks<T>::read_real_tracks (const std::string& path, const std::string& filename, int min_hits){
 //---------------------------------------------------------------------------------------------------------------------
-  std::string full_filename = path + "/" + filename;
+  // --------------------read hitID
+  std::vector<int> ID;
+  std::string full_filename = path + "/" + filename + "-hit.csv";
+  std::ostringstream ss_hits;
+  std::ifstream file_hits (full_filename);
+  if (file_hits.fail()) throw std::invalid_argument ("Cannot open file " + full_filename);
+
+  // block reading
+  ss_hits << file_hits.rdbuf();
+  file_hits.close ();
+
+  std::istringstream sstream0 (ss_hits.str());
+  std::string content, hitID;
+  char delim = ',';
+
+  // delete first line = comments
+  getline (sstream0, content);
+
+  for (;getline (sstream0, content);){  // read 1 line of text
+    std::stringstream ssi (content);    // convert line to stream
+    std::vector<int> track;
+    getline (ssi, hitID, delim);        // read line content
+    ID.push_back(std::stoi(hitID));     // store hitsID in track vector
+  }
+
+  // --------------------read edges
+
+  full_filename = path + "/" + filename + "-edge.csv";
 
   // get the nb of edges in file <filename>
   std::string log_tracks_filenames = "log/" + filename + ".log";
@@ -890,7 +930,6 @@ void CUDA_tracks<T>::read_real_tracks (const std::string& path, const std::strin
   file.close ();
 
   std::istringstream sstream (ss.str());
-  std::string content;
   // delete first line = comments
   getline (sstream, content);
 
@@ -898,7 +937,6 @@ void CUDA_tracks<T>::read_real_tracks (const std::string& path, const std::strin
   std::stringstream ssi (content);
   std::vector<std::string> column_id;
   std::string line;
-  char delim = ',';
   std::map<std::string,int> index;
   for (int i=0; getline(ssi, line, delim); i++)
     index[line] = i;
@@ -925,8 +963,11 @@ void CUDA_tracks<T>::read_real_tracks (const std::string& path, const std::strin
             new_source *= (*vec_it != edge_source);
             new_target *= (*vec_it != edge_target);
           }
-          if (new_source) (it->second).push_back (edge_source);
-          if (new_target) (it->second).push_back (edge_target);
+          if (new_source) (it->second).push_back (ID[edge_source]);
+          if (new_target) (it->second).push_back (ID[edge_target]);
+//          if (new_source) (it->second).push_back (edge_source);
+//          if (new_target) (it->second).push_back (edge_target);
+
 
         }
       if (!id) real_tracks.insert ({pid, {edge_source, edge_target}});
@@ -954,6 +995,9 @@ void CUDA_tracks<T>::read_real_tracks (const std::string& path, const std::strin
   // send tracks to GPU
   cudaMemcpyAsync (_nb_hits, nb_hits.data(), nb_hits.size()*sizeof(int), cudaMemcpyHostToDevice);
   cudaMemcpyAsync (_hits, cpu_tracks.data(), _size*sizeof(int), cudaMemcpyHostToDevice);
+//  print_track<<<1,1>>> (_nb_hits, _hits, 0, _max_hits_per_track);
+//  print_track<<<1,1>>> (_nb_hits, _hits, 1, _max_hits_per_track);
+//  print_track<<<1,1>>> (_nb_hits, _hits, 2, _max_hits_per_track);
 }
 
 //---------------------------------------------------------------------------------------------------------------------

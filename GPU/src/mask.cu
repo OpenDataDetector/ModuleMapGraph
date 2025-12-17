@@ -65,6 +65,17 @@ __global__ void mask_reverse_filter (bool* mask,                                
     mask[i] = true;
 }
 
+//-------------------------------------------------------------------------------------------------     // mask          0 1 0 0 1 0 1 0 0 1 0 0 0 0 0 0 1 (already filtered)
+__global__ void reverse_mask_reverse_filter (bool* mask,                                                        // filter        1 0 0 1 0 0 0 1 1 0 0 0 0 0 1 0 0
+                                             const bool* filter, int size){                                      // rev filt mask 1 1 0 1 1 0 1 1 1 1 0 0 0 0 1 0 1
+//-------------------------------------------------------------------------------------------------
+  int i = blockIdx.x * blockDim.x + threadIdx.x;                                                        // mask          1 1 0 0 1 0 1 0 1 1 0 0 0 0 1 0 1 (origin)
+  if (i >= size) return;                                                                                 // filter        1 0 0 1 0 0 0 1 1 0 0 0 0 0 1 0 0
+                                                                                                        // rev filt mask 1 1 0 1 1 0 1 1 1 1 0 0 0 0 1 0 1
+  if (!filter[i])
+    mask[i] = true;
+}
+
 //-------------------------------------------------------------------------------------------------
 template <class T>
 __global__ void tag_mask (T* mask,

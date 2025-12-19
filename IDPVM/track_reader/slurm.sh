@@ -6,7 +6,7 @@
 #SBATCH --partition=htc                                 # Partition choice (htc by default)
 #SBATCH --ntasks=1                                      # Run a single task
 #SBATCH --mem=12000                                     # Memory in MB per default
-#SBATCH --time=48:00:00                                 # Max time limit = 7 days
+#SBATCH --time=1:00:00                                  # Max time limit = 7 days
 #SBATCH --mail-user=christophe.collard@l2it.in2p3.fr    # Where to send mail
 #SBATCH --mail-type=END,FAIL                            # Mail events (NONE, BEGIN, END, FAIL, ALL) 
 

@@ -65,6 +65,7 @@ template <class T> class CUDA_edges
     void untag_duplicate_sources (int);
     void untag_duplicate_targets (int);
     void filter_last_edges (CUDA_mask&, CUDA_edges<T>&, int);
+    void filter_low_scores (CUDA_mask&, T, int);
 //    void filter (CUDA_mask&, CUDA_mask&, CUDA_mask&, int); // exclude edges that are not in edges given as argument => modify mask
     void features (CUDA_hits<T>&, int);
     void kill ();

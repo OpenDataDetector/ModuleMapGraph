@@ -203,7 +203,6 @@ __global__ void connect_edges (
 //---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   int j = blockIdx.y * blockDim.y + threadIdx.y;
-
   if (i >= layer_nb_edges || j >= next_layer_nb_edges) return;
 
   if (layer_target[i] == next_layer_source[j] && next_layer_tag[j]) {
@@ -267,6 +266,18 @@ __global__ void  filter_last_vertices_2D (bool *last_edge,
     last_edge[i] = true;
     last_edges_target[j] = -1;
   }
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+template <class T>
+__global__ void score_filter (bool *rev_mask,
+                                   T *weight, T score, int nb_edges){
+//---------------------------------------------------------------------------------------------------------------------
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= nb_edges) return;
+
+  if (weight[i] < score)
+    rev_mask[i] = true;
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -801,6 +812,14 @@ void CUDA_edges<T>::filter_last_edges (CUDA_mask& rev_mask, CUDA_edges<T>& last_
 
   reverse_mask_reverse_filter<<<grid,blocks>>> (rev_mask.cuda_mask(), is_last_edge, _nb_edges);
   cudaFree (is_last_edge);
+}
+
+//---------------------------------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_edges<T>::filter_low_scores (CUDA_mask& rev_mask, T score, int blocks){
+//---------------------------------------------------------------------------------------------------------------------
+  int grid = (_nb_edges + blocks - 1) / blocks;
+  score_filter<<<grid,blocks>>> (rev_mask.cuda_mask(), _edge_weight, score, _nb_edges);
 }
 
 /*

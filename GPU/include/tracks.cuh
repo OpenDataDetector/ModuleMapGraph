@@ -30,6 +30,7 @@ template <class T> class CUDA_tracks
     int *_hits;
     T *_weights;
     int *_last_vertex;
+    uint64_t *_PID; // for debug purpose only
 
   public:
     CUDA_tracks (int, int);

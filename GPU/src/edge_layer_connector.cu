@@ -1159,9 +1159,9 @@ void CUDA_edge_layer_connector<T>::sort_v5 (CUDA_edges<T>& layer, //CUDA_edges<T
   dim3 grid_dim ((layer_nb_edges + _blocks - 1) / _blocks);
   CUDA_mask edges_mask (layer_nb_edges);
 //std::cout << "layer = " << layer_nb << reset;
-std::cout << "/////////////////////////////////////////////////////--------------------------------------------------------\n";
-print_edge<<<1,1>>> (layer.source(), layer.target(), layer.weight(), layer.tags(), 44820, layer.nb_edges());
-print_edge<<<1,1>>> (layer.source(), layer.target(), layer.weight(), layer.tags(), 118239, layer.nb_edges());
+//std::cout << "/////////////////////////////////////////////////////--------------------------------------------------------\n";
+//print_edge<<<1,1>>> (layer.source(), layer.target(), layer.weight(), layer.tags(), 332765, layer.nb_edges());
+//print_edge<<<1,1>>> (layer.source(), layer.target(), layer.weight(), layer.tags(), 328198, layer.nb_edges());
 cudaDeviceSynchronize();
 
   //--------------------------------------------------------------------
@@ -1217,12 +1217,18 @@ print_edge_tag<<<1,1>>> (layer.source(), layer.target(), layer.weight(), layer.t
 print_edge_tag<<<1,1>>> (layer.source(), layer.target(), layer.weight(), layer.tags(), 80, layer.nb_edges());
 std::cout << "--------------------------------------------------------\n";
 */
-print_edge<<<1,1>>> (layer.source(), layer.target(), layer.weight(), layer.tags(), 279546, layer.nb_edges());
-print_edge_tag<<<1,1>>> (layer.source(), layer.target(), layer.weight(), layer.tags(), 39, layer.nb_edges());
-print_edge_tag<<<1,1>>> (layer.source(), layer.target(), layer.weight(), layer.tags(), 63, layer.nb_edges());
-print_edge_tag<<<1,1>>> (layer.source(), layer.target(), layer.weight(), layer.tags(), 104, layer.nb_edges());
-print_edge_tag<<<1,1>>> (layer.source(), layer.target(), layer.weight(), layer.tags(), 193, layer.nb_edges());
+
+/*
+print_edge<<<1,1>>> (layer.source(), layer.target(), layer.weight(), layer.tags(), 146490, layer.nb_edges());
+print_edge<<<1,1>>> (layer.source(), layer.target(), layer.weight(), layer.tags(), 146589, layer.nb_edges());
+print_edge<<<1,1>>> (layer.source(), layer.target(), layer.weight(), layer.tags(), 295600, layer.nb_edges());
+print_edge<<<1,1>>> (layer.source(), layer.target(), layer.weight(), layer.tags(), 315867, layer.nb_edges());
+print_edge_tag<<<1,1>>> (layer.source(), layer.target(), layer.weight(), layer.tags(), 116, layer.nb_edges());
+print_edge_tag<<<1,1>>> (layer.source(), layer.target(), layer.weight(), layer.tags(), 204, layer.nb_edges());
+//print_edge_tag<<<1,1>>> (layer.source(), layer.target(), layer.weight(), layer.tags(), 104, layer.nb_edges());
+//print_edge_tag<<<1,1>>> (layer.source(), layer.target(), layer.weight(), layer.tags(), 193, layer.nb_edges());
 std::cout << "--------------------------------------------------------\n";
+*/
 cudaDeviceSynchronize();
 
   cudaFree (sorted_vector_positions);

@@ -421,6 +421,7 @@ template <class T, class module_map_type>
 void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_edges<T>& edges, CUDA_hits<T>& cuda_hits)
 //---------------------------------------------------------------------------------------------------------------------
 {
+#ifdef MMG_ENABLE_TIMING
   clock_t start_timer, end_timer;
   clock_t start, end;
   clock_t start_deco, end_deco;
@@ -432,7 +433,6 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   clock_t start_reduction, end_reduction;
   clock_t start_free, end_free;
 
-#ifdef MMG_ENABLE_TIMING
   cudaDeviceSynchronize();
   start = clock();
   std::chrono::system_clock::time_point start_real = std::chrono::system_clock::now();

@@ -29,7 +29,7 @@ __global__ void module_nb_hits (int *module_nb_hits, bool *limit,
 }
 
 //---------------------------------------------------------------------------------------------------------------------
-__global__ void expand_nb_hits (int *module_nb_hits, bool *module,
+__global__ void expand_nb_hits (int *module_nb_hits, bool *module_flags,
                                 int *compressed_module_nb_hits, uint64_t *hit_moduleID, uint64_t *moduleID,
                                 int nb_compressed_modules){
 //---------------------------------------------------------------------------------------------------------------------
@@ -41,7 +41,7 @@ __global__ void expand_nb_hits (int *module_nb_hits, bool *module,
   uint64_t ID = hit_moduleID[i];
   while (ID != moduleID[k]) k++;
   module_nb_hits[k+1] = nhits;
-  module[k] = true;
+  module_flags[k] = true;
 }
 
 //-----GPU kernels for classify_hits_on_modules------------------------------------------------------------------------
@@ -361,8 +361,8 @@ std::cout << "nb active modules = " << nb_active_modules << reset;
 #ifdef MMG_ENABLE_TIMING
   cudaDeviceSynchronize();
   end_hits_by_module = clock();
-#endif
   std::cout << blue << "cpu time for hits by module: " << (double)(end_hits_by_module - start_hits_by_module) / CLOCKS_PER_SEC << reset;
+#endif
   std::cout << "nb modules = " << n << " / " << nb_modules << reset;
 
   // -------------------------
@@ -442,6 +442,7 @@ void CUDA_hits<T>::classify_hits_on_modules(CUDA_module_map_doublet<T>& module_m
                                             const uint64_t* hitID, const uint64_t* moduleID,
                                             const T* x, const T* y, const T* z, int size, int blocks, int max_blocks){
 //---------------------------------------------------------------------------------------------------------------------
+#ifdef MMG_ENABLE_TIMING
   clock_t start, end;
   clock_t start_cp2gpu, end_cp2gpu;
   clock_t start_hit2module, end_hit2module;
@@ -451,6 +452,7 @@ void CUDA_hits<T>::classify_hits_on_modules(CUDA_module_map_doublet<T>& module_m
   clock_t start_qs, end_qs;
   clock_t start_hits_by_module, end_hits_by_module;
   clock_t start_kill_duplicate_hits, end_kill_duplicate_hits;
+#endif
 
 #ifdef MMG_ENABLE_TIMING
   cudaDeviceSynchronize();
@@ -679,7 +681,9 @@ void CUDA_hits<T>::add_event (const std::string& event_id, TTree_hits<T>& TThits
                               CUDA_module_map_doublet<T>& module_map, int blocks, int max_blocks){
 //---------------------------------------------------------------------------------------------------------------------
   assert (!_size);
+#ifdef MMG_ENABLE_TIMING
   clock_t start, end;
+#endif
 
 #ifdef MMG_ENABLE_TIMING
   cudaDeviceSynchronize();

@@ -10,6 +10,7 @@
  **********************************************************************/
 
 #include "tracks.cuh"
+#include <limits>
 
 //=====GPU functions for tracks========================================================================================
 
@@ -677,7 +678,6 @@ void CUDA_tracks<T>::filter (int min_hits, int blocks){
   cudaMalloc (&initial_positions, _max_tracks * sizeof(int));
   init_vector<<<grid_dim,blocks>>> (initial_positions, _max_tracks);
 
-  int full_max_tracks = _max_tracks;
   _max_tracks = tracks_filter.scan (blocks);
   _size = _max_tracks * _max_hits_per_track;
 
@@ -892,6 +892,8 @@ void CUDA_tracks<T>::read (const std::string& path, const std::string& filename,
 template <class T>
 void CUDA_tracks<T>::read_real_tracks (const std::string& path, const std::string& filename, int min_hits){
 //---------------------------------------------------------------------------------------------------------------------
+  constexpr uint64_t INVALID_PARTICLE_ID = std::numeric_limits<uint64_t>::max();
+
   // --------------------read hitID
   std::vector<int> ID;
   std::string full_filename = path + "/" + filename + "-hit.csv";
@@ -971,7 +973,7 @@ void CUDA_tracks<T>::read_real_tracks (const std::string& path, const std::strin
     int edge_source, edge_target;
     std::istringstream (columns[index.find("edge_src")->second]) >> edge_source;
     std::istringstream (columns[index.find("edge_dst")->second]) >> edge_target;
-    if (pid != -1){
+    if (pid != INVALID_PARTICLE_ID){
       bool new_source=true, new_target=true, id=false;
       for (auto it = real_tracks.begin(); it != real_tracks.end(); ++it)
         if (it->first == pid){
@@ -995,7 +997,7 @@ void CUDA_tracks<T>::read_real_tracks (const std::string& path, const std::strin
 
   // count the nb of tracks and store them into cpu memory
   int nb_tracks = 0;
-  std::vector<uint64_t> pid(_max_tracks,-1);
+  std::vector<uint64_t> pid(_max_tracks, INVALID_PARTICLE_ID);
   std::vector<int> nb_hits(_max_tracks,0);
   std::vector<int> cpu_tracks(_size, 0);
   for (const std::pair<uint64_t, std::vector<int>> entry : real_tracks)

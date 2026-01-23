@@ -2,7 +2,7 @@
 #***********************************************************************
 #* Module Map Graph library
 #* Track reconstruction for HEP
-#* copyright © 2024,2025 COLLARD Christophe
+#* copyright © 2024,2025,2026 COLLARD Christophe
 #* Laboratoire des 2 Infinis - Toulouse - France (L2IT)
 #*
 #* This Source Code Form is subject to the terms of the Mozilla Public
@@ -11,7 +11,7 @@
 #***********************************************************************/
 
 PS3='please choose a compiler: '
-compilers=("g++" "g++ & gprof" "clang++" "intel icpc" "mpic++" "nvcc" "nvc++" "Clean" "Return to main menu")
+compilers=("g++" "g++ & gprof" "clang++" "intel icpc" "mpic++" "nvcc-g++" "nvcc-clang++" "nvc++" "Clean" "Return to main menu")
 select opt in "${compilers[@]}"; do
   case $opt in
     "g++")
@@ -29,8 +29,11 @@ select opt in "${compilers[@]}"; do
     "mpic++")
       source $MMG_path/MPI/scripts/compile.mpi.sh
       ;;
-    "nvcc")
+    "nvcc-g++")
       source $MMG_path/GPU/scripts/compile.nvcc.sh
+      ;;
+    "nvcc-clang++")
+      source $MMG_path/GPU/scripts/compile.nvcc-clang++.sh
       ;;
     "nvc++")
       source $MMG_path/GPU/scripts/compile.nvc++.sh

@@ -2,7 +2,7 @@
 #***********************************************************************
 #* Module Map Graph library
 #* Track reconstruction for HEP
-#* copyright © 2024,2025 COLLARD Christophe
+#* copyright © 2024,2025,2026 COLLARD Christophe
 #* Laboratoire des 2 Infinis - Toulouse - France (L2IT)
 #*
 #* This Source Code Form is subject to the terms of the Mozilla Public
@@ -11,12 +11,16 @@
 #***********************************************************************/
 
 PS3='please choose a compiler: '
-compilers=("clean g++ build" "clean intel build" "clean mpi build" "clean nvcc build" "clean nvc++ build" "clean all" "Return to main menu")
+compilers=("clean g++ build" "clean clang++ build" "clean intel build" "clean mpi build" "clean nvcc build" "clean nvcc clang++ build" "clean nvc++ build" "clean all" "Return to main menu")
 select opt in "${compilers[@]}"; do
   case $opt in
     "clean g++ build")
         rm -Rf $MMG_path/build/g++
         rm -Rf $MMG_path/install/g++
+        ;;
+    "clean clang++ build")
+        rm -Rf $MMG_path/build/clang++
+        rm -Rf $MMG_path/install/clang++
         ;;
     "clean intel build")
         rm -Rf $MMG_path/build/intel
@@ -29,6 +33,10 @@ select opt in "${compilers[@]}"; do
     "clean nvcc build")
         rm -Rf $MMG_path/build/nvcc
         rm -Rf $MMG_path/install/nvcc
+        ;;
+    "clean nvcc clang++ build")
+        rm -Rf $MMG_path/build/nvcc-clang++
+        rm -Rf $MMG_path/install/nvcc-clang++
         ;;
     "clean nvc++ build")
         rm -Rf $MMG_path/build/nvc++

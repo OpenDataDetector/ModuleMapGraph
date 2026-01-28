@@ -1,7 +1,7 @@
 /***********************************************************************
  * Module Map Graph library
  * Track reconstruction for HEP
- * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025,2026 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -529,7 +529,7 @@ __global__ void link_tracks_v2 (int *link, bool *link_tracks1, bool *link_tracks
 
 //----------------------------------------------------------------------------------------------------------------------------------------------
 __global__ void link_tracks (int *link13, bool *link_tracks13, bool *link_tracks31, bool *link_tracks23, bool *link_tracks32,
-                             int *link12,
+                             int *link12, bool * perfect_true, bool *link_true,
                              int *tracks1_nb_hits, int *tracks1_hits, int tracks1_max_tracks, int tracks1_max_hits_per_track,
                              int *tracks2_nb_hits, int *tracks2_hits, int tracks2_max_tracks, int tracks2_max_hits_per_track,
                              int *tracks3_nb_hits, int *tracks3_hits, int tracks3_max_tracks, int tracks3_max_hits_per_track){
@@ -553,6 +553,11 @@ __global__ void link_tracks (int *link13, bool *link_tracks13, bool *link_tracks
         nb_linked_hits++;
 //      if (nb_linked_hits > min_hits) break;
       }
+
+  if (nb_linked_hits == tracks3_nb_hits[j])
+    perfect_true[i] = true;
+  else if (nb_linked_hits >= 7)
+    link_true[i] = true;
 
   if (nb_linked_hits > min_hits){
     for (int l=0; l<tracks3_nb_hits[j]; l++){
@@ -762,7 +767,7 @@ void diff3(const CUDA_tracks<Tf>& tracks1, const CUDA_tracks<Tf>& tracks2, const
   cudaMemsetAsync (link_tracks12, 0, tracks1._size * sizeof(bool));
   cudaMemsetAsync (link_tracks21, 0, tracks2._size * sizeof(bool));
 //  cudaMemsetAsync (link_tracks3, 0, tracks3._size * sizeof(bool));
-  CUDA_mask perfect (tracks1._max_tracks);
+  CUDA_mask perfect (tracks1._max_tracks), perfect_true (tracks1._max_tracks), link_true (tracks1._max_tracks);
 
   dim3 blocks2D (sqrt(blocks), sqrt(blocks));
   int trk1_dim = (tracks1._max_tracks + blocks2D.x - 1) / blocks2D.x;
@@ -774,7 +779,7 @@ void diff3(const CUDA_tracks<Tf>& tracks1, const CUDA_tracks<Tf>& tracks2, const
                                     tracks2._nb_hits, tracks2._hits, tracks2._max_tracks, tracks2._max_hits_per_track);
 
   int nb_perfects = perfect.scan(blocks);
-  std::cout << "nb perfects = " << nb_perfects << reset;
+  std::cout << magenta << "nb perfects = " << nb_perfects << reset;
 
   std::cout << "real tracks size = " << tracks3._max_tracks << reset;
 ///*
@@ -798,14 +803,21 @@ std::cout << "nb elements = " << grid_dim2D.y * blocks2D.y << reset;
 //  print_track<<<1,1>>> (tracks3._nb_hits, tracks3._hits, 2, tracks3._max_hits_per_track);
 
   link_tracks<<<grid_dim_2D,blocks2D>>> (links13, link_tracks13, link_tracks31, link_tracks23, link_tracks32,
-                                    links12,
+                                    links12, perfect_true.cuda_mask(), link_true.cuda_mask(),
                                     tracks1._nb_hits, tracks1._hits, tracks1._max_tracks, tracks1._max_hits_per_track,
                                     tracks2._nb_hits, tracks2._hits, tracks2._max_tracks, tracks2._max_hits_per_track,
                                     tracks3._nb_hits, tracks3._hits, tracks3._max_tracks, tracks3._max_hits_per_track);
+
+  int nb_perfects_true = perfect_true.scan(blocks);
+  std::cout << blue << "nb perfects true = " << nb_perfects_true << reset;
+
+  int nb_true = link_true.scan(blocks);
+  std::cout << blue << "nb link true (not perfect) = " << nb_true << reset;
+
 //*/
 //  dim3 grid ((tracks1._max_tracks + blocks - 1) / blocks);
-  for (int i=0; i<tracks1._max_tracks; i++)
-//  for (int i=0; i<600; i++)
+//  for (int i=0; i<tracks1._max_tracks; i++)
+  for (int i=0; i<600; i++)
     print_tracks_error<<<1,1>>> (i, links12, links13, perfect.cuda_mask(),
                                  link_tracks12, tracks1._hits, tracks1._nb_hits,
                                  link_tracks21, tracks2._hits, tracks2._nb_hits,

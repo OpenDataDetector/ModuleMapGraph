@@ -1,7 +1,7 @@
 /***********************************************************************
  * Module Map Graph library
  * Track reconstruction for HEP
- * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025,2026 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -21,8 +21,6 @@
 #include <CUDA_tools>
 #include <CUDA_vector_tools>
 #include <CUDA_graph>
-#include <CUDA_module_map_doublet>
-#include <CUDA_module_map_triplet>
 #include <CUDA_quick_sort>
 #include <CUDA_prescan>
 #include <CUDA_mask>
@@ -52,10 +50,6 @@ template <class T> class CUDA_edge_layer_connector
 
     // GPU data
     int _blocks;
-
-    CUDA_module_map_doublet<T> _cuda_module_map_doublet;
-    CUDA_module_map_triplet<T> _cuda_module_map_triplet;
-
     void read_event (const std::string&);
 
   public:

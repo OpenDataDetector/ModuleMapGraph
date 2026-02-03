@@ -212,7 +212,7 @@ __global__ void connect_edges (
 
   if (layer_target[i] == next_layer_source[j] && next_layer_tag[j]) {
 //  if (layer_target[i] == next_layer_source[j]) {
-    if (shared_hit[j] != -1) return; //&& (abs (layer_rphislope[i] - next_layer_rphislope[j]) > abs (layer_rphislope[i] - shared_rphislope[j]))) return;
+//    if (shared_hit[j] != -1) return; //&& (abs (layer_rphislope[i] - next_layer_rphislope[j]) > abs (layer_rphislope[i] - shared_rphislope[j]))) return;
     layer_tag[i] = next_layer_tag [j];
     layer_weight[i] *= next_layer_weight[j];
   }
@@ -397,6 +397,7 @@ CUDA_edges<T>::CUDA_edges (int nb_edges, int *edge_source, int *edge_target, T *
   cudaMemcpyAsync (_edge_source, edge_source, _nb_edges * sizeof (int), cudaMemcpyDeviceToDevice);
   cudaMemcpyAsync (_edge_target, edge_target, _nb_edges * sizeof (int), cudaMemcpyDeviceToDevice);
   cudaMemcpyAsync (_edge_weight, edge_weight, _nb_edges * sizeof (T), cudaMemcpyDeviceToDevice);
+  cudaMemsetAsync (_edge_tag, 0, _nb_edges * sizeof(int));
 }
 
 //---------------------------------------------------------------------------------------------------------------------

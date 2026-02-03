@@ -1,7 +1,7 @@
 /***********************************************************************
  * Module Map Graph library
  * Track reconstruction for HEP
- * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025,2026 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -558,13 +558,6 @@ void CUDA_edge_layer_connector<T>::build_tracks (){
 
   weight_cuts ();
 
-  //delete the following line after debug
-//  (*_edges).save("/scratch_ssd/collard/OUTPUT_DIR_GEN", "1.csv");
-//  cudaDeviceSynchronize();
-//  exit(0);
-  // end of debug
-
-
   // define hit indices as not included in a layer
   int nb_hits = (*_G).vertices();
 
@@ -855,8 +848,14 @@ int CUDA_edge_layer_connector<T>::layers (){
   int step = 0;
   CUDA_mask cuda_next_vertex_mask (_nb_edges);
 
-  for (; step < _max_layers && _edge_layers[step].nb_edges(); step++){
+  for (; step < _max_layers-1 && _edge_layers[step].nb_edges(); step++){
     next_edges (cuda_next_vertex_mask, step);
+  }
+
+  if (step == _max_layers - 1){
+    std::cout << magenta << "WARNING: max hits per track reached \nnb of edges in the last layer = " << _edge_layers[step].nb_edges() << reset;
+    if (_edge_layers[step].nb_edges() == 1 && _edge_layers[step-1].nb_edges() == 1)
+    std::cout << red << "possible loop detected in data" << reset;
   }
 
   return step;

@@ -1,7 +1,7 @@
 /***********************************************************************
  * Module Map Graph library
  * Track reconstruction for HEP
- * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025,2026 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -67,7 +67,7 @@ template <class T> class CUDA_module_map_doublet
     uint64_t *_cuda_modulesID;
 
   public:
-    CUDA_module_map_doublet () {_nb_doublets=0; _memory_allocation = false;}
+    inline CUDA_module_map_doublet () {_nb_doublets=0; _memory_allocation = false;}
     template <class Tf> CUDA_module_map_doublet (module_map_triplet<Tf>&);
     ~CUDA_module_map_doublet ();
 

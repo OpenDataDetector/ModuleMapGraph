@@ -1,7 +1,7 @@
 /***********************************************************************
  * Module Map Graph library
  * Track reconstruction for HEP
- * copyright © 2025 COLLARD Christophe
+ * copyright © 2025,2026 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -34,7 +34,7 @@ int main (int argc, char* argv[]){
   CC_WALK_tracks.read (path, filename, min_hits_per_track);
 
   // Edge Layer Connector
-  path = "/scratch_ssd/collard/OUTPUT_DIR_TRACKS_WARREN_10/valset_tracks";
+  path = "/scratch_ssd/collard/OUTPUT_DIR_TRACKS_WARREN_13/valset_tracks";
   CUDA_tracks<data_type1> ELC_tracks (max_tracks, max_layers);
   ELC_tracks.read (path, filename, min_hits_per_track);
 

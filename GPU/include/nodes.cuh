@@ -1,7 +1,7 @@
 /***********************************************************************
  * Module Map Graph library
  * Track reconstruction for HEP
- * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025,2026 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -31,7 +31,7 @@ template <class T> class CUDA_nodes
     int *_cuda_ACORN_positions;
 
   public:
-    CUDA_nodes() {_nb_nodes = 0;}
+    inline CUDA_nodes() {_nb_nodes = 0;}
     ~CUDA_nodes ();
 
     inline int nb_nodes () {return _nb_nodes;}

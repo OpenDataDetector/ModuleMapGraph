@@ -1,7 +1,7 @@
 /***********************************************************************
  * Module Map Graph library
  * Track reconstruction for HEP
- * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025,2026 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -30,7 +30,7 @@ class CUDA_mask
     int *_cuda_mask_sum;
 
   public:
-    CUDA_mask () {_size = _sum = 0;}
+    inline CUDA_mask () {_size = _sum = 0;}
     CUDA_mask (int);
     CUDA_mask (int, bool, int);
     ~CUDA_mask ();

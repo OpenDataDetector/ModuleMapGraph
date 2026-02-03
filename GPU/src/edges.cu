@@ -1,7 +1,7 @@
 /***********************************************************************
  * Module Map Graph library
  * Track reconstruction for HEP
- * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025,2026 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -141,7 +141,7 @@ __global__ void tag (int *layer_tag,
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
-__global__ void duplicate_vertices (int *tag,
+__global__ void duplicate_vertices (int *tag, int *shared_hit,
                                     const int *vertex, const T* weight, int nb_vertices){
 //---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -151,7 +151,11 @@ __global__ void duplicate_vertices (int *tag,
 // if tag[i] != tag[j]) return;
 
   if (vertex[i] != vertex[j]) return;
-  if (weight[i] * weight[j] > 0.81) return; // shared hit -> /////define a table in which shared hits are tagged for the previous layer when going down
+  if (weight[i] * weight[j] > 0.81  &&  tag[i] != tag[j]){
+    shared_hit[i] = tag[j];
+    shared_hit[j] = tag[i];
+    return;
+  }
 
   int k = (weight[i] < weight[j]) ? i : j;
   tag[k] = 0;
@@ -198,8 +202,9 @@ __global__ void connect_edges_tags (T *mask,                                    
 // connect edges -> update tag and weight
 template <class T>
 __global__ void connect_edges (
-                           int layer_nb_edges, int *layer_target, T *layer_weight, int *layer_tag,
-                           int next_layer_nb_edges, int *next_layer_source, T *next_layer_weight, int* next_layer_tag){
+                            int layer_nb_edges, int *layer_target, T *layer_weight, int *layer_tag,
+                            int next_layer_nb_edges, int *next_layer_source, T *next_layer_weight, int* next_layer_tag,
+                            int *shared_hit){
 //---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   int j = blockIdx.y * blockDim.y + threadIdx.y;
@@ -207,6 +212,7 @@ __global__ void connect_edges (
 
   if (layer_target[i] == next_layer_source[j] && next_layer_tag[j]) {
 //  if (layer_target[i] == next_layer_source[j]) {
+//    if (shared_hit[j] != -1) return; //&& (abs (layer_rphislope[i] - next_layer_rphislope[j]) > abs (layer_rphislope[i] - shared_rphislope[j]))) return;
     layer_tag[i] = next_layer_tag [j];
     layer_weight[i] *= next_layer_weight[j];
   }
@@ -368,7 +374,9 @@ CUDA_edges<T>::CUDA_edges (int n){
   cudaMalloc (&_edge_target, _nb_edges * sizeof(int));
   cudaMalloc (&_edge_weight, _nb_edges * sizeof(T));
   cudaMalloc (&_edge_tag, _nb_edges * sizeof(int));
+  cudaMalloc (&_shared_hit, _nb_edges * sizeof(int));
   cudaMemsetAsync (_edge_tag, 0, _nb_edges * sizeof(int));
+  cudaMemsetAsync (_shared_hit, -1, _nb_edges * sizeof(int));
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -389,6 +397,7 @@ CUDA_edges<T>::CUDA_edges (int nb_edges, int *edge_source, int *edge_target, T *
   cudaMemcpyAsync (_edge_source, edge_source, _nb_edges * sizeof (int), cudaMemcpyDeviceToDevice);
   cudaMemcpyAsync (_edge_target, edge_target, _nb_edges * sizeof (int), cudaMemcpyDeviceToDevice);
   cudaMemcpyAsync (_edge_weight, edge_weight, _nb_edges * sizeof (T), cudaMemcpyDeviceToDevice);
+  cudaMemsetAsync (_edge_tag, 0, _nb_edges * sizeof(int));
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -404,6 +413,7 @@ CUDA_edges<T>::CUDA_edges (int nb_edges, int *edge_source, int *edge_target, T *
   _edge_weight = edge_weight;
   cudaMalloc (&_edge_tag, _nb_edges * sizeof(int));
   cudaMemsetAsync (_edge_tag, 0, _nb_edges * sizeof(int));
+  cudaMemsetAsync (_shared_hit, -1, _nb_edges * sizeof(int));
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -413,6 +423,7 @@ CUDA_edges<T>::~CUDA_edges (){
   if (_nb_edges && !_ACTS) {
     if (_tag != -1) {
       cudaFree (_edge_weight);
+      cudaFree (_shared_hit);
       cudaFree (_edge_tag);
     }
     if (_ACORN) {
@@ -548,7 +559,7 @@ void CUDA_edges<T>::build (const CUDA_edges<T>* edges, CUDA_mask& mask, int bloc
   cudaMalloc (&_edge_target, _nb_edges * sizeof(int));
   cudaMalloc (&_edge_weight, _nb_edges * sizeof(T));
   cudaMalloc (&_edge_tag, _nb_edges * sizeof(int));
-//  cudaMalloc (&_edge_global_position, _nb_edges * sizeof(int));
+  cudaMalloc (&_shared_hit, _nb_edges * sizeof(int)); // shared hits
 
   dim3 grid_dim (((*edges)._nb_edges + blocks - 1) / blocks);
   compact_stream<<<grid_dim,blocks>>> (_edge_source,
@@ -559,6 +570,8 @@ void CUDA_edges<T>::build (const CUDA_edges<T>* edges, CUDA_mask& mask, int bloc
                                     (*edges)._edge_weight, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
   compact_stream<<<grid_dim,blocks>>> (_edge_tag,
                                     (*edges)._edge_tag, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
+  compact_stream<<<grid_dim,blocks>>> (_shared_hit,
+                                    (*edges)._shared_hit, mask.cuda_mask(), mask.cuda_mask_sum(), (*edges)._nb_edges);
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -589,6 +602,7 @@ void CUDA_edges<T>::reverse_build (const CUDA_edges<T>* edges, CUDA_mask& rmask,
   cudaMalloc (&_edge_target, _nb_edges * sizeof(int));
   cudaMalloc (&_edge_weight, _nb_edges * sizeof(T));
   cudaMalloc (&_edge_tag, _nb_edges * sizeof(int));
+  cudaMalloc (&_shared_hit, _nb_edges * sizeof(int));
 //  cudaMalloc (&_edge_global_position, _nb_edges * sizeof(int));
 
   dim3 grid (((*edges)._nb_edges + blocks - 1) / blocks);
@@ -600,6 +614,8 @@ void CUDA_edges<T>::reverse_build (const CUDA_edges<T>* edges, CUDA_mask& rmask,
                                   (*edges)._edge_weight, rmask.cuda_mask(), rmask.cuda_mask_sum(), (*edges)._nb_edges);
   compact_stream_reverse_mask<<<grid,blocks>>> (_edge_tag,
                                   (*edges)._edge_tag, rmask.cuda_mask(), rmask.cuda_mask_sum(), (*edges)._nb_edges);
+  compact_stream_reverse_mask<<<grid,blocks>>> (_shared_hit,
+                                  (*edges)._shared_hit, rmask.cuda_mask(), rmask.cuda_mask_sum(), (*edges)._nb_edges);
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -676,7 +692,8 @@ void CUDA_edges<T>::copy_tags (const CUDA_edges<T>& next_layer, int blocks){
 
   ::connect_edges<<<grid_dim_2D,block_dim_2D>>> (
                  _nb_edges, _edge_target, _edge_weight, _edge_tag, 
-                 next_layer._nb_edges, next_layer._edge_source, next_layer._edge_weight, next_layer._edge_tag);
+                 next_layer._nb_edges, next_layer._edge_source, next_layer._edge_weight, next_layer._edge_tag,
+                 next_layer._shared_hit);
 }
 
 //---------------------------------------------------------------------------------------------------------------------
@@ -717,6 +734,8 @@ void CUDA_edges<T>::merge_edges (CUDA_edges<T>& next_layer_edges, CUDA_edges<T>&
                          next_layer_edges._edge_weight, new_edges._edge_weight, next_layer_edges._nb_edges, _nb_edges);
   merge<<<grid,blocks>>> (_edge_tag,
                          next_layer_edges._edge_tag, new_edges._edge_tag, next_layer_edges._nb_edges, _nb_edges);
+  merge<<<grid,blocks>>> (_shared_hit,
+                         next_layer_edges._shared_hit, new_edges._shared_hit, next_layer_edges._nb_edges, _nb_edges);
   _tag = new_edges._tag;
 }
 
@@ -731,6 +750,7 @@ void CUDA_edges<T>::merge_edges (CUDA_edges<T>& next_layer_edges, CUDA_edges<T>&
   merge_by_key<<<grid_dim,blocks>>> (_edge_target, next_layer_edges._edge_target, new_edges._edge_target, key, next_layer_edges._nb_edges, _nb_edges);
   merge_by_key<<<grid_dim,blocks>>> (_edge_weight, next_layer_edges._edge_weight, new_edges._edge_weight, key, next_layer_edges._nb_edges, _nb_edges);
   merge<<<grid_dim,blocks>>> (_edge_tag, next_layer_edges._edge_tag, new_edges._edge_tag, next_layer_edges._nb_edges, _nb_edges); // tags of next_layer_edges are already reordered (done in sort)
+  merge_by_key<<<grid_dim,blocks>>> (_shared_hit, next_layer_edges._shared_hit, new_edges._shared_hit, key, next_layer_edges._nb_edges, _nb_edges);
 
   if (new_edges._nb_edges)
     _tag = new_edges._tag;
@@ -763,7 +783,7 @@ void CUDA_edges<T>::untag_duplicate_sources (int blocks){
   int block_dim = (_nb_edges + blocks_2D - 1) / blocks_2D;
   dim3 grid_dim_2D (block_dim, block_dim);
 
-  duplicate_vertices<<<grid_dim_2D,block_dim_2D>>> (_edge_tag,
+  duplicate_vertices<<<grid_dim_2D,block_dim_2D>>> (_edge_tag, _shared_hit,
                                                     _edge_source, _edge_weight, _nb_edges);
 }
 
@@ -777,7 +797,8 @@ void CUDA_edges<T>::untag_duplicate_targets (int blocks){
   int block_dim = (_nb_edges + blocks_2D - 1) / blocks_2D;
   dim3 grid_dim_2D (block_dim, block_dim);
 
-  duplicate_vertices<<<grid_dim_2D,block_dim_2D>>> (_edge_tag, _edge_target, _edge_weight, _nb_edges);
+  duplicate_vertices<<<grid_dim_2D,block_dim_2D>>> (_edge_tag, _shared_hit,
+                                                    _edge_target, _edge_weight, _nb_edges);
 }
 
 /*

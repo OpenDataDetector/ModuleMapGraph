@@ -15,6 +15,7 @@ batch_list_dir=$1 # folder storing the txt files listing the dump for each batch
 output_dir=$2 # output directory where the Module Maps will be stored
 dead_modules=${3:-""} # file listing the modules to ignore
 event_veto=${4:-""} # file listing the events to ignore
+ptmin=${5:-"1."} # pT min cut, default 1 GeV
 
 for batch in $batch_list_dir/*.txt; do
 
@@ -27,9 +28,10 @@ for batch in $batch_list_dir/*.txt; do
     echo
     sbatch -n 1 -p hpc -L sps -J ModuleMap -o "log/compute_module_map_$subMMtag$dead_modules_tag$event_veto_tag.log" -t 4:00:00 --mem 8000 -A atlas \
         ../python/module_map/compute_module_map_from_dumps.py -i $batch \
-        -d $output_dir \
+        -d ${output_dir}/${subMMtag} \
         -o ModuleMap_$subMMtag \
         -m "$dead_modules" \
         -v "$event_veto" \
+        --ptmin "$ptmin" \
 
 done < "$batch_list_dir"

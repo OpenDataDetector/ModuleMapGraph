@@ -113,6 +113,6 @@
 		"cmake.saveBeforeBuild": false,
 		"editor.inlineSuggest.enabled": true,
 		"editor.parameterHints.enabled": true,
-		"editor.hover.enabled": false
+		"editor.hover.enabled": "off"
 	}
 }

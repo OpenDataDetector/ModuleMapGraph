@@ -49,19 +49,24 @@ template <class T> class CUDA_edges
     void reduce (CUDA_mask&, int*, int);
     void reverse_reduce (CUDA_mask&, int);
     void build (const CUDA_edges<T>*, CUDA_mask&, int);
+    void build (const CUDA_edges<T>*, CUDA_mask&, CUDA_mask&, int);
     void build (CUDA_edges<T>*, CUDA_mask&, int*, int); // ACORN build
     void reverse_build (const CUDA_edges<T>*, CUDA_mask&, int);
     void tag_edges (int, int=0);
-    void tag_edges (CUDA_edges<T>&, int); 
+    void tag_edges (CUDA_edges<T>&, int);
+    void copy_tags (const CUDA_edges<T>&, int);
+    void connect_layer_edges (CUDA_mask&, const CUDA_edges<T>&, int);
     void connect_edges (CUDA_edges<T>&, int);
-    void connect_edges (CUDA_edges<T>&, T, int);
     void cut_new_edges (CUDA_edges<T>&, int);
     void update_weights (CUDA_edges<T>&, int);
     void merge_edges (CUDA_edges<T>&, CUDA_edges<T>&, int);
     void merge_edges (CUDA_edges<T>&, CUDA_edges<T>&, int*, int);
-    void untag_duplicate_sources (T, int);
-    void untag_duplicate_targets (T, int);
-    void filter (CUDA_mask&, CUDA_mask&, CUDA_mask&, int); // exclude edges that are not in edges given as argument => modify mask
+    void find_duplicate_sources (CUDA_mask&, CUDA_mask&, int);
+    void untag_duplicate_sources (int);
+    void untag_duplicate_targets (int);
+    void filter_last_edges (CUDA_mask&, CUDA_edges<T>&, int);
+    void filter_low_scores (CUDA_mask&, T, int);
+//    void filter (CUDA_mask&, CUDA_mask&, CUDA_mask&, int); // exclude edges that are not in edges given as argument => modify mask
     void features (CUDA_hits<T>&, int);
     void kill ();
     void DeviceToHost (edges<T>&);
@@ -83,6 +88,7 @@ template <class T> class CUDA_edges
     inline int layer_tag () {return _tag;}
     inline void set_source (int* source) {_edge_source = source;}
     inline void set_target (int* target) {_edge_target = target;}
+    void save (const std::string&, const std::string&);
     
 //    void compact (CUDA_edges<T>&, CUDA_mask&);
 

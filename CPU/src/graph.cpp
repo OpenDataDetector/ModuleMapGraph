@@ -41,7 +41,7 @@ void graph<T>::create (const TTree_hits<T>& TThits, int MMD_size, std::vector<in
 //-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 {
   int nb_vertices = 0;
-  vertex_type<T> vertices [hit2vertex.size()];
+  std::vector<vertex_type<T>> vertices(hit2vertex.size());
   for (int i=0; i<hit2vertex.size(); i++)
     if (hit2vertex[i]) {
       vertices[i] = boost::add_vertex (G);

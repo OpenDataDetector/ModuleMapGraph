@@ -30,6 +30,7 @@ template <class T> class CUDA_tracks
     int *_hits;
     T *_weights;
     int *_last_vertex;
+    uint64_t *_PID; // for debug purpose only
 
   public:
     CUDA_tracks (int, int);
@@ -40,10 +41,17 @@ template <class T> class CUDA_tracks
     inline int nb_tracks () {return _max_tracks;}
     inline int max_hits_per_track () {return _max_hits_per_track;}
     void add (CUDA_edges<T>&, int);
+    void add (CUDA_edges<T>&, CUDA_mask&, int);
     void reverse_add (CUDA_edges<T>&, int);
     inline int* nb_hits () {return _nb_hits;}
     inline int* hits () {return _hits;}
     void filter (int, int);
+    template <class Tf>
+      friend void diff (const CUDA_tracks<Tf>&, const CUDA_tracks<Tf>&, int);
+    template <class Tf>
+      friend void diff3 (const CUDA_tracks<Tf>&, const CUDA_tracks<Tf>&, const CUDA_tracks<Tf>&, int);
+    void read (const std::string&, const std::string&, int);
+    void read_real_tracks (const std::string&, const std::string&, int);
     void save (int, const std::string&);
     void save (int, const std::vector<int>&, std::string&);
     void save (int, CUDA_mask&, std::string&);

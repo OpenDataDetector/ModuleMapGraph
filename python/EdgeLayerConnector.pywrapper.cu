@@ -67,7 +67,7 @@ void EdgeLayerConnector (int argc, char* argv[]){
   int device = vm["gpu-core"].as<int>();
   _weights_cut = vm["edge-layer-connector-weights-cut"].as<data_type1>();
   _min_hits = vm["edge-layer-connector-min-hits"].as<int>();
-//  _max_hits_per_track = vm["edge-layer-connector-max-hits-per-track"].as<int>();
+  _max_hits_per_track = vm["max-hits-per-track"].as<int>();
   _blocks = vm["gpu-nb-blocks"].as<int>();
   _output_dir = vm["output-dir"].as<std::string>();
 
@@ -87,6 +87,7 @@ void EdgeLayerConnector (int argc, char* argv[]){
 //---------------------------------------------------------------------------------------------------------------------
 void read_graph (char *files[]){
 //---------------------------------------------------------------------------------------------------------------------
+  assert (!_graph);
 //  std::cout << "event dir = " << events_dir << std::endl;
   std::string events_dir = files[0];
   std::cout << "event dir = " << events_dir << std::endl;
@@ -103,6 +104,7 @@ void read_graph (char *files[]){
 void build_graph (int *vertices, int nb_vertices,
                   int *edges_source, int *edges_target, data_type1 *edges_weight, int nb_edges){
 //---------------------------------------------------------------------------------------------------------------------
+  assert (!_graph);
   _G = new CUDA_graph<data_type1> (vertices, nb_vertices, edges_source, edges_target, edges_weight, nb_edges);
   _graph = true;
 }
@@ -117,7 +119,7 @@ void build_tracks (){
   std::chrono::system_clock::time_point start_time = std::chrono::system_clock::now();
   cudaDeviceSynchronize();
 
-  _WT = new CUDA_edge_layer_connector<data_type1> (_G, _weights_cut, _min_hits, _blocks);
+  _WT = new CUDA_edge_layer_connector<data_type1> (_G, _weights_cut, _min_hits, _blocks, _max_hits_per_track);
   (*_WT).build_tracks ();
 
   cudaDeviceSynchronize();
@@ -144,6 +146,7 @@ void build_tracks (){
 //---------------------------------------------------------------------------------------------------------------------
 void filter (){
 //---------------------------------------------------------------------------------------------------------------------
+  assert (_new_event);
   _WT->filter ();
 }
 
@@ -151,55 +154,68 @@ void filter (){
 void Destructor (){
 //---------------------------------------------------------------------------------------------------------------------
   cudaDeviceSynchronize();
-  if (_graph) delete _G;
-  if (_new_event) _WT;
-  _new_event = false;
-  _graph = false;
-  _G = nullptr;
-  _WT = nullptr;
+  if (_graph){
+    delete _G;
+    _graph = false;
+    _G = nullptr;
+  }
+  if (_new_event){
+    (*_WT).free();
+//    delete _WT;
+    _new_event = false;
+    _WT = nullptr;
+  }
+  cudaDeviceSynchronize();
+  GPU_ERROR_CHECK (cudaGetLastError());
 }
 
 //---------------------------------------------------------------------------------------------------------------------
 int nb_tracks (){
 //---------------------------------------------------------------------------------------------------------------------
+  assert (_new_event);
   return _WT->cuda_tracks()->nb_tracks();
 }
 
 //---------------------------------------------------------------------------------------------------------------------
 int max_hits_per_track (){
 //---------------------------------------------------------------------------------------------------------------------
+  assert (_new_event);
   return _WT->cuda_tracks()->max_hits_per_track();
 }
 
 //---------------------------------------------------------------------------------------------------------------------
 void send_tracks_to_CPU (){
 //---------------------------------------------------------------------------------------------------------------------
+  assert (_new_event);
   int nb_tracks = _WT->cuda_tracks()->nb_tracks();
   int max_hits_per_track = _WT->cuda_tracks()->max_hits_per_track();
   int tracks_size = _WT->cuda_tracks()->size();
 
   _nb_hits.reserve (nb_tracks);
   _hits.reserve (tracks_size);
-  cudaMemcpy (_nb_hits.data(), _WT->cuda_tracks()->nb_hits(), nb_tracks * sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpyAsync (_nb_hits.data(), _WT->cuda_tracks()->nb_hits(), nb_tracks * sizeof(int), cudaMemcpyDeviceToHost);
 }
 
 //---------------------------------------------------------------------------------------------------------------------
 void nb_hits_per_track (int* n_hits){
 //---------------------------------------------------------------------------------------------------------------------
+  assert (_new_event);
   int nb_tracks = _WT->cuda_tracks()->nb_tracks();
-  cudaMemcpy (n_hits, _WT->cuda_tracks()->nb_hits(), nb_tracks * sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpyAsync (n_hits, _WT->cuda_tracks()->nb_hits(), nb_tracks * sizeof(int), cudaMemcpyDeviceToHost);
 }
 
 //---------------------------------------------------------------------------------------------------------------------
 void tracks (int* hits){
 //---------------------------------------------------------------------------------------------------------------------
+  assert (_new_event);
   int tracks_size = _WT->cuda_tracks()->size();
-  cudaMemcpy (hits, _WT->cuda_tracks()->hits(), tracks_size * sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpyAsync (hits, _WT->cuda_tracks()->hits(), tracks_size * sizeof(int), cudaMemcpyDeviceToHost);
 }
 
 //---------------------------------------------------------------------------------------------------------------------
 void save (){
 //---------------------------------------------------------------------------------------------------------------------
+  assert (_new_event);
   (*_WT).save(_tracks_filename);
 }
 

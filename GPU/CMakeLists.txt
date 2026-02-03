@@ -8,6 +8,7 @@ enable_language(CUDA)
 add_library (
     ModuleMapGraphGPU SHARED
     include/graph_creator.cuh
+    src/cuda_tools.cu
     src/graph_creator.cu
     headers/CUDA_graph_creator
 )
@@ -50,10 +51,12 @@ endif()
 add_executable (GraphBuilder.cu.exe utils/GraphBuilder.cu)
 add_executable (GraphBuilder.threads.cu.exe utils/GraphBuilder.threads.cu)
 add_executable (EdgeLayerConnector.cu.exe utils/EdgeLayerConnector.cu)
+add_executable (TrackDiff.cu.exe utils/TrackDiff.cu)
 
 target_link_libraries (GraphBuilder.cu.exe ModuleMapGraphHits ModuleMapGraphGPU)
 target_link_libraries (GraphBuilder.threads.cu.exe ModuleMapGraphHits ModuleMapGraphGPU)
 target_link_libraries (EdgeLayerConnector.cu.exe ModuleMapGraphHits ModuleMapGraphGPU)
+target_link_libraries (TrackDiff.cu.exe ModuleMapGraphHits ModuleMapGraphGPU)
 
 ### Install
 install(
@@ -64,7 +67,7 @@ install(
   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 install(
-  TARGETS EdgeLayerConnector.cu.exe
+  TARGETS EdgeLayerConnector.cu.exe TrackDiff.cu.exe
   EXPORT ModuleMapGraph
   COMPONENT GPU
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}

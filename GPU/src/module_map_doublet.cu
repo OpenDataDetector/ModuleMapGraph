@@ -18,9 +18,8 @@
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_module_map_doublet<T>::allocate_doublets ()
+void CUDA_module_map_doublet<T>::allocate_doublets (){
 //---------------------------------------------------------------------------------------------------------------------
-{
   _memory_allocation = true;
 
   cudaMalloc (&_cuda_module1, _nb_doublets * sizeof(int));
@@ -43,18 +42,16 @@ void CUDA_module_map_doublet<T>::allocate_doublets ()
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
 template <class Tf>
-CUDA_module_map_doublet<T>::CUDA_module_map_doublet (module_map_triplet<Tf>& MMT)
+CUDA_module_map_doublet<T>::CUDA_module_map_doublet (module_map_triplet<Tf>& MMT){
 //---------------------------------------------------------------------------------------------------------------------
-{
   _memory_allocation = false;
   init (MMT);
 }
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
-CUDA_module_map_doublet<T>::~CUDA_module_map_doublet ()
+CUDA_module_map_doublet<T>::~CUDA_module_map_doublet (){
 //---------------------------------------------------------------------------------------------------------------------
-{
   if (_memory_allocation) {
     cudaFree (_cuda_deta_max);
     cudaFree (_cuda_deta_min);
@@ -75,9 +72,8 @@ CUDA_module_map_doublet<T>::~CUDA_module_map_doublet ()
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
 template <class Tf>
-void CUDA_module_map_doublet<T>::init (module_map_triplet<Tf>& MMT)
+void CUDA_module_map_doublet<T>::init (module_map_triplet<Tf>& MMT){
 //---------------------------------------------------------------------------------------------------------------------
-{
   _nb_doublets = MMT.map_doublet().size();
   _module_map = MMT.module_map();
 
@@ -101,12 +97,22 @@ void CUDA_module_map_doublet<T>::init (module_map_triplet<Tf>& MMT)
   }
 }
 
+/*
+//---------------------------------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_module_map_doublet<T>::filter_doublets (const CUDA_mask& hits_mask, int blocks){
+//---------------------------------------------------------------------------------------------------------------------
+  dim3 grid = (_nb_doublets + blocks - 1) / blocks;
+//  filter<<<grid,blocks>>> (_active_doublets.cuda_mask(),
+//                           hits_mask.cuda_mask(), _cuda_module1, _cuda_module2, _nb_doublets);
+}
+*/
+
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
 template <class Tf>
-void CUDA_module_map_doublet<T>::build_doublets (module_map_triplet<Tf>& MMT, std::string modules)
+void CUDA_module_map_doublet<T>::build_doublets (module_map_triplet<Tf>& MMT, std::string modules){
 //---------------------------------------------------------------------------------------------------------------------
-{
   _nb_doublets = MMT.size();
   _module_map = MMT.module_map();
   module_doublet<Tf> *it2;
@@ -137,9 +143,8 @@ void CUDA_module_map_doublet<T>::build_doublets (module_map_triplet<Tf>& MMT, st
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_module_map_doublet<T>::HostToDevice ()
+void CUDA_module_map_doublet<T>::HostToDevice (){
 //---------------------------------------------------------------------------------------------------------------------
-{
   allocate_doublets();
   // send module map doublets data to GPU
   if (_modulesID.size())
@@ -158,9 +163,8 @@ void CUDA_module_map_doublet<T>::HostToDevice ()
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
-void CUDA_module_map_doublet<T>::HostToDevice (cudaStream_t& stream)
+void CUDA_module_map_doublet<T>::HostToDevice (cudaStream_t& stream){
 //---------------------------------------------------------------------------------------------------------------------
-{
   allocate_doublets();
   // send module map doublets data to GPU
   if (_modulesID.size())

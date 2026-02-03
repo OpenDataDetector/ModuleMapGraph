@@ -24,10 +24,20 @@
 #include <colors>
 #include <CUDA_error_check>
 
+__global__ void null_kernel(){}
+
 //-------------------------------
 int main (int argc, char* argv[])
 //-------------------------------
 {
+  // warm up GPU card
+  cudaDeviceSynchronize();
+  std::chrono::system_clock::time_point start_null = std::chrono::system_clock::now();
+  null_kernel<<<1,1>>> ();
+  cudaDeviceSynchronize();
+  std::chrono::system_clock::time_point end_null = std::chrono::system_clock::now();
+  std::cout << red << "init card cpu time : " << std::chrono::duration_cast<std::chrono::microseconds>(end_null - start_null).count() * 0.001 << " ms" << reset;
+
   clock_t start, end;
 
   start = clock();
@@ -135,8 +145,6 @@ int main (int argc, char* argv[])
   cudaDeviceSynchronize();
   end_dev = clock();
   std::cout << red << "average cpu/gpu time = " << (double) (end_dev - start_dev) / CLOCKS_PER_SEC / my_graph.nb_events() << reset;
-
-//my_graph.build (nodes_interactive[0], edges_interactive[0], 0, hit_id, module_id, x, y, z, size, 512); /// delete this line after debug
   std::cout << yellow << "NB EVENTS = " << my_graph.nb_events() << reset;
   for (int i=0; i<my_graph.nb_events(); i++) {
     std::cout << "saving event ID " << my_graph.eventID()[i] << std::endl;

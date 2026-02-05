@@ -1,7 +1,7 @@
 # ***********************************************************************
 # * Module Map Graph library
 # * Track reconstruction for HEP
-# * copyright © 2024,2025 COLLARD Christophe
+# * copyright © 2024,2025,2026 COLLARD Christophe
 # * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
 # *
 # * This Source Code Form is subject to the terms of the Mozilla Public
@@ -129,8 +129,8 @@ class EdgeLayerConnector:
 #        print(f"Saving tracks to {output_dir}")
 
         for event in tqdm(dataset, desc=f"Reconstructing tracks for {data_name} data"):
-            if (event != None and event.event_id[0] not in ['000002747', '000002983', '000007859', '000008753', '000009694', '000009825']) :
-#            if (event != None):
+#            if (event != None and event.event_id[0] not in ['000002747', '000002983', '000007859', '000008753', '000009694', '000009825']) :
+            if (event != None):
 #                print(event.event_id[0])
                 tracks = self._build_tracks_one_evt(event, output_dir=output_dir)
     #            print("(2) tracks[0]:", tracks[0])
@@ -337,12 +337,12 @@ if __name__ == "__main__":
 #        "input_dir": "/sps/atlas.new/w/wguerin/phd/workplace/run/gnn4itk/pub_note/data/v9/ATLAS-P2-RUN4-03-00-00/ttbar_eft_pu200/nominal/meanrms/relaxed_cuts/acorn_stages/edge_classifier_stage/datasets/valset",
         "input_dir": "/scratch_ssd/data/gnn4itk/CTD25/v9/ATLAS-P2-RUN4-03-00-00/ttbar_eft_pu200/nominal/meanrms/relaxed_cuts/acorn_stages/edge_classifier_stage/datasets/valset",
         "gpu_nb_blocks": "1024",
-        "gpu_core": "0",
+        "gpu_core": "1",
         "edge_layer_connector_min_hits": "4",
         "edge_layer_connector_max_hits_per_track": "30",
-        "edge_layer_connector_weights_cut": "0.01",
+        "edge_layer_connector_weights_cut": "0.1",
 #        "stage_dir": "./OUTPUT_DIR_TRACKS",
-        "stage_dir": "/scratch_ssd/collard/OUTPUT_DIR_TRACKS_WARREN_11",
+        "stage_dir": "/scratch_ssd/collard/OUTPUT_DIR_TRACKS_WARREN_15",
         "save-graph-on-disk": True,
     }
 

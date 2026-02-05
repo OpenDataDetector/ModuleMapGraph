@@ -1,7 +1,7 @@
 /***********************************************************************
  * Module Map Graph library
  * Track reconstruction for HEP
- * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025,2026 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -84,7 +84,7 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
     void build_triplets (CUDA_hits<T>&, CUDA_mask&, int, int*, T*, T*, T*, T*, int*, int*, int);
 
   public:
-    CUDA_graph_creator () {_nb_events = 0;}
+    inline CUDA_graph_creator () {_nb_events = 0;}
     CUDA_graph_creator (const boost::program_options::variables_map&);
     CUDA_graph_creator (const boost::program_options::variables_map&, int, module_map_triplet<module_map_type>&,
                         std::string, const std::string&);

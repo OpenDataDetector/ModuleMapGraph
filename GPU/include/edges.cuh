@@ -1,7 +1,7 @@
 /***********************************************************************
  * Module Map Graph library
  * Track reconstruction for HEP
- * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025,2026 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -27,7 +27,9 @@ template <class T> class CUDA_edges
     int _nb_edges;
     int *_edge_source, *_edge_target; // (edge_source = edge input vertex / edge_target = edge output vertex)
     T *_edge_weight;
+    T *_cumulative_edge_weight;
     int *_edge_tag;
+    int *_shared_hit;
 //    int *_edge_global_position;
     int *_ACORN_edge_source, *_ACORN_edge_target;
     bool _ACORN, _ACTS, _decorations;
@@ -35,7 +37,7 @@ template <class T> class CUDA_edges
     int _tag;
 
   public:
-    CUDA_edges () {_ACORN=_ACTS=_decorations=false; _nb_edges=0; _tag=-1;}
+    inline CUDA_edges () {_ACORN=_ACTS=_decorations=false; _nb_edges=0; _tag=-1;}
     CUDA_edges (int);
     CUDA_edges (CUDA_edges<T>*, CUDA_mask&, int);
     CUDA_edges (int, int*, int*, T*);
@@ -84,6 +86,7 @@ template <class T> class CUDA_edges
     inline T* phi_slope () {return _phi_slope;}
     inline T* r_phi_slope () {return _r_phi_slope;}
     inline T* weight () {return _edge_weight;}
+    inline T* cumulative_weight () {return _cumulative_edge_weight;}
     inline int* tags () {return _edge_tag;}
     inline int layer_tag () {return _tag;}
     inline void set_source (int* source) {_edge_source = source;}

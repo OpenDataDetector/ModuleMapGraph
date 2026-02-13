@@ -16,6 +16,7 @@ target_compile_features (CPU_deps INTERFACE cxx_std_20)
 
 target_link_libraries(CPU_deps INTERFACE
     ROOT::Core ROOT::Tree
+    TBB::tbb
     Boost::program_options
     Boost::regex
 )

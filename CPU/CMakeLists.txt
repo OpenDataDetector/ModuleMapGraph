@@ -172,6 +172,7 @@ add_executable (ModuleMapFileMerger.exe utils/ModuleMapFileMerger.cpp)
 add_executable (ModuleMapFileMergerDouble.exe utils/ModuleMapFileMergerDouble.cpp)
 add_executable (ModuleMapCyclesCleaner.exe utils/ModuleMapCyclesCleaner.cpp)
 add_executable (ModuleMapRoot2Txt.exe utils/ModuleMapRoot2Txt.cpp)
+add_executable (StripHitPair.exe utils/StripHitPair.cpp)
 
 target_link_libraries (c++.vs.exe)
 target_link_libraries (ModuleMapCreator.exe ModuleMapGraphHits ModuleMapGraphParticles ModuleMapGraphMMG ModuleMapGraphModuleMap)
@@ -182,6 +183,7 @@ target_link_libraries (ModuleMapFileMerger.exe CPU_deps)
 target_link_libraries (ModuleMapFileMergerDouble.exe CPU_deps)
 target_link_libraries (ModuleMapCyclesCleaner.exe CPU_deps)
 target_link_libraries (ModuleMapRoot2Txt.exe CPU_deps)
+target_link_libraries (StripHitPair.exe ModuleMapGraphHits ModuleMapGraphGraph)
 
 # =======
 # Install
@@ -190,7 +192,7 @@ target_link_libraries (ModuleMapRoot2Txt.exe CPU_deps)
 install(
   TARGETS
     CPU CPU_deps ModuleMapGraphMMG ModuleMapGraphHits ModuleMapGraphGraph ModuleMapGraphParticles ModuleMapGraphModuleMap
-    c++.vs.exe ModuleMapCreator.exe ModuleMapCreatorDouble.exe GraphBuilder.exe converter.exe
+    c++.vs.exe ModuleMapCreator.exe ModuleMapCreatorDouble.exe GraphBuilder.exe StripHitPair.exe converter.exe
     ModuleMapFileMerger.exe ModuleMapFileMergerDouble.exe ModuleMapCyclesCleaner.exe ModuleMapRoot2Txt.exe
   EXPORT ModuleMapGraph
   COMPONENT CPU

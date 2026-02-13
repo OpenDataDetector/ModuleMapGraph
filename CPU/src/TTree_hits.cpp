@@ -2,7 +2,7 @@
  * Module Map Graph library
  * Track reconstruction for HEP
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023,2024,2025 COLLARD Christophe
+ * copyright © 2022,2023,2024,2025,2026 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -347,6 +347,44 @@ bool operator != (const TTree_hits<Tf>& TTh1, const TTree_hits<Tf>& TTh2)
 //---------------------------------------------------------------------------------------------------------------------
 {
   return !(TTh1==TTh2);
+}
+
+
+//---------------------------------------------------------------------------------------------------------------------
+template <class T>
+void TTree_hits<T>::add_hit (const space_point<T>& sp)
+//---------------------------------------------------------------------------------------------------------------------
+{
+  assert (_extra_features);
+
+  _size++;
+  (*_hardware).push_back(sp.hardware ());
+  (*_barrel_endcap).push_back (sp.barrel_endcap());
+  (*_layer_disk).push_back (sp.layer_disk());
+  (*_eta_module).push_back (sp.eta_module());
+  (*_phi_module).push_back (sp.phi_module());
+  _x.push_back (sp.x());
+  _y.push_back (sp.y());
+  _z.push_back (sp.z());
+  (*_cluster1_x).push_back (sp.cluster1_x());
+  (*_cluster1_y).push_back (sp.cluster1_y());
+  (*_cluster1_z).push_back (sp.cluster1_z());
+  (*_cluster2_x).push_back (sp.cluster2_x());
+  (*_cluster2_y).push_back (sp.cluster2_y());
+  (*_cluster2_z).push_back (sp.cluster2_z());
+    data_type2 r = std::sqrt (pow (sp.x(), 2) + pow (sp.y(), 2));
+    _R.push_back (r);
+
+    data_type2 r3 = std::sqrt (pow(r, 2) + pow(sp.z(), 2));
+    T theta = sp.z() / r3;
+    _eta.push_back (0.5 * log ((1 + theta) / (1 - theta)));
+
+//    data_type2 theta = 0.5 * acos (sp.z() / r3);
+//    data_type2 eta = -log (tan (theta));
+//    _eta.push_back (eta);
+
+    data_type2 phi = atan2 (sp.y(), sp.x());
+    _phi.push_back (phi);
 }
 
 

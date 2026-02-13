@@ -43,7 +43,7 @@ class strip_hit_pair
     T perp (const std::vector<T>&);
     T norm2_cluster1 (const int&);
     T norm2 (const std::vector<T>&);
-    T Eta (const int&);
+//    T Eta (const int&);
     T Phi (const int&);
     T Phi (const std::vector<T>&);
     T delta_phi (const T&, const T&);
@@ -51,6 +51,7 @@ class strip_hit_pair
     std::vector<T> rotate_z_axis (const std::vector<T>&, const T&);
     std::vector<T> rotate_z_axis (const T&, const T&, const T&, const T&);
     T barrel_strip_module_tilt (const char&);
+    T barrel_strip_module_sin_tilt (const char&);
     T get_edge_theta (const std::vector<T>&, const T&);
     std::tuple<T, T> get_edge_alphas (const T&);
     std::tuple<T, T> get_edge_alphas (const std::vector<T>&, const std::vector<T>&, const T&);
@@ -62,6 +63,7 @@ class strip_hit_pair
     strip_hit_pair (const TTree_hits<DT>&, const int&, const int&, strip_module_DB<T>&);
     void reconstruction ();
 
+    T Eta (const int&);
     T eta (const std::vector<T>&);
     T d_eta ();
     T d_phi ();

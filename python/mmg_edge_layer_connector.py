@@ -342,7 +342,7 @@ if __name__ == "__main__":
         "edge_layer_connector_max_hits_per_track": "30",
         "edge_layer_connector_weights_cut": "0.1",
 #        "stage_dir": "./OUTPUT_DIR_TRACKS",
-        "stage_dir": "/scratch_ssd/collard/OUTPUT_DIR_TRACKS_WARREN_15",
+        "stage_dir": "/scratch_ssd/collard/OUTPUT_DIR_TRACKS_WARREN_17",
         "save-graph-on-disk": True,
     }
 

@@ -2,7 +2,7 @@
  * Module Map Graph library
  * Track reconstruction for HEP
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023,2024,2025 COLLARD Christophe
+ * copyright © 2022,2023,2024,2025,2026 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -27,6 +27,7 @@
 #include <boost/type_index.hpp>
 #include <hit>
 #include <TTree_dump>
+#include <space_point>
 
 /*
 //---------------------------------------------------------------------
@@ -98,6 +99,7 @@ template <class T> class TTree_hits
     template <class Tf> friend bool operator == (const TTree_hits<Tf>&, const TTree_hits<Tf>&);
     template <class Tf> friend bool operator != (const TTree_hits<Tf>&, const TTree_hits<Tf>&);
 
+    void add_hit (const space_point<T>&);
     void get (int) const;
     hit<T> get_hit ();
     hit<T>* get_hit_addr ();

@@ -1,7 +1,7 @@
 /***********************************************************************
  * Module Map Graph library
  * Track reconstruction for HEP
- * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025,2026 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -66,6 +66,8 @@ template <class T> class CUDA_hits
     bool _gpu_mem_allocated;
     uint64_t *_cuda_hit_id;
     T *_cuda_x, *_cuda_y, *_cuda_z;
+    int *_hardware, *_barrel_endcap, *_layer_disk;
+    T *_cluster1_x, *_cluster1_y, *_cluster1_z, *_cluster2_x, *_cluster2_y, *_cluster2_z;
     T *_cuda_R, *_cuda_eta, *_cuda_phi;
     int *_cuda_hit_indice; // _cuda_hit_indice = indices for pts: _indice_first+1 -> indice_last
     CUDA_mask _cuda_vertices;

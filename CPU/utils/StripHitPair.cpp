@@ -44,12 +44,6 @@ int main(int argc, char* argv[])
   std::vector<data_type1> out_cluster1 = {-643.307, 416.462, -24.059};
   std::vector<data_type1> out_cluster2 = {-647.437, 421.386, -25.750};
 
-  // retrieve the position of the strip modules
-//  std::vector<data_type1> in_module  = stripModuleDB.get_module_position (in_hardware, in_barrel_endcap, in_layer_disk, in_eta_module, in_phi_module);
-//  std::vector<data_type1> out_module = stripModuleDB.get_module_position (out_hardware, out_barrel_endcap, out_layer_disk, out_eta_module, out_phi_module);
-//std::cout << "in module = " << in_module[0] << " " << in_module[1] << " " << in_module[2] << std::endl;
-//std::cout << "out module = " << out_module[0] << " " << out_module[1] << " " << out_module[2] << std::endl;
-
   // make a StripHitPair: that will do the improved re-calculation of the strip hit positions, etc.
   space_point<data_type1> SP1 (in_hardware, in_barrel_endcap, in_layer_disk, in_eta_module, in_phi_module,
                               in_spoint, in_cluster1, in_cluster2);
@@ -76,17 +70,17 @@ int main(int argc, char* argv[])
   hits.add_hit (SP4);
 
   std::cout << "StripHitPair example:\n\tInner hit:\n\t\tOld space point:";
-  std::cout << hits.x(0) << "," << hits.y(0) << "," << hits.z(0)<< " | ";
+  std::cout << hits.x(0) << "," << hits.y(0) << "," << hits.z(0);
   std::cout << "\t\tR = " << hits.R(0) << " eta = " << 90. - hits.Eta(0) * 180. / std::numbers::pi << " phi = " << hits.Phi(0) * 180. / std::numbers::pi << std::endl;
   std::cout << "\t\tNew space point:";
-  std::cout << newSpointIn[0] << "," << newSpointIn[1] << "," << newSpointIn[2] << " | ";
+  std::cout << newSpointIn[0] << "," << newSpointIn[1] << "," << newSpointIn[2];
   std::cout << "\t\tR = " << hits.R(2) << " eta = " << 90. - hits.Eta(2) * 180. / std::numbers::pi << " phi = " << hits.Phi(2) * 180. / std::numbers::pi << std::endl;
 
   std::cout << "\tOuter hit:\n\t\tOld space point:";
-  std::cout << hits.x(1) << "," << hits.y(1) << "," << hits.z(1) << " | ";
+  std::cout << hits.x(1) << "," << hits.y(1) << "," << hits.z(1);
   std::cout << "\t\tR = " << hits.R(1) << " eta = " << 90. - hits.Eta(1) * 180 / std::numbers::pi << " phi = " << hits.Phi(1) * 180. / std::numbers::pi << std::endl;
   std::cout << "\t\tNew space point:";
-  std::cout << newSpointOut[0] << "," << newSpointOut[1] << "," << newSpointOut[2] << " | ";
+  std::cout << newSpointOut[0] << "," << newSpointOut[1] << "," << newSpointOut[2];
   std::cout << "\t\tR = " << hits.R(3) << " eta = " << 90. - hits.Eta(3) * 180. / std::numbers::pi << " phi = " << hits.Phi(3) * 180. / std::numbers::pi << std::endl;
   std::cout << "\tPass or fail compatibility with the strip cluster pairs: ";
   if (passStripRange) std::cout << green << "passed" << reset;

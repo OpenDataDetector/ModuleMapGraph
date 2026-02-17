@@ -19,7 +19,6 @@ template <class T> class space_point
   std::string _hardware;
   int _barrel_endcap, _layer_disk, _eta_module, _phi_module;
   std::vector<T> _spoint, _cluster1, _cluster2;
-//  std::vector<uint64_t> module;
 
   public:
     space_point (const std::string&, const int&, const int&, const int&, const int&,

@@ -31,13 +31,10 @@
 //#include <execution>
 #include <vector>
 #include <TFile.h>
-#include <TTree.h>
 #include <boost/type_index.hpp>
 #include <TTree_hits>
 #include <CUDA_module_map_doublet>
 #include <CUDA_geometric_cuts>
-#include <hit>
-#include <hits>
 #include <CUDA_vector_tools>
 #include <CUDA_mask>
 #include <CUDA_quick_sort>

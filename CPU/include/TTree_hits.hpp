@@ -28,6 +28,7 @@
 #include <hit>
 #include <TTree_dump>
 #include <space_point>
+//#include <strip_module_DB>
 
 /*
 //---------------------------------------------------------------------
@@ -66,12 +67,13 @@ template <class T> class TTree_hits
     std::vector<T> _x, _y, _z;
     std::vector<uint64_t> _particle_ID;
     std::vector<uint64_t> _module_ID;
-    std::vector<std::string> *_hardware;
-    std::vector<int> *_barrel_endcap;
+    std::vector<std::string> _hardware;
+    std::vector<int> _barrel_endcap;
     std::vector<uint64_t> *_particle_ID1;
     std::vector<uint64_t> *_particle_ID2;
     std::vector<int> *_layer_disk, *_eta_module, *_phi_module;
     std::vector<T> *_cluster1_x, *_cluster1_y, *_cluster1_z, *_cluster2_x, *_cluster2_y, *_cluster2_z;
+//    strip_module_DB<data_type1> *stripModuleDB;
 
 //    std::vector<uint64_t>* athena_moduleId;
 //    vector<int>* index;
@@ -114,8 +116,8 @@ template <class T> class TTree_hits
     inline const T& z () const {return _z[_position];}
     inline const uint64_t& particle_ID () const {return _particle_ID[_position];}
     inline const uint64_t& module_ID () {return _module_ID[_position];}
-    inline const std::string& hardware () const {return (*_hardware)[_position];}
-    inline const int& barrel_endcap () const {return (*_barrel_endcap)[_position];}
+    inline const std::string& hardware () const {return _hardware[_position];}
+    inline const int& barrel_endcap () const {return _barrel_endcap[_position];}
     inline const uint64_t& particle_ID1 () const {return (*_particle_ID1)[_position];}
     inline const uint64_t& particle_ID2 () const {return (*_particle_ID2)[_position];}
 

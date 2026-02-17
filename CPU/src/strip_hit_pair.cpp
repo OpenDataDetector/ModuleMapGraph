@@ -36,11 +36,21 @@ strip_hit_pair<T,DT>::strip_hit_pair (const TTree_hits<DT>& TThits, const int& h
     _hit_out = ht2;
   }
 
+  // retrieve the position of the strip modules
   std::vector<T> in_module  = StripModuleDB.get_module_position (_hit_in, TThits);
   std::vector<T> out_module = StripModuleDB.get_module_position (_hit_out, TThits);
 
-  bool in_strip_barrel = (TThits.hardware(_hit_in) == "STRIP"  &&  TThits.barrel_endcap(_hit_in) == 0);
-  bool out_strip_barrel = (TThits.hardware(_hit_out) == "STRIP" && TThits.barrel_endcap(_hit_out) == 0);
+//  TThits.get (_hit_in);
+//  std::vector<T> in_module = StripModuleDB.get_module_position (TThits.hardware(), TThits.barrel_endcap(),
+//                                                        TThits.layer_disk(), TThits.eta_module(), TThits.phi_module());
+
+//  TThits.get (_hit_out);
+//  std::vector<T> out_module = StripModuleDB.get_module_position (TThits.hardware(), TThits.barrel_endcap(),
+//                                                        TThits.layer_disk(), TThits.eta_module(), TThits.phi_module());
+
+  bool in_strip_barrel = (TThits.hardware() == "STRIP"  &&  TThits.barrel_endcap() == 0);
+  bool out_strip_barrel = (TThits.hardware() == "STRIP" && TThits.barrel_endcap() == 0);
+
   _pass_strip_range = true;
 
   if (in_strip_barrel || out_strip_barrel){

@@ -192,7 +192,7 @@ int nb_triplets = 0;
       int SP1 = SPi_mod1->second;
       TThits.get (SP1);
       uint64_t SP1_hitID = TThits.hit_id();
-      
+
       T phi_SP1 = TThits.Phi();
       T eta_SP1 = TThits.Eta();
 

@@ -2,6 +2,7 @@
  * Module Map Graph library
  * Track reconstruction for HEP
  * copyright © 2023 TORRES Heberth
+ * copyright © 2026 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -43,7 +44,7 @@ class strip_hit_pair
     T perp (const std::vector<T>&);
     T norm2_cluster1 (const int&);
     T norm2 (const std::vector<T>&);
-    T Eta (const int&);
+//    T Eta (const int&);
     T Phi (const int&);
     T Phi (const std::vector<T>&);
     T delta_phi (const T&, const T&);
@@ -51,6 +52,7 @@ class strip_hit_pair
     std::vector<T> rotate_z_axis (const std::vector<T>&, const T&);
     std::vector<T> rotate_z_axis (const T&, const T&, const T&, const T&);
     T barrel_strip_module_tilt (const char&);
+    T barrel_strip_module_sin_tilt (const char&);
     T get_edge_theta (const std::vector<T>&, const T&);
     std::tuple<T, T> get_edge_alphas (const T&);
     std::tuple<T, T> get_edge_alphas (const std::vector<T>&, const std::vector<T>&, const T&);
@@ -62,6 +64,8 @@ class strip_hit_pair
     strip_hit_pair (const TTree_hits<DT>&, const int&, const int&, strip_module_DB<T>&);
     void reconstruction ();
 
+    inline T R_in () {return _Perp_in;}
+    T Eta (const int&);
     T eta (const std::vector<T>&);
     T d_eta ();
     T d_phi ();
@@ -71,7 +75,7 @@ class strip_hit_pair
     T theta () {return _theta;}
     T alpha_in () {return _alpha_in;}
     T alpha_out () {return _alpha_out;}
-    bool pass_strip_range () {return _pass_strip_range;}
+    inline bool pass_strip_range () {return _pass_strip_range;}
     const std::vector<T>& new_hit_in () {return _new_spoint_in;}
     const std::vector<T>& new_hit_out () {return _new_spoint_out;}
 };

@@ -2,6 +2,7 @@
  * Module Map Graph library
  * Track reconstruction for HEP
  * copyright © 2023 TORRES Heberth
+ * copyright © 2026 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -12,19 +13,18 @@
 #include <strip_module_DB.hpp>
 
 
-//-----------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T>
-strip_module_DB<T>::strip_module_DB (const std::string& dbFilePath)
-//-----------------------------------------------------------------
-{
+strip_module_DB<T>::strip_module_DB (const std::string& dbFilePath){
+//---------------------------------------------------------------------------------------------------------------------
   TChain tree ("stripModules");
   TString TdbFilePath (dbFilePath);
   tree.Add (TdbFilePath);
   tree.SetEstimate (tree.GetEntries()+1);
 
-  nMods = tree.Draw ("x0:y0:z0:barrel_endcap:layer_disk:eta_module:phi_module", "", "goff");
+  _nMods = tree.Draw ("x0:y0:z0:barrel_endcap:layer_disk:eta_module:phi_module", "", "goff");
 
-  for (int i=0; i<nMods; i++) {
+  for (int i=0; i<_nMods; i++) {
     db_x0           .push_back(tree.GetVal(0)[i]);
     db_y0           .push_back(tree.GetVal(1)[i]);
     db_z0           .push_back(tree.GetVal(2)[i]);
@@ -35,50 +35,48 @@ strip_module_DB<T>::strip_module_DB (const std::string& dbFilePath)
   }
 }
 
-//-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T>
-std::vector<T> strip_module_DB<T>::get_module_position (const int& it, const int& barrel_endcap, const int& layer_disk, const int& eta_module, const int& phi_module)
-//-------------------------------------------------------------------------------------------------------------------------------------------------------------------
-{
-  if (_positions.find (it) == _positions.end()) {
-    if (barrel_endcap) _positions.insert (std::pair<int, std::vector<T>> (it, std::vector<T> (3, -9999)));
+std::vector<T> strip_module_DB<T>::get_module_position (const int& barrel_endcap, const int& layer_disk,
+                                                        const int& eta_module, const int& phi_module){
+//---------------------------------------------------------------------------------------------------------------------
+  if (barrel_endcap)
+    return std::vector<T> (3, -9999.);
 
-    for (int i=0; i<nMods; i++)
-      if (db_barrel_endcap[i] == barrel_endcap  &&  db_layer_disk[i] == layer_disk  &&  db_eta_module[i] == eta_module  &&  db_phi_module[i] == phi_module) {
-        _positions.insert (std::pair <int, std::vector<T>> (it, std::vector<T> {db_x0[i], db_y0[i], db_z0[i]}));
-        i = nMods;
-      }
-  }
+  for (int i=0; i<_nMods; i++)
+    if (db_barrel_endcap[i] == barrel_endcap  &&  db_layer_disk[i] == layer_disk &&
+        db_eta_module[i] == eta_module  &&  db_phi_module[i] == phi_module)
+      return std::vector<T> {db_x0[i], db_y0[i], db_z0[i]};
 
-  return (_positions.equal_range(it).first)->second;
+  std::cout << "ERROR: StripModuleDB::GetModPosition: Module not found: "
+            << "\tSelection was: barrel_endcap==" << int(barrel_endcap)
+            << " && layer_disk==" << int(layer_disk)
+            << " && eta_module==" << int(eta_module)
+            << " && phi_module==" << int(phi_module)
+            << std::endl;
+  exit(1);
 }
 
-//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T>
-std::vector<T> strip_module_DB<T>::get_module_position (const int& it, const std::string & hardware, const int& barrel_endcap, const int& layer_disk, const int& eta_module, const int& phi_module)
-//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-{
+std::vector<T> strip_module_DB<T>::get_module_position (const std::string & hardware, const int& barrel_endcap,
+                                                  const int& layer_disk, const int& eta_module, const int& phi_module){
+//---------------------------------------------------------------------------------------------------------------------
   std::vector<T> ret;
   ret.assign (3, -9999);
 
-  if (hardware == 2) ret = get_module_position (it, barrel_endcap, layer_disk, eta_module, phi_module);
+  if (hardware == "STRIP") ret = get_module_position (barrel_endcap, layer_disk, eta_module, phi_module);
 
   return ret;
 }
 
-//--------------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------
 template <class T>
 template <class DT>
-std::vector<T> strip_module_DB<T>::get_module_position (const int& it, const TTree_hits<DT>& TThits)
-//--------------------------------------------------------------------------------------------------
-{
-  std::vector<T> ret;
-  ret.assign (3, -9999);
-
+std::vector<T> strip_module_DB<T>::get_module_position (const int& it, const TTree_hits<DT>& TThits){
+//---------------------------------------------------------------------------------------------------------------------
   TThits.get (it);
-  if (TThits.hardware() == 2)
-   ret = get_module_position (it, TThits.barrel_endcap(), TThits.layer_disk(), TThits.eta_module(), TThits.phi_module());
-
-  return ret;
+  if (TThits.hardware() == "STRIP")
+    return get_module_position (TThits.barrel_endcap(), TThits.layer_disk(), TThits.eta_module(), TThits.phi_module());
+  else return std::vector<T> (3, -9999);
 }
-

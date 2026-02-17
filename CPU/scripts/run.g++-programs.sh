@@ -2,7 +2,7 @@
 #***********************************************************************
 #* Module Map Graph library
 #* Track reconstruction for HEP
-#* copyright © 2024,2025 COLLARD Christophe
+#* copyright © 2024,2025,2026 COLLARD Christophe
 #* Laboratoire des 2 Infinis - Toulouse - France (L2IT)
 #*
 #* This Source Code Form is subject to the terms of the Mozilla Public
@@ -20,7 +20,7 @@ ln -sf $MMG_path/install/g++/CPU/lib64 $MMG_path/install/lib64
 mkdir OUTPUT_DIR_GEN
 export ext="exe"
 PS3='please choose a program to execute: '
-programs=("Module Map Creator" "Module Map Creator (slurm)" "Module Map File Merger" "Module Map Cycles Cleaner" "Graph Builder" "Graph Builder (slurm)" "Track Builder" "Root Converter" "Return to main menu")
+programs=("Module Map Creator" "Module Map Creator (slurm)" "Module Map File Merger" "Module Map Cycles Cleaner" "Graph Builder" "Graph Builder (slurm)" "Strip Hit Pair" "Track Builder" "Root Converter" "Return to main menu")
 select opt in "${programs[@]}"; do
   case $opt in
     "Module Map Creator")
@@ -40,6 +40,9 @@ select opt in "${programs[@]}"; do
       ;;
     "Graph Builder (slurm)")
       source $MMG_path/CPU/scripts/GraphBuilder.slurm.sh
+      ;;
+    "Strip Hit Pair")
+      source $MMG_path/CPU/scripts/StripHitPair.sh
       ;;
     "Track Builder")
       source $MMG_path/CPU/scripts/TrackBuilder.sh

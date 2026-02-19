@@ -78,7 +78,7 @@ __device__ void hits_geometric_cuts (T& z0, T& phi_slope, T&deta, T& dphi,
                                      const data_type2& pi, T epsilon){
 //---------------------------------------------------------------------------------------------------------------------
   data_type2 dr = R2 - R1;
-  deta = eta1 - eta2;
+  deta = eta2 - eta1;
   dphi = phi2 - phi1;
 
   if (dphi > pi) dphi -= 2 * pi;
@@ -112,9 +112,9 @@ template <class T>
 __device__ T Diff_dydx (T *x, T *y, T *z, const int& it1, const int& it2, const int& it3, T epsilon){
 //---------------------------------------------------------------------------------------------------------------------
   data_type2 dy_12 = y[it2] - y[it1];
-  data_type2 dy_23 = y[it2] - y[it3];
-  data_type2 dx_12 = x[it1] - x[it2];
-  data_type2 dx_23 = x[it2] - x[it3];
+  data_type2 dy_23 = y[it3] - y[it2];
+  data_type2 dx_12 = x[it2] - x[it1];
+  data_type2 dx_23 = x[it3] - x[it2];
 
   data_type2 diff_dydx = 0;
   if (abs(dx_12) < epsilon) dx_12 = 0;
@@ -175,7 +175,7 @@ __global__ void hits_geometric_cuts (T *z0, T *phi_slope, T *deta, T *dphi,
 
   data_type2 dr = R2 - R1;
   data_type2 dz = z2 - z1;
-  deta[i] = eta[SP1] - eta[SP2];
+  deta[i] = eta[SP2] - eta[SP1];
   data_type2 dphi_loc = phi[SP2] - phi[SP1];
   T pipi = 2 * pi;
 

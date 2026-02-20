@@ -34,6 +34,10 @@ if(MMG_ENABLE_TIMING)
   target_compile_definitions (ModuleMapGraphGPU PUBLIC MMG_ENABLE_TIMING)
 endif()
 
+if(MMG_ENABLE_DEBUG)
+  target_compile_definitions (ModuleMapGraphGPU PUBLIC MMG_ENABLE_DEBUG)
+endif()
+
 if(MMG_USE_CUDA_LAUNCH_BOUNDS)
   target_compile_definitions (ModuleMapGraphGPU PUBLIC MMG_USE_CUDA_LAUNCH_BOUNDS)
 endif()

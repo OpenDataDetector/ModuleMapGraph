@@ -29,15 +29,25 @@ template <class T> class strip_module_DB
     std::vector<T> db_x0;
     std::vector<T> db_y0;
     std::vector<T> db_z0;
-    std::vector<char> db_barrel_endcap;
-    std::vector<char> db_layer_disk;
+    std::vector<int> db_barrel_endcap;
+    std::vector<int> db_layer_disk;
     std::vector<int> db_eta_module;
-    std::vector<char> db_phi_module;
+    std::vector<int> db_phi_module;
     std::multimap <int, std::vector<T>> _positions;
 
   public:
     strip_module_DB () {_nMods=0;}
     strip_module_DB (const std::string&);
+
+    inline int nb_modules () {return _nMods;}
+    inline const std::vector<T>& x0 () {return db_x0;}
+    inline const std::vector<T>& y0 () {return db_y0;}
+    inline const std::vector<T>& z0 () {return db_z0;}
+    inline const std::vector<int>& barrel_endcap () {return db_barrel_endcap;}
+    inline const std::vector<int>& layer_disk () {return db_layer_disk;}
+    inline const std::vector<int>& eta_module () {return db_eta_module;}
+    inline const std::vector<int>& phi_module () {return db_phi_module;}
+
     std::vector<T> get_module_position (const int&, const int&, const int&, const int&);
     std::vector<T> get_module_position (const std::string&, const int&, const int&, const int&, const int&);
     template <class DT> std::vector<T> get_module_position (const int&, const TTree_hits<DT>&);

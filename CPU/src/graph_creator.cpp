@@ -207,6 +207,11 @@ int nb_triplets = 0;
         T phi_SP2 = TThits.Phi();
 		    T eta_SP2 = TThits.Eta();
 
+//        if (_strip_hit_pair) {
+//          strip_hit_pair<data_type1,data_type2> pair (TThits, SP1, SP2, _strip_module_DB);
+//          if (!pair.pass_strip_range()) continue;
+//        }
+
         if (_phi_slice && (phi_SP2 > _phi_slice_cut2 || phi_SP2 < _phi_slice_cut1)) continue;
         if (_eta_region && (eta_SP2 > _eta_cut2 || eta_SP2 < _eta_cut1)) continue;
 

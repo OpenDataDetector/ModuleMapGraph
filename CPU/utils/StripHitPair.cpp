@@ -22,7 +22,8 @@ int main(int argc, char* argv[])
 {
   // initialize the strip module database
   // do this only once before your loop
-  strip_module_DB<data_type1> stripModuleDB ("stripModules_v00_2023-06-07.root");
+  //strip_module_DB<data_type1> stripModuleDB ("stripModules_v00_2023-06-07.root");
+  strip_module_DB<data_type1> stripModuleDB ("/sps/atlas.new/s/stark/SCTgeometry_fevrier2026/toROOT/forChristophe/geometry_reproduce.root");
   uint64_t pid = -1; // unknown pid
 
   // hit pair input info
@@ -68,6 +69,9 @@ int main(int argc, char* argv[])
                               newSpointOut, out_cluster1, out_cluster2);
   hits.add_hit (SP3);
   hits.add_hit (SP4);
+
+  std::cout << std::fixed;
+  std::cout << std::setprecision(4);
 
   std::cout << "StripHitPair example:\n\tInner hit:\n\t\tOld space point:";
   std::cout << hits.x(0) << "," << hits.y(0) << "," << hits.z(0);

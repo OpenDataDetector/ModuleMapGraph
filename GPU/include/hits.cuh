@@ -55,17 +55,20 @@ template <class T> class CUDA_hits
     int _blocks;
     int _max_size;
     std::string _event_ID;
-    std::vector<T> _R, _eta, _phi;
+    bool _extra_features;
 
     //---------
     // GPU data
     //---------
     bool _gpu_mem_allocated;
-    uint64_t *_cuda_hit_id;
+    uint64_t *_cuda_hit_id, *_cuda_module_id;
     T *_cuda_x, *_cuda_y, *_cuda_z;
-    int *_hardware, *_barrel_endcap, *_layer_disk;
+    std::string *_hardware; // PIXEL=false STRIP=true
+    int *_barrel_endcap, *_layer_disk;
+    int *_eta_module, *_phi_module;
     T *_cluster1_x, *_cluster1_y, *_cluster1_z, *_cluster2_x, *_cluster2_y, *_cluster2_z;
     T *_cuda_R, *_cuda_eta, *_cuda_phi;
+    T *_module_x, *_module_y, *_module_z;
     int *_cuda_hit_indice; // _cuda_hit_indice = indices for pts: _indice_first+1 -> indice_last
     CUDA_mask _cuda_vertices;
     bool _ACORN; // true = uses ACORN dataset
@@ -73,8 +76,13 @@ template <class T> class CUDA_hits
 
   public:
     CUDA_hits ();
-    CUDA_hits (CUDA_module_map_doublet<T>&, const uint64_t*, const uint64_t*, const T*, const T*, const T*,
-               int, int, int);
+//    CUDA_hits (CUDA_module_map_doublet<T>&, const uint64_t*, const uint64_t*, const T*, const T*, const T*,
+//               int, int, int);
+    CUDA_hits (CUDA_module_map_doublet<T>&,
+              const uint64_t*, const uint64_t*, const T*, const T*, const T*, int, int, int,
+              const std::string *hardware=nullptr, const int *barrel_endcap=nullptr, const int *layer_disk=nullptr,
+              const int *eta_module=nullptr, const int *phi_module=nullptr);
+
 //    CUDA_hits (const TTree_hits<T>&, const std::multimap<uint64_t,int>&);
 
     ~CUDA_hits ();
@@ -83,22 +91,16 @@ template <class T> class CUDA_hits
 
     void count_hits_by_module (CUDA_module_map_doublet<T>&,
                                const uint64_t*, const uint64_t*, const T*, const T*, const T*, int, int, int);
+    void fast_classify_hits_on_modules (CUDA_module_map_doublet<T>&,
+                                   const uint64_t*, const uint64_t*, const T*, const T*, const T*, int, int, int);
     void classify_hits_on_modules (CUDA_module_map_doublet<T>&,
                                    const uint64_t*, const uint64_t*, const T*, const T*, const T*, int, int, int);
+    void classify_hits_on_modules (CUDA_module_map_doublet<T>&, int, int, int);
     void add_event (const std::string&, TTree_hits<T>&, CUDA_module_map_doublet<T>&, int, int);
     void decorations ();
     void decorations (int, cudaStream_t&);
     inline std::string event_id () {return _event_ID;} // change value [0] if multiple id
-    inline T R (int i) {return _R[i];}
-    inline T eta (int i) const {return _eta[i];}
-    inline T phi (int i) const {return _phi[i];}
 
-    inline T R () const {return _R[_position];}
-    inline T eta () const {return _eta[_position];}
-    inline T phi () const {return _phi[_position];}
-    void DeviceToHost ();
-    void HostToDevice();
-    void cuda_free();
     inline int size () {return _size;}
     inline bool ACORN () const {return _ACORN;}
     inline uint64_t* cuda_hit_id () {return _cuda_hit_id;}
@@ -108,6 +110,9 @@ template <class T> class CUDA_hits
     inline T* cuda_R () {return _cuda_R;}
     inline T* cuda_eta () {return _cuda_eta;}
     inline T* cuda_phi () {return _cuda_phi;}
+    inline T* module_x () {return _module_x;}
+    inline T* module_y () {return _module_y;}
+    inline T* module_z () {return _module_z;}
     inline int* cuda_hit_indice () {return _cuda_hit_indice;}
     inline bool* cuda_vertices () {return _cuda_vertices.cuda_mask();}
     inline int* cuda_vertices_sum () {return _cuda_vertices.cuda_mask_sum();}

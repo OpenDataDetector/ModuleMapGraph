@@ -49,10 +49,10 @@ std::vector<T> strip_module_DB<T>::get_module_position (const int& barrel_endcap
       return std::vector<T> {db_x0[i], db_y0[i], db_z0[i]};
 
   std::cout << "ERROR: StripModuleDB::GetModPosition: Module not found: "
-            << "\tSelection was: barrel_endcap==" << int(barrel_endcap)
-            << " && layer_disk==" << int(layer_disk)
-            << " && eta_module==" << int(eta_module)
-            << " && phi_module==" << int(phi_module)
+            << "\tSelection was: barrel_endcap = " << barrel_endcap
+            << " && layer_disk = " << layer_disk
+            << " && eta_module = " << eta_module
+            << " && phi_module = " << phi_module
             << std::endl;
   exit(1);
 }

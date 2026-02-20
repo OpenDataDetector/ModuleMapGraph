@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 
 # Project's name
 project (ModuleMapGraph
-         VERSION 1.2.1
+         VERSION 1.3.0
          LANGUAGES CXX)
 
 cmake_policy(SET CMP0115 NEW)

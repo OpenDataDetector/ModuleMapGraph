@@ -1,7 +1,7 @@
 /***********************************************************************
  * Module Map Graph library
  * Track reconstruction for HEP
- * copyright © 2024,2025 COLLARD Christophe
+ * copyright © 2024,2025,2026 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -71,7 +71,7 @@ __global__ void is_module_map_hit (bool *mask, int *hit_indices,
 }
 
 //---------------------------------------------------------------------------------------------------------------------
-__global__ void fast_is_module_map_hit (int *hit_indices,
+__global__ void is_module_map_hit (int *hit_indices,
                                         const uint64_t *MM_ID, int MMsize, const uint64_t *hit_ID, int nb_hits){
 //---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -241,6 +241,7 @@ CUDA_hits<T>::CUDA_hits (){
   _gpu_mem_allocated = _ACORN = false;
 }
 
+/*
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
 CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, const uint64_t* hitID, const uint64_t* moduleID,
@@ -248,6 +249,20 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, const uint64_t*
 //---------------------------------------------------------------------------------------------------------------------
   _size = _position = _max_size = 0;
   _gpu_mem_allocated = _ACORN = false;
+  classify_hits_on_modules (module_map, hitID, moduleID, x, y, z, size, blocks, max_blocks);
+}
+*/
+
+//---------------------------------------------------------------------------------------------------------------------
+template <class T>
+CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, const uint64_t* hitID, const uint64_t* moduleID,
+                        const T* x, const T* y, const T* z, int size, int blocks, int max_blocks,
+                        const std::string *hardware, const int *barrel_endcap,
+                        const int *layer_disk, const int *eta_module, const int *phi_module){
+//---------------------------------------------------------------------------------------------------------------------
+  _size = _position = _max_size = 0;
+  _gpu_mem_allocated = _ACORN = false;
+  _extra_features = (hardware != nullptr);
   classify_hits_on_modules (module_map, hitID, moduleID, x, y, z, size, blocks, max_blocks);
 }
 
@@ -265,8 +280,20 @@ CUDA_hits<T>::~CUDA_hits (){
     cudaFree (_cuda_z);
     cudaFree (_cuda_y);
     cudaFree (_cuda_x);
-    //  cudaFree (_cuda_module_id);
+    cudaFree (_cuda_module_id);
     cudaFree (_cuda_hit_id);
+  }
+
+  if (_extra_features){
+    cudaFree (_phi_module);
+    cudaFree (_eta_module);
+    cudaFree (_layer_disk);
+    cudaFree (_barrel_endcap);
+    cudaFree (_hardware);
+    cudaFree (_module_z);
+    cudaFree (_module_y);
+    cudaFree (_module_x);
+    _extra_features = false;
   }
 
   _size = _position = 0;
@@ -381,6 +408,8 @@ std::cout << "nb active modules = " << nb_active_modules << reset;
   // kill duplicate hit IDs by module (low combinatory)
   //---------------------------------
 
+int old_size = _size;
+
   CUDA_mask cuda_duplicate_hits (_size);
   int *cuda_nb_hits;
   cudaMalloc (&cuda_nb_hits, nb_modules * sizeof(int));
@@ -442,12 +471,12 @@ void CUDA_hits<T>::classify_hits_on_modules(CUDA_module_map_doublet<T>& module_m
                                             const uint64_t* hitID, const uint64_t* moduleID,
                                             const T* x, const T* y, const T* z, int size, int blocks, int max_blocks){
 //---------------------------------------------------------------------------------------------------------------------
+
 #ifdef MMG_ENABLE_TIMING
   clock_t start, end;
   clock_t start_cp2gpu, end_cp2gpu;
   clock_t start_hit2module, end_hit2module;
   clock_t start_kill_duplicates, end_kill_duplicates;
-  clock_t start_scan, end_scan;
   clock_t start_reduction, end_reduction;
   clock_t start_qs, end_qs;
   clock_t start_hits_by_module, end_hits_by_module;
@@ -492,29 +521,230 @@ void CUDA_hits<T>::classify_hits_on_modules(CUDA_module_map_doublet<T>& module_m
 
   int nb_modules = module_map.module_map().size();
 
-  CUDA_mask cuda_hits_in_MM (size);
-
   int *cuda_MM_position;
   cudaMalloc (&cuda_MM_position, size * sizeof(int));
 
   dim3 grid = (((size + blocks - 1) / blocks));
+
+  // ACORN part to get original hit table-----------------------------------------------
+  int *positions;
+  cudaMalloc (&positions, size * sizeof(int));
+  init_vector<<<grid,_blocks>>> (positions, size);
+  // -----------------------------------------------------------------------------------
+
+#ifdef MMG_ENABLE_DEBUG
+  CUDA_mask cuda_hits_in_MM (size);
   is_module_map_hit<<<grid,blocks>>> (cuda_hits_in_MM.cuda_mask(), cuda_MM_position,
                                       module_map.cuda_modules_ID(), nb_modules, cuda_module_id, size);
+  _size = cuda_hits_in_MM.scan (_blocks);
+
+  //-------------------------------------------------------
+  // delete hits that are not on a module or duplicate hits
+  //-------------------------------------------------------
+  if (_size != size){
+    compact_stream (&_cuda_hit_id, cuda_hits_in_MM, _size, _blocks);
+    compact_stream (&_cuda_x, cuda_hits_in_MM, _size, _blocks);
+    compact_stream (&_cuda_y, cuda_hits_in_MM, _size, _blocks);
+    compact_stream (&_cuda_z, cuda_hits_in_MM, _size, _blocks);
+    compact_stream (&cuda_MM_position, cuda_hits_in_MM, _size, _blocks);
+    compact_stream (&positions, cuda_hits_in_MM, _size, _blocks);
+    grid = (_size + _blocks - 1) / _blocks;
+  }
+#else
+  is_module_map_hit<<<grid,blocks>>> (cuda_MM_position,
+                                      module_map.cuda_modules_ID(), nb_modules, cuda_module_id, size);
+  _size = size;
+#endif
 
   cudaFree (cuda_module_id);
+
+  //------------------------------------------------------------------------------------
+  // get nb of hits in MM (some hits may not be part of the MM or can be duplicate hits)
+  //------------------------------------------------------------------------------------
+
+  //--------------------
+  // sort hits by module
+  //--------------------
+
+  int *cuda_sorted_hit_module;
+  cudaMalloc (&cuda_sorted_hit_module, _size * sizeof(int));
+  thrust_sort_nokeysort (cuda_sorted_hit_module, cuda_MM_position, _size, _blocks);
+
+  _ACORN = true;
+  cudaMalloc (&_ACORN_positions, _size * sizeof(int));
+
+  sort (&_cuda_hit_id, cuda_sorted_hit_module, _size, _blocks);
+  sort (&_cuda_x, cuda_sorted_hit_module, _size, _blocks);
+  sort (&_cuda_y, cuda_sorted_hit_module, _size, _blocks);
+  sort (&_cuda_z, cuda_sorted_hit_module, _size, _blocks);
+  sort<<<grid,_blocks>>> (_ACORN_positions, positions, cuda_sorted_hit_module, _size);
+
+  cudaFree (positions);
+
+#ifdef MMG_ENABLE_TIMING
+  cudaDeviceSynchronize();
+  end_qs = start_hits_by_module = clock();
+#endif
+
+  //-----------------------------------------------------------------
+  // build vector with nb of hits by module (no matter the module ID)
+  //-----------------------------------------------------------------
+
+  int *cuda_sorted_MM_position;
+  cudaMalloc (&cuda_sorted_MM_position, _size * sizeof(int));
+  sort<<<grid,_blocks>>> (cuda_sorted_MM_position, cuda_MM_position, cuda_sorted_hit_module, _size);
+  cudaMalloc (&_cuda_hit_indice, (nb_modules+1) * sizeof(int));
+  cudaMemsetAsync (_cuda_hit_indice, 0, (nb_modules+1) * sizeof(int));
+//  CUDA_mask modules_mask (nb_modules);
+  modules_hits<<<grid,_blocks>>> (_cuda_hit_indice, //modules_mask.cuda_mask(),
+                                  cuda_sorted_MM_position, _size);
+//  int nb_active_modules = modules_mask.scan(_blocks);
+
+  cudaFree (cuda_sorted_MM_position);
+  cudaFree (cuda_sorted_hit_module);
+  cudaFree (cuda_MM_position);
+  cudaDeviceSynchronize();
+
+#ifdef MMG_ENABLE_TIMING
+  cudaDeviceSynchronize();
+  end_hits_by_module = clock();
+#endif
+
+  // -------------------------
+  // look for inactive modules
+  // fill _cuda_hit_indice with previous non zero value
+  // -------------------------
+
+  grid = (nb_modules + _blocks - 1) / _blocks;
+  fill_empty_module_indices<<<grid,_blocks>>> (_cuda_hit_indice, nb_modules);
 
 #ifdef MMG_ENABLE_TIMING
   cudaDeviceSynchronize();
   end_hit2module = start_kill_duplicates = clock();
 #endif
 
-  //-----------------------
-  // kill duplicate hit IDs
-  //-----------------------
+#ifdef MMG_ENABLE_DEBUG
+  //---------------------------------
+  // kill duplicate hit IDs by module (low combinatory)
+  //---------------------------------
+  CUDA_mask cuda_duplicate_hits (_size);
+  int *cuda_nb_hits;
+  cudaMalloc (&cuda_nb_hits, nb_modules * sizeof(int));
+  kill_duplicate_hitID<<<grid,_blocks>>> (cuda_duplicate_hits.cuda_mask(), cuda_nb_hits,
+                                          _cuda_hit_indice, _cuda_hit_id, nb_modules);
+
+  int *cuda_nb_hits_sum;
+  cudaMalloc (&cuda_nb_hits_sum, (nb_modules+1) * sizeof(int));
+  int nb_duplicate_hits = scan (cuda_nb_hits_sum, cuda_nb_hits, _blocks, nb_modules);
+
+  if (nb_duplicate_hits){
+    _size -= cuda_duplicate_hits.scan (_blocks);
+    vector_subtraction<<<grid,_blocks>>> (_cuda_hit_indice, cuda_nb_hits_sum, nb_modules+1);
+    compact_stream_reverse_mask (&_cuda_hit_id, cuda_duplicate_hits, _size, _blocks);
+    compact_stream_reverse_mask (&_cuda_x, cuda_duplicate_hits, _size, _blocks);
+    compact_stream_reverse_mask (&_cuda_y, cuda_duplicate_hits, _size, _blocks);
+    compact_stream_reverse_mask (&_cuda_z, cuda_duplicate_hits, _size, _blocks);
+    // reduce modules_mask.cuda_mask() and modules_mask.cuda_mask_sum()
+
+    // ACORN part to get original hit table-----------------------------------------------
+    compact_stream_reverse_mask (&_ACORN_positions, cuda_duplicate_hits, _size, _blocks);
+    // -----------------------------------------------------------------------------------
+  }
+
+  cudaFree (cuda_nb_hits_sum);
+  cudaFree (cuda_nb_hits);
+#endif
 
 #ifdef MMG_ENABLE_TIMING
   cudaDeviceSynchronize();
-  end_kill_duplicates = start_scan = clock();
+  end_kill_duplicate_hits = clock();
+#endif
+
+  //------------------
+  // deallocate memory
+  //------------------
+
+  _gpu_mem_allocated = _ACORN = true;
+  cudaMalloc (&_cuda_R, _size * sizeof(T));
+  cudaMalloc (&_cuda_eta, _size * sizeof(T));
+  cudaMalloc (&_cuda_phi, _size * sizeof(T));
+  _cuda_vertices.init (_size);
+
+#ifdef MMG_ENABLE_TIMING
+  cudaDeviceSynchronize();
+  std::chrono::system_clock::time_point end_real = std::chrono::system_clock::now();
+  end = clock ();
+
+  std::cout << magenta << "cpu time for " << size << " hits in event: " << (double)(end - start) / CLOCKS_PER_SEC * 1000 << " ms" << reset;
+  std::cout << yellow << "cpu real time: " <<  std::chrono::duration_cast<std::chrono::microseconds>(end_real - start_real).count() * 0.001 << " ms" << reset;
+  std::cout << cyan << "cpu time to copy data to GPU: " << (double)(end_cp2gpu - start_cp2gpu) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time to assign hits to modules: " << (double)(end_hit2module - start_hit2module) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time to kill duplicate hits: " << (double)(end_kill_duplicates - start_kill_duplicates) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for reduction: " << (double)(end_reduction - start_reduction) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for quick sort: " << (double)(end_qs - start_qs) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time for hits by module: " << (double)(end_hits_by_module - start_hits_by_module) / CLOCKS_PER_SEC << reset;
+  std::cout << cyan << "cpu time to kill duplicate hits: " << (double)(end_kill_duplicate_hits - start_kill_duplicate_hits) / CLOCKS_PER_SEC << reset;
+  std::cout << "initial nb elts = " << size << std::endl;
+  std::cout << "nb of elts in MM = " << _size << std::endl;
+#endif
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//---------------------------------------------------------------------------------------------------------------------
+template <class T>
+void CUDA_hits<T>::classify_hits_on_modules(CUDA_module_map_doublet<T>& module_map,
+                                            int nb_modules, int size, int max_blocks){
+//---------------------------------------------------------------------------------------------------------------------
+#ifdef MMG_ENABLE_TIMING
+  clock_t start, end;
+  clock_t start_hit2module, end_hit2module;
+  clock_t start_scan, end_scan;
+  clock_t start_reduction, end_reduction;
+  clock_t start_qs, end_qs;
+  clock_t start_hits_by_module, end_hits_by_module;
+  clock_t start_kill_duplicate_hits, end_kill_duplicate_hits;
+#endif
+
+  _position = 0;
+
+#ifdef MMG_ENABLE_TIMING
+  cudaDeviceSynchronize();
+  start = start_hit2module = clock();
+  std::chrono::system_clock::time_point start_real = std::chrono::system_clock::now();
+#endif
+
+  //----------------------
+  // assign hits to module
+  //----------------------
+
+  CUDA_mask cuda_hits_in_MM (size);
+
+  int *cuda_MM_position;
+  cudaMalloc (&cuda_MM_position, size * sizeof(int));
+
+  dim3 grid = (((size + _blocks - 1) / _blocks));
+  is_module_map_hit<<<grid,_blocks>>> (cuda_hits_in_MM.cuda_mask(), cuda_MM_position,
+                                      module_map.cuda_modules_ID(), nb_modules, _cuda_module_id, size);
+
+//  cudaFree (_cuda_module_id);
+
+#ifdef MMG_ENABLE_TIMING
+  cudaDeviceSynchronize();
+  end_hit2module = start_scan = clock();
 #endif
 
   dim3 grid_dim ((size + _blocks - 1) / _blocks); // delete this line if the previous ones are uncommented
@@ -539,6 +769,7 @@ void CUDA_hits<T>::classify_hits_on_modules(CUDA_module_map_doublet<T>& module_m
   //-------------------------------------------------------
   // delete hits that are not on a module or duplicate hits
   //-------------------------------------------------------
+
   if (_size != size){
     compact_stream (&_cuda_hit_id, cuda_hits_in_MM, _size, _blocks);
     compact_stream (&_cuda_x, cuda_hits_in_MM, _size, _blocks);
@@ -546,6 +777,15 @@ void CUDA_hits<T>::classify_hits_on_modules(CUDA_module_map_doublet<T>& module_m
     compact_stream (&_cuda_z, cuda_hits_in_MM, _size, _blocks);
     compact_stream (&cuda_MM_position, cuda_hits_in_MM, _size, _blocks);
     compact_stream (&positions, cuda_hits_in_MM, _size, _blocks);
+
+    if (_extra_features){
+//    compact_stream (&_hardware, cuda_hits_in_MM, _size, _blocks);
+    compact_stream (&_barrel_endcap, cuda_hits_in_MM, _size, _blocks);
+    compact_stream (&_layer_disk, cuda_hits_in_MM, _size, _blocks);
+    compact_stream (&_eta_module, cuda_hits_in_MM, _size, _blocks);
+    compact_stream (&_phi_module, cuda_hits_in_MM, _size, _blocks);
+    }
+
     grid_dim = (_size + _blocks - 1) / _blocks;
   }
 
@@ -565,12 +805,22 @@ void CUDA_hits<T>::classify_hits_on_modules(CUDA_module_map_doublet<T>& module_m
   _ACORN = true;
   cudaMalloc (&_ACORN_positions, _size * sizeof(int));
 
+#ifdef MMG_ENABLE_DEBUG
   sort (&_cuda_hit_id, cuda_sorted_hit_module, _size, _blocks);
   sort (&_cuda_x, cuda_sorted_hit_module, _size, _blocks);
   sort (&_cuda_y, cuda_sorted_hit_module, _size, _blocks);
   sort (&_cuda_z, cuda_sorted_hit_module, _size, _blocks);
-  sort<<<grid_dim,_blocks>>> (_ACORN_positions, positions, cuda_sorted_hit_module, _size);
 
+  if (_extra_features){
+//    sort (&_hardware, cuda_sorted_hit_module, _size, _blocks);
+    sort (&_barrel_endcap, cuda_sorted_hit_module, _size, _blocks);
+    sort (&_layer_disk, cuda_sorted_hit_module, _size, _blocks);
+    sort (&_eta_module, cuda_sorted_hit_module, _size, _blocks);
+    sort (&_phi_module, cuda_sorted_hit_module, _size, _blocks);
+  }
+#endif
+
+  sort<<<grid_dim,_blocks>>> (_ACORN_positions, positions, cuda_sorted_hit_module, _size);
   cudaFree (positions);
 
 #ifdef MMG_ENABLE_TIMING
@@ -582,17 +832,24 @@ void CUDA_hits<T>::classify_hits_on_modules(CUDA_module_map_doublet<T>& module_m
   // build vector with nb of hits by module (no matter the module ID)
   //-----------------------------------------------------------------
 
+#ifdef MMG_ENABLE_DEBUG
   int *cuda_sorted_MM_position;
   cudaMalloc (&cuda_sorted_MM_position, _size * sizeof(int));
   sort<<<grid_dim,_blocks>>> (cuda_sorted_MM_position, cuda_MM_position, cuda_sorted_hit_module, _size);
+  cudaMemcpyAsync (cuda_MM_position, cuda_sorted_MM_position, _size * sizeof(int), cudaMemcpyDeviceToDevice);
+  cudaFree (cuda_sorted_MM_position);
+#endif
+
+
   cudaMalloc (&_cuda_hit_indice, (nb_modules+1) * sizeof(int));
   cudaMemsetAsync (_cuda_hit_indice, 0, (nb_modules+1) * sizeof(int));
 //  CUDA_mask modules_mask (nb_modules);
-  modules_hits<<<grid_dim,_blocks>>> (_cuda_hit_indice, //modules_mask.cuda_mask(),
-                                      cuda_sorted_MM_position, _size);
+//  modules_hits<<<grid_dim,_blocks>>> (_cuda_hit_indice, //modules_mask.cuda_mask(),
+//                                      cuda_sorted_MM_position, _size);
 //  int nb_active_modules = modules_mask.scan(_blocks);
+  modules_hits<<<grid_dim,_blocks>>> (_cuda_hit_indice,
+                                      cuda_MM_position, _size);
 
-  cudaFree (cuda_sorted_MM_position);
   cudaFree (cuda_sorted_hit_module);
   cudaFree (cuda_MM_position);
   cudaDeviceSynchronize();
@@ -662,9 +919,7 @@ void CUDA_hits<T>::classify_hits_on_modules(CUDA_module_map_doublet<T>& module_m
 
   std::cout << magenta << "cpu time for " << size << " hits in event: " << (double)(end - start) / CLOCKS_PER_SEC * 1000 << " ms" << reset;
   std::cout << yellow << "cpu real time: " <<  std::chrono::duration_cast<std::chrono::microseconds>(end_real - start_real).count() * 0.001 << " ms" << reset;
-  std::cout << cyan << "cpu time to copy data to GPU: " << (double)(end_cp2gpu - start_cp2gpu) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time to assign hits to modules: " << (double)(end_hit2module - start_hit2module) / CLOCKS_PER_SEC << reset;
-  std::cout << cyan << "cpu time to kill duplicate hits: " << (double)(end_kill_duplicates - start_kill_duplicates) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for scan: " << (double)(end_scan - start_scan) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for reduction: " << (double)(end_reduction - start_reduction) / CLOCKS_PER_SEC << reset;
   std::cout << cyan << "cpu time for quick sort: " << (double)(end_qs - start_qs) / CLOCKS_PER_SEC << reset;
@@ -688,67 +943,58 @@ void CUDA_hits<T>::add_event (const std::string& event_id, TTree_hits<T>& TThits
 #ifdef MMG_ENABLE_TIMING
   cudaDeviceSynchronize();
   start = clock();
+  std::chrono::system_clock::time_point start_real = std::chrono::system_clock::now();
 #endif
+
+  _size = TThits.size();
+  _extra_features = TThits.extra_features();
+  int nb_modules = module_map.module_map().size();
+  _blocks = blocks;
+
+  cudaMalloc (&_cuda_hit_id, _size * sizeof(uint64_t));
+  cudaMalloc (&_cuda_module_id, _size * sizeof(uint64_t));
+  cudaMalloc (&_cuda_x, _size * sizeof(T));
+  cudaMalloc (&_cuda_y, _size * sizeof(T));
+  cudaMalloc (&_cuda_z, _size * sizeof(T));
+
+  cudaMemcpyAsync (_cuda_hit_id, TThits.event_hit_ID(), _size * sizeof(uint64_t), cudaMemcpyHostToDevice);
+  cudaMemcpyAsync (_cuda_module_id, TThits.event_module_ID(), _size * sizeof(uint64_t), cudaMemcpyHostToDevice);
+  cudaMemcpyAsync (_cuda_x, TThits.event_x(), _size * sizeof(T), cudaMemcpyHostToDevice);
+  cudaMemcpyAsync (_cuda_y, TThits.event_y(), _size * sizeof(T), cudaMemcpyHostToDevice);
+  cudaMemcpyAsync (_cuda_z, TThits.event_z(), _size * sizeof(T), cudaMemcpyHostToDevice);
+
+  if (_extra_features){
+    cudaMalloc (&_module_x, _size * sizeof(T));
+    cudaMalloc (&_module_y, _size * sizeof(T));
+    cudaMalloc (&_module_z, _size * sizeof(T));
+    cudaMalloc (&_hardware, _size * sizeof(std::string));
+    cudaMalloc (&_barrel_endcap, _size * sizeof(int));
+    cudaMalloc (&_layer_disk, _size * sizeof(int));
+    cudaMalloc (&_eta_module, _size * sizeof(int));
+    cudaMalloc (&_phi_module, _size * sizeof(int));
+
+    cudaMemcpyAsync (_module_x, TThits.event_x(), _size * sizeof(T), cudaMemcpyHostToDevice);
+    cudaMemcpyAsync (_module_y, TThits.event_y(), _size * sizeof(T), cudaMemcpyHostToDevice);
+    cudaMemcpyAsync (_module_z, TThits.event_z(), _size * sizeof(T), cudaMemcpyHostToDevice);
+    cudaMemcpyAsync (_hardware, TThits.event_hardware(), _size * sizeof(std::string), cudaMemcpyHostToDevice);
+    cudaMemcpyAsync (_barrel_endcap, TThits.event_barrel_endcap(), _size * sizeof(int), cudaMemcpyHostToDevice);
+    cudaMemcpyAsync (_layer_disk, TThits.event_layer_disk(), _size * sizeof(int), cudaMemcpyHostToDevice);
+    cudaMemcpyAsync (_eta_module, TThits.event_eta_module(), _size * sizeof(int), cudaMemcpyHostToDevice);
+    cudaMemcpyAsync (_phi_module, TThits.event_phi_module(), _size * sizeof(int), cudaMemcpyHostToDevice);
+  }
 
 //  count_hits_by_module (module_map, TThits.event_hit_ID(), TThits.event_module_ID(),
 //                            TThits.event_x(), TThits.event_y(), TThits.event_z(), TThits.size(), blocks, max_blocks);
-  classify_hits_on_modules (module_map, TThits.event_hit_ID(), TThits.event_module_ID(),
-                            TThits.event_x(), TThits.event_y(), TThits.event_z(), TThits.size(), blocks, max_blocks);
+//  classify_hits_on_modules (module_map, TThits.event_hit_ID(), TThits.event_module_ID(),
+//                            TThits.event_x(), TThits.event_y(), TThits.event_z(), TThits.size(), blocks, max_blocks);
 
-// uncomment to use same method as the one used for CPU
-/*
-  std::vector<int> hit_indice;
-  std::vector<uint64_t> hit_id;
-  std::vector<T> x, y, z;
-  hit_indice.push_back (0);
-  _event_ID = event_id;
-  _blocks = blocks;
-
-  std::vector<int> nb_hits (module_map.module_map().size(), 0);
-  for (std::pair<uint64_t, int> map : TThits.hits_map()) {
-    std::_Rb_tree_const_iterator<std::pair<const uint64_t, int>> it = module_map.module_map().find (map.first);
-    if (it != module_map.module_map().end()) {
-      int hit_location = map.second;
-      if (std::find (hit_id.begin(), hit_id.end(), TThits.hit_id(hit_location)) == hit_id.end()) {
-        nb_hits[it->second] += 1;
-        hit_id.push_back (TThits.hit_id (hit_location));
-        x.push_back (TThits.x (hit_location));
-        y.push_back (TThits.y (hit_location));
-        z.push_back (TThits.z (hit_location));
-      }
-    }
-  }
-
-  for (int i=0; i<nb_hits.size(); i++)
-    hit_indice.push_back (hit_indice[i] + nb_hits[i]);
-
-  _size = hit_indice [hit_indice.size()-1];
-
-  if (!_gpu_mem_allocated) {
-    assert (_size > 0);
-    _gpu_mem_allocated = true;
-    cudaMalloc (&_cuda_hit_id, _size * sizeof(uint64_t));
-    cudaMalloc (&_cuda_x, _size * sizeof(T));
-    cudaMalloc (&_cuda_y, _size * sizeof(T));
-    cudaMalloc (&_cuda_z, _size * sizeof(T));
-    cudaMalloc (&_cuda_R, _size * sizeof(T));
-    cudaMalloc (&_cuda_eta, _size * sizeof(T));
-    cudaMalloc (&_cuda_phi, _size * sizeof(T));
-    cudaMalloc (&_cuda_hit_indice, hit_indice.size() * sizeof(int));
-    _cuda_vertices.init (_size);
-
-    cudaMemcpy (_cuda_hit_id, hit_id.data(), _size * sizeof(uint64_t), cudaMemcpyHostToDevice);
-    cudaMemcpy (_cuda_x, x.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
-    cudaMemcpy (_cuda_y, y.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
-    cudaMemcpy (_cuda_z, z.data(), _size * sizeof(T), cudaMemcpyHostToDevice);
-    cudaMemcpy (_cuda_hit_indice, hit_indice.data(), hit_indice.size() * sizeof (int), cudaMemcpyHostToDevice);
-  }
-*/
+  classify_hits_on_modules (module_map, nb_modules, _size, max_blocks);
 
 #ifdef MMG_ENABLE_TIMING
   cudaDeviceSynchronize();
   end = clock();
-  std::cout << "pre-processing hit cpu time = " << (double)(end - start) / CLOCKS_PER_SEC << std::endl;
+  std::chrono::system_clock::time_point end_real = std::chrono::system_clock::now();
+  std::cout << red << "pre-processing hits: cpu time = " << (double)(end - start) / CLOCKS_PER_SEC << std::endl;
 #endif
 }
 

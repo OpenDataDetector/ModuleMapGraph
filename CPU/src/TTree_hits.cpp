@@ -22,9 +22,6 @@ void TTree_hits<T>::allocate_memory (){
   _particle_ID2 = new std::vector<uint64_t>;
 
   if (_extra_features) {
-    _layer_disk = new std::vector<int>;
-    _eta_module = new std::vector<int>;
-    _phi_module = new std::vector<int>;
     _cluster1_x = new std::vector<T>;
     _cluster1_y = new std::vector<T>;
     _cluster1_z = new std::vector<T>;
@@ -217,9 +214,6 @@ TTree_hits<T>::~TTree_hits (){
   delete _particle_ID2;
 
   if (_extra_features) {
-    delete _layer_disk;
-    delete _eta_module;
-    delete _phi_module;
     delete _cluster1_x;
     delete _cluster1_y;
     delete _cluster1_z;
@@ -265,9 +259,6 @@ TTree_hits<T>& TTree_hits<T>::operator = (const TTree_hits<T>& TTh){
   _phi = TTh._phi;
 
   if (_extra_features) {
-    *_layer_disk = *TTh._layer_disk;
-    *_eta_module = *TTh._eta_module;
-    *_phi_module = *TTh._phi_module;
     *_cluster1_x = *TTh._cluster1_x;
     *_cluster1_y = *TTh._cluster1_y;
     *_cluster1_z = *TTh._cluster1_z;
@@ -314,9 +305,9 @@ bool operator == (const TTree_hits<Tf>& TTh1, const TTree_hits<Tf>& TTh2){
     test *= (TTh1._particleID_TTreeHits_map == TTh1._particleID_TTreeHits_map);
 
     if (TTh1._extra_features) {
-      test *= (*TTh1._layer_disk == *TTh2._layer_disk);
-      test *= (*TTh1._eta_module == *TTh2._eta_module);
-      test *= (*TTh1._phi_module == *TTh2._phi_module);
+      test *= (TTh1._layer_disk == TTh2._layer_disk);
+      test *= (TTh1._eta_module == TTh2._eta_module);
+      test *= (TTh1._phi_module == TTh2._phi_module);
       test *= (*TTh1._cluster1_x == *TTh2._cluster1_x);
       test *= (*TTh1._cluster1_y == *TTh2._cluster1_y);
       test *= (*TTh1._cluster1_z == *TTh2._cluster1_z);
@@ -347,9 +338,9 @@ void TTree_hits<T>::add_hit (const space_point<T>& sp){
   _size++;
   _hardware.push_back(sp.hardware ());
   _barrel_endcap.push_back (sp.barrel_endcap());
-  (*_layer_disk).push_back (sp.layer_disk());
-  (*_eta_module).push_back (sp.eta_module());
-  (*_phi_module).push_back (sp.phi_module());
+  _layer_disk.push_back (sp.layer_disk());
+  _eta_module.push_back (sp.eta_module());
+  _phi_module.push_back (sp.phi_module());
   _x.push_back (sp.x());
   _y.push_back (sp.y());
   _z.push_back (sp.z());
@@ -390,7 +381,7 @@ hit<T> TTree_hits<T>::get_hit (){
 //---------------------------------------------------------------------------------------------------------------------
   if (_extra_features)
     return hit<T> (_hit_id[_position], _x[_position], _y[_position], _z[_position], _particle_ID[_position], _module_ID[_position], _hardware[_position], _barrel_endcap[_position], (*_particle_ID1)[_position], (*_particle_ID2)[_position],
-      (*_layer_disk)[_position], (*_eta_module)[_position], (*_phi_module)[_position], (*_cluster1_x)[_position], (*_cluster1_y)[_position], (*_cluster1_z)[_position], (*_cluster2_x)[_position], (*_cluster2_y)[_position], (*_cluster2_z)[_position]);
+      _layer_disk[_position], _eta_module[_position], _phi_module[_position], (*_cluster1_x)[_position], (*_cluster1_y)[_position], (*_cluster1_z)[_position], (*_cluster2_x)[_position], (*_cluster2_y)[_position], (*_cluster2_z)[_position]);
   else
     return hit<T> (_hit_id[_position], _x[_position], _y[_position], _z[_position], _particle_ID[_position], _module_ID[_position], _hardware[_position], _barrel_endcap[_position], (*_particle_ID1)[_position], (*_particle_ID2)[_position]);
 }
@@ -513,7 +504,7 @@ const int& TTree_hits<T>::layer_disk (int i) const{
   assert (_extra_features);
   assert (i>=0 && i<_size);
 
-  return (*_layer_disk)[i];
+  return _layer_disk[i];
 }
 
 
@@ -524,7 +515,7 @@ const int& TTree_hits<T>::eta_module (int i) const{
   assert (_extra_features);
   assert (i>=0 && i<_size);
 
-  return (*_eta_module)[i];
+  return _eta_module[i];
 }
 
 
@@ -535,7 +526,7 @@ const int& TTree_hits<T>::phi_module (int i) const{
   assert (_extra_features);
   assert (i>=0 && i<_size);
 
-  return (*_phi_module)[i];
+  return _phi_module[i];
 }
 
 
@@ -828,9 +819,9 @@ void TTree_hits<T>::push_back (const hit<T>& ht){
     _phi.push_back (phi);
 
     if (_extra_features) {
-      (*_layer_disk).push_back (ht.layer_disk());
-      (*_eta_module).push_back (ht.eta_module());
-      (*_phi_module).push_back (ht.phi_module());
+      _layer_disk.push_back (ht.layer_disk());
+      _eta_module.push_back (ht.eta_module());
+      _phi_module.push_back (ht.phi_module());
       (*_cluster1_x).push_back (ht.cluster1_x());
       (*_cluster1_y).push_back (ht.cluster1_y());
       (*_cluster1_z).push_back (ht.cluster1_z());

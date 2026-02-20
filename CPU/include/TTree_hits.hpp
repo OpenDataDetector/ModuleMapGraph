@@ -28,7 +28,6 @@
 #include <hit>
 #include <TTree_dump>
 #include <space_point>
-//#include <strip_module_DB>
 
 /*
 //---------------------------------------------------------------------
@@ -68,12 +67,11 @@ template <class T> class TTree_hits
     std::vector<uint64_t> _particle_ID;
     std::vector<uint64_t> _module_ID;
     std::vector<std::string> _hardware;
-    std::vector<int> _barrel_endcap;
+    std::vector<int> _barrel_endcap, _layer_disk, _eta_module, _phi_module;;
     std::vector<uint64_t> *_particle_ID1;
     std::vector<uint64_t> *_particle_ID2;
-    std::vector<int> *_layer_disk, *_eta_module, *_phi_module;
     std::vector<T> *_cluster1_x, *_cluster1_y, *_cluster1_z, *_cluster2_x, *_cluster2_y, *_cluster2_z;
-//    strip_module_DB<data_type1> *stripModuleDB;
+    std::vector<T> *_module_x, *_module_y, *_module_z;
 
 //    std::vector<uint64_t>* athena_moduleId;
 //    vector<int>* index;
@@ -121,9 +119,9 @@ template <class T> class TTree_hits
     inline const uint64_t& particle_ID1 () const {return (*_particle_ID1)[_position];}
     inline const uint64_t& particle_ID2 () const {return (*_particle_ID2)[_position];}
 
-    inline const int& layer_disk () const {return (*_layer_disk)[_position];}
-    inline const int& eta_module () const {return (*_eta_module)[_position];}
-    inline const int& phi_module () const {return (*_phi_module)[_position];}
+    inline const int& layer_disk () const {return _layer_disk[_position];}
+    inline const int& eta_module () const {return _eta_module[_position];}
+    inline const int& phi_module () const {return _phi_module[_position];}
     inline const T& x_cluster1 () const {return (*_cluster1_x)[_position];}
     inline const T& y_cluster1 () const {return (*_cluster1_y)[_position];}
     inline const T& z_cluster1 () const {return (*_cluster1_z)[_position];}
@@ -159,6 +157,12 @@ template <class T> class TTree_hits
     inline const T* event_z () {return _z.data();}
     inline const uint64_t* event_hit_ID () {return _hit_id.data();}
     inline const uint64_t* event_module_ID () {return _module_ID.data();}
+    inline const int* event_barrel_endcap () const {return _barrel_endcap.data();}
+    inline const std::string* event_hardware () const {return _hardware.data();}
+    inline const int* event_layer_disk () const {return _layer_disk.data();}
+    inline const int* event_eta_module () const {return _eta_module.data();}
+    inline const int* event_phi_module () const {return _phi_module.data();}
+
     // end data for cuda code
 
     const std::string& hardware (int) const;

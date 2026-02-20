@@ -2,7 +2,7 @@
  * Module Map Graph library
  * Track reconstruction for HEP
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023,2024,2025 COLLARD Christophe
+ * copyright © 2022,2023,2024,2025,2026 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -773,6 +773,8 @@ void module_map_triplet<T>::save_TTree (std::string MM_output)
   TFile* RootFile = TFile::Open ((MM_output + ".triplets.root").c_str(), "RECREATE");
   TTree* TreeModuleTriplets = new TTree ("TreeModuleTriplet", "Tree containing the module triplet' features");
 
+  TreeModuleTriplets -> Branch ("MMG_min_version", &_vs);
+
   //Set up the branches
   TreeModuleTriplets -> Branch ("Module1", &module1);
   TreeModuleTriplets -> Branch ("Module2", &module2);
@@ -800,6 +802,8 @@ void module_map_triplet<T>::save_TTree (std::string MM_output)
   module_doublet<T> ModuleDoublet;
   RootFile = TFile::Open ((MM_output + ".doublets.root").c_str(), "RECREATE");
   TTree* TreeModuleDoublets = new TTree ("TreeModuleDoublet", "Tree containing the module doublet' features");
+
+  TreeModuleDoublets -> Branch ("MMG_min_version", &_vs);
 
   // Set up the branches
   TreeModuleDoublets -> Branch ("Module1", &module1);//, "Module1/l");
@@ -848,6 +852,15 @@ void module_map_triplet<T>::read_TTree (std::string MM_input)
 
   TTree* TreeModuleTriplets = (TTree*) RootFile -> Get ("TreeModuleTriplet");
 
+  float version;
+  TreeModuleTriplets -> SetBranchAddress ("MMG_min_version", &version);
+  TreeModuleTriplets -> GetEntry (0);
+  if (version < _vs){
+    std::cout << red << "ERROR: Module Map " << MM_input << ".triplet.root is not compatible with this version of MMG \n";
+    std::cout << "use minimum version " << _vs << reset;
+    exit(1);
+  }
+
   //Set up the branches
   TreeModuleTriplets -> SetBranchAddress ("Module1", &module1);
   TreeModuleTriplets -> SetBranchAddress ("Module2", &module2);
@@ -855,7 +868,7 @@ void module_map_triplet<T>::read_TTree (std::string MM_input)
   ModuleTriplet.set_branch_address (TreeModuleTriplets);
 
   int nb_entries = TreeModuleTriplets -> GetEntries();
-  std::cout << "module map triplet: nb entries = " << nb_entries << std::endl;
+//  std::cout << "module map triplet: nb entries = " << nb_entries << std::endl;
 
   for (int connection=0; connection < nb_entries; connection++)
     { TreeModuleTriplets -> GetEntry (connection);
@@ -871,6 +884,14 @@ void module_map_triplet<T>::read_TTree (std::string MM_input)
   if (!RootFile) throw std::invalid_argument ("Cannot open file " + MM_input + "doublet.root");
 
   TTree* TreeModuleDoublets = (TTree*) RootFile -> Get ("TreeModuleDoublet");
+
+  TreeModuleDoublets -> SetBranchAddress ("MMG_min_version", &version);
+  TreeModuleDoublets -> GetEntry (0);
+  if (version < _vs){
+    std::cout << red << "ERROR: Module Map " << MM_input << ".doublet.root is not compatible with this version of MMG \n";
+    std::cout << "use minimum version " << _vs << reset;
+    exit(1);
+  }
 
   //Set up the branches
   TreeModuleDoublets -> SetBranchAddress ("Module1", &module1);

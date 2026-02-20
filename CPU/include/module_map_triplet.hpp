@@ -2,7 +2,7 @@
  * Module Map Graph library
  * Track reconstruction for HEP
  * copyright © 2022,2023 ROUGIER Charline
- * copyright © 2022,2023,2024,2025 COLLARD Christophe
+ * copyright © 2022,2023,2024,2025,2026 COLLARD Christophe
  * Laboratoire des 2 Infinis - Toulouse - France (L2IT)
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -43,6 +43,9 @@ template <class T> class module_map_triplet : public TObject
 //==========================================================
 {
   private:
+    // minimum vs of MMG for this Module Map
+    float _vs=1.3;
+
     bool _strip_hit_pair;
     bool _closest_to_vertex;
     // event nb / modules triplet nb (ex: 1,2,3) / module_triplet

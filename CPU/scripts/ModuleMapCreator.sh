@@ -2,6 +2,7 @@ rm OUTPUT_DIR_GEN/*
 ModuleMapCreator.exe \
     --input-dir=events.Jan \
     --input-filename-pattern=event \
+    --input-module-map=ModuleMap.2024.20evts.2 \
     --output-module-map=ModuleMap.2024.20evts.2 \
     --save-module-map-on-disk-root=true \
     --save-module-map-on-disk-txt=true \

@@ -43,7 +43,7 @@ geometric_cuts<T>::geometric_cuts (const TTree_hits<V>& TThits, const int& it1, 
   _dr = R2 - R1;
   T dz = z2 - z1;
 
-  _deta = TThits.Eta(it1) - TThits.Eta(it2);
+  _deta = TThits.Eta(it2) - TThits.Eta(it1);
   _dphi = TThits.Phi(it2) - TThits.Phi(it1);
 
   if (_dphi > std::numbers::pi_v<T>) _dphi -= 2 * std::numbers::pi_v<T>;
@@ -67,14 +67,10 @@ template <class T>
 T Diff_dydx (const TTree_hits<T>& TThits, const int& it1, const int& it2, const int& it3)
 //---------------------------------------------------------------------------------------
 {
-//////////////////////////////////////////
-// warning : recalculate the MM and then the nb of edges
-// !!!!!!!!!! typo dy_12 = y1 - y2 !!!!!!
-//////////////////////////////////////////
   T dy_12 = TThits.y(it2) - TThits.y(it1);
-  T dy_23 = TThits.y(it2) - TThits.y(it3);
-  T dx_12 = TThits.x(it1) - TThits.x(it2);
-  T dx_23 = TThits.x(it2) - TThits.x(it3);
+  T dy_23 = TThits.y(it3) - TThits.y(it2);
+  T dx_12 = TThits.x(it2) - TThits.x(it1);
+  T dx_23 = TThits.x(it3) - TThits.x(it2);
 
   if (abs(dx_12) < epsilon<T>()) dx_12 = 0;
   if (abs(dx_23) < epsilon<T>()) dx_23 = 0;

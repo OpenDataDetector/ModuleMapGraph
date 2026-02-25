@@ -9,7 +9,9 @@
 
 set_and_check(ModuleMapGraph_INCLUDE_DIR "@PACKAGE_CMAKE_INSTALL_INCLUDEDIR@")
 set_and_check(ModuleMapGraph_LIBRARY_DIR "@PACKAGE_CMAKE_INSTALL_LIBDIR@" )
-set_and_check(ModuleMapGraph_BIN_DIR "@PACKAGE_CMAKE_INSTALL_BINDIR@" )
+if(@MMG_BUILD_EXECUTABLES@)
+  set_and_check(ModuleMapGraph_BIN_DIR "@PACKAGE_CMAKE_INSTALL_BINDIR@")
+endif()
 set_and_check(ModuleMapGraph_CMAKE_DIR "@PACKAGE_CMAKE_INSTALL_CMAKEDIR@" )
 
 

@@ -18,6 +18,7 @@ option(MMG_ENABLE_DEBUG OFF "Enable code debugging functions")
 option(MMG_USE_CUDA_LAUNCH_BOUNDS "Whether to use launch bounds to optimize performance")
 option(MMG_WITH_NUMPY_EXPORT ON "Add methods to export to numpy *.npz")
 option(MMG_WITH_PYTORCH_EXPORT OFF "Add methods to export to pytorch *.pyg")
+option(MMG_BUILD_EXECUTABLES "Build executables (set to OFF for library-only usage)" ON)
 
 # minimal dependency versions. they are defined here in a single place so
 # they can be easily upgraded, although they might not be used if the

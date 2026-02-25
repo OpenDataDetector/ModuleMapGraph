@@ -164,27 +164,30 @@ add_library(ModuleMapGraph::CPU ALIAS CPU)
 # ===============
 # CPU Executables
 # ===============
-add_executable (c++.vs.exe utils/c++.vs.cpp)
-add_executable (ModuleMapCreator.exe utils/ModuleMapCreator.cpp)
-add_executable (ModuleMapCreatorDouble.exe utils/ModuleMapCreatorDouble.cpp)
-add_executable (GraphBuilder.exe utils/GraphBuilder.cpp)
-add_executable (converter.exe utils/root_converter.cpp)
-add_executable (ModuleMapFileMerger.exe utils/ModuleMapFileMerger.cpp)
-add_executable (ModuleMapFileMergerDouble.exe utils/ModuleMapFileMergerDouble.cpp)
-add_executable (ModuleMapCyclesCleaner.exe utils/ModuleMapCyclesCleaner.cpp)
-add_executable (ModuleMapRoot2Txt.exe utils/ModuleMapRoot2Txt.cpp)
-add_executable (StripHitPair.exe utils/StripHitPair.cpp)
 
-target_link_libraries (c++.vs.exe)
-target_link_libraries (ModuleMapCreator.exe ModuleMapGraphHits ModuleMapGraphParticles ModuleMapGraphMMG ModuleMapGraphModuleMap)
-target_link_libraries (ModuleMapCreatorDouble.exe ModuleMapGraphHits ModuleMapGraphParticles ModuleMapGraphMMG ModuleMapGraphModuleMap)
-target_link_libraries (GraphBuilder.exe ModuleMapGraphHits ModuleMapGraphParticles ModuleMapGraphMMG ModuleMapGraphGraph)
-target_link_libraries (converter.exe ModuleMapGraphHits ModuleMapGraphParticles ModuleMapGraphMMG)
-target_link_libraries (ModuleMapFileMerger.exe CPU_deps)
-target_link_libraries (ModuleMapFileMergerDouble.exe CPU_deps)
-target_link_libraries (ModuleMapCyclesCleaner.exe CPU_deps)
-target_link_libraries (ModuleMapRoot2Txt.exe CPU_deps)
-target_link_libraries (StripHitPair.exe ModuleMapGraphHits ModuleMapGraphGraph)
+if(MMG_BUILD_EXECUTABLES)
+  add_executable (c++.vs.exe utils/c++.vs.cpp)
+  add_executable (ModuleMapCreator.exe utils/ModuleMapCreator.cpp)
+  add_executable (ModuleMapCreatorDouble.exe utils/ModuleMapCreatorDouble.cpp)
+  add_executable (GraphBuilder.exe utils/GraphBuilder.cpp)
+  add_executable (converter.exe utils/root_converter.cpp)
+  add_executable (ModuleMapFileMerger.exe utils/ModuleMapFileMerger.cpp)
+  add_executable (ModuleMapFileMergerDouble.exe utils/ModuleMapFileMergerDouble.cpp)
+  add_executable (ModuleMapCyclesCleaner.exe utils/ModuleMapCyclesCleaner.cpp)
+  add_executable (ModuleMapRoot2Txt.exe utils/ModuleMapRoot2Txt.cpp)
+  add_executable (StripHitPair.exe utils/StripHitPair.cpp)
+
+  target_link_libraries (c++.vs.exe)
+  target_link_libraries (ModuleMapCreator.exe ModuleMapGraphHits ModuleMapGraphParticles ModuleMapGraphMMG ModuleMapGraphModuleMap)
+  target_link_libraries (ModuleMapCreatorDouble.exe ModuleMapGraphHits ModuleMapGraphParticles ModuleMapGraphMMG ModuleMapGraphModuleMap)
+  target_link_libraries (GraphBuilder.exe ModuleMapGraphHits ModuleMapGraphParticles ModuleMapGraphMMG ModuleMapGraphGraph)
+  target_link_libraries (converter.exe ModuleMapGraphHits ModuleMapGraphParticles ModuleMapGraphMMG)
+  target_link_libraries (ModuleMapFileMerger.exe CPU_deps)
+  target_link_libraries (ModuleMapFileMergerDouble.exe CPU_deps)
+  target_link_libraries (ModuleMapCyclesCleaner.exe CPU_deps)
+  target_link_libraries (ModuleMapRoot2Txt.exe CPU_deps)
+  target_link_libraries (StripHitPair.exe ModuleMapGraphHits ModuleMapGraphGraph)
+endif()
 
 # =======
 # Install
@@ -193,12 +196,20 @@ target_link_libraries (StripHitPair.exe ModuleMapGraphHits ModuleMapGraphGraph)
 install(
   TARGETS
     CPU CPU_deps ModuleMapGraphMMG ModuleMapGraphHits ModuleMapGraphGraph ModuleMapGraphParticles ModuleMapGraphModuleMap
-    c++.vs.exe ModuleMapCreator.exe ModuleMapCreatorDouble.exe GraphBuilder.exe StripHitPair.exe converter.exe
-    ModuleMapFileMerger.exe ModuleMapFileMergerDouble.exe ModuleMapCyclesCleaner.exe ModuleMapRoot2Txt.exe
   EXPORT ModuleMapGraph
   COMPONENT CPU
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+
+if(MMG_BUILD_EXECUTABLES)
+  install(
+    TARGETS
+      c++.vs.exe ModuleMapCreator.exe ModuleMapCreatorDouble.exe GraphBuilder.exe StripHitPair.exe converter.exe
+      ModuleMapFileMerger.exe ModuleMapFileMergerDouble.exe ModuleMapCyclesCleaner.exe ModuleMapRoot2Txt.exe
+    EXPORT ModuleMapGraph
+    COMPONENT CPU
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif()
 install(
   DIRECTORY include/
   COMPONENT CPU

@@ -20,22 +20,31 @@ target_include_directories(ModuleMapGraphMPI PUBLIC
 )
 
 
-add_executable (ModuleMapCreator.mpi.exe utils/ModuleMapCreator.mpi.cpp)
-add_executable (ModuleMapScheduler.exe utils/ModuleMapScheduler.cpp)
-add_executable (ModuleMapReschedule.exe utils/ModuleMapReschedule.cpp)
+if(MMG_BUILD_EXECUTABLES)
+  add_executable (ModuleMapCreator.mpi.exe utils/ModuleMapCreator.mpi.cpp)
+  add_executable (ModuleMapScheduler.exe utils/ModuleMapScheduler.cpp)
+  add_executable (ModuleMapReschedule.exe utils/ModuleMapReschedule.cpp)
 
-
-#target_link_libraries (ModuleMapCreator.mpi.exe ModuleMapGraphHits ModuleMapGraphParticles GraphCreator ModuleMapGraphModuleMap ModuleMapGraphMPI CPU_deps MPI::MPI_CXX)
-target_link_libraries (ModuleMapCreator.mpi.exe ModuleMapGraphHits ModuleMapGraphParticles ModuleMapGraphModuleMap ModuleMapGraphMPI CPU_deps MPI::MPI_CXX)
-target_link_libraries (ModuleMapScheduler.exe MPI::MPI_CXX CPU_deps)
-target_link_libraries (ModuleMapReschedule.exe MPI::MPI_CXX CPU_deps)
+  #target_link_libraries (ModuleMapCreator.mpi.exe ModuleMapGraphHits ModuleMapGraphParticles GraphCreator ModuleMapGraphModuleMap ModuleMapGraphMPI CPU_deps MPI::MPI_CXX)
+  target_link_libraries (ModuleMapCreator.mpi.exe ModuleMapGraphHits ModuleMapGraphParticles ModuleMapGraphModuleMap ModuleMapGraphMPI CPU_deps MPI::MPI_CXX)
+  target_link_libraries (ModuleMapScheduler.exe MPI::MPI_CXX CPU_deps)
+  target_link_libraries (ModuleMapReschedule.exe MPI::MPI_CXX CPU_deps)
+endif()
 
 
 ### Install
 install(
-  TARGETS ModuleMapGraphMPI ModuleMapCreator.mpi.exe ModuleMapScheduler.exe ModuleMapReschedule.exe
+  TARGETS ModuleMapGraphMPI
   EXPORT ModuleMapGraph
   COMPONENT MPI
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
+
+if(MMG_BUILD_EXECUTABLES)
+  install(
+    TARGETS ModuleMapCreator.mpi.exe ModuleMapScheduler.exe ModuleMapReschedule.exe
+    EXPORT ModuleMapGraph
+    COMPONENT MPI
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+  )
+endif()

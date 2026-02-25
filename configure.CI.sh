@@ -17,7 +17,7 @@ if [[ $target == 'cpu' ]];then
     ext="g++/CPU"
 elif [[ $target == 'gpu' ]];then
     source setup_cvmfs_lcg.gpu.sh
-    ext="nvcc/GPU"
+    ext="nvcc"
 else
     echo "Unsupported target $target, please use either 'cpu'or 'gpu'"
     exit

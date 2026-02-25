@@ -1,7 +1,7 @@
 #***********************************************************************
 #* Module Map Graph library
 #* Track reconstruction for HEP
-#* copyright © 2024 VALLIER Alexis
+#* copyright © 2024-2026 VALLIER Alexis
 #* Laboratoire des 2 Infinis - Toulouse - France (L2IT)
 #*
 #* This Source Code Form is subject to the terms of the Mozilla Public
@@ -9,7 +9,6 @@
 #* file, You can obtain one at https://mozilla.org/MPL/2.0/.
 #***********************************************************************/
 
-import sys
 import os
 from clean_module_map import clean_module_map
 from compute_module_map_mean_rms import compute_mean_rms

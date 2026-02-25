@@ -12,7 +12,31 @@ build-cpu-g++:
   script:
     - echo "g++ compilation"
     - source configure.CI.sh cpu
-    - source CPU/scripts/compile.g++.sh
+    - cmake --preset g++
+    - cmake --build --preset g++
+    - cmake --install build/g++
+  artifacts:
+    paths:
+      - install
+    expire_in: 60 minutes
+
+build-cpu-clang++:
+  tags:
+    # Make you job be executed in a shared runner that has CVMFS mounted
+    - k8s-cvmfs
+  stage: build
+  before_script:
+    # Need to have acces to eos, so login with gnn4itk service account
+    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
+    - yum install -y which # needed for LCG setup
+    - yum install -y R # needed for LCG setup
+    - yum install -y mesa-libGL # needed for LCG setup
+  script:
+    - echo "clang++ compilation"
+    - source configure.CI.sh cpu
+    - cmake --preset clang++
+    - cmake --build --preset clang++
+    - cmake --install build/clang++
   artifacts:
     paths:
       - install

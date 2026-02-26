@@ -11,7 +11,7 @@
  # file, You can obtain one at https://mozilla.org/MPL/2.0/.
  #**********************************************************************/
 
-target=${1:-'cpu'}
+target=${1:-'g++'}
 
 if test -n "$BASH_SOURCE"; then
   this_script=$BASH_SOURCE
@@ -23,14 +23,17 @@ else
   return
 fi
 
-if [[ $target == 'cpu' ]];then
+if [[ $target == 'g++' ]];then
     source setup_cvmfs_lcg107.cpu.sh
     ext="g++/CPU"
+if [[ $target == 'clang++' ]];then
+    source setup_cvmfs_lcg107.cpu.sh gcc11
+    ext="clang++/CPU"
 elif [[ $target == 'gpu' ]];then
     source setup_cvmfs_lcg107.gpu.sh
     ext="nvcc"
 else
-    echo "Unsupported target $target, please use either 'cpu'or 'gpu'"
+    echo "Unsupported target $target, please use either 'g++', 'clang++', or 'gpu'"
     exit
 fi
 

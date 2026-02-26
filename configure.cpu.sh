@@ -10,4 +10,6 @@
  # file, You can obtain one at https://mozilla.org/MPL/2.0/.
  #**********************************************************************/
 
-source setup_cvmfs_lcg107.cpu.sh
+gcc_version=${1:-'gcc13'}
+
+source setup_cvmfs_lcg107.cpu.sh $gcc_version

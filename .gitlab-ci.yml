@@ -56,8 +56,8 @@ build-gpu-nvcc:
   script:
     - echo "CUDA compilation"
     - source configure.CI.sh gpu
-    - cmake -H. -B build/nvcc -DCMAKE_CXX_FLAGS="-w -Ofast" -DCMAKE_CUDA_FLAGS=" -w -pthread -lstdc++fs -O3 -allow-unsupported-compiler" -DCMAKE_POSITION_INDEPENDENT_CODE=OFF -DCMAKE_CXX_COMPILER=g++ -DCMAKE_CUDA_COMPILER=nvcc -DMMG_USE_CUDA=ON -DMMG_WITH_PYTORCH_EXPORT=NO -DMMG_MMG_USE_CUDA_LAUNCH_BOUNDS=YES -DCMAKE_INSTALL_PREFIX=install/nvcc/ -DMMG_ENABLE_TIMING=OFF
-    - cmake --build build/nvcc -j 8 --
+    - cmake --preset nvcc
+    - cmake --build --preset nvcc
     - cmake --install build/nvcc
   artifacts:
     paths:
@@ -99,7 +99,7 @@ GraphBuilder_dummy_cpu_g++:
     - echo "g++ CI"
     - source configure.CI.sh cpu
     - echo  -e "\033[33;34mPlease wait, Graph Builder dry run ...\033[0m"
-    - ./CI/CPU/scripts/graph_builder/GraphBuilder.CI.sh
+    -  ./CI/CPU/scripts/graph_builder/GraphBuilder.CI.sh
 
 
 GraphBuilder_dummy_gpu_nvcc:
@@ -117,10 +117,8 @@ GraphBuilder_dummy_gpu_nvcc:
   script:
     - echo "CUDA CI"
     - source configure.CI.sh gpu
-    - echo  -e "\033[33;34mPlease wait, Graph Builder tests in progress on the 2024 dataset ...\033[0m"
-    # - ldd $MMG_path/build/bin/GraphBuilder.exe
-    # - uname -a
-    # - ls /etc/yum.repos.d
+    - echo  -e "\033[33;34mPlease wait, Graph Builder dry run ...\033[0m"
+    -  ./CI/CPU/scripts/GraphBuilder.CI.sh
 
 
 # GraphBuilder_2024_cpu_g++:

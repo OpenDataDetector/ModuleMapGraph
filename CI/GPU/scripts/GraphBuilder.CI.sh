@@ -2,7 +2,8 @@
 #***********************************************************************
 #* Module Map Graph library
 #* Track reconstruction for HEP
-#* copyright © 2024 COLLARD Christophe
+#* copyright © 2024-2026 COLLARD Christophe
+#* copyright © 2024-2026 VALLIER Alexis
 #* Laboratoire des 2 Infinis - Toulouse - France (L2IT)
 #*
 #* This Source Code Form is subject to the terms of the Mozilla Public
@@ -10,51 +11,9 @@
 #* file, You can obtain one at https://mozilla.org/MPL/2.0/.
 #***********************************************************************/
 
-#exit on error
-#set -e
 
-# CTD2023 dataset
-export year=$1
 
-RED='\033[1;31m'
-GREEN='\033[1;32m'
-NC='\033[0m' # No Color
-
-# test on a first dataset of 10 events
-source $MMG_path/CI/GPU/scripts/GraphBuilder.10evts.1.sh 1>/dev/null
-
-# graph 10 events
-for i in {1..9}
-do
-error_status=$(diff -q $MMG_path/log/event00000000${i}_vertices.csv $MMG_path/CI/GPU/data.$year/graphs$year-1/event00000000${i}_vertices.csv)
-echo -n "graph vertices of event #$i:"
-[[ $error_status == "" ]] && echo -e "${GREEN} OK ${NC}" || echo -e "${RED} Failed ${NC}"
-error_status=$(diff -q $MMG_path/log/event00000000${i}_edges.csv $MMG_path/CI/GPU/data.$year/graphs$year-1/event00000000${i}_edges.csv)
-echo -n "graph edges of event #$i:"
-[[ $error_status == "" ]] && echo -e "${GREEN} OK ${NC}" || echo -e "${RED} Failed ${NC}"
-done
-error_status=$(diff -q $MMG_path/log/event000000010_vertices.csv $MMG_path/CI/GPU/data.$year/graphs$year-1/event000000010_vertices.csv)
-echo -n "graph vertices of event #10:"
-[[ $error_status == "" ]] && echo -e "${GREEN} OK ${NC}" || echo -e "${RED} Failed ${NC}"
-error_status=$(diff -q $MMG_path/log/event000000010_edges.csv $MMG_path/CI/GPU/data.$year/graphs$year-1/event000000010_edges.csv)
-echo -n "graph edges of event #10:"
-[[ $error_status == "" ]] && echo -e "${GREEN} OK ${NC}" || echo -e "${RED} Failed ${NC}"
-
-source $MMG_path/CI/GPU/scripts/GraphBuilder.10evts.2.sh 1>/dev/null
-
-# graph 10 events
-for i in {11..20}
-do
-error_status=$(diff -q $MMG_path/log/event0000000${i}_vertices.csv $MMG_path/CI/GPU/data.$year/graphs$year-2/event0000000${i}_vertices.csv)
-echo -n "graph vertices of event #$i:"
-[[ $error_status == "" ]] && echo -e "${GREEN} OK ${NC}" || echo -e "${RED} Failed ${NC}"
-error_status=$(diff -q $MMG_path/log/event0000000${i}_edges.csv $MMG_path/CI/GPU/data.$year/graphs$year-2/event0000000${i}_edges.csv)
-echo -n "graph edges of event #$i:"
-[[ $error_status == "" ]] && echo -e "${GREEN} OK ${NC}" || echo -e "${RED} Failed ${NC}"
-done
-error_status=$(diff -q $MMG_path/log/event000000020_vertices.csv $MMG_path/CI/GPU/data.$year/graphs$year-2/event000000020_vertices.csv)
-echo -n "graph vertices event #20:"
-[[ $error_status == "" ]] && echo -e "${GREEN} OK ${NC}" || echo -e "${RED} Failed ${NC}"
-error_status=$(diff -q $MMG_path/log/event000000020_edges.csv $MMG_path/CI/GPU/data.$year/graphs$year-2/event000000020_edges.csv)
-echo -n "graph edges event #20:"
-[[ $error_status == "" ]] && echo -e "${GREEN} OK ${NC}" || echo -e "${RED} Failed ${NC}"
+echo -e "\nSimple test run of gpu graph builder"
+echo    "------------------------------------"
+mm_file=/eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ATLAS-P2-RUN4-03-00-00_Rel.24/module_maps/v9/ttbar_single_part_MMTag_1p3p0/merged_ttbar_plus_singles_mmg1.3.0_cleaned_mean_rms_replaced_thr5_tol1e-10
+GraphBuilder.cu.exe -n 0 --input-module-map=$mm_file

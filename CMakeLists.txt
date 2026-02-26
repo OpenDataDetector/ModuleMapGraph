@@ -39,7 +39,6 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 find_package (Boost ${boost_version} REQUIRED COMPONENTS program_options unit_test_framework graph regex)
 find_package(ROOT ${root_version} REQUIRED CONFIG COMPONENTS Core Geom GenVector Hist Tree TreePlayer)
 find_package(Threads)
-find_package(TBB CONFIG REQUIRED)
 
 if(MMG_WITH_NUMPY_EXPORT)
   message(STATUS "Compile with numpy export enabled")

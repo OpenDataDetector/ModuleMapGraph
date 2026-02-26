@@ -118,7 +118,7 @@ GraphBuilder_dummy_gpu_nvcc:
     - echo "CUDA CI"
     - source configure.CI.sh gpu
     - echo  -e "\033[33;34mPlease wait, Graph Builder dry run ...\033[0m"
-    -  ./CI/CPU/scripts/GraphBuilder.CI.sh
+    -  ./CI/GPU/scripts/GraphBuilder.CI.sh
 
 
 # GraphBuilder_2024_cpu_g++:

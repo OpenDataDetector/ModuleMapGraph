@@ -49,7 +49,8 @@ def compute_doublets_mm_from_triplets_mm(triplets_mm_file,nTriplets=-1):
     i=0
     tmp_12 = dict()
     tmp_23 = dict()
-    
+    mmg_min_version = 0.
+
     for e in tree_triplets:
 
         if nTriplets>0 and i>=nTriplets:
@@ -58,6 +59,7 @@ def compute_doublets_mm_from_triplets_mm(triplets_mm_file,nTriplets=-1):
         if i%freq==0 :
             print(f"{(100.0*i)/Nentries:.0f}% processed")
 
+        mmg_min_version = e.MMG_min_version
         module1 = e.Module1
         module2 = e.Module2
         module3 = e.Module3
@@ -143,6 +145,7 @@ def compute_doublets_mm_from_triplets_mm(triplets_mm_file,nTriplets=-1):
     # Save the new module map in a TTree
     # ----------------------------------
     print("Saving doublets module map in ROOT TTree")
+    MMG_min_version = [ mmg_min_version ] * len(doublets)
     module1 = []
     module2 = []
     for m in doublets:
@@ -150,7 +153,8 @@ def compute_doublets_mm_from_triplets_mm(triplets_mm_file,nTriplets=-1):
         module2.append(m[1])
 
     modules = { "Module1":np.array(module1,dtype=np.uint64), 
-                "Module2":np.array(module2,dtype=np.uint64) }
+                "Module2":np.array(module2,dtype=np.uint64), 
+                "MMG_min_version": np.array(MMG_min_version,dtype=np.float32) }
 
     cuts = { c:[] for c in cuts_12}
 

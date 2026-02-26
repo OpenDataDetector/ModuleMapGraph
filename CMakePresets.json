@@ -59,10 +59,24 @@
         "CMAKE_POSITION_INDEPENDENT_CODE": "OFF",
         "MMG_USE_CUDA": "ON",
         "MMG_WITH_PYTORCH_EXPORT": "OFF",
-        "MMG_MMG_USE_CUDA_LAUNCH_BOUNDS": "ON",
-        "MMG_ENABLE_TIMING": "OFF"
+        "MMG_USE_CUDA_LAUNCH_BOUNDS": "ON"
+      }
+    },
+
+    {
+      "name": "nvcc-timing-debug",
+      "inherits": "nvcc",
+      "displayName": "CUDA config with nvcc",
+      "description": "CUDA build using nvcc for debug and timing",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/nvcc",
+      "installDir": "${sourceDir}/install/nvcc",
+      "cacheVariables": {
+        "MMG_ENABLE_TIMING": "ON",
+        "MMG_ENABLE_DEBUG": "ON"
       }
     }
+
   ],
 
 

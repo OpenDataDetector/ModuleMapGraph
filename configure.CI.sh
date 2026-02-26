@@ -24,9 +24,9 @@ else
 fi
 
 if [[ $target == 'g++' ]];then
-    source setup_cvmfs_lcg107.cpu.sh
+    source setup_cvmfs_lcg107.cpu.sh gcc13
     ext="g++/CPU"
-if [[ $target == 'clang++' ]];then
+elif [[ $target == 'clang++' ]];then
     source setup_cvmfs_lcg107.cpu.sh gcc11
     ext="clang++/CPU"
 elif [[ $target == 'gpu' ]];then

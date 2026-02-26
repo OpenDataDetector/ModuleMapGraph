@@ -15,8 +15,6 @@
       "generator": "Unix Makefiles",
       "cacheVariables": {
         "CMAKE_CXX_FLAGS": "-w -O3",
-
-        "CMAKE_PREFIX_PATH": "/cvmfs/sft.cern.ch/lcg/views/LCG_107/x86_64-el9-gcc13-opt/lib/python3.11/site-packages",
         "MMG_WITH_NUMPY_EXPORT": "ON",
         "MMG_WITH_PYTORCH_EXPORT": "ON"
       }
@@ -29,7 +27,8 @@
       "binaryDir": "${sourceDir}/build/g++",
       "installDir": "${sourceDir}/install/g++/CPU",
       "cacheVariables": {
-        "CMAKE_CXX_COMPILER": "g++"
+        "CMAKE_CXX_COMPILER": "g++",
+        "CMAKE_PREFIX_PATH": "/cvmfs/sft.cern.ch/lcg/views/LCG_107/x86_64-el9-gcc13-opt/lib/python3.11/site-packages"
       }
     },
     {
@@ -40,7 +39,8 @@
       "binaryDir": "${sourceDir}/build/clang++",
       "installDir": "${sourceDir}/install/clang++/CPU",
       "cacheVariables": {
-        "CMAKE_CXX_COMPILER": "clang++"
+        "CMAKE_CXX_COMPILER": "clang++",
+        "CMAKE_PREFIX_PATH": "/cvmfs/sft.cern.ch/lcg/views/LCG_107/x86_64-el9-gcc11-opt/lib/python3.11/site-packages"
       }
     },
 

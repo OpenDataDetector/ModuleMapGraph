@@ -1,5 +1,5 @@
 #!/bin/sh -i
-# setup appropriate LCG 105 release via cvmfs
+# setup appropriate LCG 107 release via cvmfs
 
 if test -e /etc/centos-release && grep 'CentOS Linux release 7' /etc/centos-release; then
   lcg_os=centos7

@@ -19,6 +19,3 @@ lcg_platform=x86_64-${lcg_os}-${lcg_compiler}
 
 lcg_view=/cvmfs/sft.cern.ch/lcg/views/${lcg_release}/${lcg_platform}
 source ${lcg_view}/setup.sh
-
-lcg_view_cuda=/cvmfs/sft.cern.ch/lcg/views/${lcg_release}/${lcg_platform}
-source ${lcg_view_cuda}/setup.sh

@@ -98,8 +98,9 @@ GraphBuilder_dummy_cpu_g++:
   script:
     - echo "g++ CI"
     - source configure.CI.sh cpu
-    - echo  -e "\033[33;34mPlease wait, Graph Builder tests in progress on the CTD2023 dataset ...\033[0m"
-    - GraphBuilder.exe  --help
+    - echo  -e "\033[33;34mPlease wait, Graph Builder dry run ...\033[0m"
+    - ./CI/CPU/scripts/graph_builder/GraphBuilder.CI.sh
+
 
 GraphBuilder_dummy_gpu_nvcc:
   tags:
@@ -120,7 +121,6 @@ GraphBuilder_dummy_gpu_nvcc:
     # - ldd $MMG_path/build/bin/GraphBuilder.exe
     # - uname -a
     # - ls /etc/yum.repos.d
-    - GraphBuilder.cu.exe --help
 
 
 # GraphBuilder_2024_cpu_g++:

@@ -62,7 +62,7 @@
 # compare_files $MMG_path/log/event0000000${i}_TARGET.txt $MMG_path/CI/CPU/data.$year/graphs$year-2/event0000000${i}_TARGET.txt "graph true event #$i:"
 # done
 
-echo -e "\nSimple run test of cpu graph builder"
+echo -e "\nSimple test run of cpu graph builder"
 echo    "------------------------------------"
 mm_file=/eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ATLAS-P2-RUN4-03-00-00_Rel.24/module_maps/v9/ttbar_single_part_MMTag_1p3p0/merged_ttbar_plus_singles_mmg1.3.0_cleaned_mean_rms_replaced_thr5_tol1e-10
 GraphBuilder.exe -n 0 --input-module-map=$mm_file

@@ -45,8 +45,13 @@ Supported compilers and operating systems:
 For Module Map construction: recommended option is `gcc14`.
 For Graph construction: recommended options are `gcc14` on CPU and `nvcc` on GPU
 
+Compile:
+```console
+./compile.sh
+```
+This basic script is simply taking the `cmake` presets defined in `CMakePresets.json` and run the `cmake`config, build and install commands.
 
-## Build a Module Map
+## Compute a Module Map
 
 ### With g++ compiler 
 

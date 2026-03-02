@@ -13,8 +13,11 @@
       "displayName": "Default Config",
       "description": "Default build using make generator",
       "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/$env{MMG_COMPILER}",
+      "installDir": "${sourceDir}/install/$env{MMG_COMPILER}/CPU",
       "cacheVariables": {
         "CMAKE_CXX_FLAGS": "-w -O3",
+        "CMAKE_PREFIX_PATH": "$env{MMG_PY_PATHS}",
         "MMG_WITH_NUMPY_EXPORT": "ON",
         "MMG_WITH_PYTORCH_EXPORT": "ON"
       }
@@ -24,11 +27,8 @@
       "inherits": "common-cpu",
       "displayName": "CPU g++ Config",
       "description": "Default CPU build using g++",
-      "binaryDir": "${sourceDir}/build/g++",
-      "installDir": "${sourceDir}/install/g++/CPU",
       "cacheVariables": {
-        "CMAKE_CXX_COMPILER": "g++",
-        "CMAKE_PREFIX_PATH": "/cvmfs/sft.cern.ch/lcg/views/LCG_107/x86_64-el9-gcc13-opt/lib/python3.11/site-packages"
+        "CMAKE_CXX_COMPILER": "g++"
       }
     },
     {
@@ -39,8 +39,8 @@
       "binaryDir": "${sourceDir}/build/clang++",
       "installDir": "${sourceDir}/install/clang++/CPU",
       "cacheVariables": {
-        "CMAKE_CXX_COMPILER": "clang++",
-        "CMAKE_PREFIX_PATH": "/cvmfs/sft.cern.ch/lcg/views/LCG_107/x86_64-el9-gcc11-opt/lib/python3.11/site-packages"
+        "CMAKE_CXX_COMPILER": "clang++"
+        
       }
     },
 
@@ -68,9 +68,6 @@
       "inherits": "nvcc",
       "displayName": "CUDA config with nvcc",
       "description": "CUDA build using nvcc for debug and timing",
-      "generator": "Unix Makefiles",
-      "binaryDir": "${sourceDir}/build/nvcc",
-      "installDir": "${sourceDir}/install/nvcc",
       "cacheVariables": {
         "MMG_ENABLE_TIMING": "ON",
         "MMG_ENABLE_DEBUG": "ON"
@@ -95,6 +92,11 @@
     {
       "name": "nvcc",
       "configurePreset": "nvcc",
+      "jobs": 8
+    },
+    {
+      "name": "nvcc-timing-debug",
+      "configurePreset": "nvcc-timing-debug",
       "jobs": 8
     }]
 }

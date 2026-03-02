@@ -1,0 +1,62 @@
+#!/bin/bash
+#***********************************************************************
+ # Module Map Graph library
+ # Track reconstruction for HEP
+ # copyright © 2024-2026 COLLARD Christophe
+ # copyright © 2024-2026 VALLIER Alexis
+ # Laboratoire des 2 Infinis - Toulouse - France (L2IT)
+ #
+ # This Source Code Form is subject to the terms of the Mozilla Public
+ # License, v. 2.0. If a copy of the MPL was not distributed with this
+ # file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ #**********************************************************************/
+
+
+# This script is used to setup the environment for building and running the MMG library.
+# It sources the appropriate LCG release via cvmfs depending on the target (CPU or GPU) and the compiler (gcc or clang for CPU, nvcc for GPU).
+# It also sets the PATH and LD_LIBRARY_PATH environment variables to include the MMG installation directories.
+
+compiler=${1:-'gcc14'}
+os=${2:-'el9'}
+
+if [[ $os != 'el9' ]] && [[ $os != 'el8' ]];then
+    echo "Unsupported OS $os, please use either 'el9' or 'el8'"
+    return 1
+fi
+
+if [[ $os == 'el8' ]] && [[ $compiler != 'gcc11' ]];then
+    echo "Unsupported compiler $compiler for OS $os, please use 'gcc11'"
+    return 1
+fi
+
+if [[ $compiler != 'gcc11' ]] && [[ $compiler != 'gcc13' ]] && [[ $compiler != 'gcc14' ]] && [[ $compiler != 'clang19' ]] && [[ $compiler != 'nvcc' ]];then
+    echo "Unsupported compiler $compiler for OS $os, please use either 'gcc11', 'gcc13', 'gcc14', 'clang19' or 'nvcc'"
+    return 1
+fi
+
+lcg_release=LCG_107
+lcg_compiler=$compiler-opt
+lcg_platform=x86_64-${os}-${lcg_compiler}
+
+ext=$compiler/CPU
+
+if [[ $compiler == 'nvcc' ]];then
+    lcg_release=${lcg_release}_cuda
+    lcg_compiler=gcc11-opt
+    lcg_platform=x86_64-${os}-${lcg_compiler}
+    ext=$compiler
+fi
+
+lcg_view=/cvmfs/sft.cern.ch/lcg/views/${lcg_release}/${lcg_platform}
+echo -e setup location: $lcg_view
+source ${lcg_view}/setup.sh
+
+# Env variables to be used by cmake presets
+export MMG_COMPILER=$compiler
+export MMG_PY_PATHS=$lcg_view/lib/python3.11/site-packages
+
+# Include the MMG installation path in the PATH and LD_LIBRARY_PATH environment variables
+export MMG_path=$(pwd)
+export PATH=$PATH:$MMG_path/install/$ext/bin
+export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$MMG_path/install/$ext/lib:$MMG_path/install/$ext/lib64
+echo -e 'installation path:' $MMG_path/install/$ext/bin

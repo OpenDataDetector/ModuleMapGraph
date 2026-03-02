@@ -1,4 +1,4 @@
-build-cpu-g++:
+build-cpu-gcc11:
   tags:
     # Make you job be executed in a shared runner that has CVMFS mounted
     - k8s-cvmfs
@@ -10,11 +10,69 @@ build-cpu-g++:
     - yum install -y R # needed for LCG setup
     - yum install -y mesa-libGL # needed for LCG setup
   script:
-    - echo "g++ compilation"
-    - source configure.CI.sh g++
-    - cmake --preset g++
-    - cmake --build --preset g++
-    - cmake --install build/g++
+    - echo "gcc11 compilation"
+    - source configure.sh gcc11
+    - ./compile.sh
+  artifacts:
+    paths:
+      - install
+    expire_in: 60 minutes
+
+build-cpu-gcc13:
+  tags:
+    # Make you job be executed in a shared runner that has CVMFS mounted
+    - k8s-cvmfs
+  stage: build
+  before_script:
+    # Need to have acces to eos, so login with gnn4itk service account
+    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
+    - yum install -y which # needed for LCG setup
+    - yum install -y R # needed for LCG setup
+    - yum install -y mesa-libGL # needed for LCG setup
+  script:
+    - echo "gcc13 compilation"
+    - source configure.sh gcc13
+    - ./compile.sh
+  artifacts:
+    paths:
+      - install
+    expire_in: 60 minutes
+
+build-cpu-gcc14:
+  tags:
+    # Make you job be executed in a shared runner that has CVMFS mounted
+    - k8s-cvmfs
+  stage: build
+  before_script:
+    # Need to have acces to eos, so login with gnn4itk service account
+    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
+    - yum install -y which # needed for LCG setup
+    - yum install -y R # needed for LCG setup
+    - yum install -y mesa-libGL # needed for LCG setup
+  script:
+    - echo "gcc14 compilation"
+    - source configure.sh gcc14
+    - ./compile.sh
+  artifacts:
+    paths:
+      - install
+    expire_in: 60 minutes
+
+build-cpu-clang19:
+  tags:
+    # Make you job be executed in a shared runner that has CVMFS mounted
+    - k8s-cvmfs
+  stage: build
+  before_script:
+    # Need to have acces to eos, so login with gnn4itk service account
+    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
+    - yum install -y which # needed for LCG setup
+    - yum install -y R # needed for LCG setup
+    - yum install -y mesa-libGL # needed for LCG setup
+  script:
+    - echo "clang19 compilation"
+    - source configure.sh clang19
+    - ./compile.sh
   artifacts:
     paths:
       - install

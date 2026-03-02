@@ -36,8 +36,6 @@
       "inherits": "common-cpu",
       "displayName": "CPU clang++ Config",
       "description": "Default CPU build using clang++",
-      "binaryDir": "${sourceDir}/build/clang++",
-      "installDir": "${sourceDir}/install/clang++/CPU",
       "cacheVariables": {
         "CMAKE_CXX_COMPILER": "clang++"
         

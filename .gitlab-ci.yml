@@ -138,7 +138,7 @@ ModuleMap:
     - yum install -y mesa-libGL # needed for LCG setup
   script:
     - echo "g++ CI"
-    - source configure.CI.sh cpu
+    - source configure.sh gcc14
     - echo  -e "\033[33;34mPlease wait, Module Map tests in progress ...\033[0m"
     - ./CI/CPU/scripts/module_map/ModuleMap.CI.sh
 
@@ -155,7 +155,7 @@ GraphBuilder_dummy_cpu_g++:
     - yum install -y mesa-libGL # needed for LCG setup
   script:
     - echo "g++ CI"
-    - source configure.CI.sh cpu
+    - source configure.sh gcc14
     - echo  -e "\033[33;34mPlease wait, Graph Builder dry run ...\033[0m"
     -  ./CI/CPU/scripts/graph_builder/GraphBuilder.CI.sh
 
@@ -174,7 +174,7 @@ GraphBuilder_dummy_gpu_nvcc:
     - strings /usr/lib64/libstdc++.so.6 | grep GLIBCXX_
   script:
     - echo "CUDA CI"
-    - source configure.CI.sh gpu
+    - source configure.sh nvcc
     - echo  -e "\033[33;34mPlease wait, Graph Builder dry run ...\033[0m"
     -  ./CI/GPU/scripts/GraphBuilder.CI.sh
 

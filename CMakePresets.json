@@ -47,8 +47,8 @@
       "displayName": "CUDA config with nvcc",
       "description": "CUDA build using nvcc",
       "generator": "Unix Makefiles",
-      "binaryDir": "${sourceDir}/build/nvcc",
-      "installDir": "${sourceDir}/install/nvcc",
+      "binaryDir": "${sourceDir}/build/$env{MMG_COMPILER}",
+      "installDir": "${sourceDir}/install/$env{MMG_COMPILER}",
       "cacheVariables": {
         "CMAKE_CXX_COMPILER": "g++",
         "CMAKE_CUDA_COMPILER": "nvcc",

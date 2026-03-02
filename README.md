@@ -5,7 +5,7 @@
 
 <strong>Module Map Graph library</strong>  
 Track reconstruction for HEP  
-copyright © 2022,2023,2024,2025 COLLARD Christophe  
+copyright © 2022-2026 COLLARD Christophe  
 copyright © 2022,2023 ROUGIER Charline  
 
 Laboratoire des 2 Infinis - Toulouse - France (L2IT)  
@@ -27,32 +27,23 @@ file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 ## Compilation
 
-To compile the code, use the generic scripts
+Setup the required LCG libraries:
 ```console
-./mmg.exe
+source configure.sh <compiler|gcc14> <os|el9>
 ```
-In this first menu choose your plateform
-```console
-1) CPU  2) GPU  3) RTX8000  4) NERSC    5) None
-```
-Then you will see this menu, choose option 1)
-```console
-Welcome to the Tracking program  
-1) compile code	        5) run nvcc version    9) CI GPU
-2) run g++ version      6) run nvc++ version  10) get c++ standard
-3) run intel version    7) profile code	      11) Quit
-4) run mpi version      8) CI CPU
-please choose what you want to do:
-```
-Then choose the compiler:  
-For Module Map construction: recommended are `g++` (option 1) for small statistics test or `mpic++` (option 3) for runs on larger statistics (to be able to use multithreading)  
-For Graph construction: recommended are g++ on CPU and nvcc on GPU
-```console
-1) g++			4) intel icpc	7) nvc++
-2) g++ & gprof	5) mpic++		8) Clean
-3) clang++		6) nvcc			9) Return to main menu
-please choose a compiler:
-```
+Supported compilers and operating systems:
+| OS | compiler tag name | comments |
+|----|----------|----------|
+| el9| gcc14    | default CPU-only |
+| el9| gcc13    | CPU-only |
+| el9| gcc11    | CPU-only |
+| el9| clang19  | CPU-only |
+| el8| gcc11    | for NERSC|
+| el9| nvcc     | CUDA with gcc11 |
+| el9| nvcc-timing-debug | CUDA with gcc11 and some compilation flags to perform some timing + debug (not for production) |
+  
+For Module Map construction: recommended option is `gcc14`.
+For Graph construction: recommended options are `gcc14` on CPU and `nvcc` on GPU
 
 
 ## Build a Module Map
@@ -61,8 +52,10 @@ please choose a compiler:
 
 If from a new session, first configure the package
 ```console
-source configure.cpu.sh
+source configure.sh <compiler|gcc14> <os|el9>
 ```
+
+#### From CSV input files
 
 Run the module map computation on `.csv` files saved in MY_DATA_DIR 
 ```console
@@ -73,14 +66,14 @@ cd run
 This will produce two output files `MyNiceModuleMap.triplets.root` and `MyNiceModuleMap.doublets.root`, corresponding to a module map computed for particles with p<sub>T</sub> > 1GeV, leaving at least 3 hits.
 
 
-### From dump root files as input (NOT CSV) with g++ and slurm
+#### From dump root files as input (NOT CSV) with g++ and slurm
 
 You can prepare the list of batches with the script `python/module_map/prepare_mm_batch.py`
 
 To run manually the module map computation over several dump files:
 
 ```console
-source configure.cpu.sh
+source configure.sh
 mkdir run_dir
 cd run_dir
 python ../python/module_map/compute_module_map_from_dumps.py --help
@@ -95,12 +88,12 @@ options:
   -o OUTPUTFILE, --outputFile OUTPUTFILE
   -p GRIDPROXYLOC, --gridProxyLoc GRIDPROXYLOC
 ```
-Where `DUMPFILELIST` is a .txt file listing the dump root files to be run on (can be xrootd path, but in thise case do not foget to setup a grid proxy first). 
+Where `DUMPFILELIST` is a .txt file listing the dump root files to be run on (can be xrootd path, but in this case do not forget to setup a grid proxy first). 
 
 
 To run several jobs with slurm
 ```console
-source configure.cpu.sh
+source configure.sh
 mkdir run_dir
 cd run_dir
 ../slurm/compute_module_map.sh <BATCH_LIST_DIR> <OUTPUR_DIR>

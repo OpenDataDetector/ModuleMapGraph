@@ -78,29 +78,6 @@ build-cpu-clang19:
       - install
     expire_in: 60 minutes
 
-# build-cpu-clang++:
-#   tags:
-#     # Make you job be executed in a shared runner that has CVMFS mounted
-#     - k8s-cvmfs
-#   stage: build
-#   before_script:
-#     # Need to have acces to eos, so login with gnn4itk service account
-#     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
-#     - yum install -y which # needed for LCG setup
-#     - yum install -y R # needed for LCG setup
-#     - yum install -y mesa-libGL # needed for LCG setup
-#   script:
-#     - echo "clang++ compilation"
-#     - source configure.CI.sh clang++
-#     - cmake --preset clang++
-#     - cmake --build --preset clang++
-#     - cmake --install build/clang++
-#   artifacts:
-#     paths:
-#       - install
-#     expire_in: 60 minutes
-
-
 build-gpu-nvcc:
   tags:
     - k8s-gpu
@@ -113,17 +90,33 @@ build-gpu-nvcc:
     - yum install -y mesa-libGL # needed for LCG setup
   script:
     - echo "CUDA compilation"
-    - source configure.CI.sh gpu
-    - cmake --preset nvcc
-    - cmake --build --preset nvcc
-    - cmake --install build/nvcc
+    - source configure.sh nvcc
+    - ./compile.sh
   artifacts:
     paths:
       - install
     expire_in: 60 minutes
 
+build-gpu-nvcc-timing-debug:
+  tags:
+    - k8s-gpu
+  stage: build
+  before_script:
+    # Need to have acces to eos, so login with gnn4itk service account
+    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
+    - yum install -y which # needed for LCG setup
+    - yum install -y R # needed for LCG setup
+    - yum install -y mesa-libGL # needed for LCG setup
+  script:
+    - echo "CUDA compilation"
+    - source configure.sh nvcc-timing-debug
+    - ./compile.sh
+  artifacts:
+    paths:
+      - install
+    expire_in: 60 minutes
 
-ModuleMap:
+ModuleMapCreator:
   tags:
     # Make you job be executed in a shared runner that has CVMFS mounted
     - k8s-cvmfs
@@ -178,6 +171,23 @@ GraphBuilder_dummy_gpu_nvcc:
     - echo  -e "\033[33;34mPlease wait, Graph Builder dry run ...\033[0m"
     -  ./CI/GPU/scripts/GraphBuilder.CI.sh
 
+GraphBuilder_dummy_gpu_nvcc-timing-debug:
+  tags:
+    - k8s-gpu
+  stage: test
+  before_script:
+    # Need to have acces to eos, so login with gnn4itk service account
+    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
+    - yum install -y which # needed for LCG setup
+    - yum install -y R # needed for LCG setup
+    - yum install -y mesa-libGL # needed for LCG setup
+    - yum info glibc
+    - strings /usr/lib64/libstdc++.so.6 | grep GLIBCXX_
+  script:
+    - echo "CUDA CI"
+    - source configure.sh nvcc-timing-debug
+    - echo  -e "\033[33;34mPlease wait, Graph Builder dry run ...\033[0m"
+    -  ./CI/GPU/scripts/GraphBuilder.CI.sh
 
 # GraphBuilder_2024_cpu_g++:
 #   tags:

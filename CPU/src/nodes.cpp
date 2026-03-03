@@ -9,7 +9,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-#include "nodes.hpp"
+#include "MMG/nodes.hpp"
 
 //---------------------
 template <class T>

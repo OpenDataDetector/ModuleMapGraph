@@ -14,23 +14,23 @@
 #error Must use C++ for the type graph creator
 #endif
 
-#include <colors>
+#include <MMG/colors>
 #include <string>
 #include <iostream>
 #include <filesystem>
 #include <boost/program_options.hpp>
 #include <boost/regex.hpp>
 #include <boost/graph/adjacency_list.hpp>
-#include <module_map_triplet>
-#include <hits>
-#include <TTree_hits>
-#include <particles>
-#include <TTree_particles>
-#include <hits_infos>
-#include <graph>
-#include <graph_true>
-#include <strip_hit_pair>
-#include <strip_module_DB>
+#include <MMG/module_map_triplet>
+#include <MMG/hits>
+#include <MMG/TTree_hits>
+#include <MMG/particles>
+#include <MMG/TTree_particles>
+#include <MMG/hits_infos>
+#include <MMG/graph>
+#include <MMG/graph_true>
+#include <MMG/strip_hit_pair>
+#include <MMG/strip_module_DB>
 
 //#include "Acts/Utilities/Logger.hpp"
 // #include "ModuleMapCreatorWriter.hpp"

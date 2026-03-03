@@ -15,10 +15,10 @@
 
 #include <string>
 #include <iostream>
-#include <nodes>
-#include <CUDA_prescan>
-#include <CUDA_stream_compaction>
-#include <CUDA_hits>
+#include <MMG/nodes>
+#include <MMG/CUDA_prescan>
+#include <MMG/CUDA_stream_compaction>
+#include <MMG/CUDA_hits>
 
 //=================================
 template <class T> class CUDA_nodes

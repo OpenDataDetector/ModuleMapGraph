@@ -19,8 +19,8 @@
 
 #include <iostream>
 #include <TTree.h>
-#include <geometric_cuts>
-#include <module_doublet>
+#include <MMG/geometric_cuts>
+#include <MMG/module_doublet>
 
 //=====================================
 template <class T> class module_triplet

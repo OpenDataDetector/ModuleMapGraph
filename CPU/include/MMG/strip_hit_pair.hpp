@@ -14,15 +14,15 @@
 #error Must use C++ for the type strip hits pair
 #endif
 
-#include <parameters>
+#include <MMG/parameters>
 #include <iostream>
 #include <iomanip>
 #include <functional>
 #include <tuple>
 #include <TROOT.h>
 #include <TMath.h>
-#include <TTree_hits>
-#include <strip_module_DB>
+#include <MMG/TTree_hits>
+#include <MMG/strip_module_DB>
 
 //==========================
 template <class T, class DT>

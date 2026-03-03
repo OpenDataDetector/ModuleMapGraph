@@ -9,7 +9,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-#include "module_map_doublet.cuh"
+#include "MMG/module_map_doublet.cuh"
 
 
 //=====GPU functions for cuda module map doublet=======================================================================

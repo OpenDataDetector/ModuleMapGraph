@@ -14,8 +14,8 @@
 #endif
 
 #include <mpi.h>
-#include <module_triplet>
-#include <module_map_triplet>
+#include <MMG/module_triplet>
+#include <MMG/module_map_triplet>
 
 
 //------------------------------------------------------------------------------------------------------

@@ -17,10 +17,10 @@
 #include <assert.h>
 #include <iostream>
 #include <iomanip>
-#include <TTree_hits>
-#include <hit>
-#include <strip_hit_pair>
-#include <strip_module_DB>
+#include <MMG/TTree_hits>
+#include <MMG/hit>
+#include <MMG/strip_hit_pair>
+#include <MMG/strip_module_DB>
 
 template <class T> class graph;
 

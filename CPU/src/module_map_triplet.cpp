@@ -10,7 +10,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-#include "module_map_triplet.hpp"
+#include "MMG/module_map_triplet.hpp"
 
 
 //=====Private methods for module map triplet===========================================

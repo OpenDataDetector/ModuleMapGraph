@@ -13,9 +13,9 @@
  #include <iostream>
  #include <string>
  #include <boost/program_options.hpp>
- #include <common_options>
- #include <tracks>
- #include <colors>
+ #include <MMG/common_options>
+ #include <MMG/tracks>
+ #include <MMG/colors>
  
  //-------------------------------
 int main (int argc, char* argv[])

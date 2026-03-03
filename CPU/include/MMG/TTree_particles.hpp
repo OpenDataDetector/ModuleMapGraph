@@ -21,8 +21,8 @@
 #include <TFile.h>
 #include <TTree.h>
 #include <boost/type_index.hpp>
-#include <particle>
-#include <TTree_dump>
+#include <MMG/particle>
+#include <MMG/TTree_dump>
 
 //======================================
 template <class T> class TTree_particles

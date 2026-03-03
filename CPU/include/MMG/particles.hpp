@@ -48,9 +48,9 @@
 #include <TTree.h>
 #include <boost/type_index.hpp>
 #include <boost/regex.hpp>
-#include <particle>
-#include <TTree_particles>
-#include <string_utils>
+#include <MMG/particle>
+#include <MMG/TTree_particles>
+#include <MMG/string_utils>
 
 //================================
 template <class T> class particles

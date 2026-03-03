@@ -9,7 +9,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-#include "edge_layer_connector.cuh"
+#include "MMG/edge_layer_connector.cuh"
 
 template <class T>
 __global__ void print (T* vector, int* mask, int size)

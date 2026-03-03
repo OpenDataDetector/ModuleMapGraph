@@ -10,7 +10,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-#include "graph_creator.cuh"
+#include "MMG/graph_creator.cuh"
 
 //=====GPU functions for graph creator=======================================
 

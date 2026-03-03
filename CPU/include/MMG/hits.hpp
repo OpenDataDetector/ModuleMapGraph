@@ -45,8 +45,8 @@
 #include <TFile.h>
 #include <TTree.h>
 #include <boost/type_index.hpp>
-#include <hit>
-#include <TTree_hits>
+#include <MMG/hit>
+#include <MMG/TTree_hits>
 
 
 //===========================

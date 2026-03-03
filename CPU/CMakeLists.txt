@@ -3,10 +3,8 @@ message(STATUS "Compile CPU libraries")
 # Set this up to propagate options to libraries
 add_library(CPU_deps INTERFACE)
 
-# TODO change infrastructure such that we can install in subdirectories of include
 target_include_directories(CPU_deps INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/headers>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
     $<INSTALL_INTERFACE:include>
 )
@@ -22,15 +20,15 @@ target_link_libraries(CPU_deps INTERFACE
 
 add_library(
 ModuleMapGraphMMG SHARED
-include/colors.hpp
-include/common_options.hpp
-include/string_utils.hpp
+include/MMG/colors.hpp
+include/MMG/common_options.hpp
+include/MMG/string_utils.hpp
 src/common_options.cpp
 src/string_utils.cpp
-headers/colors
-headers/common_options
-headers/parameters
-headers/string_utils
+include/MMG/colors
+include/MMG/common_options
+include/MMG/parameters
+include/MMG/string_utils
 )
 
 target_link_libraries(ModuleMapGraphMMG PUBLIC CPU_deps)
@@ -44,21 +42,21 @@ set_target_properties(ModuleMapGraphMMG PROPERTIES VERSION ${ModuleMapGraph_VERS
 
 add_library(
 ModuleMapGraphHits SHARED
-include/TTree_dump.hpp
-include/TTree_hits.hpp
-include/hit.hpp
-include/hits.hpp
-include/hits_infos.hpp
+include/MMG/TTree_dump.hpp
+include/MMG/TTree_hits.hpp
+include/MMG/hit.hpp
+include/MMG/hits.hpp
+include/MMG/hits_infos.hpp
 src/TTree_dump.cpp
 src/TTree_hits.cpp
 src/hit.cpp
 src/hits.cpp
 src/hits_infos.cpp
-headers/TTree_dump
-headers/TTree_hits
-headers/hit
-headers/hits
-headers/hits_infos
+include/MMG/TTree_dump
+include/MMG/TTree_hits
+include/MMG/hit
+include/MMG/hits
+include/MMG/hits_infos
 )
 
 target_link_libraries(ModuleMapGraphHits PUBLIC CPU_deps)
@@ -69,15 +67,15 @@ target_link_libraries(ModuleMapGraphHits PUBLIC CPU_deps)
 
 add_library(
 ModuleMapGraphParticles SHARED
-include/TTree_particles.hpp
-include/particle.hpp
-include/particles.hpp
+include/MMG/TTree_particles.hpp
+include/MMG/particle.hpp
+include/MMG/particles.hpp
 src/TTree_particles.cpp
 src/particle.cpp
 src/particles.cpp
-headers/TTree_particles
-headers/particle
-headers/particles
+include/MMG/TTree_particles
+include/MMG/particle
+include/MMG/particles
 )
 
 target_link_libraries(ModuleMapGraphParticles PUBLIC CPU_deps)
@@ -88,15 +86,15 @@ target_link_libraries(ModuleMapGraphParticles PUBLIC CPU_deps)
 
 add_library(
 ModuleMapGraphModuleMap SHARED
-include/module_doublet.hpp
-include/module_triplet.hpp
-include/module_map_triplet.hpp
+include/MMG/module_doublet.hpp
+include/MMG/module_triplet.hpp
+include/MMG/module_map_triplet.hpp
 src/module_doublet.cpp
 src/module_triplet.cpp
 src/module_map_triplet.cpp
-headers/module_doublet
-headers/module_triplet
-headers/module_map_triplet
+include/MMG/module_doublet
+include/MMG/module_triplet
+include/MMG/module_map_triplet
 )
 
 target_link_libraries(ModuleMapGraphModuleMap PUBLIC CPU_deps)
@@ -107,17 +105,17 @@ target_link_libraries(ModuleMapGraphModuleMap PUBLIC CPU_deps)
 
 add_library(
 ModuleMapGraphGraph SHARED
-include/edge.hpp
-include/edge_true.hpp
-include/vertex.hpp
-include/vertex_true.hpp
-include/graph.hpp
-include/graph_true.hpp
-include/graph_creator.hpp
-include/geometric_cuts.hpp
-include/strip_hit_pair.hpp
-include/strip_module_DB.hpp
-include/event_id.hpp
+include/MMG/edge.hpp
+include/MMG/edge_true.hpp
+include/MMG/vertex.hpp
+include/MMG/vertex_true.hpp
+include/MMG/graph.hpp
+include/MMG/graph_true.hpp
+include/MMG/graph_creator.hpp
+include/MMG/geometric_cuts.hpp
+include/MMG/strip_hit_pair.hpp
+include/MMG/strip_module_DB.hpp
+include/MMG/event_id.hpp
 src/edge.cpp
 src/edge_true.cpp
 src/vertex.cpp
@@ -128,16 +126,16 @@ src/geometric_cuts.cpp
 src/strip_hit_pair.cpp
 src/strip_module_DB.cpp
 src/event_id.cpp
-headers/edge
-headers/edge_true
-headers/vertex
-headers/vertex_true
-headers/graph
-headers/graph_true
-headers/graph_creator
-headers/geometric_cuts
-headers/strip_hit_pair
-headers/strip_module_DB
+include/MMG/edge
+include/MMG/edge_true
+include/MMG/vertex
+include/MMG/vertex_true
+include/MMG/graph
+include/MMG/graph_true
+include/MMG/graph_creator
+include/MMG/geometric_cuts
+include/MMG/strip_hit_pair
+include/MMG/strip_module_DB
 )
 
 target_link_libraries(ModuleMapGraphGraph PUBLIC CPU_deps)
@@ -211,10 +209,6 @@ if(MMG_BUILD_EXECUTABLES)
 endif()
 install(
   DIRECTORY include/
-  COMPONENT CPU
-  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-install(
-  DIRECTORY headers/
   COMPONENT CPU
   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 install(

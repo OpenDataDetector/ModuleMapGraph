@@ -9,7 +9,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-#include <CUDA_mask>
+#include <MMG/CUDA_mask>
 
 //=====GPU functions for stream compaction=============================================================================
 

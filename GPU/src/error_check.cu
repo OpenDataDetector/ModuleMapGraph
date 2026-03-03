@@ -1,4 +1,4 @@
-#include <colors>
+#include <MMG/colors>
 
 /***********************************************************************
  * Module Map Graph library

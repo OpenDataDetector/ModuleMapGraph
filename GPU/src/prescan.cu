@@ -15,8 +15,8 @@
 #include <thrust/execution_policy.h>
 #include <thrust/scan.h>
 #include <thrust/device_ptr.h>
-#include <CUDA_vector_tools>
-#include <CUDA_error_check>
+#include <MMG/CUDA_vector_tools>
+#include <MMG/CUDA_error_check>
 
 #define NUM_BANKS 16
 #define LOG_NUM_BANKS 4

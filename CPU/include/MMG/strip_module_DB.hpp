@@ -18,7 +18,7 @@
 #include <TString.h>
 #include <TChain.h>
 #include <vector>
-#include <TTree_hits>
+#include <MMG/TTree_hits>
 
 //======================================
 template <class T> class strip_module_DB

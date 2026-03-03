@@ -10,7 +10,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-#include <strip_hit_pair.hpp>
+#include <MMG/strip_hit_pair.hpp>
 
 
 //-------------------------------------

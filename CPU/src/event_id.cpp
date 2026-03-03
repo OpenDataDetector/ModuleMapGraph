@@ -9,7 +9,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
- #include "event_id.hpp"
+ #include "MMG/event_id.hpp"
 
 //-------------------------------------------------------
 std::string extract_event_id(const std::string& filename)

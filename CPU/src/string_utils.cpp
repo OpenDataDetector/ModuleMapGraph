@@ -11,7 +11,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-#include "string_utils.hpp"
+#include "MMG/string_utils.hpp"
 #include <regex>
 #include <vector>
 

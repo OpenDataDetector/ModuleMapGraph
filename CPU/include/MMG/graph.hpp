@@ -17,10 +17,10 @@
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/property_map/dynamic_property_map.hpp>
 #include <boost/graph/graphml.hpp>
-#include <vertex>
-#include <nodes>
-#include <edge>
-#include <edges>
+#include <MMG/vertex>
+#include <MMG/nodes>
+#include <MMG/edge>
+#include <MMG/edges>
 
 #ifdef MMG_WITH_NUMPY_EXPORT
 #include <boost/python/numpy.hpp>

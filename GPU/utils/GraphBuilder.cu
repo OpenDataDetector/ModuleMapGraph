@@ -13,16 +13,16 @@
 #include <iostream>
 #include <string>
 #include <boost/program_options.hpp>
-#include <common_options>
-#include <parameters>
-#include <graph>
-#include <hit>
-#include <nodes>
-#include <edges>
-#include <CUDA_graph_creator>
-#include <CUDA_nodes>
-#include <colors>
-#include <CUDA_error_check>
+#include <MMG/common_options>
+#include <MMG/parameters>
+#include <MMG/graph>
+#include <MMG/hit>
+#include <MMG/nodes>
+#include <MMG/edges>
+#include <MMG/CUDA_graph_creator>
+#include <MMG/CUDA_nodes>
+#include <MMG/colors>
+#include <MMG/CUDA_error_check>
 
 __global__ void null_kernel(){}
 

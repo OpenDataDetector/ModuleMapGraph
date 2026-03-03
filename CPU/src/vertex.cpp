@@ -10,7 +10,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-#include "vertex.hpp"
+#include "MMG/vertex.hpp"
 
 //-------------------------------------------------------------------
 template <class T>

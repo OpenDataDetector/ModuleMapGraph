@@ -14,13 +14,13 @@
 #include <iostream>
 #include <string>
 #include <boost/program_options.hpp>
-#include <common_options>
-#include <hits>
-#include <TTree_hits>
-#include <particles>
-#include <TTree_particles>
-#include <colors>
-#include <parameters>
+#include <MMG/common_options>
+#include <MMG/hits>
+#include <MMG/TTree_hits>
+#include <MMG/particles>
+#include <MMG/TTree_particles>
+#include <MMG/colors>
+#include <MMG/parameters>
 
 //-------------------------------------------------------------------------------------------------------------------------------------------------
 void convert_file (const std::string& input_path, const std::string output_path, const std::string& hits_filename, std::string& particles_filename)

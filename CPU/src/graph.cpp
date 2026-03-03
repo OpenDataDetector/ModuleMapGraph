@@ -10,7 +10,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-#include "graph.hpp"
+#include "MMG/graph.hpp"
 
 #ifdef MMG_WITH_NUMPY_EXPORT
 #include <boost/python/numpy.hpp>

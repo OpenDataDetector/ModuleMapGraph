@@ -13,7 +13,7 @@
  * 2024 Alexis Vallier
  **********************************************************************/
 
-#include "geometric_cuts.hpp"
+#include "MMG/geometric_cuts.hpp"
 
 //---------------------------------------------------------------------
 template<class T>

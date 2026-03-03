@@ -12,8 +12,8 @@
  #include <iostream>
 #include <string>
 #include <boost/program_options.hpp>
-#include <common_options>
-#include <module_map_triplet>
+#include <MMG/common_options>
+#include <MMG/module_map_triplet>
 
 int main(int argc, char* argv[]){
 

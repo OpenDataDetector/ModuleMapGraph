@@ -10,7 +10,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-#include "hits_infos.hpp"
+#include "MMG/hits_infos.hpp"
 
 //---------------------------------------------------------------------------------------------
 template <class T>

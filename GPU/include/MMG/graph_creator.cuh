@@ -13,38 +13,38 @@
 #error Must use C++ for the type CUDA graph creator
 #endif
 
-#include <colors>
+#include <MMG/colors>
 #include <string>
 #include <iostream>
 #include <numbers>
 #include <boost/program_options.hpp>
 #include <boost/regex.hpp>
 #include <boost/graph/adjacency_list.hpp>
-#include <module_map_triplet>
-#include <CUDA_module_map_doublet>
-#include <CUDA_module_map_triplet>
+#include <MMG/module_map_triplet>
+#include <MMG/CUDA_module_map_doublet>
+#include <MMG/CUDA_module_map_triplet>
 #include "event_id.cpp"
-#include <hits>
-#include <particles>
-#include <TTree_hits>
-#include <CUDA_hits>
-#include <TTree_particles>
-#include <hits_infos>
-#include <graph>
-#include <vertex>
-#include <edge>
-//#include <graph_true>
-#include <strip_hit_pair>
-#include <strip_module_DB>
-#include <CUDA_quick_sort>
-#include <CUDA_prescan>
-#include <CUDA_mask>
-#include <CUDA_stream_compaction>
-#include <CUDA_geometric_cuts>
-#include <CUDA_nodes>
-#include <CUDA_edges>
+#include <MMG/hits>
+#include <MMG/particles>
+#include <MMG/TTree_hits>
+#include <MMG/CUDA_hits>
+#include <MMG/TTree_particles>
+#include <MMG/hits_infos>
+#include <MMG/graph>
+#include <MMG/vertex>
+#include <MMG/edge>
+//#include <MMG/graph_true>
+#include <MMG/strip_hit_pair>
+#include <MMG/strip_module_DB>
+#include <MMG/CUDA_quick_sort>
+#include <MMG/CUDA_prescan>
+#include <MMG/CUDA_mask>
+#include <MMG/CUDA_stream_compaction>
+#include <MMG/CUDA_geometric_cuts>
+#include <MMG/CUDA_nodes>
+#include <MMG/CUDA_edges>
 //#include <CUDA_strip_module_DB>
-#include <CUDA_error_check>
+#include <MMG/CUDA_error_check>
 
 
 //==================================================================

@@ -14,7 +14,7 @@
 #include <string>
 #include <sys/stat.h>
 #include <boost/program_options.hpp>
-#include <common_options>
+#include <MMG/common_options>
 
 
 //===============================

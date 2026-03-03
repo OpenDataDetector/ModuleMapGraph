@@ -10,7 +10,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-#include "common_options.hpp"
+#include "MMG/common_options.hpp"
 
 //=====Private methods for common options===========================================
 

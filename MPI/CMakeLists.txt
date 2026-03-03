@@ -6,17 +6,16 @@ add_library (
     ModuleMapGraphMPI SHARED
     src/send.cpp
     src/receive.cpp
-    headers/send
-    headers/receive
+    include/MMG/send
+    include/MMG/receive
 )
 
 target_link_libraries(ModuleMapGraphMPI PUBLIC CPU_deps MPI::MPI_CXX)
 
-# TODO change infrastructure such that we can install in subdirectories of include
 target_include_directories(ModuleMapGraphMPI PUBLIC
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/headers>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
-    $<INSTALL_INTERFACE:>
+    $<INSTALL_INTERFACE:include>
 )
 
 
@@ -48,3 +47,7 @@ if(MMG_BUILD_EXECUTABLES)
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
   )
 endif()
+install(
+  DIRECTORY include/
+  COMPONENT MPI
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})

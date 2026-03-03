@@ -9,7 +9,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-#include "tracks.cuh"
+#include "MMG/tracks.cuh"
 #include <limits>
 
 //=====GPU functions for tracks========================================================================================

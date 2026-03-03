@@ -25,16 +25,16 @@
 #include <boost/program_options.hpp>
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/regex.hpp>
-#include <hits>
-#include <TTree_hits>
-#include <TTree_particles>
-#include <hits_infos>
-#include <geometric_cuts>
-#include <module_doublet>
-#include <module_triplet>
-#include <edge>
+#include <MMG/hits>
+#include <MMG/TTree_hits>
+#include <MMG/TTree_particles>
+#include <MMG/hits_infos>
+#include <MMG/geometric_cuts>
+#include <MMG/module_doublet>
+#include <MMG/module_triplet>
+#include <MMG/edge>
 #include <iterator>
-#include <TTree_dump>
+#include <MMG/TTree_dump>
 
 enum DRsel {ALL_dr=-1, POS_dr=0, STRICTPOS_dr=1};
 

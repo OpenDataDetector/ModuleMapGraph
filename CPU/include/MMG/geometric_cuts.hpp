@@ -20,7 +20,7 @@
 #include <iostream>
 #include <cmath>
 #include <numbers>
-#include <TTree_hits>
+#include <MMG/TTree_hits>
 
 //=====================================
 template <class T> class geometric_cuts

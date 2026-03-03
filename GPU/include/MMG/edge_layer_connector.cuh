@@ -15,18 +15,18 @@
 
 #include <string>
 #include <iostream>
-#include <tracks>
+#include <MMG/tracks>
 #include <boost/regex.hpp>
 #include <thrust/device_vector.h>
-#include <CUDA_tools>
-#include <CUDA_vector_tools>
-#include <CUDA_graph>
-#include <CUDA_quick_sort>
-#include <CUDA_prescan>
-#include <CUDA_mask>
-#include <CUDA_stream_compaction>
-#include <CUDA_edges>
-#include <CUDA_tracks>
+#include <MMG/CUDA_tools>
+#include <MMG/CUDA_vector_tools>
+#include <MMG/CUDA_graph>
+#include <MMG/CUDA_quick_sort>
+#include <MMG/CUDA_prescan>
+#include <MMG/CUDA_mask>
+#include <MMG/CUDA_stream_compaction>
+#include <MMG/CUDA_edges>
+#include <MMG/CUDA_tracks>
 
 //================================================
 template <class T> class CUDA_edge_layer_connector

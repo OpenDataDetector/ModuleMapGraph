@@ -10,7 +10,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-#include "graph_true.hpp"
+#include "MMG/graph_true.hpp"
 
 //----------------------------------------------------
 template <class T>

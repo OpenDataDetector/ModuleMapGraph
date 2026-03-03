@@ -14,9 +14,9 @@
 #endif
 
 #include <boost/program_options.hpp>
-#include <parameters>
-#include <colors>
-#include <hit>
+#include <MMG/parameters>
+#include <MMG/colors>
+#include <MMG/hit>
 
 //==========
 class tracks

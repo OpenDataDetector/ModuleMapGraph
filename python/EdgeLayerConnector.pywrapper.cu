@@ -17,11 +17,11 @@
 //#include <Python.h>
 //#include <torch/torch.h>
 #include <boost/program_options.hpp>
-#include <common_options>
-#include <parameters>
-#include <colors>
-#include <CUDA_graph>
-#include <CUDA_edge_layer_connector>
+#include <MMG/common_options>
+#include <MMG/parameters>
+#include <MMG/colors>
+#include <MMG/CUDA_graph>
+#include <MMG/CUDA_edge_layer_connector>
 
 #include <typeinfo>
 

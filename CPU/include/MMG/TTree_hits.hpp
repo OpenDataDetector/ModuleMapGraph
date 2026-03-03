@@ -14,8 +14,8 @@
 #error Must use C++ for the type TTree hits
 #endif
 
-#include <colors>
-#include <parameters>
+#include <MMG/colors>
+#include <MMG/parameters>
 #include <iostream>
 #include <fstream>
 #include <assert.h>
@@ -25,9 +25,9 @@
 #include <TFile.h>
 #include <TTree.h>
 #include <boost/type_index.hpp>
-#include <hit>
-#include <TTree_dump>
-#include <space_point>
+#include <MMG/hit>
+#include <MMG/TTree_dump>
+#include <MMG/space_point>
 
 /*
 //---------------------------------------------------------------------

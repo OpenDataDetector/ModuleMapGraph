@@ -13,11 +13,11 @@
 #error Must use C++ for the type CUDA edges
 #endif
 
-#include <edges>
-#include <CUDA_mask>
-#include <CUDA_stream_compaction>
-#include <CUDA_hits>
-//#include <CUDA_quick_sort>
+#include <MMG/edges>
+#include <MMG/CUDA_mask>
+#include <MMG/CUDA_stream_compaction>
+#include <MMG/CUDA_hits>
+//#include <MMG/CUDA_quick_sort>
 
 //=================================
 template <class T> class CUDA_edges

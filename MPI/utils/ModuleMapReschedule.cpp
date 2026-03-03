@@ -9,13 +9,13 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-#include <parameters>
+#include <MMG/parameters>
 #include <time.h>
 #include <iostream>
 #include <string>
 #include <sys/stat.h>
 #include <boost/program_options.hpp>
-#include <common_options>
+#include <MMG/common_options>
 
 //===============================
 int main (int argc, char* argv[])

@@ -7,19 +7,17 @@ enable_language(CUDA)
 
 add_library (
     ModuleMapGraphGPU SHARED
-    include/graph_creator.cuh
+    include/MMG/graph_creator.cuh
     src/cuda_tools.cu
     src/graph_creator.cu
-    headers/CUDA_graph_creator
+    include/MMG/CUDA_graph_creator
 )
 
 # Add an alias target so we can also link to ModuleMapGraph::GPU when using FetchContent
 add_library(ModuleMapGraph::GPU ALIAS ModuleMapGraphGPU)
 
-# TODO change infrastructure such that we can install in subdirectories of include
 target_include_directories(ModuleMapGraphGPU PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/headers>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
     $<INSTALL_INTERFACE:include>
 )
@@ -85,10 +83,6 @@ install(
   COMPONENT GPU
   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 )
-install(
-  DIRECTORY headers/
-  COMPONENT GPU
-  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 install(
   DIRECTORY src/
   COMPONENT GPU

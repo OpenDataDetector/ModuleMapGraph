@@ -13,10 +13,10 @@
 #error Must use C++ for the type CUDA tracks
 #endif
 
-#include <tracks>
-#include <CUDA_mask>
-//#include <CUDA_stream_compaction>
-#include <CUDA_edges>
+#include <MMG/tracks>
+#include <MMG/CUDA_mask>
+//#include <MMG/CUDA_stream_compaction>
+#include <MMG/CUDA_edges>
 
 //==================================
 template <class T> class CUDA_tracks

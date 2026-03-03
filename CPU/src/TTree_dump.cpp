@@ -11,7 +11,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-#include "TTree_dump.hpp"
+#include "MMG/TTree_dump.hpp"
 
 //---------------------------------------------------------------------------------------------------------------------
 uint64_t make_particle_id(const int& subevent, const int& barcode, const uint& width){

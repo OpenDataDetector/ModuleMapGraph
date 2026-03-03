@@ -18,8 +18,8 @@
 #include <fstream>
 #include <assert.h>
 #include <vector>
-#include <TTree_hits>
-#include <TTree_particles>
+#include <MMG/TTree_hits>
+#include <MMG/TTree_particles>
 
 
 //=====================================================================

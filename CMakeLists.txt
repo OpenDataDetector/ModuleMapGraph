@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 
 # Project's name
 project (ModuleMapGraph
-         VERSION 1.3.0
+         VERSION 1.3.2
          LANGUAGES CXX)
 
 cmake_policy(SET CMP0115 NEW)
@@ -36,13 +36,13 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # Required packages #
 #####################
 
-find_package (Boost ${boost_version} REQUIRED COMPONENTS program_options unit_test_framework graph regex)
+find_package (Boost ${boost_version} REQUIRED CONFIG COMPONENTS program_options unit_test_framework graph regex)
 find_package(ROOT ${root_version} REQUIRED CONFIG COMPONENTS Core Geom GenVector Hist Tree TreePlayer)
 find_package(Threads)
 
 if(MMG_WITH_NUMPY_EXPORT)
   message(STATUS "Compile with numpy export enabled")
-  find_package (Boost ${boost_version} REQUIRED COMPONENTS python numpy)
+  find_package (Boost ${boost_version} REQUIRED CONFIG COMPONENTS python numpy)
   find_package(Python COMPONENTS Interpreter Development NumPy)
 endif()
 

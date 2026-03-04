@@ -29,17 +29,24 @@ if [[ $os == 'el8' ]] && [[ $compiler != 'gcc11' ]];then
     return 1
 fi
 
-if [[ $compiler != 'gcc11' ]] && [[ $compiler != 'gcc13' ]] && [[ $compiler != 'gcc14' ]] && [[ $compiler != 'clang19' ]] && [[ $compiler != 'nvcc' ]] && [[ $compiler != 'nvcc-timing-debug' ]];then
-    echo "Unsupported compiler $compiler for OS $os, please use either 'gcc11', 'gcc13', 'gcc14', 'clang19', 'nvcc' or 'nvcc-timing-debug'"
+if [[ $compiler != 'gcc11' ]] && [[ $compiler != 'gcc13' ]] && [[ $compiler != 'gcc14' ]] && [[ $compiler != 'clang19' ]] && [[ $compiler != 'mpi' ]] && [[ $compiler != 'nvcc' ]] && [[ $compiler != 'nvcc-timing-debug' ]];then
+    echo "Unsupported compiler $compiler for OS $os, please use either 'gcc11', 'gcc13', 'gcc14', 'clang19', 'mpi', 'nvcc' or 'nvcc-timing-debug'"
     return 1
 fi
 
 lcg_release=LCG_107
 lcg_compiler=$compiler-opt
+
+# deal with MPI specific case
+if [[ $compiler == 'mpi' ]];then
+    lcg_compiler=gcc14-opt
+fi
+
 lcg_platform=x86_64-${os}-${lcg_compiler}
 
 ext=$compiler/CPU
 
+# deal with GPU specific case
 if [[ $compiler == 'nvcc' ]] || [[ $compiler == 'nvcc-timing-debug' ]];then
     lcg_release=${lcg_release}_cuda
     lcg_compiler=gcc11-opt

@@ -25,7 +25,7 @@ if(MMG_BUILD_EXECUTABLES)
   add_executable (ModuleMapReschedule.exe utils/ModuleMapReschedule.cpp)
 
   #target_link_libraries (ModuleMapCreator.mpi.exe ModuleMapGraphHits ModuleMapGraphParticles GraphCreator ModuleMapGraphModuleMap ModuleMapGraphMPI CPU_deps MPI::MPI_CXX)
-  target_link_libraries (ModuleMapCreator.mpi.exe ModuleMapGraphHits ModuleMapGraphParticles ModuleMapGraphModuleMap ModuleMapGraphMPI CPU_deps MPI::MPI_CXX)
+  target_link_libraries (ModuleMapCreator.mpi.exe ModuleMapGraphHits ModuleMapGraphParticles ModuleMapGraphModuleMap ModuleMapGraphMMG ModuleMapGraphMPI CPU_deps MPI::MPI_CXX)
   target_link_libraries (ModuleMapScheduler.exe MPI::MPI_CXX CPU_deps)
   target_link_libraries (ModuleMapReschedule.exe MPI::MPI_CXX CPU_deps)
 endif()

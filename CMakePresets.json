@@ -41,6 +41,16 @@
         
       }
     },
+    {
+      "name": "mpi",
+      "inherits": "common-cpu",
+      "displayName": "CPU MPI Config",
+      "description": "Default CPU build using MPI",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "mpic++",
+        "MMG_USE_MPI": "ON"
+      }
+    },
 
     {
       "name": "nvcc",
@@ -84,6 +94,11 @@
     {
       "name": "clang++",
       "configurePreset": "clang++",
+      "jobs": 8
+    },
+   { 
+      "name": "mpi",
+      "configurePreset": "mpi",
       "jobs": 8
     },
 

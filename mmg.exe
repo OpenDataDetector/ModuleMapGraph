@@ -13,31 +13,35 @@
 echo -e '\033[31mWelcome to the Tracking program\033[0m'
 
 PS3='please choose a platform: '
-options=("CPU" "GPU" "A100@CC" "RTX8000" "Perlmutter GPU" "Perlmutter CPU only" "None")
+options=("CPU" "MPI""GPU" "A100@CC" "RTX8000" "Perlmutter GPU" "Perlmutter CPU only" "None")
 select opt in "${options[@]}"; do
   case $opt in
     "CPU")
-      source configure.cpu.sh
+      source configure.sh
+      break
+      ;;
+    "MPI")
+      source configure.sh mpi
       break
       ;;
     "GPU")
-      source configure.gpu.sh
+      source configure.sh nvcc
       break
       ;;
     "A100@CC")
-      source configure.A100.sh
+      source configure.sh nvcc
       break
       ;;
     "RTX8000")
-      source configure.RTX8000.sh
+      source configure.sh nvcc
       break
       ;;
     "Perlmutter GPU")
-      source configure.A100.sh
+      source configure.sh nvcc
       break
       ;;
     "Perlmutter CPU only")
-      source configure.nersc.cpu.sh
+      source configure.sh gcc11 el8
       break
       ;;
     "None")
@@ -46,19 +50,12 @@ select opt in "${options[@]}"; do
   esac
 done
 
-export MMG_path=$(pwd)
-
-[[ ! -d $MMG_path/build ]] && mkdir $MMG_path/build
-export PATH=$PATH:$MMG_path/install/bin
-export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$MMG_path/install/lib:$MMG_path/install/lib64
-echo -e 'installation path:' $MMG_path
-
 PS3='please choose what you want to do: '
 options=("compile code" "run g++ version" "run clang++ version" "run intel version" "run mpi version" "run nvcc version" "run nvcc clang++ version" "run nvc++ version" "run python version" "profile code" "CI CPU" "CI GPU" "get c++ standard" "Quit")
 select opt in "${options[@]}"; do
   case $opt in
     "compile code")
-      source $MMG_path/scripts/compile.sh
+      ./compile.sh
       ;;
     "run g++ version")
       source $MMG_path/CPU/scripts/run.g++-programs.sh

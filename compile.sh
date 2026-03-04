@@ -17,6 +17,8 @@ if [[ $compiler == 'gcc11' ]] || [[ $compiler == 'gcc13' ]] || [[ $compiler == '
     preset='g++'
 elif [[ $compiler == 'clang19' ]];then
     preset='clang++'
+elif [[ $compiler == 'mpi' ]];then
+    preset='mpi'
 elif [[ $compiler == 'nvcc' ]];then
     preset='nvcc'
 elif [[ $compiler == 'nvcc-timing-debug' ]];then

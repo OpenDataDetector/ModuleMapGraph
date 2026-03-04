@@ -78,6 +78,27 @@ build-cpu-clang19:
       - install
     expire_in: 60 minutes
 
+build-mpi:
+  tags:
+    # Make you job be executed in a shared runner that has CVMFS mounted
+    - k8s-cvmfs
+  stage: build
+  before_script:
+    # Need to have acces to eos, so login with gnn4itk service account
+    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
+    - yum install -y which # needed for LCG setup
+    - yum install -y R # needed for LCG setup
+    - yum install -y mesa-libGL # needed for LCG setup
+  script:
+    - echo "MPI compilation"
+    - source configure.sh mpi
+    - ./compile.sh
+  artifacts:
+    paths:
+      - install
+    expire_in: 60 minutes
+
+
 build-gpu-nvcc:
   tags:
     - k8s-gpu

@@ -151,7 +151,7 @@ ModuleMapCreator:
     # Make you job be executed in a shared runner that has CVMFS mounted
     - k8s-cvmfs
   stage: test
-  needs: build-cpu-gcc14
+  needs: [build-cpu-gcc14]
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - export KRB5CCNAME=/tmp/krb5cc_36990
@@ -176,7 +176,7 @@ GraphBuilder_dryrun_cpu_g++:
     # Make you job be executed in a shared runner that has CVMFS mounted
     - k8s-cvmfs
   stage: test
-  needs: build-cpu-gcc14
+  needs: [build-cpu-gcc14]
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
@@ -194,7 +194,7 @@ GraphBuilder_cpu_g++:
     # Make you job be executed in a shared runner that has CVMFS mounted
     - k8s-cvmfs
   stage: test
-  needs: build-cpu-gcc14
+  needs: [build-cpu-gcc14]
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
@@ -211,7 +211,7 @@ GraphBuilder_dryrun_gpu_nvcc:
   tags:
     - k8s-gpu
   stage: test
-  needs: build-gpu-nvcc
+  needs: [build-gpu-nvcc]
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
@@ -230,7 +230,7 @@ GraphBuilder_gpu_nvcc:
   tags:
     - k8s-gpu
   stage: test
-  needs: build-gpu-nvcc
+  needs: [build-gpu-nvcc]
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
@@ -249,7 +249,7 @@ GraphBuilder_dryrun_gpu_nvcc-timing-debug:
   tags:
     - k8s-gpu
   stage: test
-  needs: build-gpu-nvcc-timing-debug
+  needs: [build-gpu-nvcc-timing-debug]
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH

@@ -13,6 +13,6 @@
 #error Must use C++ for the type CUDA quick sort
 #endif
 
-#include <CUDA_vector_tools>
+#include <MMG/CUDA_vector_tools>
 #include <thrust/device_vector.h>
 #include <thrust/sort.h>

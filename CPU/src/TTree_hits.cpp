@@ -10,7 +10,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-#include "TTree_hits.hpp"
+#include "MMG/TTree_hits.hpp"
 #include <cmath>
 
 

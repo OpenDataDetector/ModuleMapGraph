@@ -12,7 +12,7 @@
  * 2025 HUTH Benjamin
  **********************************************************************/
 
-# include "quick_sort.cuh"
+#include "MMG/quick_sort.cuh"
 
 /*
 template <class T>

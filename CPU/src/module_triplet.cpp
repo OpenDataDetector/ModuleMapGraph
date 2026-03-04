@@ -13,7 +13,7 @@
  * 2024 Alexis Vallier
  **********************************************************************/
 
-#include "module_triplet.hpp"
+#include "MMG/module_triplet.hpp"
 #include <cmath>
 
 //----------------------------------

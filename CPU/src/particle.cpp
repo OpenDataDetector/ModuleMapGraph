@@ -10,7 +10,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-#include "particle.hpp"
+#include "MMG/particle.hpp"
 
 /*!
   \brief Constructor that analyzes csv text and initializes object data

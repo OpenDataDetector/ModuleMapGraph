@@ -13,7 +13,7 @@
  * 2024 Alexis Vallier
  **********************************************************************/
 
-#include "module_doublet.hpp"
+#include "MMG/module_doublet.hpp"
 
 //----------------------------------
 template <class T>

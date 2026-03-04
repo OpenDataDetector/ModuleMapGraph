@@ -10,8 +10,8 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-#include "graph_creator.hpp"
-#include "event_id.hpp"
+#include "MMG/graph_creator.hpp"
+#include "MMG/event_id.hpp"
 
 //----------------------------------------------------------------------------
 template <class T>

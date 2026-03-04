@@ -13,13 +13,13 @@
 #include <iostream>
 #include <string>
 #include <boost/program_options.hpp>
-#include <common_options>
-#include <parameters>
-#include <colors>
-#include <CUDA_edge_layer_connector>
+#include <MMG/common_options>
+#include <MMG/parameters>
+#include <MMG/colors>
+#include <MMG/CUDA_edge_layer_connector>
 #include <cuda_profiler_api.h>
-#include <CUDA_vector_tools>
-#include <CUDA_error_check>
+#include <MMG/CUDA_vector_tools>
+#include <MMG/CUDA_error_check>
 
 //---------------------------------------------------------------------------------------------------------------------
 int main (int argc, char* argv[]){

@@ -14,7 +14,7 @@
 #error Must use C++ for the type vectex true
 #endif
 
-#include <vertex>
+#include <MMG/vertex>
 
 template <class T> class graph_true;
 

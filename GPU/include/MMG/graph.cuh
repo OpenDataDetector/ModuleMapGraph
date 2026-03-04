@@ -18,8 +18,8 @@
 #include <fstream>
 #include <sstream>
 #include <boost/regex.hpp>
-#include <colors>
-#include <CUDA_edges>
+#include <MMG/colors>
+#include <MMG/CUDA_edges>
 
 //=================================
 template <class T> class CUDA_graph

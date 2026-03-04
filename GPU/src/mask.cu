@@ -9,7 +9,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-#include "mask.cuh"
+#include "MMG/mask.cuh"
 
 __global__ void convert (int* output, bool* input, int size){
   int i = blockIdx.x * blockDim.x + threadIdx.x;

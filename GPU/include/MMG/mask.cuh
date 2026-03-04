@@ -15,9 +15,9 @@
 
 #include <string>
 #include <iostream>
-#include <colors>
-#include <CUDA_prescan>
-#include <CUDA_vector_tools>
+#include <MMG/colors>
+#include <MMG/CUDA_prescan>
+#include <MMG/CUDA_vector_tools>
 
 //=============
 class CUDA_mask

@@ -9,7 +9,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-#include "nodes.cuh"
+#include "MMG/nodes.cuh"
 
 //=====GPU functions for nodes===============================================
 

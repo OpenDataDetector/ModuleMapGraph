@@ -9,7 +9,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-#include "hits.cuh"
+#include "MMG/hits.cuh"
 
 //=====GPU functions for CUDA hits=====================================================================================
 

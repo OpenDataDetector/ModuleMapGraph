@@ -20,8 +20,8 @@
 #include <iostream>
 #include <iomanip>
 #include <TTree.h>
-#include <particles> // "particles.hpp"
-#include <geometric_cuts>
+#include <MMG/particles> // "particles.hpp"
+#include <MMG/geometric_cuts>
 
 //=====================================
 template <class T> class module_doublet

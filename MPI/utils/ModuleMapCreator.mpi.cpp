@@ -10,21 +10,21 @@
  **********************************************************************/
 
 #include <mpi.h>
-#include <send>
-#include <receive>
+#include <MMG/send>
+#include <MMG/receive>
 
 #include <time.h>
 #include <iostream>
 #include <string>
 #include <boost/program_options.hpp>
-#include <common_options>
-#include <hits>
-#include <TTree_hits>
-#include <particles>
-#include <TTree_particles>
-#include <module_map_triplet>
-#include <colors>
-#include <parameters>
+#include <MMG/common_options>
+#include <MMG/hits>
+#include <MMG/TTree_hits>
+#include <MMG/particles>
+#include <MMG/TTree_particles>
+#include <MMG/module_map_triplet>
+#include <MMG/colors>
+#include <MMG/parameters>
 
 
 //------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

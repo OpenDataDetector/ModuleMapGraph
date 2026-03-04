@@ -12,11 +12,11 @@
 
 #include <iostream>
 #include <TVector3.h>
-#include <strip_hit_pair>
-#include <strip_module_DB>
-#include <space_point>
-#include <hit>
-#include <TTree_hits>
+#include <MMG/strip_hit_pair>
+#include <MMG/strip_module_DB>
+#include <MMG/space_point>
+#include <MMG/hit>
+#include <MMG/TTree_hits>
 
 int main(int argc, char* argv[])
 {

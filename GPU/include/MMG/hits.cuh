@@ -20,8 +20,8 @@
 #include <thrust/copy.h>
 #include <cub/cub.cuh>
 
-#include <colors>
-#include <parameters>
+#include <MMG/colors>
+#include <MMG/parameters>
 #include <iostream>
 #include <fstream>
 #include <assert.h>
@@ -32,14 +32,14 @@
 #include <vector>
 #include <TFile.h>
 #include <boost/type_index.hpp>
-#include <TTree_hits>
-#include <CUDA_module_map_doublet>
-#include <CUDA_geometric_cuts>
-#include <CUDA_vector_tools>
-#include <CUDA_mask>
-#include <CUDA_quick_sort>
-#include <CUDA_prescan>
-#include <CUDA_stream_compaction>
+#include <MMG/TTree_hits>
+#include <MMG/CUDA_module_map_doublet>
+#include <MMG/CUDA_geometric_cuts>
+#include <MMG/CUDA_vector_tools>
+#include <MMG/CUDA_mask>
+#include <MMG/CUDA_quick_sort>
+#include <MMG/CUDA_prescan>
+#include <MMG/CUDA_stream_compaction>
 
 
 //================================

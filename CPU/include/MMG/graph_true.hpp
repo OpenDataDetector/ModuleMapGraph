@@ -14,15 +14,15 @@
 #error Must use C++ for the type graph true
 #endif
 
-#include <colors>
+#include <MMG/colors>
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/property_map/dynamic_property_map.hpp>
 #include <boost/graph/graphml.hpp>
-#include <TTree_hits>
-#include <TTree_particles>
-#include <vertex_true>
-#include <edge_true>
-#include <graph>
+#include <MMG/TTree_hits>
+#include <MMG/TTree_particles>
+#include <MMG/vertex_true>
+#include <MMG/edge_true>
+#include <MMG/graph>
 
 //    using graph_true = boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, VertexPropertyTrue,EdgePropertyTrue>;
 //    typedef boost::graph_traits<graph_true>::edge_descriptor edge_true; 

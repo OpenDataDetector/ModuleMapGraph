@@ -9,7 +9,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-#include "graph.cuh"
+#include "MMG/graph.cuh"
 
 //-----------------------------------------------------------------------
 __global__ void printdata (int size, int* overtex)

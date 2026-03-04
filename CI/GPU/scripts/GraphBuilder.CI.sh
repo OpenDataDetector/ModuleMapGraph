@@ -16,7 +16,7 @@ if [ "$1" == "--dry-run" ]; then
     dry_run=true
 fi
 
-ompare_files() {
+compare_files() {
 
     RED='\033[1;31m'
     GREEN='\033[1;32m'

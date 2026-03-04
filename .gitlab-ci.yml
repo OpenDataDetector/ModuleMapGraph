@@ -1,3 +1,7 @@
+#-------------
+# COMPILLATION
+# ------------
+
 build-cpu-gcc11:
   tags:
     # Make you job be executed in a shared runner that has CVMFS mounted
@@ -137,6 +141,11 @@ build-gpu-nvcc-timing-debug:
       - install
     expire_in: 60 minutes
 
+
+#-----------------------
+# Module Map computation
+#-----------------------
+
 ModuleMapCreator:
   tags:
     # Make you job be executed in a shared runner that has CVMFS mounted
@@ -156,7 +165,12 @@ ModuleMapCreator:
     - echo  -e "\033[33;34mPlease wait, Module Map tests in progress ...\033[0m"
     - ./CI/CPU/scripts/module_map/ModuleMap.CI.sh
 
-GraphBuilder_dummy_cpu_g++:
+
+#---------------
+# Graph building
+#---------------
+
+GraphBuilder_dryrun_cpu_g++:
   tags:
     # Make you job be executed in a shared runner that has CVMFS mounted
     - k8s-cvmfs
@@ -171,10 +185,26 @@ GraphBuilder_dummy_cpu_g++:
     - echo "g++ CI"
     - source configure.sh gcc14
     - echo  -e "\033[33;34mPlease wait, Graph Builder dry run ...\033[0m"
-    -  ./CI/CPU/scripts/graph_builder/GraphBuilder.CI.sh
+    - ./CI/CPU/scripts/graph_builder/GraphBuilder.CI.sh --dry-run
 
+GraphBuilder_cpu_g++:
+  tags:
+    # Make you job be executed in a shared runner that has CVMFS mounted
+    - k8s-cvmfs
+  stage: test
+  before_script:
+    # Need to have acces to eos, so login with gnn4itk service account
+    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
+    - yum install -y which # needed for LCG setup
+    - yum install -y R # needed for LCG setup
+    - yum install -y mesa-libGL # needed for LCG setup
+  script:
+    - echo "g++ CI"
+    - source configure.sh gcc14
+    - echo  -e "\033[33;34mPlease wait, Graph Builder test run ...\033[0m"
+    - ./CI/CPU/scripts/graph_builder/GraphBuilder.CI.sh
 
-GraphBuilder_dummy_gpu_nvcc:
+GraphBuilder_dryrun_gpu_nvcc:
   tags:
     - k8s-gpu
   stage: test
@@ -190,9 +220,27 @@ GraphBuilder_dummy_gpu_nvcc:
     - echo "CUDA CI"
     - source configure.sh nvcc
     - echo  -e "\033[33;34mPlease wait, Graph Builder dry run ...\033[0m"
-    -  ./CI/GPU/scripts/GraphBuilder.CI.sh
+    - ./CI/GPU/scripts/GraphBuilder.CI.sh --dry-run
 
-GraphBuilder_dummy_gpu_nvcc-timing-debug:
+GraphBuilder_gpu_nvcc:
+  tags:
+    - k8s-gpu
+  stage: test
+  before_script:
+    # Need to have acces to eos, so login with gnn4itk service account
+    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
+    - yum install -y which # needed for LCG setup
+    - yum install -y R # needed for LCG setup
+    - yum install -y mesa-libGL # needed for LCG setup
+    - yum info glibc
+    - strings /usr/lib64/libstdc++.so.6 | grep GLIBCXX_
+  script:
+    - echo "CUDA CI"
+    - source configure.sh nvcc
+    - echo  -e "\033[33;34mPlease wait, Graph Builder test run ...\033[0m"
+    - ./CI/GPU/scripts/GraphBuilder.CI.sh
+
+GraphBuilder_dryrun_gpu_nvcc-timing-debug:
   tags:
     - k8s-gpu
   stage: test
@@ -208,57 +256,8 @@ GraphBuilder_dummy_gpu_nvcc-timing-debug:
     - echo "CUDA CI"
     - source configure.sh nvcc-timing-debug
     - echo  -e "\033[33;34mPlease wait, Graph Builder dry run ...\033[0m"
-    -  ./CI/GPU/scripts/GraphBuilder.CI.sh
+    -  ./CI/GPU/scripts/GraphBuilder.CI.sh --dry-run
 
-# GraphBuilder_2024_cpu_g++:
-#   tags:
-#     # Make you job be executed in a shared runner that has CVMFS mounted
-#     - k8s-cvmfs
-#   stage: test
-#   before_script:
-#     # Need to have acces to eos, so login with gnn4itk service account
-#     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
-#     - yum install -y which # needed for LCG setup
-#     - yum install -y R # needed for LCG setup
-#     - yum install -y mesa-libGL # needed for LCG setup
-#   script:
-#     - echo "g++ CI"
-#     #- source configure.cpu.sh
-#     - source setup_cvmfs_lcg.cpu.sh
-#     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/CPU/data.2024 CI/CPU/data.2024
-#     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/MM2024 CI/MM2024
-#     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/events CI/events
-#     - export MMG_path=$(pwd)
-#     - mkdir "$MMG_path/log"
-#     - echo  -e "\033[33;34mPlease wait, Graph Builder tests in progress on the CTD2023 dataset ...\033[0m"
-#     - source $MMG_path/CI/CPU/scripts/GraphBuilder.CI.sh 2024
-
-
-# GraphBuilder_2024_gpu_nvcc:
-#   tags:
-#     - k8s-cvmfs
-#   stage: test
-#   before_script:
-#     # Need to have acces to eos, so login with gnn4itk service account
-#     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
-#     - yum install -y which # needed for LCG setup
-#     - yum install -y R # needed for LCG setup
-#     - yum install -y mesa-libGL # needed for LCG setup
-#     - yum info glibc
-#     - strings /usr/lib64/libstdc++.so.6 | grep GLIBCXX_
-#   script:
-#     - echo "CUDA CI"
-#     - source configure.CI.gpu.sh
-#     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/GPU/data.2024 CI/GPU/data.2024
-#     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/MM2024 CI/MM2024
-#     - ln -s /eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI_data/events CI/events
-#     - export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/lib64
-#     - mkdir "$MMG_path/log"
-#     - echo  -e "\033[33;34mPlease wait, Graph Builder tests in progress on the 2024 dataset ...\033[0m"
-#     # - ldd $MMG_path/build/bin/GraphBuilder.exe
-#     # - uname -a
-#     # - ls /etc/yum.repos.d
-#     - source $MMG_path/CI/GPU/scripts/GraphBuilder.CI.sh 2024
 
 
 # deploy-prod:

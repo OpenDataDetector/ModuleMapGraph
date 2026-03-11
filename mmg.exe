@@ -13,11 +13,15 @@
 echo -e '\033[31mWelcome to the Tracking program\033[0m'
 
 PS3='please choose a platform: '
-options=("CPU" "MPI""GPU" "A100@CC" "RTX8000" "Perlmutter GPU" "Perlmutter CPU only" "None")
+options=("CPU" "CPU-CLANG" "MPI""GPU" "A100@CC" "RTX8000" "Perlmutter GPU" "Perlmutter CPU only" "None")
 select opt in "${options[@]}"; do
   case $opt in
     "CPU")
       source configure.sh
+      break
+      ;;
+    "CPU-CLANG")
+      source configure.sh clang19
       break
       ;;
     "MPI")

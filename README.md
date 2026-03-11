@@ -5,7 +5,7 @@
 
 <strong>Module Map Graph library</strong>  
 Track reconstruction for HEP  
-copyright © 2022-2026 COLLARD Christophe  
+copyright © 2022, 2023, 2024, 2025, 2026 COLLARD Christophe  
 copyright © 2022,2023 ROUGIER Charline  
 
 Laboratoire des 2 Infinis - Toulouse - France (L2IT)  

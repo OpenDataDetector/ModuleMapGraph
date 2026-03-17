@@ -2,7 +2,8 @@
 #***********************************************************************
 #* Module Map Graph library
 #* Track reconstruction for HEP
-#* copyright © 2024 COLLARD Christophe
+#* copyright © 2024, 2025, 2026 COLLARD Christophe
+#* copyright © 2024, 2025, 2026 VALLIER Alexis
 #* Laboratoire des 2 Infinis - Toulouse - France (L2IT)
 #*
 #* This Source Code Form is subject to the terms of the Mozilla Public
@@ -10,51 +11,62 @@
 #* file, You can obtain one at https://mozilla.org/MPL/2.0/.
 #***********************************************************************/
 
-#exit on error
-#set -e
+dry_run=false
+if [ "$1" == "--dry-run" ]; then
+    dry_run=true
+fi
 
-# CTD2023 dataset
-export year=$1
+compare_files() {
 
-RED='\033[1;31m'
-GREEN='\033[1;32m'
-NC='\033[0m' # No Color
+    RED='\033[1;31m'
+    GREEN='\033[1;32m'
+    NC='\033[0m' # No Color
 
-# test on a first dataset of 10 events
-source $MMG_path/CI/GPU/scripts/GraphBuilder.10evts.1.sh 1>/dev/null
+    file_new=$1
+    file_ref=$2
+    msg=$3
+    diff -q "$file_new" "$file_ref"
+    status=$?
 
-# graph 10 events
-for i in {1..9}
-do
-error_status=$(diff -q $MMG_path/log/event00000000${i}_vertices.csv $MMG_path/CI/GPU/data.$year/graphs$year-1/event00000000${i}_vertices.csv)
-echo -n "graph vertices of event #$i:"
-[[ $error_status == "" ]] && echo -e "${GREEN} OK ${NC}" || echo -e "${RED} Failed ${NC}"
-error_status=$(diff -q $MMG_path/log/event00000000${i}_edges.csv $MMG_path/CI/GPU/data.$year/graphs$year-1/event00000000${i}_edges.csv)
-echo -n "graph edges of event #$i:"
-[[ $error_status == "" ]] && echo -e "${GREEN} OK ${NC}" || echo -e "${RED} Failed ${NC}"
-done
-error_status=$(diff -q $MMG_path/log/event000000010_vertices.csv $MMG_path/CI/GPU/data.$year/graphs$year-1/event000000010_vertices.csv)
-echo -n "graph vertices of event #10:"
-[[ $error_status == "" ]] && echo -e "${GREEN} OK ${NC}" || echo -e "${RED} Failed ${NC}"
-error_status=$(diff -q $MMG_path/log/event000000010_edges.csv $MMG_path/CI/GPU/data.$year/graphs$year-1/event000000010_edges.csv)
-echo -n "graph edges of event #10:"
-[[ $error_status == "" ]] && echo -e "${GREEN} OK ${NC}" || echo -e "${RED} Failed ${NC}"
+    echo -n "$msg"
+    [[ $status == 0 ]] && echo -e "${GREEN} OK ${NC}" || echo -e "${RED} Failed ${NC}"
+}
 
-source $MMG_path/CI/GPU/scripts/GraphBuilder.10evts.2.sh 1>/dev/null
+mm_file=/eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ATLAS-P2-RUN4-03-00-00_Rel.24/module_maps/v9/ttbar_single_part_MMTag_1p3p0/merged_ttbar_plus_singles_mmg1.3.0_cleaned_mean_rms_replaced_thr5_tol1e-10
+feature_store_dir=/eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI/feature_store/ttbar_uncorr/10evts
+refdir=/eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ModuleMapGraph_CI/graphs_ref/ttbar_uncorr/10evts/gpu
 
-# graph 10 events
-for i in {11..20}
-do
-error_status=$(diff -q $MMG_path/log/event0000000${i}_vertices.csv $MMG_path/CI/GPU/data.$year/graphs$year-2/event0000000${i}_vertices.csv)
-echo -n "graph vertices of event #$i:"
-[[ $error_status == "" ]] && echo -e "${GREEN} OK ${NC}" || echo -e "${RED} Failed ${NC}"
-error_status=$(diff -q $MMG_path/log/event0000000${i}_edges.csv $MMG_path/CI/GPU/data.$year/graphs$year-2/event0000000${i}_edges.csv)
-echo -n "graph edges of event #$i:"
-[[ $error_status == "" ]] && echo -e "${GREEN} OK ${NC}" || echo -e "${RED} Failed ${NC}"
-done
-error_status=$(diff -q $MMG_path/log/event000000020_vertices.csv $MMG_path/CI/GPU/data.$year/graphs$year-2/event000000020_vertices.csv)
-echo -n "graph vertices event #20:"
-[[ $error_status == "" ]] && echo -e "${GREEN} OK ${NC}" || echo -e "${RED} Failed ${NC}"
-error_status=$(diff -q $MMG_path/log/event000000020_edges.csv $MMG_path/CI/GPU/data.$year/graphs$year-2/event000000020_edges.csv)
-echo -n "graph edges event #20:"
-[[ $error_status == "" ]] && echo -e "${GREEN} OK ${NC}" || echo -e "${RED} Failed ${NC}"
+if [ "$dry_run" = true ]; then
+    echo -e "\nSimple dry run of gpu graph builder"
+    echo    "-----------------------------------"
+    GraphBuilder.cu.exe --input-module-map=$mm_file --gpu-max-blocks=1024
+else
+    echo -e "\nSimple test run of gpu graph builder"
+    echo    "------------------------------------"
+
+    if [[ ! -d "graph_builder_ci_test" ]]; then
+        mkdir graph_builder_ci_test
+    fi
+    
+    GraphBuilder.cu.exe --input-module-map=$mm_file --gpu-max-blocks=1024 \
+        --gpu-core=1 \
+        --gpu-nb-events=1 \
+        --input-dir=$feature_store_dir \
+        --input-filename-pattern=ttbar_uncorr_pu200_v9_ \
+        --output-dir=graph_builder_ci_test \
+        --save-graph-on-disk-npz=True \
+        --save-graph-on-disk-pyg=True \
+        --save-graph-on-disk-csv=True
+
+    echo -e "\nComparing generated graphs to reference"
+    echo    "---------------------------------------"
+
+    for f in graph_builder_ci_test/*_edges.csv; do
+        edges_fname=$(basename -- "$f")
+        vertices_fname=${edges_fname/_edges.csv/_vertices.csv}
+        i=${edges_fname#event0000000}
+        i=${i%_edges.csv}
+        compare_files $f $refdir/$edges_fname "graph edges event #$i:"
+        compare_files graph_builder_ci_test/$vertices_fname $refdir/$vertices_fname "graph vertices event #$i:"
+    done
+fi

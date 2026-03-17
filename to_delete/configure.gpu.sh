@@ -10,4 +10,7 @@
  # file, You can obtain one at https://mozilla.org/MPL/2.0/.
  #**********************************************************************/
 
-source /cvmfs/sft.cern.ch/lcg/views/LCG_107/x86_64-el9-gcc11-opt/setup.sh
+source setup_cvmfs_lcg107.gpu.sh
+#module load /sps/l2it/mpigou/nvhpc/nvhpc_2025_12.9/modulefiles/nvhpc/25.7
+export HPC=CC
+

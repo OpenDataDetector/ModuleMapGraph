@@ -1,0 +1,115 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 25,
+    "patch": 0
+  },
+  
+  "configurePresets": [
+    {
+      "name": "common-cpu",
+      "hidden": true,
+      "displayName": "Default Config",
+      "description": "Default build using make generator",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/$env{MMG_COMPILER}",
+      "installDir": "${sourceDir}/install/$env{MMG_COMPILER}/CPU",
+      "cacheVariables": {
+        "CMAKE_CXX_FLAGS": "-w -O3",
+        "CMAKE_PREFIX_PATH": "$env{MMG_PY_PATHS}",
+        "MMG_WITH_NUMPY_EXPORT": "ON",
+        "MMG_WITH_PYTORCH_EXPORT": "ON"
+      }
+    },
+    {
+      "name": "g++",
+      "inherits": "common-cpu",
+      "displayName": "CPU g++ Config",
+      "description": "Default CPU build using g++",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "g++"
+      }
+    },
+    {
+      "name": "clang++",
+      "inherits": "common-cpu",
+      "displayName": "CPU clang++ Config",
+      "description": "Default CPU build using clang++",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "clang++"
+        
+      }
+    },
+    {
+      "name": "mpi",
+      "inherits": "common-cpu",
+      "displayName": "CPU MPI Config",
+      "description": "Default CPU build using MPI",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "mpic++",
+        "MMG_USE_MPI": "ON"
+      }
+    },
+
+    {
+      "name": "nvcc",
+      "displayName": "CUDA config with nvcc",
+      "description": "CUDA build using nvcc",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/$env{MMG_COMPILER}",
+      "installDir": "${sourceDir}/install/$env{MMG_COMPILER}",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "g++",
+        "CMAKE_CUDA_COMPILER": "nvcc",
+        "CMAKE_CXX_FLAGS": "-w -Ofast",
+        "CMAKE_CUDA_FLAGS": "-w -pthread -lstdc++fs -O3 -allow-unsupported-compiler",
+        "CMAKE_POSITION_INDEPENDENT_CODE": "OFF",
+        "MMG_USE_CUDA": "ON",
+        "MMG_WITH_PYTORCH_EXPORT": "OFF",
+        "MMG_USE_CUDA_LAUNCH_BOUNDS": "ON"
+      }
+    },
+
+    {
+      "name": "nvcc-timing-debug",
+      "inherits": "nvcc",
+      "displayName": "CUDA config with nvcc",
+      "description": "CUDA build using nvcc for debug and timing",
+      "cacheVariables": {
+        "MMG_ENABLE_TIMING": "ON",
+        "MMG_ENABLE_DEBUG": "ON"
+      }
+    }
+
+  ],
+
+
+  "buildPresets": [
+    {
+      "name": "g++",
+      "configurePreset": "g++",
+      "jobs": 8
+    },
+    {
+      "name": "clang++",
+      "configurePreset": "clang++",
+      "jobs": 8
+    },
+   { 
+      "name": "mpi",
+      "configurePreset": "mpi",
+      "jobs": 8
+    },
+
+    {
+      "name": "nvcc",
+      "configurePreset": "nvcc",
+      "jobs": 8
+    },
+    {
+      "name": "nvcc-timing-debug",
+      "configurePreset": "nvcc-timing-debug",
+      "jobs": 8
+    }]
+}

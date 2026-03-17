@@ -10,7 +10,6 @@
  # file, You can obtain one at https://mozilla.org/MPL/2.0/.
  #**********************************************************************/
 
-source /cvmfs/sft.cern.ch/lcg/views/LCG_107_cuda/x86_64-el9-gcc11-opt/setup.sh
-#module load /sps/l2it/mpigou/nvhpc/nvhpc_2025_12.9/modulefiles/nvhpc/25.7
-export HPC=CC
+gcc_version=${1:-'gcc13'}
 
+source setup_cvmfs_lcg107.cpu.sh $gcc_version

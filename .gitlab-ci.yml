@@ -115,12 +115,31 @@ build-gpu-nvcc:
     - yum install -y mesa-libGL # needed for LCG setup
   script:
     - echo "CUDA compilation"
-    - source configure.sh nvcc
+    - source configure.sh nvcc el9 108
     - ./compile.sh
   artifacts:
     paths:
       - install
     expire_in: 60 minutes
+
+# build-gpu-nvcc-lcg108:
+#   tags:
+#     - k8s-gpu
+#   stage: build
+#   before_script:
+#     # Need to have acces to eos, so login with gnn4itk service account
+#     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
+#     - yum install -y which # needed for LCG setup
+#     - yum install -y R # needed for LCG setup
+#     - yum install -y mesa-libGL # needed for LCG setup
+#   script:
+#     - echo "CUDA compilation"
+#     - source configure.sh nvcc el9 108
+#     - ./compile.sh
+#   artifacts:
+#     paths:
+#       - install
+#     expire_in: 60 minutes
 
 build-gpu-nvcc-timing-debug:
   tags:
@@ -222,7 +241,7 @@ GraphBuilder_dryrun_gpu_nvcc:
     - strings /usr/lib64/libstdc++.so.6 | grep GLIBCXX_
   script:
     - echo "CUDA CI"
-    - source configure.sh nvcc
+    - source configure.sh nvcc el9 108
     - echo  -e "\033[33;34mPlease wait, Graph Builder dry run ...\033[0m"
     - ./CI/GPU/scripts/GraphBuilder.CI.sh --dry-run
 
@@ -241,7 +260,7 @@ GraphBuilder_gpu_nvcc:
     - strings /usr/lib64/libstdc++.so.6 | grep GLIBCXX_
   script:
     - echo "CUDA CI"
-    - source configure.sh nvcc
+    - source configure.sh nvcc el9 108
     - echo  -e "\033[33;34mPlease wait, Graph Builder test run ...\033[0m"
     - ./CI/GPU/scripts/GraphBuilder.CI.sh
 

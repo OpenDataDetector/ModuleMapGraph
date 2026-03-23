@@ -18,6 +18,7 @@
 
 compiler=${1:-'gcc14'}
 os=${2:-'el9'}
+lcg_release=LCG_${3:-'107'}
 
 if [[ $os != 'el9' ]] && [[ $os != 'el8' ]];then
     echo "Unsupported OS $os, please use either 'el9' or 'el8'"
@@ -34,7 +35,6 @@ if [[ $compiler != 'gcc11' ]] && [[ $compiler != 'gcc13' ]] && [[ $compiler != '
     return 1
 fi
 
-lcg_release=LCG_107
 lcg_compiler=$compiler-opt
 
 # deal with MPI specific case
@@ -49,7 +49,16 @@ ext=$compiler/CPU
 # deal with GPU specific case
 if [[ $compiler == 'nvcc' ]] || [[ $compiler == 'nvcc-timing-debug' ]];then
     lcg_release=${lcg_release}_cuda
-    lcg_compiler=gcc11-opt
+
+    if [[ $lcg_release == 'LCG_107_cuda' ]];then
+        lcg_compiler=gcc11-opt
+    elif [[ $lcg_release == 'LCG_108_cuda'  ]] || [[ $lcg_release == 'LCG_109_cuda' ]];then
+        lcg_compiler=gcc13-opt
+    else
+        echo "Unsupported LCG release $lcg_release for GPU, please use either 'LCG_107_cuda', 'LCG_108_cuda' or 'LCG_109_cuda'"
+        return 1
+    fi
+
     lcg_platform=x86_64-${os}-${lcg_compiler}
     ext=$compiler
 fi
@@ -60,6 +69,7 @@ source ${lcg_view}/setup.sh
 
 # Env variables to be used by cmake presets
 export MMG_COMPILER=$compiler
+
 export MMG_PY_PATHS=$lcg_view/lib/python3.11/site-packages
 
 # Include the MMG installation path in the PATH and LD_LIBRARY_PATH environment variables

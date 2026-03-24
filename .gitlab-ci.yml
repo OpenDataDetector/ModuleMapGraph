@@ -284,7 +284,27 @@ GraphBuilder_dryrun_gpu_nvcc-timing-debug:
     -  ./CI/GPU/scripts/GraphBuilder.CI.sh --dry-run
 
 
+#-----------------
+# ACTS integration
+#-----------------
 
+acts_integration:
+  tags:
+    # Make you job be executed in a shared runner that has CVMFS mounted
+    - k8s-gpu
+  stage: test
+  needs: [build-gpu-nvcc]
+  before_script:
+    # Need to have acces to eos, so login with gnn4itk service account
+    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
+    - yum install -y which # needed for LCG setup
+    - yum install -y R # needed for LCG setup
+    - yum install -y mesa-libGL # needed for LCG setup
+  script:
+    - echo "MMG integration in ACTS"
+    - source configure.sh nvcc el9 108
+    - ./CI/acts_integration/get_acts.sh
+    
 # deploy-prod:
 #   stage: deploy
 #   script:

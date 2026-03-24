@@ -303,7 +303,7 @@ acts_integration:
   script:
     - echo "MMG integration in ACTS"
     - source configure.sh nvcc el9 108
-    - ./CI/acts_integration/get_acts.sh
+    - ./CI/acts_integration/get_acts.sh 3
     
 # deploy-prod:
 #   stage: deploy

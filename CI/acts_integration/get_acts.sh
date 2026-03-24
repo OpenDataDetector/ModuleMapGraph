@@ -1,4 +1,5 @@
 #!/usr/bin/bash
+nproc=${1:-16}
 
 acts_version=46.0.0
 sha256=6ce15e53be44737949cab9ffddd15cd40c06d6064bae8dc9a4d9db8c0fc7f8dc
@@ -30,4 +31,4 @@ echo "CMakeUserPresets.json acts-${acts_version}/"
 cp ${MMG_path}/CI/acts_integration/CMakeUserPresets.json acts-${acts_version}/
 
 cmake -B build_acts -S acts-${acts_version} --preset mmg-acts-integration
-cmake --build build_acts -j 16
+cmake --build build_acts -j ${nproc}

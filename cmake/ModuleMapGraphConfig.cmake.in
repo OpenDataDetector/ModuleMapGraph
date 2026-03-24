@@ -38,9 +38,19 @@ endmacro()
 
 # Set variables if the target is present.
 # Afterwards we check if all required components are set.
+# Note: CPU is an INTERFACE target exported as ModuleMapGraph::CPU.
+# GPU and MPI are SHARED targets exported as ModuleMapGraph::ModuleMapGraphGPU
+# and ModuleMapGraph::ModuleMapGraphMPI (ALIAS targets are not exported).
 set_if_target(CPU ModuleMapGraph::CPU)
-set_if_target(GPU ModuleMapGraph::GPU)
-set_if_target(MPI ModuleMapGraph::MPI)
+set_if_target(GPU ModuleMapGraph::ModuleMapGraphGPU)
+set_if_target(MPI ModuleMapGraph::ModuleMapGraphMPI)
+# Also create convenience aliases for downstream consumers
+if(TARGET ModuleMapGraph::ModuleMapGraphGPU AND NOT TARGET ModuleMapGraph::GPU)
+    add_library(ModuleMapGraph::GPU ALIAS ModuleMapGraph::ModuleMapGraphGPU)
+endif()
+if(TARGET ModuleMapGraph::ModuleMapGraphMPI AND NOT TARGET ModuleMapGraph::MPI)
+    add_library(ModuleMapGraph::MPI ALIAS ModuleMapGraph::ModuleMapGraphMPI)
+endif()
 
 # We always want CPU
 list(APPEND ModuleMapGraph_FIND_COMPONENTS "CPU")

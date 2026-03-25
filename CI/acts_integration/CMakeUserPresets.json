@@ -9,9 +9,9 @@
                 "ACTS_USE_SYSTEM_MODULEMAPGRAPH": "ON",
                 "ACTS_USE_SYSTEM_PYBIND11": "OFF",
                 "ACTS_BUILD_EXAMPLES_DD4HEP": "OFF",
-                "ACTS_GNN_ENABLE_TORCH": "OFF",
+                "ACTS_GNN_ENABLE_TORCH": "ON",
                 "ACTS_BUILD_ODD": "OFF",
-                "CMAKE_PREFIX_PATH": "$env{MMG_path}"
+                "CMAKE_PREFIX_PATH": "$env{MMG_PY_PATHS}"
             }
         }
     ]

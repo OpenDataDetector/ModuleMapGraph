@@ -122,24 +122,24 @@ build-gpu-nvcc:
       - install
     expire_in: 60 minutes
 
-# build-gpu-nvcc-lcg108:
-#   tags:
-#     - k8s-gpu
-#   stage: build
-#   before_script:
-#     # Need to have acces to eos, so login with gnn4itk service account
-#     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
-#     - yum install -y which # needed for LCG setup
-#     - yum install -y R # needed for LCG setup
-#     - yum install -y mesa-libGL # needed for LCG setup
-#   script:
-#     - echo "CUDA compilation"
-#     - source configure.sh nvcc el9 108
-#     - ./compile.sh
-#   artifacts:
-#     paths:
-#       - install
-#     expire_in: 60 minutes
+build-gpu-nvcc-pytorch:
+  tags:
+    - k8s-gpu
+  stage: build
+  before_script:
+    # Need to have acces to eos, so login with gnn4itk service account
+    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
+    - yum install -y which # needed for LCG setup
+    - yum install -y R # needed for LCG setup
+    - yum install -y mesa-libGL # needed for LCG setup
+  script:
+    - echo "CUDA compilation"
+    - source configure.sh nvcc-pytorch el9 108
+    - ./compile.sh
+  artifacts:
+    paths:
+      - install
+    expire_in: 60 minutes
 
 build-gpu-nvcc-timing-debug:
   tags:
@@ -293,7 +293,7 @@ acts_integration:
     # Make you job be executed in a shared runner that has CVMFS mounted
     - k8s-gpu
   stage: test
-  needs: [build-gpu-nvcc]
+  needs: [build-gpu-nvcc-pytorch]
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
@@ -302,7 +302,7 @@ acts_integration:
     - yum install -y mesa-libGL # needed for LCG setup
   script:
     - echo "MMG integration in ACTS"
-    - source configure.sh nvcc el9 108
+    - source configure.sh nvcc-pytorch el9 108
     - ./CI/acts_integration/get_acts.sh 3
     
 # deploy-prod:

@@ -30,8 +30,18 @@ if [[ $os == 'el8' ]] && [[ $compiler != 'gcc11' ]];then
     return 1
 fi
 
-if [[ $compiler != 'gcc11' ]] && [[ $compiler != 'gcc13' ]] && [[ $compiler != 'gcc14' ]] && [[ $compiler != 'clang19' ]] && [[ $compiler != 'mpi' ]] && [[ $compiler != 'nvcc' ]] && [[ $compiler != 'nvcc-timing-debug' ]];then
-    echo "Unsupported compiler $compiler for OS $os, please use either 'gcc11', 'gcc13', 'gcc14', 'clang19', 'mpi', 'nvcc' or 'nvcc-timing-debug'"
+if [[ $lcg_release != 'LCG_107' ]] && [[ $lcg_release != 'LCG_108' ]] && [[ $lcg_release != 'LCG_109' ]];then
+    echo "Unsupported LCG release $lcg_release, please use either 'LCG_107', 'LCG_108' or 'LCG_109'"
+    return 1
+fi
+
+if [[ $lcg_release != 'LCG_107' ]] && [[ $compiler == 'gcc11' ]];then
+    echo "Unsupported compiler $compiler for LCG release $lcg_release, please use either 'gcc13' or 'gcc14', 'gcc15' or 'clang19'"
+    return 1
+fi
+
+if [[ $compiler != 'gcc11' ]] && [[ $compiler != 'gcc13' ]] && [[ $compiler != 'gcc14' ]] && [[ $compiler != 'gcc15' ]] && [[ $compiler != 'clang19' ]] && [[ $compiler != 'mpi' ]] && [[ $compiler != 'nvcc' ]] && [[ $compiler != 'nvcc-pytorch' ]] && [[ $compiler != 'nvcc-timing-debug' ]];then
+    echo "Unsupported compiler $compiler for OS $os, please use either 'gcc11', 'gcc13', 'gcc14', 'gcc15', 'clang19', 'mpi', 'nvcc', 'nvcc-pytorch' or 'nvcc-timing-debug'"
     return 1
 fi
 
@@ -47,7 +57,7 @@ lcg_platform=x86_64-${os}-${lcg_compiler}
 ext=$compiler/CPU
 
 # deal with GPU specific case
-if [[ $compiler == 'nvcc' ]] || [[ $compiler == 'nvcc-timing-debug' ]];then
+if [[ $compiler == 'nvcc' ]] || [[ $compiler == 'nvcc-pytorch' ]] || [[ $compiler == 'nvcc-timing-debug' ]];then
     lcg_release=${lcg_release}_cuda
 
     if [[ $lcg_release == 'LCG_107_cuda' ]];then

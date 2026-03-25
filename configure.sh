@@ -70,7 +70,8 @@ source ${lcg_view}/setup.sh
 # Env variables to be used by cmake presets
 export MMG_COMPILER=$compiler
 
-export MMG_PY_PATHS=$lcg_view/lib/python3.11/site-packages
+python_version=$(python -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")
+export MMG_PY_PATHS=$lcg_view/lib/python${python_version}/site-packages
 
 # Include the MMG installation path in the PATH and LD_LIBRARY_PATH environment variables
 export MMG_path=$(pwd)

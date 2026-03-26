@@ -32,7 +32,7 @@ def convert_to_float(file_in):
     # -----------------------------
 
     for b in df.GetColumnNames():
-        if b not in ["Module1","Module2","Module3","Occurrence"]:
+        if b not in ["Module1","Module2","Module3","Occurence"]:
             df = df.Redefine(b, f"static_cast<Float_t>({b})")
 
     # Save the new module map

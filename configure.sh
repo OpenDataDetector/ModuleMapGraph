@@ -17,8 +17,8 @@
 # It also sets the PATH and LD_LIBRARY_PATH environment variables to include the MMG installation directories.
 
 compiler=${1:-'gcc14'}
-os=${2:-'el9'}
-lcg_release=LCG_${3:-'107'}
+lcg_release=LCG_${2:-'107'}
+os=${3:-'el9'}
 
 if [[ $os != 'el9' ]] && [[ $os != 'el8' ]];then
     echo "Unsupported OS $os, please use either 'el9' or 'el8'"

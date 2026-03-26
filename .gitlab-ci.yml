@@ -115,7 +115,7 @@ build-gpu-nvcc:
     - yum install -y mesa-libGL # needed for LCG setup
   script:
     - echo "CUDA compilation"
-    - source configure.sh nvcc el9 108
+    - source configure.sh nvcc 108
     - ./compile.sh
   artifacts:
     paths:
@@ -134,7 +134,7 @@ build-gpu-nvcc-pytorch:
     - yum install -y mesa-libGL # needed for LCG setup
   script:
     - echo "CUDA compilation"
-    - source configure.sh nvcc-pytorch el9 108
+    - source configure.sh nvcc-pytorch 108
     - ./compile.sh
   artifacts:
     paths:
@@ -241,7 +241,7 @@ GraphBuilder_dryrun_gpu_nvcc:
     - strings /usr/lib64/libstdc++.so.6 | grep GLIBCXX_
   script:
     - echo "CUDA CI"
-    - source configure.sh nvcc el9 108
+    - source configure.sh nvcc 108
     - echo  -e "\033[33;34mPlease wait, Graph Builder dry run ...\033[0m"
     - ./CI/GPU/scripts/GraphBuilder.CI.sh --dry-run
 
@@ -260,7 +260,7 @@ GraphBuilder_gpu_nvcc:
     - strings /usr/lib64/libstdc++.so.6 | grep GLIBCXX_
   script:
     - echo "CUDA CI"
-    - source configure.sh nvcc el9 108
+    - source configure.sh nvcc 108
     - echo  -e "\033[33;34mPlease wait, Graph Builder test run ...\033[0m"
     - ./CI/GPU/scripts/GraphBuilder.CI.sh
 
@@ -302,7 +302,7 @@ acts_integration:
     - yum install -y mesa-libGL # needed for LCG setup
   script:
     - echo "MMG integration in ACTS"
-    - source configure.sh nvcc-pytorch el9 108
+    - source configure.sh nvcc-pytorch 108
     - ./CI/acts_integration/get_acts.sh 3
     
 # deploy-prod:

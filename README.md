@@ -36,10 +36,10 @@ Supported compilers and operating systems:
 |----|----------|----------|
 | el9| gcc14    | default CPU-only |
 | el9| gcc13    | CPU-only |
-| el9| gcc11    | CPU-only |
+| el9| gcc11    | CPU-only (LCG107 only) |
 | el9| clang19  | CPU-only |
 | el8| gcc11    | for NERSC|
-| el9| nvcc     | CUDA with gcc11 |
+| el9| nvcc     | CUDA with gcc11 (LCG107) or gcc13 (LCG108 and 109)|
 | el9| nvcc-timing-debug | CUDA with gcc11 and some compilation flags to perform some timing + debug (not for production) |
   
 For Module Map construction: recommended option is `gcc14`.
@@ -57,7 +57,7 @@ This basic script is simply taking the `cmake` presets defined in `CMakePresets.
 
 If from a new session, first configure the package
 ```console
-source configure.sh <compiler|gcc14> <os|el9>
+source configure.sh <compiler|gcc14> <LCGversion|107> <os|el9>
 ```
 
 #### From CSV input files

@@ -29,18 +29,20 @@ file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 Setup the required LCG libraries:
 ```console
-source configure.sh <compiler|gcc14> <os|el9>
+source configure.sh <compiler|gcc14> <LCGversion|107> <os|el9>
 ```
 Supported compilers and operating systems:
-| OS | compiler tag name | comments |
-|----|----------|----------|
-| el9| gcc14    | default CPU-only |
-| el9| gcc13    | CPU-only |
-| el9| gcc11    | CPU-only (LCG107 only) |
-| el9| clang19  | CPU-only |
-| el8| gcc11    | for NERSC|
-| el9| nvcc     | CUDA with gcc11 (LCG107) or gcc13 (LCG108 and 109)|
-| el9| nvcc-timing-debug | CUDA with gcc11 and some compilation flags to perform some timing + debug (not for production) |
+| OS  | compiler tag name   | Supported LCG versions | comments |
+|-----|---------------------|------------------------|----------|
+| el9 | gcc14               | 107, 108, 109          | default CPU-only |
+| el9 | gcc13               | 107, 108, 109          | CPU-only |
+| el9 | gcc15               | 107, 108, 109          | CPU-only |
+| el9 | gcc11               | 107                    | CPU-only |
+| el9 | clang19             | 107, 108, 109          | CPU-only |
+| el8 | gcc11               | 107                    | for NERSC |
+| el9 | nvcc                | 107 (gcc11), 108, 109 (gcc13) | CUDA |
+| el9 | nvcc-pytorch        | 107 (gcc11), 108, 109 (gcc13) | CUDA with PyTorch export |
+| el9 | nvcc-timing-debug   | 107 (gcc11), 108, 109 (gcc13) | CUDA with timing+debug flags (not for production) |
   
 For Module Map construction: recommended option is `gcc14`.
 For Graph construction: recommended options are `gcc14` on CPU and `nvcc` on GPU

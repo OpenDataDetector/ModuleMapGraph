@@ -1,8 +1,8 @@
 #-------------
-# COMPILLATION
+# COMPILATION
 # ------------
 
-build-cpu-gcc11:
+.build-cpu-template:
   tags:
     # Make you job be executed in a shared runner that has CVMFS mounted
     - k8s-cvmfs
@@ -13,74 +13,133 @@ build-cpu-gcc11:
     - yum install -y which # needed for LCG setup
     - yum install -y R # needed for LCG setup
     - yum install -y mesa-libGL # needed for LCG setup
-  script:
-    - echo "gcc11 compilation"
-    - source configure.sh gcc11
-    - ./compile.sh
   artifacts:
     paths:
       - install
     expire_in: 60 minutes
 
-build-cpu-gcc13:
-  tags:
-    # Make you job be executed in a shared runner that has CVMFS mounted
-    - k8s-cvmfs
-  stage: build
-  before_script:
-    # Need to have acces to eos, so login with gnn4itk service account
-    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
-    - yum install -y which # needed for LCG setup
-    - yum install -y R # needed for LCG setup
-    - yum install -y mesa-libGL # needed for LCG setup
+# --- gcc11 (LCG107 only) ---
+build-cpu-gcc11-lcg107:
+  extends: .build-cpu-template
   script:
-    - echo "gcc13 compilation"
-    - source configure.sh gcc13
+    - echo "gcc11 / LCG107 compilation"
+    - source configure.sh gcc11 107
     - ./compile.sh
-  artifacts:
-    paths:
-      - install
-    expire_in: 60 minutes
 
-build-cpu-gcc14:
-  tags:
-    # Make you job be executed in a shared runner that has CVMFS mounted
-    - k8s-cvmfs
-  stage: build
-  before_script:
-    # Need to have acces to eos, so login with gnn4itk service account
-    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
-    - yum install -y which # needed for LCG setup
-    - yum install -y R # needed for LCG setup
-    - yum install -y mesa-libGL # needed for LCG setup
+# --- gcc13 ---
+build-cpu-gcc13-lcg107:
+  extends: .build-cpu-template
   script:
-    - echo "gcc14 compilation"
-    - source configure.sh gcc14
+    - echo "gcc13 / LCG107 compilation"
+    - source configure.sh gcc13 107
     - ./compile.sh
-  artifacts:
-    paths:
-      - install
-    expire_in: 60 minutes
 
-build-cpu-clang19:
-  tags:
-    # Make you job be executed in a shared runner that has CVMFS mounted
-    - k8s-cvmfs
-  stage: build
-  before_script:
-    # Need to have acces to eos, so login with gnn4itk service account
-    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
-    - yum install -y which # needed for LCG setup
-    - yum install -y R # needed for LCG setup
-    - yum install -y mesa-libGL # needed for LCG setup
+build-cpu-gcc13-lcg108:
+  extends: .build-cpu-template
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   script:
-    - echo "clang19 compilation"
-    - source configure.sh clang19
+    - echo "gcc13 / LCG108 compilation"
+    - source configure.sh gcc13 108
     - ./compile.sh
-  artifacts:
-    paths:
-      - install
-    expire_in: 60 minutes
+
+build-cpu-gcc13-lcg109:
+  extends: .build-cpu-template
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - echo "gcc13 / LCG109 compilation"
+    - source configure.sh gcc13 109
+    - ./compile.sh
+
+# --- gcc14 ---
+build-cpu-gcc14-lcg107:
+  extends: .build-cpu-template
+  script:
+    - echo "gcc14 / LCG107 compilation"
+    - source configure.sh gcc14 107
+    - ./compile.sh
+
+build-cpu-gcc14-lcg108:
+  extends: .build-cpu-template
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - echo "gcc14 / LCG108 compilation"
+    - source configure.sh gcc14 108
+    - ./compile.sh
+
+build-cpu-gcc14-lcg109:
+  extends: .build-cpu-template
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - echo "gcc14 / LCG109 compilation"
+    - source configure.sh gcc14 109
+    - ./compile.sh
+
+# --- gcc15 ---
+build-cpu-gcc15-lcg107:
+  extends: .build-cpu-template
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - echo "gcc15 / LCG107 compilation"
+    - source configure.sh gcc15 107
+    - ./compile.sh
+
+build-cpu-gcc15-lcg108:
+  extends: .build-cpu-template
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - echo "gcc15 / LCG108 compilation"
+    - source configure.sh gcc15 108
+    - ./compile.sh
+
+build-cpu-gcc15-lcg109:
+  extends: .build-cpu-template
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - echo "gcc15 / LCG109 compilation"
+    - source configure.sh gcc15 109
+    - ./compile.sh
+
+# --- clang19 ---
+build-cpu-clang19-lcg107:
+  extends: .build-cpu-template
+  script:
+    - echo "clang19 / LCG107 compilation"
+    - source configure.sh clang19 107
+    - ./compile.sh
+
+build-cpu-clang19-lcg108:
+  extends: .build-cpu-template
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - echo "clang19 / LCG108 compilation"
+    - source configure.sh clang19 108
+    - ./compile.sh
+
+build-cpu-clang19-lcg109:
+  extends: .build-cpu-template
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - echo "clang19 / LCG109 compilation"
+    - source configure.sh clang19 109
+    - ./compile.sh
 
 build-mpi:
   tags:
@@ -103,7 +162,7 @@ build-mpi:
     expire_in: 60 minutes
 
 
-build-gpu-nvcc:
+.build-gpu-nvcc-template:
   tags:
     - k8s-gpu
   stage: build
@@ -113,14 +172,37 @@ build-gpu-nvcc:
     - yum install -y which # needed for LCG setup
     - yum install -y R # needed for LCG setup
     - yum install -y mesa-libGL # needed for LCG setup
-  script:
-    - echo "CUDA compilation"
-    - source configure.sh nvcc 108
-    - ./compile.sh
   artifacts:
     paths:
       - install
     expire_in: 60 minutes
+
+build-gpu-nvcc-lcg107:
+  extends: .build-gpu-nvcc-template
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - echo "CUDA compilation with LCG 107"
+    - source configure.sh nvcc 107
+    - ./compile.sh
+
+build-gpu-nvcc-lcg108:
+  extends: .build-gpu-nvcc-template
+  script:
+    - echo "CUDA compilation with LCG 108"
+    - source configure.sh nvcc 108
+    - ./compile.sh
+
+build-gpu-nvcc-lcg109:
+  extends: .build-gpu-nvcc-template
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - echo "CUDA compilation with LCG 109"
+    - source configure.sh nvcc 109
+    - ./compile.sh
 
 build-gpu-nvcc-pytorch:
   tags:
@@ -170,7 +252,7 @@ ModuleMapCreator:
     # Make you job be executed in a shared runner that has CVMFS mounted
     - k8s-cvmfs
   stage: test
-  needs: [build-cpu-gcc14]
+  needs: [build-cpu-gcc14-lcg107]
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - export KRB5CCNAME=/tmp/krb5cc_36990
@@ -181,7 +263,7 @@ ModuleMapCreator:
     - yum install -y mesa-libGL # needed for LCG setup
   script:
     - echo "g++ CI"
-    - source configure.sh gcc14
+    - source configure.sh gcc14 107
     - echo  -e "\033[33;34mPlease wait, Module Map tests in progress ...\033[0m"
     - ./CI/CPU/scripts/module_map/ModuleMap.CI.sh
 
@@ -195,7 +277,7 @@ GraphBuilder_dryrun_cpu_g++:
     # Make you job be executed in a shared runner that has CVMFS mounted
     - k8s-cvmfs
   stage: test
-  needs: [build-cpu-gcc14]
+  needs: [build-cpu-gcc14-lcg107]
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
@@ -204,7 +286,7 @@ GraphBuilder_dryrun_cpu_g++:
     - yum install -y mesa-libGL # needed for LCG setup
   script:
     - echo "g++ CI"
-    - source configure.sh gcc14
+    - source configure.sh gcc14 107
     - echo  -e "\033[33;34mPlease wait, Graph Builder dry run ...\033[0m"
     - ./CI/CPU/scripts/graph_builder/GraphBuilder.CI.sh --dry-run
 
@@ -213,7 +295,7 @@ GraphBuilder_cpu_g++:
     # Make you job be executed in a shared runner that has CVMFS mounted
     - k8s-cvmfs
   stage: test
-  needs: [build-cpu-gcc14]
+  needs: [build-cpu-gcc14-lcg107]
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
@@ -222,7 +304,7 @@ GraphBuilder_cpu_g++:
     - yum install -y mesa-libGL # needed for LCG setup
   script:
     - echo "g++ CI"
-    - source configure.sh gcc14
+    - source configure.sh gcc14 107
     - echo  -e "\033[33;34mPlease wait, Graph Builder test run ...\033[0m"
     - ./CI/CPU/scripts/graph_builder/GraphBuilder.CI.sh
 
@@ -230,7 +312,7 @@ GraphBuilder_dryrun_gpu_nvcc:
   tags:
     - k8s-gpu
   stage: test
-  needs: [build-gpu-nvcc]
+  needs: [build-gpu-nvcc-lcg108]
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
@@ -249,7 +331,7 @@ GraphBuilder_gpu_nvcc:
   tags:
     - k8s-gpu
   stage: test
-  needs: [build-gpu-nvcc]
+  needs: [build-gpu-nvcc-lcg108]
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH

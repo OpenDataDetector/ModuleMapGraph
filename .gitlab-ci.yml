@@ -228,6 +228,9 @@ build-gpu-nvcc-timing-debug:
   tags:
     - k8s-gpu
   stage: build
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push"'
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH

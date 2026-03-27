@@ -57,6 +57,9 @@ build-cpu-gcc13-lcg109:
 # --- gcc14 ---
 build-cpu-gcc14-lcg107:
   extends: .build-cpu-template
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push"'
   script:
     - echo "gcc14 / LCG107 compilation"
     - source configure.sh gcc14 107
@@ -181,6 +184,9 @@ build-gpu-nvcc-lcg107:
 
 build-gpu-nvcc-lcg108:
   extends: .build-gpu-nvcc-template
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push"'
   script:
     - echo "CUDA compilation with LCG 108"
     - source configure.sh nvcc 108
@@ -200,6 +206,9 @@ build-gpu-nvcc-pytorch:
   tags:
     - k8s-gpu
   stage: build
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push"'
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
@@ -245,6 +254,9 @@ ModuleMapCreator:
     - k8s-cvmfs
   stage: test
   needs: [build-cpu-gcc14-lcg107]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push"'
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - export KRB5CCNAME=/tmp/krb5cc_36990
@@ -270,6 +282,9 @@ GraphBuilder_dryrun_cpu_g++:
     - k8s-cvmfs
   stage: test
   needs: [build-cpu-gcc14-lcg107]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push"'
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
@@ -288,6 +303,9 @@ GraphBuilder_cpu_g++:
     - k8s-cvmfs
   stage: test
   needs: [build-cpu-gcc14-lcg107]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push"'
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
@@ -305,6 +323,9 @@ GraphBuilder_dryrun_gpu_nvcc:
     - k8s-gpu
   stage: test
   needs: [build-gpu-nvcc-lcg108]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push"'
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
@@ -324,6 +345,9 @@ GraphBuilder_gpu_nvcc:
     - k8s-gpu
   stage: test
   needs: [build-gpu-nvcc-lcg108]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push"'
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
@@ -343,6 +367,9 @@ GraphBuilder_dryrun_gpu_nvcc-timing-debug:
     - k8s-gpu
   stage: test
   needs: [build-gpu-nvcc-timing-debug]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push"'
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
@@ -368,6 +395,9 @@ acts_integration:
     - k8s-gpu
   stage: test
   needs: [build-gpu-nvcc-pytorch]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   before_script:
     # Need to have acces to eos, so login with gnn4itk service account
     - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH

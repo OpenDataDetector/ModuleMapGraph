@@ -83,16 +83,6 @@ build-cpu-gcc14-lcg109:
     - ./compile.sh
 
 # --- gcc15 ---
-build-cpu-gcc15-lcg107:
-  extends: .build-cpu-template
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-  script:
-    - echo "gcc15 / LCG107 compilation"
-    - source configure.sh gcc15 107
-    - ./compile.sh
-
 build-cpu-gcc15-lcg108:
   extends: .build-cpu-template
   rules:
@@ -141,6 +131,7 @@ build-cpu-clang19-lcg109:
     - source configure.sh clang19 109
     - ./compile.sh
 
+# --- mpi ---
 build-mpi:
   tags:
     # Make you job be executed in a shared runner that has CVMFS mounted
@@ -162,6 +153,7 @@ build-mpi:
     expire_in: 60 minutes
 
 
+# --- nvcc ---
 .build-gpu-nvcc-template:
   tags:
     - k8s-gpu

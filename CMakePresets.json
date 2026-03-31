@@ -65,8 +65,29 @@
         "CMAKE_CXX_FLAGS": "-w -Ofast",
         "CMAKE_CUDA_FLAGS": "-w -pthread -lstdc++fs -O3 -allow-unsupported-compiler",
         "CMAKE_POSITION_INDEPENDENT_CODE": "OFF",
+        "CMAKE_PREFIX_PATH": "$env{MMG_PY_PATHS}",
         "MMG_USE_CUDA": "ON",
         "MMG_WITH_PYTORCH_EXPORT": "OFF",
+        "MMG_USE_CUDA_LAUNCH_BOUNDS": "ON"
+      }
+    },
+
+    {
+      "name": "nvcc-pytorch",
+      "displayName": "CUDA config with nvcc",
+      "description": "CUDA build using nvcc",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/$env{MMG_COMPILER}",
+      "installDir": "${sourceDir}/install/$env{MMG_COMPILER}",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "g++",
+        "CMAKE_CUDA_COMPILER": "nvcc",
+        "CMAKE_CXX_FLAGS": "-w -Ofast",
+        "CMAKE_CUDA_FLAGS": "-w -pthread -lstdc++fs -O3 -allow-unsupported-compiler",
+        "CMAKE_POSITION_INDEPENDENT_CODE": "OFF",
+        "CMAKE_PREFIX_PATH": "$env{MMG_PY_PATHS}",
+        "MMG_USE_CUDA": "ON",
+        "MMG_WITH_PYTORCH_EXPORT": "ON",
         "MMG_USE_CUDA_LAUNCH_BOUNDS": "ON"
       }
     },
@@ -105,6 +126,11 @@
     {
       "name": "nvcc",
       "configurePreset": "nvcc",
+      "jobs": 8
+    },
+    {
+      "name": "nvcc-pytorch",
+      "configurePreset": "nvcc-pytorch",
       "jobs": 8
     },
     {

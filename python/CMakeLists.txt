@@ -13,8 +13,8 @@ add_library (
   EdgeLayerConnector.pywrapper.cu
 )
 
-target_link_libraries(ModuleMapGraphCuPyGraphBuilder ModuleMapGraphGPU)
-target_link_libraries(ModuleMapGraphCuPyEdgeLayerConnector ModuleMapGraphGPU)
+target_link_libraries(ModuleMapGraphCuPyGraphBuilder PUBLIC ModuleMapGraphGPU)
+target_link_libraries(ModuleMapGraphCuPyEdgeLayerConnector PUBLIC ModuleMapGraphGPU)
 
 target_compile_options (ModuleMapGraphCuPyGraphBuilder INTERFACE -O3)
 target_compile_features (ModuleMapGraphCuPyGraphBuilder INTERFACE cxx_std_20)

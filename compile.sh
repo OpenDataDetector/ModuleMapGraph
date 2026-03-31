@@ -13,7 +13,7 @@
 
 compiler=$MMG_COMPILER
 
-if [[ $compiler == 'gcc11' ]] || [[ $compiler == 'gcc13' ]] || [[ $compiler == 'gcc14' ]];then
+if [[ $compiler == 'gcc11' ]] || [[ $compiler == 'gcc13' ]] || [[ $compiler == 'gcc14' ]] || [[ $compiler == 'gcc15' ]];then
     preset='g++'
 elif [[ $compiler == 'clang19' ]];then
     preset='clang++'
@@ -21,11 +21,12 @@ elif [[ $compiler == 'mpi' ]];then
     preset='mpi'
 elif [[ $compiler == 'nvcc' ]];then
     preset='nvcc'
+elif [[ $compiler == 'nvcc-pytorch' ]];then
+    preset='nvcc-pytorch'
 elif [[ $compiler == 'nvcc-timing-debug' ]];then
-    # TODO: support this option in configure.sh
     preset='nvcc-timing-debug'
 else
-    echo "Unsupported compiler $compiler, please use either 'gcc11', 'gcc13', 'gcc14', 'clang19', 'nvcc' or 'nvcc-timing-debug'"
+    echo "Unsupported compiler $compiler, please use either 'gcc11', 'gcc13', 'gcc14', 'gcc15', 'clang19', 'nvcc', 'nvcc-pytorch' or 'nvcc-timing-debug'"
     exit 1
 fi
 

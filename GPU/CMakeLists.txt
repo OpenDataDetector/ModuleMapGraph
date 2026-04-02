@@ -5,6 +5,15 @@ set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} --extended-lambda")
 
 enable_language(CUDA)
 
+# Architecture configuration
+if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
+        # Local: auto-detect current GPU
+        set(CMAKE_CUDA_ARCHITECTURES native)
+        message(STATUS "Using native GPU architecture detection")
+endif()
+
+message(STATUS "CUDA architectures: ${CMAKE_CUDA_ARCHITECTURES}")
+
 add_library (
     ModuleMapGraphGPU SHARED
     include/MMG/graph_creator.cuh
@@ -26,7 +35,11 @@ target_link_libraries(ModuleMapGraphGPU CPU_deps)
 
 target_compile_options (ModuleMapGraphGPU INTERFACE -O3)
 target_compile_features (ModuleMapGraphGPU INTERFACE cxx_std_20)
-set_target_properties(ModuleMapGraphGPU PROPERTIES VERSION ${ModuleMapGraph_VERSION} SOVERSION ${ModuleMapGraph_VERSION_MAJOR} BUILD_WITH_INSTALL_RPATH ON INSTALL_RPATH_USE_LINK_PATH ON)
+set_target_properties(ModuleMapGraphGPU PROPERTIES 
+  VERSION ${ModuleMapGraph_VERSION} SOVERSION ${ModuleMapGraph_VERSION_MAJOR} 
+  BUILD_WITH_INSTALL_RPATH ON 
+  INSTALL_RPATH_USE_LINK_PATH ON
+  CUDA_SEPARABLE_COMPILATION ON )
 
 if(MMG_ENABLE_TIMING)
   target_compile_definitions (ModuleMapGraphGPU PUBLIC MMG_ENABLE_TIMING)

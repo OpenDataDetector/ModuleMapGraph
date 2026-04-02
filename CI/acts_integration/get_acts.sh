@@ -27,10 +27,7 @@ rm v${acts_version}.tar.gz
 
 # Compile ACTS with local MMG code
 # it supposes that "source configure.sh nvcc el9 108" from MMG was already exectuted
-echo "CMakeUserPresets.json acts-${acts_version}/"
 cp ${MMG_path}/CI/acts_integration/CMakeUserPresets.json acts-${acts_version}/
 
 cmake -B build_acts -S acts-${acts_version} --preset mmg-acts-integration
 cmake --build build_acts -j ${nproc}
-
-source build_acts/this_acts_withdeps.sh

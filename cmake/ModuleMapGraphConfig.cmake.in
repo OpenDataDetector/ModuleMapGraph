@@ -81,7 +81,7 @@ unset(ModuleMapGraph_REQUESTED_LIBS)
 
 include(CMakeFindDependencyMacro)
 
-find_dependency(Boost @boost_version@
+find_dependency(Boost @boost_version@ CONFIG
     COMPONENTS program_options unit_test_framework graph regex)
 
 find_dependency(ROOT @root_version@
@@ -89,7 +89,7 @@ find_dependency(ROOT @root_version@
 )
 
 if(@WITH_NUMPY_EXPORT@)
-    find_dependency(Boost @boost_version@ COMPONENTS python numpy)
+    find_dependency(Boost @boost_version@ CONFIG COMPONENTS python numpy)
     find_dependency(Python COMPONENTS Interpreter Development NumPy)
 endif()
 if(@WITH_PYTORCH_EXPORT@)

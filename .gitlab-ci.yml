@@ -192,6 +192,16 @@ build-gpu-nvcc-lcg108:
     - source configure.sh nvcc 108
     - ./compile.sh
 
+build-gpu-nvcc-lcg108a-atlas9:
+  extends: .build-gpu-nvcc-template
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+  script:
+    - echo "CUDA compilation with LCG 108a_ATLAS_9"
+    - source configure.sh nvcc 108a_ATLAS_9
+    - ./compile.sh
+
 build-gpu-nvcc-lcg109:
   extends: .build-gpu-nvcc-template
   rules:

@@ -1,7 +1,7 @@
 message (STATUS "Compiling CUDA libraries")
 
 # TODO workaround since passing this via target_compile_options did not work
-set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} --extended-lambda")
+set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} --extended-lambda --expt-relaxed-constexpr")
 
 add_library (
   ModuleMapGraphCuPyGraphBuilder SHARED

@@ -717,7 +717,7 @@ connect_edges_tags<<<grid_dim_2D,block_dim_2D>>>(mask.cuda_mask(),
                                       nb_source_edges, _edge_target, nb_target_edges, target_edges_layer._edge_source);
 cudaDeviceSynchronize();
 clock_t end_clock = clock();
-std::cout << red << "cut new edges cpu time : " << (long double)(end_clock-start)/CLOCKS_PER_SEC*1000 << " ms" << reset;
+std::cout << red << "cut new edges cpu time : " << (double)(end_clock-start)/CLOCKS_PER_SEC*1000 << " ms" << reset;
   (*this).reduce (mask, blocks);
 }
 

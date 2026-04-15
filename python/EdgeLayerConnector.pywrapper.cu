@@ -81,7 +81,7 @@ void EdgeLayerConnector (int argc, char* argv[]){
   null_kernel<<<1,1>>> ();
   cudaDeviceSynchronize();
   clock_t end_null = clock();
-  std::cout << red << "init card cpu time : " << (long double)(end_null-start_null)/CLOCKS_PER_SEC << reset;
+  std::cout << red << "init card cpu time : " << (double)(end_null-start_null)/CLOCKS_PER_SEC << reset;
 }
 
 //---------------------------------------------------------------------------------------------------------------------

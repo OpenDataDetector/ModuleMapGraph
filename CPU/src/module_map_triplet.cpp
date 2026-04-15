@@ -827,7 +827,7 @@ void module_map_triplet<T>::save_TTree (std::string MM_output)
 
   end = clock ();
   std::cout << "Module Map saved to disk" << std::endl;
-  std::cout << "cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
+  std::cout << "cpu time : " << (double)(end-start)/CLOCKS_PER_SEC << std::endl;
 }
 
 
@@ -926,7 +926,7 @@ void module_map_triplet<T>::read_TTree (std::string MM_input)
 
   end = clock();
   std::cout << "Module Map loaded in memory" << std::endl;
-  std::cout << "cpu time : " << (long double)(end-start)/CLOCKS_PER_SEC << std::endl;
+  std::cout << "cpu time : " << (double)(end-start)/CLOCKS_PER_SEC << std::endl;
 }
 
 //template class module_map_triplet<data_type2>;

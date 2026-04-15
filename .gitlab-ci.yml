@@ -427,7 +427,8 @@ acts_integration:
     - mm_file=/eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ATLAS-P2-RUN4-03-00-00_Rel.24/module_maps/v9/ttbar_single_part_MMTag_1p3p0/merged_ttbar_plus_singles_mmg1.3.0_cleaned_mean_rms_replaced_thr5_tol1e-10_float
     - model=/eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ATLAS-P2-RUN4-03-00-00_Rel.24/gnn_models/gnn_v9_meanrms.onnx
     - events=10
-    - ./CI/acts_integration/test_acts_gnn4itk.sh $dump_file $mm_file $model $events
+    - dryrun=1
+    - ./CI/acts_integration/test_acts_gnn4itk.sh $dump_file $mm_file $model $events $dryrun
     
 # deploy-prod:
 #   stage: deploy

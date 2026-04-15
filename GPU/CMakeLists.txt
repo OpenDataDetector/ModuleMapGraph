@@ -35,6 +35,11 @@ target_link_libraries(ModuleMapGraphGPU CPU_deps)
 
 target_compile_options (ModuleMapGraphGPU INTERFACE -O3)
 target_compile_features (ModuleMapGraphGPU INTERFACE cxx_std_20)
+# To remove stack-size warnings when using CUDA 12.9
+# like : "_Z28partial_recursive_quick_sortPiS_S_i' cannot be statically determined (target: sm_75)"
+target_link_options(ModuleMapGraphGPU PRIVATE
+  $<DEVICE_LINK:-Xnvlink=--suppress-stack-size-warning>
+)
 set_target_properties(ModuleMapGraphGPU PROPERTIES 
   VERSION ${ModuleMapGraph_VERSION} SOVERSION ${ModuleMapGraph_VERSION_MAJOR} 
   BUILD_WITH_INSTALL_RPATH ON 

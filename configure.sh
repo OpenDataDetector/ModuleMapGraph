@@ -30,8 +30,8 @@ if [[ $os == 'el8' ]] && [[ $compiler != 'gcc11' ]];then
     return 1
 fi
 
-if [[ $lcg_release != 'LCG_107' ]] && [[ $lcg_release != 'LCG_108' ]] && [[ $lcg_release != 'LCG_109' ]];then
-    echo "Unsupported LCG release $lcg_release, please use either 'LCG_107', 'LCG_108' or 'LCG_109'"
+if [[ $lcg_release != 'LCG_107' ]] && [[ $lcg_release != 'LCG_108' ]] && [[ $lcg_release != 'LCG_108a_ATLAS_9' ]] && [[ $lcg_release != 'LCG_109' ]];then
+    echo "Unsupported LCG release $lcg_release, please use either 'LCG_107', 'LCG_108', 'LCG_108a_ATLAS_9' or 'LCG_109'"
     return 1
 fi
 
@@ -58,14 +58,20 @@ ext=$compiler/CPU
 
 # deal with GPU specific case
 if [[ $compiler == 'nvcc' ]] || [[ $compiler == 'nvcc-pytorch' ]] || [[ $compiler == 'nvcc-timing-debug' ]];then
-    lcg_release=${lcg_release}_cuda
+
+    if [[ $lcg_release != 'LCG_108a_ATLAS_9' ]];then
+        lcg_release=${lcg_release}_cuda    
+    fi
+    
 
     if [[ $lcg_release == 'LCG_107_cuda' ]];then
         lcg_compiler=gcc11-opt
     elif [[ $lcg_release == 'LCG_108_cuda'  ]] || [[ $lcg_release == 'LCG_109_cuda' ]];then
         lcg_compiler=gcc13-opt
+    elif [[ $lcg_release == 'LCG_108a_ATLAS_9' ]];then
+        lcg_compiler=gcc14-opt
     else
-        echo "Unsupported LCG release $lcg_release for GPU, please use either 'LCG_107_cuda', 'LCG_108_cuda' or 'LCG_109_cuda'"
+        echo "Unsupported LCG release $lcg_release for GPU, please use either 'LCG_107_cuda', 'LCG_108_cuda', 'LCG_108a_ATLAS_9' or 'LCG_109_cuda'"
         return 1
     fi
 

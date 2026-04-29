@@ -412,6 +412,7 @@ CUDA_edges<T>::CUDA_edges (int nb_edges, int *edge_source, int *edge_target, T *
   _edge_target = edge_target;
   _edge_weight = edge_weight;
   cudaMalloc (&_edge_tag, _nb_edges * sizeof(int));
+  cudaMalloc (&_shared_hit, _nb_edges * sizeof(int));
   cudaMemsetAsync (_edge_tag, 0, _nb_edges * sizeof(int));
   cudaMemsetAsync (_shared_hit, -1, _nb_edges * sizeof(int));
 }

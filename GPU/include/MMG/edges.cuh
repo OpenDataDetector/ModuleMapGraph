@@ -40,7 +40,6 @@ template <class T> class CUDA_edges
     inline CUDA_edges () {_ACORN=_ACTS=_decorations=false; _nb_edges=0; _tag=-1;}
     CUDA_edges (int);
     CUDA_edges (CUDA_edges<T>*, CUDA_mask&, int);
-    CUDA_edges (int, int*, int*, T*);
     CUDA_edges (int, int*, int*, T*, bool);
     ~CUDA_edges ();
 

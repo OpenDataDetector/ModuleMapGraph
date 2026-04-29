@@ -58,7 +58,7 @@ class MMG:
         )
 
         # TODO: LINK TO YAML FILES
-        options = (c_char_p * 12)(
+        options = (c_char_p * 14)(
             b"GraphBuilder.cu.exe",
             b"--gpu-nb-blocks=64",
             b"--gpu-max-blocks=1024",

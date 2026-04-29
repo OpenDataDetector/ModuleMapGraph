@@ -389,19 +389,6 @@ CUDA_edges<T>::CUDA_edges (CUDA_edges<T>* edges, CUDA_mask& mask, int blocks){
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
-CUDA_edges<T>::CUDA_edges (int nb_edges, int *edge_source, int *edge_target, T *edge_weight){
-//---------------------------------------------------------------------------------------------------------------------
-  _nb_edges = nb_edges;
-  _tag = 0;
-  _ACORN = _ACTS = _decorations = false;
-  cudaMemcpyAsync (_edge_source, edge_source, _nb_edges * sizeof (int), cudaMemcpyDeviceToDevice);
-  cudaMemcpyAsync (_edge_target, edge_target, _nb_edges * sizeof (int), cudaMemcpyDeviceToDevice);
-  cudaMemcpyAsync (_edge_weight, edge_weight, _nb_edges * sizeof (T), cudaMemcpyDeviceToDevice);
-  cudaMemsetAsync (_edge_tag, 0, _nb_edges * sizeof(int));
-}
-
-//---------------------------------------------------------------------------------------------------------------------
-template <class T>
 CUDA_edges<T>::CUDA_edges (int nb_edges, int *edge_source, int *edge_target, T *edge_weight, bool ACTS){
 //---------------------------------------------------------------------------------------------------------------------
   _nb_edges = nb_edges;
@@ -412,6 +399,7 @@ CUDA_edges<T>::CUDA_edges (int nb_edges, int *edge_source, int *edge_target, T *
   _edge_target = edge_target;
   _edge_weight = edge_weight;
   cudaMalloc (&_edge_tag, _nb_edges * sizeof(int));
+  cudaMalloc (&_shared_hit, _nb_edges * sizeof(int));
   cudaMemsetAsync (_edge_tag, 0, _nb_edges * sizeof(int));
   cudaMemsetAsync (_shared_hit, -1, _nb_edges * sizeof(int));
 }
@@ -420,9 +408,8 @@ CUDA_edges<T>::CUDA_edges (int nb_edges, int *edge_source, int *edge_target, T *
 template <class T>
 CUDA_edges<T>::~CUDA_edges (){
 //---------------------------------------------------------------------------------------------------------------------
-  if (_nb_edges && !_ACTS) {
+  if (_nb_edges) {
     if (_tag != -1) {
-      cudaFree (_edge_weight);
       cudaFree (_shared_hit);
       cudaFree (_edge_tag);
     }
@@ -438,8 +425,11 @@ CUDA_edges<T>::~CUDA_edges (){
       cudaFree (_dz);
       cudaFree (_dR);
     }
-    cudaFree (_edge_target);
-    cudaFree (_edge_source);
+    if (!_ACTS){
+      cudaFree (_edge_weight);
+      cudaFree (_edge_target);
+      cudaFree (_edge_source);
+    }
   }
   _ACORN = _decorations = false;
   _nb_edges = 0;

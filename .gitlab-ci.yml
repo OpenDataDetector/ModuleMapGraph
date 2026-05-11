@@ -422,12 +422,12 @@ acts_integration:
   script:
     - echo "MMG integration in ACTS"
     - source configure.sh nvcc-pytorch 108
-    - ./CI/acts_integration/get_acts.sh 3
-    - dump_file=/eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ATLAS-P2-RUN4-03-00-00_Rel.24/dumps/v9/user.avallier.mc21_14TeV.601229.PhPy8EG_A14_ttbar_hdamp258p75_SingleLep.DumpGNNITk_v9.e8514_s4345_r15583_EXT0/user.avallier.45819556.EXT0._000178.DumpGNNITk_v9.root
+    - ./CI/acts_integration/get_acts.sh 4
+    - dump_file=/eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ATLAS-P2-RUN4-03-00-00_Rel.24/dumps/v9/user.avallier.mc21_14TeV.601190.PhPy8EG_AZNLO_Zmumu.DumpGNNITk_Zmumu_pu0_v9.e8481_s4203_r14697_EXT0/user.avallier.44851784.EXT0._000052.DumpGNNITk_Zmumu_pu0_v9.root
     - mm_file=/eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ATLAS-P2-RUN4-03-00-00_Rel.24/module_maps/v9/ttbar_single_part_MMTag_1p3p0/merged_ttbar_plus_singles_mmg1.3.0_cleaned_mean_rms_replaced_thr5_tol1e-10_float
     - model=/eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/ATLAS-P2-RUN4-03-00-00_Rel.24/gnn_models/gnn_v9_meanrms.onnx
     - events=10
-    - dryrun=1
+    - dryrun=0
     - ./CI/acts_integration/test_acts_gnn4itk.sh $dump_file $mm_file $model $events $dryrun
     
 # deploy-prod:

@@ -23,6 +23,7 @@
 #include <boost/type_index.hpp>
 #include <MMG/particle>
 #include <MMG/TTree_dump>
+#include <MMG/TTree_colliderml>
 
 //======================================
 template <class T> class TTree_particles
@@ -55,6 +56,7 @@ template <class T> class TTree_particles
     TTree_particles (const TTree_particles&); // copy constructor
 //    TTree_hits (const string&);  // constructor with TTree build
     TTree_particles(const TTree_dump&); // constructor from one event in dump
+    TTree_particles(const TTree_colliderml&); // constructor from one ColliderML event
     ~TTree_particles ();
 
     virtual TTree_particles<T>& operator = (const TTree_particles<T>&);

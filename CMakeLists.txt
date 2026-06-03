@@ -19,6 +19,7 @@ option(MMG_USE_CUDA_LAUNCH_BOUNDS "Whether to use launch bounds to optimize perf
 option(MMG_WITH_NUMPY_EXPORT ON "Add methods to export to numpy *.npz")
 option(MMG_WITH_PYTORCH_EXPORT OFF "Add methods to export to pytorch *.pyg")
 option(MMG_BUILD_EXECUTABLES "Build executables (set to OFF for library-only usage)" ON)
+option(MMG_WITH_COLLIDERML_IMPORT "Add support for reading ColliderML Parquet files (requires Arrow/Parquet C++)" ON)
 
 # minimal dependency versions. they are defined here in a single place so
 # they can be easily upgraded, although they might not be used if the
@@ -49,6 +50,12 @@ endif()
 if(MMG_WITH_PYTORCH_EXPORT)
   message(STATUS "Compile with pytorch export enabled")
   find_package(Torch REQUIRED)
+endif()
+
+if(MMG_WITH_COLLIDERML_IMPORT)
+  message(STATUS "Compile with ColliderML Parquet import enabled")
+  find_package(Arrow REQUIRED CONFIG)
+  find_package(Parquet REQUIRED CONFIG)
 endif()
 
 

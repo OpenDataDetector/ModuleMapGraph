@@ -1,0 +1,4 @@
+#ifndef MMG_TTREE_COLLIDERML
+#define MMG_TTREE_COLLIDERML
+#include "TTree_colliderml.hpp"
+#endif

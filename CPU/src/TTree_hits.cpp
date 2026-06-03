@@ -80,6 +80,51 @@ int i = 0;
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class T>
+TTree_hits<T>::TTree_hits (const TTree_colliderml& cml) {
+//---------------------------------------------------------------------------------------------------------------------
+  _extra_features = false;
+  allocate_memory();
+
+  for (int i = 0; i < cml.nSP; ++i) {
+    uint64_t particle_id = cml.SP_particle_id[i];
+
+    _particle_ID.push_back(particle_id);
+    _hit_id.push_back(static_cast<uint64_t>(i));
+    _x.push_back(static_cast<T>(cml.SPx[i]));
+    _y.push_back(static_cast<T>(cml.SPy[i]));
+    _z.push_back(static_cast<T>(cml.SPz[i]));
+    _module_ID.push_back(static_cast<uint64_t>(cml.SP_surface_id[i]));
+    _hardware.push_back(cml.SP_detector[i] == 0 ? "PIXEL" : "STRIP");
+    _barrel_endcap.push_back(0);
+    _layer_disk.push_back(static_cast<int>(cml.SP_layer_id[i]));
+    _eta_module.push_back(0);
+    _phi_module.push_back(0);
+    // ColliderML has no cluster splitting: both cluster IDs = same particle
+    (*_particle_ID1).push_back(0);
+    (*_particle_ID2).push_back(0);
+
+    data_type2 x = cml.SPx[i];
+    data_type2 y = cml.SPy[i];
+    data_type2 z = cml.SPz[i];
+    data_type2 r = std::sqrt(x*x + y*y);
+    _R.push_back(r);
+
+    data_type2 r3    = std::sqrt(r*r + z*z);
+    data_type2 theta = 0.5 * std::acos(z / r3);
+    data_type2 eta   = -std::log(std::tan(theta));
+    _eta.push_back(eta);
+
+    _phi.push_back(std::atan2(y, x));
+
+    _moduleID_TTreeHits_map.insert({static_cast<uint64_t>(cml.SP_surface_id[i]), _size});
+    _particleID_TTreeHits_map.insert({particle_id, _size});
+    _size++;
+  }
+}
+
+
+//---------------------------------------------------------------------------------------------------------------------
+template <class T>
 TTree_hits<T>::TTree_hits (const TTree_dump& dump, const std::set<uint64_t>& dead_module_ids){
 //---------------------------------------------------------------------------------------------------------------------
   // For now do not support extra features

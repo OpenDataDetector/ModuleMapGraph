@@ -172,9 +172,51 @@ module_map_triplet<T>::module_map_triplet(boost::program_options::variables_map&
   make_module_map_singlet();
 }
 
+//----------------------------------------------------------------------------------------------------
+// To build a module map from a ColliderML Parquet shard
+// The bool colliderml_tag parameter is a tag to disambiguate this constructor from the CSV one.
+//----------------------------------------------------------------------------------------------------
+template <class T>
+module_map_triplet<T>::module_map_triplet (boost::program_options::variables_map& po_vm,
+                                           const std::string& hits_parquet,
+                                           const std::string& particles_parquet,
+                                           bool /*colliderml_tag*/)
+{
+  init(po_vm);
+
+  TTree_colliderml colliderml(hits_parquet, particles_parquet);
+  int Nevents = colliderml.n_events();
+  std::cout << "Processing " << Nevents << " events from ColliderML shard" << std::endl;
+
+  for (int i = 0; i < Nevents; ++i) {
+    colliderml.GetEntry(i);
+
+    if (colliderml.nPart == 0) {
+      std::cout << "Event " << colliderml.event_number << " has no particles, ignoring it." << std::endl;
+      continue;
+    }
+    if (colliderml.nSP == 0) {
+      std::cout << "Event " << colliderml.event_number << " has no space points, ignoring it." << std::endl;
+      continue;
+    }
+
+    if (!_event_veto.empty()) {
+      if (_event_veto.find(colliderml.event_number) != _event_veto.end()) continue;
+    }
+
+    TTree_particles<T> TTp(colliderml);
+    TTree_hits<T>      TTh(colliderml);
+
+    add_event_triplets(TTp, TTh, _min_N_hits, _min_pt, _max_pt);
+  }
+
+  make_module_map_singlet();
+}
+
+
 //-------------------------------------------------------------------------------------------------------------------------
 template <class T>
-module_map_triplet<T>::module_map_triplet (boost::program_options::variables_map& po_vm, const std::string& hits_filenames, 
+module_map_triplet<T>::module_map_triplet (boost::program_options::variables_map& po_vm, const std::string& hits_filenames,
                                            const std::string& particles_filenames)
 //-------------------------------------------------------------------------------------------------------------------------
 {

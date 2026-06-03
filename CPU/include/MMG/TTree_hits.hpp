@@ -27,6 +27,7 @@
 #include <boost/type_index.hpp>
 #include <MMG/hit>
 #include <MMG/TTree_dump>
+#include <MMG/TTree_colliderml>
 #include <MMG/space_point>
 
 /*
@@ -92,6 +93,7 @@ template <class T> class TTree_hits
     TTree_hits (const TTree_hits<T>&); // copy constructor
 //    TTree_hits (hits<T>&);  // cast conversion to hits
     TTree_hits(const TTree_dump&, const std::set<uint64_t>& dead_module_ids); // constructor from one event in dump
+    TTree_hits(const TTree_colliderml&); // constructor from one ColliderML event
     ~TTree_hits ();
 
 //    inline TTree_hits<T>& operator [] (const int& i) {get(i); return *this;}

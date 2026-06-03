@@ -11,6 +11,7 @@
  **********************************************************************/
 
 #include "MMG/TTree_particles.hpp"
+#include <cmath>
 
 
 //-----------------------------------------
@@ -70,6 +71,44 @@ TTree_particles<T>::TTree_particles (const TTree_particles<T>& p)
     }
 }
 
+
+
+//---------------------------------------------------------------
+template <class T>
+TTree_particles<T>::TTree_particles(const TTree_colliderml& cml)
+//---------------------------------------------------------------
+{
+  allocate_memory();
+  for (int i = 0; i < cml.nPart; ++i) {
+    uint64_t particle_id = cml.Part_particle_id[i];
+
+    float px = cml.Part_px[i];
+    float py = cml.Part_py[i];
+    float pz = cml.Part_pz[i];
+    // ColliderML momenta are in GeV; the MMG pipeline stores pT in MeV.
+    float pT_GeV = std::sqrt(px*px + py*py);
+    float pT_MeV = pT_GeV * 1000.f;
+    float eta = (pT_GeV > 0.f) ? std::asinh(pz / pT_GeV) : 0.f;
+
+    // Map ColliderML primary flag to barcode: primaries pass the barcode>200000 filter,
+    // non-primaries are rejected as secondaries.
+    int barcode = cml.Part_primary[i] ? 0 : 300000;
+
+    (*_event_id).push_back(static_cast<int>(cml.event_number));
+    (*_particle_ID).push_back(particle_id);
+    (*_subevent).push_back(0);
+    (*_barcode).push_back(barcode);
+    (*_pdgID).push_back(static_cast<int>(cml.Part_pdg_id[i]));
+    (*_eta).push_back(static_cast<T>(eta));
+    (*_pT).push_back(static_cast<T>(pT_MeV));
+    (*_vx).push_back(static_cast<T>(cml.Part_vx[i]));
+    (*_vy).push_back(static_cast<T>(cml.Part_vy[i]));
+    (*_vz).push_back(static_cast<T>(cml.Part_vz[i]));
+
+    _particleID_TTreeParticles_map.insert({particle_id, _size});
+    _size++;
+  }
+}
 
 
 //---------------------------------------------------------

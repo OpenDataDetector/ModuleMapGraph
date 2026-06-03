@@ -28,6 +28,7 @@
 #include <MMG/hits>
 #include <MMG/TTree_hits>
 #include <MMG/TTree_particles>
+#include <MMG/TTree_colliderml>
 #include <MMG/hits_infos>
 #include <MMG/geometric_cuts>
 #include <MMG/module_doublet>
@@ -83,7 +84,8 @@ template <class T> class module_map_triplet : public TObject
     module_map_triplet () {_drsel=ALL_dr;} //p = new _Rb_tree_iterator <pair <const vector<long long unsigned int>, module_triplet<float> > >;}
 //    template <class Tf> module_map_triplet (module_map_triplet<Tf>&);
     module_map_triplet (boost::program_options::variables_map&, const std::string&, const std::string&);
-    module_map_triplet (boost::program_options::variables_map&); // constructor for Root Dump as input 
+    module_map_triplet (boost::program_options::variables_map&); // constructor for Root Dump as input
+    module_map_triplet (boost::program_options::variables_map&, const std::string& hits_parquet, const std::string& particles_parquet, bool colliderml_tag); // constructor for ColliderML Parquet as input
     ~module_map_triplet () {} //delete p;}
 
     bool operator ! () {return !_module_map_triplet.size();}

@@ -64,6 +64,61 @@ static std::shared_ptr<arrow::ListArray> as_list(const std::shared_ptr<arrow::Ar
 }
 
 // ---------------------------------------------------------------------------
+// Schema definitions — required columns and their expected Arrow types.
+// Extra columns in the file are silently ignored.
+// ---------------------------------------------------------------------------
+
+static std::shared_ptr<arrow::Schema> hits_schema() {
+    return arrow::schema({
+        arrow::field("event_id",    arrow::uint32(),                        false),
+        arrow::field("x",           arrow::list(arrow::float32()),          false),
+        arrow::field("y",           arrow::list(arrow::float32()),          false),
+        arrow::field("z",           arrow::list(arrow::float32()),          false),
+        arrow::field("particle_id", arrow::list(arrow::uint64()),           false),
+        arrow::field("detector",    arrow::list(arrow::uint8()),            false),
+        arrow::field("volume_id",   arrow::list(arrow::uint8()),            false),
+        arrow::field("layer_id",    arrow::list(arrow::uint16()),           false),
+        arrow::field("surface_id",  arrow::list(arrow::uint32()),           false),
+    });
+}
+
+static std::shared_ptr<arrow::Schema> particles_schema() {
+    return arrow::schema({
+        arrow::field("event_id",    arrow::uint32(),                        false),
+        arrow::field("particle_id", arrow::list(arrow::uint64()),           false),
+        arrow::field("pdg_id",      arrow::list(arrow::int64()),            false),
+        arrow::field("px",          arrow::list(arrow::float32()),          false),
+        arrow::field("py",          arrow::list(arrow::float32()),          false),
+        arrow::field("pz",          arrow::list(arrow::float32()),          false),
+        arrow::field("vx",          arrow::list(arrow::float32()),          false),
+        arrow::field("vy",          arrow::list(arrow::float32()),          false),
+        arrow::field("vz",          arrow::list(arrow::float32()),          false),
+        arrow::field("primary",     arrow::list(arrow::boolean()),          false),
+    });
+}
+
+// Validate that every field in `expected` is present in `actual` with a
+// compatible type. Extra fields in `actual` are silently ignored.
+static void validate_schema(const std::shared_ptr<arrow::Table>& table,
+                             const std::shared_ptr<arrow::Schema>& expected,
+                             const std::string& path) {
+    const auto& actual = table->schema();
+    for (int i = 0; i < expected->num_fields(); ++i) {
+        const auto& ef = expected->field(i);
+        int idx = actual->GetFieldIndex(ef->name());
+        if (idx < 0)
+            throw std::invalid_argument(
+                "Parquet schema error in '" + path + "': missing required column '"
+                + ef->name() + "'");
+        if (!actual->field(idx)->type()->Equals(ef->type()))
+            throw std::invalid_argument(
+                "Parquet schema error in '" + path + "': column '" + ef->name()
+                + "' has type " + actual->field(idx)->type()->ToString()
+                + ", expected " + ef->type()->ToString());
+    }
+}
+
+// ---------------------------------------------------------------------------
 
 TTree_colliderml::TTree_colliderml(const std::string& hits_parquet_path,
                                    const std::string& particles_parquet_path) {
@@ -88,30 +143,32 @@ void TTree_colliderml::GetEntry(int event_idx) {
     event_number = eid;
 
     const StoredHits& sh = _hits_by_event.at(eid);
-    nSP           = static_cast<int>(sh.x.size());
-    SPx           = sh.x;
-    SPy           = sh.y;
-    SPz           = sh.z;
+    nSP            = static_cast<int>(sh.x.size());
+    SPx            = sh.x;
+    SPy            = sh.y;
+    SPz            = sh.z;
     SP_particle_id = sh.particle_id;
     SP_surface_id  = sh.surface_id;
     SP_detector    = sh.detector;
+    SP_volume_id   = sh.volume_id;
     SP_layer_id    = sh.layer_id;
 
     const StoredParticles& sp = _particles_by_event.at(eid);
-    nPart           = static_cast<int>(sp.particle_id.size());
+    nPart            = static_cast<int>(sp.particle_id.size());
     Part_particle_id = sp.particle_id;
     Part_pdg_id      = sp.pdg_id;
-    Part_px   = sp.px;
-    Part_py   = sp.py;
-    Part_pz   = sp.pz;
-    Part_vx   = sp.vx;
-    Part_vy   = sp.vy;
-    Part_vz   = sp.vz;
-    Part_primary = sp.primary;
+    Part_px          = sp.px;
+    Part_py          = sp.py;
+    Part_pz          = sp.pz;
+    Part_vx          = sp.vx;
+    Part_vy          = sp.vy;
+    Part_vz          = sp.vz;
+    Part_primary     = sp.primary;
 }
 
 void TTree_colliderml::read_hits(const std::string& path) {
     auto tbl   = open_parquet_table(path);
+    validate_schema(tbl, hits_schema(), path);
     int64_t nr = tbl->num_rows();
 
     auto eid_arr = std::dynamic_pointer_cast<arrow::UInt32Array>(flat_col(tbl, "event_id"));
@@ -121,9 +178,10 @@ void TTree_colliderml::read_hits(const std::string& path) {
     auto y_col   = as_list(flat_col(tbl, "y"),           "hits.y");
     auto z_col   = as_list(flat_col(tbl, "z"),           "hits.z");
     auto pid_col = as_list(flat_col(tbl, "particle_id"), "hits.particle_id");
-    auto sid_col = as_list(flat_col(tbl, "surface_id"),  "hits.surface_id");
     auto det_col = as_list(flat_col(tbl, "detector"),    "hits.detector");
+    auto vid_col = as_list(flat_col(tbl, "volume_id"),   "hits.volume_id");
     auto lid_col = as_list(flat_col(tbl, "layer_id"),    "hits.layer_id");
+    auto sid_col = as_list(flat_col(tbl, "surface_id"),  "hits.surface_id");
 
     for (int64_t row = 0; row < nr; ++row) {
         uint32_t    eid = eid_arr->Value(row);
@@ -132,30 +190,34 @@ void TTree_colliderml::read_hits(const std::string& path) {
         int64_t len = x_col->value_length(row);
         sh.x.reserve(len); sh.y.reserve(len); sh.z.reserve(len);
         sh.particle_id.reserve(len); sh.surface_id.reserve(len);
-        sh.detector.reserve(len);    sh.layer_id.reserve(len);
+        sh.detector.reserve(len);    sh.volume_id.reserve(len);
+        sh.layer_id.reserve(len);
 
         auto xv  = std::dynamic_pointer_cast<arrow::FloatArray> (x_col->value_slice(row));
         auto yv  = std::dynamic_pointer_cast<arrow::FloatArray> (y_col->value_slice(row));
         auto zv  = std::dynamic_pointer_cast<arrow::FloatArray> (z_col->value_slice(row));
         auto pv  = std::dynamic_pointer_cast<arrow::UInt64Array>(pid_col->value_slice(row));
-        auto sv  = std::dynamic_pointer_cast<arrow::UInt32Array>(sid_col->value_slice(row));
         auto dv  = std::dynamic_pointer_cast<arrow::UInt8Array> (det_col->value_slice(row));
+        auto vv  = std::dynamic_pointer_cast<arrow::UInt8Array> (vid_col->value_slice(row));
         auto lv  = std::dynamic_pointer_cast<arrow::UInt16Array>(lid_col->value_slice(row));
+        auto sv  = std::dynamic_pointer_cast<arrow::UInt32Array>(sid_col->value_slice(row));
 
         for (int64_t j = 0; j < len; ++j) {
             sh.x.push_back(xv->Value(j));
             sh.y.push_back(yv->Value(j));
             sh.z.push_back(zv->Value(j));
             sh.particle_id.push_back(pv->Value(j));
-            sh.surface_id.push_back(sv->Value(j));
             sh.detector.push_back(dv->Value(j));
+            sh.volume_id.push_back(vv->Value(j));
             sh.layer_id.push_back(lv->Value(j));
+            sh.surface_id.push_back(sv->Value(j));
         }
     }
 }
 
 void TTree_colliderml::read_particles(const std::string& path) {
     auto tbl   = open_parquet_table(path);
+    validate_schema(tbl, particles_schema(), path);
     int64_t nr = tbl->num_rows();
 
     auto eid_arr = std::dynamic_pointer_cast<arrow::UInt32Array>(flat_col(tbl, "event_id"));
@@ -181,14 +243,14 @@ void TTree_colliderml::read_particles(const std::string& path) {
         sp.vx.reserve(len); sp.vy.reserve(len); sp.vz.reserve(len);
         sp.primary.reserve(len);
 
-        auto pv   = std::dynamic_pointer_cast<arrow::UInt64Array> (pid_col->value_slice(row));
-        auto dgv  = std::dynamic_pointer_cast<arrow::Int64Array>  (pdg_col->value_slice(row));
-        auto pxv  = std::dynamic_pointer_cast<arrow::FloatArray>  (px_col->value_slice(row));
-        auto pyv  = std::dynamic_pointer_cast<arrow::FloatArray>  (py_col->value_slice(row));
-        auto pzv  = std::dynamic_pointer_cast<arrow::FloatArray>  (pz_col->value_slice(row));
-        auto vxv  = std::dynamic_pointer_cast<arrow::FloatArray>  (vx_col->value_slice(row));
-        auto vyv  = std::dynamic_pointer_cast<arrow::FloatArray>  (vy_col->value_slice(row));
-        auto vzv  = std::dynamic_pointer_cast<arrow::FloatArray>  (vz_col->value_slice(row));
+        auto pv    = std::dynamic_pointer_cast<arrow::UInt64Array> (pid_col->value_slice(row));
+        auto dgv   = std::dynamic_pointer_cast<arrow::Int64Array>  (pdg_col->value_slice(row));
+        auto pxv   = std::dynamic_pointer_cast<arrow::FloatArray>  (px_col->value_slice(row));
+        auto pyv   = std::dynamic_pointer_cast<arrow::FloatArray>  (py_col->value_slice(row));
+        auto pzv   = std::dynamic_pointer_cast<arrow::FloatArray>  (pz_col->value_slice(row));
+        auto vxv   = std::dynamic_pointer_cast<arrow::FloatArray>  (vx_col->value_slice(row));
+        auto vyv   = std::dynamic_pointer_cast<arrow::FloatArray>  (vy_col->value_slice(row));
+        auto vzv   = std::dynamic_pointer_cast<arrow::FloatArray>  (vz_col->value_slice(row));
         auto primv = std::dynamic_pointer_cast<arrow::BooleanArray>(prim_col->value_slice(row));
 
         for (int64_t j = 0; j < len; ++j) {

@@ -35,6 +35,7 @@ public:
     std::vector<uint64_t> SP_particle_id;
     std::vector<uint32_t> SP_surface_id;
     std::vector<uint8_t>  SP_detector;   // 0 = pixel, 8 = strip
+    std::vector<uint8_t>  SP_volume_id;
     std::vector<uint16_t> SP_layer_id;
 
     // Particles
@@ -51,6 +52,7 @@ private:
         std::vector<uint64_t> particle_id;
         std::vector<uint32_t> surface_id;
         std::vector<uint8_t>  detector;
+        std::vector<uint8_t>  volume_id;
         std::vector<uint16_t> layer_id;
     };
 

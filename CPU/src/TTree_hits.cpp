@@ -93,7 +93,11 @@ TTree_hits<T>::TTree_hits (const TTree_colliderml& cml) {
     _x.push_back(static_cast<T>(cml.SPx[i]));
     _y.push_back(static_cast<T>(cml.SPy[i]));
     _z.push_back(static_cast<T>(cml.SPz[i]));
-    _module_ID.push_back(static_cast<uint64_t>(cml.SP_surface_id[i]));
+    // Module ID encoding: volume_id[55:48] | layer_id[47:32] | surface_id[31:0]
+    uint64_t module_id = (static_cast<uint64_t>(cml.SP_volume_id[i])  << 48)
+                       | (static_cast<uint64_t>(cml.SP_layer_id[i])   << 32)
+                       |  static_cast<uint64_t>(cml.SP_surface_id[i]);
+    _module_ID.push_back(module_id);
     _hardware.push_back(cml.SP_detector[i] == 0 ? "PIXEL" : "STRIP");
     _barrel_endcap.push_back(0);
     _layer_disk.push_back(static_cast<int>(cml.SP_layer_id[i]));
@@ -116,7 +120,7 @@ TTree_hits<T>::TTree_hits (const TTree_colliderml& cml) {
 
     _phi.push_back(std::atan2(y, x));
 
-    _moduleID_TTreeHits_map.insert({static_cast<uint64_t>(cml.SP_surface_id[i]), _size});
+    _moduleID_TTreeHits_map.insert({module_id, _size});
     _particleID_TTreeHits_map.insert({particle_id, _size});
     _size++;
   }

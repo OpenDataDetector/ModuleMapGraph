@@ -3,22 +3,33 @@
 # on the local machine, then merge all per-shard module maps.
 #
 # Usage:
-#   ./run_colliderml_local.sh [N_SHARDS] [OUTPUT_DIR] [MM_NAME]
+#   ./run_colliderml_local.sh [N_SHARDS] [OUTPUT_DIR] [MM_NAME] [-- EXE_OPTS...]
 #
 #   N_SHARDS   number of shards to process, 1-1000  (default: 1000)
 #   OUTPUT_DIR directory for per-shard ROOT files    (default: ./mm_colliderml)
 #   MM_NAME    base name for the merged output        (default: colliderml_mm)
+#   EXE_OPTS   any extra options forwarded verbatim to ModuleMapCreatorColliderML.exe
+#              (everything after the optional -- separator, e.g. -- --max-eta 4.0)
 #
 # Environment overrides:
-#   NJOBS   parallel jobs (default: 64)
-#   PTCUT   --min-pt-cut in GeV (default: 1.0)
-#   NHITS   --min-nhits (default: 3)
+#   COLLIDERML_ROOT  path to CERN__ColliderML-Release-1/ (default: ~/eos/data/colliderml/CERN__ColliderML-Release-1)
+#   HITS_DIR         override hits parquet directory directly
+#   PARTS_DIR        override particles parquet directory directly
+#   NJOBS            parallel jobs (default: 64)
+#   PTCUT            --min-pt-cut in GeV (default: 1.0)
+#   NHITS            --min-nhits (default: 3)
 
 set -euo pipefail
 
 N_SHARDS=${1:-1000}
 OUTDIR=$(realpath "${2:-./mm_colliderml}")
 MM_NAME=${3:-colliderml_mm}
+
+# Collect extra exe options: everything after the optional -- separator
+shift 3 2>/dev/null || shift $#
+[[ "${1-}" == "--" ]] && shift
+EXTRA_OPTS=("$@")
+
 NJOBS=${NJOBS:-64}
 PTCUT=${PTCUT:-1.0}
 NHITS=${NHITS:-3}
@@ -28,8 +39,9 @@ ENV_SCRIPT=$HOME/actsdev/main/run_in_env.sh
 EXE=$REPO_DIR/build/CPU/ModuleMapCreatorColliderML.exe
 MERGER=$REPO_DIR/build/CPU/ModuleMapFileMergerDouble.exe
 
-HITS_DIR=$HOME/eos/data/colliderml/CERN__ColliderML-Release-1/ttbar_pu200_tracker_hits/data/ttbar_pu200_tracker_hits
-PARTS_DIR=$HOME/eos/data/colliderml/CERN__ColliderML-Release-1/ttbar_pu200_particles/data/ttbar_pu200_particles
+COLLIDERML_ROOT=${COLLIDERML_ROOT:-$HOME/eos/data/colliderml/CERN__ColliderML-Release-1}
+HITS_DIR=${HITS_DIR:-$COLLIDERML_ROOT/ttbar_pu200_tracker_hits/data/ttbar_pu200_tracker_hits}
+PARTS_DIR=${PARTS_DIR:-$COLLIDERML_ROOT/ttbar_pu200_particles/data/ttbar_pu200_particles}
 
 # --- sanity checks ---
 [[ -x $EXE ]]       || { echo "Error: $EXE not found — did you build?"; exit 1; }
@@ -48,20 +60,25 @@ echo "  Shards     : $N_SHARDS (indices 0 – $((N_SHARDS-1)))"
 echo "  Parallel   : $NJOBS jobs"
 echo "  Output dir : $OUTDIR"
 echo "  MM output  : $MM_NAME"
-echo "  Options    : --min-pt-cut $PTCUT  --min-nhits $NHITS"
+echo "  Options    : --min-pt-cut $PTCUT  --min-nhits $NHITS${EXTRA_OPTS:+ ${EXTRA_OPTS[*]}}"
 echo
 
 # --- export everything the worker function needs ---
-export ENV_SCRIPT EXE HITS_DIR PARTS_DIR OUTDIR PTCUT NHITS
+# EXTRA_OPTS_STR serialises the array so it survives the parallel subshell
+EXTRA_OPTS_STR=$(printf '%q ' "${EXTRA_OPTS[@]+"${EXTRA_OPTS[@]}"}")
+export ENV_SCRIPT EXE HITS_DIR PARTS_DIR OUTDIR PTCUT NHITS EXTRA_OPTS_STR
 
 run_shard() {
     local idx=$1
+    # Re-expand the serialised extra options safely
+    eval "local -a extra=(${EXTRA_OPTS_STR})"
     "$ENV_SCRIPT" "$EXE" \
         --input-hits-colliderml      "$HITS_DIR/train-${idx}-of-01000.parquet" \
         --input-particles-colliderml "$PARTS_DIR/train-${idx}-of-01000.parquet" \
         --output-module-map          "$OUTDIR/shard_${idx}" \
         --min-pt-cut "$PTCUT" \
         --min-nhits  "$NHITS" \
+        "${extra[@]+"${extra[@]}"}" \
         > "$OUTDIR/log_${idx}.txt" 2>&1
 }
 export -f run_shard

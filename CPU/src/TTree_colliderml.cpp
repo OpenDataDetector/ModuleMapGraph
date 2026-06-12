@@ -17,12 +17,37 @@
 #include <parquet/arrow/reader.h>
 
 #include <algorithm>
+#include <fstream>
 #include <iostream>
+#include <set>
+#include <sstream>
 #include <stdexcept>
 
 // ---------------------------------------------------------------------------
 // Internal helpers
 // ---------------------------------------------------------------------------
+
+// Read a two-column CSV (event_id,dataset) and return a map from dataset name
+// to the set of event IDs that belong to it.
+static std::map<std::string, std::set<int>>
+read_dataset_split(const std::string& csv_path) {
+    std::ifstream f(csv_path);
+    if (!f.is_open())
+        throw std::invalid_argument("Cannot open dataset-split CSV: " + csv_path);
+
+    std::map<std::string, std::set<int>> split;
+    std::string line;
+    std::getline(f, line); // skip header
+    while (std::getline(f, line)) {
+        if (line.empty()) continue;
+        std::istringstream ss(line);
+        std::string id_str, dataset;
+        if (!std::getline(ss, id_str, ',') || !std::getline(ss, dataset, ','))
+            throw std::invalid_argument("Malformed line in dataset-split CSV: " + line);
+        split[dataset].insert(std::stoi(id_str));
+    }
+    return split;
+}
 
 static std::shared_ptr<arrow::Table> open_parquet_table(const std::string& path) {
     auto infile_result = arrow::io::ReadableFile::Open(path);
@@ -68,12 +93,15 @@ static std::shared_ptr<arrow::ListArray> as_list(const std::shared_ptr<arrow::Ar
 // Extra columns in the file are silently ignored.
 // ---------------------------------------------------------------------------
 
-static std::shared_ptr<arrow::Schema> hits_schema() {
+static std::shared_ptr<arrow::Schema> hits_schema(bool use_true_measurements) {
+    const char* x_col = use_true_measurements ? "true_x" : "x";
+    const char* y_col = use_true_measurements ? "true_y" : "y";
+    const char* z_col = use_true_measurements ? "true_z" : "z";
     return arrow::schema({
         arrow::field("event_id",    arrow::uint32(),                        false),
-        arrow::field("x",           arrow::list(arrow::float32()),          false),
-        arrow::field("y",           arrow::list(arrow::float32()),          false),
-        arrow::field("z",           arrow::list(arrow::float32()),          false),
+        arrow::field(x_col,         arrow::list(arrow::float32()),          false),
+        arrow::field(y_col,         arrow::list(arrow::float32()),          false),
+        arrow::field(z_col,         arrow::list(arrow::float32()),          false),
         arrow::field("particle_id", arrow::list(arrow::uint64()),           false),
         arrow::field("detector",    arrow::list(arrow::uint8()),            false),
         arrow::field("volume_id",   arrow::list(arrow::uint8()),            false),
@@ -121,17 +149,37 @@ static void validate_schema(const std::shared_ptr<arrow::Table>& table,
 // ---------------------------------------------------------------------------
 
 TTree_colliderml::TTree_colliderml(const std::string& hits_parquet_path,
-                                   const std::string& particles_parquet_path) {
+                                   const std::string& particles_parquet_path,
+                                   bool use_true_measurements,
+                                   const std::string& dataset_split_csv,
+                                   const std::string& dataset) {
+    if (use_true_measurements)
+        std::cout << "ColliderML: using true_{x,y,z} (debug mode)" << std::endl;
     std::cout << "Reading ColliderML hits from:      " << hits_parquet_path << std::endl;
-    read_hits(hits_parquet_path);
+    read_hits(hits_parquet_path, use_true_measurements);
 
     std::cout << "Reading ColliderML particles from: " << particles_parquet_path << std::endl;
     read_particles(particles_parquet_path);
 
-    // Build sorted list of event IDs present in both datasets.
+    // Optionally restrict to a specific dataset split.
+    std::set<int> allowed_ids;
+    bool filter = !dataset_split_csv.empty();
+    if (filter) {
+        std::cout << "Applying dataset split from: " << dataset_split_csv
+                  << " (dataset=" << dataset << ")" << std::endl;
+        auto split = read_dataset_split(dataset_split_csv);
+        auto it = split.find(dataset);
+        if (it == split.end())
+            throw std::invalid_argument("Dataset '" + dataset
+                                        + "' not found in " + dataset_split_csv);
+        allowed_ids = it->second;
+    }
+
+    // Build sorted list of event IDs present in both parquet files (and the split if given).
     for (const auto& [eid, _] : _hits_by_event) {
-        if (_particles_by_event.count(eid))
-            _event_ids.push_back(eid);
+        if (!_particles_by_event.count(eid)) continue;
+        if (filter && !allowed_ids.count(static_cast<int>(eid))) continue;
+        _event_ids.push_back(eid);
     }
     std::sort(_event_ids.begin(), _event_ids.end());
 
@@ -166,17 +214,20 @@ void TTree_colliderml::GetEntry(int event_idx) {
     Part_primary     = sp.primary;
 }
 
-void TTree_colliderml::read_hits(const std::string& path) {
+void TTree_colliderml::read_hits(const std::string& path, bool use_true_measurements) {
     auto tbl   = open_parquet_table(path);
-    validate_schema(tbl, hits_schema(), path);
+    validate_schema(tbl, hits_schema(use_true_measurements), path);
     int64_t nr = tbl->num_rows();
 
     auto eid_arr = std::dynamic_pointer_cast<arrow::UInt32Array>(flat_col(tbl, "event_id"));
     if (!eid_arr) throw std::runtime_error("hits: event_id column is not UInt32Array");
 
-    auto x_col   = as_list(flat_col(tbl, "x"),           "hits.x");
-    auto y_col   = as_list(flat_col(tbl, "y"),           "hits.y");
-    auto z_col   = as_list(flat_col(tbl, "z"),           "hits.z");
+    const char* xname = use_true_measurements ? "true_x" : "x";
+    const char* yname = use_true_measurements ? "true_y" : "y";
+    const char* zname = use_true_measurements ? "true_z" : "z";
+    auto x_col   = as_list(flat_col(tbl, xname), use_true_measurements ? "hits.true_x" : "hits.x");
+    auto y_col   = as_list(flat_col(tbl, yname), use_true_measurements ? "hits.true_y" : "hits.y");
+    auto z_col   = as_list(flat_col(tbl, zname), use_true_measurements ? "hits.true_z" : "hits.z");
     auto pid_col = as_list(flat_col(tbl, "particle_id"), "hits.particle_id");
     auto det_col = as_list(flat_col(tbl, "detector"),    "hits.detector");
     auto vid_col = as_list(flat_col(tbl, "volume_id"),   "hits.volume_id");

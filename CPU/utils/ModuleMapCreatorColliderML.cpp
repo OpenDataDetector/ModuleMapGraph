@@ -46,7 +46,16 @@ int main (int argc, char* argv[])
      "Path to a ColliderML tracker-hits Parquet shard file.")
     ("input-particles-colliderml",
      boost::program_options::value<std::string>()->default_value(""),
-     "Path to a ColliderML particles Parquet shard file.");
+     "Path to a ColliderML particles Parquet shard file.")
+    ("use-true-measurements",
+     boost::program_options::bool_switch()->default_value(false),
+     "Use true_{x,y,z} columns instead of digitized x/y/z (debug only).")
+    ("dataset-split-csv",
+     boost::program_options::value<std::string>()->default_value(""),
+     "Path to a CSV file (columns: event_id,dataset) for dataset splitting.")
+    ("dataset",
+     boost::program_options::value<std::string>()->default_value("trainset"),
+     "Which dataset split to use (e.g. trainset, valset, testset).");
 
   boost::program_options::variables_map vm = my_common_options.parse(desc, argc, argv);
   if (vm.empty()) return EXIT_FAILURE;

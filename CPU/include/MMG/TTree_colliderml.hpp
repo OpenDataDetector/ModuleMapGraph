@@ -20,8 +20,14 @@
 class TTree_colliderml {
 //======================================================
 public:
+    // dataset_split_csv: path to a CSV with columns event_id,dataset.
+    // dataset: only keep events whose dataset value matches this string.
+    // Pass empty dataset_split_csv to disable filtering.
     TTree_colliderml(const std::string& hits_parquet_path,
-                     const std::string& particles_parquet_path);
+                     const std::string& particles_parquet_path,
+                     bool use_true_measurements = false,
+                     const std::string& dataset_split_csv = "",
+                     const std::string& dataset = "trainset");
 
     int  n_events() const { return static_cast<int>(_event_ids.size()); }
     void GetEntry(int event_idx);
@@ -68,6 +74,6 @@ private:
     std::map<uint32_t, StoredHits>       _hits_by_event;
     std::map<uint32_t, StoredParticles>  _particles_by_event;
 
-    void read_hits(const std::string& path);
+    void read_hits(const std::string& path, bool use_true_measurements);
     void read_particles(const std::string& path);
 };

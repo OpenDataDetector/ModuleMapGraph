@@ -55,7 +55,10 @@ int main (int argc, char* argv[])
      "Path to a CSV file (columns: event_id,dataset) for dataset splitting.")
     ("dataset",
      boost::program_options::value<std::string>()->default_value("trainset"),
-     "Which dataset split to use (e.g. trainset, valset, testset).");
+     "Which dataset split to use (e.g. trainset, valset, testset).")
+    ("skip-long-strips",
+      boost::program_options::bool_switch()->default_value(false),
+      "Skip long strip layers");
 
   boost::program_options::variables_map vm = my_common_options.parse(desc, argc, argv);
   if (vm.empty()) return EXIT_FAILURE;

@@ -186,11 +186,13 @@ module_map_triplet<T>::module_map_triplet (boost::program_options::variables_map
 
   const bool use_true = po_vm.count("use-true-measurements")
                         && po_vm["use-true-measurements"].as<bool>();
+  const bool skip_long_strips = po_vm.count("skip-long-strips")
+                        && po_vm["skip-long-strips"].as<bool>();
   const std::string split_csv = po_vm.count("dataset-split-csv")
                                  ? po_vm["dataset-split-csv"].as<std::string>() : "";
   const std::string dataset   = po_vm.count("dataset")
                                  ? po_vm["dataset"].as<std::string>() : "trainset";
-  TTree_colliderml colliderml(hits_parquet, particles_parquet, use_true, split_csv, dataset);
+  TTree_colliderml colliderml(hits_parquet, particles_parquet, use_true, skip_long_strips, split_csv, dataset);
   int Nevents = colliderml.n_events();
   std::cout << "Processing " << Nevents << " events from ColliderML shard" << std::endl;
 

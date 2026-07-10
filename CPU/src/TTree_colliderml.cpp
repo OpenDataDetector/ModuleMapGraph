@@ -151,12 +151,13 @@ static void validate_schema(const std::shared_ptr<arrow::Table>& table,
 TTree_colliderml::TTree_colliderml(const std::string& hits_parquet_path,
                                    const std::string& particles_parquet_path,
                                    bool use_true_measurements,
+                                   bool skip_long_strips,
                                    const std::string& dataset_split_csv,
                                    const std::string& dataset) {
     if (use_true_measurements)
         std::cout << "ColliderML: using true_{x,y,z} (debug mode)" << std::endl;
     std::cout << "Reading ColliderML hits from:      " << hits_parquet_path << std::endl;
-    read_hits(hits_parquet_path, use_true_measurements);
+    read_hits(hits_parquet_path, use_true_measurements, skip_long_strips);
 
     std::cout << "Reading ColliderML particles from: " << particles_parquet_path << std::endl;
     read_particles(particles_parquet_path);
@@ -214,7 +215,7 @@ void TTree_colliderml::GetEntry(int event_idx) {
     Part_primary     = sp.primary;
 }
 
-void TTree_colliderml::read_hits(const std::string& path, bool use_true_measurements) {
+void TTree_colliderml::read_hits(const std::string& path, bool use_true_measurements, bool skip_long_strips) {
     auto tbl   = open_parquet_table(path);
     validate_schema(tbl, hits_schema(use_true_measurements), path);
     int64_t nr = tbl->num_rows();
@@ -254,6 +255,10 @@ void TTree_colliderml::read_hits(const std::string& path, bool use_true_measurem
         auto sv  = std::dynamic_pointer_cast<arrow::UInt32Array>(sid_col->value_slice(row));
 
         for (int64_t j = 0; j < len; ++j) {
+
+            // skip hits in the long strip
+            if (skip_long_strips && vv->Value(j) >= 28 ) continue;
+
             sh.x.push_back(xv->Value(j));
             sh.y.push_back(yv->Value(j));
             sh.z.push_back(zv->Value(j));

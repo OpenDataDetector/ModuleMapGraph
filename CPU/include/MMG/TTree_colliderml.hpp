@@ -26,6 +26,7 @@ public:
     TTree_colliderml(const std::string& hits_parquet_path,
                      const std::string& particles_parquet_path,
                      bool use_true_measurements = false,
+                     bool skip_long_strips = false,
                      const std::string& dataset_split_csv = "",
                      const std::string& dataset = "trainset");
 
@@ -74,6 +75,6 @@ private:
     std::map<uint32_t, StoredHits>       _hits_by_event;
     std::map<uint32_t, StoredParticles>  _particles_by_event;
 
-    void read_hits(const std::string& path, bool use_true_measurements);
+    void read_hits(const std::string& path, bool use_true_measurements, bool skip_long_strips);
     void read_particles(const std::string& path);
 };

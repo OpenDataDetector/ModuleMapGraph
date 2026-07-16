@@ -61,7 +61,7 @@ CUDA_module_map_doublet<T>::~CUDA_module_map_doublet (){
     cudaFree (_cuda_dphi_min);
     cudaFree (_cuda_z0_max);
     cudaFree (_cuda_z0_min);
-    if (_module_map.size())
+    if (_modulesID.size())
       cudaFree (_cuda_modulesID);
     cudaFree (_cuda_module2);
     cudaFree (_cuda_module1);

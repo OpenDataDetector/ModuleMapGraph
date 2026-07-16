@@ -22,7 +22,7 @@ __global__ void module_nb_hits (int *module_nb_hits, bool *limit,
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= nb_hits) return;
 
-  if (hit_module[i] != hit_module[i+1] || i == nb_hits-1){
+  if (i == nb_hits-1 || hit_module[i] != hit_module[i+1]){
     module_nb_hits[i] = i+1;
     limit[i] = true;
   }
@@ -147,7 +147,7 @@ __global__ void module_nb_hits (int *module_nb_hits,
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= nb_hits) return;
 
-  if (module[i] != module[i+1] || i == nb_hits-1)
+  if (i == nb_hits-1 || module[i] != module[i+1])
     module_nb_hits[module[i]+1] = i+1;
 }
 
@@ -158,7 +158,7 @@ __global__ void modules_hits (int *module_nb_hits, //bool *active_module,
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= nb_hits) return;
 
-  if (module[i] != module[i+1] || i == nb_hits-1){
+  if (i == nb_hits-1 || module[i] != module[i+1]){
     module_nb_hits[module[i]+1] = i+1;
 //    active_module[module[i]] = true;
   }

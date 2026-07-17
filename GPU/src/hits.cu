@@ -239,6 +239,7 @@ CUDA_hits<T>::CUDA_hits (){
 //---------------------------------------------------------------------------------------------------------------------
   _size = _position = _max_size = 0;
   _gpu_mem_allocated = _ACORN = false;
+  _cuda_module_id = nullptr;
 }
 
 /*
@@ -262,6 +263,7 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, const uint64_t*
 //---------------------------------------------------------------------------------------------------------------------
   _size = _position = _max_size = 0;
   _gpu_mem_allocated = _ACORN = false;
+  _cuda_module_id = nullptr;
   _extra_features = (hardware != nullptr);
   classify_hits_on_modules (module_map, hitID, moduleID, x, y, z, size, blocks, max_blocks);
 }

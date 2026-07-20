@@ -470,7 +470,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   cudaMalloc (&cuda_nb_src_hits_per_doublet, (_nb_doublets + 1) * sizeof(int));
 
   count_source_hits_per_doublet<<<grid_dim,_blocks>>> (cuda_nb_src_hits_per_doublet,
-                               _cuda_module_map_doublet.cuda_module1(), cuda_hits.cuda_hit_indice(), _nb_doublets+1);
+                               _cuda_module_map_doublet.cuda_module1(), cuda_hits.cuda_hit_indice(), _nb_doublets);
 //  count_source_hits_per_doublet<<<grid_dim,_blocks,_device,_stream>>> (cuda_nb_src_hits_per_doublet,
 //                               _cuda_module_map_doublet.cuda_module1(), cuda_hits.cuda_hit_indice(), _nb_doublets+1);
 //  cudaStreamSynchronize(_stream);

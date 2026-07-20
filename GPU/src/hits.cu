@@ -55,7 +55,7 @@ __global__ void is_module_map_hit (bool *mask, int *hit_indices,
   if (i >= nb_hits) return;
 
   int j;
-  findFirstWithBisect (0, MMsize, hit_ID[i], j, MM_ID);
+  findFirstWithBisect (0, MMsize - 1, hit_ID[i], j, MM_ID);
   mask[i] = true;
   hit_indices[i] = j;
 
@@ -78,7 +78,7 @@ __global__ void is_module_map_hit (int *hit_indices,
   if (i >= nb_hits) return;
 
   int j;
-  findFirstWithBisect (0, MMsize, hit_ID[i], j, MM_ID);
+  findFirstWithBisect (0, MMsize - 1, hit_ID[i], j, MM_ID);
   hit_indices[i] = j;
 }
 

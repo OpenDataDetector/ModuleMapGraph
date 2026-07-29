@@ -12,21 +12,21 @@ HITS_DIR=/eos/project/n/ngt2-4/data/ColliderML-Release-1/data/ttbar_pu200_tracke
 PARTS_DIR=/eos/project/n/ngt2-4/data/ColliderML-Release-1/data/ttbar_pu200_particles
 
 # Dataset split filtering (leave DATASET_SPLIT_CSV empty to disable)
-DATASET_SPLIT_CSV=/eos/project/n/ngt2-4/gnn_colliderml/true_hit_positions/data_reading/dataset_split.csv
+DATASET_SPLIT_CSV=/eos/project/n/ngt2-4/gnn_colliderml/data_reading/dataset_split.csv
 DATASET=trainset
 
 # Use true_{x,y,z} instead of reconstructed coordinates
-USE_TRUE_MEASUREMENTS=true
+USE_TRUE_MEASUREMENTS=false
 
 # Number of parquet shards to process (1–1000)
 N_SHARDS=1000
 
 # Output
-OUTDIR=./mm_colliderml_test
-MM_NAME=colliderml_test_true_mm
+OUTDIR=./mm_colliderml_full
+MM_NAME=colliderml_mm_full
 
 # Parallelism
-NJOBS=15
+NJOBS=10
 
 # Physics cuts
 PTCUT=1.0

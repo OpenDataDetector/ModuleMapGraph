@@ -47,7 +47,13 @@ __global__ void prescan_large (int *output, const I *input, int size, int *sums,
 	int bankOffsetA = CONFLICT_FREE_OFFSET (ai);
 	int bankOffsetB = CONFLICT_FREE_OFFSET (bi);
 
-	temp[ai + bankOffsetA] = input[blockOffset + ai];
+	// 'input' only has 'size' elements, so the boundary thread (blockOffset+ai == size,
+	// let through above to write output[size]) must not read input[size]. Same guard as
+	// the 'bi' load just below.
+	if (blockOffset + ai < size)
+		temp[ai + bankOffsetA] = input[blockOffset + ai];
+	else
+		temp[ai + bankOffsetA] = 0;
 	if (blockOffset + bi < size)
 		temp[bi + bankOffsetB] = input[blockOffset + bi];
 	else

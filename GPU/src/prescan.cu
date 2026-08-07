@@ -141,30 +141,26 @@ __global__ void add (int *output,
 
 //---------------------------------------------------------------------------------------------------------------------
 template <class I>
-void recursive_scan (int *output, const I *input, int blocks, int n, bool last_call=false)
+void recursive_scan (int *output, const I *input, int blocks, int n)
 //---------------------------------------------------------------------------------------------------------------------
 {
+  // 'sums'/'cumulative_sums' sizing and the recursion condition both use
+  // nb_blocks_output directly, so they can't disagree at block-count boundaries (e.g.
+  // n == blocks^2), which previously dropped the carry into the final total.
   int *sums;
-  int nb_blocks_input = (n + blocks - 1) / blocks; // = nb of elements for 'sums' (nb of elements to store 'input' elements)
-  int nb_blocks_output = (n + blocks) / blocks; // = nb of blocks to store 'output' elements
-	int nb_blocks_subsums = (nb_blocks_input + blocks - 1) / blocks; // nb of blocks to store 'sums'
-	if (nb_blocks_subsums == 1 && !last_call) {
-		last_call = true;
-		nb_blocks_subsums++;
-	}
+  int nb_blocks_output = (n + blocks) / blocks; // = nb of blocks prescan_large launches = nb of entries written into 'sums'
 
-  cudaMalloc (&sums, nb_blocks_subsums * blocks * sizeof(int));
-	cudaMemset (sums, 0, nb_blocks_subsums * blocks * sizeof(int));
+  cudaMalloc (&sums, nb_blocks_output * sizeof(int));
+	cudaMemset (sums, 0, nb_blocks_output * sizeof(int));
 
 //  prescan_large<<<nb_blocks_output, THREADS_PER_BLOCK, 2 * ELEMENTS_PER_BLOCK * sizeof(int)>>> (output, input, n, sums, THREADS_PER_BLOCK);
   prescan_large<<<nb_blocks_output, blocks, 4 * blocks * sizeof(int)>>> (output, input, n, sums, blocks);
 
 	if (nb_blocks_output > 1) {
 		int *cumulative_sums;
-		cudaMalloc (&cumulative_sums, ((nb_blocks_subsums+1) * blocks) * sizeof(int));
-		cudaMemset (cumulative_sums, 0, ((nb_blocks_subsums+1) * blocks) * sizeof(int));
-		if (nb_blocks_subsums > 1)
-			recursive_scan (cumulative_sums, sums, blocks, nb_blocks_input, last_call);
+		cudaMalloc (&cumulative_sums, (nb_blocks_output + 1) * sizeof(int));
+		cudaMemset (cumulative_sums, 0, (nb_blocks_output + 1) * sizeof(int));
+		recursive_scan (cumulative_sums, sums, blocks, nb_blocks_output);
 		add<<<nb_blocks_output+1,blocks>>> (output, blocks, cumulative_sums, n);
 		cudaFree (cumulative_sums);
 	}

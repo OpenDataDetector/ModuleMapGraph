@@ -11,6 +11,7 @@
  **********************************************************************/
 
 #include "MMG/module_map_triplet.hpp"
+#include <MMG/triplet_physics.hpp>
 
 
 //=====Private methods for module map triplet===========================================
@@ -468,6 +469,12 @@ bool module_map_triplet<T>::add_triplet_occurence (const std::vector<uint64_t>& 
     (_module_map_triplet.find (triplet) -> second).add_occurence (cuts12, cuts23, diff_dzdr, diff_dydx);
   }
 
+  const auto physics = mmg_triplet_physics<T>({{
+      {TThits.x(it1), TThits.y(it1), TThits.z(it1)},
+      {TThits.x(it2), TThits.y(it2), TThits.z(it2)},
+      {TThits.x(it3), TThits.y(it3), TThits.z(it3)}}});
+  auto& statistics = _module_map_triplet.find(triplet)->second.physics_statistics;
+  for (int i = 0; i < 4; ++i) statistics[i].add(physics[i]);
   return new_particle;
 }
 

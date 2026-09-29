@@ -21,6 +21,7 @@
 #include <TTree.h>
 #include <MMG/geometric_cuts>
 #include <MMG/module_doublet>
+#include <MMG/scalar_statistics.hpp>
 
 //=====================================
 template <class T> class module_triplet
@@ -42,6 +43,7 @@ template <class T> class module_triplet
     T _diff_dzdr_sumSq;
 
   public:
+    std::array<MMGScalarStatistics<T>, 4> physics_statistics;
     module_triplet ();
     module_triplet (const geometric_cuts<T>&, const geometric_cuts<T>&, const T&, const T&);
 //    module_triplet (const TTree_hits<T>&, const TTree_particles<T>&);

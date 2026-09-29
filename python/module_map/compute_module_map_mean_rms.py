@@ -12,7 +12,7 @@
 import ROOT
 import argparse
 
-def compute_mean_rms(file_in,file_out,threshold_factor_rms=0,tolerance=0):
+def compute_mean_rms(file_in,file_out,threshold_factor_rms=0,tolerance=0,new_triplet_only=False):
     """
     From one module map with sum and sumSq of features, compute the mean and rms
     If a rms threshold factor is provided, the min/max values in the module map
@@ -29,6 +29,25 @@ def compute_mean_rms(file_in,file_out,threshold_factor_rms=0,tolerance=0):
         tree_name = "TreeModuleDoublet"
 
     df = ROOT.RDataFrame(tree_name, file_in)
+
+    if new_triplet_only:
+        if not isTriplet:
+            raise ValueError("New triplet cuts require a triplet map")
+        for feat in ['circle_d0', 'curvature', 'delta_curvature', 'z_residual']:
+            count = f"{feat}_count"
+            if not df.HasColumn(count):
+                raise ValueError(f"Missing scalar training statistics: {count}")
+            mean = f"{feat}_sum/{count}"
+            variance = f"std::max(0.0, {feat}_sumSq/{count}-({mean})*({mean}))"
+            df = df.Define(f"{feat}_mean", f"{count} ? {mean} : 0.0")
+            df = df.Define(f"{feat}_rms", f"{count} ? std::sqrt({variance}) : 0.0")
+            for side, sign, cap, infinity in [('min', '-', 'max', '-'), ('max', '+', 'min', '')]:
+                bound = f"{feat}_{side}"
+                if threshold_factor_rms > 0:
+                    bound = f"std::{cap}({bound}, {feat}_mean {sign} {threshold_factor_rms}*{feat}_rms)"
+                df = df.Redefine(f"{feat}_{side}", f"{count} ? {bound} : {infinity}std::numeric_limits<double>::infinity()")
+        df.Snapshot(tree_name, file_out)
+        return
 
     # Add tolerance to min/max if needed
     # ----------------------------------
@@ -119,7 +138,9 @@ if __name__=="__main__":
     parser.add_argument('-o',"--outputFile",type=str,required=True)
     parser.add_argument('-n',"--threshold_factor_rms",type=float,default=0)
     parser.add_argument('-t',"--tolerance",type=float,default=0)
+    parser.add_argument('--new-triplet-only', action='store_true',
+                        help='Derive only the four new triplet bounds; preserve all existing cuts')
 
     args=parser.parse_args()
 
-    compute_mean_rms(args.inputFile,args.outputFile,args.threshold_factor_rms,args.tolerance)
+    compute_mean_rms(args.inputFile,args.outputFile,args.threshold_factor_rms,args.tolerance,args.new_triplet_only)

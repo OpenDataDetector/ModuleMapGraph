@@ -104,6 +104,16 @@ template <class T>
 void module_triplet<T>::branch (TTree* treeModuleTriplets)
 //--------------------------------------------------------
 {
+  const char* names[] = {"circle_d0", "curvature", "delta_curvature", "z_residual"};
+  for (int i = 0; i < 4; ++i) {
+    const std::string prefix = names[i];
+    auto& stat = physics_statistics[i];
+    treeModuleTriplets->Branch((prefix + "_count").c_str(), &stat.count);
+    treeModuleTriplets->Branch((prefix + "_min").c_str(), &stat.min);
+    treeModuleTriplets->Branch((prefix + "_max").c_str(), &stat.max);
+    treeModuleTriplets->Branch((prefix + "_sum").c_str(), &stat.sum);
+    treeModuleTriplets->Branch((prefix + "_sumSq").c_str(), &stat.sumSq);
+  }
   treeModuleTriplets -> Branch ("Occurence", &_occurence, "Occurence/i");
   _MD12.branch (treeModuleTriplets, "12");
   _MD23.branch (treeModuleTriplets, "23");
@@ -123,6 +133,18 @@ template <class T>
 void module_triplet<T>::set_branch_address (TTree* treeModuleTriplets)
 //--------------------------------------------------------------------
 {
+  const char* names[] = {"circle_d0", "curvature", "delta_curvature", "z_residual"};
+  for (int i = 0; i < 4; ++i) {
+    const std::string prefix = names[i];
+    auto& stat = physics_statistics[i];
+    stat = {};
+    if (!treeModuleTriplets->GetBranch((prefix + "_count").c_str())) continue;
+    treeModuleTriplets->SetBranchAddress((prefix + "_count").c_str(), &stat.count);
+    treeModuleTriplets->SetBranchAddress((prefix + "_min").c_str(), &stat.min);
+    treeModuleTriplets->SetBranchAddress((prefix + "_max").c_str(), &stat.max);
+    treeModuleTriplets->SetBranchAddress((prefix + "_sum").c_str(), &stat.sum);
+    treeModuleTriplets->SetBranchAddress((prefix + "_sumSq").c_str(), &stat.sumSq);
+  }
   treeModuleTriplets -> SetBranchAddress ("Occurence", &_occurence);
   _MD12.set_branch_address (treeModuleTriplets, "12");
   _MD23.set_branch_address (treeModuleTriplets, "23");
@@ -203,6 +225,7 @@ template <class T>
 void module_triplet<T>::add_occurences (const module_triplet<T>& ModuleTriplet)
 //-----------------------------------------------------------------------------
 {
+  for (int i = 0; i < 4; ++i) physics_statistics[i].merge(ModuleTriplet.physics_statistics[i]);
   if (_diff_dzdr_max < ModuleTriplet._diff_dzdr_max) _diff_dzdr_max = ModuleTriplet._diff_dzdr_max;
   if (_diff_dzdr_min > ModuleTriplet._diff_dzdr_min) _diff_dzdr_min = ModuleTriplet._diff_dzdr_min;
 

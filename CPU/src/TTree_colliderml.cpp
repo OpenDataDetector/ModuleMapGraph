@@ -56,12 +56,16 @@ static std::shared_ptr<arrow::Table> open_parquet_table(const std::string& path)
                                     + " : " + infile_result.status().ToString());
 
     std::unique_ptr<parquet::arrow::FileReader> reader;
-    auto st = parquet::arrow::OpenFile(infile_result.ValueOrDie(),
-                                       arrow::default_memory_pool(), &reader);
+    parquet::arrow::FileReaderBuilder builder;
+    auto st = builder.Open(infile_result.ValueOrDie());
     if (!st.ok())
         throw std::invalid_argument("Cannot open Parquet as Arrow: " + path
                                     + " : " + st.ToString());
 
+    st = builder.Build(&reader);
+    if (!st.ok())
+        throw std::invalid_argument("Cannot build Parquet reader: " + path
+                                    + " : " + st.ToString());
     std::shared_ptr<arrow::Table> table;
     st = reader->ReadTable(&table);
     if (!st.ok())

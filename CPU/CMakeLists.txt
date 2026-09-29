@@ -206,9 +206,13 @@ endif()
 # Install
 # =======
 
+add_library(ModuleMapGraphScalarPhysics SHARED utils/triplet_physics_c.cpp)
+target_include_directories(ModuleMapGraphScalarPhysics PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_options(ModuleMapGraphScalarPhysics PRIVATE -O3)
+
 install(
   TARGETS
-    CPU CPU_deps ModuleMapGraphMMG ModuleMapGraphHits ModuleMapGraphGraph ModuleMapGraphParticles ModuleMapGraphModuleMap
+    CPU CPU_deps ModuleMapGraphMMG ModuleMapGraphHits ModuleMapGraphGraph ModuleMapGraphParticles ModuleMapGraphModuleMap ModuleMapGraphScalarPhysics
   EXPORT ModuleMapGraph
   COMPONENT CPU
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}

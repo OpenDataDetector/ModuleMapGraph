@@ -33,6 +33,13 @@ not yet apply them. Evaluation on a frozen baseline must map the new bounds
 onto its module triplets and apply them before forming the surviving edge union.
 No efficiency calibration of N is implied.
 
+The `ModuleMapGraphScalarPhysics` shared-library target exposes
+`mmg_triplet_physics_batch(const double*, size_t, double*)` for evaluation with
+the same formulas and arithmetic as training. Input is contiguous N x 3 x 3
+coordinates; output is N x 4 in the feature order above. Using the native
+implementation avoids Python/C++ rounding differences at exact min/max bounds.
+Training and evaluation must use the same measured/true coordinate convention.
+
 Native training uses its existing consecutive-truth-hit and particle selection.
 This differs from the exploratory study's baseline-surviving target-triplet
 population; comparisons must state which training population was used.

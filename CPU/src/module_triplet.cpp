@@ -138,12 +138,20 @@ void module_triplet<T>::set_branch_address (TTree* treeModuleTriplets)
     const std::string prefix = names[i];
     auto& stat = physics_statistics[i];
     stat = {};
-    if (!treeModuleTriplets->GetBranch((prefix + "_count").c_str())) continue;
-    treeModuleTriplets->SetBranchAddress((prefix + "_count").c_str(), &stat.count);
-    treeModuleTriplets->SetBranchAddress((prefix + "_min").c_str(), &stat.min);
-    treeModuleTriplets->SetBranchAddress((prefix + "_max").c_str(), &stat.max);
-    treeModuleTriplets->SetBranchAddress((prefix + "_sum").c_str(), &stat.sum);
-    treeModuleTriplets->SetBranchAddress((prefix + "_sumSq").c_str(), &stat.sumSq);
+    const bool has_min = treeModuleTriplets->GetBranch((prefix + "_min").c_str());
+    const bool has_max = treeModuleTriplets->GetBranch((prefix + "_max").c_str());
+    if (has_min != has_max) throw std::runtime_error("Incomplete triplet bounds: " + prefix);
+    physics_present[i] = has_min;
+    if (has_min) {
+      treeModuleTriplets->SetBranchAddress((prefix + "_min").c_str(), &stat.min);
+      treeModuleTriplets->SetBranchAddress((prefix + "_max").c_str(), &stat.max);
+    }
+    if (treeModuleTriplets->GetBranch((prefix + "_count").c_str()))
+      treeModuleTriplets->SetBranchAddress((prefix + "_count").c_str(), &stat.count);
+    if (treeModuleTriplets->GetBranch((prefix + "_sum").c_str()))
+      treeModuleTriplets->SetBranchAddress((prefix + "_sum").c_str(), &stat.sum);
+    if (treeModuleTriplets->GetBranch((prefix + "_sumSq").c_str()))
+      treeModuleTriplets->SetBranchAddress((prefix + "_sumSq").c_str(), &stat.sumSq);
   }
   treeModuleTriplets -> SetBranchAddress ("Occurence", &_occurence);
   _MD12.set_branch_address (treeModuleTriplets, "12");

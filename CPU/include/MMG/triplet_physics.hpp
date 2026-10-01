@@ -5,9 +5,16 @@
 #include <cmath>
 #include <limits>
 
+#define MMG_TRIPLET_PHYSICS_INFERENCE 1
+#ifdef __CUDACC__
+#define MMG_PHYSICS_HD __host__ __device__
+#else
+#define MMG_PHYSICS_HD
+#endif
+
 // Order: signed circle d0, curvature, beamspot curvature difference, z residual.
 template <class T>
-std::array<T, 4> mmg_triplet_physics(const std::array<std::array<T, 3>, 3>& p) {
+MMG_PHYSICS_HD std::array<T, 4> mmg_triplet_physics(const std::array<std::array<T, 3>, 3>& p) {
   const T nan = std::numeric_limits<T>::quiet_NaN();
   const std::array<T, 4> invalid{nan, nan, nan, nan};
   for (const auto& point : p)
@@ -17,7 +24,7 @@ std::array<T, 4> mmg_triplet_physics(const std::array<std::array<T, 3>, 3>& p) {
   const T bx = p[2][0] - p[1][0], by = p[2][1] - p[1][1];
   const T cx = p[2][0] - p[0][0], cy = p[2][1] - p[0][1];
   const T la = std::hypot(ax, ay), lb = std::hypot(bx, by), lc = std::hypot(cx, cy);
-  if (std::min({la, lb, lc}) <= 1e-9) return invalid;
+  if (std::min(la, std::min(lb, lc)) <= 1e-9) return invalid;
   const T determinant = ax * cy - ay * cx;
   const T curvature = 2 * determinant / (la * lb * lc);
   T d0, s12 = la, s23 = lb;
@@ -48,4 +55,14 @@ std::array<T, 4> mmg_triplet_physics(const std::array<std::array<T, 3>, 3>& p) {
   }
   return {d0, curvature, beam[0] - beam[1],
           p[1][2] - (p[0][2] + s12 / (s12 + s23) * (p[2][2] - p[0][2]))};
+}
+
+// Non-finite physics retains the established fail-open policy, per feature.
+template <class T>
+MMG_PHYSICS_HD bool mmg_accept_triplet_physics(const std::array<T, 4>& values,
+                                               const T* bounds) {
+  for (int j = 0; j < 4; ++j)
+    if (std::isfinite(values[j]) &&
+        !(values[j] >= bounds[2*j] && values[j] <= bounds[2*j+1])) return false;
+  return true;
 }

@@ -22,6 +22,7 @@
 #include <MMG/geometric_cuts>
 #include <MMG/module_doublet>
 #include <MMG/scalar_statistics.hpp>
+#include <MMG/triplet_physics.hpp>
 
 //=====================================
 template <class T> class module_triplet
@@ -44,6 +45,25 @@ template <class T> class module_triplet
 
   public:
     std::array<MMGScalarStatistics<T>, 4> physics_statistics;
+    std::array<bool, 4> physics_present{};
+    std::array<T, 8> physics_bounds() const {
+      std::array<T, 8> result;
+      for (int j = 0; j < 4; ++j) {
+        const auto& s = physics_statistics[j];
+        const bool empty = s.count == 0 && std::isinf(s.min) && s.min > 0
+                           && std::isinf(s.max) && s.max < 0;
+        result[2*j] = physics_present[j] && !empty ? s.min : -std::numeric_limits<T>::infinity();
+        result[2*j+1] = physics_present[j] && !empty ? s.max : std::numeric_limits<T>::infinity();
+      }
+      return result;
+    }
+    bool has_physics_cuts() const {
+      const auto bounds = physics_bounds();
+      for (int j = 0; j < 4; ++j)
+        if (bounds[2*j] != -std::numeric_limits<T>::infinity() ||
+            bounds[2*j+1] != std::numeric_limits<T>::infinity()) return true;
+      return false;
+    }
     module_triplet ();
     module_triplet (const geometric_cuts<T>&, const geometric_cuts<T>&, const T&, const T&);
 //    module_triplet (const TTree_hits<T>&, const TTree_particles<T>&);

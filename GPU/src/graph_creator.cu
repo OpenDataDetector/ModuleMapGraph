@@ -1,3 +1,4 @@
+#include <cstdlib>
 /***********************************************************************
  * Module Map Graph library
  * Track reconstruction for HEP
@@ -282,6 +283,14 @@ void CUDA_graph_creator<T,module_map_type>::build_triplets (CUDA_hits<T>& cuda_h
   CUDA_module_map_doublet<T> *M12 = &_cuda_module_map_triplet.module12();
   CUDA_module_map_doublet<T> *M23 = &_cuda_module_map_triplet.module23();
 
+#ifdef MMG_ENABLE_TRIPLET_BENCHMARK
+  unsigned int* physics_audit = nullptr;
+  if (_benchmark_mode == 1) {
+    cudaMalloc(&physics_audit, nb_src_hits_per_triplet_sum * sizeof(unsigned int));
+    cudaMemset(physics_audit, 0, nb_src_hits_per_triplet_sum * sizeof(unsigned int));
+  }
+  cudaEventRecord(_benchmark_events[0]);
+#endif
   triplet_cuts<T><<<grid_dim_shpt,_blocks>>> (cuda_hits.cuda_vertices(), cuda_edge_tag.cuda_mask(),
         nb_triplets, cuda_src_hits_per_triplet,
         _cuda_module_map_triplet.cuda_module12_map(), _cuda_module_map_triplet.cuda_module23_map(),
@@ -293,8 +302,23 @@ void CUDA_graph_creator<T,module_map_type>::build_triplets (CUDA_hits<T>& cuda_h
         M23->cuda_z0_max(), M23->cuda_phi_slope_max(), M23->cuda_deta_max(), M23->cuda_dphi_max(),
         _cuda_module_map_triplet.cuda_diff_dydx_min(), _cuda_module_map_triplet.cuda_diff_dydx_max(),
         _cuda_module_map_triplet.cuda_diff_dzdr_min(), _cuda_module_map_triplet.cuda_diff_dzdr_max(),
+        _cuda_module_map_triplet.cuda_physics_bounds(), _cuda_module_map_triplet.physics_enabled()
+#ifdef MMG_ENABLE_TRIPLET_BENCHMARK
+          && _benchmark_mode != 0, _benchmark_mode, physics_audit,
+#else
+          ,
+#endif
         cuda_reduced_M1_hits, cuda_reduced_M2_hits,
         _cuda_edge_sum, std::numbers::pi_v<T>, epsilon<T>(), nb_src_hits_per_triplet_sum);
+  const auto launch_status = cudaGetLastError();
+  if (launch_status != cudaSuccess)
+    throw std::runtime_error(std::string("triplet_cuts launch: ") + cudaGetErrorString(launch_status));
+#ifdef MMG_ENABLE_TRIPLET_BENCHMARK
+  cudaEventRecord(_benchmark_events[1]);
+  cudaEventSynchronize(_benchmark_events[1]);
+  cudaEventElapsedTime(&_last_triplet_kernel_ms, _benchmark_events[0], _benchmark_events[1]);
+  if (physics_audit) cudaFree(physics_audit);
+#endif
 }
 
 //=====Public methods for graph creator================================================================================
@@ -394,6 +418,10 @@ CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (int blocks, int devic
 //---------------------------------------------------------------------------------------------------------------------
 template <class T, class module_map_type>
 CUDA_graph_creator<T,module_map_type>::~CUDA_graph_creator (){
+#ifdef MMG_ENABLE_TRIPLET_BENCHMARK
+  for (auto event : _benchmark_events) if (event) cudaEventDestroy(event);
+#endif
+
 //---------------------------------------------------------------------------------------------------------------------
   cudaFree (_cuda_edge_sum);
   cudaFree (_cuda_nb_edges);
@@ -438,6 +466,18 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   std::chrono::system_clock::time_point start_real = std::chrono::system_clock::now();
 #endif
 
+#ifdef MMG_ENABLE_TRIPLET_BENCHMARK
+  if (!_benchmark_events[0]) {
+    for (auto& event : _benchmark_events) cudaEventCreate(&event);
+    if (const char* mode = std::getenv("MMG_TRIPLET_BENCHMARK_MODE")) {
+      const std::string value(mode);
+      if (value != "0" && value != "1" && value != "2")
+        throw std::invalid_argument("MMG_TRIPLET_BENCHMARK_MODE must be 0, 1 or 2");
+      _benchmark_mode = std::stoi(value);
+    }
+  }
+  _last_triplet_kernel_ms = _last_triplet_stage_ms = 0;
+#endif
   _event_id.push_back(cuda_hits.event_id());
 
 //  cudaStreamSynchronize (_stream);
@@ -470,7 +510,7 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   cudaMalloc (&cuda_nb_src_hits_per_doublet, (_nb_doublets + 1) * sizeof(int));
 
   count_source_hits_per_doublet<<<grid_dim,_blocks>>> (cuda_nb_src_hits_per_doublet,
-                               _cuda_module_map_doublet.cuda_module1(), cuda_hits.cuda_hit_indice(), _nb_doublets+1);
+                               _cuda_module_map_doublet.cuda_module1(), cuda_hits.cuda_hit_indice(), _nb_doublets);
 //  count_source_hits_per_doublet<<<grid_dim,_blocks,_device,_stream>>> (cuda_nb_src_hits_per_doublet,
 //                               _cuda_module_map_doublet.cuda_module1(), cuda_hits.cuda_hit_indice(), _nb_doublets+1);
 //  cudaStreamSynchronize(_stream);
@@ -539,6 +579,9 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
   // loop over module triplets
   // -------------------------
 
+#ifdef MMG_ENABLE_TRIPLET_BENCHMARK
+  cudaEventRecord(_benchmark_events[2]);
+#endif
   int nb_triplets = _cuda_module_map_triplet.size();
   grid_dim = (nb_triplets + _blocks - 1) / _blocks;
 
@@ -564,6 +607,11 @@ void CUDA_graph_creator<T,module_map_type>::build (CUDA_nodes<T>& nodes, CUDA_ed
                   cuda_reduced_M1_hits, cuda_reduced_M2_hits, nb_src_hits_per_triplet_sum);
 
   cudaFree (cuda_src_hits_per_triplet);
+#ifdef MMG_ENABLE_TRIPLET_BENCHMARK
+  cudaEventRecord(_benchmark_events[3]);
+  cudaEventSynchronize(_benchmark_events[3]);
+  cudaEventElapsedTime(&_last_triplet_stage_ms, _benchmark_events[2], _benchmark_events[3]);
+#endif
 
 #ifdef MMG_ENABLE_TIMING
   cudaDeviceSynchronize();

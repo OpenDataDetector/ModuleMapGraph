@@ -470,6 +470,7 @@ void CUDA_edges<T>::reduce (int* M1, int* M2, T* deta, T* dphi, T* phi_slope,
   if (_ACORN) {
     cudaMalloc (&_ACORN_edge_source, _nb_edges * sizeof(int));
     cudaMalloc (&_ACORN_edge_target, _nb_edges * sizeof(int));
+    if (_nb_edges == 0) return;
     dim3 grid_dim = (_nb_edges + blocks - 1) / blocks;
     convert2ACORN<<<grid_dim,blocks>>> (_ACORN_edge_source, _edge_source, hits.cuda_ACORN_positions(), _nb_edges);
     convert2ACORN<<<grid_dim,blocks>>> (_ACORN_edge_target, _edge_target, hits.cuda_ACORN_positions(), _nb_edges);
@@ -854,6 +855,7 @@ void CUDA_edges<T>::filter (CUDA_mask& mask, CUDA_edges<T>& edges, CUDA_edges<T>
 template <class T>
 void CUDA_edges<T>::features (CUDA_hits<T>& hits, int blocks){
 //---------------------------------------------------------------------------------------------------------------------
+  if (_nb_edges == 0) return;
   dim3 grid_dim = (_nb_edges + blocks - 1) / blocks;
   edge_features<<<grid_dim,blocks>>> (_dR, _dz, _r_phi_slope, _edge_source, _edge_target,
                                       hits.cuda_vertices_sum(), hits.cuda_R(), hits.cuda_z(), _phi_slope,

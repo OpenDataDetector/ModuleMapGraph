@@ -19,4 +19,16 @@ int main() {
   assert(std::abs(circle[3]) < 1e-12);
   points[1] = points[0];
   for (auto value : mmg_triplet_physics<double>(points)) assert(std::isnan(value));
+  const double inf = std::numeric_limits<double>::infinity();
+  std::array<double, 8> bounds{-inf,inf,-inf,inf,-inf,inf,-inf,inf};
+  assert(mmg_accept_triplet_physics(circle, bounds.data()));
+  for (int j = 0; j < 4; ++j) {
+    bounds[2*j] = bounds[2*j+1] = circle[j];
+    assert(mmg_accept_triplet_physics(circle, bounds.data()));
+    bounds[2*j] = std::nextafter(circle[j], inf);
+    assert(!mmg_accept_triplet_physics(circle, bounds.data()));
+    assert(mmg_accept_triplet_physics(mmg_triplet_physics<double>(points), bounds.data()));
+    bounds[2*j] = -inf;
+    bounds[2*j+1] = inf;
+  }
 }

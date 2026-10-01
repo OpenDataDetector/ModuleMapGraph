@@ -36,4 +36,24 @@ int main(int argc, char** argv) {
   for (const auto& stat : merged.physics_statistics) {
     assert(stat.count == 4 && stat.sum == 8 && stat.sumSq == 20);
   }
+
+  tree->SetBranchStatus("*_count", 0);
+  tree->SetBranchStatus("*_sum", 0);
+  tree->SetBranchStatus("*_sumSq", 0);
+  tree->SetBranchStatus("*sum_*", 0);
+  tree->SetBranchStatus("*sumSq_*", 0);
+  auto* inference = tree->CloneTree();
+  inference->SetDirectory(nullptr);
+  module_triplet<double> bounds_only;
+  bounds_only.set_branch_address(inference);
+  inference->GetEntry(0);
+  assert(bounds_only.has_physics_cuts());
+  const auto bounds = bounds_only.physics_bounds();
+  for (int j = 0; j < 4; ++j) {
+    assert(bounds_only.physics_statistics[j].count == 0);
+    assert(bounds[2*j] == 1 && bounds[2*j+1] == 3);
+  }
+  inference->GetEntry(2);
+  assert(!bounds_only.has_physics_cuts());
+  delete inference;
 }

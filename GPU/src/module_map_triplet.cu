@@ -20,6 +20,7 @@ template <class T>
 void CUDA_module_map_triplet<T>::allocate_triplets ()
 //---------------------------------------------------------------------------------------------------------------------
 {
+  if (_physics_enabled) cudaMalloc(&_cuda_physics_bounds, _nb_triplets * 8 * sizeof(T));
   cudaMalloc (&_cuda_diff_dydx_min, _nb_triplets * sizeof(T));
   cudaMalloc (&_cuda_diff_dydx_max, _nb_triplets * sizeof(T));
   cudaMalloc (&_cuda_diff_dzdr_min, _nb_triplets * sizeof(T));
@@ -46,6 +47,7 @@ template <class T>
 CUDA_module_map_triplet<T>::~CUDA_module_map_triplet ()
 //---------------------------------------------------------------------------------------------------------------------
 {
+  cudaFree (_cuda_physics_bounds);
   cudaFree (_cuda_MD23_map);
   cudaFree (_cuda_MD12_map);
   cudaFree (_cuda_diff_dzdr_max);
@@ -72,6 +74,9 @@ void CUDA_module_map_triplet<T>::init (module_map_triplet<Tf>& MMT)
     _diff_dydx_max.push_back ((T) it3->second.diff_dydx_max());
     _diff_dzdr_min.push_back ((T) it3->second.diff_dzdr_min());
     _diff_dzdr_max.push_back ((T) it3->second.diff_dzdr_max());
+    const auto bounds = it3->second.physics_bounds();
+    _physics_bounds.insert(_physics_bounds.end(), bounds.begin(), bounds.end());
+    _physics_enabled |= it3->second.has_physics_cuts();
     _occurence.push_back (it3->second.occurence());
   }
 }
@@ -81,6 +86,7 @@ void CUDA_module_map_triplet<T>::HostToDevice ()
 //---------------------------------------------------------------------------------------------------------------------
 {
   allocate_triplets();
+  if (_physics_enabled) cudaMemcpy(_cuda_physics_bounds, _physics_bounds.data(), _nb_triplets * 8 * sizeof(T), cudaMemcpyHostToDevice);
   // send module map doublets data to GPU
   _MD12.HostToDevice();
   _MD23.HostToDevice();
@@ -99,6 +105,7 @@ void CUDA_module_map_triplet<T>::HostToDevice (cudaStream_t& stream)
 //---------------------------------------------------------------------------------------------------------------------
 {
   allocate_triplets();
+  if (_physics_enabled) cudaMemcpy(_cuda_physics_bounds, _physics_bounds.data(), _nb_triplets * 8 * sizeof(T), cudaMemcpyHostToDevice);
   // send module map doublets data to GPU
   _MD12.HostToDevice();
   _MD23.HostToDevice();

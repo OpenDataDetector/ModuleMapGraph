@@ -28,10 +28,9 @@ the observed min/max and mean +/- N*RMS. Empty statistics produce unbounded
 cuts. The new-only conversion leaves the existing cut branches unchanged.
 The default conversion mode retains its previous behavior.
 
-These branches store training results; production graph-building kernels do
-not yet apply them. Evaluation on a frozen baseline must map the new bounds
-onto its module triplets and apply them before forming the surviving edge union.
-No efficiency calibration of N is implied.
+The CPU graph builder and existing CUDA triplet kernel apply these bounds.
+See [native inference and YAML recipes](NATIVE_INFERENCE.md) for reproducible
+map generation. No efficiency calibration of N is implied.
 
 The `ModuleMapGraphScalarPhysics` shared-library target exposes
 `mmg_triplet_physics_batch(const double*, size_t, double*)` for evaluation with

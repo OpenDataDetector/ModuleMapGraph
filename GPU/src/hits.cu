@@ -22,7 +22,7 @@ __global__ void module_nb_hits (int *module_nb_hits, bool *limit,
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= nb_hits) return;
 
-  if (hit_module[i] != hit_module[i+1] || i == nb_hits-1){
+  if (i == nb_hits-1 || hit_module[i] != hit_module[i+1]){
     module_nb_hits[i] = i+1;
     limit[i] = true;
   }
@@ -55,7 +55,7 @@ __global__ void is_module_map_hit (bool *mask, int *hit_indices,
   if (i >= nb_hits) return;
 
   int j;
-  findFirstWithBisect (0, MMsize, hit_ID[i], j, MM_ID);
+  findFirstWithBisect (0, MMsize - 1, hit_ID[i], j, MM_ID);
   mask[i] = true;
   hit_indices[i] = j;
 
@@ -78,7 +78,7 @@ __global__ void is_module_map_hit (int *hit_indices,
   if (i >= nb_hits) return;
 
   int j;
-  findFirstWithBisect (0, MMsize, hit_ID[i], j, MM_ID);
+  findFirstWithBisect (0, MMsize - 1, hit_ID[i], j, MM_ID);
   hit_indices[i] = j;
 }
 
@@ -147,7 +147,7 @@ __global__ void module_nb_hits (int *module_nb_hits,
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= nb_hits) return;
 
-  if (module[i] != module[i+1] || i == nb_hits-1)
+  if (i == nb_hits-1 || module[i] != module[i+1])
     module_nb_hits[module[i]+1] = i+1;
 }
 
@@ -158,7 +158,7 @@ __global__ void modules_hits (int *module_nb_hits, //bool *active_module,
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= nb_hits) return;
 
-  if (module[i] != module[i+1] || i == nb_hits-1){
+  if (i == nb_hits-1 || module[i] != module[i+1]){
     module_nb_hits[module[i]+1] = i+1;
 //    active_module[module[i]] = true;
   }
@@ -239,6 +239,7 @@ CUDA_hits<T>::CUDA_hits (){
 //---------------------------------------------------------------------------------------------------------------------
   _size = _position = _max_size = 0;
   _gpu_mem_allocated = _ACORN = false;
+  _cuda_module_id = nullptr;
 }
 
 /*
@@ -262,6 +263,7 @@ CUDA_hits<T>::CUDA_hits (CUDA_module_map_doublet<T>& module_map, const uint64_t*
 //---------------------------------------------------------------------------------------------------------------------
   _size = _position = _max_size = 0;
   _gpu_mem_allocated = _ACORN = false;
+  _cuda_module_id = nullptr;
   _extra_features = (hardware != nullptr);
   classify_hits_on_modules (module_map, hitID, moduleID, x, y, z, size, blocks, max_blocks);
 }

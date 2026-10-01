@@ -1,0 +1,14 @@
+schema_version: 1
+statistics: training.triplets.root
+output_prefix: maps/selected_994
+defaults:
+  n_sigma: 4
+cuts:
+  circle_d0:
+    n_sigma: 5
+  delta_curvature:
+    n_sigma: 5
+  curvature:
+    n_sigma: 3
+  z_residual:
+    n_sigma: 3

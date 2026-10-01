@@ -1,3 +1,4 @@
+#include <MMG/triplet_physics.hpp>
 /***********************************************************************
  * Module Map Graph library
  * Track reconstruction for HEP
@@ -375,6 +376,10 @@ __device__ void triplet_cuts_inner_loop_body (bool *vertices, bool *edge_tag,
                                         T *MD23_z0_min, T *MD23_deta_min, T *MD23_phi_slope_min, T *MD23_dphi_min,
                                         T *MD23_z0_max, T *MD23_deta_max, T *MD23_phi_slope_max, T *MD23_dphi_max,
                                         T *diff_dydx_min, T *diff_dydx_max, T *diff_dzdr_min, T *diff_dzdr_max,
+                      const T* physics_bounds, bool physics_enabled,
+#ifdef MMG_ENABLE_TRIPLET_BENCHMARK
+                      int physics_mode, volatile unsigned int* physics_audit,
+#endif
                                         int *M1_SP, int *M2_SP, int *edge_indices, T pi, T epsilon){
 //---------------------------------------------------------------------------------------------------------------------
   int SP1 = M1_SP[k];
@@ -395,6 +400,9 @@ __device__ void triplet_cuts_inner_loop_body (bool *vertices, bool *edge_tag,
   findFirstWithBisect(shift23, ind23 - 1, SP2, l, M1_SP);
 
   bool new_elt = false;
+#ifdef MMG_ENABLE_TRIPLET_BENCHMARK
+  unsigned int accepted_physics = 0;
+#endif
   for (; l < ind23 && SP2 == M1_SP[l]; l++) {
     int SP3 = M2_SP[l];
     if (!apply_geometric_cuts (i, z0[l], phi_slope[l], deta[l], dphi[l],
@@ -413,9 +421,24 @@ __device__ void triplet_cuts_inner_loop_body (bool *vertices, bool *edge_tag,
       continue;
     }
 
+    if (physics_enabled) {
+      const auto values = mmg_triplet_physics<T>({{
+        {x[SP1], y[SP1], z[SP1]}, {x[SP2], y[SP2], z[SP2]},
+        {x[SP3], y[SP3], z[SP3]}}});
+      const bool accepted = mmg_accept_triplet_physics(values, physics_bounds + 8*i);
+#ifdef MMG_ENABLE_TRIPLET_BENCHMARK
+      accepted_physics += accepted;
+      if (physics_mode == 2 && !accepted) continue;
+#else
+      if (!accepted) continue;
+#endif
+    }
     vertices[SP3] = edge_tag[l] = true;
     new_elt = true;
   }
+#ifdef MMG_ENABLE_TRIPLET_BENCHMARK
+  if (physics_audit) physics_audit[blockIdx.x * blockDim.x + threadIdx.x] = accepted_physics;
+#endif
   if (new_elt) {
     edge_tag[k] = vertices[SP1] = vertices[SP2] = true;
   }
@@ -435,6 +458,10 @@ __global__ void triplet_cuts (bool *vertices, bool *edge_tag,
                       T *MD23_z0_min, T *MD23_phi_slope_min, T *MD23_deta_min, T *MD23_dphi_min,
                       T *MD23_z0_max, T *MD23_phi_slope_max, T *MD23_deta_max, T *MD23_dphi_max,
                       T *diff_dydx_min, T *diff_dydx_max, T *diff_dzdr_min, T *diff_dzdr_max,
+                      const T* physics_bounds, bool physics_enabled,
+#ifdef MMG_ENABLE_TRIPLET_BENCHMARK
+                      int physics_mode, volatile unsigned int* physics_audit,
+#endif
                       int *M1_SP, int *M2_SP, int *edge_indices, T pi, T epsilon, int nb_src_hits_per_triplet_sum){
 //---------------------------------------------------------------------------------------------------------------------
   int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -472,5 +499,9 @@ __global__ void triplet_cuts (bool *vertices, bool *edge_tag,
       MD23_z0_min, MD23_deta_min, MD23_phi_slope_min, MD23_dphi_min,
       MD23_z0_max, MD23_deta_max, MD23_phi_slope_max, MD23_dphi_max,
       diff_dydx_min, diff_dydx_max, diff_dzdr_min, diff_dzdr_max,
+      physics_bounds, physics_enabled,
+#ifdef MMG_ENABLE_TRIPLET_BENCHMARK
+      physics_mode, physics_audit,
+#endif
       M1_SP, M2_SP, edge_indices, pi, epsilon);
 }

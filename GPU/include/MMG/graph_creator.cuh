@@ -84,7 +84,16 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
     void build_doublets (int*, int*, const int*, int*, CUDA_hits<T>&, int);
     void build_triplets (CUDA_hits<T>&, CUDA_mask&, int, int*, T*, T*, T*, T*, int*, int*, int);
 
+#ifdef MMG_ENABLE_TRIPLET_BENCHMARK
+    cudaEvent_t _benchmark_events[4]{};
+    float _last_triplet_kernel_ms = 0, _last_triplet_stage_ms = 0;
+    int _benchmark_mode = 2;
+#endif
   public:
+#ifdef MMG_ENABLE_TRIPLET_BENCHMARK
+    float last_triplet_kernel_ms() const { return _last_triplet_kernel_ms; }
+    float last_triplet_stage_ms() const { return _last_triplet_stage_ms; }
+#endif
     inline CUDA_graph_creator () {_nb_events = 0;}
     CUDA_graph_creator (const boost::program_options::variables_map&);
     CUDA_graph_creator (const boost::program_options::variables_map&, int, module_map_triplet<module_map_type>&,

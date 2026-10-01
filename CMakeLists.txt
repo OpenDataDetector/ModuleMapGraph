@@ -13,6 +13,7 @@ include(GNUInstallDirs)
 # Setup compile options
 option(MMG_USE_MPI OFF "Build MPI version")
 option(MMG_USE_CUDA OFF "Build CUDA version")
+option(MMG_ENABLE_TRIPLET_BENCHMARK "Instrument existing triplet kernel for benchmarking only" OFF)
 option(MMG_ENABLE_TIMING OFF "Enable code timing measurements")
 option(MMG_ENABLE_DEBUG OFF "Enable code debugging functions")
 option(MMG_USE_CUDA_LAUNCH_BOUNDS "Whether to use launch bounds to optimize performance")

@@ -44,6 +44,9 @@ template <class T> class CUDA_module_map_triplet
     // CPU data
     //---------
     int _nb_triplets;
+    std::vector<T> _physics_bounds;
+    T* _cuda_physics_bounds = nullptr;
+    bool _physics_enabled = false;
 
     //geometric cuts for doublets
     std::vector<int> _MD12_map, _MD23_map;
@@ -69,6 +72,8 @@ template <class T> class CUDA_module_map_triplet
     template <class Tf> void init (module_map_triplet<Tf>&);
 //    inline int nb_doublets () const {return _nb_doublets;}
 //    inline int nb_triplets () const {return _nb_triplets;}
+    inline T* cuda_physics_bounds() { return _cuda_physics_bounds; }
+    inline bool physics_enabled() const { return _physics_enabled; }
     inline int size () const {return _nb_triplets;}
     inline int* cuda_module12_1 () {return _MD12.cuda_module1();}
     inline int* cuda_module12_2 () {return _MD12.cuda_module2();}

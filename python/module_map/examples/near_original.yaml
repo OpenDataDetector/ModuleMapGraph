@@ -1,0 +1,35 @@
+schema_version: 1
+statistics: training.triplets.root
+geometry: detectors.csv
+output_prefix: maps/near_original
+defaults:
+  enabled: true
+  estimator: rms
+  n_sigma: 4
+  pooling: combined
+  expansion_cap_sigma: 2
+cuts:
+  dphi_12:
+    pooling: none
+    expansion_cap_sigma: null
+    n_sigma: 4
+  dphi_23:
+    pooling: none
+    expansion_cap_sigma: null
+    n_sigma: 4
+  curvature:
+    pooling: none
+    expansion_cap_sigma: null
+    n_sigma: 4
+  z_residual:
+    pooling: none
+    expansion_cap_sigma: null
+    n_sigma: 4
+  circle_d0:
+    pooling: none
+    expansion_cap_sigma: null
+    n_sigma: 8
+  delta_curvature:
+    pooling: none
+    expansion_cap_sigma: null
+    n_sigma: 8

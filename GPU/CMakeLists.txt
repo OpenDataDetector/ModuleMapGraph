@@ -33,6 +33,10 @@ target_include_directories(ModuleMapGraphGPU PUBLIC
 
 target_link_libraries(ModuleMapGraphGPU CPU_deps)
 
+# Keep the training study's separate multiply/add arithmetic in cut formulas.
+target_compile_options(ModuleMapGraphGPU PUBLIC
+  $<$<COMPILE_LANGUAGE:CUDA>:--fmad=false>
+  $<$<COMPILE_LANGUAGE:CUDA>:--expt-relaxed-constexpr>)
 target_compile_options (ModuleMapGraphGPU INTERFACE -O3)
 target_compile_features (ModuleMapGraphGPU INTERFACE cxx_std_20)
 # To remove stack-size warnings when using CUDA 12.9
@@ -105,3 +109,7 @@ install(
   DIRECTORY src/
   COMPONENT GPU
   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+
+if(MMG_ENABLE_TRIPLET_BENCHMARK)
+  target_compile_definitions(ModuleMapGraphGPU PUBLIC MMG_ENABLE_TRIPLET_BENCHMARK)
+endif()

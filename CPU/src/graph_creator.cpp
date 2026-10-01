@@ -301,6 +301,14 @@ int nb_triplets = 0;
 //  		      if ((diff_dzdr < ModuleTriplet.second.diff_dzdr_min()) || (diff_dzdr > ModuleTriplet.second.diff_dzdr_max())) continue;
 		      if ((diff_dzdr < it3->second.diff_dzdr_min()) || (diff_dzdr > it3->second.diff_dzdr_max())) continue;
 
+          if (it3->second.has_physics_cuts()) {
+            const auto values = mmg_triplet_physics<T>({{
+              {TThits.x(SP1), TThits.y(SP1), TThits.z(SP1)},
+              {TThits.x(SP2), TThits.y(SP2), TThits.z(SP2)},
+              {TThits.x(SP3), TThits.y(SP3), TThits.z(SP3)}}});
+            const auto bounds = it3->second.physics_bounds();
+            if (!mmg_accept_triplet_physics(values, bounds.data())) continue;
+          }
 nb_triplets++;
 
  		      /////Graph creation
